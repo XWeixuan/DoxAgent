@@ -68,14 +68,11 @@ def listing_recipes():
                 fallback=True
             if s.parser=='fintech_banking':
                 fresh=True
-            if s.source_id=='sbcamericas_prediction_markets':
-                url=feed.removesuffix('feed/');fallback=True
             if s.parser=='fintech_occ':
                 url=OCC_API;method='POST'
-            entries.append(Listing(feed,url,s.parser if s.parser!='rss' else 'fintech_sbc',
+            entries.append(Listing(feed,url,s.parser,
                 s.route,s.transport,fresh,max_age_seconds=30,method=method,rss_fallback=fallback,
                 cache_diagnostic_only=True,
-                coverage_review='HTTP listing needs browser review; preserve scoped RSS fallback'
-                if s.source_id=='sbcamericas_prediction_markets' else None))
+                coverage_review=None))
         recipes[s.source_id]=tuple(entries)
     return recipes

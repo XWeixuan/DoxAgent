@@ -769,7 +769,10 @@ class SharedFeedAdapter:
                     route_used = "managed_browser"
         if route_used != "managed_browser":
             response.raise_for_status()
-        if len(body.encode("utf-8")) > 2_000_000:
+        # This full-content feed naturally exceeds 2 MB; retain a bounded,
+        # source-specific limit without truncating XML or dropping articles.
+        size_limit = 4_000_000 if getattr(source, "source_id", None) == "tomshardware_rss" else 2_000_000
+        if len(body.encode("utf-8")) > size_limit:
             raise RuntimeError("publisher_feed_exceeds_size_limit")
         messages = parse_shared_feed(
             body,
