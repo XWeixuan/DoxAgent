@@ -32,8 +32,9 @@ async def main():
                     url=recipe.url+('&' if '?' in recipe.url else '?')+'_dox_poll='+str(int(time.time())//20) if recipe.fresh_query else recipe.url
                     data=dict(sId=101516,SearchTerm='',Topics=[],NewsTypes=list(OCC_TYPES),EarliestPublishDateTime=None,LatestPublishDateTime=None,SortByDate=None,StartFrom=0,Row=40) if source_id=='occ_newsroom' else None
                     capture=await http.fetch(url,spec,method=recipe.method,json_body=data,headers={'Cache-Control':'no-cache'})
-                    messages=parse_listing(recipe,capture.text,datetime.now(UTC))
-                    report['lane']='http'
+                    messages=(parse_feed(replace(spec,parser='rss'),capture.text,capture.url,datetime.now(UTC))
+                              if recipe.parser=='rss' else parse_listing(recipe,capture.text,datetime.now(UTC)))
+                    report['lane']='rss' if recipe.parser=='rss' else 'http'
                 report.update(list_status=capture.status,list_count=len(messages),list_bytes=len(capture.text.encode()),headers={k:capture.headers.get(k) for k in ['age','date','cache-control','etag','last-modified']})
                 try:report['cache']=cache_evidence(capture,recipe)
                 except Exception as e:report['cache_error']=str(e)

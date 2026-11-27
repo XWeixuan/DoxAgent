@@ -3559,3 +3559,9 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-11-27 消息源发布防复活补充：候选初始化配置的安装/回滚跳过退役源，Google 候选绑定缺省相关性开启；生产只切换 API/Collector/Bus/BODY/O4，保留正在执行四项研究的 Initialization 进程，live 安装由新 Bus 负责。新增快照及回滚回归。
 
 2026-11-27 10:10 初始化观测完成：CGEM/RGNX/PRAX/XENE/SMMT 均 SUCCEEDED 并激活，Bus/Runtime ACK 有效，Control RUNNING，当前无 RUNNING/QUEUED 初始化。每45分钟休眠后检查，休眠期间未轮询，未创建后台自动化。记录 docs/initialization-watch-completion-20261127.md。
+
+2026-11-27 失败消息源修复：SBC Americas 经真实栏目RSS 200/10篇及精确发布时间验证后改为直接RSS，保留源内正文；Tom’s Hardware有效全文RSS约2.09MB，源专用上限调整为4MB并保留其他源2MB限制。39项相关回归通过；生产发布和其他失败源排查继续进行。
+
+2026-11-27 失败消息源修复续：Benzinga替换凭据经正式16ticker轮次恢复；Bloomberg列表直连被WAF阻断，Ledger旧HTTP出口403，Quantum/SpaceNews直连间歇WordPress 429-lb；固定既有jp-standard-6的受控对照分别成功，按站点固定路由修复，不轮换、不增频、不移植Cookie。按用户授权释放Bloomberg遗留人工Viewer并保留原target/instance，既有自动恢复已从35推进到36次，仍真实Challenge且按600秒退避，未冒称正文恢复。
+
+2026-11-27 失败消息源最终验收：两批正式窄发布完成，246项相关回归通过；23:15:27权威快照102源/582 required逻辑单元全部成功，本轮七源最近5分钟无新FAILED，Google仍保留7条窗口内429历史。SBC受控FULL、Ledger受控FULL及4篇发布期403任务有界capability_resume全部FULL，普通recheck保持false。Bloomberg两条列表恢复，但正文第36/37次真实自动探测仍Challenge并600秒退避；原页面/Chrome保留，不宣称全文或长期稳定。详见docs/message-source-failures-repair-20261127.md。
