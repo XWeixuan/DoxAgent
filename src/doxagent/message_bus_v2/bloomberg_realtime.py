@@ -8,7 +8,7 @@ import time
 from datetime import datetime, timedelta
 from urllib.parse import quote
 
-from .bloomberg_latest import ENTRY_URL, parse_stories
+from .bloomberg_latest import ENTRY_URL, HTTP_ROUTE, parse_stories
 from .newswire_listing import cache_evidence
 from .schema import AcquisitionFailure, PollResult, canonical_json, sha256_text, utc_now
 
@@ -112,7 +112,7 @@ async def poll_realtime(adapter, context):
                 headers["x-access-token"] = state["token"]
         recipe = {"method": "GET", "routes": [ROUTE]}
         if metadata:
-            recipe.update(routes=["direct"], client_scope="bloomberg-public-metadata", discard_cookies=True)
+            recipe.update(routes=[HTTP_ROUTE], client_scope="bloomberg-public-metadata", discard_cookies=True)
         response, _ = await adapter.listing_request(context, url, recipe, headers)
         ids = [e["physical_request_id"] for e in (events or [])[offset:] if e.get("status_code") == 200]
         return response, ids
@@ -216,7 +216,7 @@ async def poll_realtime(adapter, context):
 
     proven = validate_listing(events or [], parsed_ids, since=start_event) if snapshot_valid else []
     checkpoint = {"seen": dict(list(seen.items())[-512:]), "pending": pending} if snapshot_valid else previous
-    metadata = {"method": "bloomberg_realtime_http", "route": ROUTE, "metadata_route": "direct",
+    metadata = {"method": "bloomberg_realtime_http", "route": ROUTE, "metadata_route": HTTP_ROUTE,
                 "request_seconds": round(time.monotonic() - started, 3), "cache": caches,
                 "delta_items": len(messages), "pending": len(pending),
                 "expired_pending": expired_pending, "overflow_pending": overflow_pending,

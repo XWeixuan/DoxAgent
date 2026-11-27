@@ -87,6 +87,7 @@ FAMILIES = (
         "quantumzeitgeist.com",
         QUANTUM_ZEITGEIST_FEEDS,
         ("IONQ",),
+        route="jp-standard-6",
         transport="urllib",
     ),
     TechnologySource(

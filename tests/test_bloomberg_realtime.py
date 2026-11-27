@@ -22,6 +22,10 @@ def metadata():return json.loads((FIXTURES/'realtime_stories.json').read_text(en
 def adapter(*, fail_id=None, expired=False, bad_poll=None, age=0):
     seen=[];calls={'poll':0}
     async def request(ctx,url,recipe,headers):
+        assert recipe['routes'] == ['jp-standard-6']
+        if '/lineup-next/api/stories/' in url:
+            assert recipe['discard_cookies'] is True
+            assert 'x-access-token' not in headers
         seen.append((url,dict(headers)))
         if url.endswith('/latest'):data={};status=200
         elif url.endswith('/sentry'):data={'token':'private-token'};status=200

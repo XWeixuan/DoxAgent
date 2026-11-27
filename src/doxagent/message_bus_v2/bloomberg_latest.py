@@ -21,6 +21,7 @@ STORIES_URL = (
 )
 PAGE_SIZE = 25
 MAX_PAGES = 4
+HTTP_ROUTE = "jp-standard-6"
 
 
 def parse_stories(text: str, source) -> list[RawMessageInput]:
@@ -94,7 +95,7 @@ async def poll_latest(adapter, context, *, slot_seconds=30):
     cutoff = context.requested_at - timedelta(minutes=30)
     # The public JSON API needs no browser or Artemis session. Keep challenge/
     # authorization cookies from other entries out of this healthy channel.
-    recipe = {"method": "GET", "routes": ["direct"],
+    recipe = {"method": "GET", "routes": [HTTP_ROUTE],
               "client_scope": "bloomberg-public-latest", "discard_cookies": True}
     failure = None
     try:
@@ -153,7 +154,7 @@ async def poll_latest(adapter, context, *, slot_seconds=30):
     ids = [e["physical_request_id"] for e in (events or [])[offset:]
            if e.get("role", "listing") == "listing" and e.get("status_code") == 200]
     proven = validate_listing(events or [], ids, since=offset) if rows and not failure else []
-    metadata = {"method": "bloomberg_latest_http", "route": "direct", "cache": caches,
+    metadata = {"method": "bloomberg_latest_http", "route": HTTP_ROUTE, "cache": caches,
                 "pages": len(caches), "feed_items": len(rows), "delta_items": len(delta),
                 "request_seconds": round(time.monotonic()-started, 3),
                 "validated_request_ids": [e["physical_request_id"] for e in proven]}

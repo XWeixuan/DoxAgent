@@ -10,6 +10,19 @@ from doxagent.message_bus_v2.industry_sources import SharedFeedAdapter
 from doxagent.message_bus_v2.public_listing import parse_listing
 
 
+def test_fixed_publisher_routes_preserve_scoped_entries_and_request_limits():
+    from doxagent.message_bus_v2.technology_sources import SOURCES as technology
+    from doxagent.message_bus_v2.defense_sources import ENDPOINTS
+    from doxagent.message_bus_v2.public_listing import RECIPES
+    assert SOURCES['ledgerinsights_news'].route == 'jp-standard-6'
+    assert ENDPOINTS['spacenews_rss'].route == 'jp-standard-6'
+    assert technology['quantum_zeitgeist'].route == 'jp-standard-6'
+    recipes = RECIPES['quantum_zeitgeist']
+    assert len(recipes) == 5
+    assert all(r.route == 'jp-standard-6' and r.method == 'POST'
+               and r.transport == 'urllib' and r.parser == 'rss' and not r.rss_fallback for r in recipes)
+
+
 def test_sbc_primary_rss_retains_exact_time_and_embedded_body():
     recipe = listing_recipes()['sbcamericas_prediction_markets'][0]
     assert recipe.url == recipe.feed == SOURCES['sbcamericas_prediction_markets'].urls[0]

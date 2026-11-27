@@ -2201,7 +2201,7 @@
     "sbcamericas_prediction_markets": {
       "description": "SBC Americas 的 Prediction Markets 专栏；直接采集同栏目 RSS，保留精确发布时间和源内正文。",
       "entry_points": [
-          "https://sbcamericas.com/category/prediction-markets/feed/"
+        "https://sbcamericas.com/category/prediction-markets/feed/"
       ],
       "listing": {
         "primary": [

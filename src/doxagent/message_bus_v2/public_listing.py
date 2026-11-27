@@ -165,7 +165,7 @@ RECIPES = {
     ),
     "quantum_zeitgeist": tuple(
         Listing(
-            feed, feed, "rss", transport="urllib", method="POST", rss_fallback=False,
+            feed, feed, "rss", route="jp-standard-6", transport="urllib", method="POST", rss_fallback=False,
         )
         # Read-only POST avoids the category feed GET's day-long cache.
         for feed in QUANTUM_ZEITGEIST_FEEDS

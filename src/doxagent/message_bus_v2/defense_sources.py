@@ -99,7 +99,7 @@ CATALOG = (
         "SpaceNews",
         ("https://spacenews.com/feed/",),
         ("RKLB",),
-        route="direct",
+        route="jp-standard-6",
     ),
     Endpoint(
         "ssc_newsroom",
