@@ -3585,3 +3585,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-01 Google列表补充：自然观察发现ONDS/USAR RSS直连间歇429，同查询新加坡200有效RSS；为Google列表创建独立固定sg-standard-1的PublisherHttpx并在Registry关闭时回收，保留源并发/节奏与其他发布者原客户端。只读观察刷新间隔按DISTINCT listing_received_at计数，避免重复逻辑周期缩短间隔。
 
 2026-12-01 Google单飞边界：并发调用可能在旧缓存读出后、原flight移除后重开HTTP解析；新flight开始前二次读取持久映射，避免已完成解析重复请求。针对原并发20调用用例复验通过；较广测试发现Reuters旧三QUERY期望与现单QUERY契约冲突，未修改当前检索范围。
+
+2026-12-01 最终观察与报告：af16c0c4f6e6之后自然观察685.8秒，104个非Bloomberg活动源/607必需单元均有有效回执且结束时成功；Google自然BODY3/3。末窗正文27/32，保留BusinessWire监管公告与HuggingNews的5条PARTIAL、窗口后BusinessWire403及全天P95回退，不宣称正文全量恢复或长期SLO达标。逐110源指标、冻结JSON与RDP缓解边界保存docs/message-source-repair-and-performance-20261201.md。

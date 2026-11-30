@@ -1,0 +1,117 @@
+{
+  "canary_only": true,
+  "target": "https://nvidianews.nvidia.com/news/nvidia-and-partners-power-israels-ai-infrastructure-buildout",
+  "succeeded": true,
+  "reason": null,
+  "content_chars": 6533,
+  "seconds": 1.051343594910577,
+  "diagnostics": {
+    "pipeline_version": "body_v2.2",
+    "policy_version": 1,
+    "input_url": "https://nvidianews.nvidia.com/news/nvidia-and-partners-power-israels-ai-infrastructure-buildout",
+    "source_chain": [],
+    "candidate_summary": [
+      {
+        "method": "article_dom",
+        "chars": 6533,
+        "sha256": "ee766b7a79f3c0c0facd7435c2e57c73e79e9e746890ebd5262aeb18f9c69fef",
+        "structured": true
+      },
+      {
+        "method": "article_dom",
+        "chars": 83,
+        "sha256": "f213465d9d3ce55d5dd95984600acfb26f7be18a2232d2eb3a30e77e548f2e2a",
+        "structured": true
+      },
+      {
+        "method": "article_dom",
+        "chars": 73,
+        "sha256": "9bb72cc7f525a56e358965711ca598c0afeb9dad4a7df525ca8f8f567678403f",
+        "structured": true
+      },
+      {
+        "method": "article_dom",
+        "chars": 55,
+        "sha256": "30ec8d7fe5b66f84f52033f0d91292b5f0e5be73da27ef812bba67ddbaeba84a",
+        "structured": true
+      },
+      {
+        "method": "article_dom",
+        "chars": 91,
+        "sha256": "99dc39ff1eb3ba5acdb9d6bf40ec5e9b5c0f4990c7795cc9b1edfc808661a36f",
+        "structured": true
+      },
+      {
+        "method": "article_dom",
+        "chars": 64,
+        "sha256": "672642794a5917a8b47dbf46235f13941f7e2d133b7f8eecb9f2418045afef52",
+        "structured": true
+      },
+      {
+        "method": "trafilatura",
+        "chars": 6519,
+        "sha256": "06642673ac5fa59e520138c163600f285a22e4f01feed130be1832cb5749abf0",
+        "structured": true
+      }
+    ],
+    "site_id": "generic",
+    "strategy_revision": 1,
+    "strategy_ref": "builtin:generic@1",
+    "runtime_key": "generic:nvidianews.nvidia.com:70145676425a013c",
+    "google_access_plan": [
+      "http_public",
+      "reader"
+    ],
+    "stage_timings": [
+      {
+        "phase": "http_public",
+        "elapsed_ms": 991,
+        "reason": null
+      }
+    ],
+    "validators": {},
+    "outcome": "FULL",
+    "page_kind": "article",
+    "reason_code": null,
+    "stage": "validate",
+    "resolved_article_url": "https://nvidianews.nvidia.com/news/nvidia-and-partners-power-israels-ai-infrastructure-buildout",
+    "body_source_url": "https://nvidianews.nvidia.com/news/nvidia-and-partners-power-israels-ai-infrastructure-buildout",
+    "origin_publisher": "nvidianews.nvidia.com",
+    "identity_match": "supported",
+    "failure_attempt_id": null,
+    "next_action": null,
+    "budget_exhausted": false,
+    "publisher_published_at": null,
+    "site_access_trace": [
+      {
+        "phase": "direct",
+        "site_id": "generic",
+        "origin_scope_id": "publisher:nvidianews.nvidia.com",
+        "route_generation": null,
+        "strategy_revision": 1,
+        "strategy_ref": "builtin:generic@1",
+        "combination_id": "publisher-c3e6416015613959",
+        "profile_id": null,
+        "egress_id": "jp-standard-6",
+        "identity_id": null,
+        "runtime_kind": null,
+        "identity_revision": null,
+        "runtime_instance_id": null,
+        "runtime_generation": null,
+        "exit_ip_observation": null,
+        "generation": 0,
+        "disposition": "SUCCESS",
+        "reason": "ok",
+        "queue_wait_ms": 0,
+        "network_ms": 953,
+        "stage_timings": {
+          "request_started_epoch_ms": 1796059291852,
+          "headers_received_epoch_ms": 1796059292257,
+          "capture_acquired_epoch_ms": 1796059292257,
+          "resolve_ms": 16,
+          "total_elapsed_ms": 953
+        }
+      }
+    ]
+  }
+}

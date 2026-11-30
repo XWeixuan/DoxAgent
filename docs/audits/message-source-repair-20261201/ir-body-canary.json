@@ -1,0 +1,18 @@
+[
+  {
+    "ticker": "USAR",
+    "listing_rows": 10,
+    "body_outcome": "FULL",
+    "reason": null,
+    "characters": 15021,
+    "method": "ir_public_http"
+  },
+  {
+    "ticker": "UAMY",
+    "listing_rows": 9,
+    "body_outcome": "FULL",
+    "reason": null,
+    "characters": 43739,
+    "method": "ir_public_pdf"
+  }
+]

@@ -1,0 +1,2673 @@
+{
+  "since": "2026-11-30T17:32:16.779759+00:00",
+  "at": "2026-11-30T17:32:16.779954+00:00",
+  "elapsed_seconds": 0.000195,
+  "sources": {
+    "barrons_ticker_news": {
+      "units": 26,
+      "succeeded": 14,
+      "errors": {
+        "CANCELLED": 12
+      },
+      "failed_units": [
+        {
+          "binding": "BE:barrons_ticker_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:09.661061+00:00"
+        },
+        {
+          "binding": "COHR:barrons_ticker_news",
+          "unit": "OTHER_HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.434807+00:00"
+        },
+        {
+          "binding": "INTC:barrons_ticker_news",
+          "unit": "OTHER_HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:15.794290+00:00"
+        },
+        {
+          "binding": "MU:barrons_ticker_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:16.505739+00:00"
+        },
+        {
+          "binding": "NBIS:barrons_ticker_news",
+          "unit": "OTHER_HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.053615+00:00"
+        },
+        {
+          "binding": "ONDS:barrons_ticker_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:11.049061+00:00"
+        },
+        {
+          "binding": "ONDS:barrons_ticker_news",
+          "unit": "OTHER_HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.464962+00:00"
+        },
+        {
+          "binding": "COIN:barrons_ticker_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:11.368386+00:00"
+        },
+        {
+          "binding": "COIN:barrons_ticker_news",
+          "unit": "OTHER_HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:13.228523+00:00"
+        },
+        {
+          "binding": "SECZ:barrons_ticker_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.746075+00:00"
+        },
+        {
+          "binding": "USAR:barrons_ticker_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:07.776410+00:00"
+        },
+        {
+          "binding": "USAR:barrons_ticker_news",
+          "unit": "OTHER_HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:07.161927+00:00"
+        }
+      ]
+    },
+    "benzinga_news": {
+      "units": 17,
+      "succeeded": 12,
+      "errors": {
+        "CANCELLED": 5
+      },
+      "failed_units": [
+        {
+          "binding": "MU:benzinga_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:11.006859+00:00"
+        },
+        {
+          "binding": "IONQ:benzinga_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:09.474135+00:00"
+        },
+        {
+          "binding": "CGEM:benzinga_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:03.866559+00:00"
+        },
+        {
+          "binding": "PRAX:benzinga_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:49.068491+00:00"
+        },
+        {
+          "binding": "XENE:benzinga_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:02.349244+00:00"
+        }
+      ]
+    },
+    "canary_media": {
+      "units": 2,
+      "succeeded": 2,
+      "errors": {},
+      "failed_units": []
+    },
+    "corporate_ir_press_releases": {
+      "units": 23,
+      "succeeded": 14,
+      "errors": {
+        "CANCELLED": 9
+      },
+      "failed_units": [
+        {
+          "binding": "CEG:corporate_ir_press_releases",
+          "unit": "IR:ceg.press",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.168226+00:00"
+        },
+        {
+          "binding": "COHR:corporate_ir_press_releases",
+          "unit": "IR:cohr.corporate",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:11.574507+00:00"
+        },
+        {
+          "binding": "INTC:corporate_ir_press_releases",
+          "unit": "IR:intc.press",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:18.261166+00:00"
+        },
+        {
+          "binding": "MU:corporate_ir_press_releases",
+          "unit": "IR:mu.ir",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:05.203599+00:00"
+        },
+        {
+          "binding": "SNOW:corporate_ir_press_releases",
+          "unit": "IR:snow.press",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:13.770796+00:00"
+        },
+        {
+          "binding": "COIN:corporate_ir_press_releases",
+          "unit": "IR:coin.ir",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.980731+00:00"
+        },
+        {
+          "binding": "COIN:corporate_ir_press_releases",
+          "unit": "IR:coin.deribit",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:15.739188+00:00"
+        },
+        {
+          "binding": "XENE:corporate_ir_press_releases",
+          "unit": "IR:xene.press",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:15.190276+00:00"
+        },
+        {
+          "binding": "SECZ:corporate_ir_press_releases",
+          "unit": "IR:secz.press",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.057450+00:00"
+        }
+      ]
+    },
+    "data_center_frontier": {
+      "units": 6,
+      "succeeded": 6,
+      "errors": {},
+      "failed_units": []
+    },
+    "dcd_energy_ticker": {
+      "units": 1,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "BE:dcd_energy_ticker",
+          "unit": "FEED:fdbe4abf7101a6815b08c315",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:11.226633+00:00"
+        }
+      ]
+    },
+    "dcd_infrastructure_rss": {
+      "units": 2,
+      "succeeded": 2,
+      "errors": {},
+      "failed_units": []
+    },
+    "digitimes_semiconductors": {
+      "units": 5,
+      "succeeded": 5,
+      "errors": {},
+      "failed_units": []
+    },
+    "digitimes_tw_rss": {
+      "units": 5,
+      "succeeded": 5,
+      "errors": {},
+      "failed_units": []
+    },
+    "doe_energy_news": {
+      "units": 7,
+      "succeeded": 5,
+      "errors": {
+        "CANCELLED": 2
+      },
+      "failed_units": [
+        {
+          "binding": "BE:doe_energy_news",
+          "unit": "FEED:7977bdcae7432b207598cbbc",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.258653+00:00"
+        },
+        {
+          "binding": "CEG:doe_energy_news",
+          "unit": "FEED:7977bdcae7432b207598cbbc",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.258653+00:00"
+        }
+      ]
+    },
+    "finnhub_company_news": {
+      "units": 17,
+      "succeeded": 10,
+      "errors": {
+        "CANCELLED": 7
+      },
+      "failed_units": [
+        {
+          "binding": "INTC:finnhub_company_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:53.911512+00:00"
+        },
+        {
+          "binding": "NBIS:finnhub_company_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:54.802177+00:00"
+        },
+        {
+          "binding": "RKLB:finnhub_company_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:02.377889+00:00"
+        },
+        {
+          "binding": "SNOW:finnhub_company_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:55.691445+00:00"
+        },
+        {
+          "binding": "COIN:finnhub_company_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:05.042093+00:00"
+        },
+        {
+          "binding": "PRAX:finnhub_company_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:59.223140+00:00"
+        },
+        {
+          "binding": "SECZ:finnhub_company_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.853813+00:00"
+        }
+      ]
+    },
+    "ibkr_news": {
+      "units": 18,
+      "succeeded": 16,
+      "errors": {
+        "CANCELLED": 2
+      },
+      "failed_units": [
+        {
+          "binding": "INTC:ibkr_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:09.730174+00:00"
+        },
+        {
+          "binding": "UAMY:ibkr_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.034802+00:00"
+        }
+      ]
+    },
+    "investing_ticker_news": {
+      "units": 13,
+      "succeeded": 13,
+      "errors": {},
+      "failed_units": []
+    },
+    "investorshub_ticker_news": {
+      "units": 13,
+      "succeeded": 13,
+      "errors": {},
+      "failed_units": []
+    },
+    "power_engineering_energy": {
+      "units": 7,
+      "succeeded": 3,
+      "errors": {
+        "CANCELLED": 4
+      },
+      "failed_units": [
+        {
+          "binding": "BE:power_engineering_energy",
+          "unit": "FEED:400f9d2cc69c1b3f88094a48",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:04.600488+00:00"
+        },
+        {
+          "binding": "BE:power_engineering_energy",
+          "unit": "FEED:d0de8f7c3d7a516320f92e4d",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:16.378978+00:00"
+        },
+        {
+          "binding": "CEG:power_engineering_energy",
+          "unit": "FEED:d0de8f7c3d7a516320f92e4d",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:16.378978+00:00"
+        },
+        {
+          "binding": "CEG:power_engineering_energy",
+          "unit": "FEED:1d260e200becdf607e2b4cf7",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:11.963243+00:00"
+        }
+      ]
+    },
+    "power_magazine_energy": {
+      "units": 9,
+      "succeeded": 5,
+      "errors": {
+        "CANCELLED": 4
+      },
+      "failed_units": [
+        {
+          "binding": "BE:power_magazine_energy",
+          "unit": "FEED:6a7ae168d38a67f3cdc374d5",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:19.365936+00:00"
+        },
+        {
+          "binding": "BE:power_magazine_energy",
+          "unit": "FEED:5f57ca2d9bbc49199a5051bb",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:11.448280+00:00"
+        },
+        {
+          "binding": "BE:power_magazine_energy",
+          "unit": "FEED:f0d36bead962ddb9312b970d",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:16.328782+00:00"
+        },
+        {
+          "binding": "CEG:power_magazine_energy",
+          "unit": "FEED:06ac57747b943fda8c48db5c",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:18.167852+00:00"
+        }
+      ]
+    },
+    "sec_edgar": {
+      "units": 18,
+      "succeeded": 18,
+      "errors": {},
+      "failed_units": []
+    },
+    "technews_hardware": {
+      "units": 10,
+      "succeeded": 10,
+      "errors": {},
+      "failed_units": []
+    },
+    "thefly_ticker_news": {
+      "units": 17,
+      "succeeded": 10,
+      "errors": {
+        "CANCELLED": 7
+      },
+      "failed_units": [
+        {
+          "binding": "CEG:thefly_ticker_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:59.956429+00:00"
+        },
+        {
+          "binding": "COHR:thefly_ticker_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:55.447891+00:00"
+        },
+        {
+          "binding": "NBIS:thefly_ticker_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:53.514872+00:00"
+        },
+        {
+          "binding": "ONDS:thefly_ticker_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:59.873058+00:00"
+        },
+        {
+          "binding": "XENE:thefly_ticker_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:04.804271+00:00"
+        },
+        {
+          "binding": "SECZ:thefly_ticker_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:51.714612+00:00"
+        },
+        {
+          "binding": "UAMY:thefly_ticker_news",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:01.757976+00:00"
+        }
+      ]
+    },
+    "tomshardware_rss": {
+      "units": 5,
+      "succeeded": 5,
+      "errors": {},
+      "failed_units": []
+    },
+    "trendforce_news": {
+      "units": 5,
+      "succeeded": 5,
+      "errors": {},
+      "failed_units": []
+    },
+    "trendforce_press_releases": {
+      "units": 5,
+      "succeeded": 5,
+      "errors": {},
+      "failed_units": []
+    },
+    "utility_dive": {
+      "units": 2,
+      "succeeded": 2,
+      "errors": {},
+      "failed_units": []
+    },
+    "wccftech_hardware": {
+      "units": 15,
+      "succeeded": 10,
+      "errors": {
+        "CANCELLED": 5
+      },
+      "failed_units": [
+        {
+          "binding": "BE:wccftech_hardware",
+          "unit": "FEED:61c1a1e5da73c7015919486f",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.005594+00:00"
+        },
+        {
+          "binding": "COHR:wccftech_hardware",
+          "unit": "FEED:61c1a1e5da73c7015919486f",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.005594+00:00"
+        },
+        {
+          "binding": "INTC:wccftech_hardware",
+          "unit": "FEED:61c1a1e5da73c7015919486f",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.005594+00:00"
+        },
+        {
+          "binding": "MU:wccftech_hardware",
+          "unit": "FEED:61c1a1e5da73c7015919486f",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.005594+00:00"
+        },
+        {
+          "binding": "NBIS:wccftech_hardware",
+          "unit": "FEED:61c1a1e5da73c7015919486f",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.005594+00:00"
+        }
+      ]
+    },
+    "yahoo_finance_news": {
+      "units": 39,
+      "succeeded": 39,
+      "errors": {},
+      "failed_units": []
+    },
+    "ans_nuclear_newswire": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "nrc_event_notifications": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "nrc_news_releases": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "world_nuclear_news": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "ctee_semiconductor": {
+      "units": 2,
+      "succeeded": 0,
+      "errors": {
+        "explicit_access_denial": 2
+      },
+      "failed_units": [
+        {
+          "binding": "COHR:ctee_semiconductor",
+          "unit": "SHARED",
+          "code": "explicit_access_denial",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:26:41.664032+00:00"
+        },
+        {
+          "binding": "NBIS:ctee_semiconductor",
+          "unit": "SHARED",
+          "code": "explicit_access_denial",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:26:41.664032+00:00"
+        }
+      ]
+    },
+    "darpa_news": {
+      "units": 5,
+      "succeeded": 5,
+      "errors": {},
+      "failed_units": []
+    },
+    "optical_systems_official_rss": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "sdxcentral_news": {
+      "units": 5,
+      "succeeded": 5,
+      "errors": {},
+      "failed_units": []
+    },
+    "siliconangle_ai": {
+      "units": 5,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 5
+      },
+      "failed_units": [
+        {
+          "binding": "COHR:siliconangle_ai",
+          "unit": "FEED:d9ad55ce52b684e69542146c",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.438235+00:00"
+        },
+        {
+          "binding": "INTC:siliconangle_ai",
+          "unit": "FEED:d9ad55ce52b684e69542146c",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.438235+00:00"
+        },
+        {
+          "binding": "MU:siliconangle_ai",
+          "unit": "FEED:d9ad55ce52b684e69542146c",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.438235+00:00"
+        },
+        {
+          "binding": "NBIS:siliconangle_ai",
+          "unit": "FEED:d9ad55ce52b684e69542146c",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.438235+00:00"
+        },
+        {
+          "binding": "SNOW:siliconangle_ai",
+          "unit": "FEED:d9ad55ce52b684e69542146c",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.438235+00:00"
+        }
+      ]
+    },
+    "venturebeat_ai": {
+      "units": 5,
+      "succeeded": 5,
+      "errors": {},
+      "failed_units": []
+    },
+    "nbis_official_actor_rss": {
+      "units": 2,
+      "succeeded": 1,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "NBIS:nbis_official_actor_rss",
+          "unit": "FEED:aeb6700697f370b901174dd4",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:11.449108+00:00"
+        }
+      ]
+    },
+    "army_news_releases": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "army_news_rss": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "shephard_uncrewed": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "aviationweek_rocketlab": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "breakingdefense_space": {
+      "units": 1,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "RKLB:breakingdefense_space",
+          "unit": "SHARED",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.628104+00:00"
+        }
+      ]
+    },
+    "defensescoop_space": {
+      "units": 1,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "RKLB:defensescoop_space",
+          "unit": "SHARED",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:16.188165+00:00"
+        }
+      ]
+    },
+    "iridium_press_releases": {
+      "units": 1,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "RKLB:iridium_press_releases",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:18.260121+00:00"
+        }
+      ]
+    },
+    "nasa_2026_releases": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "spacecom_launches": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "spacenews_rss": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "ssc_newsroom": {
+      "units": 1,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "RKLB:ssc_newsroom",
+          "unit": "HEAD",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.775966+00:00"
+        }
+      ]
+    },
+    "aws_platform_marketplace_rss": {
+      "units": 3,
+      "succeeded": 2,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "SNOW:aws_platform_marketplace_rss",
+          "unit": "FEED:cabe785f854866d2bf4aa357",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.061821+00:00"
+        }
+      ]
+    },
+    "crn_cloud_security_datacenter": {
+      "units": 3,
+      "succeeded": 2,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "SNOW:crn_cloud_security_datacenter",
+          "unit": "FEED:a518927e703ee73b94eb2ec9",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.197189+00:00"
+        }
+      ]
+    },
+    "enterprise_apps_official_rss": {
+      "units": 5,
+      "succeeded": 2,
+      "errors": {
+        "CANCELLED": 3
+      },
+      "failed_units": [
+        {
+          "binding": "SNOW:enterprise_apps_official_rss",
+          "unit": "FEED:ef7490c95438b64379a1b34c",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:04.412869+00:00"
+        },
+        {
+          "binding": "SNOW:enterprise_apps_official_rss",
+          "unit": "FEED:7ed0468b247f9c1341b56a38",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.498135+00:00"
+        },
+        {
+          "binding": "SNOW:enterprise_apps_official_rss",
+          "unit": "FEED:6fd4b135c003635798486b87",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:16.747513+00:00"
+        }
+      ]
+    },
+    "lakehouse_platform_official_rss": {
+      "units": 2,
+      "succeeded": 1,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "SNOW:lakehouse_platform_official_rss",
+          "unit": "FEED:7f1c72c187c23c51a918cde6",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.546781+00:00"
+        }
+      ]
+    },
+    "register_software_cloud_security": {
+      "units": 3,
+      "succeeded": 2,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "SNOW:register_software_cloud_security",
+          "unit": "FEED:db04ef8e9dbfacc14a4850af",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.491720+00:00"
+        }
+      ]
+    },
+    "siliconangle_software": {
+      "units": 3,
+      "succeeded": 2,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "SNOW:siliconangle_software",
+          "unit": "FEED:bc3ad25f6ad69ad3de6e535b",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.786557+00:00"
+        }
+      ]
+    },
+    "venturebeat_software": {
+      "units": 3,
+      "succeeded": 2,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "SNOW:venturebeat_software",
+          "unit": "FEED:bf9f57a75deb1d399236fecd",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:11.560292+00:00"
+        }
+      ]
+    },
+    "ionq_nautilus_rss": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "ionq_quantum_actors_rss": {
+      "units": 3,
+      "succeeded": 2,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "IONQ:ionq_quantum_actors_rss",
+          "unit": "FEED:682da4c8ce77a705ad9a2575",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:12.481657+00:00"
+        }
+      ]
+    },
+    "national_quantum_initiative": {
+      "units": 1,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "IONQ:national_quantum_initiative",
+          "unit": "FEED:6898b4e46250477b1ffce3d3",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.119114+00:00"
+        }
+      ]
+    },
+    "nist_news": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "nro_press_releases": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "nsf_news": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "quantum_computing_report": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "quantum_insider": {
+      "units": 3,
+      "succeeded": 2,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "IONQ:quantum_insider",
+          "unit": "FEED:730ddc4092a52278da63b348",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:12.305998+00:00"
+        }
+      ]
+    },
+    "etnews_rss": {
+      "units": 5,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 5
+      },
+      "failed_units": [
+        {
+          "binding": "BE:etnews_rss",
+          "unit": "FEED:0fd4ca992c8e3868c4fb1126",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:12.042219+00:00"
+        },
+        {
+          "binding": "COHR:etnews_rss",
+          "unit": "FEED:0fd4ca992c8e3868c4fb1126",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:12.042219+00:00"
+        },
+        {
+          "binding": "INTC:etnews_rss",
+          "unit": "FEED:0fd4ca992c8e3868c4fb1126",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:12.042219+00:00"
+        },
+        {
+          "binding": "MU:etnews_rss",
+          "unit": "FEED:0fd4ca992c8e3868c4fb1126",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:12.042219+00:00"
+        },
+        {
+          "binding": "NBIS:etnews_rss",
+          "unit": "FEED:0fd4ca992c8e3868c4fb1126",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:12.042219+00:00"
+        }
+      ]
+    },
+    "huggingnews_rss": {
+      "units": 5,
+      "succeeded": 5,
+      "errors": {},
+      "failed_units": []
+    },
+    "thelec_semiconductors_rss": {
+      "units": 5,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 5
+      },
+      "failed_units": [
+        {
+          "binding": "BE:thelec_semiconductors_rss",
+          "unit": "FEED:fac62acf437bd04a5df0e157",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.544218+00:00"
+        },
+        {
+          "binding": "COHR:thelec_semiconductors_rss",
+          "unit": "FEED:fac62acf437bd04a5df0e157",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.544218+00:00"
+        },
+        {
+          "binding": "INTC:thelec_semiconductors_rss",
+          "unit": "FEED:fac62acf437bd04a5df0e157",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.544218+00:00"
+        },
+        {
+          "binding": "MU:thelec_semiconductors_rss",
+          "unit": "FEED:fac62acf437bd04a5df0e157",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.544218+00:00"
+        },
+        {
+          "binding": "NBIS:thelec_semiconductors_rss",
+          "unit": "FEED:fac62acf437bd04a5df0e157",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.544218+00:00"
+        }
+      ]
+    },
+    "defensescoop_drones": {
+      "units": 2,
+      "succeeded": 2,
+      "errors": {},
+      "failed_units": []
+    },
+    "dod_contracts": {
+      "units": 2,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 2
+      },
+      "failed_units": [
+        {
+          "binding": "ONDS:dod_contracts",
+          "unit": "FEED:cfae6ba739108534dbac3414",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:15.913281+00:00"
+        },
+        {
+          "binding": "RKLB:dod_contracts",
+          "unit": "FEED:cfae6ba739108534dbac3414",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:15.913281+00:00"
+        }
+      ]
+    },
+    "dod_releases": {
+      "units": 2,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 2
+      },
+      "failed_units": [
+        {
+          "binding": "ONDS:dod_releases",
+          "unit": "FEED:dfc334fc62e359d686dd3b57",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:12.673213+00:00"
+        },
+        {
+          "binding": "RKLB:dod_releases",
+          "unit": "FEED:dfc334fc62e359d686dd3b57",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:12.673213+00:00"
+        }
+      ]
+    },
+    "aviationweek_rss": {
+      "units": 5,
+      "succeeded": 4,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "RKLB:aviationweek_rss",
+          "unit": "FEED:27af3058ede7e42aefe10b96",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:37.149408+00:00"
+        }
+      ]
+    },
+    "unmannedairspace_counteruas": {
+      "units": 2,
+      "succeeded": 1,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "ONDS:unmannedairspace_counteruas",
+          "unit": "FEED:d60ed0d73f369505eeb50f5b",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:15.055896+00:00"
+        }
+      ]
+    },
+    "airspaceforces_space": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "businesswire_massive": {
+      "units": 18,
+      "succeeded": 18,
+      "errors": {},
+      "failed_units": []
+    },
+    "globenewswire_massive": {
+      "units": 34,
+      "succeeded": 17,
+      "errors": {
+        "CANCELLED": 17
+      },
+      "failed_units": [
+        {
+          "binding": "BE:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "CEG:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "COHR:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "INTC:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "MU:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "NBIS:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "ONDS:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "RKLB:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "SNOW:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "IONQ:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "COIN:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "CGEM:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "PRAX:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "RGNX:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "XENE:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "SECZ:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        },
+        {
+          "binding": "USAR:globenewswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.576147+00:00"
+        }
+      ]
+    },
+    "prnewswire_massive": {
+      "units": 17,
+      "succeeded": 17,
+      "errors": {},
+      "failed_units": []
+    },
+    "google_news_search_rss": {
+      "units": 15,
+      "succeeded": 8,
+      "errors": {
+        "CANCELLED": 5,
+        "HTTPStatusError": 2
+      },
+      "failed_units": [
+        {
+          "binding": "IONQ:google_news_search_rss",
+          "unit": "QUERY:c30ccb211fa037e693700756",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:13.736281+00:00"
+        },
+        {
+          "binding": "BE:google_news_search_rss",
+          "unit": "QUERY:1a22893f2e85360707081cb8",
+          "code": "HTTPStatusError",
+          "detail": "HTTPStatusError:Client error '429 Too Many Requests' for url 'https://news.google.com/rss/search?q=%22Bloom+Energy%22+when%3A1d&hl=en-US&gl=US&ceid=US%3Aen'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+          "last_success_at": "2026-11-30T17:31:18.728451+00:00"
+        },
+        {
+          "binding": "NBIS:google_news_search_rss",
+          "unit": "QUERY:c2300c6eef1f4f5b633eb1f2",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:16.971799+00:00"
+        },
+        {
+          "binding": "ONDS:google_news_search_rss",
+          "unit": "QUERY:3470bd15e88c92b419c70d09",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:15.250290+00:00"
+        },
+        {
+          "binding": "COIN:google_news_search_rss",
+          "unit": "QUERY:fdbc730377b86139a5df6fad",
+          "code": "HTTPStatusError",
+          "detail": "HTTPStatusError:Client error '429 Too Many Requests' for url 'https://news.google.com/rss/search?q=Coinbase+when%3A1d&hl=en-US&gl=US&ceid=US%3Aen'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+          "last_success_at": "2026-11-30T17:31:03.917695+00:00"
+        },
+        {
+          "binding": "USAR:google_news_search_rss",
+          "unit": "QUERY:4de5a251d8df2cf488cb4240",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:11.646139+00:00"
+        },
+        {
+          "binding": "SECZ:google_news_search_rss",
+          "unit": "QUERY:80696b4e3edcb1c25c2a9493",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.316496+00:00"
+        }
+      ]
+    },
+    "reuters_site_search": {
+      "units": 13,
+      "succeeded": 13,
+      "errors": {},
+      "failed_units": []
+    },
+    "access_newswire_massive": {
+      "units": 18,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 18
+      },
+      "failed_units": [
+        {
+          "binding": "BE:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "CEG:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "COHR:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "INTC:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "MU:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "NBIS:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "ONDS:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "RKLB:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "SNOW:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "IONQ:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "COIN:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "CGEM:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "PRAX:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "RGNX:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "XENE:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "SECZ:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "UAMY:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        },
+        {
+          "binding": "USAR:access_newswire_massive",
+          "unit": "WIRE:listing",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:56.224374+00:00"
+        }
+      ]
+    },
+    "tmx_newsfile_massive": {
+      "units": 17,
+      "succeeded": 17,
+      "errors": {},
+      "failed_units": []
+    },
+    "bloomberg_massive": {
+      "units": 26,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 26
+      },
+      "failed_units": [
+        {
+          "binding": "BE:bloomberg_massive",
+          "unit": "WIRE:realtime",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:31:05.169219+00:00"
+        },
+        {
+          "binding": "CEG:bloomberg_massive",
+          "unit": "WIRE:realtime",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:31:05.169219+00:00"
+        },
+        {
+          "binding": "COHR:bloomberg_massive",
+          "unit": "WIRE:realtime",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:31:05.169219+00:00"
+        },
+        {
+          "binding": "INTC:bloomberg_massive",
+          "unit": "WIRE:realtime",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:31:05.169219+00:00"
+        },
+        {
+          "binding": "IONQ:bloomberg_massive",
+          "unit": "WIRE:realtime",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:31:05.169219+00:00"
+        },
+        {
+          "binding": "MU:bloomberg_massive",
+          "unit": "WIRE:realtime",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:31:05.169219+00:00"
+        },
+        {
+          "binding": "NBIS:bloomberg_massive",
+          "unit": "WIRE:realtime",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:31:05.169219+00:00"
+        },
+        {
+          "binding": "ONDS:bloomberg_massive",
+          "unit": "WIRE:realtime",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:31:05.169219+00:00"
+        },
+        {
+          "binding": "RKLB:bloomberg_massive",
+          "unit": "WIRE:realtime",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:31:05.169219+00:00"
+        },
+        {
+          "binding": "SNOW:bloomberg_massive",
+          "unit": "WIRE:realtime",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:31:05.169219+00:00"
+        },
+        {
+          "binding": "BE:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:30:04.930710+00:00"
+        },
+        {
+          "binding": "CEG:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:30:04.930710+00:00"
+        },
+        {
+          "binding": "COHR:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:30:04.930710+00:00"
+        },
+        {
+          "binding": "INTC:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:30:04.930710+00:00"
+        },
+        {
+          "binding": "IONQ:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:30:04.930710+00:00"
+        },
+        {
+          "binding": "MU:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:30:04.930710+00:00"
+        },
+        {
+          "binding": "NBIS:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:30:04.930710+00:00"
+        },
+        {
+          "binding": "ONDS:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:30:04.930710+00:00"
+        },
+        {
+          "binding": "RKLB:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:30:04.930710+00:00"
+        },
+        {
+          "binding": "SNOW:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:30:04.930710+00:00"
+        },
+        {
+          "binding": "COIN:bloomberg_massive",
+          "unit": "WIRE:realtime",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:31:05.169219+00:00"
+        },
+        {
+          "binding": "COIN:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:30:04.930710+00:00"
+        },
+        {
+          "binding": "SECZ:bloomberg_massive",
+          "unit": "WIRE:realtime",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:31:05.169219+00:00"
+        },
+        {
+          "binding": "SECZ:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:30:04.930710+00:00"
+        },
+        {
+          "binding": "USAR:bloomberg_massive",
+          "unit": "WIRE:realtime",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:31:05.169219+00:00"
+        },
+        {
+          "binding": "USAR:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "CANCELLED",
+          "detail": "ValueError:bloomberg_latest_http_403",
+          "last_success_at": "2026-11-30T17:30:04.930710+00:00"
+        }
+      ]
+    },
+    "bankingdive_fintech": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "bleepingcomputer_crypto": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "cftc_press_releases": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "cftc_trading_rules": {
+      "units": 2,
+      "succeeded": 1,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "COIN:cftc_trading_rules",
+          "unit": "FEED:bcf2433029e7478ea8756969",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:18.522816+00:00"
+        }
+      ]
+    },
+    "coindesk_crypto": {
+      "units": 6,
+      "succeeded": 4,
+      "errors": {
+        "CANCELLED": 2
+      },
+      "failed_units": [
+        {
+          "binding": "COIN:coindesk_crypto",
+          "unit": "FEED:7160fdf703dc781f07cd2d72",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:15.737911+00:00"
+        },
+        {
+          "binding": "SECZ:coindesk_crypto",
+          "unit": "FEED:7160fdf703dc781f07cd2d72",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:15.737911+00:00"
+        }
+      ]
+    },
+    "cointelegraph_crypto": {
+      "units": 3,
+      "succeeded": 2,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "COIN:cointelegraph_crypto",
+          "unit": "FEED:b074e264dba77e5ddb7cc554",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.187736+00:00"
+        }
+      ]
+    },
+    "decrypt_crypto": {
+      "units": 4,
+      "succeeded": 2,
+      "errors": {
+        "CANCELLED": 2
+      },
+      "failed_units": [
+        {
+          "binding": "COIN:decrypt_crypto",
+          "unit": "FEED:b3c29a57ec02846f6ffec338",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:20.793909+00:00"
+        },
+        {
+          "binding": "COIN:decrypt_crypto",
+          "unit": "FEED:193e30efdd41bbea36239012",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.198883+00:00"
+        }
+      ]
+    },
+    "ledgerinsights_news": {
+      "units": 2,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 2
+      },
+      "failed_units": [
+        {
+          "binding": "COIN:ledgerinsights_news",
+          "unit": "FEED:36e087cc190f096b6d3d2202",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:13.459003+00:00"
+        },
+        {
+          "binding": "SECZ:ledgerinsights_news",
+          "unit": "FEED:36e087cc190f096b6d3d2202",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:13.459003+00:00"
+        }
+      ]
+    },
+    "occ_newsroom": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    },
+    "rg_prediction_markets": {
+      "units": 1,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "COIN:rg_prediction_markets",
+          "unit": "FEED:3eeb03123c612f98f15e9d7a",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:13.984566+00:00"
+        }
+      ]
+    },
+    "sbcamericas_prediction_markets": {
+      "units": 1,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "COIN:sbcamericas_prediction_markets",
+          "unit": "FEED:ccfddd3eab835c4986e50091",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:16.274800+00:00"
+        }
+      ]
+    },
+    "theblock_crypto": {
+      "units": 2,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 2
+      },
+      "failed_units": [
+        {
+          "binding": "COIN:theblock_crypto",
+          "unit": "FEED:142668d953dc6d8176303274",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:11.760100+00:00"
+        },
+        {
+          "binding": "SECZ:theblock_crypto",
+          "unit": "FEED:142668d953dc6d8176303274",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:11.760100+00:00"
+        }
+      ]
+    },
+    "thedefiant_fintech_regulation": {
+      "units": 2,
+      "succeeded": 1,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "COIN:thedefiant_fintech_regulation",
+          "unit": "FEED:8ad60888772c17eadc58dad1",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:16.133101+00:00"
+        }
+      ]
+    },
+    "unchained_crypto": {
+      "units": 6,
+      "succeeded": 4,
+      "errors": {
+        "CANCELLED": 2
+      },
+      "failed_units": [
+        {
+          "binding": "COIN:unchained_crypto",
+          "unit": "FEED:61a7bc62f6df9fd0cdad0c45",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:15.622333+00:00"
+        },
+        {
+          "binding": "SECZ:unchained_crypto",
+          "unit": "FEED:61a7bc62f6df9fd0cdad0c45",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:15.622333+00:00"
+        }
+      ]
+    },
+    "calcalist_search": {
+      "units": 3,
+      "succeeded": 3,
+      "errors": {},
+      "failed_units": []
+    },
+    "endpoints_biopharma": {
+      "units": 4,
+      "succeeded": 4,
+      "errors": {},
+      "failed_units": []
+    },
+    "fda_release": {
+      "units": 12,
+      "succeeded": 8,
+      "errors": {
+        "CANCELLED": 4
+      },
+      "failed_units": [
+        {
+          "binding": "CGEM:fda_release",
+          "unit": "FEED:5033b942e061b9c4f6a4bc70",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.297114+00:00"
+        },
+        {
+          "binding": "PRAX:fda_release",
+          "unit": "FEED:5033b942e061b9c4f6a4bc70",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.297114+00:00"
+        },
+        {
+          "binding": "RGNX:fda_release",
+          "unit": "FEED:5033b942e061b9c4f6a4bc70",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.297114+00:00"
+        },
+        {
+          "binding": "XENE:fda_release",
+          "unit": "FEED:5033b942e061b9c4f6a4bc70",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:10.297114+00:00"
+        }
+      ]
+    },
+    "fiercebiotech_biotech": {
+      "units": 4,
+      "succeeded": 4,
+      "errors": {},
+      "failed_units": []
+    },
+    "stat_biotech_trials": {
+      "units": 8,
+      "succeeded": 4,
+      "errors": {
+        "CANCELLED": 4
+      },
+      "failed_units": [
+        {
+          "binding": "CGEM:stat_biotech_trials",
+          "unit": "FEED:bb27b609a4e254d89514e856",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.524410+00:00"
+        },
+        {
+          "binding": "PRAX:stat_biotech_trials",
+          "unit": "FEED:bb27b609a4e254d89514e856",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.524410+00:00"
+        },
+        {
+          "binding": "RGNX:stat_biotech_trials",
+          "unit": "FEED:bb27b609a4e254d89514e856",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.524410+00:00"
+        },
+        {
+          "binding": "XENE:stat_biotech_trials",
+          "unit": "FEED:bb27b609a4e254d89514e856",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:17.524410+00:00"
+        }
+      ]
+    },
+    "taiho_press_releases": {
+      "units": 1,
+      "succeeded": 0,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "CGEM:taiho_press_releases",
+          "unit": "FEED:f6616886c02e0e0040996aec",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:03.953094+00:00"
+        }
+      ]
+    },
+    "quantum_zeitgeist": {
+      "units": 5,
+      "succeeded": 4,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "IONQ:quantum_zeitgeist",
+          "unit": "FEED:f1cc2e7f45d6071673a03f87",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:30:36.242205+00:00"
+        }
+      ]
+    },
+    "marketsmedia_exchanges": {
+      "units": 4,
+      "succeeded": 4,
+      "errors": {},
+      "failed_units": []
+    },
+    "sec_crypto_newsroom": {
+      "units": 4,
+      "succeeded": 3,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "COIN:sec_crypto_newsroom",
+          "unit": "FEED:cf464f6069e8e349cc36d995",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:14.170008+00:00"
+        }
+      ]
+    },
+    "sifma_advocacy_press": {
+      "units": 4,
+      "succeeded": 3,
+      "errors": {
+        "CANCELLED": 1
+      },
+      "failed_units": [
+        {
+          "binding": "SECZ:sifma_advocacy_press",
+          "unit": "FEED:e2ad72d102f89e0ca4b71b1d",
+          "code": "CANCELLED",
+          "detail": null,
+          "last_success_at": "2026-11-30T17:31:15.894960+00:00"
+        }
+      ]
+    },
+    "exchange_infrastructure_press": {
+      "units": 2,
+      "succeeded": 2,
+      "errors": {},
+      "failed_units": []
+    },
+    "tzero_press_releases": {
+      "units": 1,
+      "succeeded": 1,
+      "errors": {},
+      "failed_units": []
+    }
+  },
+  "cycles": [],
+  "proofs": [],
+  "focus": [
+    {
+      "binding": "SNOW:investorshub_ticker_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:57.707000+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:30:56.205846+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:05.142960+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:30:04.924073+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:26.392962+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:30:56.530410+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:40.473806+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:39.815239+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:tmx_newsfile_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:11.196194+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:coindesk_crypto",
+      "unit": "FEED:57a4a8a6cda40933f05e9e30",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:55.386372+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:coindesk_crypto",
+      "unit": "FEED:accc333c7d9a34bbd72094a7",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:56.741690+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:coindesk_crypto",
+      "unit": "FEED:7160fdf703dc781f07cd2d72",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:15.621348+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:ledgerinsights_news",
+      "unit": "FEED:36e087cc190f096b6d3d2202",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:13.455193+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:marketsmedia_exchanges",
+      "unit": "FEED:303b3b2ff95e4b9f7f62babc",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:58.763649+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:marketsmedia_exchanges",
+      "unit": "FEED:f230552d85aa5a6b16465181",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:15.908340+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:theblock_crypto",
+      "unit": "FEED:142668d953dc6d8176303274",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:11.739076+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:unchained_crypto",
+      "unit": "FEED:b8b643f559a9671e8cd1a105",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:59.519477+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:unchained_crypto",
+      "unit": "FEED:5eba37153e07e0361bd45aa4",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:59.737037+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:unchained_crypto",
+      "unit": "FEED:61a7bc62f6df9fd0cdad0c45",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:15.600186+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:17.740038+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:19.113089+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:benzinga_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:49.056677+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:corporate_ir_press_releases",
+      "unit": "IR:secz.press",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:10.057150+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:exchange_infrastructure_press",
+      "unit": "FEED:e5d4f07bb148fc382cf589dc",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:09.196118+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:exchange_infrastructure_press",
+      "unit": "FEED:b751ba3e881c7530b8f42250",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:18.869615+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:finnhub_company_news",
+      "unit": "HEAD",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:30:56.853302+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:ibkr_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:09.404864+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:investing_ticker_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:56.531000+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:investorshub_ticker_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:12.191000+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:sec_crypto_newsroom",
+      "unit": "FEED:cf464f6069e8e349cc36d995",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:08.639259+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:sec_crypto_newsroom",
+      "unit": "FEED:17015ee9c7608dac50801d12",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:13.372354+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:sec_edgar",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:08.929029+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:sifma_advocacy_press",
+      "unit": "FEED:e2ad72d102f89e0ca4b71b1d",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:15.885083+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:sifma_advocacy_press",
+      "unit": "FEED:b21c2b49320be7845d3dad03",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:10.147626+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:thefly_ticker_news",
+      "unit": "HEAD",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:30:51.678588+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:tzero_press_releases",
+      "unit": "FEED:1f609c9f1fc358b7c5e08b50",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:13.696522+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:yahoo_finance_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:03.826246+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:yahoo_finance_news",
+      "unit": "SUPPLEMENT_HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:50.123000+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:yahoo_finance_news",
+      "unit": "GRAPHQL_HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:13.978695+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "UAMY:ibkr_news",
+      "unit": "HEAD",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:10.024152+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "UAMY:sec_edgar",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:09.430478+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:07.698110+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "USAR:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:07.134782+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "USAR:benzinga_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:51.770022+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:finnhub_company_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:45.215568+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:ibkr_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:12.268366+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:investing_ticker_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:11.034000+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:investorshub_ticker_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:10.309000+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:sec_edgar",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:13.927977+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:yahoo_finance_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:47.074998+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:yahoo_finance_news",
+      "unit": "SUPPLEMENT_HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:08.187000+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:yahoo_finance_news",
+      "unit": "GRAPHQL_HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:01.683965+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "UAMY:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:30:56.205846+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "USAR:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:30:56.205846+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "USAR:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:05.142960+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "USAR:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:30:04.924073+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "UAMY:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:26.392962+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:26.392962+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:30:56.530410+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "USAR:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:40.473806+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:39.815239+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:tmx_newsfile_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:11.196194+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "UAMY:thefly_ticker_news",
+      "unit": "HEAD",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:01.714323+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "USAR:thefly_ticker_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:45.768136+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:google_news_search_rss",
+      "unit": "QUERY:4de5a251d8df2cf488cb4240",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:11.632879+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "USAR:reuters_site_search",
+      "unit": "QUERY:997c23cc1fff8f67587b712b",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:32:05.156000+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "UAMY:corporate_ir_press_releases",
+      "unit": "IR:uamy.press",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:45.249507+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "USAR:corporate_ir_press_releases",
+      "unit": "IR:usar.press",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:45.187483+00:00",
+      "last_error_code": null
+    },
+    {
+      "binding": "SECZ:google_news_search_rss",
+      "unit": "QUERY:80696b4e3edcb1c25c2a9493",
+      "status": "failed",
+      "last_capture_at": "2026-11-30T17:31:10.268887+00:00",
+      "last_error_code": "CANCELLED"
+    },
+    {
+      "binding": "SECZ:reuters_site_search",
+      "unit": "QUERY:f70e8d944a944fb1e7326afc",
+      "status": "succeeded",
+      "last_capture_at": "2026-11-30T17:31:40.969000+00:00",
+      "last_error_code": null
+    }
+  ],
+  "x_stream": {
+    "state": "CONNECTED",
+    "accounts": [
+      "bloom_energy",
+      "coherentcorp",
+      "coinbase",
+      "constellationeg",
+      "cullinantx",
+      "faryarshirzad",
+      "intel",
+      "ionq_inc",
+      "microntech",
+      "nebiusai",
+      "nyse_uamy",
+      "ondasholdings",
+      "praxismedicines",
+      "regenxbio",
+      "rocketlab",
+      "securitize",
+      "snowflake",
+      "usarareearth",
+      "xenonpharma"
+    ],
+    "http_status": 200,
+    "received": 0,
+    "error": null,
+    "provider_keepalive_at": "2026-11-30T17:32:00.676859+00:00"
+  }
+}

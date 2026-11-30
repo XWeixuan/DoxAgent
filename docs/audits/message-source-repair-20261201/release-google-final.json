@@ -1,0 +1,7 @@
+{
+  "commit": "af16c0c4f6e6d0ccc22f3cc0948ba1a4e57f3290",
+  "roles": {
+    "v2-message-collector": "sha256:9acd76aeefa2b7c00ec320d07b0318135cc6f03acded703ca40a70884e38a2b9",
+    "v2-content-enrichment": "sha256:99b2210b3d3070b0c424010a04f4fd464c3aa4e8e630ba532422c467be5d8d9c"
+  }
+}

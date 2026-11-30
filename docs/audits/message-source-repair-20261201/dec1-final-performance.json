@@ -1,0 +1,2867 @@
+{
+  "since": "2026-11-30T16:00:00+00:00",
+  "until": "2026-11-30T17:43:42.596379+00:00",
+  "queried_at": "2026-11-30T17:44:07.435201+00:00",
+  "sources": {
+    "digitimes_semiconductors": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "ctee_semiconductor": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "spacenews_rss": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "calcalist_search": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "reuters_site_search": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "x_official_posts": {
+      "processing": {
+        "n": 1,
+        "mean": 0.662804,
+        "p95": 0.662804
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 6.028611,
+        "p95": 6.028611
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "aviationweek_rss": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "airspaceforces_space": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "ans_nuclear_newswire": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 1.795501,
+        "p95": 1.795501
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "army_news_releases": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "army_news_rss": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "aviationweek_rocketlab": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "aws_platform_marketplace_rss": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "barrons_ticker_news": {
+      "processing": {
+        "n": 3,
+        "mean": 6.8345856666666664,
+        "p95": 9.751936
+      },
+      "publisher_to_bus": {
+        "n": 3,
+        "mean": 144.41369166666667,
+        "p95": 227.845826
+      },
+      "first_body_results": {
+        "n": 3,
+        "mean": 6.603547333333334,
+        "p95": 9.582879
+      },
+      "body_total": 3,
+      "body_full": 2,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 3,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "benzinga_news": {
+      "processing": {
+        "n": 1,
+        "mean": 2.585604,
+        "p95": 2.585604
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 10.544912,
+        "p95": 10.544912
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 2.23097,
+        "p95": 2.23097
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "breakingdefense_space": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "canary_media": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "crn_cloud_security_datacenter": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "darpa_news": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "data_center_frontier": {
+      "processing": {
+        "n": 1,
+        "mean": 3.451714,
+        "p95": 3.451714
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 32.947135,
+        "p95": 32.947135
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 3.150824,
+        "p95": 3.150824
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "dcd_energy_ticker": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "dcd_infrastructure_rss": {
+      "processing": {
+        "n": 8,
+        "mean": 3.2081779999999998,
+        "p95": 4.617738
+      },
+      "publisher_to_bus": {
+        "n": 8,
+        "mean": 138.272123625,
+        "p95": 262.318944
+      },
+      "first_body_results": {
+        "n": 8,
+        "mean": 2.8216475,
+        "p95": 4.404242
+      },
+      "body_total": 8,
+      "body_full": 8,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 8,
+        "content_update": 1,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "defensescoop_drones": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "defensescoop_space": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "digitimes_tw_rss": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "dod_contracts": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "dod_releases": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "doe_energy_news": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "enterprise_apps_official_rss": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "etnews_rss": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "finnhub_company_news": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 18.75884,
+        "p95": 18.75884
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "ibkr_news": {
+      "processing": {
+        "n": 12,
+        "mean": 8.174361416666667,
+        "p95": 17.860625
+      },
+      "publisher_to_bus": {
+        "n": 12,
+        "mean": 80.9711865,
+        "p95": 578.31304
+      },
+      "first_body_results": {
+        "n": 13,
+        "mean": 7.4249051538461535,
+        "p95": 17.545364
+      },
+      "body_total": 12,
+      "body_full": 12,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 12,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "investing_ticker_news": {
+      "processing": {
+        "n": 2,
+        "mean": 9.7529625,
+        "p95": 12.751841
+      },
+      "publisher_to_bus": {
+        "n": 2,
+        "mean": 35.8139625,
+        "p95": 57.251084
+      },
+      "first_body_results": {
+        "n": 2,
+        "mean": 9.5134705,
+        "p95": 12.479506
+      },
+      "body_total": 2,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 2,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "investorshub_ticker_news": {
+      "processing": {
+        "n": 2,
+        "mean": 12.647226,
+        "p95": 17.90469
+      },
+      "publisher_to_bus": {
+        "n": 2,
+        "mean": 278.660726,
+        "p95": 461.89269
+      },
+      "first_body_results": {
+        "n": 2,
+        "mean": 12.21765,
+        "p95": 17.565376
+      },
+      "body_total": 2,
+      "body_full": 2,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 2,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "ionq_nautilus_rss": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "ionq_quantum_actors_rss": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "iridium_press_releases": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "lakehouse_platform_official_rss": {
+      "processing": {
+        "n": 1,
+        "mean": 4.995956,
+        "p95": 4.995956
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 34.791928,
+        "p95": 34.791928
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 4.564943,
+        "p95": 4.564943
+      },
+      "body_total": 1,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "nasa_2026_releases": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "national_quantum_initiative": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "nbis_official_actor_rss": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "nist_news": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "nrc_event_notifications": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "nrc_news_releases": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "nro_press_releases": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "nsf_news": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "optical_systems_official_rss": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "power_engineering_energy": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "power_magazine_energy": {
+      "processing": {
+        "n": 1,
+        "mean": 4.170197,
+        "p95": 4.170197
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 9.561237,
+        "p95": 9.561237
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 3.851656,
+        "p95": 3.851656
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "quantum_computing_report": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "quantum_insider": {
+      "processing": {
+        "n": 1,
+        "mean": 2.748105,
+        "p95": 2.748105
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 7.89073,
+        "p95": 7.89073
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 2.341828,
+        "p95": 2.341828
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "register_software_cloud_security": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 1.923912,
+        "p95": 1.923912
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "sdxcentral_news": {
+      "processing": {
+        "n": 1,
+        "mean": 7.131114,
+        "p95": 7.131114
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 2,
+        "mean": 5.556502,
+        "p95": 6.967174
+      },
+      "body_total": 2,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "sec_edgar": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "shephard_uncrewed": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "siliconangle_ai": {
+      "processing": {
+        "n": 1,
+        "mean": 2.697425,
+        "p95": 2.697425
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 20.305294,
+        "p95": 20.305294
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 2.392146,
+        "p95": 2.392146
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "siliconangle_software": {
+      "processing": {
+        "n": 1,
+        "mean": 3.215142,
+        "p95": 3.215142
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 22.155032,
+        "p95": 22.155032
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 2.706468,
+        "p95": 2.706468
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "spacecom_launches": {
+      "processing": {
+        "n": 1,
+        "mean": 2.65127,
+        "p95": 2.65127
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 243.724708,
+        "p95": 243.724708
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 2.264207,
+        "p95": 2.264207
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "ssc_newsroom": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "thefly_ticker_news": {
+      "processing": {
+        "n": 3,
+        "mean": 1.237554,
+        "p95": 1.490478
+      },
+      "publisher_to_bus": {
+        "n": 3,
+        "mean": 99.92297633333332,
+        "p95": 134.794545
+      },
+      "first_body_results": {
+        "n": 3,
+        "mean": 0.9212996666666666,
+        "p95": 1.127695
+      },
+      "body_total": 3,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 3,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "thelec_semiconductors_rss": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "trendforce_news": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "trendforce_press_releases": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "unmannedairspace_counteruas": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "utility_dive": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "venturebeat_ai": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "venturebeat_software": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "wccftech_hardware": {
+      "processing": {
+        "n": 1,
+        "mean": 2.112842,
+        "p95": 2.112842
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 72.524077,
+        "p95": 72.524077
+      },
+      "first_body_results": {
+        "n": 2,
+        "mean": 1.598553,
+        "p95": 1.68324
+      },
+      "body_total": 2,
+      "body_full": 2,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "world_nuclear_news": {
+      "processing": {
+        "n": 1,
+        "mean": 2.590287,
+        "p95": 2.590287
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 2.213436,
+        "p95": 2.213436
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "yahoo_finance_news": {
+      "processing": {
+        "n": 10,
+        "mean": 6.0409223999999995,
+        "p95": 26.67195
+      },
+      "publisher_to_bus": {
+        "n": 11,
+        "mean": 493.9090977272727,
+        "p95": 1735.443049
+      },
+      "first_body_results": {
+        "n": 12,
+        "mean": 5.492399249999999,
+        "p95": 26.242709
+      },
+      "body_total": 12,
+      "body_full": 10,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 11,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "businesswire_massive": {
+      "processing": {
+        "n": 1,
+        "mean": 3.695016,
+        "p95": 3.695016
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 63.163749,
+        "p95": 63.163749
+      },
+      "first_body_results": {
+        "n": 54,
+        "mean": 5.298539092592593,
+        "p95": 16.345231
+      },
+      "body_total": 54,
+      "body_full": 45,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "prnewswire_massive": {
+      "processing": {
+        "n": 7,
+        "mean": 2.9142608571428568,
+        "p95": 7.64619
+      },
+      "publisher_to_bus": {
+        "n": 8,
+        "mean": 117.56862225,
+        "p95": 171.62856
+      },
+      "first_body_results": {
+        "n": 76,
+        "mean": 2.4673299473684214,
+        "p95": 7.145588
+      },
+      "body_total": 77,
+      "body_full": 77,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 8,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "globenewswire_massive": {
+      "processing": {
+        "n": 10,
+        "mean": 5.2448569,
+        "p95": 17.480288
+      },
+      "publisher_to_bus": {
+        "n": 10,
+        "mean": 104.6772769,
+        "p95": 141.548845
+      },
+      "first_body_results": {
+        "n": 149,
+        "mean": 4.524880302013422,
+        "p95": 13.713543
+      },
+      "body_total": 149,
+      "body_full": 142,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 10,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "access_newswire_massive": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 18,
+        "mean": 2.2655347777777783,
+        "p95": 4.108504
+      },
+      "body_total": 18,
+      "body_full": 18,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "tmx_newsfile_massive": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 25,
+        "mean": 102.16075444,
+        "p95": 285.741136
+      },
+      "body_total": 25,
+      "body_full": 20,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "bloomberg_massive": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 16,
+        "mean": 3.93485125,
+        "p95": 19.977964
+      },
+      "body_total": 16,
+      "body_full": 10,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 1,
+        "capability_resume": 7,
+        "legacy_recovery": 0
+      }
+    },
+    "theblock_crypto": {
+      "processing": {
+        "n": 1,
+        "mean": 2.631926,
+        "p95": 2.631926
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 31.953818,
+        "p95": 31.953818
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 1.606821,
+        "p95": 1.606821
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "coindesk_crypto": {
+      "processing": {
+        "n": 1,
+        "mean": 2.996348,
+        "p95": 2.996348
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 278.065677,
+        "p95": 278.065677
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 2.233429,
+        "p95": 2.233429
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "rg_prediction_markets": {
+      "processing": {
+        "n": 2,
+        "mean": 3.8104185,
+        "p95": 3.860962
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 2,
+        "mean": 3.5720435000000004,
+        "p95": 3.681512
+      },
+      "body_total": 2,
+      "body_full": 2,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 2,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "unchained_crypto": {
+      "processing": {
+        "n": 1,
+        "mean": 2.230596,
+        "p95": 2.230596
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 113.477619,
+        "p95": 113.477619
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 1.901397,
+        "p95": 1.901397
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "decrypt_crypto": {
+      "processing": {
+        "n": 1,
+        "mean": 1.452576,
+        "p95": 1.452576
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 23.681262,
+        "p95": 23.681262
+      },
+      "first_body_results": {
+        "n": 3,
+        "mean": 1.3178026666666667,
+        "p95": 1.868589
+      },
+      "body_total": 3,
+      "body_full": 2,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "cointelegraph_crypto": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "bankingdive_fintech": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "bleepingcomputer_crypto": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "sbcamericas_prediction_markets": {
+      "processing": {
+        "n": 1,
+        "mean": 1.148495,
+        "p95": 1.148495
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 19.856599,
+        "p95": 19.856599
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 0.687549,
+        "p95": 0.687549
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "ledgerinsights_news": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "thedefiant_fintech_regulation": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 2,
+        "mean": 3.7308445,
+        "p95": 4.346047
+      },
+      "body_total": 2,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "cftc_trading_rules": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "cftc_press_releases": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "occ_newsroom": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "fda_release": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "endpoints_biopharma": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 4,
+        "mean": 1.31310825,
+        "p95": 2.273793
+      },
+      "body_total": 4,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "fiercebiotech_biotech": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "stat_biotech_trials": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "hkex_akeso": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "akeso_press_releases": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "taiho_press_releases": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "ash_cullinan": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "aes_abstract_search": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "google_news_search_rss": {
+      "processing": {
+        "n": 19,
+        "mean": 2.0956112105263163,
+        "p95": 4.100121
+      },
+      "publisher_to_bus": {
+        "n": 20,
+        "mean": 430.60453780000006,
+        "p95": 1204.004655
+      },
+      "first_body_results": {
+        "n": 29,
+        "mean": 1.5961547931034483,
+        "p95": 3.385238
+      },
+      "body_total": 29,
+      "body_full": 4,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 20,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "huggingnews_rss": {
+      "processing": {
+        "n": 5,
+        "mean": 3.6772346,
+        "p95": 4.948401
+      },
+      "publisher_to_bus": {
+        "n": 5,
+        "mean": 19.364856,
+        "p95": 28.942902
+      },
+      "first_body_results": {
+        "n": 16,
+        "mean": 5.1091951875,
+        "p95": 19.59963
+      },
+      "body_total": 16,
+      "body_full": 11,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 5,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "quantum_zeitgeist": {
+      "processing": {
+        "n": 1,
+        "mean": 3.450472,
+        "p95": 3.450472
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 47.263281,
+        "p95": 47.263281
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 2.9641,
+        "p95": 2.9641
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "technews_hardware": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "tomshardware_rss": {
+      "processing": {
+        "n": 3,
+        "mean": 2.989827333333333,
+        "p95": 3.458231
+      },
+      "publisher_to_bus": {
+        "n": 3,
+        "mean": 193.40557466666667,
+        "p95": 320.297884
+      },
+      "first_body_results": {
+        "n": 4,
+        "mean": 2.769291,
+        "p95": 3.322186
+      },
+      "body_total": 4,
+      "body_full": 4,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 3,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "sec_crypto_newsroom": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "marketsmedia_exchanges": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "sifma_advocacy_press": {
+      "processing": {
+        "n": 1,
+        "mean": 11.337027,
+        "p95": 11.337027
+      },
+      "publisher_to_bus": {
+        "n": 1,
+        "mean": 18.661008,
+        "p95": 18.661008
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 11.019648,
+        "p95": 11.019648
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "exchange_infrastructure_press": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "tzero_press_releases": {
+      "processing": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "body_total": 0,
+      "body_full": 0,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 0,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    },
+    "corporate_ir_press_releases": {
+      "processing": {
+        "n": 1,
+        "mean": 1.104907,
+        "p95": 1.104907
+      },
+      "publisher_to_bus": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      },
+      "first_body_results": {
+        "n": 1,
+        "mean": 0.731023,
+        "p95": 0.731023
+      },
+      "body_total": 1,
+      "body_full": 1,
+      "body_pending": 0,
+      "publication_classes": {
+        "realtime": 1,
+        "content_update": 0,
+        "capability_resume": 0,
+        "legacy_recovery": 0
+      }
+    }
+  }
+}
