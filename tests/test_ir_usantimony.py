@@ -11,7 +11,7 @@ def test_only_dated_company_press_rows_are_admitted():
         allowed_article_hosts=['usantimony.com'])
     def card(date, title, url):
         return f'<div class="elementor-element e-con-full e-flex e-con e-child"><div class="elementor-widget elementor-widget-heading"><div class="elementor-heading-title">{date}</div></div><div class="elementor-widget elementor-widget-heading"><div><a href="{url}">{title}</a></div></div></div>'
-    raw='<html><title>Investors</title>'+card('November 12, 2026','Quarterly results','/wp-content/uploads/2026/results.pdf')+card('Investor Presentation','Presentation','/wp-content/uploads/deck.pdf')+'</html>'
+    raw='<html><title>Investors</title><div class="e-loop-item press-release type-press-release">'+card('November 12, 2026','Quarterly results','/wp-content/uploads/2026/results.pdf')+'</div><div class="type-presentation">'+card('November 23, 2026','Presentation','/wp-content/uploads/deck.pdf')+'</div></html>'
     rows, following=parse_listing(spec,raw)
     assert [m.title for m in rows]==['Quarterly results']
     assert rows[0].publication_time_basis=='DATE'

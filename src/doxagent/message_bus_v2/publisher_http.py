@@ -17,6 +17,7 @@ import httpx
 log = logging.getLogger(__name__)
 _LEASE = ContextVar("publisher_curl_lease", default=None)
 _BUDGETS = WeakKeyDictionary()
+_OPERATION_CAPACITY = ContextVar('publisher_operation_capacity', default=None)
 HTTP_CONTEXT = ContextVar("message_http_context", default=None)
 HTTP_SOURCE = ContextVar("message_http_source", default=None)
 HTTP_LOCAL_SLOTS = ContextVar("message_http_local_slots", default=())
@@ -202,6 +203,21 @@ def http_budget(role):
     return pools.setdefault(role, asyncio.Semaphore(limits[role]))
 
 
+@asynccontextmanager
+async def publisher_operation_capacity(role='collector'):
+    """One slot for a serial publisher conversation, never inherited by children.
+
+    Repeatedly rejoining the whole source roster between tiny dependent requests
+    can starve a bounded multi-request listing. Physical requests still obey
+    publisher/source permits, pacing and their individual network deadlines.
+    """
+    budget=http_budget(role)
+    async with joint_permits(budget):
+        token=_OPERATION_CAPACITY.set((asyncio.current_task(),budget))
+        try:yield
+        finally:_OPERATION_CAPACITY.reset(token)
+
+
 class PublisherSession(AsyncSession):
     """Return capacity even when curl 0.15 setup/cleanup raises.
 
@@ -384,7 +400,10 @@ class PublisherClients:
                 )
             source = HTTP_SOURCE.get()
             waiting = time.monotonic()
-            async with joint_permits(client.slots, http_budget(role), *HTTP_LOCAL_SLOTS.get(), source=source):
+            budget=http_budget(role)
+            lease=_OPERATION_CAPACITY.get()
+            shared=lease is not None and lease[0] is asyncio.current_task() and lease[1] is budget
+            async with joint_permits(client.slots, *((() if shared else (budget,))), *HTTP_LOCAL_SLOTS.get(), source=source):
                 if client.retired:
                     continue
                 from .collection_override import check_request_allowed

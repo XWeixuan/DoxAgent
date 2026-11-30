@@ -111,7 +111,7 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
         if spec.parser_ref == 'usantimony':
             # Only dated press-release rows, excluding the presentations and
             # interviews elsewhere on the company's investor page.
-            for card in doc.xpath('//div[contains(concat(" ",normalize-space(@class)," ")," e-child ")]'):
+            for card in doc.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," type-press-release ")]//div[contains(concat(" ",normalize-space(@class)," ")," e-child ")]'):
                 dates = card.xpath('./div[contains(@class,"widget-heading")][1]/*[contains(@class,"elementor-heading-title")]')
                 links = card.xpath('./div[contains(@class,"widget-heading")][2]//a[contains(@href,"/wp-content/uploads/")]')
                 if dates and links and re.fullmatch(r'[A-Z][a-z]+ \d{1,2}, \d{4}', text(dates[0])):

@@ -239,6 +239,7 @@ RECIPES = {
             "https://newsroom.workday.com/press-releases?pagetemplate=rss",
             "https://newsroom.workday.com/press-releases",
             "workday",
+            route="sg-standard-1",
             fresh_query=True,
         ),
         # Salesforce's official feed includes custom post types, not just posts.
@@ -944,7 +945,9 @@ class ListingAdapter:
             # physical request retains its 8/15s limit and the collector its 45s
             # total deadline. Do not charge queued children as network failure.
             deadline = nullcontext() if recipe.parser == 'bio_fierce' else network_timeout(PRIMARY_TIMEOUT_SECONDS)
-            async with source_http_scope(context.request_permit), deadline:
+            from .publisher_http import publisher_operation_capacity
+            capacity = publisher_operation_capacity() if recipe.parser == 'bio_fierce' else nullcontext()
+            async with source_http_scope(context.request_permit), capacity, deadline:
                 url = recipe.url
                 if recipe.fresh_query:
                     url += (

@@ -3573,3 +3573,7 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-11-30 消息源继续修复：暂停/控制停止与采集失败分离（账本保留历史、接口排除当前错误、前端明确已暂停）；补齐新ticker公司词与通用订阅、UAMY严格排除Chrome路径、纠正SECZ证券页；修复Barrons明确零条省略子列表、FDA POST阻塞及刷新分桶，新增隔离新加坡HTTP出口用于Fierce/USAR IR，补充UAMY官方IR PDF全文校验。窄发布保留线上额外相关性过滤与SECZ证券源集成，不改Supervisor、Profile、原监听及全局代理选择。验收和十分钟观察见本轮报告。
 
 2026-12-01 消息源修复补充：Fierce并行元数据子请求不再被父级网络计时器误计准入等待，保留单请求和45秒总时限；UAMY官方IR按实际Elementor e-child契约解析。SSRDOG专用HTTP路径使用本地已验证解析地址隔离克隆（原SNI/凭据保留）；xRDP/Xorg/窗口管理器提升交互调度优先级，原会话及Chrome不重启。
+
+2026-12-01 消息源容量收敛：Fierce原生元数据改为单任务串行会话，复用同一个全局HTTP槽位，保留逐请求源并发/节奏/8秒网络时限及45秒整轮时限；子任务不能继承容量且取消会释放。UAMY IR按官方press-release内容类型排除演示文稿；目录同步线上分类并补足PR/GNW/Newsfile的Playwright正文路径。
+
+2026-12-01 固定路由补充：Iridium官方列表及Workday官方列表/正文直连403，经隔离新加坡HTTP实际返回有效10条列表后改用固定sg-standard-1；不增加按403/429自动换节点逻辑，保留SECZ线上专属正文处理。

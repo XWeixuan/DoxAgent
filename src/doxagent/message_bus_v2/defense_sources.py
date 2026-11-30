@@ -141,6 +141,7 @@ CATALOG = (
         ("RKLB",),
         "iridium",
         AcquisitionMode.BY_TICKER,
+        route="sg-standard-1",
     ),
     Endpoint(
         "calcalist_search",
