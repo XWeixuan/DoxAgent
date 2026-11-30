@@ -345,6 +345,10 @@ class Collector:
                 or (binding.source_id == "reuters_site_search" and u.startswith("TAIL:")
                     and self.states.get((bid, "QUERY:" + u[5:]), {}).get("required", -1) >= 0
                     and r["state"].get("checkpoint", {}).get("queries", {}).get(u[5:], {}).get("done"))
+                or (binding.source_id == 'calcalist_search' and u.startswith('TAIL:')
+                    and self.states.get((bid,'QUERY:'+u[5:]),{}).get('required',-1)>=0
+                    and r['state'].get('checkpoint',{}).get('endpoints')
+                    and all(not e.get('tail_pending') for e in r['state']['checkpoint']['endpoints'].values()))
             )
         }
         return state.model_copy(update={"units": units})
@@ -755,7 +759,7 @@ class Collector:
     @staticmethod
     def _continuations(value):
         if not isinstance(value,dict):return ()
-        keys={'tail_pending','done','head_at','recovery_url','pending_timestamp_rows'}
+        keys={'tail_pending','done','head_at','head_revision','recovery_url','pending_timestamp_rows'}
         return tuple((k,canonical_json(v) if k in keys else Collector._continuations(v))
                      for k,v in sorted(value.items()) if k in keys or isinstance(v,dict))
 

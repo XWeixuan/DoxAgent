@@ -773,6 +773,9 @@ class DefenseAdapter:
                         messages[m.url] = m
                     seen[m.url] = {"signature": signature}
                 if e.parser == "calcalist":
+                    if not context.acquisition_unit.startswith('TAIL:'):
+                        state['head_revision'] = sha256_text(canonical_json(sorted(
+                            (m.url,seen[m.url]['signature']) for m in rows)))
                     cursor = parse_search(capture.text, e, context.requested_at)[1]
                     pages = cursor.get("pages", [])
                     state["tail_pending"] = len(pages) > page // 10 + 1
