@@ -1,0 +1,44 @@
+{
+  "v2-api": {
+    "files_matched": 25,
+    "image": "sha256:e6d9e71fb3059d9ea17d76f7277511f433c655d583c311de5169cf56d6c493f3",
+    "restarts": 0,
+    "state": "running",
+    "health": "healthy"
+  },
+  "v2-message-collector": {
+    "files_matched": 25,
+    "image": "sha256:5ac3a1754358b64b91cfde222a4fb6c3701cae888c69e52fe5337bf56d8924b7",
+    "restarts": 0,
+    "state": "running",
+    "health": "healthy"
+  },
+  "v2-message-bus": {
+    "files_matched": 25,
+    "image": "sha256:d8d37f48316696c41e3cc386b59320d58b5cd0ca1aa40aeee22c38c1444246ba",
+    "restarts": 0,
+    "state": "running",
+    "health": null
+  },
+  "v2-content-enrichment": {
+    "files_matched": 25,
+    "image": "sha256:b043a0c0c25dc07479d1967806b81cf172932403cb72c079d97346f61e32b1de",
+    "restarts": 0,
+    "state": "running",
+    "health": null
+  },
+  "v2-initialization": {
+    "files_matched": 25,
+    "image": "sha256:eb2860c6e2eb1fd0ea865032df37110e9cc62d222ad98e8858cedf2750490d4d",
+    "restarts": 0,
+    "state": "running",
+    "health": null
+  },
+  "v2-o4": {
+    "files_matched": 25,
+    "image": "sha256:223fb08f0bff59ecde539a67d9c7b4ff50c0b6bffc60bdc7faf2a382b5969a99",
+    "restarts": 0,
+    "state": "running",
+    "health": null
+  }
+}

@@ -3614,3 +3614,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-01 按用户后续明确选择，USAR/UAMY/ALM英文L2同时用作Massive正则，最终词表版本v4/v3/v2；SECZ保持v3专用规则。三个原材料Ticker分别28/27/27项订阅均启用，UAMY不含Reuters；六个相关角色已发布1acaa0f88，25文件摘要逐角色核验。
 
 2026-12-01 NIST精度补正：正文结果不再把原站模板12:00Z升级为EXACT；真实日历日期保持DATE，保留全文质量，新增正文回写路径回归。
+
+2026-12-01 战略资源源生产验收：观察11分43秒，530个不同成功物理列表请求、992次Ticker采集回执；16/18入口及BODY抽样成功。商务部TLS/S&P403未打通；EXIM一次超时已自然恢复。实际接收间隔约26秒，尚未严达20秒，无新稿Bus样本不宣称端到端时效达标；NIST精度5394af17f已发布三正文角色，六角色25文件摘要核验及重启计数正常。详见docs/strategic-materials-sources-development-and-release-20261201.md。

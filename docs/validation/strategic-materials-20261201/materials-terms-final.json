@@ -1,0 +1,70 @@
+{
+  "USAR": {
+    "input_sha256": "82ab3eb9e2cc46f0ded1d7e43ff8358c580f89209119f17f2719dfc5020c3963",
+    "before_revision": 3,
+    "input_languages": [
+      "en",
+      "zh-CN"
+    ],
+    "massive_languages": [
+      "en"
+    ],
+    "preserved_existing_massive": false,
+    "english_l2_copied_to_massive": true,
+    "x_accounts": [
+      "usarareearth"
+    ],
+    "applied_revision": 4
+  },
+  "UAMY": {
+    "input_sha256": "b3bd33c38a4fb555d2f5134f978a580083babc34af6d3390d6e47c834d1afa2a",
+    "before_revision": 2,
+    "input_languages": [
+      "en",
+      "zh-CN"
+    ],
+    "massive_languages": [
+      "en"
+    ],
+    "preserved_existing_massive": false,
+    "english_l2_copied_to_massive": true,
+    "x_accounts": [
+      "nyse_uamy"
+    ],
+    "applied_revision": 3
+  },
+  "ALM": {
+    "input_sha256": "bb6c82904803613b82cd396ab9a5a3b27edcf39b207b1e1167b4ffe2a5aae4c3",
+    "before_revision": 1,
+    "input_languages": [
+      "en",
+      "zh-CN"
+    ],
+    "massive_languages": [
+      "en"
+    ],
+    "preserved_existing_massive": false,
+    "english_l2_copied_to_massive": true,
+    "x_accounts": [
+      "almonty_"
+    ],
+    "applied_revision": 2
+  },
+  "SECZ": {
+    "input_sha256": "bff16a3c61e6c7af82ade2600a5c2e4b8bb824a8ae9f0d30f6d3fdde9bd19190",
+    "before_revision": 3,
+    "input_languages": [
+      "en"
+    ],
+    "massive_languages": [
+      "en"
+    ],
+    "preserved_existing_massive": false,
+    "english_l2_copied_to_massive": false,
+    "x_accounts": [
+      "securitize",
+      "carlosdomingo"
+    ],
+    "applied_revision": 3
+  }
+}

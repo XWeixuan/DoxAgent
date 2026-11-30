@@ -43,7 +43,7 @@ USAR、UAMY、ALM加入既有公司IR聚合，20秒、独立owner endpoint。USA
 
 ## 发布与运行记录
 
-代码commit `1acaa0f88a3a16409b0e315dc46b5330d5a02dd1` 已推送origin/main，并发布六个角色。六个候选镜像均通过禁网导入（112源、25 IR渠道），逐角色25个文件SHA256已由发布owner核验。22:01:57 UTC完成订阅：USAR 28、UAMY 27、ALM 27，全部启用；SECZ既有28项保持启用。IONQ/NIST与UAMY/DLA归属断言检查通过。生产持续轮询记录见下文补充。发布使用既有locked release owner，在各角色当前镜像上叠加明确文件；不整体覆盖工作区或镜像。保留已发布的Fierce容量/超时修复、Workday固定出口和usantimony PDF能力。需同步API、Collector、Bus、BODY、Initialization、O4，因为这些角色均读取新增IR schema/源注册；Chrome/Site Access服务不重建。
+代码commit `1acaa0f88a3a16409b0e315dc46b5330d5a02dd1` 已推送origin/main，并发布六个角色。六个候选镜像均通过禁网导入（112源、25 IR渠道），逐角色25个文件SHA256已由发布owner核验。22:01:57 UTC完成订阅：USAR 28、UAMY 27、ALM 27，全部启用；SECZ既有28项保持启用。IONQ/NIST与UAMY/DLA归属断言检查通过。生产持续轮询记录见下文。发布使用既有locked release owner，在各角色当前镜像上叠加明确文件；不整体覆盖工作区或镜像。保留已发布的Fierce容量/超时修复、Workday固定出口和usantimony PDF能力。需同步API、Collector、Bus、BODY、Initialization、O4，因为这些角色均读取新增IR schema/源注册；Chrome/Site Access服务不重建。
 
 ## 未通过项目
 
@@ -53,3 +53,31 @@ USAR、UAMY、ALM加入既有公司IR聚合，20秒、独立owner endpoint。USA
 4. 自然新消息真实时延尚未有充分样本；以上三项与时效边界均不计为成功。
 
 NIST正文写回精度补正：通用BODY会将publisher_published_at升级为EXACT，因此对NIST的DATE消息抑制模板12:00Z时间，保留FULL正文与day精度；新增回归通过。仅向执行正文的BODY、Initialization、O4推广该单模块，不重复切换Collector/API/Bus。
+
+## 最终生产观察（北京时间12月1日06:01:57–06:13:40）
+
+观察11分43秒，核验含三新Ticker及IONQ的既有NIST/IR对照。992次面向Ticker的成功采集回执，对应530个不同的成功物理列表请求；这些是轮询次数，不是新闻条数。四个Ticker无禁用或缺失绑定，词表版本为USAR4/UAMY3/ALM2/SECZ3。另逐一读回确认三份英文L2与massive_l2.en完全相等。NIST/DLA的订阅归属断言通过。
+
+生产实际代码再次canary：18入口中16个非空成功；14个FULL、2个SHORT_FULL正文结果（按入口抽样，MINING两个入口首稿相同，不冒充16篇独立文章）。两项失败仍为商务部TLS、S&P403。正常入口连续恢复并推进；EXIM有一次物理轮询网络超时（两次有界请求尝试均未收到响应），随后自动恢复，最终23次成功/1次失败，没有另加重试层。升级初期NIST/IR的CONFIGURATION_CHANGED延期随后恢复。未把这些失败算作成功。
+
+|来源|相邻列表实际接收间隔中位数（秒）|P95（秒）|
+|---|---:|---:|
+|DoD组合|26.567|33.566|
+|DOE关键矿产|26.66|34.31|
+|White House|25.597|39.326|
+|EXIM|27.116|33.457|
+|SMM三矿种|25.993|34.34|
+|MINING HTTP/RSS|26.662|33.932|
+|DLA|26.081|34.209|
+|NIST News/CHIPS|26.658|34.4|
+|IR（三新Ticker及IONQ）|26.469|34.49|
+
+20秒是配置目标，当前正常源实际间隔约26秒，严格20秒节拍尚未完全达标。EXIM单次超时产生最大75.474秒间隔。实际传输抽样：SMM请求0.136秒，但派发到发送前15.322秒；DoD请求0.032秒、发送前13.739秒；IR请求0.675秒、发送前16.777秒。证据定位到请求发送前的等待，不是网页下载或正文串行阻塞；共享HTTP/源级准入的具体各桶占比本轮未在线插桩，未据此贸然扩大公共资源预算。没有把该间隔或HTTP耗时当作文章发布到发现的延迟。
+
+本观察窗中相关来源新稿入Bus为0，不能计算publish→first discovery→Bus的真实新稿分布，真实时效SLO明确尚未通过验收。历史/首次基线没有作为新稿样本倒灌。
+
+NIST正文精度补正代码 `5394af17f3873872cc7b16cf20d4dea1e343d96f` 已发布BODY/Initialization/O4单模块；Collector/API/Bus继续运行基础源发布。最终六角色逐角色25文件SHA256全部相符，restart_count均0；API和Collector健康检查通过，其余四角色未定义Docker Health，不将null写成healthy。全程没有重建Site Access/Chrome服务。
+
+最终结论：7个新增源、NIST升级和三IR通道已具备实际采集与正文能力，全部批准订阅和词表已落库。商务部、S&P为持续访问阻塞，SMM受保护全文待真实登录，严格20秒节拍与真实新稿时延仍保留上述验收边界。
+
+证据：[生产轮询与订阅](validation/strategic-materials-20261201/materials-verification-final.json)、[部署文件核验](validation/strategic-materials-20261201/materials-final-release-check.json)、[生产真实BODY抽样](validation/strategic-materials-20261201/materials-production-canary.jsonl)、[词表输入与版本](validation/strategic-materials-20261201/materials-terms-final.json)。

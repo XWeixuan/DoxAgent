@@ -49,7 +49,7 @@ with sqlite3.connect(path_for(r.path).resolve().as_uri() + "?mode=ro", uri=True,
     d.execute("PRAGMA query_only=ON")
     d.row_factory = sqlite3.Row
     q = (
-        "SELECT source_id,ticker,unit,status,count(*) n,min(dispatch_at) first,max(dispatch_at) last FROM cycles WHERE dispatch_at>=? AND source_id IN ("
+        "SELECT source_id,ticker,unit,status,count(*) n,min(dispatch_at) first,max(dispatch_at) last FROM cycles INDEXED BY cycles_time WHERE dispatch_at>=? AND source_id IN ("
         + ",".join("?" for _ in sids)
         + ") AND ticker IN ('USAR','UAMY','ALM','IONQ') GROUP BY source_id,ticker,unit,status"
     )
@@ -57,16 +57,78 @@ with sqlite3.connect(path_for(r.path).resolve().as_uri() + "?mode=ro", uri=True,
     out["terminal_non_capture"] = [
         dict(x)
         for x in d.execute(
-            "SELECT source_id,ticker,unit,status,reason,finished_at FROM cycles WHERE dispatch_at>=? AND finished_at IS NOT NULL AND status != 'CAPTURED' AND ticker IN ('USAR','UAMY','ALM','IONQ') AND source_id IN ("
+            "SELECT source_id,ticker,unit,status,reason,finished_at FROM cycles INDEXED BY cycles_time WHERE dispatch_at>=? AND finished_at IS NOT NULL AND status != 'CAPTURED' AND ticker IN ('USAR','UAMY','ALM','IONQ') AND source_id IN ("
             + ",".join("?" for _ in sids)
             + ") ORDER BY dispatch_at DESC LIMIT 40",
             [a.since, *sids],
         )
     ]
+    from collections import defaultdict
+    from statistics import median
+    from math import ceil
+
+    import time
+
+    deadline = time.monotonic() + 5
+    d.set_progress_handler(lambda: int(time.monotonic() > deadline), 10000)
+    rows = d.execute(
+        "SELECT source_id,ticker,unit,dispatch_at,data_json FROM cycles INDEXED BY cycles_time WHERE dispatch_at>=? AND status='CAPTURED' AND ticker IN ('USAR','UAMY','ALM','IONQ') AND source_id IN ("
+        + ",".join("?" for _ in sids)
+        + ") ORDER BY dispatch_at",
+        [a.since, *sids],
+    ).fetchall()
+    stats = defaultdict(
+        lambda: {
+            "logical_captures": 0,
+            "physical_ids": set(),
+            "intervals": [],
+            "dispatch_to_received": [],
+        }
+    )
+    previous = {}
+    for row in rows:
+        proof = json.loads(row["data_json"])
+        received = proof.get("listing_received_at")
+        v = stats[row["source_id"]]
+        v["logical_captures"] += 1
+        if proof.get("winning_request_id"):
+            v["physical_ids"].add(proof["winning_request_id"])
+        if received:
+            at = datetime.fromisoformat(received)
+            key = (row["source_id"], row["ticker"], row["unit"])
+            if key in previous:
+                v["intervals"].append((at - previous[key]).total_seconds())
+            previous[key] = at
+            v["dispatch_to_received"].append(
+                (at - datetime.fromisoformat(row["dispatch_at"])).total_seconds()
+            )
+
+    def quantiles(values):
+        values = sorted(values)
+        return (
+            {
+                "n": len(values),
+                "median": round(median(values), 3),
+                "p95": round(values[ceil(len(values) * 0.95) - 1], 3),
+                "max": round(values[-1], 3),
+            }
+            if values
+            else None
+        )
+
+    out["cadence"] = {
+        sid: {
+            "logical_captures": v["logical_captures"],
+            "unique_validated_physical_lists": len(v["physical_ids"]),
+            "list_receive_interval_seconds": quantiles(v["intervals"]),
+            "dispatch_to_list_seconds": quantiles(v["dispatch_to_received"]),
+        }
+        for sid, v in stats.items()
+    }
 # Only indexed intake rows from this observation window; no full archive scan.
 with r._connect() as d:
     records = d.execute(
-        "SELECT data_json FROM raw_messages WHERE processing_status IN ('pending','processing','completed','failed') AND collected_at>=? AND ticker IN ('USAR','UAMY','ALM','IONQ') AND source_id IN ("
+        "SELECT data_json FROM raw_messages INDEXED BY idx_mbv2_raw_processing WHERE processing_status IN ('pending','processing','completed','failed') AND collected_at>=? AND ticker IN ('USAR','UAMY','ALM','IONQ') AND source_id IN ("
         + ",".join("?" for _ in sids)
         + ") ORDER BY collected_at LIMIT 100",
         [a.since, *sids],
