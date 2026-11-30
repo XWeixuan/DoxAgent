@@ -235,6 +235,13 @@ class ContentEnrichmentHub:
                 finished = {task for task in active if task.done()}
                 for task in finished:
                     try:task.result()
+                    except asyncio.CancelledError:
+                        if asyncio.current_task().cancelling():
+                            raise
+                        # A curl stream child can be cancelled independently of
+                        # the hub. Keep other work alive; its durable claim is
+                        # reclaimed through the existing lease-expiry path.
+                        logger.warning("isolated body task cancelled; claim recovers on lease expiry")
                     except Exception:
                         logger.exception("isolated body task failed; other article work continues")
                 active -= finished

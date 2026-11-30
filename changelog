@@ -3565,3 +3565,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-11-27 失败消息源修复续：Benzinga替换凭据经正式16ticker轮次恢复；Bloomberg列表直连被WAF阻断，Ledger旧HTTP出口403，Quantum/SpaceNews直连间歇WordPress 429-lb；固定既有jp-standard-6的受控对照分别成功，按站点固定路由修复，不轮换、不增频、不移植Cookie。按用户授权释放Bloomberg遗留人工Viewer并保留原target/instance，既有自动恢复已从35推进到36次，仍真实Challenge且按600秒退避，未冒称正文恢复。
 
 2026-11-27 失败消息源最终验收：两批正式窄发布完成，246项相关回归通过；23:15:27权威快照102源/582 required逻辑单元全部成功，本轮七源最近5分钟无新FAILED，Google仍保留7条窗口内429历史。SBC受控FULL、Ledger受控FULL及4篇发布期403任务有界capability_resume全部FULL，普通recheck保持false。Bloomberg两条列表恢复，但正文第36/37次真实自动探测仍Challenge并600秒退避；原页面/Chrome保留，不宣称全文或长期稳定。详见docs/message-source-failures-repair-20261127.md。
+
+2026-11-30 消息源恢复：修复代理专用DNS自指fake-IP并为Flower已验证接入设置临时限定解析，保留原节点/监听/规则/Chrome现场；六监听HTTPS204、五代理Owner探测READY，回退保存在proxy-dns-repair-20261130。BODY收割已取消的子任务时保留总循环，真正父任务取消仍传播，沿用原租约回收，增加隔离与关闭回归。自然恢复与发布验收进行中。
