@@ -301,6 +301,11 @@ class ContentEnrichmentHub:
                 import httpx
                 from doxagent.message_bus_v2.google_news import resolve_google_news_urls
 
+                # Other callers may have read the old cache before a completed
+                # flight was removed. Recheck before starting a new HTTP flight.
+                existing = await self.bus.storage.read(self.repository.polling.google_url, wrapper)
+                if existing:
+                    return existing
                 if self._google_client is None:
                     from doxagent.message_bus_v2.http_routes import HTTP_EGRESSES
 
