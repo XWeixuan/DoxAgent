@@ -26,24 +26,24 @@ USAR、UAMY、ALM加入既有公司IR聚合，20秒、独立owner endpoint。USA
 
 用户提供四份文件，均通过模型和正则校验。按生产当前revision应用，不直接使用文件的0覆盖并发更新；保留原始输入SHA256、应用版本、应用前私有备份。
 
-- USAR：英文/简中、X账号，生产revision 2→3；文件massive_l2为空，保留原有英文Massive规则。
-- UAMY：英文/简中、X账号，revision 1→2；保留原有英文Massive规则。
-- ALM：英文/简中、X账号，revision 0→1；不生成Massive规则，相关新绑定保持禁用预配置。
+- USAR：英文/简中、X账号，最终revision 4；按用户后续明确选择，将文件英文L2同时用于Massive。
+- UAMY：英文/简中、X账号，最终revision 3；文件英文L2同时用于Massive。
+- ALM：英文/简中、X账号，最终revision 2；文件英文L2同时用于Massive，六个Massive正式绑定已启用。
 - SECZ：英文、X账号与文件中的英文Massive规则，revision 2→3；其既有28个订阅保留。
 
-用户输入文件不修改、不提交代码库；仅应用时调整expected_revision并明确记录保留的既有Massive字段。无新建ticker、无重启初始化研究、无更改其他ticker词表。
+用户输入文件不修改、不提交代码库；应用时调整expected_revision，并按用户授权复制英文L2到三份空缺的Massive字段。无新建ticker、无重启初始化研究、无更改其他ticker词表。
 
 ## 测试证据
 
 18个内部入口的只读真实采集/BODY canary：16个入口成功，16个抽样正文FULL/SHORT_FULL；商务部和S&P失败。SMM NewsFlash的profile是原站完整短讯，仅在官方type=94且公开可见时使用；普通文章摘要与登录隐藏内容绝不据此标为FULL。
 
-相关自动回归及静态检查在最终发布记录中补充。测试覆盖栏目过滤、DATE/EXACT、原生矿种ID、REST/RSS转载覆盖、IR owner隔离、附件失败不标FULL、监测词版本与订阅幂等。
+自动回归共201个不同测试通过（原151项及新增词表/正文精度测试2项、IR相关48项），Ruff E9/F通过。两个已退役newswire_rss迁移旧测试在未改动的主干即不再适用，本轮IR回归明确排除这两项，未宣称全库测试通过。测试覆盖栏目过滤、DATE/EXACT、原生矿种ID、REST/RSS转载覆盖、IR owner隔离、附件失败不标FULL、监测词版本与订阅幂等。
 
 原站列表存量稿件的发布时间不等于本系统首次发现时刻：初次建基线不倒灌旧稿，不用17:00旧稿21:00首测的差值声称实时延迟。白宫、ALM等网站缓存是否在新稿发布时及时失效，以及各源publish→first discovery→Bus的自然样本分布，仍需运行积累。仅DATE的来源不能计算精确秒级发布时间延迟。本轮未将HTTP执行速度替代业务验收。
 
 ## 发布与运行记录
 
-待发布后补充精确commit、角色文件摘要、实际订阅数与生产轮询记录。发布使用既有locked release owner，在各角色当前镜像上叠加明确文件；不整体覆盖工作区或镜像。保留已发布的Fierce容量/超时修复、Workday固定出口和usantimony PDF能力。需同步API、Collector、Bus、BODY、Initialization、O4，因为这些角色均读取新增IR schema/源注册；Chrome/Site Access服务不重建。
+代码commit `1acaa0f88a3a16409b0e315dc46b5330d5a02dd1` 已推送origin/main，并发布六个角色。六个候选镜像均通过禁网导入（112源、25 IR渠道），逐角色25个文件SHA256已由发布owner核验。22:01:57 UTC完成订阅：USAR 28、UAMY 27、ALM 27，全部启用；SECZ既有28项保持启用。IONQ/NIST与UAMY/DLA归属断言检查通过。生产持续轮询记录见下文补充。发布使用既有locked release owner，在各角色当前镜像上叠加明确文件；不整体覆盖工作区或镜像。保留已发布的Fierce容量/超时修复、Workday固定出口和usantimony PDF能力。需同步API、Collector、Bus、BODY、Initialization、O4，因为这些角色均读取新增IR schema/源注册；Chrome/Site Access服务不重建。
 
 ## 未通过项目
 
@@ -51,3 +51,5 @@ USAR、UAMY、ALM加入既有公司IR聚合，20秒、独立owner endpoint。USA
 2. S&P：生产浏览器attempt记录status403，不能将外层EGRESS_UNAVAILABLE误当作纯连接故障；正常本机浏览器成功不能证明生产已可用。需后续可正常授权访问的生产网络/会话；本轮不引入反检测框架。
 3. SMM付费全文：公共API路径通过；已注册持久身份smm-1且浏览器BODY要求认证，需用户通过现有Site登录维护完成登录后再验收受保护内容。
 4. 自然新消息真实时延尚未有充分样本；以上三项与时效边界均不计为成功。
+
+NIST正文写回精度补正：通用BODY会将publisher_published_at升级为EXACT，因此对NIST的DATE消息抑制模板12:00Z时间，保留FULL正文与day精度；新增回归通过。仅向执行正文的BODY、Initialization、O4推广该单模块，不重复切换Collector/API/Bus。

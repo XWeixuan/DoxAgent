@@ -22,7 +22,7 @@ FILES = {
 }
 
 
-def apply_inputs(repo, directory, *, apply=False):
+def apply_inputs(repo, directory, *, apply=False, english_l2_as_massive=False):
     service = MonitoringTermsService(repo)
     result = {}
     prepared = []
@@ -33,7 +33,12 @@ def apply_inputs(repo, directory, *, apply=False):
             raise ValueError("Input ticker mismatch")
         before = service.get(ticker)
         values = {"expected_revision": before[0] if before else 0}
-        preserved = bool(not terms.massive_l2 and before and before[1].massive_l2)
+        copied = bool(
+            english_l2_as_massive and ticker in {"USAR", "UAMY", "ALM"} and not terms.massive_l2
+        )
+        if copied:
+            values["massive_l2"] = {"en": terms.l2["en"]}
+        preserved = bool(not copied and not terms.massive_l2 and before and before[1].massive_l2)
         if preserved:
             values["massive_l2"] = before[1].massive_l2
         terms = terms.model_copy(update=values)
@@ -44,6 +49,7 @@ def apply_inputs(repo, directory, *, apply=False):
             "input_languages": sorted(terms.l2),
             "massive_languages": sorted(terms.massive_l2),
             "preserved_existing_massive": preserved,
+            "english_l2_copied_to_massive": copied,
             "x_accounts": terms.x_accounts,
         }
         prepared.append(terms)
@@ -66,6 +72,7 @@ def main():
     p.add_argument("--input-dir", type=Path, required=True)
     p.add_argument("--receipt", type=Path, required=True)
     p.add_argument("--apply", action="store_true")
+    p.add_argument("--english-l2-as-massive", action="store_true")
     a = p.parse_args()
     os.umask(0o077)
     r = MessageBusV2Repository(DoxAgentSettings().message_bus_v2_sqlite_path, initialize=False)
@@ -86,7 +93,9 @@ def main():
                     }
                 )
             )
-        result = apply_inputs(r, a.input_dir, apply=a.apply)
+        result = apply_inputs(
+            r, a.input_dir, apply=a.apply, english_l2_as_massive=a.english_l2_as_massive
+        )
         a.receipt.write_text(json.dumps(result, indent=2))
         print(json.dumps(result))
     finally:

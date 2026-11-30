@@ -230,4 +230,40 @@ def test_user_terms_apply_preserves_existing_massive_and_is_idempotent(tmp_path)
     assert {t: r["applied_revision"] for t, r in first.items()} == {
         t: r["applied_revision"] for t, r in second.items()
     }
+    copied = apply_inputs(repo, tmp_path, apply=True, english_l2_as_massive=True)
+    for ticker in ["USAR", "UAMY", "ALM"]:
+        found = service.get(ticker)[1]
+        assert found.massive_l2["en"] == found.l2["en"]
+        assert copied[ticker]["english_l2_copied_to_massive"]
     repo.close()
+
+
+async def test_nist_template_noon_cannot_be_promoted_by_body(monkeypatch):
+    from doxagent.message_bus_v2.energy_body import EnergyBodyReader
+    from doxagent.message_bus_v2.technology_body import TechnologyBodyReader
+    from doxagent.monitoring.media_enrichment import MediaExtractionResult
+
+    m = parse_nist(
+        ENERGY["nist_news"],
+        (ROOT / "nist.html").read_text(encoding="utf-8"),
+        ENERGY["nist_news"].urls[0],
+        NOW,
+    )[0]
+    record = MediaEnrichmentRecord("r", "r", "nist_news", "USAR", m.title, "", m.url)
+    result = MediaExtractionResult(
+        record=record,
+        content="Complete article",
+        http_status=200,
+        diagnostics={"outcome": "FULL", "publisher_published_at": "2026-11-19T12:00:00Z"},
+    )
+    monkeypatch.setattr(TechnologyBodyReader, "extract", AsyncMock(return_value=result))
+    reader = EnergyBodyReader()
+    try:
+        out = await reader.extract(
+            SimpleNamespace(source=SimpleNamespace(source_id="nist_news"), message=m), record
+        )
+        assert out.diagnostics["outcome"] == "FULL"
+        assert out.diagnostics["publisher_published_at"] is None
+        assert out.diagnostics["publisher_time_precision"] == "day"
+    finally:
+        await reader.close()

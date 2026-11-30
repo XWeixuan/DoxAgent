@@ -61,6 +61,10 @@ class EnergyBodyReader(TechnologyBodyReader):
             else "energy_public_http",
             diagnostics={
                 **result.diagnostics,
+                # NIST's template emits a civil day as 12:00Z. The shared BODY
+                # owner must not promote that placeholder to an exact clock.
+                **({"publisher_published_at": None, "publisher_time_precision": "day"}
+                   if job.source.source_id == "nist_news" and job.message.publication_time_basis == "DATE" else {}),
                 "body_source": "energy_public_http",
                 "pipeline_version": "energy_public_v1",
             },

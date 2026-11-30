@@ -3610,3 +3610,7 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-01 战略资源消息源：新增商务部、DoD统一发布/合同、DOE关键矿产、白宫、EXIM、SMM三矿种、S&P Metals & Mining、MINING.COM、DLA九个源，20秒轮询；NIST原源升级News+CHIPS且限定IONQ/USAR，三家公司IR加入既有聚合。复用共享HTTP、原生接口、标准去重/正文与PDF链路；MINING正式站REST+栏目RSS并行补转载覆盖，SMM仅公开NewsFlash可用profile全文，付费正文走需认证的Site Access；缓存Age仅诊断。生产商务部代理TLS与S&P HTTP/Chrome 403尚未通过访问验收，未伪报成功。订阅保留UAMY的Reuters排除；保留现网usantimony PDF解析、Workday固定出口与Fierce请求容量修复，避免覆盖其他维护发布。
 
 2026-12-01 用户词表应用：USAR v3、UAMY v2、ALM v1、SECZ v3；应用L1/L2与X账号，保留USAR/UAMY已有Massive规则，ALM不凭空生成Massive正则。四份原始文件SHA256与应用前备份保存在生产私有回执目录。
+
+2026-12-01 按用户后续明确选择，USAR/UAMY/ALM英文L2同时用作Massive正则，最终词表版本v4/v3/v2；SECZ保持v3专用规则。三个原材料Ticker分别28/27/27项订阅均启用，UAMY不含Reuters；六个相关角色已发布1acaa0f88，25文件摘要逐角色核验。
+
+2026-12-01 NIST精度补正：正文结果不再把原站模板12:00Z升级为EXACT；真实日历日期保持DATE，保留全文质量，新增正文回写路径回归。
