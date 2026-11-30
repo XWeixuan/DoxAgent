@@ -10,18 +10,22 @@ import yaml
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--apply',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--apply',action='store_true')
+    parser.add_argument('--server-address',required=True,help='Validated local DNS ingress; preserve original TLS SNI')
+    args=parser.parse_args()
     os.umask(0o077)
     path=Path('/opt/doxagent-egress-clash/config.yaml');before=path.read_bytes();c=yaml.safe_load(before)
     node=next(p for p in c['proxies'] if 'SSRDOG / ' in p['name'] and 'Singapore' in p['name'] and '01' in p['name'])
     candidate=copy.deepcopy(c)
+    clone=copy.deepcopy(node);clone.update(name='doxagent-http-ssrdog-sg1',server=args.server_address)
+    candidate['proxies'].append(clone)
     listener={'name':'sg-standard-1','type':'http','port':18086,'listen':'0.0.0.0','rule':'doxagent-egress-sg-standard-1'}
     if any(l.get('port')==18086 for l in c['listeners']):raise RuntimeError('port already configured')
     candidate['listeners'].append(listener)
-    candidate['sub-rules']['doxagent-egress-sg-standard-1']=['MATCH,'+node['name']]
+    candidate['sub-rules']['doxagent-egress-sg-standard-1']=['MATCH,'+clone['name']]
     raw=yaml.safe_dump(candidate,allow_unicode=True,sort_keys=False).encode()
     subprocess.run(['docker','exec','-i','doxagent-egress-clash','/mihomo','-t','-f','/dev/stdin'],input=raw,check=True,capture_output=True)
-    assert candidate['listeners'][:-1]==c['listeners'] and candidate['proxies']==c['proxies']
+    assert candidate['listeners'][:-1]==c['listeners'] and candidate['proxies'][:-1]==c['proxies']
     assert all(candidate['sub-rules'][k]==v for k,v in c['sub-rules'].items())
     if not args.apply:print(json.dumps({'new_port':18086,'node':node['name'],'existing_listeners_preserved':True}));return
     receipt=Path('/var/lib/doxagent/releases/sg-http-route-20261130');receipt.mkdir(mode=0o700,exist_ok=True)

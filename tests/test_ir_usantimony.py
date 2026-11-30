@@ -10,7 +10,7 @@ def test_only_dated_company_press_rows_are_admitted():
         entry_url='https://usantimony.com/investors/',method='html',parser_ref='usantimony',
         allowed_article_hosts=['usantimony.com'])
     def card(date, title, url):
-        return f'<div class="e-con-child"><div class="elementor-widget-heading"><div class="elementor-heading-title">{date}</div></div><div class="elementor-widget-heading"><div><a href="{url}">{title}</a></div></div></div>'
+        return f'<div class="elementor-element e-con-full e-flex e-con e-child"><div class="elementor-widget elementor-widget-heading"><div class="elementor-heading-title">{date}</div></div><div class="elementor-widget elementor-widget-heading"><div><a href="{url}">{title}</a></div></div></div>'
     raw='<html><title>Investors</title>'+card('November 12, 2026','Quarterly results','/wp-content/uploads/2026/results.pdf')+card('Investor Presentation','Presentation','/wp-content/uploads/deck.pdf')+'</html>'
     rows, following=parse_listing(spec,raw)
     assert [m.title for m in rows]==['Quarterly results']

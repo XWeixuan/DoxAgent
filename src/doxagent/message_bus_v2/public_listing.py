@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 import asyncio
+from contextlib import nullcontext
 from .publisher_http import network_timeout, source_http_scope
 import copy
 import json
@@ -938,7 +939,12 @@ class ListingAdapter:
                         if previous.get(v)
                     }
                 )
-            async with source_http_scope(context.request_permit), network_timeout(PRIMARY_TIMEOUT_SECONDS):
+            # Fierce joins ten independently timed node requests. A timer owned
+            # by this parent cannot pause for child-task admission waits; each
+            # physical request retains its 8/15s limit and the collector its 45s
+            # total deadline. Do not charge queued children as network failure.
+            deadline = nullcontext() if recipe.parser == 'bio_fierce' else network_timeout(PRIMARY_TIMEOUT_SECONDS)
+            async with source_http_scope(context.request_permit), deadline:
                 url = recipe.url
                 if recipe.fresh_query:
                     url += (
