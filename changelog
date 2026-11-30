@@ -3604,3 +3604,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-11-28 SECZ消息源发布验收：e3ef88c80已发布五个相关角色，12文件摘要逐角色一致；SECZ正式/初始化候选均28项绑定（仍待初始化与监测词），COIN增至36项。159项相关回归通过，生产10入口正文抽样全FULL；COIN六内部入口约5分钟78次采集全成功、20秒派发。真实新稿publish到Bus和长期时效仍待样本，未以HTTP耗时替代验收。详见docs/secz-securities-sources-development-and-release-20261128.md。
 
 2026-12-01 ALM O2 Survey 恢复修复：不复用 Worker 成功但业务校验不通过的调查产物，保留原校验和冻结输入，由既有 durable 预算分配新尝试；有效分段及D1/CDECR不重跑。14项回归通过；仅部署Initialization单模块。
+
+2026-12-01 ALM原断点恢复及45分钟观测完成：原run全部成功并激活，Bus/Runtime ACK有效，事件库v1有21个ACTIVE事件；原cutoff及405个成功节点哈希保持不变，当前无未完成初始化。报告 docs/alm-initialization-recovery-20261201.md。
