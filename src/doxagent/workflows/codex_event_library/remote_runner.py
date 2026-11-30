@@ -716,7 +716,12 @@ class RemoteEventLibraryInitializer:
         )
         if frozen.content != expected:
             raise ValueError("survey recovery frozen projection mismatch")
-        await self._validate_survey_catalog(run_id=request.run_id, phase=phase)
+        try:
+            await self._validate_survey_catalog(run_id=request.run_id, phase=phase)
+        except ValueError:
+            # A transport-successful turn can still contain rejected artifacts.
+            # Let the durable node allocate a new attempt, preserving valid siblings.
+            return None
         from doxagent.codex_runtime.recovery import json_value
         from .schema import DeltaCoverageSummary
 

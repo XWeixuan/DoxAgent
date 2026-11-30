@@ -267,13 +267,59 @@ async def test_validator_repair_reuses_succeeded_dispatch_without_research(tmp_p
     failed = await InitializationWorker(repo, lambda _: Adapter()).run_once()
     assert failed.status == "FAILED"
     upstream = repo.node(run.initialization_id, "d1").model_dump_json()
-    assert len(worker.requests) == 1
+    assert len(worker.requests) == 2
     monkeypatch.setattr(runner, "_validate_survey_catalog", original)
     repo.resume(run.initialization_id, reason="repair survey-only identity validation")
     result = await InitializationWorker(repo, lambda _: Adapter()).run_once()
     assert result.status == "SUCCEEDED"
-    assert sum(r.attempt_id == "o2-survey-part-001" for r in worker.requests) == 1
+    assert sum(r.attempt_id == "o2-survey-part-001" for r in worker.requests) == 2
     recovered = repo.node(run.initialization_id, "o2.o2-survey-part-001")
     assert recovered.receipt["artifact_recovery"]["reason"] == "SUCCEEDED_DISPATCH_REVALIDATED"
     assert repo.node(run.initialization_id, "d1").model_dump_json() == upstream
     assert repo.get(run.initialization_id).research_cutoff_at == run.research_cutoff_at
+
+
+@pytest.mark.asyncio
+async def test_invalid_completed_survey_is_rerun_without_repeating_valid_siblings(tmp_path):
+    runner, worker, arguments = setup_survey(tmp_path, 101)
+    original_run = worker.run
+    corrupted = 0
+
+    async def run(request):
+        nonlocal corrupted
+        result = await original_run(request)
+        if request.attempt_id == "o2-survey-part-002" and corrupted < 2:
+            corrupted += 1
+            path = f"attempts/{request.attempt_id}/output/work/date_resolution_ledger.jsonl"
+            text = (await worker.workspace.read_text(request.run_id, path)).content
+            rows = [json.loads(line) for line in text.splitlines()]
+            rows[0].update(semantic_role="FACT_OCCURRENCE", status="GENUINELY_PERIOD_WIDE")
+            await worker.workspace.write_text(request.run_id, path,
+                "\n".join(json.dumps(row) for row in rows))
+        return result
+
+    worker.run = run
+
+    class Adapter:
+        async def reconcile(self, context):
+            return await self.execute(context)
+
+        async def execute(self, context):
+            if context.node.key == "o2":
+                await runner._execute_phase(**arguments)
+            return NodeResult()
+
+    repo = InitializationRepository(tmp_path / "control.sqlite3")
+    initial = repo.submit("COIN", arguments["cutoff_at"], [
+        NodeSpec(key="d1", block="D1"),
+        NodeSpec(key="o2", block="O2", dependencies=["d1"]),
+    ])
+    assert (await InitializationWorker(repo, lambda _: Adapter()).run_once()).status == "FAILED"
+    d1 = repo.node(initial.initialization_id, "d1").model_dump_json()
+    repo.resume(initial.initialization_id, reason="rerun rejected survey artifact")
+    assert (await InitializationWorker(repo, lambda _: Adapter()).run_once()).status == "SUCCEEDED"
+    assert sum(r.attempt_id == "o2-survey-part-001" for r in worker.requests) == 1
+    retries = [r for r in worker.requests if r.attempt_id == "o2-survey-part-002"]
+    assert len(retries) == 3 and len({r.idempotency_key for r in retries}) == 3
+    assert repo.node(initial.initialization_id, "d1").model_dump_json() == d1
+    assert repo.get(initial.initialization_id).research_cutoff_at == initial.research_cutoff_at

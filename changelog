@@ -3602,3 +3602,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-11-28 SECZ行业源：新增SEC Crypto/Newsroom、Markets Media、SIFMA、ICE/DTCC、tZERO五个统一HTTP源，20秒轮询；Securitize加入现有IR聚合。保留日期精度、原生栏目过滤与完整附件/公开CMS正文；按用户范围预配置SECZ全部GLOBAL及指定行业源、COIN三个新增行业源，沿用初始化激活，不生成监测词。
 
 2026-11-28 SECZ消息源发布验收：e3ef88c80已发布五个相关角色，12文件摘要逐角色一致；SECZ正式/初始化候选均28项绑定（仍待初始化与监测词），COIN增至36项。159项相关回归通过，生产10入口正文抽样全FULL；COIN六内部入口约5分钟78次采集全成功、20秒派发。真实新稿publish到Bus和长期时效仍待样本，未以HTTP耗时替代验收。详见docs/secz-securities-sources-development-and-release-20261128.md。
+
+2026-12-01 ALM O2 Survey 恢复修复：不复用 Worker 成功但业务校验不通过的调查产物，保留原校验和冻结输入，由既有 durable 预算分配新尝试；有效分段及D1/CDECR不重跑。14项回归通过；仅部署Initialization单模块。
