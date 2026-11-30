@@ -87,6 +87,17 @@ def test_only_explicitly_complete_empty_feeds_are_valid_empty():
         parse('<main data-barrons-feed="complete"><section data-dj-section="barrons"/></main>')
 
 
+def test_native_zero_count_channel_omits_children_for_new_listing():
+    payload={'blocks':[{'$type':'News.MoreHeadlinesCard','contentFeed':'BarronsDowJonesNetwork',
+                       'contentSource':'ChartingSymbol','count':0,'isInfinite':True}]}
+    response=[{'status':200,'text':json.dumps(payload)}]
+    rendered=render_news_feeds(response,channels=['BarronsDowJonesNetwork'])
+    assert 'data-feed-complete="true"' in rendered
+    payload['blocks'][0]['count']=1
+    with pytest.raises(BarronsNewsFeedError):
+        render_news_feeds([{'status':200,'text':json.dumps(payload)}],channels=['BarronsDowJonesNetwork'])
+
+
 @pytest.mark.parametrize("stamp", [None, {"value": "yesterday"}, {"value": "2026-10-19T18:20:00"}])
 def test_unknown_dates_are_never_replaced_with_first_seen(stamp):
     with pytest.raises(BarronsNewsFeedError):

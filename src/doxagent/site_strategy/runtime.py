@@ -1884,6 +1884,11 @@ class SiteAccessRuntime:
                         )
                     )
                     if listing:
+                        if (resolved.site_id == "investorshub"
+                                and urlsplit(page.url).path.startswith('/secure/')):
+                            # A wrong exchange/symbol redirects here. Do not hold
+                            # a shared browser slot waiting for news on a form.
+                            raise _BrowserContentNotReady('investorshub_listing_redirected_to_registration')
                         selector = (
                             ".quote-news-item"
                             if resolved.site_id == "investorshub"

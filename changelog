@@ -3569,3 +3569,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-11-30 消息源恢复：修复代理专用DNS自指fake-IP并为Flower已验证接入设置临时限定解析，保留原节点/监听/规则/Chrome现场；六监听HTTPS204、五代理Owner探测READY，回退保存在proxy-dns-repair-20261130。BODY收割已取消的子任务时保留总循环，真正父任务取消仍传播，沿用原租约回收，增加隔离与关闭回归。自然恢复与发布验收进行中。
 
 2026-11-30 消息源恢复验收：21:31:16全量107源中95源全部required单元成功，574/653单元成功，失败源由31降12、失败单元235降79（期间新增1逻辑单元）。六监听HTTPS204、五代理Owner READY，生产SSRDOG新加坡定向HTTPS测速49ms；BODY窄发布2d37d85c6后运行且重启0，出现自然FULL及PUBLISHED交付。26项回归通过，保留IBKR后端、Bloomberg、Benzinga容量及其他未闭合站点分支；Flower接入IP仍为需复核的临时限定。详见docs/message-source-recovery-release-20261130.md。
+
+2026-11-30 消息源继续修复：暂停/控制停止与采集失败分离（账本保留历史、接口排除当前错误、前端明确已暂停）；补齐新ticker公司词与通用订阅、UAMY严格排除Chrome路径、纠正SECZ证券页；修复Barrons明确零条省略子列表、FDA POST阻塞及刷新分桶，新增隔离新加坡HTTP出口用于Fierce/USAR IR，补充UAMY官方IR PDF全文校验。窄发布保留线上额外相关性过滤与SECZ证券源集成，不改Supervisor、Profile、原监听及全局代理选择。验收和十分钟观察见本轮报告。

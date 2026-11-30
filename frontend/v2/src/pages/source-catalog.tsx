@@ -113,7 +113,7 @@ export function catalogCardStatus(s: GlobalSourceCard) {
 function catalogStateSummary(counts: GlobalSourceCard["state_counts"]) {
   return [
     ["运行", counts.running],
-    ["休眠", counts.sleeping],
+    ["暂停/休眠", counts.sleeping],
     ["异常", counts.abnormal],
     ["禁用", counts.disabled],
     ["未知", counts.unknown],

@@ -16,6 +16,7 @@ HTTP_EGRESSES = {
     "de-standard-1": "http://doxagent-egress-clash:18083",
     "server-direct": "http://doxagent-egress-clash:18084",
     "tr-standard-1": "http://doxagent-egress-clash:18085",
+    "sg-standard-1": "http://doxagent-egress-clash:18086",
 }
 
 

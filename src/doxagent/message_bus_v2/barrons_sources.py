@@ -58,10 +58,12 @@ def render_news_feeds(feeds: list[dict], *, channels=None) -> str:
                 not isinstance(block, dict)
                 or block.get("$type") != "News.MoreHeadlinesCard"
                 or block.get("contentFeed") != channel
-                or not isinstance(block.get("blocks"), list)
+                or not (isinstance(block.get("blocks"), list)
+                        or ('blocks' not in block and block.get('count') == 0
+                            and block.get('contentSource') == 'ChartingSymbol'))
             ):
                 raise BarronsNewsFeedError("barrons_news_feed_contract_changed")
-            for item in block["blocks"]:
+            for item in block.get("blocks", []):
                 if not isinstance(item, dict) or item.get("$type") != "News.StoryCard":
                     raise BarronsNewsFeedError("barrons_news_card_contract_changed")
                 url, title = item.get("url"), item.get("headline")

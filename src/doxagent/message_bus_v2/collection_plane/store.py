@@ -403,7 +403,7 @@ class AcquisitionStore:
                     "CAPTURED"
                     if target_proof["list_validated"]
                     else "DEFERRED"
-                    if reason and ("deferred" in reason.lower() or "recovery" in reason.lower())
+                    if reason and (reason.startswith("COLLECTION_") or "deferred" in reason.lower() or "recovery" in reason.lower())
                     else "FAILED"
                     if reason
                     else "UNPROVEN",

@@ -265,8 +265,9 @@ def catalog_data(store, calendar, now=None, *, journal=None):
         for binding, status in zip(subscribed, statuses, strict=True):
             if binding["enabled"] and binding["polling"]["enabled"] and source["enabled"]:
                 intervals.add(binding["polling"]["target_interval_seconds"])
-                key = status["poll_status"]
-                poll_counts[key if key in poll_counts else "unknown"] += 1
+                if status['countdown_state'] not in {'PAUSED', 'DISABLED'}:
+                    key = status["poll_status"]
+                    poll_counts[key if key in poll_counts else "unknown"] += 1
         metadata = static["sources"].get(sid, {})
         classification = (
             {k: metadata[k] for k in ["listing", "body", "applicability", "sector_ids"]}

@@ -149,7 +149,7 @@ describe("source catalog JSON snapshot", () => {
       short_name: selected.short_name,
       status: "成功",
       target_interval: "20–30s",
-      subscription_status: "休眠11 禁用1",
+      subscription_status: "暂停/休眠11 禁用1",
     });
     expect(exported.subscriptions).toHaveLength(12);
     expect(exported.subscriptions.at(-1)).toEqual({

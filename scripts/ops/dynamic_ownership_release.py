@@ -19,6 +19,7 @@ FILES = ['src/doxagent/trade_execution/'+name for name in (
 FILES += ['src/doxagent/exit_strategy/schema.py','src/doxagent/api_v2/wire_schema.json',
           'src/doxagent/v2_read/executions.py']
 COPY_ROOTS = ()  # Optional package copies avoid a separate image layer per module.
+FILES_BY_ROLE = {}  # Optional smaller overlays when components have different bases.
 
 
 def run(args):
@@ -72,13 +73,14 @@ def main():
                     hashes={str(p.relative_to(web)):hashlib.sha256(p.read_bytes()).hexdigest() for p in web.rglob('*') if p.is_file()}
                     check=['docker','exec',container,'wget','-q','-T','3','--spider','http://127.0.0.1/index.html']
                 else:
-                    for path in FILES:
+                    role_files = FILES_BY_ROLE.get(role, FILES)
+                    for path in role_files:
                         raw=git(commit,path);target=context/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw)
                         hashes[path]=hashlib.sha256(raw).hexdigest()
                         if not any(path.startswith(root+'/') for root in COPY_ROOTS):
                             recipe+=['COPY --chmod=0644 '+path+' /app/'+path]
                     recipe+=['COPY '+root+'/ /app/'+root+'/' for root in COPY_ROOTS]
-                    compile_paths = sorted({str(Path('/app') / Path(path).parent) for path in FILES if path.endswith('.py')})
+                    compile_paths = sorted({str(Path('/app') / Path(path).parent) for path in role_files if path.endswith('.py')})
                     if compile_paths:
                         recipe+=['RUN umask 022 && python -m compileall -q --invalidation-mode checked-hash '+ ' '.join(shlex.quote(p) for p in compile_paths)]
                     code='import hashlib; expected='+repr(hashes)+'; assert all(hashlib.sha256(open("/app/"+p,"rb").read()).hexdigest()==h for p,h in expected.items())'

@@ -30,23 +30,29 @@ def source_status(store, binding, seq, view, cadences=None, *, live_states=None,
     ticker = ticker_state if ticker_state is not None else (store.get("ticker", native.ticker, native.ticker, seq) or {})
     status = poll.get("status", "never_polled")
     enabled = native.enabled and native.polling.enabled and source["enabled"]
+    # Stopping collection is a control decision, not a failed publisher request.
+    # Keep the original attempt and error in the acquisition ledger for audit.
+    suspended = not enabled or ticker.get("run_state") != "RUNNING"
+    control_stop = (poll.get("last_error_code") or "").startswith("COLLECTION_")
+    if suspended or control_stop or poll.get("collection_active") is False:
+        status = "disabled"
     health = (
         "EXCLUDED"
-        if not enabled or status in {"never_polled", "disabled"}
+        if suspended or status in {"never_polled", "disabled"}
         else "NORMAL"
         if status == "succeeded"
         else "ABNORMAL"
     )
     deferred = (poll.get("last_error_code") or "").startswith("SOURCE_DEFERRED:")
-    if deferred and enabled:
+    if deferred and enabled and not suspended:
         health = "ABNORMAL"
     due = poll.get("target_due_at")
     activation=source.get('default_parameters',{}).get('activation_window')
     now = datetime.now(UTC) if live is not None else datetime.fromisoformat(view["as_of"])
     countdown = "SCHEDULED" if due else "UNKNOWN"
-    if not enabled:
+    if not native.enabled or not source["enabled"]:
         countdown = "DISABLED"
-    elif ticker.get("run_state") != "RUNNING":
+    elif not native.polling.enabled or ticker.get("run_state") != "RUNNING":
         countdown = "PAUSED"
     elif not native.polling.active_at(now) or (
         activation and not SourceActivationWindow.model_validate(activation).contains(now)
@@ -65,6 +71,7 @@ def source_status(store, binding, seq, view, cadences=None, *, live_states=None,
     return validate(
         "SourceStatus",
         {
+            "extra_relevance_configured": getattr(native, 'extra_relevance', None) is not None,
             **({'collection_observed_at':instant(datetime.fromisoformat(poll['collection_observed_at'])),
                 'collection_state_source':'ACQUISITION_LEDGER'} if poll.get('collection_observed_at') else {}),
             **({"cadence":cadences.get(native.binding_id)} if cadences and native.binding_id in cadences else {}),
@@ -105,7 +112,8 @@ def source_status(store, binding, seq, view, cadences=None, *, live_states=None,
             "current_error": ApiFailure(
                 poll["last_error_code"], retryable=deferred
             ).payload(native.binding_id)["error"]
-            if poll.get("last_error_code")
+            if poll.get("last_error_code") and not suspended and not control_stop
+               and poll.get("collection_active") is not False
             else None,
             "target_interval_seconds": native.polling.target_interval_seconds,
             "active_windows": [

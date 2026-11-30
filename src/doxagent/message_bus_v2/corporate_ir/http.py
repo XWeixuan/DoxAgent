@@ -178,7 +178,7 @@ class PublicHttp:
                 bytes(raw) if binary else None,
             )
 
-    async def fetch(self, spec, *, url=None, headers=None):
+    async def fetch(self, spec, *, url=None, headers=None, binary=False):
         if spec.method == "browser" and url is None:
             status, body, final = await self.browser.fetch(spec)
             return Capture(status, final, body, {}, len(body.encode()))
@@ -208,8 +208,8 @@ class PublicHttp:
                 urlsplit(url).hostname.removeprefix("www."),(url,),(),route=route or 'direct')
             token = HTTP_CONTEXT.set("collector" if listing else "body")
             try:
-                result = await self.routed_http.fetch(url,recipe,headers=headers,method=request_method)
-                return Capture(result.status,result.url,result.text,result.headers,len(result.text.encode()))
+                result = await self.routed_http.fetch(url,recipe,headers=headers,method=request_method,binary=binary)
+                return Capture(result.status,result.url,result.text,result.headers,len(result.raw_bytes) if binary and result.raw_bytes else len(result.text.encode()),result.raw_bytes)
             finally:
                 HTTP_CONTEXT.reset(token)
         async with network_timeout(12):
@@ -254,6 +254,7 @@ class PublicHttp:
                             body,
                             dict(response.headers),
                             len(raw),
+                            bytes(raw) if binary else None,
                         )
             raise ValueError("IR redirect limit")
 
