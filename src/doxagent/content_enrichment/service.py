@@ -302,7 +302,14 @@ class ContentEnrichmentHub:
                 from doxagent.message_bus_v2.google_news import resolve_google_news_urls
 
                 if self._google_client is None:
-                    self._google_client = httpx.AsyncClient(timeout=8)
+                    from doxagent.message_bus_v2.http_routes import HTTP_EGRESSES
+
+                    # Direct is rate-limited and the European exit serves consent
+                    # instead of the signature document. Only wrapper decoding
+                    # uses this verified HTTP route; publisher BODY keeps its plan.
+                    self._google_client = httpx.AsyncClient(
+                        timeout=8, proxy=HTTP_EGRESSES["sg-standard-1"], trust_env=False
+                    )
 
                 @asynccontextmanager
                 async def permit():
