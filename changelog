@@ -3591,3 +3591,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-01 列表早停与Barrons频道修复：四家HTTP Newswire及Bloomberg Latest仅在整页URL/ID均已知时因重合停止，CTEE改为整页越过原时间边界；页数、时效、超时、去重及RSS兜底不扩大，不新增防漏校验。新增BarronsPressReleases独立PRESS_HEAD与精确时间/press-release解析，正文复用现有可见段落等待及严格FULL判定。IR专用历史锚点恢复语义保留。最小overlay保留线上SECZ初始化分支；107项相关回归及10项定向用例通过（有重叠）。
 
 2026-12-01 Barrons上线观察补充：新增频道后暴露原HTTP失败冷却由全ticker/频道共享，导致无关请求在60秒内涌入浏览器排队；将既有冷却键限定为(ticker, acquisition_unit)，成功仅清自身键，原60秒时长、HTTP/浏览器单次回退及出口不变。定向24项通过，覆盖同ticker其他频道及其他ticker不被连带降级。
+
+2026-12-01 翻页与PRESS验收：冷却范围补充部署后观察198.8秒，Barrons14个启用ticker/42单元全部成功，三个频道有效回执101/102/102、FAILED周期0；同一PRESS正文由误报订阅变为FULL16094字符。全部110源/22适配器定向排查、轻量边界及部署回执保存docs/newswire-pagination-and-barrons-press-repair-20261201.md，不承诺任意网站排序下100%召回；Bloomberg访问问题单独保留。

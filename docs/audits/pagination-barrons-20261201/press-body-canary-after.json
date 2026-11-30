@@ -1,0 +1,11 @@
+{
+  "readonly_canary": true,
+  "url": "https://www.barrons.com/press-release/america-hasn-t-mined-tungsten-commercially-since-2015-one-explorer-has-planned-27-drill-holes-7d57eb94",
+  "title": "America Hasn't Mined Tungsten Commercially Since 2015. One Explorer Has Planned 27 Drill Holes.",
+  "succeeded": true,
+  "reason": null,
+  "chars": 16094,
+  "seconds": 6.741715871030465,
+  "outcome": "FULL",
+  "method": "browser_barrons_article_paragraphs"
+}
