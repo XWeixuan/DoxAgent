@@ -26,10 +26,10 @@ def main():
     # statuses. The current owner emits CAPTURED only with validated list proof.
     counts={};proofs=[]
     for u in units:
-        rows=db.execute("select status,count(*) n,min(json_extract(data_json,'$.listing_received_at')) first,max(json_extract(data_json,'$.listing_received_at')) last from cycles indexed by cycles_unit_time where binding_id=? and unit=? and dispatch_at>=? and dispatch_at<=? and status!='SCHEDULE' group by status",(u['binding_id'],u['unit'],a.since,now)).fetchall()
+        rows=db.execute("select status,count(*) n,count(DISTINCT json_extract(data_json,'$.listing_received_at')) proof_n,min(json_extract(data_json,'$.listing_received_at')) first,max(json_extract(data_json,'$.listing_received_at')) last from cycles indexed by cycles_unit_time where binding_id=? and unit=? and dispatch_at>=? and dispatch_at<=? and status!='SCHEDULE' group by status",(u['binding_id'],u['unit'],a.since,now)).fetchall()
         for row in rows:
             key=(u['source_id'],row['status']);counts[key]=counts.get(key,0)+row['n']
-            if row['status']=='CAPTURED':proofs.append({'source_id':u['source_id'],'binding':u['binding_id'],'unit':u['unit'],'n':row['n'],'first':row['first'],'last':row['last']})
+            if row['status']=='CAPTURED':proofs.append({'source_id':u['source_id'],'binding':u['binding_id'],'unit':u['unit'],'n':row['proof_n'],'first':row['first'],'last':row['last']})
     cycles=[{'source_id':s,'status':status,'reason':None,'n':n} for (s,status),n in counts.items()]
     stream=db.execute("select value from meta where key='x_official_stream'").fetchone();x=json.loads(stream[0]) if stream else {}
     result={'since':a.since,'at':now,'elapsed_seconds':(datetime.fromisoformat(now)-datetime.fromisoformat(a.since)).total_seconds(),

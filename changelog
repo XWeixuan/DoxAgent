@@ -3581,3 +3581,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-01 自然观察收尾：修复Barrons已证明空频道被第二层Governance验证错误转为None；Calcalist HEAD以内容签名冻结分页版本，保留退休TAIL的完成证据，只有新HEAD版本才从当前游标重新翻页，防止旧Timeout幽灵任务反复复活。三QUERY与原轮询频率保留，历史错误不删改；66项相关回归通过，随后重新进行完整十分钟观察。
 
 2026-12-01 Google正文URL解析修复：直连429、德国出口consent页导致新消息统一google_url_resolution_failed；同批7条经隔离新加坡HTTP均解析成功后，仅将共享单飞解析客户端固定到sg-standard-1，关闭环境代理继承；原站BODY路线、总超时、持久去重不变。
+
+2026-12-01 Google列表补充：自然观察发现ONDS/USAR RSS直连间歇429，同查询新加坡200有效RSS；为Google列表创建独立固定sg-standard-1的PublisherHttpx并在Registry关闭时回收，保留源并发/节奏与其他发布者原客户端。只读观察刷新间隔按DISTINCT listing_received_at计数，避免重复逻辑周期缩短间隔。

@@ -82,6 +82,14 @@ class AdapterRegistry:
 
         install(self.client)
         self._owns_client = client is None
+        # Google direct intermittently returns 429 for both RSS and wrappers.
+        # A separate fixed route leaves other publishers' clients untouched.
+        from .http_routes import HTTP_EGRESSES
+        self._google_client = (
+            PublisherHttpx(timeout=settings.tool_http_timeout_seconds, trust_env=False,
+                           proxy=HTTP_EGRESSES['sg-standard-1'])
+            if client is None else client
+        )
         self.crawler_plane = crawler_plane
         self._builtins: dict[str, SourceAdapter] = {
             "benzinga_news": BenzingaNewsAdapter(settings, self.client),
@@ -100,7 +108,7 @@ class AdapterRegistry:
                 crawler_plane.browser if crawler_plane is not None else None,
                 self.client,
             ),
-            "google_news_search_rss": GoogleNewsSearchRssAdapter(settings, self.client),
+            "google_news_search_rss": GoogleNewsSearchRssAdapter(settings, self._google_client),
             "ctee_semiconductor": CteeSemiconductorAdapter(
                 crawler_plane.browser if crawler_plane is not None else None
             ),
@@ -196,6 +204,7 @@ class AdapterRegistry:
             if inspect.isawaitable(result):
                 await result
         if self._owns_client:
+            await self._google_client.aclose()
             await self.client.aclose()
 
     def resolve(self, adapter_ref: str, *, source_version: int) -> SourceAdapter:
