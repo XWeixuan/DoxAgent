@@ -123,3 +123,28 @@ def test_empty_press_channel_keeps_explicit_zero_item_contract():
                        'contentFeed': 'BarronsPressReleases', 'count': 0}]}
     rendered = render_news_feeds([{'status': 200, 'text': json.dumps(raw)}], channels=['BarronsPressReleases'])
     assert parse_barrons_ticker_listing(rendered, ticker='MU', now=datetime.now(UTC)) == []
+
+
+async def test_barrons_http_cooldown_does_not_send_other_tickers_or_tabs_to_browser(monkeypatch):
+    from doxagent.message_bus_v2.barrons_sources import render_news_feeds
+    from doxagent.message_bus_v2.industry_sources import IndustryListingAdapter
+    from doxagent.message_bus_v2.manifests import initial_sources
+    from doxagent.message_bus_v2.schema import PollContext, PollResult
+
+    @asynccontextmanager
+    async def permit(): yield
+
+    raw = {'blocks': [{'$type': 'News.MoreHeadlinesCard', 'contentSource': 'ChartingSymbol',
+                      'contentFeed': 'BarronsPressReleases', 'count': 0}]}
+    rendered = render_news_feeds([{'status': 200, 'text': json.dumps(raw)}], channels=['BarronsPressReleases'])
+    browser = SimpleNamespace(get=AsyncMock(return_value=(200, 'https://www.barrons.com/market-data/stocks/MU', {}, rendered)))
+    adapter = IndustryListingAdapter(browser, 'barrons')
+    public = AsyncMock(side_effect=[ValueError('one native endpoint failed'), PollResult(), PollResult()])
+    monkeypatch.setattr(adapter, '_barrons_http', public)
+    source = next(s for s in initial_sources() if s.source_id == 'barrons_ticker_news')
+    for ticker, unit in [('MU', 'PRESS_HEAD'), ('MU', 'PRESS_HEAD'), ('INTC', 'PRESS_HEAD'), ('MU', 'HEAD')]:
+        binding = TickerSourceBinding(ticker=ticker, source_id=source.source_id, binding_id=ticker+':'+source.source_id)
+        context = PollContext(ticker=ticker, source=source, binding=binding, acquisition_unit=unit, request_permit=permit)
+        await adapter._get(context, 'https://www.barrons.com/market-data/stocks/'+ticker)
+    assert public.await_count == 3
+    assert browser.get.await_count == 2

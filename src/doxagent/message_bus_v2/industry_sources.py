@@ -374,6 +374,7 @@ class IndustryListingAdapter:
         self._public_session = None
         self._public_clients = None
         self._public_retry_at = 0.0
+        self._barrons_retry_at = {}
 
     async def close(self):
         if self._public_clients is not None:
@@ -456,14 +457,15 @@ class IndustryListingAdapter:
             except Exception:
                 self._public_retry_at = time.monotonic()+60
         if self.variant == "barrons" and isinstance(context, PollContext):
+            key = (context.ticker, context.acquisition_unit)
             try:
-                result = await self._barrons_http(context) if time.monotonic() >= self._public_retry_at else None
+                result = await self._barrons_http(context) if time.monotonic() >= self._barrons_retry_at.get(key, 0) else None
                 if result is not None:
-                    self._public_retry_at = 0.0
+                    self._barrons_retry_at.pop(key, None)
                     return result
             except Exception:
                 # One existing identity-browser fallback; no exit rotation or retry cascade.
-                self._public_retry_at = time.monotonic() + 60
+                self._barrons_retry_at[key] = time.monotonic() + 60
         if self.browser is None:
             raise RuntimeError("publisher listing requires Site Access browser")
         try:
