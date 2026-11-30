@@ -1,0 +1,34 @@
+<rss xmlns:ns0="http://www.w3.org/2005/Atom" xmlns:ns1="http://purl.org/rss/1.0/modules/syndication/" version="2.0">
+  <channel>
+    <title>Critical Minerals Archives - MINING.COM</title>
+    <ns0:link href="https://www.mining.com/category/critical-minerals/feed/" rel="self" type="application/rss+xml" />
+    <link>https://www.mining.com/category/critical-minerals/</link>
+    <description>No 1 source of global mining news and opinion</description>
+    <lastBuildDate>Mon, 30 Nov 2026 17:20:39 +0000</lastBuildDate>
+    <language>en-US</language>
+    <ns1:updatePeriod>
+	hourly	</ns1:updatePeriod>
+    <ns1:updateFrequency>
+	1	</ns1:updateFrequency>
+    <generator>https://wordpress.org/?v=7.1.5</generator>
+    <image>
+      <url>https://www.mining.com/wp-content/uploads/2024/08/cropped-favicon-512x512-1-32x32.png</url>
+      <title>Critical Minerals Archives - MINING.COM</title>
+      <link>https://www.mining.com/category/critical-minerals/</link>
+      <width>32</width>
+      <height>32</height>
+    </image>
+    <item>
+      <title>Gunnison, Guardian to jointly target US defence supply chains</title>
+      <link>https://www.mining.com/gunnison-guardian-to-jointly-target-us-defence-supply-chains/</link>
+      <pubDate>Mon, 30 Nov 2026 09:55:00 +0000</pubDate>
+      <guid isPermaLink="false">https://www.mining.com/?p=1219446</guid>
+      </item>
+    <item>
+      <title>Thailand to issue ban on exports of chemicals used in Myanmar rare earth mining on Monday</title>
+      <link>https://www.mining.com/web/thailand-to-issue-ban-on-exports-of-chemicals-used-in-myanmar-rare-earth-mining-on-monday/</link>
+      <pubDate>Sun, 29 Nov 2026 19:02:58 +0000</pubDate>
+      <guid isPermaLink="false">https://www.mining.com/?post_type=syndicatedcontent&amp;p=1219434</guid>
+      </item>
+  </channel>
+</rss>

@@ -96,6 +96,7 @@ def initial_sources() -> list[SourceDefinition]:
     from .fintech_sources import initial_sources as fintech_sources
     from .biopharma_sources import initial_sources as biopharma_sources
     from .securities_sources import initial_sources as securities_sources
+    from .materials_sources import initial_sources as materials_sources
     from .thefly_source import initial_source as initial_fly_source
     from .newswire_sources import initial_sources as massive_sources
 
@@ -116,6 +117,7 @@ def initial_sources() -> list[SourceDefinition]:
         *fintech_sources(),
         *biopharma_sources(),
         *securities_sources(),
+        *materials_sources(),
         initial_fly_source(),
         initial_ir_source(),
         _source(
@@ -216,7 +218,7 @@ def initial_sources() -> list[SourceDefinition]:
         ),
         _source(
             "barrons_ticker_news",
-            "Barron's ticker news and Other Dow Jones (excluding IBD)",
+            "Barron's ticker news, Other Dow Jones and Press Releases (excluding IBD)",
             kind=SourceKind.CRAWLER,
             content_language="en",
             site_id="barrons",

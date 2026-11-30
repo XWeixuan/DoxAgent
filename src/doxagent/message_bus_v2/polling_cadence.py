@@ -86,6 +86,9 @@ from .biopharma_sources import CATALOG as BIOPHARMA_CATALOG
 from .securities_sources import CATALOG as SECURITIES_CATALOG
 SOURCE_INTERVALS.update({s.source_id:20 for s in SECURITIES_CATALOG})
 IR_INTERVALS['secz.press'] = 20
+from .materials_sources import CATALOG as MATERIALS_CATALOG
+SOURCE_INTERVALS.update({s.source_id:20 for s in MATERIALS_CATALOG})
+IR_INTERVALS.update({t.lower()+'.press':20 for t in ('USAR','UAMY','ALM')})
 SOURCE_INTERVALS.update({s.source_id:20 for s in BIOPHARMA_CATALOG})
 IR_INTERVALS.update({t.lower()+'.press':20 for t in ('XENE','RGNX','PRAX','CGEM','SMMT')})
 IR_INTERVALS.update({'coin.blog':20,'coin.ir':20,'coin.deribit':20})

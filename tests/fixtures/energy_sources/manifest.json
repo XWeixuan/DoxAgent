@@ -30,11 +30,6 @@
     "fixture": "d4867808738354c7.html"
   },
   {
-    "source_id": "nist_news",
-    "url": "https://www.nist.gov/news-events/news/rss.xml",
-    "fixture": "40bbf0a9b7927d1f.xml"
-  },
-  {
     "source_id": "utility_dive",
     "url": "https://www.utilitydive.com/feeds/news/",
     "fixture": "f0fb325afe07ff21.xml"
@@ -153,5 +148,15 @@
     "source_id": "power_magazine_energy",
     "url": "https://www.powermag.com/category/hydrogen/feed/",
     "fixture": "dfb1378278e648d1.xml"
+  },
+  {
+    "source_id": "nist_news",
+    "url": "https://www.nist.gov/news-events/news",
+    "fixture": "materials-nist.html"
+  },
+  {
+    "source_id": "nist_news",
+    "url": "https://www.nist.gov/chips/chips-news-releases",
+    "fixture": "materials-nist-chips.html"
   }
 ]

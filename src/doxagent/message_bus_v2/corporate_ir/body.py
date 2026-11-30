@@ -83,6 +83,28 @@ class IrBodyReader:
             raise ValueError("IR frozen body endpoint owner mismatch")
         if urlsplit(record.url).hostname not in spec.allowed_article_hosts:
             raise ValueError("IR body host not approved")
+        if spec.parser_ref == 'usantimony' and urlsplit(record.url).path.lower().endswith('.pdf'):
+            from ..fintech_body import pdf_text
+            from doxagent.content_enrichment.quality import title_match
+            from hashlib import sha256
+            async with self.slots:
+                capture = await self.http.fetch(spec, url=record.url, binary=True)
+            data = capture.raw_bytes or b''
+            if capture.status != 200 or not data.startswith(b'%PDF-'):
+                return MediaExtractionResult(record=record,reason='ir_public_pdf_unavailable',
+                    http_status=capture.status,diagnostics={'outcome':'UNAVAILABLE'})
+            try:
+                content = await asyncio.to_thread(pdf_text, data)
+            except ValueError:
+                return MediaExtractionResult(record=record,reason='ir_public_pdf_ocr_required',diagnostics={'outcome':'PARTIAL'})
+            if not title_match(content[:2000], job.message.title):
+                return MediaExtractionResult(record=record,reason='ir_public_pdf_title_mismatch',diagnostics={'outcome':'PARTIAL'})
+            return MediaExtractionResult(record=record,content=content,final_url=capture.url,http_status=200,
+                extraction_method='ir_public_pdf',diagnostics={'outcome':'FULL','body_source':'ir_public_pdf',
+                    'document_sha256':sha256(data).hexdigest()})
+        if spec.endpoint_id=='uamy.press' and spec.parser_ref=='materials' and urlsplit(record.url).path.lower().endswith('.pdf'):
+            from .materials import pdf_body
+            return await pdf_body(self.http,spec,record)
         raw = job.message.raw_payload.get("feed_html")
         # Feed HTML must describe this article, not a separate link/teaser.
         if (

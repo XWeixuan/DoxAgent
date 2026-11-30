@@ -612,6 +612,9 @@ class MessageBusV2Service:
         if normalized == 'SECZ':
             from .securities_sources import subscription_ids as securities_subscriptions
             approved = securities_subscriptions(self.repository.list_sources(), normalized)
+        if normalized in {'USAR','UAMY','ALM'}:
+            from .materials_sources import subscription_ids as materials_subscriptions
+            approved = materials_subscriptions(self.repository.list_sources(),normalized)
         for entry in profile.entries:
             if approved is not None and entry.source_id not in approved:
                 continue

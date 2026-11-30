@@ -19,6 +19,9 @@ class EnergyBodyReader(TechnologyBodyReader):
         super().__init__(EnergyHttp(http), sources=SOURCES)
 
     async def extract(self, job, record):
+        if job.source.source_id=='nist_news' and job.message.raw_payload.get('nist_chips'):
+            from .materials_body import nist_body
+            return await nist_body(self.http.http,SOURCES['nist_news'],job,record)
         if job.source.source_id == "nrc_event_notifications":
             payload = job.message.raw_payload
             event = payload.get("event_id", "")

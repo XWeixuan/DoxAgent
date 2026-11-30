@@ -163,6 +163,9 @@ def parse_events(spec, doc, now):
 
 
 def parse_listing(spec, raw, url, now):
+    if spec.parser == 'materials_nist':
+        from .materials_parsers import parse_nist
+        return parse_nist(spec,raw,url,now)
     if spec.parser == "rss":
         messages = parse_feed(spec, raw, url, now)
         for message in messages:
@@ -280,7 +283,8 @@ class EnergyHttp:
         # Retry the same cheap route once; HTTP refusals and challenge pages back off.
         for attempt in range(2):
             try:
-                result = await self.http.fetch(url, spec, headers=headers)
+                result = await self.http.fetch(url, spec, headers=headers,
+                    **({'method':'POST'} if spec.parser=='materials_nist' and url in spec.urls else {}))
             except Exception as exc:
                 if attempt or not (
                     getattr(exc, "code", None) in {7, 28, 35}

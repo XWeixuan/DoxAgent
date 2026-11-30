@@ -136,6 +136,9 @@ def initial_endpoints():
         ('coin.ir','COIN','Coinbase IR / News',COIN_Q4_URL,'json','coinbase_q4',['investor.coinbase.com']),
         ('coin.deribit','COIN','Deribit / Exchange Updates','https://insights.deribit.com/exchange-updates/','html','deribit',['insights.deribit.com']),
           ('secz.press','SECZ','Securitize IR / News',SECZ_IR,'json','q4',['investors.securitize.io']),
+        ('usar.press','USAR','USA Rare Earth / News Releases','https://investors.usare.com/news-events/news-releases','html','nir',['investors.usare.com']),
+        ('uamy.press','UAMY','US Antimony / Investor Press Releases','https://usantimony.com/investors/','html','materials',['usantimony.com']),
+        ('alm.press','ALM','Almonty / Market Announcements','https://almonty.com/wp-json/wp/v2/posts?per_page=40&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,categories','json','materials',['almonty.com','www.almonty.com']),
     ])
     specs = [
         IrEndpointSpec(
@@ -184,6 +187,10 @@ def initial_endpoints():
     specs = [s.model_copy(update={'target_interval_seconds':20,'parser_parameters':{
         **s.parser_parameters,'http_route':'us-standard-5',
     }}) if s.owner_ticker=='SECZ' else s for s in specs]
+    specs = [s.model_copy(update={'target_interval_seconds':20,'parser_parameters':{
+        **s.parser_parameters,
+        **({'http_method':'POST'} if s.owner_ticker in {'USAR','UAMY'} else {}),
+    }}) if s.owner_ticker in {'USAR','UAMY','ALM'} else s for s in specs]
     return [s.model_copy(update={
         'parser_parameters': {**s.parser_parameters, 'http_rss_race': True},
         'revision': max(3, s.revision),

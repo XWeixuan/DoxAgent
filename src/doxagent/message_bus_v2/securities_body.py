@@ -102,8 +102,8 @@ async def tzero_body(http, spec, job, record):
     )
 
 
-async def documents_body(http, spec, job, record):
-    c = await http.fetch(record.url, spec)
+async def documents_body(http, spec, job, record, *, capture=None):
+    c = capture if capture is not None else await http.fetch(record.url, spec)
     if c.status != 200:
         return MediaExtractionResult(
             record=record,

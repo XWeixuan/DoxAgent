@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 import asyncio
+from contextlib import nullcontext
 from .publisher_http import network_timeout, source_http_scope
 import copy
 import json
@@ -238,6 +239,7 @@ RECIPES = {
             "https://newsroom.workday.com/press-releases?pagetemplate=rss",
             "https://newsroom.workday.com/press-releases",
             "workday",
+            route="sg-standard-1",
             fresh_query=True,
         ),
         # Salesforce's official feed includes custom post types, not just posts.
@@ -262,6 +264,9 @@ from .biopharma_sources import listing_recipes as _biopharma_recipes
 RECIPES.update(_biopharma_recipes())
 from .securities_sources import listing_recipes as _securities_recipes
 RECIPES.update(_securities_recipes())
+from .materials_sources import listing_recipes as _materials_recipes
+RECIPES.update(_materials_recipes())
+MATERIALS_IDS=frozenset(_materials_recipes())
 
 
 def enabled(source):
@@ -356,6 +361,9 @@ def text(node):
 
 
 def parse_listing(recipe, spec, raw, now):
+    if recipe.parser.startswith('materials_'):
+        from .materials_parsers import parse_listing as parse_materials
+        return parse_materials(recipe,raw,now)
     if recipe.parser.startswith('securities_'):
         from .securities_parsers import parse_listing as parse_securities
         return parse_securities(recipe, raw, now)
@@ -786,7 +794,7 @@ class ListingAdapter:
         from .biopharma_sources import SOURCES as biopharma_sources
         from .securities_sources import SOURCES as securities_sources
         if not enabled(context.source) or (context.window_cutoff is not None
-                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys())):
+                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS)):
             return await self.delegate.poll(context)
         return await self._poll(context, shared=False)
 
@@ -795,7 +803,7 @@ class ListingAdapter:
         from .biopharma_sources import SOURCES as biopharma_sources
         from .securities_sources import SOURCES as securities_sources
         if not enabled(context.source) or (context.window_cutoff is not None
-                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys())):
+                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS)):
             return await self.delegate.poll_shared(context)
         return await self._poll(context, shared=True)
 
@@ -938,7 +946,14 @@ class ListingAdapter:
                         if previous.get(v)
                     }
                 )
-            async with source_http_scope(context.request_permit), network_timeout(PRIMARY_TIMEOUT_SECONDS):
+            # Fierce joins ten independently timed node requests. A timer owned
+            # by this parent cannot pause for child-task admission waits; each
+            # physical request retains its 8/15s limit and the collector its 45s
+            # total deadline. Do not charge queued children as network failure.
+            deadline = nullcontext() if recipe.parser == 'bio_fierce' else network_timeout(PRIMARY_TIMEOUT_SECONDS)
+            from .publisher_http import publisher_operation_capacity
+            capacity = publisher_operation_capacity() if recipe.parser == 'bio_fierce' else nullcontext()
+            async with source_http_scope(context.request_permit), capacity, deadline:
                 url = recipe.url
                 if recipe.fresh_query:
                     url += (
@@ -946,13 +961,17 @@ class ListingAdapter:
                         + "_dox_poll="
                         + str(fresh_query_bucket(context))
                     )
-                if recipe.parser.startswith('securities_'):
+                if recipe.parser.startswith('materials_'):
+                    from .materials_http import fetch_listing
+                    capture = await fetch_listing(self,recipe,spec,headers,context)
+                    captures.append(capture)
+                elif recipe.parser.startswith('securities_'):
                     from .securities_http import fetch_listing
                     capture = await fetch_listing(self, recipe, spec, headers, context)
                     captures.append(capture)
                 elif recipe.parser.startswith('bio_'):
                     from .biopharma_http import fetch_listing
-                    capture = await fetch_listing(self, recipe, spec, headers, context)
+                    capture = await fetch_listing(self, replace(recipe, url=url), spec, headers, context)
                     captures.append(capture)
                     captures.extend(getattr(capture,'listing_captures',[]))
                 elif recipe.parser == 'fintech_occ':

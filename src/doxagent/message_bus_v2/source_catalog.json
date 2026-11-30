@@ -397,11 +397,14 @@
       ]
     },
     "corporate_ir_press_releases": {
-      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。",
+      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。",
       "entry_points": [
         "https://www.coinbase.com/blog/landing",
         "https://investor.coinbase.com/news/default.aspx",
-        "https://insights.deribit.com/exchange-updates/"
+        "https://insights.deribit.com/exchange-updates/",
+        "https://investors.usare.com/news-events/news-releases",
+        "https://usantimony.com/investors/",
+        "https://almonty.com/investors/market-announcements/"
       ],
       "listing": {
         "primary": [
@@ -1100,13 +1103,14 @@
       "short_name": "NBIS 生态 / 官方发布"
     },
     "nist_news": {
-      "description": "NIST 是美国国家标准与技术研究院；采集官方新闻，关注量子、计算、制造与技术标准进展。",
+      "description": "IONQ、USAR 专用。NIST 官方 News 与 CHIPS News & Releases，保留原有 News 并增加 CHIPS 渠道；两入口独立 HTTP POST 轮询，By Ticker，按原生日期保留日精度。",
       "entry_points": [
-        "https://www.nist.gov/news-events/news/rss.xml"
+        "https://www.nist.gov/news-events/news",
+        "https://www.nist.gov/chips/chips-news-releases"
       ],
       "listing": {
         "primary": [
-          "RSS"
+          "HTTP"
         ],
         "fallback": []
       },
@@ -1120,7 +1124,8 @@
       "sector_ids": [
         "L1-02",
         "L1-01",
-        "L1-08"
+        "L1-08",
+        "L1-10"
       ]
     },
     "nrc_event_notifications": {
@@ -2648,6 +2653,215 @@
       "applicability": "INDUSTRY",
       "sector_ids": [
         "L1-09"
+      ]
+    },
+    "mofcom_announcements": {
+      "description": "中国商务部年度公告，面向 USAR、UAMY、ALM；仅取给定 2026 公告目录，简体中文。强制固定代理节点出口，禁止直连兜底。",
+      "entry_points": [
+        "https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/index.html"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-10"
+      ]
+    },
+    "dod_materials_releases_contracts": {
+      "description": "美国国防部 / Department of War 官方 Releases 与 Contracts 的战略资源行业统一订阅组；两栏目独立 HTTP 轮询，面向 USAR、UAMY、ALM。",
+      "entry_points": [
+        "https://www.war.gov/News/Releases/",
+        "https://www.war.gov/News/Contracts/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-10"
+      ]
+    },
+    "doe_critical_minerals": {
+      "description": "美国能源部关键矿产与能源创新办公室集合（paragraph 838379）；仅采集该集合条目，排除页内全站推荐，面向 USAR、UAMY、ALM。",
+      "entry_points": [
+        "https://www.energy.gov/collection/view?paragraph=838379"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-10"
+      ]
+    },
+    "whitehouse_presidential_actions": {
+      "description": "白宫 Presidential Actions 官方栏目，包括行政命令、总统备忘录、公告和提名；面向 USAR、UAMY、ALM，按统一监测词分发。",
+      "entry_points": [
+        "https://www.whitehouse.gov/presidential-actions/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-10"
+      ]
+    },
+    "exim_news": {
+      "description": "美国进出口银行 EXIM 官方 News 栏目，涵盖融资、出口支持与项目公告；面向 USAR、UAMY、ALM。",
+      "entry_points": [
+        "https://www.exim.gov/news"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-10"
+      ]
+    },
+    "smm_critical_materials": {
+      "description": "上海有色网 SMM 英文 Latest News，统一采集 Rare Earth、Antimony、Tungsten 原生分类。公开正文 HTTP，登录文章使用现有 Site Access 持久化 Chrome 身份，保留权限与完整性状态。面向 USAR、UAMY、ALM。",
+      "entry_points": [
+        "https://news.metal.com/rare-earth",
+        "https://news.metal.com/minor-metals/antimony",
+        "https://news.metal.com/minor-metals/tungsten"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": [
+          "CHROME_CDP"
+        ]
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-10"
+      ]
+    },
+    "spglobal_metals_mining": {
+      "description": "S&P Global Energy Latest News，仅官网 Metals & Mining 筛选，保留 News/Infographic 范围；优先原生搜索 HTTP API，公开 HTTP 受限时通过持久化 Chrome 读取相同筛选页面。面向 USAR、UAMY、ALM。",
+      "entry_points": [
+        "https://www.spglobal.com/energy/en/news-research/latest-news"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": [
+          "CHROME_CDP"
+        ]
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": [
+          "CHROME_CDP"
+        ]
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-10"
+      ]
+    },
+    "mining_critical_minerals": {
+      "description": "MINING.COM 正式站 Critical Minerals 栏目。给定 redesign 站点停留于旧快照，改用正式站同栏目 HTTP REST + RSS 并行；RSS补齐REST遗漏的转载稿，统一去重。面向 USAR、UAMY、ALM。",
+      "entry_points": [
+        "https://www.mining.com/category/critical-minerals/",
+        "https://www.mining.com/category/critical-minerals/feed/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP",
+          "RSS"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-10"
+      ]
+    },
+    "dla_strategic_materials": {
+      "description": "UAMY 专用。DLA Strategic Materials Announcements，包括公告及完整官方 PDF；保留公告编号和日期，固定已验证美国出口。",
+      "entry_points": [
+        "https://www.dla.mil/Strategic-Materials/Announcements/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-10"
       ]
     }
   }

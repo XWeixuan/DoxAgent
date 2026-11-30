@@ -248,7 +248,8 @@ def source_specs():
     from .fintech_sources import SOURCES as fintech_sources
     from .biopharma_sources import SOURCES as biopharma_sources
     from .securities_sources import SOURCES as securities_sources
-    return {**SOURCES, **fintech_sources, **biopharma_sources, **securities_sources}
+    from .materials_sources import SOURCES as materials_sources
+    return {**SOURCES, **fintech_sources, **biopharma_sources, **securities_sources, **materials_sources}
 
 
 def initial_sources():

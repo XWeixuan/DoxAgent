@@ -83,10 +83,12 @@ CATALOG = (
     ),
     EnergySource(
         "nist_news",
-        "NIST / News",
+        "NIST / News & CHIPS (IONQ, USAR)",
         "nist.gov",
-        ("https://www.nist.gov/news-events/news/rss.xml",),
-        ("IONQ",),
+        ("https://www.nist.gov/news-events/news", "https://www.nist.gov/chips/chips-news-releases"),
+        ("IONQ", "USAR"),
+        parser="materials_nist",
+        mode=AcquisitionMode.BY_TICKER,
     ),
     EnergySource(
         "nro_press_releases",
@@ -233,8 +235,8 @@ def initial_sources():
                 max_concurrency=2, minimum_request_gap_seconds=0.5
             ),
             default_polling_config=PollingConfig(target_interval_seconds=60, active_windows=[]),
-            distribution_policy=DistributionPolicy(jev_enabled=True, require_complete_body=True)
-            if s.mode == AcquisitionMode.BY_DISTRIBUTION
+            distribution_policy=DistributionPolicy(jev_enabled=s.mode.shared_distribution, require_complete_body=True)
+            if s.mode == AcquisitionMode.BY_DISTRIBUTION or s.source_id=='nist_news'
             else None,
             search_policy=SearchPolicy(mode="or") if s.mode == AcquisitionMode.BY_SEARCH else None,
             parameter_schema={

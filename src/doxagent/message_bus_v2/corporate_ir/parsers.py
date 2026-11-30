@@ -44,7 +44,10 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
     url = url or spec.entry_url
     rows = []
     next_url = None
-    if spec.parser_ref in {'coinbase_q4','coinbase_blog','deribit'}:
+    if spec.parser_ref == 'materials':
+        from .materials import listing_rows
+        rows = listing_rows(spec,raw)
+    elif spec.parser_ref in {'coinbase_q4','coinbase_blog','deribit'}:
         from .coinbase import rows as coinbase_rows
         rows=coinbase_rows(spec.parser_ref,raw)
     elif spec.parser_ref == 'q4':
@@ -108,7 +111,15 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
         title = doc.xpath("string(//title)").strip().casefold()
         if title in {"access denied", "just a moment...", "403 forbidden"}:
             raise IrContractError("IR listing access denied")
-        if spec.parser_ref == 'nir':
+        if spec.parser_ref == 'usantimony':
+            # Only dated press-release rows, excluding the presentations and
+            # interviews elsewhere on the company's investor page.
+            for card in doc.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," type-press-release ")]//div[contains(concat(" ",normalize-space(@class)," ")," e-child ")]'):
+                dates = card.xpath('./div[contains(@class,"widget-heading")][1]/*[contains(@class,"elementor-heading-title")]')
+                links = card.xpath('./div[contains(@class,"widget-heading")][2]//a[contains(@href,"/wp-content/uploads/")]')
+                if dates and links and re.fullmatch(r'[A-Z][a-z]+ \d{1,2}, \d{4}', text(dates[0])):
+                    rows.append((text(links[0]), links[0].get('href'), text(dates[0]), False, '', '', None))
+        elif spec.parser_ref == 'nir':
             cards=doc.xpath('//article[contains(@class,"node--type-nir-news")]|//div[contains(concat(" ",@class," ")," news-item ")][not(ancestor::article)]')
             for card in cards:
                 links=card.xpath('.//a[contains(@href,"/news-releases/news-release-details/")]')

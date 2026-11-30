@@ -1,0 +1,37 @@
+<main><div data-elementor-type="loop-item" data-elementor-id="597" class="elementor elementor-597 e-loop-item e-loop-item-3246 post-3246 press-release type-press-release status-publish hentry" data-elementor-post-type="elementor_library" data-custom-edit-handle="1">
+			<div data-particle_enable="false" data-particle-mobile-disabled="false" class="elementor-element elementor-element-ef5f632 e-con-full e-flex e-con e-parent" data-id="ef5f632" data-element_type="container" data-e-type="container" data-settings='{"background_background":"classic"}'>
+		<div data-particle_enable="false" data-particle-mobile-disabled="false" class="elementor-element elementor-element-73891a5 e-con-full e-flex e-con e-child" data-id="73891a5" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-057f871 elementor-widget elementor-widget-heading" data-id="057f871" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<div class="elementor-heading-title elementor-size-default">November 12, 2026</div>				</div>
+				<div class="elementor-element elementor-element-62f478e elementor-widget elementor-widget-heading" data-id="62f478e" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<div class="elementor-heading-title elementor-size-default"><a href="https://usantimony.com/wp-content/uploads/gravity_forms/2-dbc5eb4a0dee7afbc4a7138457de0fdb/2026/11/UAMY-Q3_2026_EPR-AsFiled.pdf" target="_blank">United States Antimony Corporation Reports Third Quarter and Nine Months Ended September 30, 2026 Financial and Operating Results</a></div>				</div>
+				<div class="elementor-element elementor-element-b2f2427 elementor-widget__width-auto elementor-widget elementor-widget-button" data-id="b2f2427" data-element_type="widget" data-e-type="widget" data-widget_type="button.default">
+										<a class="elementor-button elementor-button-link elementor-size-sm" href="https://usantimony.com/wp-content/uploads/gravity_forms/2-dbc5eb4a0dee7afbc4a7138457de0fdb/2026/11/UAMY-Q3_2026_EPR-AsFiled.pdf" target="_blank">
+						<span class="elementor-button-content-wrapper">
+						<span class="elementor-button-icon">
+				<svg aria-hidden="true" class="e-font-icon-svg e-fas-chevron-right" viewbox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M285.476 272.971L91.132 467.314c-9.373 9.373-24.569 9.373-33.941 0l-22.667-22.667c-9.357-9.357-9.375-24.522-.04-33.901L188.505 256 34.484 101.255c-9.335-9.379-9.317-24.544.04-33.901l22.667-22.667c9.373-9.373 24.569-9.373 33.941 0L285.475 239.03c9.373 9.372 9.373 24.568.001 33.941z"></path></svg>			</span>
+								</span>
+					</a>
+								</div>
+				</div>
+				</div>
+				</div>
+				<div data-elementor-type="loop-item" data-elementor-id="597" class="elementor elementor-597 e-loop-item e-loop-item-3242 post-3242 press-release type-press-release status-publish hentry" data-elementor-post-type="elementor_library" data-custom-edit-handle="1">
+			<div data-particle_enable="false" data-particle-mobile-disabled="false" class="elementor-element elementor-element-ef5f632 e-con-full e-flex e-con e-parent" data-id="ef5f632" data-element_type="container" data-e-type="container" data-settings='{"background_background":"classic"}'>
+		<div data-particle_enable="false" data-particle-mobile-disabled="false" class="elementor-element elementor-element-73891a5 e-con-full e-flex e-con e-child" data-id="73891a5" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-057f871 elementor-widget elementor-widget-heading" data-id="057f871" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<div class="elementor-heading-title elementor-size-default">November 10, 2026</div>				</div>
+				<div class="elementor-element elementor-element-62f478e elementor-widget elementor-widget-heading" data-id="62f478e" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<div class="elementor-heading-title elementor-size-default"><a href="https://usantimony.com/wp-content/uploads/gravity_forms/2-dbc5eb4a0dee7afbc4a7138457de0fdb/2026/11/release-1248613.pdf" target="_blank">United States Antimony Corporation Announces Webcast Time set for Thursday, November 12, 2026 at 4:15 PM ET to Report on Third Quarter and Nine Months Ended September 30, 2026 Financial and Operating Results</a></div>				</div>
+				<div class="elementor-element elementor-element-b2f2427 elementor-widget__width-auto elementor-widget elementor-widget-button" data-id="b2f2427" data-element_type="widget" data-e-type="widget" data-widget_type="button.default">
+										<a class="elementor-button elementor-button-link elementor-size-sm" href="https://usantimony.com/wp-content/uploads/gravity_forms/2-dbc5eb4a0dee7afbc4a7138457de0fdb/2026/11/release-1248613.pdf" target="_blank">
+						<span class="elementor-button-content-wrapper">
+						<span class="elementor-button-icon">
+				<svg aria-hidden="true" class="e-font-icon-svg e-fas-chevron-right" viewbox="0 0 320 512" xmlns="http://www.w3.org/2000/svg"><path d="M285.476 272.971L91.132 467.314c-9.373 9.373-24.569 9.373-33.941 0l-22.667-22.667c-9.357-9.357-9.375-24.522-.04-33.901L188.505 256 34.484 101.255c-9.335-9.379-9.317-24.544.04-33.901l22.667-22.667c9.373-9.373 24.569-9.373 33.941 0L285.475 239.03c9.373 9.372 9.373 24.568.001 33.941z"></path></svg>			</span>
+								</span>
+					</a>
+								</div>
+				</div>
+				</div>
+				</div>
+				</main>
