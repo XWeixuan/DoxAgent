@@ -23,11 +23,17 @@ class BarronsNewsFeedError(RuntimeError):
         super().__init__(reason)
 
 
-CHANNELS = {"Barrons": "barrons", "BarronsDowJonesNetwork": "other"}
+CHANNELS = {
+    "Barrons": "barrons",
+    "BarronsDowJonesNetwork": "other",
+    "BarronsPressReleases": "press",
+}
+UNIT_CHANNELS = {"HEAD": "Barrons", "OTHER_HEAD": "BarronsDowJonesNetwork",
+                 "PRESS_HEAD": "BarronsPressReleases"}
 
 
 def render_news_feeds(feeds: list[dict], *, channels=None) -> str:
-    """Validate both tab contracts before emitting HTML for the existing parser."""
+    """Validate the requested tab contracts before emitting listing HTML."""
     sections = []
     channels = list(CHANNELS) if channels is None else list(channels)
     if not channels or any(c not in CHANNELS for c in channels) or len(feeds) != len(channels):

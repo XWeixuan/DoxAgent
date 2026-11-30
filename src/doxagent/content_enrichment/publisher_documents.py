@@ -66,7 +66,7 @@ def same_article(left: str, right: str) -> bool:
 
 def body_nodes(root: Any, url: str) -> list[Any]:
     publisher = publisher_host(url)
-    if publisher == "barrons.com" and "/articles/" in urlsplit(url).path:
+    if publisher == "barrons.com" and urlsplit(url).path.startswith(("/articles/", "/press-release/")):
         paragraphs = root.xpath(
             '//article[@id]//*[@data-type="paragraph"]'
             '[not(ancestor::*[contains(concat(" ",normalize-space(@class)," ")," crawler ")])]'
@@ -211,7 +211,7 @@ def apply_document(
                 # The original filing is present. Its SEC attribution is a citation,
                 # not evidence that this complete document is merely a summary.
                 return node
-    if publisher == "barrons.com" and "/articles/" in path:
+    if publisher == "barrons.com" and path.startswith(("/articles/", "/press-release/")):
         rendered = root.xpath('//article[@data-dox-barrons-visible="v1"]')
         if rendered:
             # Only the browser-produced visible snapshot can certify this path.

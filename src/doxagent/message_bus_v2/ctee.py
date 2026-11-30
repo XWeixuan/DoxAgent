@@ -65,15 +65,12 @@ class CteeSemiconductorAdapter:
             if not rows:
                 exhausted = True
                 break
-            for row in rows:
-                message = parse_category_item(row)
-                if message is None:
-                    continue
-                # Date-only entries may be represented by a placeholder 03:00 clock.
-                if message.published_at < lower - timedelta(days=1):
-                    old_found = True
-                    continue
-                messages.append(message)
+            parsed = [message for row in rows if (message := parse_category_item(row)) is not None]
+            # One old/pinned card cannot stand in for the whole page's boundary.
+            # Preserve the existing one-day allowance for date-only entries.
+            boundary = lower - timedelta(days=1)
+            old_found = bool(parsed) and max(m.published_at for m in parsed) < boundary
+            messages.extend(m for m in parsed if m.published_at >= boundary)
             if old_found or len(rows) < 15:
                 exhausted = True
                 break

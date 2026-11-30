@@ -1977,7 +1977,7 @@ class SiteAccessRuntime:
                 if (
                     resolved.site_id == "barrons"
                     and request.purpose in {SitePurpose.BODY, SitePurpose.PROBE}
-                    and "/articles/" in urlsplit(request.url).path
+                    and urlsplit(request.url).path.startswith(("/articles/", "/press-release/"))
                     and status == 200
                     and not initial_challenge
                 ):

@@ -15,13 +15,14 @@ from tests.test_site_maintenance_recovery import operation, setup
 
 
 @pytest.mark.parametrize('style,complete',[('',True),('display:none',False),('height:5px;overflow:hidden',False)])
-async def test_visible_paid_crawler_dom_is_full_but_hidden_or_clipped_is_not(style,complete):
+@pytest.mark.parametrize('article_path', ['articles', 'press-release'])
+async def test_visible_paid_crawler_dom_is_full_but_hidden_or_clipped_is_not(style,complete,article_path):
     import json
     from pathlib import Path
     from playwright.async_api import async_playwright
     from doxagent.site_strategy.barrons_document import READ,snapshot
     from doxagent.content_enrichment.quality import inspect_html,choose_candidate
-    url='https://www.barrons.com/articles/example'
+    url=f'https://www.barrons.com/{article_path}/example'
     html=('<script type="application/ld+json">'+json.dumps({'@type':'NewsArticle',
         'isAccessibleForFree':False})+'</script><link rel="canonical" href="'+url+'">'
         '<article id="example"><h1>'+TITLE+'</h1><div class="crawler"><div class="paywall" style="'+style+'">'
@@ -90,7 +91,7 @@ async def test_single_authenticated_route_can_finish_without_eight_second_restar
             MediaEnrichmentRecord('id','id','barrons_ticker_news','MU',TITLE,'',
                                   'https://www.barrons.com/articles/example'))
     assert result.succeeded and result.content==BODY
-    assert caps==[15 if explicit is None else explicit]
+    assert caps==[20 if explicit is None else explicit]
     browser.read.assert_awaited_once()
 
 

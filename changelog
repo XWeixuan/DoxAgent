@@ -3587,3 +3587,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-01 Google单飞边界：并发调用可能在旧缓存读出后、原flight移除后重开HTTP解析；新flight开始前二次读取持久映射，避免已完成解析重复请求。针对原并发20调用用例复验通过；较广测试发现Reuters旧三QUERY期望与现单QUERY契约冲突，未修改当前检索范围。
 
 2026-12-01 最终观察与报告：af16c0c4f6e6之后自然观察685.8秒，104个非Bloomberg活动源/607必需单元均有有效回执且结束时成功；Google自然BODY3/3。末窗正文27/32，保留BusinessWire监管公告与HuggingNews的5条PARTIAL、窗口后BusinessWire403及全天P95回退，不宣称正文全量恢复或长期SLO达标。逐110源指标、冻结JSON与RDP缓解边界保存docs/message-source-repair-and-performance-20261201.md。
+
+2026-12-01 列表早停与Barrons频道修复：四家HTTP Newswire及Bloomberg Latest仅在整页URL/ID均已知时因重合停止，CTEE改为整页越过原时间边界；页数、时效、超时、去重及RSS兜底不扩大，不新增防漏校验。新增BarronsPressReleases独立PRESS_HEAD与精确时间/press-release解析，正文复用现有可见段落等待及严格FULL判定。IR专用历史锚点恢复语义保留。最小overlay保留线上SECZ初始化分支；107项相关回归及10项定向用例通过（有重叠）。

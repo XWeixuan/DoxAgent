@@ -260,9 +260,10 @@ def parse_barrons_ticker_listing(html: str, *, ticker: str, now: datetime) -> li
         host = (parsed.hostname or "").removeprefix("www.")
         if parsed.scheme != "https" or host not in _DJ_PUBLISHERS:
             continue
-        if not re.search(r"/(?:articles|story|news)/[^/]+", parsed.path):
+        if not re.search(r"/(?:articles|story|news|press-release)/[^/]+", parsed.path):
             continue
         is_barrons = host == "barrons.com"
+        is_press = is_barrons and parsed.path.startswith('/press-release/')
         if wrapped:
             section = next(
                 (
@@ -272,9 +273,12 @@ def parse_barrons_ticker_listing(html: str, *, ticker: str, now: datetime) -> li
                 ),
                 None,
             )
-            if section not in {"barrons", "other"}:
+            if section not in {"barrons", "other", "press"}:
                 continue
-            if is_barrons != (section == "barrons"):
+            if section == 'press':
+                if not is_press:
+                    continue
+            elif is_press or is_barrons != (section == "barrons"):
                 continue
         # Other publishers are admitted only under the explicitly labelled Dow Jones section.
         under_other = any(
@@ -345,20 +349,20 @@ def parse_barrons_ticker_listing(html: str, *, ticker: str, now: datetime) -> li
             payload={
                 "listing": "barrons_ticker",
                 "ticker": ticker,
-                "section": "barrons" if is_barrons else "other_dow_jones",
+                "section": "press_releases" if is_press else "barrons" if is_barrons else "other_dow_jones",
             },
         )
     if not rows:
         if candidate_count:
             return []
         expected_sections = set((scope.get("data-feed-channels") or "barrons,other").split(","))
-        if (expected_sections and expected_sections <= {"barrons", "other"}
+        if (expected_sections and expected_sections <= {"barrons", "other", "press"}
             and scope.get("data-barrons-feed") == "complete" and {
             node.get("data-dj-section")
             for node in wrapped
             if node.get("data-feed-complete") == "true"
         } == expected_sections):
-            return []  # Both native tab contracts succeeded, with no eligible stories.
+            return []  # Requested native tabs succeeded, with no eligible stories.
         raise RuntimeError("barrons_ticker_news_empty_or_changed")
     return list(rows.values())
 
@@ -384,12 +388,10 @@ class IndustryListingAdapter:
         return await self._public_clients.request(urlparse(url).hostname,'GET',url,**options)
 
     async def _barrons_http(self, context):
-        from .barrons_sources import render_news_feeds
+        from .barrons_sources import render_news_feeds, UNIT_CHANNELS
         from .schema import utc_now
 
-        channel = {"HEAD": "Barrons", "OTHER_HEAD": "BarronsDowJonesNetwork"}.get(
-            context.acquisition_unit
-        )
+        channel = UNIT_CHANNELS.get(context.acquisition_unit)
         if channel is None:
             return None
         url = (
@@ -480,8 +482,8 @@ class IndustryListingAdapter:
                         from doxagent.site_strategy.schema import AccessMode
                         recipe_options["mode"] = AccessMode.HTTP_PUBLIC
                     if self.variant == "barrons" and isinstance(context, PollContext):
-                        channel = {"HEAD":"Barrons", "OTHER_HEAD":"BarronsDowJonesNetwork"}.get(
-                            context.acquisition_unit)
+                        from .barrons_sources import UNIT_CHANNELS
+                        channel = UNIT_CHANNELS.get(context.acquisition_unit)
                         if channel:
                             recipe_options["recipe_parameters"] = {"channel":channel}
                     status, final_url, _headers, html = await self.browser.get(

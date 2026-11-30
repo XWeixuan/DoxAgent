@@ -129,7 +129,7 @@ async def poll_latest(adapter, context, *, slot_seconds=30):
                     rows.setdefault(row.external_id, row)
                 # Scan the complete page. Do not cut off equal/out-of-order timestamps
                 # or stop on just its first familiar item.
-                if (ids.intersection(old) or len(parsed) < PAGE_SIZE
+                if (ids <= old.keys() or len(parsed) < PAGE_SIZE
                         or max(r.published_at for r in parsed) <= cutoff):
                     break
             else:

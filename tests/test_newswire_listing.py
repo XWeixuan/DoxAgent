@@ -185,8 +185,9 @@ async def test_one_old_outlier_cannot_hide_fresh_articles_on_the_next_page(monke
     second = fixture("prnewswire").replace("302932308", "302932999")
     adapter = SimpleNamespace(listing_request=AsyncMock(side_effect=[(response(first), "direct"), (response(second), "direct"), (response(first), "direct"), (response(first), "direct")]), poll_feed=AsyncMock(return_value=PollResult()))
     # Prior known articles only live on the second page in this burst.
-    old_url = parse_listing(second, source(), NOW)[0].url
-    result = await poll_listing(adapter, context(checkpoint={"seen": {old_url: "old"}}))
+    known = {r.url: 'old' for r in parse_listing(second, source(), NOW)}
+    old_url = next(iter(known))
+    result = await poll_listing(adapter, context(checkpoint={"seen": known}))
     assert not result.failures and adapter.listing_request.await_count == 2
     assert any(r.url == old_url for r in result.messages)
 

@@ -644,7 +644,7 @@ class GlobalPollScheduler:
                     )
                 )
         elif source.source_id == "barrons_ticker_news":
-            units.append(("OTHER_HEAD", {}))
+            units.extend([("OTHER_HEAD", {}), ("PRESS_HEAD", {})])
         elif (
             source.adapter_ref in {"builtin:newswire_rss", "builtin:newswire_rss@1"}
             and len(binding.source_parameters.get("rss_urls", [])) > 1

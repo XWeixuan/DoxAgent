@@ -29,7 +29,7 @@ def story(url="https://www.barrons.com/articles/micron-chip-report-123", **chang
     }
 
 
-def feeds(main=None, other=None):
+def feeds(main=None, other=None, press=None):
     return [
         {
             "status": 200,
@@ -46,8 +46,9 @@ def feeds(main=None, other=None):
             ),
         }
         for channel, items in zip(
-            ("Barrons", "BarronsDowJonesNetwork"),
-            ([story()] if main is None else main, [] if other is None else other),
+            ("Barrons", "BarronsDowJonesNetwork", "BarronsPressReleases"),
+            ([story()] if main is None else main, [] if other is None else other,
+             [] if press is None else press),
             strict=True,
         )
     ]
@@ -139,6 +140,7 @@ async def test_capture_uses_same_origin_browser_fetch_no_locator_or_interception
     assert all(p.startswith("/market-data/api/news?") for p in paths)
     assert "channel=Barrons&" in paths[0]
     assert "channel=BarronsDowJonesNetwork&" in paths[1]
+    assert "channel=BarronsPressReleases&" in paths[2]
     assert all("chartingSymbol=stock%2F%2F%2Fmu&" in p for p in paths)
 
 
@@ -150,7 +152,7 @@ async def test_channels_are_independent_and_empty_success_has_explicit_contract(
     )
     assert parse(html) == []
     assert len(page.evaluate.call_args.args[1]) == 1
-    other = feeds(other=[story("https://www.wsj.com/articles/chips-123")])[1:]
+    other = feeds(other=[story("https://www.wsj.com/articles/chips-123")])[1:2]
     page.evaluate.return_value = other
     assert (
         len(

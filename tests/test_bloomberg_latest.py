@@ -83,7 +83,7 @@ def test_bad_article_does_not_silently_reduce_coverage(patch):
 
 async def test_shared_poll_reads_every_card_keeps_late_items_and_deduplicates_updates():
     data=items()
-    a=adapter_for(response(data), response(data), response([{**data[0], "headline": "Important updated headline"}, *data[1:]]))
+    a=adapter_for(response(data), response([]), response(data), response([{**data[0], "headline": "Important updated headline"}, *data[1:]]))
     first=await poll_latest(a, context(checkpoint={"seen":{data[-1]['id']:"prior-title"}}))
     assert len(first.messages)==25  # Includes old/late candidates; admission decides freshness.
     assert min(r.published_at for r in first.messages) < NOW-timedelta(minutes=30)
@@ -110,14 +110,14 @@ def test_teaser_and_tracking_changes_do_not_force_recompletion_but_publisher_upd
     assert changed.published_at==first.published_at
 
 
-async def test_burst_paginates_until_overlap_instead_of_using_maximum_timestamp():
+async def test_burst_reads_past_partial_overlap_until_end():
     data=items();second=copy.deepcopy(data)
     for n,row in enumerate(second):
         row.update(id=f"SECONDARY{n:05d}",publishedAt="2026-11-11T19:04:00Z")
     cp={"seen": {second[-1]['id']:story_hint(parse_stories(json.dumps(second[-1:]),source())[0])}}
-    a=adapter_for(response(data),response(second))
+    a=adapter_for(response(data),response(second),response([]))
     result=await poll_latest(a,context(checkpoint=cp))
-    assert not result.failures and a.listing_request.await_count==2
+    assert not result.failures and a.listing_request.await_count==3
     assert len(result.messages)==49 and result.acquisition_metadata['feed_items']==50
     assert 'pageNumber=2' in a.listing_request.call_args_list[1].args[1]
 
