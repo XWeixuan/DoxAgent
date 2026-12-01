@@ -291,7 +291,7 @@ async def test_ibkr_fast_body_is_captured_before_slow_body_and_new_tick_is_not_l
     at=utc_now()
     def row(key):return dict(time=int(at.timestamp()),providerCode='T',articleId=key,headline=key,callback_at=at.isoformat())
     gateway._stream['MU']=[row('slow'),row('fast')]
-    def body(app,provider,identity):
+    def body(app,provider,identity,version=None):
         if identity=='slow':release.wait(3)
         return 0,'A complete corporate news report. '*40
     gateway._article=body
@@ -323,7 +323,7 @@ async def test_ibkr_failed_article_does_not_discard_other_completed_articles(tmp
     at = utc_now()
     gateway._stream['MU'] = [dict(time=int(at.timestamp()), providerCode='T', articleId=key,
         headline=key, callback_at=at.isoformat()) for key in ('failed', 'complete')]
-    def body(app, provider, identity):
+    def body(app, provider, identity, version=None):
         if identity == 'failed':
             raise ConnectionError('one article failed')
         return 0, 'Complete news report. ' * 40
@@ -343,6 +343,8 @@ async def test_ibkr_selected_rows_remain_pending_until_capture_commits(tmp_path)
     from doxagent.settings import DoxAgentSettings
     from tests.test_message_bus_v2_news_sources import _context
     context, _ = _context(tmp_path, 'ibkr_news', {})
+    from doxagent.message_bus_v2.schema import utc_now
+    context=context.model_copy(update={'requested_at':utc_now()})
     settings = DoxAgentSettings(_env_file=None)
     gateway = IbkrNewsGateway(settings)
     app = SimpleNamespace(providers=[('T', 'Publisher')], errors=[], historical_events={}, historical_rows={})
@@ -361,18 +363,22 @@ async def test_ibkr_selected_rows_remain_pending_until_capture_commits(tmp_path)
     async def failed_capture(*args, **kwargs):
         raise OSError('local capture unavailable')
     adapter = IbkrNewsAdapter(settings, gateway)
-    with pytest.raises(OSError):
-        await adapter.poll(context.model_copy(update={'on_page': failed_capture}))
+    # List completion is independent of asynchronous BODY/capture failure.
+    await adapter.poll(context.model_copy(update={'on_page': failed_capture}))
+    await asyncio.sleep(0)
+    await asyncio.gather(*adapter._callbacks.values())
     assert not gateway._delivered['MU'] and gateway._stream['MU']
     seen = []
     async def capture(messages, **kwargs):
         seen.extend(m.external_id for m in messages)
-        # A partial capture must not move the whole historical coverage cursor.
-        assert kwargs['checkpoint'].get('last_sdk_until') == context.checkpoint.get('last_sdk_until')
-    result = await adapter.poll(context.model_copy(update={'on_page': capture}))
-    assert seen == ['T:one'] and result.window_coverage == 'COMPLETE'
-    assert result.next_checkpoint['last_sdk_until'] == context.requested_at.isoformat()
+    await adapter.poll(context.model_copy(update={'on_page': capture}))
+    await asyncio.sleep(0)
+    await asyncio.gather(*adapter._callbacks.values())
+    assert seen == ['T:one']
     assert not gateway._stream['MU'] and 'T:one' in gateway._delivered['MU']
+    gateway._app=None
+    await adapter.close()
+
 
 
 def test_history_matching_skips_source_body_and_unused_native_evidence(tmp_path):

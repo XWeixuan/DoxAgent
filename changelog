@@ -3650,3 +3650,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-01: Barron’s恢复按ticker固定双HTTP出口、每出口2槽与源聚合4槽；三个频道独立验证/交付/检查点，只有失败频道一次浏览器回退。20秒周期、正文权限和有效锚点保持；已有周期记录增加有界HTTP/回退统计。
 
 2026-12-01: 将既有并行身份调度窄扩展至显式启用的Investing列表scope，保留合并后500ms源级发送间隔、身份2+2与总4槽；原样保留Reuters行为。真实429及时归还业务槽交给既有冷却；公共Chrome8→10、BODY2不变，复用两原实例。发布工具仅增加显式角色环境增量与原值收据。
+
+2026-12-01: IBKR新闻列表固定24槽、独立24线程SDK执行池且传播ContextVar；新闻Socket真实发送统一100ms节奏，BODY仍4槽。按provider/article/时间与标题版本合并重复tick和在途BODY，保留真实修订及捕获后ACK，连接恢复隔离保持；记录本地准入与SDK发送/回调分段。

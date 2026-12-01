@@ -25,6 +25,7 @@ def required_unit(source_id, unit):
 _PHYSICAL_PROOF_FIELDS = {
     'physical_request_id', 'role', 'transport', 'request_started_at', 'response_received_at',
     'status_code', 'proof_basis', 'list_validated',
+    'sdk_send_wait_ms','sdk_callback_ms',
 }
 
 
@@ -359,6 +360,8 @@ class AcquisitionStore:
             "listing_received_at": winning.get("response_received_at") if winning else None,
         }
         diagnostic = {}
+        if source.source_id == 'ibkr_news' and state.get('ibkr_observation'):
+            diagnostic['ibkr_observation']=state['ibkr_observation']
         if source.source_id == 'barrons_ticker_news' and state.get('barrons_observation'):
             diagnostic['barrons_observation']=state['barrons_observation']
         if source.acquisition_mode == AcquisitionMode.MASSIVE_DISTRIBUTION and state.get('wire_observation'):

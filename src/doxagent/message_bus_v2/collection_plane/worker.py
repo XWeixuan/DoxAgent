@@ -641,6 +641,9 @@ class Collector:
                         state['parser_rejections'] = result.acquisition_metadata.get('nrc_rejected_events', [])
                     if source.source_id == 'barrons_ticker_news':
                         state['barrons_observation']=result.acquisition_metadata.get('barrons_observation',{})
+                    if source.source_id == 'ibkr_news':
+                        state['ibkr_observation']={k:result.acquisition_metadata.get(k) for k in
+                            ['sdk_admission_wait_ms','pending_count','transport','errors']}
                     if "race" in result.acquisition_metadata:
                         state["race_observation"] = result.acquisition_metadata["race"]
                     if source.acquisition_mode == AcquisitionMode.MASSIVE_DISTRIBUTION:
