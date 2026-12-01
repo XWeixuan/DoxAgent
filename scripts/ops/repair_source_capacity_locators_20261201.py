@@ -32,6 +32,12 @@ def main():
     # current 19-ticker / 15-second schedule even before empty-query fallback.
     if constraints['minimum_request_gap_seconds'] == 1:
         patches[source.source_id] = {'scheduler_constraints': {**constraints, 'minimum_request_gap_seconds': .25}}
+    source = repo.get_source('ibkr_news')
+    constraints = source.scheduler_constraints.model_dump(mode='json')
+    if constraints == {'capacity_mode': 'fixed', 'minimum_request_gap_seconds': 1.0, 'max_concurrency': 1}:
+        # Keep the existing one-send-per-second ceiling. Permit bounded pending
+        # SDK requests so one slow ticker does not hold the entire roster.
+        patches[source.source_id] = {'scheduler_constraints': {**constraints, 'capacity_mode': 'adaptive', 'max_concurrency': 4}}
     if args.apply:
         os.umask(0o077)
         args.receipt.parent.mkdir(parents=True, exist_ok=True)
