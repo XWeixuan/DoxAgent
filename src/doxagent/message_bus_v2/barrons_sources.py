@@ -22,6 +22,16 @@ class BarronsNewsFeedError(RuntimeError):
         self.reason_code = reason
         super().__init__(reason)
 
+    def keep_valid_quote(self, *, status, url, access_reason):
+        """A denied API call alone does not invalidate a usable quote session."""
+        parsed = urlsplit(url)
+        if (self.reason_code != 'barrons_news_feed_http_403' or status != 200
+                or access_reason is not None or parsed.hostname != 'www.barrons.com'
+                or not re.fullmatch(r'/market-data/stocks/[A-Za-z0-9.^-]+/?', parsed.path)):
+            return False
+        self.failure_category = 'CONTENT_ERROR'
+        return True
+
 
 CHANNELS = {
     "Barrons": "barrons",
@@ -43,6 +53,7 @@ def render_news_feeds(feeds: list[dict], *, channels=None) -> str:
         status = feed.get("status", 0)
         if status != 200:
             error = BarronsNewsFeedError(f"barrons_news_feed_http_{int(status)}")
+            error.native_search_failure = {'kind': 'barrons_news_feed', 'channel': channel, 'status': int(status)}
             error.failure_category = (
                 "AUTH_OR_ACCESS_UNKNOWN"
                 if status in {401, 403}

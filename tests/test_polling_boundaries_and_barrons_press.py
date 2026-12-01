@@ -87,7 +87,7 @@ def test_real_barrons_press_feed_keeps_exact_times_and_section():
     assert any('Third Quarter 2026 Financial Results' in r.title for r in rows)
 
 
-def test_barrons_scheduler_adds_press_head_without_new_bindings():
+def test_barrons_scheduler_batches_three_tabs_in_one_ticker_head():
     from doxagent.message_bus_v2.scheduler import GlobalPollScheduler
     from doxagent.message_bus_v2.manifests import initial_sources
 
@@ -137,3 +137,21 @@ async def test_barrons_three_tabs_share_one_browser_capture_and_exact_proof():
         assert len(result.messages)==23 and browser.get.await_count==1
         assert len(validate_listing(events,result.acquisition_metadata['validated_request_ids']))==3
     finally:REQUESTS.reset(token)
+
+
+@pytest.mark.parametrize('reason,status,url,access,keep', [
+    ('barrons_news_feed_http_403',200,'https://www.barrons.com/market-data/stocks/MU',None,True),
+    ('barrons_news_feed_http_403',403,'https://www.barrons.com/market-data/stocks/MU',None,False),
+    ('barrons_news_feed_http_403',200,'https://www.barrons.com/market-data/stocks/MU','challenge_required',False),
+    ('barrons_news_feed_http_403',200,'https://www.barrons.com/market-data/stocks/MU','login_required',False),
+    ('barrons_news_feed_http_403',200,'https://www.barrons.com/login',None,False),
+    ('barrons_news_feed_http_403',200,'https://example.com/market-data/stocks/MU',None,False),
+    ('barrons_news_feed_http_401',200,'https://www.barrons.com/market-data/stocks/MU',None,False),
+    ('barrons_news_feed_http_429',200,'https://www.barrons.com/market-data/stocks/MU',None,False),
+])
+def test_only_api_denial_on_a_valid_quote_preserves_origin(reason,status,url,access,keep):
+    from doxagent.message_bus_v2.barrons_sources import BarronsNewsFeedError
+    error=BarronsNewsFeedError(reason)
+    error.failure_category='AUTH_OR_ACCESS_UNKNOWN'
+    assert error.keep_valid_quote(status=status,url=url,access_reason=access) is keep
+    assert error.failure_category==('CONTENT_ERROR' if keep else 'AUTH_OR_ACCESS_UNKNOWN')

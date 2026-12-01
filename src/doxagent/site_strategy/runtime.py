@@ -2106,6 +2106,19 @@ class SiteAccessRuntime:
                         except Exception:
                             html = ""
                     inspection = inspect_html(html, page.url, "") if html else None
+                    if (request.recipe_ref == 'builtin:barrons_ticker@1'
+                            and inspection and not gate.blocked
+                            and callable(getattr(exc, 'keep_valid_quote', None))
+                            and exc.keep_valid_quote(status=response.status if response is not None else 0,
+                                                     url=page.url, access_reason=inspection.access_reason)):
+                        # Preserve the already usable origin after a single API
+                        # denial. The request still fails; no retry or successful
+                        # list receipt is invented. A real document challenge,
+                        # auth failure or 429 keeps the existing recovery path.
+                        from .fetch_anchors import FetchAnchor
+                        keep_anchor = anchor_eligible and self.fetch_anchors.put(identity,
+                            FetchAnchor(lease, page, gate, response, identity.revision,
+                                        egress.egress_id, anchor.created_at if anchor else time.monotonic()))
                     if (
                         request.purpose.value == "BODY"
                         and type(exc).__name__ == "TimeoutError"

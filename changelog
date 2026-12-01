@@ -3634,3 +3634,9 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 - 列表解析显式关联本次三频道真实传输凭据。复用原身份、Profile、锚点和既有三频道采集函数，不增加浏览器或出口轮换。
 - IBKR 收到真实 historicalNewsEnd 后完成列表轮次，正文通过既有异步回调/下载池补全；待正文持久捕获前保留原增量检查点，成功捕获后才确认 article ACK。保留原 BODY 并发、完整性和时间门槛；停机取消排队回调并等待正在运行的 SDK 下载收尾。
 - 相关17项回归通过，含慢BODY不阻塞列表、正文持久捕获后ACK、单ticker故障隔离、三频道一次采集与多响应凭据验证。
+
+
+## 2026-12-01 Barrons 请求级拒绝与可用报价页生命周期
+- 完整观察发现新闻API偶发403后，会清理仍正常的约1MB报价页，引发冷启动并扩大共享不可用窗口。仅当原报价HTTP200、同源股票路径、现有检测无登录/Challenge信号时，将API403限定为本次CONTENT_ERROR并保留原锚点；该次仍失败，不重试、不造成功凭据。文档403/真实Challenge/401/429保持原恢复和冷却。
+- 为新闻API失败日志补充频道与HTTP状态（不含URL、Cookie或凭据）。相关18项回归通过，覆盖错误文档、异源、登录、Challenge、401与429不保留分支。
+- 新增控制面CAS脚本：基于合批后约2.2–3.5秒服务时间，将既有dowjones-main操作并发2→4，保留500ms间隔、同一Profile/出口及全局8页和BODY2页上限；不启用并行账号或新增Chrome。
