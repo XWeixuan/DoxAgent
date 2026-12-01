@@ -3727,3 +3727,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-11-27 普通Distribution只读标题诊断：按11个运行且有记录ticker顺序审阅11/16—20、23—25八交易日5622条正式消息，Bus/Read逐ID对齐；552明显偏题候选、1239低相关候选，区分正则、模型阳性和版本不一致证据。仅标题预警、不改生产词库，详见docs/by-distribution-title-audit-20261127.md。
 
 2026-12-02 三方版本收敛：合并本地消息源修复与origin/main的W3快通道/SDK0.172、正常O2、SECZ/材料源和独立相关性保护；补齐已上线的W3行情关闭源码/提示词、共享七域名策略及回归。生成统一Schema；正式source-release支持复用已记录的无应用源码依赖基底，成套校验0.172 Native并对齐SDK，服务器从统一提交重建应用镜像，不继承业务Overlay。私有配置/数据与基础设施保持，旧镜像/手工文件单独保全。验收见docs/three-way-baseline-sync-20261202.md。
+
+2026-12-02 基线构建校验补充：Schema生成器按LF规范化共享契约的来源摘要，避免Windows CRLF工作区生成的source_sha256与提交内容不符；不改变业务Schema字段。

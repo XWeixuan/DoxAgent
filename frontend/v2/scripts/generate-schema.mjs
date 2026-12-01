@@ -47,9 +47,10 @@ Object.assign(schema.definitions.InitializationProgress.properties.steps, {
   minItems: 4,
   maxItems: 6,
 });
+// Git source is LF; use the same identity from Windows and Linux checkouts.
 const contract = readFileSync(
-  "../../dev_plan/workflow_v2/api_contract/doxagent-v2-api.types.ts",
-);
+  "../../dev_plan/workflow_v2/api_contract/doxagent-v2-api.types.ts", "utf8",
+).replace(/\r\n/g, "\n");
 writeFileSync(
   "src/core/wire-schema.json.tmp",
   JSON.stringify({
