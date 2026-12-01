@@ -90,3 +90,25 @@ async def test_collector_groups_five_and_only_delivers_stock_associations(tmp_pa
         await worker.refresh()
         assert generations=={key:r['generation'] for key,r in worker.states.items()}
     finally:store.close();repo.close()
+
+
+def test_future_history_keeps_independent_raw_page_lengths_and_later_revision():
+    import httpx
+    from datetime import datetime,UTC
+    from doxagent.cdecr_integration.historical_loader import BenzingaHistoricalNewsProvider
+    now=datetime(2026,12,1,12,tzinfo=UTC);calls=[]
+    def request(req):
+        p=req.url.params;kind='topics' if 'topics' in p else 'tickers';page=int(p['page']);calls.append((kind,page,int(p['pageSize'])))
+        if kind=='tickers':data=[row(100,now)]
+        elif page==0:data=[row(i,now,('BE',)) for i in range(25)]
+        else:data=[{**row(100,now+timedelta(seconds=1)),'title':'Revised company update'},row(101,now)]
+        return httpx.Response(200,json=data)
+    provider=BenzingaHistoricalNewsProvider(DoxAgentSettings(_env_file=None,benzinga_api_key='test'),
+        client=httpx.Client(transport=httpx.MockTransport(request)),request_gap_seconds=0)
+    try:
+        messages=provider.fetch(ticker='MU',window_start=now,window_end=now)
+        assert {x.provider_message_id for x in messages}=={'100','101'}
+        assert messages[0].raw_payload['title']=='Revised company update'
+        assert calls==[('tickers',0,25),('topics',0,25),('topics',1,25)]
+        assert not provider.failed_slices
+    finally:provider.close()

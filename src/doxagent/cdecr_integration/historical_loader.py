@@ -298,7 +298,7 @@ class BenzingaHistoricalNewsProvider:
     ) -> Sequence[FetchedExternalMessage]:
         binding = _binding(ticker, self.provider_id)
         url = self._settings.benzinga_news_base_url.rstrip("/") + "/api/v2/news"
-        seen: set[str] = set()
+        seen: dict[str, int] = {}
         result: list[FetchedExternalMessage] = []
         self.failed_slices.clear()
         cursor = window_start.date()
@@ -386,8 +386,14 @@ class BenzingaHistoricalNewsProvider:
                         ).hexdigest()
                     )
                     if identity in seen:
+                        from doxagent.message_bus_v2.benzinga_batch import merge_row
+                        index=seen[identity]
+                        merged=merge_row(dict(result[index].raw_payload),dict(row))
+                        result[index]=result[index].model_copy(update={'raw_payload':merged,
+                            'source_url':_optional_text(merged.get('url')),
+                            'source_published_at':_parse_datetime(merged.get('created') or merged.get('updated'))})
                         continue
-                    seen.add(identity)
+                    seen[identity]=len(result)
                     new_provider_ids += 1
                     published_at = _parse_datetime(row.get("created") or row.get("updated"))
                     result.append(

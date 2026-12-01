@@ -16,10 +16,20 @@ PACKAGES = {
                                                'message_bus_v2/industry_sources.py'],
                         'v2-api':['api_v2/article_samples.py'],
                         'v2-site-access':['site_strategy/service.py']},
+    'history': {'v2-initialization':['cdecr_integration/historical_loader.py','message_bus_v2/benzinga_batch.py'],
+                'v2-cdecr-executor':['cdecr_integration/historical_loader.py','message_bus_v2/benzinga_batch.py'],
+                'v2-message-bus':['message_bus_v2/adapters.py','message_bus_v2/benzinga_batch.py'],
+                'v2-content-enrichment':['message_bus_v2/publisher_http.py','message_bus_v2/toms_rss.py']},
 }
 
 if __name__ == '__main__':
     package = sys.argv.pop(1)
+    if package == 'history' and sys.argv[1] == 'deploy':
+        import subprocess
+        code="import sqlite3; from doxagent.settings import DoxAgentSettings; c=sqlite3.connect('file:'+DoxAgentSettings().ticker_initialization_control_path+'?mode=ro',uri=True); print(c.execute(\"select count(*) from initialization_attempts where json_extract(payload,'$.status') not in ('SUCCEEDED','FAILED','CANCELLED')\").fetchone()[0])"
+        active=int(subprocess.check_output(['docker','exec','doxagent-v2-v2-initialization-1','python','-c',code],text=True))
+        if active:
+            raise RuntimeError('Initialization is active; retain frozen running work and defer this overlay')
     release.FILES_BY_ROLE = {role: ['src/doxagent/' + p for p in paths]
                              for role, paths in PACKAGES[package].items()}
     release.ROLES = list(release.FILES_BY_ROLE)

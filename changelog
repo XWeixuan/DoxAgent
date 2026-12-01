@@ -3654,3 +3654,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-01: IBKR新闻列表固定24槽、独立24线程SDK执行池且传播ContextVar；新闻Socket真实发送统一100ms节奏，BODY仍4槽。按provider/article/时间与标题版本合并重复tick和在途BODY，保留真实修订及捕获后ACK，连接恢复隔离保持；记录本地准入与SDK发送/回调分段。
 
 2026-12-01: Tom’s仅从流式解压字节选择列表字段，保留50条及8MiB上限，取消/异常正常关闭；实际3,996,099字节样本ID/URL/时间完全一致，Python解析峰值35.94MB→0.99MB。首次BODY以可信initial_request/result计算，缓存/缺起点单列NA不改FULL分母及历史记录；真实Crawler403不再误报代理资源不可用。
+
+2026-12-01: 将Benzinga双查询语义补齐未来历史加载/闭窗补扫；独立原始页长控制尾页，噪声页不早停，同ID合并较新修订。历史执行角色仅在无在途初始化attempt时发布；BODY同步共享传输池冷却恢复，独立预算不变。
