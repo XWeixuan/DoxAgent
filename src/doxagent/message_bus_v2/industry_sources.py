@@ -405,7 +405,10 @@ class IndustryListingAdapter:
         async with context.request_permit():
             response = await self._public_get(
                 url,
-                proxy=HTTP_EGRESSES["us-standard-5"],
+                # The former German exit returns an HTML 403 for this public
+                # JSON endpoint. Keep one verified fixed route; Chrome identity
+                # and BODY egress remain owned by Site Access.
+                proxy=HTTP_EGRESSES["server-direct"],
                 timeout=8,
                 allow_redirects=False,
                 headers={"Cache-Control": "no-cache"},

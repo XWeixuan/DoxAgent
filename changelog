@@ -3607,3 +3607,8 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 ## 2026-12-01 IBKR 新闻请求故障隔离
 - 实测 LIVE 握手及 MU/SECZ historicalNewsEnd 正常，ALM 单请求可超时但连接仍在。修正单 ticker 请求异常触发全端点冷却和跨 ticker 不可用的错误分类。
 - 合约未找到/查找超时也按请求级故障处理并清理回调登记；真正断线仍走原端点切换。4 项相关回归通过。
+
+
+## 2026-12-01 Barrons 列表固定出口修复
+- 实际抓到德国出口返回 403 HTML（约 465KB），相同公开 API 的服务器直连与 SSRDOG 返回有效 200 JSON。固定公开列表到 server-direct，避免无效 HTTP 转浏览器造成全 ticker 排队。
+- 不旋转出口，不迁移正文身份/Profile，不增加重试或放宽新鲜度；继续保留原浏览器兜底。
