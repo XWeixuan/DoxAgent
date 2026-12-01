@@ -3739,3 +3739,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-02 INTC灰度回退：1秒触发直连IP的WAF 202；恢复原20秒。验证同机新直连会话仍202、既有固定us-standard-5 RSS200且12条有效，列表/RSS统一使用该已验证固定出口，无轮换和新增浏览器。
 
 2026-12-02 IR实际周期投影：端点head同步实际schedule_interval_seconds，避免运行1/2秒仍显示原模板20秒；不改绑定默认值与暂停状态。
+
+2026-12-02 IR正式频率复核：SNOW响应约0.5MB且无验证器，回主2秒档；ONDS因直连两路403回5秒并验证固定美国出口完整20条RSS；BE/MU直连RSS429亦验证同固定出口各10条后恢复，仍保留RSS30秒节奏。未新增备用链路或循环换出口。
