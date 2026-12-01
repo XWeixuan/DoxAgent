@@ -10,8 +10,10 @@ param(
 # Credentials are stored only in Windows Credential Manager, never in this file.
 
 $ErrorActionPreference = 'Stop'
-$sshAlias = 'doxagent-sg-rdp'
-$fallbackSshAlias = 'doxagent-sg'
+# The dedicated 17897 route currently stalls before the SSH banner. The
+# verified 7897/main alias is already the supported fallback; prefer it now.
+$sshAlias = 'doxagent-sg'
+$fallbackSshAlias = 'doxagent-sg-rdp'
 $rdpHost = '127.0.0.1'
 $rdpPort = 14389
 $credentialTarget = 'TERMSRV/{0}:{1}' -f $rdpHost, $rdpPort

@@ -413,7 +413,16 @@ async def test_real_chromium_reuses_owned_anchor_across_tickers(tmp_path, monkey
             assert response.final_url == request.url
             assert response.stage_timings["fetch_anchor_reused"] == int(ticker == "INTC")
         assert len(acquired) == 1 and len(runtime.fetch_anchors.idle) == 1
-        assert sum(("/stocks/" if site=='barrons' else '/quote/') in url for url in requested) == 1
+        if site=='barrons':
+            assert sum('/stocks/' in url for url in requested)==1
+        else:
+            # Timestamp-only work deliberately loads each ticker's pending-date
+            # context. One existing lease/anchor is reused; each ticker navigates
+            # exactly once. It is not the ordinary origin-fetch listing mode.
+            quote_requests=[url for url in requested if '/quote/' in url]
+            assert quote_requests==[
+                'https://finance.yahoo.com/quote/MU/latest-news/',
+                'https://finance.yahoo.com/quote/INTC/latest-news/']
         assert any(("stock%2F%2F%2Fintc" if site=='barrons' else '/intc.html') in url for url in requested)
         target = acquired[0].page._doxagent_target_id
         owned = runtime.target_owner.list_for_instance(

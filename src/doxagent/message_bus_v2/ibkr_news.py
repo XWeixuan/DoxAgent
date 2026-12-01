@@ -28,6 +28,7 @@ from doxagent.settings import DoxAgentSettings
 from .collection_override import REQUEST_GATE, CollectionStopped
 
 _NEWS_SEND=ContextVar('ibkr_news_send',default=None)
+_NEWS_BODY_TRACE=ContextVar('ibkr_news_body_trace',default=None)
 
 
 class NewsRequestError(RuntimeError):
@@ -301,17 +302,27 @@ class IbkrNewsGateway:
 
     def _article(self, app: Any, provider: str, article_id: str, version=None) -> tuple[int | None, str | None]:
         cache_key=(provider,article_id,version)
+        body_trace=_NEWS_BODY_TRACE.get()
         with self._stream_lock:
             cached = self._articles.get(cache_key)
         if cached and datetime.now(UTC) - cached[0] < timedelta(seconds=60):
+            if body_trace is not None:
+                body_trace.update(cache_reused=True,available_at=cached[0].isoformat())
             return cached[1]
         request_id = self._request_id()
         event = app.article_events.setdefault(request_id, threading.Event())
         try:
-            app.reqNewsArticle(request_id, provider, article_id, [])
+            token=_NEWS_SEND.set(body_trace)
+            try:
+                app.reqNewsArticle(request_id, provider, article_id, [])
+            finally:
+                _NEWS_SEND.reset(token)
             if not event.wait(min(self.settings.ibkr_tws_timeout_seconds, 5)):
+                if body_trace is not None:body_trace['error']='sdk_article_timeout'
                 return None, None
             result = cast(tuple[int | None, str | None], app.article_results.get(request_id, (None, None)))
+            if body_trace is not None:
+                body_trace.update(result_at=utc_now().isoformat(),cache_reused=False)
         finally:
             with self._stream_lock:
                 app.article_events.pop(request_id, None)
@@ -582,6 +593,13 @@ class IbkrNewsAdapter:
 
     async def _complete_rows(self, rows, app, gate=None):
         async def download(row):
+            observation={}
+            token=_NEWS_BODY_TRACE.set(observation)
+            try:
+                return await download_inner(row,observation)
+            finally:
+                _NEWS_BODY_TRACE.reset(token)
+        async def download_inner(row,observation):
             async with self._article_slots:
                 if gate is not None:
                     gate.check()
@@ -592,15 +610,16 @@ class IbkrNewsAdapter:
                 except asyncio.CancelledError:
                     await asyncio.gather(work, return_exceptions=True)
                     raise
-            return kind,body
+            return kind,body,observation
         async def complete(row):
             key=(str(row['providerCode']),str(row['articleId']),_row_version(row))
             task=self._downloads.get(key)
             if task is None:
                 task=self._downloads[key]=asyncio.create_task(download(row))
             try:
-                kind,body=await asyncio.shield(task)
-                return {**row,'articleType':kind,**({'articleText':body} if body and kind==0 else {})}
+                kind,body,observation=await asyncio.shield(task)
+                return {**row,'articleType':kind,'sdk_body':observation,
+                        **({'articleText':body} if body and kind==0 else {})}
             finally:
                 if task.done() and self._downloads.get(key) is task:
                     self._downloads.pop(key,None)
