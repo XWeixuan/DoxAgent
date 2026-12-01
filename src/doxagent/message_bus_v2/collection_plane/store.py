@@ -258,6 +258,8 @@ class AcquisitionStore:
                 head["ir_endpoint"] = {
                     **spec,
                     **ir,
+                    "target_interval_seconds": state.get("schedule_interval_seconds") or spec["target_interval_seconds"],
+                    "schedule_interval_seconds": state.get("schedule_interval_seconds"),
                     "status": "failed"
                     if state.get("status") == "failed"
                     else ir.get("status", "never_polled"),

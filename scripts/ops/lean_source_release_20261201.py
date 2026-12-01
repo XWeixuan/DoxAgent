@@ -3,6 +3,7 @@ import sys
 import dynamic_ownership_release as release
 
 PACKAGES = {
+    'ir_metadata': {'v2-message-collector':['message_bus_v2/collection_plane/store.py']},
     'ir_intel_route': {'v2-message-collector':['message_bus_v2/rss_http_race.py']},
     'ir_body_evidence': {'v2-content-enrichment':['message_bus_v2/corporate_ir/body.py']},
     'ir_runtime_trace': {'v2-scheduler':['persistent_runtime_v2/service.py','persistent_runtime_v2/w3_context.py'], 'v2-content-enrichment':['message_bus_v2/corporate_ir/http.py']},
