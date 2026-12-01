@@ -350,6 +350,7 @@ async def test_http_pool_caps_same_publisher_across_separate_column_sources():
     class Response:
         status_code = 200
         headers = {}
+        bus_sent_at = "2026-12-01T16:00:00+00:00"
 
     class Session:
         async def request(self, *args, **kwargs):
@@ -371,7 +372,9 @@ async def test_http_pool_caps_same_publisher_across_separate_column_sources():
     await asyncio.wait_for(entered.wait(), 3)
     assert maximum == 2
     release.set()
-    assert all(result.status == 200 for result in await asyncio.gather(*tasks))
+    results = await asyncio.gather(*tasks)
+    assert all(result.status == 200 for result in results)
+    assert all(result.request_started_at == "2026-12-01T16:00:00+00:00" for result in results)
     assert maximum == 2 and active == 0
 
 

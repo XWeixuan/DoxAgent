@@ -125,6 +125,7 @@ class Observation:
     status: int
     reason: str | None = None
     headers: dict[str, str] = field(default_factory=dict)
+    request_started_at: str | None = None
 
 
 class PublicTransport:

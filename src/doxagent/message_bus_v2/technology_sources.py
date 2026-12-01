@@ -247,7 +247,9 @@ def endpoint_units(source):
 def source_specs():
     from .fintech_sources import SOURCES as fintech_sources
     from .biopharma_sources import SOURCES as biopharma_sources
-    return {**SOURCES, **fintech_sources, **biopharma_sources}
+    from .securities_sources import SOURCES as securities_sources
+    from .materials_sources import SOURCES as materials_sources
+    return {**SOURCES, **fintech_sources, **biopharma_sources, **securities_sources, **materials_sources}
 
 
 def initial_sources():
@@ -284,6 +286,7 @@ class Capture:
     text: str
     headers: dict
     raw_bytes: bytes | None = None
+    request_started_at: str | None = None
 
 
 class TechnologyHttp:
@@ -316,8 +319,10 @@ class TechnologyHttp:
             remaining_budget_ms=90_000))
         if result.disposition.value != "SUCCESS":
             raise SiteAccessError(result)
+        from doxagent.content_enrichment.managed import physical_request_started_at
         return Capture(result.status_code or 200, result.final_url or url,
-                       result.body, result.headers)
+                       result.body, result.headers,
+                       request_started_at=physical_request_started_at(result))
 
     async def fetch(self, url, spec, *, headers=None, method="GET", json_body=None, form_body=None, binary=False):
         if form_body is not None and spec.transport != "curl":
@@ -374,7 +379,8 @@ class TechnologyHttp:
                     capture = Capture(response.status_code, url,
                         '' if binary else bytes(data).decode("utf-8", errors="replace"),
                         {k.lower(): v for k, v in response.headers.items()},
-                        bytes(data) if binary else None)
+                        bytes(data) if binary else None,
+                        request_started_at=getattr(response, "bus_sent_at", None))
                     event = getattr(response, "bus_request_event", None)
                     if event is not None:
                         event.update(response_received_at=utc_now().isoformat(),

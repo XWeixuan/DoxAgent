@@ -24,6 +24,12 @@ class TechnologyBodyReader:
         await self.http.close()
 
     async def extract(self, job, record):
+        if job.source.source_id=='smm_critical_materials':
+            from .materials_body import smm_body
+            return await smm_body(self,self.sources[job.source.source_id],job,record)
+        if job.source.source_id=='dla_strategic_materials' and urlsplit(record.url).path.lower().endswith('.pdf'):
+            from .fintech_body import document_body
+            return await document_body(self.http,self.sources[job.source.source_id],record)
         if job.source.source_id=='tzero_press_releases':
             from .securities_body import tzero_body
             return await tzero_body(self.http,self.sources[job.source.source_id],job,record)
@@ -70,6 +76,9 @@ class TechnologyBodyReader:
                     extraction_method='fintech_native_rss',diagnostics={'outcome':outcome,
                     'body_source':'publisher_content_encoded','candidate_summary':[candidate.summary()]})
         capture = await self.http.fetch(record.url, spec, headers=conditional_headers(record.url))
+        if spec.source_id=='spglobal_metals_mining' and capture.status in {401,403}:
+            from dataclasses import replace
+            capture=await self.http.fetch(record.url,replace(spec,transport='browser'))
         if capture.status in {403,429} and spec.source_id=='thedefiant_fintech_regulation':
             # Read-only article POST; paid-access schema still gates acceptance.
             capture=await self.http.fetch(record.url,spec,method='POST')
@@ -105,6 +114,7 @@ class TechnologyBodyReader:
                         url=record.url,
                         phase="direct",
                         status_code=capture.status,
+                        request_started_at=getattr(capture, "request_started_at", None),
                         reason=f"http_{capture.status}",
                         retry_after_seconds=retry_after(capture.headers.get("retry-after")),
                     )
@@ -185,6 +195,7 @@ class TechnologyBodyReader:
                     url=record.url,
                     phase="direct",
                     status_code=200,
+                    request_started_at=getattr(capture, "request_started_at", None),
                     reason=None if candidate else reason,
                 )
             ],

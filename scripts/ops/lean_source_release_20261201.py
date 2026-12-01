@@ -3,6 +3,7 @@ import sys
 import dynamic_ownership_release as release
 
 PACKAGES = {
+    'body_timing': {'v2-content-enrichment':['content_enrichment/managed.py','content_enrichment/transport.py','content_enrichment/pipeline.py','message_bus_v2/technology_sources.py','message_bus_v2/technology_body.py']},
     'google': {'v2-message-collector': ['message_bus_v2/publisher_http.py']},
     'benzinga': {'v2-message-collector': ['message_bus_v2/adapters.py', 'message_bus_v2/benzinga_batch.py',
                                        'message_bus_v2/collection_plane/worker.py']},
