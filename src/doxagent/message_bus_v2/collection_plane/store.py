@@ -359,6 +359,8 @@ class AcquisitionStore:
             "listing_received_at": winning.get("response_received_at") if winning else None,
         }
         diagnostic = {}
+        if source.source_id == 'barrons_ticker_news' and state.get('barrons_observation'):
+            diagnostic['barrons_observation']=state['barrons_observation']
         if source.acquisition_mode == AcquisitionMode.MASSIVE_DISTRIBUTION and state.get('wire_observation'):
             diagnostic['wire_observation'] = state['wire_observation']
         if not valid and state.get('http_timing'):

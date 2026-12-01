@@ -214,6 +214,15 @@ class Collector:
                 fingerprint=sha256_text(canonical_json([(b.binding_id,b.source_parameters) for b in targets]))
                 desired[('benzinga:'+fingerprint,'HEAD')]=[batch[0][1],targets,'HEAD',
                     {**batch[0][2],'benzinga_tickers':[b.ticker for b in targets],'request_multiplier':2}]
+        barrons=sorted((key for key,value in desired.items() if value[0].source_id=='barrons_ticker_news'),
+                       key=lambda key:desired[key][1][0].ticker)
+        for rank,key in enumerate(barrons):
+            s,targets,unit,options=desired[key]
+            routes=s.default_parameters.get('http_exit_routes',['jp-standard-6','sg-standard-1'])
+            if len(routes) not in (2,3) or len(set(routes))!=len(routes):
+                raise ValueError('Barrons requires two or three distinct fixed exits')
+            options['query_plan_override']={'barrons_route':routes[rank%len(routes)]}
+            options['request_multiplier']=3
         phases = balanced_phases(desired)
         # Demand is physical endpoints/queries/channels, never a fixed ticker count.
         rates = defaultdict(float)
@@ -630,6 +639,8 @@ class Collector:
                             e.get('role') == 'rss_fallback' and e.get('list_validated') for e in events)
                     if source.source_id == 'nrc_event_notifications':
                         state['parser_rejections'] = result.acquisition_metadata.get('nrc_rejected_events', [])
+                    if source.source_id == 'barrons_ticker_news':
+                        state['barrons_observation']=result.acquisition_metadata.get('barrons_observation',{})
                     if "race" in result.acquisition_metadata:
                         state["race_observation"] = result.acquisition_metadata["race"]
                     if source.acquisition_mode == AcquisitionMode.MASSIVE_DISTRIBUTION:

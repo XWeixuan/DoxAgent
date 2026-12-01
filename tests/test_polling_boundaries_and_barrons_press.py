@@ -110,33 +110,33 @@ def test_empty_press_channel_keeps_explicit_zero_item_contract():
     assert parse_barrons_ticker_listing(rendered, ticker='MU', now=datetime.now(UTC)) == []
 
 
-async def test_barrons_three_tabs_share_one_browser_capture_and_exact_proof():
+async def test_barrons_failed_channels_each_get_one_browser_capture_and_exact_proof():
     from doxagent.message_bus_v2.barrons_sources import render_news_feeds
     from doxagent.message_bus_v2.industry_sources import IndustryListingAdapter
     from doxagent.message_bus_v2.manifests import initial_sources
     from doxagent.message_bus_v2.schema import PollContext
     from doxagent.message_bus_v2.poll_trace import REQUESTS, validate_listing
     events=[]
+    class Denied:
+        async def request(self,*args,**kw):return SimpleNamespace(status_code=403,text='Denied')
+        async def close(self):pass
     async def get(url, **kwargs):
         assert kwargs['recipe_ref']=='builtin:barrons_ticker@1'
-        assert 'channel' not in kwargs.get('recipe_parameters',{})
-        feeds=[]
-        for channel in ['Barrons','BarronsDowJonesNetwork','BarronsPressReleases']:
-            raw = (Path(__file__).parent / 'fixtures/barrons-press-releases.json').read_text(encoding='utf-8-sig') if channel=='BarronsPressReleases' else json.dumps({'blocks':[{'$type':'News.MoreHeadlinesCard','contentSource':'ChartingSymbol','contentFeed':channel,'count':0}]})
-            feeds.append({'status':200,'text':raw})
-            events.append({'physical_request_id':channel,'status_code':200,'proof_basis':'TRANSPORT_SEND','response_received_at':datetime.now(UTC).isoformat()})
-        return 200,url,{},render_news_feeds(feeds)
+        channel=kwargs['recipe_parameters']['channel']
+        raw = (Path(__file__).parent / 'fixtures/barrons-press-releases.json').read_text(encoding='utf-8-sig') if channel=='BarronsPressReleases' else json.dumps({'blocks':[{'$type':'News.MoreHeadlinesCard','contentSource':'ChartingSymbol','contentFeed':channel,'count':0}]})
+        events.append({'physical_request_id':channel,'status_code':200,'proof_basis':'TRANSPORT_SEND','response_received_at':datetime.now(UTC).isoformat()})
+        return 200,url,{},render_news_feeds([{'status':200,'text':raw}],channels=[channel])
     @asynccontextmanager
     async def permit():yield
     browser=SimpleNamespace(get=AsyncMock(side_effect=get))
     source=next(s for s in initial_sources() if s.source_id=='barrons_ticker_news')
     binding=TickerSourceBinding(ticker='ALM',source_id=source.source_id,binding_id='ALM:'+source.source_id)
-    token=REQUESTS.set(events)
+    token=REQUESTS.set(events);adapter=IndustryListingAdapter(browser,'barrons');adapter._public_session=Denied()
     try:
-        result=await IndustryListingAdapter(browser,'barrons').poll(PollContext(ticker='ALM',source=source,binding=binding,request_permit=permit))
-        assert len(result.messages)==23 and browser.get.await_count==1
+        result=await adapter.poll(PollContext(ticker='ALM',source=source,binding=binding,request_permit=permit))
+        assert len(result.messages)==23 and browser.get.await_count==3
         assert len(validate_listing(events,result.acquisition_metadata['validated_request_ids']))==3
-    finally:REQUESTS.reset(token)
+    finally:REQUESTS.reset(token);await adapter.close()
 
 
 @pytest.mark.parametrize('reason,status,url,access,keep', [

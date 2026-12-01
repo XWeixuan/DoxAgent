@@ -3646,3 +3646,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-01: 精益修复 Google 长驻HTTP失活恢复：发送前连续超时按publisher冷却60秒后可再次退役，不依赖成功解锁；旧代请求归还后才重建，403/429不触发。
 
 2026-12-01: Benzinga按最多5个ticker固定批次执行topics/tickers双路并集、实际25条分页和独立持久游标；按真实股票关联分发，保留单路失败；未来历史补扫同为双查询。保留15秒周期，源HTTP上限2、0.25秒间隔。
+
+2026-12-01: Barron’s恢复按ticker固定双HTTP出口、每出口2槽与源聚合4槽；三个频道独立验证/交付/检查点，只有失败频道一次浏览器回退。20秒周期、正文权限和有效锚点保持；已有周期记录增加有界HTTP/回退统计。

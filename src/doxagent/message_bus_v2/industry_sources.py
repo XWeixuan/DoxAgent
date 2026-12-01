@@ -388,6 +388,9 @@ class IndustryListingAdapter:
         return await self._public_clients.request(urlparse(url).hostname,'GET',url,**options)
 
     async def _get(self, context: PollContext | SharedPollContext, url: str) -> PollResult:
+        if self.variant == 'barrons':
+            from .barrons_listing import poll
+            return await poll(self, context, url)
         deadline = time.monotonic() + 45
         if self.variant in {'trendforce_press', 'trendforce_news'} and time.monotonic() >= self._public_retry_at:
             try:

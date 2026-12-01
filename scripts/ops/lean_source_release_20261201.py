@@ -6,6 +6,8 @@ PACKAGES = {
     'google': {'v2-message-collector': ['message_bus_v2/publisher_http.py']},
     'benzinga': {'v2-message-collector': ['message_bus_v2/adapters.py', 'message_bus_v2/benzinga_batch.py',
                                        'message_bus_v2/collection_plane/worker.py']},
+    'barrons': {'v2-message-collector': ['message_bus_v2/barrons_listing.py', 'message_bus_v2/industry_sources.py',
+                                       'message_bus_v2/collection_plane/worker.py','message_bus_v2/collection_plane/store.py']},
 }
 
 if __name__ == '__main__':
