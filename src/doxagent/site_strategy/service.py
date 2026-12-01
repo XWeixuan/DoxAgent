@@ -1906,7 +1906,7 @@ class SiteStrategyService:
 
     async def _execute_uncached(self, request: AccessRequest, *, resolved=None) -> AccessResult:
         resolved = resolved or await registry_io(self._resolve_request, request)
-        if (resolved.enabled and resolved.site_id == "reuters"
+        if (resolved.enabled and resolved.site_id in {"reuters", "investing"}
                 and request.purpose in {SitePurpose.CRAWLER, SitePurpose.BODY}
                 and request.mode is not AccessMode.HTTP_PUBLIC
                 and not any(k.startswith(("_maintenance", "_recovery")) for k in request.recipe_parameters)):
@@ -1938,7 +1938,8 @@ class SiteStrategyService:
                             sum(limit for _, limit, _ in members)) if len(members) > 1
                             else min(resolved.access.max_concurrency, members[0][1])),
                         "min_interval_ms": max(scope.verification_plan.get("min_parallel_interval_ms", 0),
-                            self.budgets.joint.combined_interval_ms(
+                            resolved.access.min_interval_ms if scope.source_id == 'investing_ticker_news'
+                            else self.budgets.joint.combined_interval_ms(
                                 resolved.access.min_interval_ms, members))})})
                     if request.purpose is SitePurpose.BODY and not parallel_source_runtime(scope, request.purpose):
                         # Same aggregate clock/slots, existing BODY route and auth

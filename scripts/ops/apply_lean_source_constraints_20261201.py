@@ -9,13 +9,15 @@ from doxagent.message_bus_v2.service import MessageBusV2Service
 from doxagent.message_bus_v2.schema import UpdateActor
 
 if __name__ == '__main__':
-    p=argparse.ArgumentParser();p.add_argument('source',choices=['benzinga_news','ibkr_news','barrons_ticker_news']);p.add_argument('--receipt',type=Path,required=True)
+    p=argparse.ArgumentParser();p.add_argument('source',choices=['benzinga_news','ibkr_news','barrons_ticker_news','investing_ticker_news']);p.add_argument('--receipt',type=Path,required=True)
     p.add_argument('--barrons-exits',type=int,choices=[2,3],default=2)
     args=p.parse_args();repo=MessageBusV2Repository(DoxAgentSettings().message_bus_v2_sqlite_path,initialize=False)
     old=repo.get_source(args.source)
     constraints={'capacity_mode':'fixed','minimum_request_gap_seconds':.25 if args.source=='benzinga_news' else .1,
                  'max_concurrency':2 if args.source=='benzinga_news' else 24}
     patch={'scheduler_constraints':constraints}
+    if args.source=='investing_ticker_news':
+        constraints.update(minimum_request_gap_seconds=0,max_concurrency=4)
     if args.source=='barrons_ticker_news':
         constraints.update(minimum_request_gap_seconds=0,max_concurrency=4)
         routes=['jp-standard-6','sg-standard-1','de-standard-1'][:args.barrons_exits]

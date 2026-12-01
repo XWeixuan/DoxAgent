@@ -20,6 +20,7 @@ FILES += ['src/doxagent/exit_strategy/schema.py','src/doxagent/api_v2/wire_schem
           'src/doxagent/v2_read/executions.py']
 COPY_ROOTS = ()  # Optional package copies avoid a separate image layer per module.
 FILES_BY_ROLE = {}  # Optional smaller overlays when components have different bases.
+ENV_BY_ROLE = {}  # Explicit component-local environment increments, recorded in manifest.
 
 
 def run(args):
@@ -92,6 +93,8 @@ def main():
                 subprocess.run(['docker','build','-t',tag,str(context)],check=True)
                 image=run(['docker','image','inspect','--format','{{.Id}}',tag])
                 candidate=copy.deepcopy(config['services'][role]);candidate.update(image=image,checks=[check])
+                if ENV_BY_ROLE.get(role):
+                    candidate.setdefault('environment',{}).update(ENV_BY_ROLE[role])
                 manifest['components'][role]=candidate;manifest['hashes'][role]=hashes
                 state.setdefault('owned_images',[]).append(image)
             release.atomic(ROOT/'state.json',state)

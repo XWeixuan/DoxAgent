@@ -1776,6 +1776,14 @@ class SiteAccessRuntime:
                         await page.wait_for_load_state("domcontentloaded", timeout=8_000)
                     response = await wait_for_native_document_redirect(page, response)
                 status = response.status if response is not None else 200
+                if resolved.site_id == 'investing' and status == 429:
+                    # A witnessed rate-limit response belongs to the existing
+                    # cooldown scheduler, not a 25s native-document grace wait
+                    # while this normal crawler owns scarce business slots.
+                    headers = await response.all_headers()
+                    return RuntimeResponse(429, response.url, headers,
+                        retry_after_seconds=_retry_after(headers.get('retry-after')),
+                        provenance=lease.provenance)
                 if (
                     resolved.site_id == "investing"
                     and lease.browser_cdp is not None

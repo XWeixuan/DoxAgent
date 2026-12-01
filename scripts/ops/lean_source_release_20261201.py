@@ -8,6 +8,8 @@ PACKAGES = {
                                        'message_bus_v2/collection_plane/worker.py']},
     'barrons': {'v2-message-collector': ['message_bus_v2/barrons_listing.py', 'message_bus_v2/industry_sources.py',
                                        'message_bus_v2/collection_plane/worker.py','message_bus_v2/collection_plane/store.py']},
+    'investing': {'v2-site-access': ['site_strategy/governance_models.py','site_strategy/governance_repository.py',
+                                     'site_strategy/service.py','site_strategy/runtime.py']},
 }
 
 if __name__ == '__main__':
@@ -15,4 +17,6 @@ if __name__ == '__main__':
     release.FILES_BY_ROLE = {role: ['src/doxagent/' + p for p in paths]
                              for role, paths in PACKAGES[package].items()}
     release.ROLES = list(release.FILES_BY_ROLE)
+    if package == 'investing':
+        release.ENV_BY_ROLE={'v2-site-access':{'DOXAGENT_SITE_ACCESS_BROWSER_MAX_PAGES':'10'}}
     release.main()

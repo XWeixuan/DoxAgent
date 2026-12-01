@@ -92,11 +92,13 @@ def test_extra_member_contract_rejects_invalid_config(extra):
             verification_plan={'crawler_routing':'active_pool', 'additional_active_identity_ids':extra})
 
 
-def test_other_sources_cannot_enable_the_reuters_pool():
+def test_only_explicit_investing_crawler_can_reuse_pool():
     scope = SimpleNamespace(owner_site_id='investing', source_id='investing_ticker_news',
         verification_plan={'crawler_routing':'active_pool', 'body_routing':'active_pool'})
-    assert not parallel_source_runtime(scope, 'CRAWLER')
+    assert parallel_source_runtime(scope, 'CRAWLER')
     assert not parallel_source_runtime(scope, 'BODY')
+    scope.verification_plan={}
+    assert not parallel_source_runtime(scope,'CRAWLER')
 
 
 def test_third_requires_its_own_auth_and_capability_proof(setup, monkeypatch):

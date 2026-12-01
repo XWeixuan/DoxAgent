@@ -3648,3 +3648,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-01: Benzinga按最多5个ticker固定批次执行topics/tickers双路并集、实际25条分页和独立持久游标；按真实股票关联分发，保留单路失败；未来历史补扫同为双查询。保留15秒周期，源HTTP上限2、0.25秒间隔。
 
 2026-12-01: Barron’s恢复按ticker固定双HTTP出口、每出口2槽与源聚合4槽；三个频道独立验证/交付/检查点，只有失败频道一次浏览器回退。20秒周期、正文权限和有效锚点保持；已有周期记录增加有界HTTP/回退统计。
+
+2026-12-01: 将既有并行身份调度窄扩展至显式启用的Investing列表scope，保留合并后500ms源级发送间隔、身份2+2与总4槽；原样保留Reuters行为。真实429及时归还业务槽交给既有冷却；公共Chrome8→10、BODY2不变，复用两原实例。发布工具仅增加显式角色环境增量与原值收据。
