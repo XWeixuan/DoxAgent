@@ -7,6 +7,7 @@ from pathlib import Path
 import sqlite3
 import httpx
 from doxagent.settings import DoxAgentSettings
+from doxagent.site_strategy.schema import BrowserIdentitySpec
 
 
 def main():
@@ -19,6 +20,16 @@ def main():
     raw = db.execute("""select r.spec_json from browser_identity_revisions r join browser_identity_heads h
         on h.identity_id=r.identity_id and h.active_revision=r.revision where h.identity_id='dowjones-main'""").fetchone()
     old = json.loads(raw[0])
+    def verify(before, after):
+        # Older stored revisions may omit fields whose defaults are now explicit.
+        before = BrowserIdentitySpec.model_validate(before).model_dump(mode='json')
+        after = BrowserIdentitySpec.model_validate(after).model_dump(mode='json')
+        assert {k:v for k,v in before.items() if k not in {'revision','access'}} == {k:v for k,v in after.items() if k not in {'revision','access'}}
+        assert after['access'] == {**before['access'], 'max_concurrency': 4}
+    if old['access']['max_concurrency'] == 4 and args.receipt.exists():
+        verify(json.loads(args.receipt.read_text()), old)
+        print(json.dumps({'applied': True, 'verified': True, 'identity': old['identity_id'], 'capacity': 4, 'min_interval_ms': 500}))
+        return
     candidate = copy.deepcopy(old)
     if old['access']['max_concurrency'] != 2 or old['access']['min_interval_ms'] != 500:
         raise ValueError('Identity differs from the inspected baseline')
@@ -37,8 +48,7 @@ def main():
             r.raise_for_status()
         new = json.loads(db.execute("""select r.spec_json from browser_identity_revisions r join browser_identity_heads h
             on h.identity_id=r.identity_id and h.active_revision=r.revision where h.identity_id='dowjones-main'""").fetchone()[0])
-        assert {k:v for k,v in old.items() if k not in {'revision','access'}} == {k:v for k,v in new.items() if k not in {'revision','access'}}
-        assert new['access'] == {**old['access'], 'max_concurrency': 4}
+        verify(old, new)
     print(json.dumps({'applied': args.apply, 'identity': old['identity_id'],
                       'old_capacity': 2, 'new_capacity': 4, 'min_interval_ms': 500,
                       'global_browser_capacity_unchanged': True}))
