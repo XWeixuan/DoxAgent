@@ -12,6 +12,10 @@ PACKAGES = {
                                      'site_strategy/service.py','site_strategy/runtime.py']},
     'ibkr': {'v2-message-collector': ['message_bus_v2/ibkr_news.py','message_bus_v2/collection_plane/worker.py',
                                     'message_bus_v2/collection_plane/store.py']},
+    'quality_metrics': {'v2-message-collector': ['message_bus_v2/toms_rss.py','message_bus_v2/publisher_http.py',
+                                               'message_bus_v2/industry_sources.py'],
+                        'v2-api':['api_v2/article_samples.py'],
+                        'v2-site-access':['site_strategy/service.py']},
 }
 
 if __name__ == '__main__':

@@ -550,13 +550,26 @@ class _HttpxSession:
         import httpx
         from .schema import utc_now
 
+        fields_only=kwargs.pop('toms_rss_fields_only',False)
         try:
             async with self.client.stream(method, url, **kwargs) as response:
                 data = bytearray()
+                selection=None
+                if fields_only and response.status_code==200:
+                    from .toms_rss import parser
+                    selection=parser()
+                total=0
                 async for chunk in response.aiter_bytes():
-                    if len(data) + len(chunk) > RESPONSE_LIMIT.get():
+                    total+=len(chunk)
+                    if total > RESPONSE_LIMIT.get():
                         raise ValueError("publisher_response_exceeds_4mib")
-                    data.extend(chunk)
+                    if selection is not None:
+                        selection.feed(chunk)
+                    else:
+                        data.extend(chunk)
+                if selection is not None:
+                    response.extensions['compact_rss']=selection.close()
+                    response.extensions['xml_decompressed_bytes']=total
                 response._content = bytes(
                     data
                 )  # match httpx.Response.aread without unbounded buffering
@@ -603,3 +616,6 @@ class PublisherHttpx:
 
     async def aclose(self):
         await self.clients.close()
+
+    async def get_toms_rss(self,url,**kwargs):
+        return await self.get(url,toms_rss_fields_only=True,**kwargs)

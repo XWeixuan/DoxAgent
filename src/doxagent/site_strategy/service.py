@@ -2087,6 +2087,7 @@ class SiteStrategyService:
         risk_failures = 0
         unavailable = 0
         auth_missing = 0
+        unknown_denial = None
         maintenance_blocked = 0
         runtime_failure = None
         pending_result = None
@@ -2454,6 +2455,7 @@ class SiteStrategyService:
                 )
             if category is FailureCategory.AUTH_OR_ACCESS_UNKNOWN:
                 if request.purpose is SitePurpose.CRAWLER and response.status_code == 403:
+                    unknown_denial=(combination,profile,egress,response,reason)
                     await self.health.mark_unknown_denial(
                         resolved.runtime_key,
                         combination.combination_id,
@@ -2658,6 +2660,11 @@ class SiteStrategyService:
         elif runtime_failure:
             disposition = AccessDisposition.SERVICE_UNAVAILABLE
             category, reason = runtime_failure
+        elif unknown_denial is not None:
+            combination,profile,egress,response,reason=unknown_denial
+            denied=self._result_from_response(request,resolved,combination,profile,egress,response,
+                AccessDisposition.ACCESS_EXHAUSTED,FailureCategory.AUTH_OR_ACCESS_UNKNOWN,reason,attempts,started)
+            return denied.model_copy(update={'retry_not_before':next_retry})
         else:
             disposition = AccessDisposition.SERVICE_UNAVAILABLE
             category = FailureCategory.EGRESS_UNAVAILABLE

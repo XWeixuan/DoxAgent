@@ -679,8 +679,10 @@ class SharedFeedAdapter:
                             from .publisher_http import PublisherHttpx
                             client = PublisherHttpx(proxy=str(route_proxy), timeout=12)
                             self._route_clients[str(route_proxy)] = client
-                        return await client.get(source.entry_url, timeout=timeout)
-                    return await self.client.get(source.entry_url, timeout=timeout)
+                        get=client.get_toms_rss if source.source_id=='tomshardware_rss' else client.get
+                        return await get(source.entry_url, timeout=timeout)
+                    get=(getattr(self.client,'get_toms_rss',self.client.get) if source.source_id=='tomshardware_rss' else self.client.get)
+                    return await get(source.entry_url, timeout=timeout)
 
                 transport_errors = (
                     TimeoutError,
@@ -692,7 +694,7 @@ class SharedFeedAdapter:
                         send, selected_routes, transport_errors,
                     )
                     status = response.status_code
-                    body = response.text
+                    body = response.extensions.get('compact_rss',response.text)
                 except transport_errors:
                     if not browser_fallback:
                         raise
@@ -744,6 +746,8 @@ class SharedFeedAdapter:
                 "http_route": route_used,
                 "http_status": status,
                 "xml_valid": True,
+                **({'xml_decompressed_bytes':response.extensions['xml_decompressed_bytes'],
+                    'xml_selection_mode':'fields_only'} if route_used!='managed_browser' and 'xml_decompressed_bytes' in response.extensions else {}),
             },
         )
 

@@ -68,7 +68,9 @@ ARTICLE_FACTS_SQL = """WITH bounds AS (SELECT ? AS since,? AS until,? AS epoch),
  json_extract(m.payload,'$.source_published_at'),json_extract(b.payload,'$.first_observed_at'),
  json_extract(b.payload,'$.initial_result_at'),json_extract(d.payload,'$.first_publish_kind'),
  json_extract(d.payload,'$.initial_decision'),g.published,
- json_extract(b.payload,'$.outcome'),b.source_id,g.found
+ json_extract(b.payload,'$.outcome'),b.source_id,g.found,
+ json_extract(b.payload,'$.initial_request_at'),json_extract(b.payload,'$.cache_total'),
+ json_extract(b.payload,'$.legacy_result')
  FROM candidates k CROSS JOIN requested q ON q.pair=k.pair
  CROSS JOIN object_current d INDEXED BY current_identity ON d.kind='native:live_deliveries'
  AND d.ticker=q.ticker AND d.source_id=q.source_id AND d.id=k.id
@@ -105,8 +107,11 @@ def select_article_facts_many(store, pairs, now=None, *, db=None, global_only=Fa
             cutoff.timestamp(), json.dumps(list(grouped)))).fetchall()
     def instant(value):
         return datetime.fromisoformat(value) if value else None
-    for pair,key,found,eligible,outcome,status,missing,published,verified,basis,source_at,ready,completed,kind,decision,global_pub,current,body_owner,global_found in rows:
+    for pair,key,found,eligible,outcome,status,missing,published,verified,basis,source_at,ready,completed,kind,decision,global_pub,current,body_owner,global_found,requested,cache_total,legacy in rows:
         found,end,ready,completed=map(instant,(found,published,ready,completed))
+        requested=instant(requested)
+        body_seconds=(completed-requested).total_seconds() if completed and requested and completed>=requested else None
+        body_basis='request_result' if body_seconds is not None else 'cache_reuse' if cache_total or legacy else 'missing_request_start'
         fresh = cutoff <= found <= now
         recent_pub = end is not None and cutoff <= end <= now
         recent_body = completed is not None and cutoff <= completed <= now and body_owner==json.loads(pair)[1]
@@ -126,9 +131,10 @@ def select_article_facts_many(store, pairs, now=None, *, db=None, global_only=Fa
             global_published=global_end,global_fresh=cutoff <= global_start <= now,
             global_e2e=(global_end-global_start).total_seconds() if global_recent and global_end>=global_start else None,
             global_capture=(global_end-instant(source_at)).total_seconds() if global_recent and verified and basis=="EXACT" and source_at and global_end>=instant(source_at) else None,
-            first_body_seconds=(completed-ready).total_seconds() if recent_body and ready and completed>=ready else None,
+            first_body_seconds=body_seconds if recent_body else None,
+            first_body_basis=body_basis,
             body_history=dict(at=(completed or found).isoformat(),full=current in {"FULL","SHORT_FULL"}) if not fresh and eligible != 0 and current is not None and current != "NOT_APPLICABLE" else None,
-            first_body_history=dict(at=completed.isoformat(),seconds=(completed-ready).total_seconds()) if completed and completed<cutoff and ready and completed>=ready and body_owner==json.loads(pair)[1] else None,
+            first_body_history=dict(at=completed.isoformat(),seconds=body_seconds) if completed and completed<cutoff and body_seconds is not None and body_owner==json.loads(pair)[1] else None,
             history=dict(at=end.isoformat(),e2e_seconds=e2e) if end and end<cutoff and e2e is not None else None,
             historical_only=not (fresh or recent_pub or recent_body)))
     return grouped
