@@ -6,7 +6,7 @@ import asyncio
 import logging
 import time
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from contextlib import asynccontextmanager, contextmanager
 from weakref import WeakKeyDictionary
 
@@ -377,10 +377,11 @@ class _Client:
     used_at: float = 0
     retired: bool = False
     pre_send_timeouts: int = 0
+    drained: asyncio.Event = field(default_factory=asyncio.Event)
 
 
 class PublisherClients:
-    def __init__(self, *, session=None, factory=None):
+    def __init__(self, *, session=None, factory=None, clock=time.monotonic):
         self.clients = {}
         self.injected = session
         self.factory = factory or (
@@ -388,7 +389,8 @@ class PublisherClients:
         )
         self._maintenance_at = 0
         self._closing = set()
-        self._pre_send_replaced = set()
+        self._clock = clock
+        self._pre_send_rebuilt = {}
 
     def _close_later(self, client):
         if getattr(client, 'closing', False):
@@ -407,10 +409,11 @@ class PublisherClients:
     def _transport_timeout(self, key, client, progress):
         if getattr(client.session, 'traced_transport', False) and not progress['sent']:
             client.pre_send_timeouts += 1
-            if client.pre_send_timeouts >= 2 and key not in self._pre_send_replaced:
-                self._pre_send_replaced.add(key)
+            last, generation = self._pre_send_rebuilt.get(key, (float('-inf'), 0))
+            if client.pre_send_timeouts >= 2 and self._clock() - last >= 60:
+                self._pre_send_rebuilt[key] = (self._clock(), generation + 1)
                 client.retired = True
-                log.warning('publisher transport replaced after pre-send timeouts phase=%s', progress['phase'])
+                log.warning('publisher transport retired after pre-send timeouts phase=%s generation=%s cooldown_seconds=60', progress['phase'], generation + 1)
 
     async def request(self, key, method, url, *, role="collector", timeout=8, **kwargs):
         if time.monotonic() - self._maintenance_at > 60:
@@ -419,11 +422,20 @@ class PublisherClients:
             for name, idle in list(self.clients.items()):
                 if not idle.active and time.monotonic()-idle.used_at>180:
                     self.clients.pop(name)
-                    self._pre_send_replaced.discard(name)
+                    self._pre_send_rebuilt.pop(name, None)
                     idle.retired=True
                     self._close_later(idle)
         while True:
             client = self.clients.get(key)
+            if client is not None and client.retired:
+                # Do not create a replacement while another old-generation
+                # request still owns a publisher lease.
+                if client.active:
+                    await client.drained.wait()
+                if self.clients.get(key) is client:
+                    self.clients.pop(key)
+                self._close_later(client)
+                continue
             if client is None:
                 client = self.clients[key] = _Client(
                     self.injected or self.factory(),
@@ -442,6 +454,7 @@ class PublisherClients:
 
                 check_request_allowed()
                 client.active += 1
+                client.drained.clear()
                 executing = time.monotonic()
                 from .poll_trace import TRANSPORT_PROGRESS
                 progress = {'phase': 'transport', 'sent': False}
@@ -455,7 +468,6 @@ class PublisherClients:
                     async with asyncio.timeout(timeout):
                         response = await client.session.request(method, url, timeout=timeout, **kwargs)
                     client.pre_send_timeouts = 0
-                    self._pre_send_replaced.discard(key)
                     return response
                 except (TimeoutError, httpx.TimeoutException) as exc:
                     # This scope starts after joint admission. Never retire a
@@ -479,11 +491,13 @@ class PublisherClients:
                     http_timing(progress['phase'])
                     TRANSPORT_PROGRESS.reset(progress_token)
                     client.active -= 1
+                    if not client.active:
+                        client.drained.set()
                     client.used_at = time.monotonic()
                     if source:
                         source.cost.observe(max(.001,time.monotonic()-executing))
                     if client.retired or getattr(client.session, "broken", False):
-                        if self.clients.get(key) is client:
+                        if not client.active and self.clients.get(key) is client:
                             self.clients.pop(key)
                         client.retired = True
                     if client.retired and not client.active:
@@ -503,14 +517,14 @@ class PublisherClients:
         for key, client in list(self.clients.items()):
             if not client.active and time.monotonic() - client.used_at > seconds:
                 self.clients.pop(key)
-                self._pre_send_replaced.discard(key)
+                self._pre_send_rebuilt.pop(key, None)
                 client.retired = True
                 await client.session.close()
 
     async def close(self):
         clients = list(self.clients.values())
         self.clients.clear()
-        self._pre_send_replaced.clear()
+        self._pre_send_rebuilt.clear()
         for session in {id(c.session): c.session for c in clients}.values():
             await session.close()
         if self._closing:

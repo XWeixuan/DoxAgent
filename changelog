@@ -3642,3 +3642,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 - 新增控制面CAS脚本：基于合批后约2.2–3.5秒服务时间，将既有dowjones-main操作并发2→4，保留500ms间隔、同一Profile/出口及全局8页和BODY2页上限；不启用并行账号或新增Chrome。
 
 2026-12-01: 修正 Barron’s 身份容量运维脚本的回读验证：统一旧版本省略字段的 schema 默认值，并支持凭既有回滚收据幂等复核；不改变生产身份、Profile或出口。
+
+2026-12-01: 精益修复 Google 长驻HTTP失活恢复：发送前连续超时按publisher冷却60秒后可再次退役，不依赖成功解锁；旧代请求归还后才重建，403/429不触发。

@@ -8,7 +8,8 @@ from doxagent.message_bus_v2.publisher_http import PublisherClients
 from doxagent.message_bus_v2.poll_trace import TRANSPORT_PROGRESS
 
 
-async def test_pre_send_stall_retires_only_affected_publisher_once_until_progress():
+async def test_pre_send_stall_can_rebuild_again_after_cooldown_without_success():
+    now = [0.0]
     sessions = []
     class Session:
         traced_transport = True
@@ -23,7 +24,7 @@ async def test_pre_send_stall_retires_only_affected_publisher_once_until_progres
             await asyncio.Event().wait()
         async def close(self):
             self.closed = True
-    clients = PublisherClients(factory=Session)
+    clients = PublisherClients(factory=Session, clock=lambda: now[0])
     try:
         assert await clients.request('good', 'GET', 'https://good') == 'ok'
         good = clients.clients['good']
@@ -38,6 +39,13 @@ async def test_pre_send_stall_retires_only_affected_publisher_once_until_progres
                 await clients.request('bad', 'GET', 'https://bad', timeout=.01)
         assert len(sessions) == 3  # not one replacement per failed cycle
         assert clients.clients['bad'].slots._value == 2
+        now[0] = 60
+        with pytest.raises(TimeoutError):
+            await clients.request('bad', 'GET', 'https://bad', timeout=.01)
+        assert 'bad' not in clients.clients and clients.clients['good'] is good
+        with pytest.raises(TimeoutError):
+            await clients.request('bad', 'GET', 'https://bad', timeout=.01)
+        assert len(sessions) == 4
     finally:
         await clients.close()
 
@@ -65,8 +73,12 @@ async def test_retired_transport_waits_for_other_active_request_to_finish():
             with pytest.raises(TimeoutError):
                 await clients.request('same', 'GET', 'https://p/fail', timeout=.01)
         assert old.retired and not old.session.closed
+        replacement = asyncio.create_task(clients.request('same', 'GET', 'https://p/held'))
+        await asyncio.sleep(0)
+        assert clients.clients['same'] is old  # no overlapping generations
         release.set()
         assert await held == 'finished'
+        assert await replacement == 'finished'
         await asyncio.sleep(0)
         assert old.session.closed
     finally:
