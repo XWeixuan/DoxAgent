@@ -3602,3 +3602,8 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 - Benzinga 使用官方 tickers 参数替代 topics + primaryTickers 二次查询；空列表仅发一次请求。提供 owner API 脚本，依据当前凭据返回的配额修正不匹配需求的 1 秒间隔。
 - 增加 ALM/UAMY 已核实市场定位，合并默认和 binding 局部映射，保留显式 URL 与运营覆盖；UAMY 保留现有启用集。
 - 记录 Barrons HTTP 回退原因，便于区分上游访问失败与浏览器排队。定向 14 项回归通过；待部署后自然轮询验收。
+
+
+## 2026-12-01 IBKR 新闻请求故障隔离
+- 实测 LIVE 握手及 MU/SECZ historicalNewsEnd 正常，ALM 单请求可超时但连接仍在。修正单 ticker 请求异常触发全端点冷却和跨 ticker 不可用的错误分类。
+- 合约未找到/查找超时也按请求级故障处理并清理回调登记；真正断线仍走原端点切换。4 项相关回归通过。

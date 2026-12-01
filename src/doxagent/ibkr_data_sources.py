@@ -26,7 +26,7 @@ class DataSourceRouter:
         self.selected, self.failed_until = {}, {}
         self.lock = threading.Lock()
 
-    def run(self, capability, operation, *, succeeded=lambda value: True):
+    def run(self, capability, operation, *, succeeded=lambda value: True, request_errors=()):
         now = self.clock()
         with self.lock:
             eligible = [
@@ -45,6 +45,10 @@ class DataSourceRouter:
                     with self.lock:
                         self.selected[capability] = source["name"]
                     return last
+            except request_errors:
+                # A completed connection may reject or time out one request.
+                # Do not cool down healthy endpoints and disrupt other tickers.
+                raise
             except Exception as exc:
                 failure = exc
             with self.lock:

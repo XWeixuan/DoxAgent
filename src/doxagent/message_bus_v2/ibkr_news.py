@@ -238,12 +238,16 @@ class IbkrNewsGateway:
             "SMART",
             "USD",
         )
-        app.reqContractDetails(request_id, contract)
-        if not event.wait(self.settings.ibkr_tws_timeout_seconds):
-            raise RuntimeError(f"IBKR contract lookup timed out for {ticker}")
-        conid = app.contract_results.get(request_id)
+        try:
+            app.reqContractDetails(request_id, contract)
+            if not event.wait(self.settings.ibkr_tws_timeout_seconds):
+                raise NewsRequestTimeout(f"IBKR contract lookup timed out for {ticker}")
+            conid = app.contract_results.get(request_id)
+        finally:
+            app.contract_events.pop(request_id, None)
+            app.contract_results.pop(request_id, None)
         if conid is None:
-            raise RuntimeError(f"IBKR contract not found for {ticker}")
+            raise NewsRequestError(f"IBKR contract not found for {ticker}")
         self._conids[ticker] = conid
         return int(conid)
 
@@ -302,15 +306,18 @@ class IbkrNewsGateway:
                 rows, metadata = self._poll(ticker, since, until)
                 metadata["data_source"] = source["name"]
                 return rows, metadata
-            except NewsRequestError:
+            except NewsRequestError as exc:
                 # Do not disconnect unrelated tick subscriptions for one absent
                 # historicalNewsEnd. Router failover still owns true connectivity.
+                if self._app is None or not self._app.isConnected():
+                    self.close()
+                    raise ConnectionError('ibkr_news_disconnected') from exc
                 raise
             except Exception:
                 self.close()
                 raise
 
-        return router(self.settings).run("news", invoke)
+        return router(self.settings).run("news", invoke, request_errors=(NewsRequestError,))
 
     def _poll(
         self, ticker: str, since: datetime, until: datetime

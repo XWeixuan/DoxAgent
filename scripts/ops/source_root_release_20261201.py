@@ -5,4 +5,5 @@ if __name__ == '__main__':
     release.ROLES = ['v2-message-collector']
     release.FILES_BY_ROLE = {'v2-message-collector': ['src/doxagent/message_bus_v2/' + f for f in [
         'industry_sources.py', 'publisher_http.py', 'adapters.py', 'market_sources.py', 'market_locators.py']]}
+    release.FILES_BY_ROLE['v2-message-collector'] += ['src/doxagent/ibkr_data_sources.py', 'src/doxagent/message_bus_v2/ibkr_news.py']
     release.main()

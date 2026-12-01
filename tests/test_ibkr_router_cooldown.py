@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
 from doxagent.ibkr_data_sources import DataSourceRouter, routed_tool
+import pytest
 
 
 def test_cooling_source_returns_retryable_tool_failure(monkeypatch):
@@ -29,3 +30,25 @@ def test_cooling_source_returns_retryable_tool_failure(monkeypatch):
     assert result.error.code == "ibkr_gateway_unavailable"
     assert result.error.retryable
     assert client.calls == 1
+
+
+def test_one_news_request_failure_does_not_cool_healthy_endpoint():
+    from doxagent.message_bus_v2.ibkr_news import NewsRequestTimeout
+    source = DataSourceRouter([dict(name='live', host='localhost', port=1, capabilities=['news'])])
+    def bad(_):
+        raise NewsRequestTimeout('one ticker has no historicalNewsEnd')
+    with pytest.raises(NewsRequestTimeout):
+        source.run('news', bad, request_errors=(NewsRequestTimeout,))
+    assert source.failed_until == {}
+    assert source.run('news', lambda _: 'other ticker completed') == 'other ticker completed'
+
+
+def test_true_news_disconnection_still_fails_over():
+    from doxagent.message_bus_v2.ibkr_news import NewsRequestError
+    source = DataSourceRouter([dict(name=n, host='localhost', port=1, capabilities=['news']) for n in ['paper','live']])
+    def request(s):
+        if s['name'] == 'paper':
+            raise ConnectionError('socket disconnected')
+        return 'completed'
+    assert source.run('news', request, request_errors=(NewsRequestError,)) == 'completed'
+    assert ('news', 'paper') in source.failed_until
