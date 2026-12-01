@@ -78,6 +78,22 @@ class IrBodyReader:
         self.slots = asyncio.Semaphore(4)
 
     async def extract(self, job, record):
+        from ..poll_trace import REQUESTS, REQUEST_ROLE
+        from doxagent.monitoring.media_enrichment import FetchAttempt
+        events = []
+        token, role = REQUESTS.set(events), REQUEST_ROLE.set('article')
+        try:
+            result = await self._extract(job, record)
+            if not result.attempts:
+                result.attempts = [FetchAttempt('direct', record.url,
+                    request_started_at=e['request_started_at'], status_code=e.get('status_code'))
+                    for e in events if e.get('proof_basis') == 'TRANSPORT_SEND']
+            return result
+        finally:
+            REQUEST_ROLE.reset(role)
+            REQUESTS.reset(token)
+
+    async def _extract(self, job, record):
         spec = IrEndpointSpec.model_validate(job.message.metadata["ir_endpoint_spec"])
         if spec.owner_ticker != job.binding.ticker:
             raise ValueError("IR frozen body endpoint owner mismatch")
