@@ -660,6 +660,9 @@ class Collector:
             raise
         except Exception as exc:
             reason = getattr(exc, 'reason_code', None) or type(exc).__name__
+            if reason in {'TimeoutError', 'site_queue_timeout', 'identity_queue_timeout'}:
+                from ..publisher_http import capacity_snapshot
+                http_timings['capacity_snapshot'] = capacity_snapshot()
             state["last_error_message"] = type(exc).__name__ + ":" + str(exc)[:300]
             log.warning(
                 "collector request failed source=%s unit=%s reason=%s detail=%s",

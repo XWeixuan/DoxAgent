@@ -80,6 +80,7 @@ class _JointAdmission:
 
     def __init__(self):
         self.pending = []
+        self.active = {}
         self.timer = None
 
     def drain(self):
@@ -102,6 +103,8 @@ class _JointAdmission:
             if source:
                 source._next_request_at = source._clock() + source.constraints.minimum_request_gap_seconds
             ticket[3] = True
+            ticket[6] = time.monotonic()
+            self.active[id(ticket)] = ticket
             future.set_result(None)
         self.pending = waiting
         if waiting:
@@ -112,6 +115,7 @@ class _JointAdmission:
     def release(self, ticket):
         slots, source = ticket[:2]
         ticket[3] = False
+        self.active.pop(id(ticket), None)
         for slot in slots:
             if source and slot is source._semaphore and source._shrink_debt:
                 source._shrink_debt -= 1
@@ -128,8 +132,8 @@ async def joint_permits(*slots, source=None):
     slots = tuple(dict.fromkeys((*slots, source._semaphore) if source else slots))
     loop = asyncio.get_running_loop()
     admission = _ADMISSIONS.setdefault(loop, _JointAdmission())
-    ticket = [slots, source, loop.create_future(), False]
     waiting = time.monotonic()
+    ticket = [slots, source, loop.create_future(), False, asyncio.current_task(), waiting, None]
     http_timing('http_admission')
     try:
         with network_wait():
@@ -152,6 +156,33 @@ async def joint_permits(*slots, source=None):
             ticket[2].cancel()
             admission.drain()
 
+
+def capacity_snapshot():
+    """Bounded failure context: capacity owners only, no URLs or credentials."""
+    loop = asyncio.get_running_loop()
+    admission = _ADMISSIONS.get(loop)
+    budgets = _BUDGETS.get(loop, {})
+    holders = []
+    for ticket in list(admission.active.values()) if admission else []:
+        roles = [name for name, slot in budgets.items() if slot in ticket[0]]
+        if not roles:
+            continue
+        coroutine = ticket[4].get_coro()
+        source_id, stack = None, []
+        for _ in range(24):
+            frame = getattr(coroutine, 'cr_frame', None) or getattr(coroutine, 'ag_frame', None)
+            if frame is not None:
+                stack.append(frame.f_code.co_name)
+                value = frame.f_locals.get('source')
+                if getattr(value, 'source_id', None):
+                    source_id = value.source_id
+            coroutine = getattr(coroutine, 'cr_await', None) or getattr(coroutine, 'ag_await', None)
+            if coroutine is None:
+                break
+        holders.append({'roles': roles, 'source_id': source_id,
+                        'held_seconds': round(time.monotonic() - ticket[6], 3), 'stack': stack[-8:]})
+    return {'budgets': {name: slot._value for name, slot in budgets.items()},
+            'waiting': len(admission.pending) if admission else 0, 'holders': holders[:16]}
 
 
 @asynccontextmanager

@@ -698,6 +698,18 @@ class SharedFeedAdapter:
         raise RuntimeError("shared publisher feed requires poll_shared")
 
     async def poll_shared(self, context: SharedPollContext) -> PollResult:
+        from .publisher_http import RESPONSE_LIMIT
+
+        # Full-content RSS is much larger after HTTP decompression. The same
+        # bounded budget must govern transport and the post-fetch XML check.
+        limit = 8 * 1024 * 1024 if context.source.source_id == 'tomshardware_rss' else 2_000_000
+        token = RESPONSE_LIMIT.set(limit)
+        try:
+            return await self._poll_shared(context, limit)
+        finally:
+            RESPONSE_LIMIT.reset(token)
+
+    async def _poll_shared(self, context: SharedPollContext, size_limit: int) -> PollResult:
         source = context.source
         if not source.entry_url or not source.content_language:
             raise RuntimeError("shared publisher feed URL/language is missing")
@@ -769,13 +781,12 @@ class SharedFeedAdapter:
                         )
                     if status != 200:
                         raise RuntimeError(f"publisher_browser_feed_http_{status}")
-                    body = normalize_browser_feed(body)
+                    body = normalize_browser_feed(body, max_bytes=size_limit)
                     route_used = "managed_browser"
         if route_used != "managed_browser":
             response.raise_for_status()
         # This full-content feed naturally exceeds 2 MB; retain a bounded,
         # source-specific limit without truncating XML or dropping articles.
-        size_limit = 4_000_000 if getattr(source, "source_id", None) == "tomshardware_rss" else 2_000_000
         if len(body.encode("utf-8")) > size_limit:
             raise RuntimeError("publisher_feed_exceeds_size_limit")
         messages = parse_shared_feed(
@@ -801,9 +812,9 @@ class SharedFeedAdapter:
         )
 
 
-def normalize_browser_feed(body: str) -> str:
+def normalize_browser_feed(body: str, *, max_bytes: int = 2_000_000) -> str:
     """Chrome may display XML as escaped text; never accept an HTML refusal as XML."""
-    if len(body.encode("utf-8")) > 2_000_000:
+    if len(body.encode("utf-8")) > max_bytes:
         raise RuntimeError("publisher_feed_exceeds_size_limit")
     try:
         root = ElementTree.fromstring(body)
