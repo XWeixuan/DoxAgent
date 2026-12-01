@@ -146,9 +146,12 @@ class IrBodyReader:
                 from .snowflake import model_url
                 fetch_url = model_url(record.url)
             capture = await self.http.fetch(spec, url=fetch_url)
+        from doxagent.monitoring.media_enrichment import FetchAttempt
+        attempt = FetchAttempt("direct", record.url, final_url=capture.url, status_code=capture.status,
+            request_started_at=getattr(capture, "request_started_at", None))
         if capture.status != 200:
             return MediaExtractionResult(
-                record=record, reason=f"ir_http_{capture.status}", http_status=capture.status
+                record=record, reason=f"ir_http_{capture.status}", http_status=capture.status, attempts=[attempt]
             )
         document, article_url = capture.body, capture.url
         if spec.parser_ref == 'snowflake_json':
@@ -175,6 +178,7 @@ class IrBodyReader:
             final_url=article_url,
             http_status=capture.status,
             reason=None if candidate else reason,
+            attempts=[attempt],
             extraction_method="ir_public_aem_model" if spec.parser_ref == 'snowflake_json' else "ir_public_http",
             diagnostics=diagnostics,
         )

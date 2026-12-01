@@ -27,6 +27,7 @@ class Capture:
     headers: dict
     bytes_received: int
     raw_bytes: bytes | None = None
+    request_started_at: str | None = None
 
     @property
     def digest(self):
@@ -176,6 +177,7 @@ class PublicHttp:
                 {k.lower(): v for k, v in response.headers.items()},
                 len(raw),
                 bytes(raw) if binary else None,
+                request_started_at=event.get("request_started_at") if event else None,
             )
 
     async def fetch(self, spec, *, url=None, headers=None, binary=False):
@@ -191,6 +193,10 @@ class PublicHttp:
             # Query only already-published entries; verify real filter behavior,
             # rather than adding an ignored parameter that only freshens the edge.
             url += '&'+urlencode({'fields.publicationDate[lte]':utc_now().isoformat()})
+        if listing and spec.endpoint_id == 'mu.newsroom' and spec.parser_parameters.get('fresh_poll_seconds'):
+            bucket = int(time.time() / spec.parser_parameters['fresh_poll_seconds'])
+            url += ('&' if '?' in url else '?') + '_ir_poll=' + str(bucket)
+            headers = {**(headers or {}), 'Cache-Control': 'no-cache'}
         route = spec.parser_parameters.get('http_route') or (spec.parser_parameters.get("body_http_route") if not listing else None)
         request_method=spec.parser_parameters.get('http_method','GET') if listing else 'GET'
         if route or request_method != 'GET':
@@ -209,7 +215,7 @@ class PublicHttp:
             token = HTTP_CONTEXT.set("collector" if listing else "body")
             try:
                 result = await self.routed_http.fetch(url,recipe,headers=headers,method=request_method,binary=binary)
-                return Capture(result.status,result.url,result.text,result.headers,len(result.raw_bytes) if binary and result.raw_bytes else len(result.text.encode()),getattr(result,"raw_bytes",None))
+                return Capture(result.status,result.url,result.text,result.headers,len(result.raw_bytes) if binary and result.raw_bytes else len(result.text.encode()),getattr(result,"raw_bytes",None),request_started_at=getattr(result,"request_started_at",None))
             finally:
                 HTTP_CONTEXT.reset(token)
         async with network_timeout(12):
@@ -219,7 +225,7 @@ class PublicHttp:
                     raise ValueError("IR redirect host not approved")
                 slots = self.host_slots.setdefault(host, asyncio.Semaphore(2))
                 from ..publisher_http import http_budget, joint_permits
-                async with joint_permits(slots,http_budget('body' if url!=spec.entry_url else 'collector')):
+                async with joint_permits(slots,http_budget('collector' if listing else 'body')):
                     if host in spec.parser_parameters.get("urllib_hosts", []):
                         capture = await self._stdlib(url, headers or {})
                         if capture.status in {301, 302, 303, 307, 308}:
@@ -255,6 +261,7 @@ class PublicHttp:
                             dict(response.headers),
                             len(raw),
                             bytes(raw) if binary else None,
+                            request_started_at=event.get("request_started_at") if event else None,
                         )
             raise ValueError("IR redirect limit")
 
