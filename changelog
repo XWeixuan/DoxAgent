@@ -3660,3 +3660,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-02: IBKR正文沿既有Raw记录补充真实Socket发送/SDK结束或缓存复用证据，不为缓存虚构发送时间；Yahoo timestamp-only回归断言按每ticker一次导航修正。RDP入口改为优先已验证主SSH路径，保留专用路由回退，避免专用17897路径banner超时；临时RDP协商19字节、360ms，未验证交互登录。
 
 2026-12-02 消息源精益收尾：将 Site Access 实际 wire-send 时间传至 HTTP/浏览器 FetchAttempt，Technology curl 同步保留真实 bus_sent_at；共享缓存与无物理起点保留 NA。基于生产文件保留材料/证券源既有分支，修正过时的 generic 测试路径预期。
+
+2026-12-02 收尾修正：Bus历史适配器窄覆盖遗漏sg-standard-1路由依赖，启动KeyError；补齐同角色http_routes并记录遗漏，恢复后重新累计最终观察，不将采集正常等同Bus消费正常。

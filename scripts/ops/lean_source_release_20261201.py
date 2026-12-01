@@ -3,6 +3,7 @@ import sys
 import dynamic_ownership_release as release
 
 PACKAGES = {
+    'bus_route': {'v2-message-bus':['message_bus_v2/http_routes.py']},
     'body_timing': {'v2-content-enrichment':['content_enrichment/managed.py','content_enrichment/transport.py','content_enrichment/pipeline.py','message_bus_v2/technology_sources.py','message_bus_v2/technology_body.py']},
     'google': {'v2-message-collector': ['message_bus_v2/publisher_http.py']},
     'benzinga': {'v2-message-collector': ['message_bus_v2/adapters.py', 'message_bus_v2/benzinga_batch.py',
@@ -19,7 +20,7 @@ PACKAGES = {
                         'v2-site-access':['site_strategy/service.py']},
     'history': {'v2-initialization':['cdecr_integration/historical_loader.py','message_bus_v2/benzinga_batch.py'],
                 'v2-cdecr-executor':['cdecr_integration/historical_loader.py','message_bus_v2/benzinga_batch.py'],
-                'v2-message-bus':['message_bus_v2/adapters.py','message_bus_v2/benzinga_batch.py'],
+                'v2-message-bus':['message_bus_v2/adapters.py','message_bus_v2/benzinga_batch.py','message_bus_v2/http_routes.py'],
                 'v2-content-enrichment':['message_bus_v2/publisher_http.py','message_bus_v2/toms_rss.py']},
 }
 
