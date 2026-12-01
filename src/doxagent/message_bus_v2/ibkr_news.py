@@ -344,9 +344,11 @@ class IbkrNewsGateway:
         try:
             token=_NEWS_SEND.set(trace)
             try:
-                app.reqHistoricalNews(request_id,conid,providers,
-                    since.astimezone(UTC).strftime("%Y%m%d %H:%M:%S UTC"),
-                    until.astimezone(UTC).strftime("%Y%m%d %H:%M:%S UTC"),300,[])
+                # Current IB news accepts the documented dashed date format.
+                # Supplying both dates makes the server ignore endDateTime;
+                # request the latest bounded page and retain the local cutoff.
+                app.reqHistoricalNews(request_id,conid,providers,"",
+                    until.astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S"),300,[])
             finally:
                 _NEWS_SEND.reset(token)
             if not event.wait(self.settings.ibkr_tws_timeout_seconds):
@@ -465,6 +467,8 @@ class IbkrNewsAdapter:
             self.gateway.on_news = self._callback
 
     async def poll(self, context: PollContext) -> PollResult:
+        from .poll_trace import REQUESTS
+        request_offset = len(REQUESTS.get() or [])
         self._contexts[context.ticker] = (asyncio.get_running_loop(), context, REQUEST_GATE.get())
         since = context.requested_at - timedelta(hours=24)
         prior = context.checkpoint.get("last_sdk_until")
@@ -487,8 +491,11 @@ class IbkrNewsAdapter:
                 raise
         if not isinstance(self.gateway, IbkrNewsGateway):
             return self._result(context, rows, metadata)
-        from .poll_trace import REQUESTS
-        receipts = [r for r in REQUESTS.get() or [] if r.get('transport') == 'ibkr_sdk' and r.get('response_received_at')]
+        receipts = [r for r in (REQUESTS.get() or [])[request_offset:]
+                    if r.get('transport') == 'ibkr_sdk' and r.get('response_received_at')
+                    and r.get('status') == 'CALLBACK_COMPLETE'
+                    and r.get('proof_basis') == 'TRANSPORT_SEND']
+        metadata['validated_request_ids'] = [r['physical_request_id'] for r in receipts]
         received = datetime.fromisoformat(receipts[-1]['response_received_at']) if receipts else context.requested_at
         completed = []
         async with aclosing(self._complete_rows(rows, self.gateway._app)) as batches:
@@ -498,7 +505,8 @@ class IbkrNewsAdapter:
                     result = self._result(context, batch, metadata)
                     recent = self._recent(context, batch)
                     await context.on_page(result.messages, observed_at=received,
-                                          checkpoint={**context.checkpoint, 'recent_sdk_articles': recent})
+                                          checkpoint={**context.checkpoint, 'recent_sdk_articles': recent},
+                                          validated_request_ids=metadata['validated_request_ids'])
                     self._ack_rows(context.ticker, batch, recent)
         result = self._result(context, completed, metadata)
         if context.on_page:

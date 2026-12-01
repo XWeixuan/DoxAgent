@@ -52,3 +52,24 @@ def test_true_news_disconnection_still_fails_over():
         return 'completed'
     assert source.run('news', request, request_errors=(NewsRequestError,)) == 'completed'
     assert ('news', 'paper') in source.failed_until
+
+
+def test_news_request_uses_documented_date_and_local_freshness_cutoff():
+    import threading
+    from datetime import datetime, UTC, timedelta
+    from doxagent.message_bus_v2.ibkr_news import IbkrNewsGateway
+    gateway = IbkrNewsGateway(SimpleNamespace(ibkr_tws_timeout_seconds=.1, ibkr_news_max_articles_per_poll=10))
+    sent=[]
+    app=SimpleNamespace(providers=[('DJ-N','Dow Jones')],errors=[],historical_events={},historical_rows={})
+    def request(r, conid, providers, start, end, total, options):
+        sent.append((start,end))
+        app.historical_rows[r]=[{'_hasMore':False}]
+        app.historical_events[r].set()
+    app.reqHistoricalNews=request
+    gateway._ensure=lambda:app
+    gateway._subscribe=lambda *_:True
+    gateway._conid=lambda *_:123
+    now=datetime(2026,12,1,9,55,tzinfo=UTC)
+    rows, metadata=gateway._poll('ALM',now-timedelta(hours=24),now)
+    assert sent == [('', '2026-12-01 09:55:00')]
+    assert rows == [] and metadata['has_more'] is False

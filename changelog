@@ -3612,3 +3612,8 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 ## 2026-12-01 Barrons 列表固定出口修复
 - 实际抓到德国出口返回 403 HTML（约 465KB），相同公开 API 的服务器直连与 SSRDOG 返回有效 200 JSON。固定公开列表到 server-direct，避免无效 HTTP 转浏览器造成全 ticker 排队。
 - 不旋转出口，不迁移正文身份/Profile，不增加重试或放宽新鲜度；继续保留原浏览器兜底。
+
+
+## 2026-12-01 IBKR 新闻日期协议与成功请求凭据
+- 真实 SDK 对比：原紧凑日期与 end-only 紧凑日期均可超时；官方 yyyy-MM-dd HH:mm:ss 单 endDateTime 查询返回正常新闻回调。改用官方格式，继续在本地执行原时间范围过滤。
+- 将采集验证显式绑定到本轮 CALLBACK_COMPLETE 的真实 TRANSPORT_SEND 请求 ID，避免混合回调/请求观察造成成功列表 UNPROVEN；不把发起调用或无回调当成功。10 项相关回归通过。
