@@ -61,6 +61,36 @@ async def test_google_resolution_is_single_flight_and_survives_restart(tmp_path,
         await hub.close()
 
 
+async def test_late_google_cache_miss_does_not_reopen_completed_http_flight(tmp_path, monkeypatch):
+    from doxagent.content_enrichment.service import ContentEnrichmentHub
+
+    repo, bus, _, _ = _setup(tmp_path)
+    wrapper = 'https://news.google.com/articles/late'
+    target = 'https://example.com/article/current'
+    resolver = AsyncMock(return_value={wrapper: target})
+    monkeypatch.setattr('doxagent.message_bus_v2.google_news.resolve_google_news_urls', resolver)
+    hub = ContentEnrichmentHub(repo, bus)
+    try:
+        assert await hub._google_url(wrapper) == target
+        await asyncio.sleep(0)  # The finished flight has left the in-memory map.
+        original_read = bus.storage.read
+        stale = True
+
+        async def delayed_read(fn, *args, **kwargs):
+            nonlocal stale
+            value = await original_read(fn, *args, **kwargs)
+            if stale:
+                stale = False
+                return None  # An overlapping read that began before persistence.
+            return value
+
+        monkeypatch.setattr(bus.storage, 'read', delayed_read)
+        assert await hub._google_url(wrapper) == target
+        assert resolver.await_count == 1
+    finally:
+        await hub.close()
+
+
 @pytest.mark.parametrize("position", [0, 465, 930])
 def test_new_candidate_precedes_930_old_items_and_order_survives_restart(tmp_path, position):
     from doxagent.message_bus_v2.deduplication import stable_fingerprint

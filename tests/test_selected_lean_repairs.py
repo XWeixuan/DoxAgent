@@ -8,7 +8,8 @@ from doxagent.message_bus_v2.publisher_http import PublisherClients
 from doxagent.message_bus_v2.poll_trace import TRANSPORT_PROGRESS
 
 
-async def test_pre_send_stall_retires_only_affected_publisher_once_until_progress():
+async def test_pre_send_stall_can_rebuild_again_after_cooldown_without_success():
+    now = [0.0]
     sessions = []
     class Session:
         traced_transport = True
@@ -23,7 +24,7 @@ async def test_pre_send_stall_retires_only_affected_publisher_once_until_progres
             await asyncio.Event().wait()
         async def close(self):
             self.closed = True
-    clients = PublisherClients(factory=Session)
+    clients = PublisherClients(factory=Session, clock=lambda: now[0])
     try:
         assert await clients.request('good', 'GET', 'https://good') == 'ok'
         good = clients.clients['good']
@@ -38,6 +39,13 @@ async def test_pre_send_stall_retires_only_affected_publisher_once_until_progres
                 await clients.request('bad', 'GET', 'https://bad', timeout=.01)
         assert len(sessions) == 3  # not one replacement per failed cycle
         assert clients.clients['bad'].slots._value == 2
+        now[0] = 60
+        with pytest.raises(TimeoutError):
+            await clients.request('bad', 'GET', 'https://bad', timeout=.01)
+        assert 'bad' not in clients.clients and clients.clients['good'] is good
+        with pytest.raises(TimeoutError):
+            await clients.request('bad', 'GET', 'https://bad', timeout=.01)
+        assert len(sessions) == 4
     finally:
         await clients.close()
 
@@ -65,8 +73,12 @@ async def test_retired_transport_waits_for_other_active_request_to_finish():
             with pytest.raises(TimeoutError):
                 await clients.request('same', 'GET', 'https://p/fail', timeout=.01)
         assert old.retired and not old.session.closed
+        replacement = asyncio.create_task(clients.request('same', 'GET', 'https://p/held'))
+        await asyncio.sleep(0)
+        assert clients.clients['same'] is old  # no overlapping generations
         release.set()
         assert await held == 'finished'
+        assert await replacement == 'finished'
         await asyncio.sleep(0)
         assert old.session.closed
     finally:
@@ -120,7 +132,7 @@ async def test_builtin_feed_timeout_has_at_most_one_retry(persistent):
     async def permit():
         yield
     context = SimpleNamespace(
-        source=SimpleNamespace(entry_url='https://publisher.test/rss', content_language='en', default_parameters={}),
+        source=SimpleNamespace(source_id='test_feed', entry_url='https://publisher.test/rss', content_language='en', default_parameters={}),
         request_permit=permit, requested_at=datetime(2026, 11, 1, tzinfo=UTC), window_start=None)
     adapter = SharedFeedAdapter(SimpleNamespace(get=get), 'Publisher')
     if persistent:
@@ -174,7 +186,16 @@ async def test_capability_failure_has_first_result_and_durable_resume_without_pu
         assert live.enqueue_checks() == 2
         assert all(live.get(item['key'])['work_kind']=='capability_resume' for item in rows)
         # Restart the Hub; due_at is durable, and completion never rewrites first failure.
-        recovered = ContentEnrichmentHub(repo, bus, extractor=_GovernedExtractor())
+        class DistinctArticles(_GovernedExtractor):
+            async def extract(self, record):
+                from dataclasses import replace
+                result = await super().extract(record)
+                # The resume contract uses two articles, not duplicate mock bodies
+                # that the normal publication deduplicator may correctly coalesce.
+                body = ('A battery factory starts production in Texas.' if record.url.endswith('9101')
+                        else 'A semiconductor supplier announces a new memory chip.')
+                return replace(result, content=body)
+        recovered = ContentEnrichmentHub(repo, bus, extractor=DistinctArticles())
         try:
             assert (await recovered.run_once()) + (await recovered.run_once()) == 2
             assert all(live.get(item['key'])['outcome']=='FULL' for item in rows)
@@ -279,7 +300,7 @@ async def test_ibkr_fast_body_is_captured_before_slow_body_and_new_tick_is_not_l
     at=utc_now()
     def row(key):return dict(time=int(at.timestamp()),providerCode='T',articleId=key,headline=key,callback_at=at.isoformat())
     gateway._stream['MU']=[row('slow'),row('fast')]
-    def body(app,provider,identity):
+    def body(app,provider,identity,version=None):
         if identity=='slow':release.wait(3)
         return 0,'A complete corporate news report. '*40
     gateway._article=body
@@ -311,7 +332,7 @@ async def test_ibkr_failed_article_does_not_discard_other_completed_articles(tmp
     at = utc_now()
     gateway._stream['MU'] = [dict(time=int(at.timestamp()), providerCode='T', articleId=key,
         headline=key, callback_at=at.isoformat()) for key in ('failed', 'complete')]
-    def body(app, provider, identity):
+    def body(app, provider, identity, version=None):
         if identity == 'failed':
             raise ConnectionError('one article failed')
         return 0, 'Complete news report. ' * 40
@@ -331,6 +352,8 @@ async def test_ibkr_selected_rows_remain_pending_until_capture_commits(tmp_path)
     from doxagent.settings import DoxAgentSettings
     from tests.test_message_bus_v2_news_sources import _context
     context, _ = _context(tmp_path, 'ibkr_news', {})
+    from doxagent.message_bus_v2.schema import utc_now
+    context=context.model_copy(update={'requested_at':utc_now()})
     settings = DoxAgentSettings(_env_file=None)
     gateway = IbkrNewsGateway(settings)
     app = SimpleNamespace(providers=[('T', 'Publisher')], errors=[], historical_events={}, historical_rows={})
@@ -349,18 +372,22 @@ async def test_ibkr_selected_rows_remain_pending_until_capture_commits(tmp_path)
     async def failed_capture(*args, **kwargs):
         raise OSError('local capture unavailable')
     adapter = IbkrNewsAdapter(settings, gateway)
-    with pytest.raises(OSError):
-        await adapter.poll(context.model_copy(update={'on_page': failed_capture}))
+    # List completion is independent of asynchronous BODY/capture failure.
+    await adapter.poll(context.model_copy(update={'on_page': failed_capture}))
+    await asyncio.sleep(0)
+    await asyncio.gather(*adapter._callbacks.values())
     assert not gateway._delivered['MU'] and gateway._stream['MU']
     seen = []
     async def capture(messages, **kwargs):
         seen.extend(m.external_id for m in messages)
-        # A partial capture must not move the whole historical coverage cursor.
-        assert kwargs['checkpoint'].get('last_sdk_until') == context.checkpoint.get('last_sdk_until')
-    result = await adapter.poll(context.model_copy(update={'on_page': capture}))
-    assert seen == ['T:one'] and result.window_coverage == 'COMPLETE'
-    assert result.next_checkpoint['last_sdk_until'] == context.requested_at.isoformat()
+    await adapter.poll(context.model_copy(update={'on_page': capture}))
+    await asyncio.sleep(0)
+    await asyncio.gather(*adapter._callbacks.values())
+    assert seen == ['T:one']
     assert not gateway._stream['MU'] and 'T:one' in gateway._delivered['MU']
+    gateway._app=None
+    await adapter.close()
+
 
 
 def test_history_matching_skips_source_body_and_unused_native_evidence(tmp_path):

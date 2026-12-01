@@ -72,7 +72,12 @@ class SecEdgarAdapter:
             if now - self.mapping_at > 6 * 3600 or (
                 ticker not in self.mapping and now - self.mapping_at > 60
             ):
-                _, _, raw = await self.http.get(MAPPING_URL, max_bytes=4 * 1024 * 1024)
+                from ..poll_trace import REQUEST_ROLE
+                token = REQUEST_ROLE.set('metadata')
+                try:
+                    _, _, raw = await self.http.get(MAPPING_URL, max_bytes=4 * 1024 * 1024)
+                finally:
+                    REQUEST_ROLE.reset(token)
                 mapping = {}
                 for row in json.loads(raw).values():
                     symbol = row["ticker"].upper()
@@ -159,7 +164,12 @@ class SecEdgarAdapter:
                 # A missing Item column is unknown, not a reason to discard a filing.
                 from .documents import extract_document
 
-                _, _, primary_raw = await self.http.get(root + primary)
+                from ..poll_trace import REQUEST_ROLE
+                token = REQUEST_ROLE.set('article')
+                try:
+                    _, _, primary_raw = await self.http.get(root + primary)
+                finally:
+                    REQUEST_ROLE.reset(token)
                 text = await asyncio.to_thread(extract_document, primary_raw, primary)
                 items = item_numbers(
                     " ".join(re.findall(r"^\s*Item\s+\d\.\d{2}\b", text, flags=re.I | re.M))

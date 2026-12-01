@@ -43,7 +43,8 @@ CATALOG = (
         ("https://www.mofcom.gov.cn/zcfb/blgg/gg/2026/index.html",),
         TICKERS,
         language="zh-CN",
-        route="jp-standard-6",
+        # User approved a fixed direct route on 2026-12-01 after proxy TLS failures.
+        route="server-direct",
         parser="materials_mofcom",
         mode=AcquisitionMode.BY_TICKER,
     ),

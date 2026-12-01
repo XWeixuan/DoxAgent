@@ -196,7 +196,7 @@ async def test_resident_http_mcp_real_protocol_auth_and_single_body(tmp_path):
             listed = await client.post(
                 "/", headers=headers, json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"}
             )
-            assert len(listed.json()["result"]["tools"]) == 4
+            assert {t["name"] for t in listed.json()["result"]["tools"]} == {"catalog", "search", "read"}
             assert "capsule" in mcp.ready
             read = await client.post(
                 "/",
@@ -293,7 +293,7 @@ async def test_market_cursor_keeps_read_snapshot_and_honors_small_outer_budget(t
     store = W3ResearchStore(tmp_path)
     context = store.bind("case", "trade_decision", {})["context_ref"]
     market = Market()
-    server = ResearchMcp(store, "s" * 32, market)
+    server = ResearchMcp(store, "s" * 32, market, market_enabled=True)
     cursor, bodies = None, []
     while True:
         args = dict(context_ref=context, max_bytes=1200)

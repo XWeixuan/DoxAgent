@@ -65,7 +65,7 @@ CATALOG = (
         "fiercebiotech.com",
         ("https://www.fiercebiotech.com/biotech",),
         TICKERS,
-        route="us-standard-5",
+        route="sg-standard-1",
         parser="bio_fierce",
     ),
     BiopharmaSource(
@@ -196,7 +196,9 @@ def listing_recipes():
             if s.source_id == "fda_release":
                 parser = ("bio_fda_approvals", "bio_fda_biologics", "bio_fda_calendar")[i]
                 url = FDA_CALENDAR if i == 2 else u
-                method = "GET" if i == 2 else "POST"
+                # The two public Drupal pages now stall on POST. GET with a
+                # cadence bucket keeps the same entry coverage and fresh checks.
+                method = "GET"
             elif s.source_id == "fiercebiotech_biotech":
                 url = "https://www.fiercebiotech.com/api/v1/fronts/51691?page=1&noHeroArticles=true"
             elif s.source_id in {
@@ -216,6 +218,7 @@ def listing_recipes():
                     s.route,
                     s.transport,
                     method=method,
+                    fresh_query=s.source_id == 'fda_release' and i < 2,
                     rss_fallback=False,
                     cache_diagnostic_only=True,
                 )

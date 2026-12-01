@@ -1,0 +1,122 @@
+{
+  "tomshardware_rss": [
+    {
+      "article_key": "b6f904cf791eb476d2043ab1d341ba47944fb7607c5126167355957164b05669",
+      "processing_seconds": 1035.78232,
+      "delivery": {
+        "first_discovered_at": "2026-11-30T07:01:16.751274+00:00",
+        "consumable_at": "2026-11-30T07:18:32.533594+00:00",
+        "first_publish_kind": "realtime",
+        "initial_decision": "PUBLISHED"
+      },
+      "body": {
+        "first_observed_at": "2026-11-30T07:00:39.185124+00:00",
+        "initial_result_at": "2026-11-30T07:06:34.458171+00:00",
+        "initial_outcome": "UNAVAILABLE",
+        "outcome": "UNAVAILABLE",
+        "reason": null,
+        "last_error": "browser_profile_busy",
+        "body_method": null
+      }
+    },
+    {
+      "article_key": "8f289aa0e9a6775f9437b217a0d2107fbab5b79d2ff499426ef47bbc807888af",
+      "processing_seconds": 1033.197375,
+      "delivery": {
+        "first_discovered_at": "2026-11-30T07:01:16.751274+00:00",
+        "consumable_at": "2026-11-30T07:18:29.948649+00:00",
+        "first_publish_kind": "realtime",
+        "initial_decision": "PUBLISHED"
+      },
+      "body": {
+        "first_observed_at": "2026-11-30T07:00:39.185124+00:00",
+        "initial_result_at": "2026-11-30T07:06:49.755271+00:00",
+        "initial_outcome": "UNAVAILABLE",
+        "outcome": "UNAVAILABLE",
+        "reason": null,
+        "last_error": "browser_profile_busy",
+        "body_method": null
+      }
+    }
+  ],
+  "prnewswire_massive": [
+    {
+      "article_key": "186987718f5083c31d462330c220cb036800a7794a63eb8ec84e609e573d6646",
+      "processing_seconds": 178.818287,
+      "delivery": {
+        "first_discovered_at": "2026-11-30T07:16:47.841874+00:00",
+        "consumable_at": "2026-11-30T07:19:46.660161+00:00",
+        "first_publish_kind": "realtime",
+        "initial_decision": "PUBLISHED"
+      },
+      "body": {
+        "first_observed_at": "2026-11-30T07:16:47.841874+00:00",
+        "initial_result_at": "2026-11-30T07:16:50.074892+00:00",
+        "initial_outcome": "FULL",
+        "outcome": "FULL",
+        "reason": null,
+        "last_error": null,
+        "body_method": null
+      }
+    },
+    {
+      "article_key": "70a92783810113c8968b5f954a37d820c083f81b5afd055241debc26fa60abb4",
+      "processing_seconds": 9.95389,
+      "delivery": {
+        "first_discovered_at": "2026-11-30T14:01:49.621175+00:00",
+        "consumable_at": "2026-11-30T14:01:59.575065+00:00",
+        "first_publish_kind": "realtime",
+        "initial_decision": "PUBLISHED"
+      },
+      "body": {
+        "first_observed_at": "2026-11-30T14:01:49.621175+00:00",
+        "initial_result_at": "2026-11-30T14:01:58.951108+00:00",
+        "initial_outcome": "FULL",
+        "outcome": "FULL",
+        "reason": null,
+        "last_error": null,
+        "body_method": null
+      }
+    }
+  ],
+  "globenewswire_massive": [
+    {
+      "article_key": "052525a9441d33fbb85556cf8f65e72e5ce1565eaa7729670d1bd424bea906ce",
+      "processing_seconds": 18.2187,
+      "delivery": {
+        "first_discovered_at": "2026-11-30T13:31:25.362902+00:00",
+        "consumable_at": "2026-11-30T13:31:43.581602+00:00",
+        "first_publish_kind": "realtime",
+        "initial_decision": "PUBLISHED"
+      },
+      "body": {
+        "first_observed_at": "2026-11-30T13:31:25.362902+00:00",
+        "initial_result_at": "2026-11-30T13:31:43.013780+00:00",
+        "initial_outcome": "FULL",
+        "outcome": "FULL",
+        "reason": null,
+        "last_error": null,
+        "body_method": null
+      }
+    },
+    {
+      "article_key": "60406083d2591aa93d72125e01dda783fa0aeecb3ece6c8cda94efef0a6b2892",
+      "processing_seconds": 16.283907,
+      "delivery": {
+        "first_discovered_at": "2026-11-30T14:01:28.468604+00:00",
+        "consumable_at": "2026-11-30T14:01:44.752511+00:00",
+        "first_publish_kind": "realtime",
+        "initial_decision": "PUBLISHED"
+      },
+      "body": {
+        "first_observed_at": "2026-11-30T14:01:28.468604+00:00",
+        "initial_result_at": "2026-11-30T14:01:44.158107+00:00",
+        "initial_outcome": "FULL",
+        "outcome": "FULL",
+        "reason": null,
+        "last_error": null,
+        "body_method": null
+      }
+    }
+  ]
+}

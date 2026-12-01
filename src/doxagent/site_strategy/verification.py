@@ -305,4 +305,7 @@ def crawler_capture_items(source_id, response, request):
     parser = parsers.get(source_id)
     if parser is None:
         return None  # Unknown contracts must not be certified by a status code.
-    return parser() or None
+    items=parser()
+    # Barron's parser independently certifies explicit complete zero-item feeds.
+    # Do not convert its [] proof to an unknown contract at this second gate.
+    return items if source_id == 'barrons_ticker_news' else (items or None)

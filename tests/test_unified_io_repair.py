@@ -362,7 +362,7 @@ async def test_curl_complete_response_records_real_send_and_completion():
         thread.join(timeout=2)
 
 
-async def test_benzinga_parser_binds_both_real_query_responses_without_old_events():
+async def test_benzinga_parser_binds_single_ticker_response_without_old_events():
     from doxagent.message_bus_v2.adapters import BenzingaNewsAdapter
     from doxagent.message_bus_v2.poll_trace import REQUESTS,validate_listing
     adapter=BenzingaNewsAdapter(SimpleNamespace(benzinga_api_key='test',benzinga_news_base_url='https://example.test'),None)
@@ -375,9 +375,9 @@ async def test_benzinga_parser_binds_both_real_query_responses_without_old_event
     token=REQUESTS.set(events)
     try:
         result=await adapter.poll(SimpleNamespace(window_cutoff=None,ticker='MU',requested_at=datetime.now(UTC)))
-        assert adapter._json.await_count == 2
-        assert result.acquisition_metadata['validated_request_ids'] == ['1','2']
-        assert len(validate_listing(events,result.acquisition_metadata['validated_request_ids'])) == 2
+        assert adapter._json.await_count == 1
+        assert result.acquisition_metadata['validated_request_ids'] == ['1']
+        assert len(validate_listing(events,result.acquisition_metadata['validated_request_ids'])) == 1
     finally:REQUESTS.reset(token)
 
 

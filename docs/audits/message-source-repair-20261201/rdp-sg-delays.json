@@ -1,0 +1,37 @@
+{
+  "nodes": [
+    {
+      "node": "🇸🇬 新加坡实验性 IEPL 专线 1",
+      "delay": 253
+    },
+    {
+      "node": "🇸🇬 新加坡高级 IEPL 专线 1",
+      "delay": 254
+    },
+    {
+      "node": "🇸🇬 新加坡高级 IEPL 专线 2",
+      "delay": 240
+    },
+    {
+      "node": "🇸🇬 新加坡高级 IEPL 专线 3",
+      "delay": 223
+    },
+    {
+      "node": "🇸🇬 新加坡标准 IEPL 专线 1",
+      "delay": 244
+    },
+    {
+      "node": "🇸🇬 新加坡标准 IEPL 专线 2",
+      "delay": 240
+    },
+    {
+      "node": "🇸🇬 新加坡标准 IEPL 专线 3",
+      "delay": 249
+    }
+  ],
+  "selection_persistence": {
+    "tracing": true,
+    "store-selected": true
+  },
+  "current": "🇸🇬 新加坡高级 IEPL 专线 3"
+}

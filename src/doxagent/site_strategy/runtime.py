@@ -1776,6 +1776,14 @@ class SiteAccessRuntime:
                         await page.wait_for_load_state("domcontentloaded", timeout=8_000)
                     response = await wait_for_native_document_redirect(page, response)
                 status = response.status if response is not None else 200
+                if resolved.site_id == 'investing' and status == 429:
+                    # A witnessed rate-limit response belongs to the existing
+                    # cooldown scheduler, not a 25s native-document grace wait
+                    # while this normal crawler owns scarce business slots.
+                    headers = await response.all_headers()
+                    return RuntimeResponse(429, response.url, headers,
+                        retry_after_seconds=_retry_after(headers.get('retry-after')),
+                        provenance=lease.provenance)
                 if (
                     resolved.site_id == "investing"
                     and lease.browser_cdp is not None
@@ -1884,6 +1892,11 @@ class SiteAccessRuntime:
                         )
                     )
                     if listing:
+                        if (resolved.site_id == "investorshub"
+                                and urlsplit(page.url).path.startswith('/secure/')):
+                            # A wrong exchange/symbol redirects here. Do not hold
+                            # a shared browser slot waiting for news on a form.
+                            raise _BrowserContentNotReady('investorshub_listing_redirected_to_registration')
                         selector = (
                             ".quote-news-item"
                             if resolved.site_id == "investorshub"
@@ -1972,7 +1985,7 @@ class SiteAccessRuntime:
                 if (
                     resolved.site_id == "barrons"
                     and request.purpose in {SitePurpose.BODY, SitePurpose.PROBE}
-                    and "/articles/" in urlsplit(request.url).path
+                    and urlsplit(request.url).path.startswith(("/articles/", "/press-release/"))
                     and status == 200
                     and not initial_challenge
                 ):
@@ -2101,6 +2114,19 @@ class SiteAccessRuntime:
                         except Exception:
                             html = ""
                     inspection = inspect_html(html, page.url, "") if html else None
+                    if (request.recipe_ref == 'builtin:barrons_ticker@1'
+                            and inspection and not gate.blocked
+                            and callable(getattr(exc, 'keep_valid_quote', None))
+                            and exc.keep_valid_quote(status=response.status if response is not None else 0,
+                                                     url=page.url, access_reason=inspection.access_reason)):
+                        # Preserve the already usable origin after a single API
+                        # denial. The request still fails; no retry or successful
+                        # list receipt is invented. A real document challenge,
+                        # auth failure or 429 keeps the existing recovery path.
+                        from .fetch_anchors import FetchAnchor
+                        keep_anchor = anchor_eligible and self.fetch_anchors.put(identity,
+                            FetchAnchor(lease, page, gate, response, identity.revision,
+                                        egress.egress_id, anchor.created_at if anchor else time.monotonic()))
                     if (
                         request.purpose.value == "BODY"
                         and type(exc).__name__ == "TimeoutError"

@@ -522,7 +522,11 @@ export function SourceCard({
           </div>
         </div>
         <Badge variant={s.current_error ? "destructive" : "secondary"}>
-          {s.current_error?.code.startsWith("SOURCE_DEFERRED:")
+          {s.countdown_state === "PAUSED"
+            ? "已暂停"
+            : s.countdown_state === "DISABLED"
+            ? "已禁用"
+            : s.current_error?.code.startsWith("SOURCE_DEFERRED:")
             ? "采集延期"
             : "上次结果：" +
               {

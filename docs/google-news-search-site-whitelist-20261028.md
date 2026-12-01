@@ -8,8 +8,6 @@
 |investing.com|
 |notebookcheck.net|
 |moomoo.com|
-|fool.com|
-|247wallst.com|
 |seekingalpha.com|
 |benzinga.com|
 |wccftech.com|
@@ -30,7 +28,6 @@
 |---|
 |snowflake.com|
 |tipranks.com|
-|gurufocus.com|
 |stocktwits.com|
 |theglobeandmail.com|
 |tikr.com|
@@ -62,3 +59,22 @@
 |chosun.com|
 
 用户明确确认 syracuse.com、marketwatch.com、chosun.com 判白，chartmill.com 判黑。当前人工白名单共34站，运行黑名单25个匹配域名。白名单仍仅用于人工记录；Yahoo 独立消息源不受此 Google 专用规则影响。
+
+## 后续调整：2026-11-27 聚合消息源人工判断
+
+用户确认以下站点加入人工白名单；白名单用于人工审核记录，不改变运行时接纳规则。
+
+|人工保留的 Site|
+|---|
+|coinbase.com|
+|wsj.com|
+|globenewswire.com|
+|prnewswire.com|
+|tomshardware.com|
+|investorshub.advfn.com|
+|businesswire.com|
+
+
+## 后续调整：2026-11-27
+
+用户将 247wallst.com、gurufocus.com、fool.com 从人工白名单转入 Yahoo / Google 共享黑名单。早期批次数量保留当时口径。

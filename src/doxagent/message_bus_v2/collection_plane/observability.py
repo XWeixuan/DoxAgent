@@ -56,13 +56,15 @@ def states_from_heads(rows, observed):
         states = active or [s for _,s in heads if not disabled or s.get('disabled_at') == disabled]
         captures = [s.get("last_capture_at") for s in states]
         healthy = all(s.get("status") == "succeeded" for s in states)
-        errors = [s.get("last_error_code") for s in states if s.get("last_error_code")]
+        control_stop = any((s.get("last_error_code") or "").startswith("COLLECTION_") for s in states)
+        errors = [s.get("last_error_code") for s in states if s.get("last_error_code")
+                  and not s["last_error_code"].startswith("COLLECTION_")] if active else []
         fallback_failed = bool({"HTTP_LISTING_FAILED_RSS_FALLBACK", "HTTP_LISTING_FAILED", "HTTP_RSS_BOTH_FAILED"}.intersection(errors))
         result[binding] = {
             'collection_active': bool(active),
             "collection_observed_at": observed,
             "status": (
-                "failed" if fallback_failed else "succeeded" if healthy
+                "disabled" if not active or control_stop else "failed" if fallback_failed else "succeeded" if healthy
                 else "partial" if any(captures) else "failed"
             ),
             "last_capture_at": min(captures) if all(captures) else None,

@@ -240,10 +240,12 @@
       "short_name": "AWS / Platform & Marketplace"
     },
     "barrons_ticker_news": {
-      "description": "Barron’s 是道琼斯旗下财经媒体；采集个股新闻页及相关道琼斯文章，排除 IBD 栏目。",
+      "description": "Barron’s 是道琼斯旗下财经媒体；采集个股新闻页的 Barron’s、Other Dow Jones 及 Press Releases 三个频道，排除 IBD 栏目。",
       "entry_points": [
         "https://www.barrons.com/market-data/stocks/{ticker_lower}",
-        "https://www.barrons.com/market-data/api/news?channel=Barrons&chartingSymbol=stock%2F%2F%2F{ticker_lower}&pageNumber=0&count=40"
+        "https://www.barrons.com/market-data/api/news?channel=Barrons&chartingSymbol=stock%2F%2F%2F{ticker_lower}&pageNumber=0&count=40",
+        "https://www.barrons.com/market-data/api/news?channel=BarronsDowJonesNetwork&chartingSymbol=stock%2F%2F%2F{ticker_lower}&pageNumber=0&count=40",
+        "https://www.barrons.com/market-data/api/news?channel=BarronsPressReleases&chartingSymbol=stock%2F%2F%2F{ticker_lower}&pageNumber=0&count=40"
       ],
       "listing": {
         "primary": [
@@ -835,7 +837,9 @@
         "primary": [
           "HTTP"
         ],
-        "fallback": []
+        "fallback": [
+          "PLAYWRIGHT"
+        ]
       },
       "applicability": "GLOBAL",
       "sector_ids": []
@@ -1323,7 +1327,9 @@
         "primary": [
           "HTTP"
         ],
-        "fallback": []
+        "fallback": [
+          "PLAYWRIGHT"
+        ]
       },
       "applicability": "GLOBAL",
       "sector_ids": []
@@ -1737,7 +1743,7 @@
       },
       "body": {
         "primary": [
-          "HTTP"
+          "PLAYWRIGHT"
         ],
         "fallback": []
       },

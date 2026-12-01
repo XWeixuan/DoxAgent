@@ -5,8 +5,8 @@ if (Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort $rdpPort -State List
     Write-Host "Port $rdpPort is already listening. Use mstsc /v:127.0.0.1:$rdpPort if it is the existing SG tunnel."
     exit 1
 }
-Write-Host "Connecting via Clash DoxAgent-RDP, with doxagent-sg DIRECT fallback. Open mstsc /v:127.0.0.1:$rdpPort after SSH connects. Ctrl+C stops the tunnel."
-$sshAlias = 'doxagent-sg-rdp'
+Write-Host "Connecting via verified doxagent-sg, with the dedicated RDP route as fallback. Open mstsc /v:127.0.0.1:$rdpPort after SSH connects. Ctrl+C stops the tunnel."
+$sshAlias = 'doxagent-sg'
 while ($true) {
     & ssh -N -o BatchMode=yes -o ConnectTimeout=15 -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -L "127.0.0.1:${rdpPort}:127.0.0.1:3389" $sshAlias
     # Keep a working direct tunnel until it exits, then retry the proxy first.

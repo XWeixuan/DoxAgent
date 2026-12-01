@@ -47,7 +47,10 @@ async def fetch_listing(adapter, recipe, spec, headers, context):
                     raise ValueError("fierce_node_identity_mismatch")
                 return result, value
 
-        nodes = await asyncio.gather(*(node(item) for item in data["articles"]))
+        # Keep one role-wide slot for this short, serial same-publisher sequence.
+        # Each node retains source pacing and identity validation; no child can
+        # inherit the outer slot and exceed the physical concurrency budget.
+        nodes = [await node(item) for item in data["articles"]]
         result = replace(c, text=json.dumps({"data": [v for _, v in nodes]}))
         result.listing_captures = [r for r, _ in nodes]
         return result

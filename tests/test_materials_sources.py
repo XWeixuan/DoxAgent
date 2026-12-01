@@ -31,13 +31,13 @@ def parse(sid, name, index=0):
     )
 
 
-def test_external_grouping_modes_cadence_and_proxy_requirement():
+def test_external_grouping_modes_cadence_and_approved_direct_route():
     definitions = initial_sources()
     assert len(definitions) == 9
     assert sum(len(rs) for rs in listing_recipes().values()) == 13
     assert all(s.default_polling_config.target_interval_seconds == 20 for s in definitions)
     assert all(s.distribution_policy.require_complete_body for s in definitions)
-    assert SOURCES["mofcom_announcements"].route == "jp-standard-6"
+    assert SOURCES["mofcom_announcements"].route == "server-direct"
     assert all(r.route == "jp-standard-6" for r in listing_recipes()["mofcom_announcements"])
     assert SOURCES["dla_strategic_materials"].tickers == ("UAMY",)
     assert all(

@@ -25,8 +25,9 @@ def service_token(secret, scope="legacy"):
 
 
 class ResearchMcp:
-    def __init__(self, store, secret, market=None):
+    def __init__(self, store, secret, market=None, *, market_enabled=False):
         self.store, self.market = store, market
+        self.market_enabled = market_enabled
         self.token = service_token(secret)
         self.scoped_token = service_token(secret, "d1-d2.v1")
         self.research_scope = ContextVar("w3_research_scope", default=None)
@@ -82,6 +83,8 @@ class ResearchMcp:
                 {"event_time": {"type": "string"}, "since_version": {"type": "string"}},
             ),
         }
+        if not self.market_enabled:
+            definitions.pop("market_view")
         self.tools = [
             types.Tool(
                 name=name,
@@ -153,6 +156,10 @@ class ResearchMcp:
         return result
 
     async def call_tool(self, ctx, params):
+        if params.name == "market_view" and not self.market_enabled:
+            return types.CallToolResult(isError=True, content=[types.TextContent(
+                type="text", text=compact({"error": "TOOL_DISABLED", "message": "W3 market snapshots disabled"})
+            )])
         from doxagent.w3_timing import segment_trace
         with segment_trace('research_tool',tool=params.name,capsule_id=self.capsule.get()):
             try:

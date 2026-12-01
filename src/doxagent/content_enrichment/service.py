@@ -235,6 +235,13 @@ class ContentEnrichmentHub:
                 finished = {task for task in active if task.done()}
                 for task in finished:
                     try:task.result()
+                    except asyncio.CancelledError:
+                        if asyncio.current_task().cancelling():
+                            raise
+                        # A curl stream child can be cancelled independently of
+                        # the hub. Keep other work alive; its durable claim is
+                        # reclaimed through the existing lease-expiry path.
+                        logger.warning("isolated body task cancelled; claim recovers on lease expiry")
                     except Exception:
                         logger.exception("isolated body task failed; other article work continues")
                 active -= finished
@@ -294,8 +301,20 @@ class ContentEnrichmentHub:
                 import httpx
                 from doxagent.message_bus_v2.google_news import resolve_google_news_urls
 
+                # Other callers may have read the old cache before a completed
+                # flight was removed. Recheck before starting a new HTTP flight.
+                existing = await self.bus.storage.read(self.repository.polling.google_url, wrapper)
+                if existing:
+                    return existing
                 if self._google_client is None:
-                    self._google_client = httpx.AsyncClient(timeout=8)
+                    from doxagent.message_bus_v2.http_routes import HTTP_EGRESSES
+
+                    # Direct is rate-limited and the European exit serves consent
+                    # instead of the signature document. Only wrapper decoding
+                    # uses this verified HTTP route; publisher BODY keeps its plan.
+                    self._google_client = httpx.AsyncClient(
+                        timeout=8, proxy=HTTP_EGRESSES["sg-standard-1"], trust_env=False
+                    )
 
                 @asynccontextmanager
                 async def permit():

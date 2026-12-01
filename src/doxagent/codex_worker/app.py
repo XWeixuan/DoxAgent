@@ -89,7 +89,7 @@ def create_worker_app(
 
     research = W3ResearchStore(workspaces.root)
     market = W3MarketPreparer(research, settings)
-    research_mcp = ResearchMcp(research, capability_secret, market)
+    research_mcp = ResearchMcp(research, capability_secret, market, market_enabled=settings.w3_market_enabled)
     from .w3_ready import W3ReadySlots
 
     ready_slots = W3ReadySlots(jobs, workspaces, settings, research_mcp)
@@ -216,7 +216,7 @@ def create_worker_app(
     @app.post("/v1/w3/market/start", dependencies=[Depends(require_service_auth)])
     async def start_market(payload: dict):
         market.start(payload)
-        return {"accepted": True}
+        return {"accepted": True, "enabled": settings.w3_market_enabled}
 
     @app.post("/v1/w3/ready-slots/release-unused", dependencies=[Depends(require_service_auth)])
     async def release_unused_case(payload: dict):
@@ -262,6 +262,9 @@ def create_worker_app(
             and bool(profiles) and all(n > 0 for n in profiles.values()),
             "profiles": profiles,
             "mcp_calls": research_mcp.calls,
+            "market": {"enabled": settings.w3_market_enabled, "case_tasks": len(market.tasks),
+                       "fixed_tasks": len(market.fixed_tasks), "requests": len(market.requests),
+                       "tools": [tool.name for tool in research_mcp.tools]},
             "dispatcher": jobs.dispatcher_status(),
             "retirement": ready_slots.retirement_status,
         }

@@ -198,6 +198,31 @@ class Collector:
                 if key not in desired:
                     desired[key] = [s, [], unit, options]
                 desired[key][1].append(b)
+        # Merge only this provider's native batch requests, before dispatch.
+        # Each binding keeps HEAD/state; membership is part of its generation.
+        benzinga = defaultdict(list)
+        for key, (s, targets, unit, options) in list(desired.items()):
+            if s.source_id == 'benzinga_news' and unit == 'HEAD':
+                for target in targets:
+                    benzinga[canonical_json([target.source_parameters, target.polling.model_dump(mode='json')])].append((target,s,options))
+                del desired[key]
+        for members in benzinga.values():
+            members.sort(key=lambda x:x[0].ticker)
+            for offset in range(0,len(members),5):
+                batch=members[offset:offset+5]
+                targets=[x[0] for x in batch]
+                fingerprint=sha256_text(canonical_json([(b.binding_id,b.source_parameters) for b in targets]))
+                desired[('benzinga:'+fingerprint,'HEAD')]=[batch[0][1],targets,'HEAD',
+                    {**batch[0][2],'benzinga_tickers':[b.ticker for b in targets],'request_multiplier':2}]
+        barrons=sorted((key for key,value in desired.items() if value[0].source_id=='barrons_ticker_news'),
+                       key=lambda key:desired[key][1][0].ticker)
+        for rank,key in enumerate(barrons):
+            s,targets,unit,options=desired[key]
+            routes=s.default_parameters.get('http_exit_routes',['jp-standard-6','sg-standard-1'])
+            if len(routes) not in (2,3) or len(set(routes))!=len(routes):
+                raise ValueError('Barrons requires two or three distinct fixed exits')
+            options['query_plan_override']={'barrons_route':routes[rank%len(routes)]}
+            options['request_multiplier']=3
         phases = balanced_phases(desired)
         # Demand is physical endpoints/queries/channels, never a fixed ticker count.
         rates = defaultdict(float)
@@ -325,7 +350,7 @@ class Collector:
                     else targets[0].source_parameters,
                     options.get("query_plan_override"),
                     options["ir_spec"].fingerprint if "ir_spec" in options else None,
-                ]
+                ] + ([options['benzinga_tickers']] if options.get('benzinga_tickers') else [])
             )
         )
 
@@ -345,6 +370,10 @@ class Collector:
                 or (binding.source_id == "reuters_site_search" and u.startswith("TAIL:")
                     and self.states.get((bid, "QUERY:" + u[5:]), {}).get("required", -1) >= 0
                     and r["state"].get("checkpoint", {}).get("queries", {}).get(u[5:], {}).get("done"))
+                or (binding.source_id == 'calcalist_search' and u.startswith('TAIL:')
+                    and self.states.get((bid,'QUERY:'+u[5:]),{}).get('required',-1)>=0
+                    and r['state'].get('checkpoint',{}).get('endpoints')
+                    and all(not e.get('tail_pending') for e in r['state']['checkpoint']['endpoints'].values()))
             )
         }
         return state.model_copy(update={"units": units})
@@ -493,7 +522,8 @@ class Collector:
         async def on_page(messages, *, checkpoint=None, observed_at=None, **evidence):
             nonlocal page_committed,page_event_offset,committed_checkpoint
             from ..poll_trace import validate_listing
-            listings = validate_listing(events,evidence.get('validated_request_ids'),since=page_event_offset)
+            listings = validate_listing(events,evidence.get('validated_request_ids'),
+                since=0 if evidence.get('validated_request_ids') is not None else page_event_offset)
             page_event_offset=len(events)
             observed = (
                 max(e["response_received_at"] for e in listings)
@@ -575,6 +605,8 @@ class Collector:
                         plan = options.get("query_plan_override") or self.planner._query_plans.get(
                             (source.source_id, b.ticker)
                         )
+                        if options.get('benzinga_tickers'):
+                            plan={**(plan or {}),'benzinga_tickers':options['benzinga_tickers']}
                         result = await adapter.poll(
                             PollContext(
                                 poll_run_id=run_id,
@@ -607,6 +639,11 @@ class Collector:
                             e.get('role') == 'rss_fallback' and e.get('list_validated') for e in events)
                     if source.source_id == 'nrc_event_notifications':
                         state['parser_rejections'] = result.acquisition_metadata.get('nrc_rejected_events', [])
+                    if source.source_id == 'barrons_ticker_news':
+                        state['barrons_observation']=result.acquisition_metadata.get('barrons_observation',{})
+                    if source.source_id == 'ibkr_news':
+                        state['ibkr_observation']={k:result.acquisition_metadata.get(k) for k in
+                            ['sdk_admission_wait_ms','pending_count','transport','errors']}
                     if "race" in result.acquisition_metadata:
                         state["race_observation"] = result.acquisition_metadata["race"]
                     if source.acquisition_mode == AcquisitionMode.MASSIVE_DISTRIBUTION:
@@ -656,6 +693,9 @@ class Collector:
             raise
         except Exception as exc:
             reason = getattr(exc, 'reason_code', None) or type(exc).__name__
+            if reason in {'TimeoutError', 'site_queue_timeout', 'identity_queue_timeout'}:
+                from ..publisher_http import capacity_snapshot
+                http_timings['capacity_snapshot'] = capacity_snapshot()
             state["last_error_message"] = type(exc).__name__ + ":" + str(exc)[:300]
             log.warning(
                 "collector request failed source=%s unit=%s reason=%s detail=%s",
@@ -755,12 +795,22 @@ class Collector:
     @staticmethod
     def _continuations(value):
         if not isinstance(value,dict):return ()
-        keys={'tail_pending','done','head_at','recovery_url','pending_timestamp_rows'}
+        keys={'tail_pending','done','head_at','head_revision','recovery_url','pending_timestamp_rows'}
         return tuple((k,canonical_json(v) if k in keys else Collector._continuations(v))
                      for k,v in sorted(value.items()) if k in keys or isinstance(v,dict))
 
-    def add_payload(self, pages, source, targets, unit, messages, observed, run_id, bootstrap):
+    def add_payload(self, pages, source, targets, unit, messages, observed, run_id, bootstrap, *, associated=False):
         if not messages:
+            return
+        if source.source_id == 'benzinga_news' and not associated:
+            from ..adapters import _benzinga_row_has_ticker
+            groups=defaultdict(list)
+            for message in messages:
+                indexes=tuple(i for i,b in enumerate(targets) if _benzinga_row_has_ticker(message.raw_payload,b.ticker))
+                if indexes:
+                    groups[indexes].append(message)
+            for indexes, subset in groups.items():
+                self.add_payload(pages,source,[targets[i] for i in indexes],unit,subset,observed,run_id,bootstrap,associated=True)
             return
         context = AdmissionContext(observed_at=datetime.fromisoformat(observed))
         from ..body_results import article_key, update_hint

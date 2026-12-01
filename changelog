@@ -3616,3 +3616,114 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-01 NIST精度补正：正文结果不再把原站模板12:00Z升级为EXACT；真实日历日期保持DATE，保留全文质量，新增正文回写路径回归。
 
 2026-12-01 战略资源源生产验收：观察11分43秒，530个不同成功物理列表请求、992次Ticker采集回执；16/18入口及BODY抽样成功。商务部TLS/S&P403未打通；EXIM一次超时已自然恢复。实际接收间隔约26秒，尚未严达20秒，无新稿Bus样本不宣称端到端时效达标；NIST精度5394af17f已发布三正文角色，六角色25文件摘要核验及重启计数正常。详见docs/strategic-materials-sources-development-and-release-20261201.md。
+
+2026-11-27 失败消息源修复：SBC Americas 经真实栏目RSS 200/10篇及精确发布时间验证后改为直接RSS，保留源内正文；Tom’s Hardware有效全文RSS约2.09MB，源专用上限调整为4MB并保留其他源2MB限制。39项相关回归通过；生产发布和其他失败源排查继续进行。
+
+2026-11-27 失败消息源修复续：Benzinga替换凭据经正式16ticker轮次恢复；Bloomberg列表直连被WAF阻断，Ledger旧HTTP出口403，Quantum/SpaceNews直连间歇WordPress 429-lb；固定既有jp-standard-6的受控对照分别成功，按站点固定路由修复，不轮换、不增频、不移植Cookie。按用户授权释放Bloomberg遗留人工Viewer并保留原target/instance，既有自动恢复已从35推进到36次，仍真实Challenge且按600秒退避，未冒称正文恢复。
+
+2026-11-27 失败消息源最终验收：两批正式窄发布完成，246项相关回归通过；23:15:27权威快照102源/582 required逻辑单元全部成功，本轮七源最近5分钟无新FAILED，Google仍保留7条窗口内429历史。SBC受控FULL、Ledger受控FULL及4篇发布期403任务有界capability_resume全部FULL，普通recheck保持false。Bloomberg两条列表恢复，但正文第36/37次真实自动探测仍Challenge并600秒退避；原页面/Chrome保留，不宣称全文或长期稳定。详见docs/message-source-failures-repair-20261127.md。
+
+2026-11-30 消息源恢复：修复代理专用DNS自指fake-IP并为Flower已验证接入设置临时限定解析，保留原节点/监听/规则/Chrome现场；六监听HTTPS204、五代理Owner探测READY，回退保存在proxy-dns-repair-20261130。BODY收割已取消的子任务时保留总循环，真正父任务取消仍传播，沿用原租约回收，增加隔离与关闭回归。自然恢复与发布验收进行中。
+
+2026-11-30 消息源恢复验收：21:31:16全量107源中95源全部required单元成功，574/653单元成功，失败源由31降12、失败单元235降79（期间新增1逻辑单元）。六监听HTTPS204、五代理Owner READY，生产SSRDOG新加坡定向HTTPS测速49ms；BODY窄发布2d37d85c6后运行且重启0，出现自然FULL及PUBLISHED交付。26项回归通过，保留IBKR后端、Bloomberg、Benzinga容量及其他未闭合站点分支；Flower接入IP仍为需复核的临时限定。详见docs/message-source-recovery-release-20261130.md。
+
+2026-11-30 消息源继续修复：暂停/控制停止与采集失败分离（账本保留历史、接口排除当前错误、前端明确已暂停）；补齐新ticker公司词与通用订阅、UAMY严格排除Chrome路径、纠正SECZ证券页；修复Barrons明确零条省略子列表、FDA POST阻塞及刷新分桶，新增隔离新加坡HTTP出口用于Fierce/USAR IR，补充UAMY官方IR PDF全文校验。窄发布保留线上额外相关性过滤与SECZ证券源集成，不改Supervisor、Profile、原监听及全局代理选择。验收和十分钟观察见本轮报告。
+
+2026-12-01 消息源修复补充：Fierce并行元数据子请求不再被父级网络计时器误计准入等待，保留单请求和45秒总时限；UAMY官方IR按实际Elementor e-child契约解析。SSRDOG专用HTTP路径使用本地已验证解析地址隔离克隆（原SNI/凭据保留）；xRDP/Xorg/窗口管理器提升交互调度优先级，原会话及Chrome不重启。
+
+2026-12-01 消息源容量收敛：Fierce原生元数据改为单任务串行会话，复用同一个全局HTTP槽位，保留逐请求源并发/节奏/8秒网络时限及45秒整轮时限；子任务不能继承容量且取消会释放。UAMY IR按官方press-release内容类型排除演示文稿；目录同步线上分类并补足PR/GNW/Newsfile的Playwright正文路径。
+
+2026-12-01 固定路由补充：Iridium官方列表及Workday官方列表/正文直连403，经隔离新加坡HTTP实际返回有效10条列表后改用固定sg-standard-1；不增加按403/429自动换节点逻辑，保留SECZ线上专属正文处理。
+
+2026-12-01 自然观察收尾：修复Barrons已证明空频道被第二层Governance验证错误转为None；Calcalist HEAD以内容签名冻结分页版本，保留退休TAIL的完成证据，只有新HEAD版本才从当前游标重新翻页，防止旧Timeout幽灵任务反复复活。三QUERY与原轮询频率保留，历史错误不删改；66项相关回归通过，随后重新进行完整十分钟观察。
+
+2026-12-01 Google正文URL解析修复：直连429、德国出口consent页导致新消息统一google_url_resolution_failed；同批7条经隔离新加坡HTTP均解析成功后，仅将共享单飞解析客户端固定到sg-standard-1，关闭环境代理继承；原站BODY路线、总超时、持久去重不变。
+
+2026-12-01 Google列表补充：自然观察发现ONDS/USAR RSS直连间歇429，同查询新加坡200有效RSS；为Google列表创建独立固定sg-standard-1的PublisherHttpx并在Registry关闭时回收，保留源并发/节奏与其他发布者原客户端。只读观察刷新间隔按DISTINCT listing_received_at计数，避免重复逻辑周期缩短间隔。
+
+2026-12-01 Google单飞边界：并发调用可能在旧缓存读出后、原flight移除后重开HTTP解析；新flight开始前二次读取持久映射，避免已完成解析重复请求。针对原并发20调用用例复验通过；较广测试发现Reuters旧三QUERY期望与现单QUERY契约冲突，未修改当前检索范围。
+
+2026-12-01 最终观察与报告：af16c0c4f6e6之后自然观察685.8秒，104个非Bloomberg活动源/607必需单元均有有效回执且结束时成功；Google自然BODY3/3。末窗正文27/32，保留BusinessWire监管公告与HuggingNews的5条PARTIAL、窗口后BusinessWire403及全天P95回退，不宣称正文全量恢复或长期SLO达标。逐110源指标、冻结JSON与RDP缓解边界保存docs/message-source-repair-and-performance-20261201.md。
+
+2026-12-01 列表早停与Barrons频道修复：四家HTTP Newswire及Bloomberg Latest仅在整页URL/ID均已知时因重合停止，CTEE改为整页越过原时间边界；页数、时效、超时、去重及RSS兜底不扩大，不新增防漏校验。新增BarronsPressReleases独立PRESS_HEAD与精确时间/press-release解析，正文复用现有可见段落等待及严格FULL判定。IR专用历史锚点恢复语义保留。最小overlay保留线上SECZ初始化分支；107项相关回归及10项定向用例通过（有重叠）。
+
+2026-12-01 Barrons上线观察补充：新增频道后暴露原HTTP失败冷却由全ticker/频道共享，导致无关请求在60秒内涌入浏览器排队；将既有冷却键限定为(ticker, acquisition_unit)，成功仅清自身键，原60秒时长、HTTP/浏览器单次回退及出口不变。定向24项通过，覆盖同ticker其他频道及其他ticker不被连带降级。
+
+2026-12-01 翻页与PRESS验收：冷却范围补充部署后观察198.8秒，Barrons14个启用ticker/42单元全部成功，三个频道有效回执101/102/102、FAILED周期0；同一PRESS正文由误报订阅变为FULL16094字符。全部110源/22适配器定向排查、轻量边界及部署回执保存docs/newswire-pagination-and-barrons-press-repair-20261201.md，不承诺任意网站排序下100%召回；Bloomberg访问问题单独保留。
+
+2026-12-01 消息源根因修复首批：实际Toms完整RSS约4.14MB，修复传输4MiB与后置4,000,000字节预算不一致；该完整内容RSS统一采用有界8MiB预算并在传输/解码/浏览器XML路径一致执行，其他源默认上限保留。为真实准入/队列超时增加有界HTTP容量持有者上下文（仅源ID/角色/持有时长/函数名，不记录URL、Header或凭据），用于定位共享阻塞，非防漏校验或成功判定。16项定向回归通过。
+
+## 2026-12-01 消息源共享容量与新 ticker 根因修复
+- 根据线上 22.7 次/秒需求与约 0.58 秒 HTTP 服务时间，将有界 collector HTTP 槽位从 7 调整至 24，保留各源/站点限制、BODY/Chrome 隔离和轮询周期。
+- Benzinga 使用官方 tickers 参数替代 topics + primaryTickers 二次查询；空列表仅发一次请求。提供 owner API 脚本，依据当前凭据返回的配额修正不匹配需求的 1 秒间隔。
+- 增加 ALM/UAMY 已核实市场定位，合并默认和 binding 局部映射，保留显式 URL 与运营覆盖；UAMY 保留现有启用集。
+- 记录 Barrons HTTP 回退原因，便于区分上游访问失败与浏览器排队。定向 14 项回归通过；待部署后自然轮询验收。
+
+## 2026-12-01 IBKR 新闻请求故障隔离
+- 实测 LIVE 握手及 MU/SECZ historicalNewsEnd 正常，ALM 单请求可超时但连接仍在。修正单 ticker 请求异常触发全端点冷却和跨 ticker 不可用的错误分类。
+- 合约未找到/查找超时也按请求级故障处理并清理回调登记；真正断线仍走原端点切换。4 项相关回归通过。
+
+## 2026-12-01 Barrons 列表固定出口修复
+- 实际抓到德国出口返回 403 HTML（约 465KB），相同公开 API 的服务器直连与 SSRDOG 返回有效 200 JSON。固定公开列表到 server-direct，避免无效 HTTP 转浏览器造成全 ticker 排队。
+- 不旋转出口，不迁移正文身份/Profile，不增加重试或放宽新鲜度；继续保留原浏览器兜底。
+
+## 2026-12-01 IBKR 新闻日期协议与成功请求凭据
+- 真实 SDK 对比：原紧凑日期与 end-only 紧凑日期均可超时；官方 yyyy-MM-dd HH:mm:ss 单 endDateTime 查询返回正常新闻回调。改用官方格式，继续在本地执行原时间范围过滤。
+- 将采集验证显式绑定到本轮 CALLBACK_COMPLETE 的真实 TRANSPORT_SEND 请求 ID，避免混合回调/请求观察造成成功列表 UNPROVEN；不把发起调用或无回调当成功。10 项相关回归通过。
+
+## 2026-12-01 商务部固定直连与 IBKR 有界并发
+- 用户明确批准商务部公告固定服务器直连。将既有战略材料目录的该源 route 改为 server-direct，同步 collector 与 BODY；其余材料来源、绑定、解析和时效门槛原样保留。
+- IBKR 保留既有 1 秒物理发送间隔，改用已有需求自适应并发机制（上限 4），避免单 ticker 的慢回调堵住其他 ticker；不提高发送速率上限，不改20秒轮询周期。
+
+## 2026-12-01 IBKR 共享连接竞态与 SEC 辅助请求分类
+- 将 IBKR 端点选择/握手恢复置于单一连接锁内，建立连接后才允许不同 ticker 并发请求；避免并发启动时重复使用失效端点快照及跨 ticker 关闭共享 LIVE 连接。请求失败不进入连接路由器，撤回不再需要的通用路由器扩展。
+- SEC CIK 映射标为 metadata、8-K 辅助正文标为 article，只由真实 submissions 响应更新列表采集凭据，修复初始化/刷新元数据时的 UNPROVEN_LISTING 假失败。
+
+## 2026-12-01 Barrons 三频道合批与 SDK 列表/BODY 解耦（最终方案）
+- 持续自然观察证实 Barrons 固定直连仍会复发 HTTP 403，因此撤下该不稳定的公开 HTTP 路径，复用已有持久 Chrome native-fetch 一次并行抓全部三频道。每 ticker 只保留 HEAD（45→15 浏览器单元），每频道40条与20秒周期不变；原 OTHER_HEAD/PRESS_HEAD 由既有配置对账停用。
+- 列表解析显式关联本次三频道真实传输凭据。复用原身份、Profile、锚点和既有三频道采集函数，不增加浏览器或出口轮换。
+- IBKR 收到真实 historicalNewsEnd 后完成列表轮次，正文通过既有异步回调/下载池补全；待正文持久捕获前保留原增量检查点，成功捕获后才确认 article ACK。保留原 BODY 并发、完整性和时间门槛；停机取消排队回调并等待正在运行的 SDK 下载收尾。
+- 相关17项回归通过，含慢BODY不阻塞列表、正文持久捕获后ACK、单ticker故障隔离、三频道一次采集与多响应凭据验证。
+
+## 2026-12-01 Barrons 请求级拒绝与可用报价页生命周期
+- 完整观察发现新闻API偶发403后，会清理仍正常的约1MB报价页，引发冷启动并扩大共享不可用窗口。仅当原报价HTTP200、同源股票路径、现有检测无登录/Challenge信号时，将API403限定为本次CONTENT_ERROR并保留原锚点；该次仍失败，不重试、不造成功凭据。文档403/真实Challenge/401/429保持原恢复和冷却。
+- 为新闻API失败日志补充频道与HTTP状态（不含URL、Cookie或凭据）。相关18项回归通过，覆盖错误文档、异源、登录、Challenge、401与429不保留分支。
+- 新增控制面CAS脚本：基于合批后约2.2–3.5秒服务时间，将既有dowjones-main操作并发2→4，保留500ms间隔、同一Profile/出口及全局8页和BODY2页上限；不启用并行账号或新增Chrome。
+
+2026-12-01: 修正 Barron’s 身份容量运维脚本的回读验证：统一旧版本省略字段的 schema 默认值，并支持凭既有回滚收据幂等复核；不改变生产身份、Profile或出口。
+
+2026-12-01: 精益修复 Google 长驻HTTP失活恢复：发送前连续超时按publisher冷却60秒后可再次退役，不依赖成功解锁；旧代请求归还后才重建，403/429不触发。
+
+2026-12-01: Benzinga按最多5个ticker固定批次执行topics/tickers双路并集、实际25条分页和独立持久游标；按真实股票关联分发，保留单路失败；未来历史补扫同为双查询。保留15秒周期，源HTTP上限2、0.25秒间隔。
+
+2026-12-01: Barron’s恢复按ticker固定双HTTP出口、每出口2槽与源聚合4槽；三个频道独立验证/交付/检查点，只有失败频道一次浏览器回退。20秒周期、正文权限和有效锚点保持；已有周期记录增加有界HTTP/回退统计。
+
+2026-12-01: 将既有并行身份调度窄扩展至显式启用的Investing列表scope，保留合并后500ms源级发送间隔、身份2+2与总4槽；原样保留Reuters行为。真实429及时归还业务槽交给既有冷却；公共Chrome8→10、BODY2不变，复用两原实例。发布工具仅增加显式角色环境增量与原值收据。
+
+2026-12-01: IBKR新闻列表固定24槽、独立24线程SDK执行池且传播ContextVar；新闻Socket真实发送统一100ms节奏，BODY仍4槽。按provider/article/时间与标题版本合并重复tick和在途BODY，保留真实修订及捕获后ACK，连接恢复隔离保持；记录本地准入与SDK发送/回调分段。
+
+2026-12-01: Tom’s仅从流式解压字节选择列表字段，保留50条及8MiB上限，取消/异常正常关闭；实际3,996,099字节样本ID/URL/时间完全一致，Python解析峰值35.94MB→0.99MB。首次BODY以可信initial_request/result计算，缓存/缺起点单列NA不改FULL分母及历史记录；真实Crawler403不再误报代理资源不可用。
+
+2026-12-01: 将Benzinga双查询语义补齐未来历史加载/闭窗补扫；独立原始页长控制尾页，噪声页不早停，同ID合并较新修订。历史执行角色仅在无在途初始化attempt时发布；BODY同步共享传输池冷却恢复，独立预算不变。
+
+2026-12-02: IBKR正文沿既有Raw记录补充真实Socket发送/SDK结束或缓存复用证据，不为缓存虚构发送时间；Yahoo timestamp-only回归断言按每ticker一次导航修正。RDP入口改为优先已验证主SSH路径，保留专用路由回退，避免专用17897路径banner超时；临时RDP协商19字节、360ms，未验证交互登录。
+
+2026-12-02 消息源精益收尾：将 Site Access 实际 wire-send 时间传至 HTTP/浏览器 FetchAttempt，Technology curl 同步保留真实 bus_sent_at；共享缓存与无物理起点保留 NA。基于生产文件保留材料/证券源既有分支，修正过时的 generic 测试路径预期。
+
+2026-12-02 收尾修正：Bus历史适配器窄覆盖遗漏sg-standard-1路由依赖，启动KeyError；补齐同角色http_routes并记录遗漏，恢复后重新累计最终观察，不将采集正常等同Bus消费正常。
+
+2026-11-26：完成只读消息价值评估 docs/message-efficiency-value-assessment-20261126.md 与 eval/message_efficiency_value_20261126。11/25 DCD发现29篇/174候选投递，27篇形成142份发布；Yahoo/Google三日去重前文章445/757、匹配86/102，最终374/532、匹配10/10；逐事件核实改写旧事实、原生源先到与少量特色召回。QZ发现主列表持续403；RSS含目标语义日95篇，Live键仅3，32条同签名输入首次发现已超过30分钟，不能将发布降量算作效率验收。未修改生产代码、订阅、入口、规则或调用新模型。
+
+2026-11-26 W3行情快照价值调查：只读扫描28天21,377个Case、28,910份已保存交易输出，复核291个候选任务及全部154个行情调用任务；当前v6的56个Case/73个查行情分支中3个确认完成态，但同案未查行情侧均以非价格理由NO_TRADE，未证实额外独立拦截。新增docs/w3-market-snapshot-veto-investigation-20261126.md及artifacts/audits/w3_market_veto_20261126证据、人工标签、实际行情图和分析脚本，区分未知/未识别/共同否决及旧版候选；核对冻结提示同哈希与工具计数，无新模型调用、业务代码或生产变更。
+
+2026-11-27 W3行情快照关闭发布：增加默认关闭的DOXAGENT_W3_MARKET_ENABLED，禁用Scheduler快照准备、Worker预热/刷新/读取与SDK/MCP行情入口，保留market/stop承担的ready-slot收尾。连同用户更新的W3提示发布Worker及Scheduler，165项相关回归通过，存量失败单独核对；生产6个新Luna槽就绪，实际MCP仅catalog/search/read，行情任务/请求全为0，旧入口立即拒绝。发布标识w3-market-off-a5b70865eb3babf9，保留旧实现与回退镜像；详见docs/w3-market-snapshot-disable-release-20261127.md。
+
+2026-11-27：按用户判断在本地共享聚合源黑名单加入 blockchain.news、fxleaders.com、fourweekmba.com、insidermonkey.com；规则适用于 Yahoo/Google，尚未发布生产。按原包含白名单排行1/2/3/4/6名每站随机导出最多50篇含正文和ticker。
+
+2026-11-27：按用户要求将 247wallst.com、gurufocus.com、fool.com 从人工白名单转入 Yahoo/Google 共享黑名单，本地候选同时保留此前已授权的 blockchain.news、fxleaders.com、fourweekmba.com、insidermonkey.com，准备同步远端。
+
+2026-11-27：共享黑名单同步远端生产完成；基于各组件当时运行镜像仅覆盖策略 JSON，使用既有 release owner 滚动更新 Collector/Bus/Content Enrichment，三者运行、重启数0，Collector healthy。32个域名策略哈希 e8e6cac7a135aa4fff377ed89dd24d2c82cc6b45556945cd89d16db6cf5619e3，7个新域名及子域/边界校验通过；回滚及发布回执 /var/lib/doxagent/releases/aggregator-blocklist-20261127-79976ca60e0d/。
+
+2026-11-27 普通Distribution只读标题诊断：按11个运行且有记录ticker顺序审阅11/16—20、23—25八交易日5622条正式消息，Bus/Read逐ID对齐；552明显偏题候选、1239低相关候选，区分正则、模型阳性和版本不一致证据。仅标题预警、不改生产词库，详见docs/by-distribution-title-audit-20261127.md。
+
+2026-12-02 三方版本收敛：合并本地消息源修复与origin/main的W3快通道/SDK0.172、正常O2、SECZ/材料源和独立相关性保护；补齐已上线的W3行情关闭源码/提示词、共享七域名策略及回归。生成统一Schema；正式source-release支持复用已记录的无应用源码依赖基底，成套校验0.172 Native并对齐SDK，服务器从统一提交重建应用镜像，不继承业务Overlay。私有配置/数据与基础设施保持，旧镜像/手工文件单独保全。验收见docs/three-way-baseline-sync-20261202.md。

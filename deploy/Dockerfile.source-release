@@ -6,6 +6,7 @@ ARG GUARDIAN_BASE
 ARG REPAIR_AGENT_BASE
 FROM ${BACKEND_BASE} AS backend
 USER root
+ARG CODEX_SDK_VERSION=0.172.0
 ARG DOXAGENT_BUILD_COMMIT
 ARG DOXAGENT_SOURCE_SHA256
 ENV DOXAGENT_BUILD_COMMIT=${DOXAGENT_BUILD_COMMIT}
@@ -24,7 +25,8 @@ RUN for binary in codex codex-code-mode-host; do \
 COPY dev_plan/workflow_v2/api_contract /app/dev_plan/workflow_v2/api_contract
 COPY scripts/ops/migrate_source_access_scopes.py /app/scripts/ops/migrate_source_access_scopes.py
 COPY scripts/ops/message_bus_lean_acceptance.py /app/scripts/ops/message_bus_lean_acceptance.py
-RUN --mount=type=cache,target=/root/.cache/uv uv pip install --no-deps --python /app/.venv/bin/python -e /app
+RUN --mount=type=cache,target=/root/.cache/uv uv pip install --no-deps --python /app/.venv/bin/python "openai-codex==${CODEX_SDK_VERSION}" "openai-codex-cli-bin==${CODEX_SDK_VERSION}" -e /app \
+    && uv pip check --python /app/.venv/bin/python
 COPY scripts/ops/compile_w3_imports.py /app/scripts/ops/compile_w3_imports.py
 RUN python /app/scripts/ops/compile_w3_imports.py --calendar
 RUN find /app/src /app/prompts /app/dev_plan /app/scripts -type d ! -perm -005 -exec chmod a+rx {} + \
@@ -33,32 +35,40 @@ CMD ["python", "-m", "doxagent.production_v2", "check"]
 
 FROM ${SITE_BASE} AS site
 USER root
+ARG CODEX_SDK_VERSION=0.172.0
 ARG DOXAGENT_BUILD_COMMIT
 ARG DOXAGENT_SOURCE_SHA256
 ENV DOXAGENT_BUILD_COMMIT=${DOXAGENT_BUILD_COMMIT}
 LABEL org.opencontainers.image.revision=${DOXAGENT_BUILD_COMMIT} \
       doxagent.source.sha256=${DOXAGENT_SOURCE_SHA256} doxagent.owner=doxagent doxagent.role=application
+COPY pyproject.toml uv.lock README.md /app/
 COPY src /app/src
 COPY prompts /app/prompts
 COPY dev_plan/workflow_v2/api_contract /app/dev_plan/workflow_v2/api_contract
 COPY deploy/site-access-entrypoint.sh /usr/local/bin/site-access-entrypoint
 COPY deploy/site-login-vnc-relay.py /usr/local/bin/site-login-vnc-relay.py
 RUN chmod 0755 /usr/local/bin/site-access-entrypoint /usr/local/bin/site-login-vnc-relay.py
+RUN --mount=type=cache,target=/root/.cache/uv uv pip install --no-deps --python /app/.venv/bin/python "openai-codex==${CODEX_SDK_VERSION}" "openai-codex-cli-bin==${CODEX_SDK_VERSION}" -e /app \
+    && uv pip check --python /app/.venv/bin/python
 ENTRYPOINT ["/usr/local/bin/site-access-entrypoint"]
 CMD ["python", "-m", "doxagent.site_strategy.cli", "run-server", "--host", "0.0.0.0", "--port", "8011"]
 
 FROM ${SUPERVISOR_BASE} AS supervisor
 USER root
+ARG CODEX_SDK_VERSION=0.172.0
 ARG DOXAGENT_BUILD_COMMIT
 ARG DOXAGENT_SOURCE_SHA256
 ENV DOXAGENT_BUILD_COMMIT=${DOXAGENT_BUILD_COMMIT}
 LABEL org.opencontainers.image.revision=${DOXAGENT_BUILD_COMMIT} \
       doxagent.source.sha256=${DOXAGENT_SOURCE_SHA256} doxagent.owner=doxagent doxagent.role=application
+COPY pyproject.toml uv.lock README.md /app/
 COPY src /app/src
 COPY prompts /app/prompts
 COPY dev_plan/workflow_v2/api_contract /app/dev_plan/workflow_v2/api_contract
 COPY deploy/chrome-supervisor-entrypoint.sh /usr/local/bin/chrome-supervisor-entrypoint
 RUN chmod 0755 /usr/local/bin/chrome-supervisor-entrypoint
+RUN --mount=type=cache,target=/root/.cache/uv uv pip install --no-deps --python /app/.venv/bin/python "openai-codex==${CODEX_SDK_VERSION}" "openai-codex-cli-bin==${CODEX_SDK_VERSION}" -e /app \
+    && uv pip check --python /app/.venv/bin/python
 ENTRYPOINT ["/usr/local/bin/chrome-supervisor-entrypoint"]
 CMD ["python", "-m", "doxagent.site_strategy.chrome_supervisor", "--socket", "/run/doxagent-chrome/supervisor.sock", "--profile-root", "/site-data/profiles"]
 

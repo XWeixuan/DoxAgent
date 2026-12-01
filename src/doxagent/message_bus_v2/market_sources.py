@@ -187,9 +187,10 @@ class MarketTickerAdapter:
         params = context.binding.source_parameters
         url = str(params.get("listing_url") or "")
         if not url:
-            mapping = params.get(
-                "ticker_pages", context.source.default_parameters.get("ticker_pages", {})
-            )
+            from .market_locators import VERIFIED_TICKER_PAGES
+            mapping = {**VERIFIED_TICKER_PAGES[self.variant],
+                       **context.source.default_parameters.get("ticker_pages", {}),
+                       **params.get("ticker_pages", {})}
             url = str(mapping.get(context.ticker.upper(), "")) if isinstance(mapping, dict) else ""
         if not url:
             if self.variant == "investorshub":

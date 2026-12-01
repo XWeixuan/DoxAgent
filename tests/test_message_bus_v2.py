@@ -1029,29 +1029,15 @@ async def test_all_six_builtin_adapters_with_fixed_responses(tmp_path: Path) -> 
     await client.aclose()
 
 
-async def test_benzinga_adapter_falls_back_to_primary_ticker_when_bounded_topics_is_empty(
+async def test_benzinga_empty_ticker_result_is_one_valid_request(
     tmp_path: Path,
 ) -> None:
     requests: list[httpx.Request] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        if request.url.params.get("topics") == "MU":
-            return httpx.Response(200, json=[])
-        assert request.url.params.get("primaryTickers") == "MU"
-        return httpx.Response(
-            200,
-            json=[
-                {
-                    "id": "bz-primary-1",
-                    "title": "Micron primary ticker story",
-                    "body": "Micron body",
-                    "author": "Benzinga",
-                    "url": "https://example.test/bz-primary-1",
-                    "created": "2026-09-12T12:00:00Z",
-                }
-            ],
-        )
+        assert request.url.params.get("tickers") == "MU"
+        return httpx.Response(200, json=[])
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     registry = AdapterRegistry(
@@ -1081,19 +1067,14 @@ async def test_benzinga_adapter_falls_back_to_primary_ticker_when_bounded_topics
         )
     )
 
-    assert len(requests) == 2
+    assert len(requests) == 1
     assert result.failures == []
-    assert [message.external_id for message in result.messages] == ["bz-primary-1"]
-    assert result.messages[0].metadata["query_mode"] == "primary_tickers_fallback"
-    assert result.acquisition_metadata == {
-        "provider": "benzinga",
-        "query_mode": "primary_tickers_fallback",
-        "validated_request_ids": [],  # MockTransport has no actual transport-send trace.
-    }
+    assert result.messages == []
+    assert result.acquisition_metadata["query_mode"] == "bounded_tickers"
     await client.aclose()
 
 
-async def test_benzinga_adapter_defaults_to_bounded_topics_with_ticker_filter(
+async def test_benzinga_adapter_uses_provider_ticker_filter(
     tmp_path: Path,
 ) -> None:
     requests: list[httpx.Request] = []
@@ -1111,7 +1092,7 @@ async def test_benzinga_adapter_defaults_to_bounded_topics_with_ticker_filter(
 
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        assert request.url.params.get("topics") == "MU"
+        assert request.url.params.get("tickers") == "MU"
         return httpx.Response(200, json=[row("mu-1", "MU"), row("noise-1", "AAPL")])
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
@@ -1147,8 +1128,8 @@ async def test_benzinga_adapter_defaults_to_bounded_topics_with_ticker_filter(
     assert requests[0].url.params["dateFrom"] == "2026-08-02"
     assert requests[0].url.params["dateTo"] == "2026-09-01"
     assert [message.external_id for message in result.messages] == ["mu-1"]
-    assert result.messages[0].metadata["query_mode"] == "bounded_topics_ticker"
-    assert result.acquisition_metadata["query_mode"] == "bounded_topics_ticker"
+    assert result.messages[0].metadata["query_mode"] == "bounded_tickers"
+    assert result.acquisition_metadata["query_mode"] == "bounded_tickers"
     await client.aclose()
 
 

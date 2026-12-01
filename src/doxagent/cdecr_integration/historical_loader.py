@@ -288,7 +288,7 @@ class BenzingaHistoricalNewsProvider:
         self._client = client or httpx.Client(timeout=settings.tool_http_timeout_seconds)
         self._max_retries = max_retries
         self._max_pages = max_pages
-        self._page_size = min(max(1, page_size), 100)
+        self._page_size = min(max(1, page_size), 25)
         self._request_pacer = _HistoricalRequestPacer(request_gap_seconds)
         self.failed_slices: list[str] = []
         self._source = _source_config(self.provider_id)
@@ -298,12 +298,13 @@ class BenzingaHistoricalNewsProvider:
     ) -> Sequence[FetchedExternalMessage]:
         binding = _binding(ticker, self.provider_id)
         url = self._settings.benzinga_news_base_url.rstrip("/") + "/api/v2/news"
-        seen: set[str] = set()
+        seen: dict[str, int] = {}
         result: list[FetchedExternalMessage] = []
         self.failed_slices.clear()
         cursor = window_start.date()
         while cursor <= window_end.date():
             day = cursor.isoformat()
+            branches_done = set()
             for page in range(self._max_pages):
                 from doxagent.ticker_initialization.substeps import checkpointed_json
 
@@ -334,37 +335,29 @@ class BenzingaHistoricalNewsProvider:
                                     raise
                         raise AssertionError("unreachable")
 
-                    topic_rows = _object_rows(
-                        request({**common, "topics": ticker.upper()})
-                    )
-                    rows = [
-                        row for row in topic_rows if _benzinga_row_has_ticker(row, ticker)
-                    ]
-                    ticker_filtered_count = len(rows)
-                    query_mode = "bounded_topics_ticker"
-                    if not rows:
-                        rows = [
-                            row
-                            for row in _object_rows(
-                                request({**common, "primaryTickers": ticker.upper()})
-                            )
-                            if _benzinga_row_has_ticker(row, ticker)
-                        ]
-                        query_mode = "primary_tickers_fallback"
-                    return {
-                        "rows": rows,
-                        "query_mode": query_mode,
-                        "topic_row_count": len(topic_rows),
-                        "ticker_filtered_count": ticker_filtered_count,
-                    }
+                    from doxagent.message_bus_v2.benzinga_batch import merge_row
+                    combined = {}
+                    counts = {}
+                    for kind in ('tickers', 'topics'):
+                        raw = [] if kind in branches_done else _object_rows(request({**common, kind:ticker.upper()}))
+                        counts[kind] = len(raw)
+                        for row in raw:
+                            if not _benzinga_row_has_ticker(row,ticker):
+                                continue
+                            key = str(row.get('id') or row.get('url'))
+                            combined[key] = merge_row(combined[key],row) if key in combined else row
+                    return {'rows':list(combined.values()),'query_mode':'tickers_topics_union',
+                            'topic_row_count':counts['topics'],'ticker_filtered_count':len(combined),
+                            'branches_done':[kind for kind,n in counts.items() if n<self._page_size]}
 
                 try:
                     page_payload = checkpointed_json(
-                            f"history:{self.provider_id}:{ticker}:{day}:{page}",
+                            f"history:{self.provider_id}:dual-v2:{ticker}:{day}:{page}",
                             fetch_page,
                             max_retries=0,
                         )
                     if isinstance(page_payload, Mapping):
+                        branches_done.update(page_payload.get("branches_done",[]))
                         rows = _object_rows(page_payload.get("rows"))
                         query_mode = str(page_payload.get("query_mode") or "unknown")
                         topic_row_count = int(page_payload.get("topic_row_count") or 0)
@@ -383,8 +376,6 @@ class BenzingaHistoricalNewsProvider:
                         raise
                     self.failed_slices.append(day)
                     break
-                if not rows:
-                    break
                 new_provider_ids = 0
                 for row in rows:
                     provider_id = _optional_text(row.get("id"))
@@ -395,8 +386,14 @@ class BenzingaHistoricalNewsProvider:
                         ).hexdigest()
                     )
                     if identity in seen:
+                        from doxagent.message_bus_v2.benzinga_batch import merge_row
+                        index=seen[identity]
+                        merged=merge_row(dict(result[index].raw_payload),dict(row))
+                        result[index]=result[index].model_copy(update={'raw_payload':merged,
+                            'source_url':_optional_text(merged.get('url')),
+                            'source_published_at':_parse_datetime(merged.get('created') or merged.get('updated'))})
                         continue
-                    seen.add(identity)
+                    seen[identity]=len(result)
                     new_provider_ids += 1
                     published_at = _parse_datetime(row.get("created") or row.get("updated"))
                     result.append(
@@ -419,8 +416,10 @@ class BenzingaHistoricalNewsProvider:
                             },
                         )
                     )
-                if new_provider_ids == 0 or len(rows) < self._page_size:
+                if len(branches_done) == 2:
                     break
+            else:
+                self.failed_slices.append(day)
             cursor += timedelta(days=1)
         return result
 

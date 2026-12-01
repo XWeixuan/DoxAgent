@@ -6,7 +6,7 @@ import asyncio
 import logging
 import time
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from contextlib import asynccontextmanager, contextmanager
 from weakref import WeakKeyDictionary
 
@@ -80,6 +80,7 @@ class _JointAdmission:
 
     def __init__(self):
         self.pending = []
+        self.active = {}
         self.timer = None
 
     def drain(self):
@@ -102,6 +103,8 @@ class _JointAdmission:
             if source:
                 source._next_request_at = source._clock() + source.constraints.minimum_request_gap_seconds
             ticket[3] = True
+            ticket[6] = time.monotonic()
+            self.active[id(ticket)] = ticket
             future.set_result(None)
         self.pending = waiting
         if waiting:
@@ -112,6 +115,7 @@ class _JointAdmission:
     def release(self, ticket):
         slots, source = ticket[:2]
         ticket[3] = False
+        self.active.pop(id(ticket), None)
         for slot in slots:
             if source and slot is source._semaphore and source._shrink_debt:
                 source._shrink_debt -= 1
@@ -128,8 +132,8 @@ async def joint_permits(*slots, source=None):
     slots = tuple(dict.fromkeys((*slots, source._semaphore) if source else slots))
     loop = asyncio.get_running_loop()
     admission = _ADMISSIONS.setdefault(loop, _JointAdmission())
-    ticket = [slots, source, loop.create_future(), False]
     waiting = time.monotonic()
+    ticket = [slots, source, loop.create_future(), False, asyncio.current_task(), waiting, None]
     http_timing('http_admission')
     try:
         with network_wait():
@@ -152,6 +156,33 @@ async def joint_permits(*slots, source=None):
             ticket[2].cancel()
             admission.drain()
 
+
+def capacity_snapshot():
+    """Bounded failure context: capacity owners only, no URLs or credentials."""
+    loop = asyncio.get_running_loop()
+    admission = _ADMISSIONS.get(loop)
+    budgets = _BUDGETS.get(loop, {})
+    holders = []
+    for ticket in list(admission.active.values()) if admission else []:
+        roles = [name for name, slot in budgets.items() if slot in ticket[0]]
+        if not roles:
+            continue
+        coroutine = ticket[4].get_coro()
+        source_id, stack = None, []
+        for _ in range(24):
+            frame = getattr(coroutine, 'cr_frame', None) or getattr(coroutine, 'ag_frame', None)
+            if frame is not None:
+                stack.append(frame.f_code.co_name)
+                value = frame.f_locals.get('source')
+                if getattr(value, 'source_id', None):
+                    source_id = value.source_id
+            coroutine = getattr(coroutine, 'cr_await', None) or getattr(coroutine, 'ag_await', None)
+            if coroutine is None:
+                break
+        holders.append({'roles': roles, 'source_id': source_id,
+                        'held_seconds': round(time.monotonic() - ticket[6], 3), 'stack': stack[-8:]})
+    return {'budgets': {name: slot._value for name, slot in budgets.items()},
+            'waiting': len(admission.pending) if admission else 0, 'holders': holders[:16]}
 
 
 @asynccontextmanager
@@ -179,9 +210,10 @@ async def _source_scope(permit):
 
 
 def http_budget(role):
-    # Rebalance the same nine direct/Site HTTP slots (7+2, previously 5+4).
-    # Test traffic also needs collector_test, so it can occupy at most one of
-    # the seven direct slots; six remain available to production. Site BODY/Reader has its own four slots, never Chrome permits.
+    # The live roster now requires ~23 requests/s. Measured HTTP service time
+    # averages ~0.58s: seven slots cannot sustain that demand. Bound network
+    # concurrency at 24, retaining publisher/source limits and separate BODY
+    # and Chrome budgets. Test traffic still occupies at most one slot.
     # Yahoo owns a dedicated loop. Split its two slots explicitly rather than
     # accidentally creating a second "global" collector budget on that loop.
     if HTTP_CONTEXT.get() == "body" and role in {"collector", "yahoo_collector", "yahoo_graphql_collector", "body"}:
@@ -189,7 +221,7 @@ def http_budget(role):
     elif PROCESS_ROLE == "sweep" and role in {"collector", "yahoo_collector", "yahoo_graphql_collector"}:
         role = "sweep" if role == "collector" else "yahoo_sweep"
     limits = {
-        "collector": 7,
+        "collector": 24,
         "collector_test": 1,
         "yahoo_collector": 1,
         "yahoo_graphql_collector": 1,
@@ -345,10 +377,11 @@ class _Client:
     used_at: float = 0
     retired: bool = False
     pre_send_timeouts: int = 0
+    drained: asyncio.Event = field(default_factory=asyncio.Event)
 
 
 class PublisherClients:
-    def __init__(self, *, session=None, factory=None):
+    def __init__(self, *, session=None, factory=None, clock=time.monotonic):
         self.clients = {}
         self.injected = session
         self.factory = factory or (
@@ -356,7 +389,8 @@ class PublisherClients:
         )
         self._maintenance_at = 0
         self._closing = set()
-        self._pre_send_replaced = set()
+        self._clock = clock
+        self._pre_send_rebuilt = {}
 
     def _close_later(self, client):
         if getattr(client, 'closing', False):
@@ -375,10 +409,11 @@ class PublisherClients:
     def _transport_timeout(self, key, client, progress):
         if getattr(client.session, 'traced_transport', False) and not progress['sent']:
             client.pre_send_timeouts += 1
-            if client.pre_send_timeouts >= 2 and key not in self._pre_send_replaced:
-                self._pre_send_replaced.add(key)
+            last, generation = self._pre_send_rebuilt.get(key, (float('-inf'), 0))
+            if client.pre_send_timeouts >= 2 and self._clock() - last >= 60:
+                self._pre_send_rebuilt[key] = (self._clock(), generation + 1)
                 client.retired = True
-                log.warning('publisher transport replaced after pre-send timeouts phase=%s', progress['phase'])
+                log.warning('publisher transport retired after pre-send timeouts phase=%s generation=%s cooldown_seconds=60', progress['phase'], generation + 1)
 
     async def request(self, key, method, url, *, role="collector", timeout=8, **kwargs):
         if time.monotonic() - self._maintenance_at > 60:
@@ -387,11 +422,20 @@ class PublisherClients:
             for name, idle in list(self.clients.items()):
                 if not idle.active and time.monotonic()-idle.used_at>180:
                     self.clients.pop(name)
-                    self._pre_send_replaced.discard(name)
+                    self._pre_send_rebuilt.pop(name, None)
                     idle.retired=True
                     self._close_later(idle)
         while True:
             client = self.clients.get(key)
+            if client is not None and client.retired:
+                # Do not create a replacement while another old-generation
+                # request still owns a publisher lease.
+                if client.active:
+                    await client.drained.wait()
+                if self.clients.get(key) is client:
+                    self.clients.pop(key)
+                self._close_later(client)
+                continue
             if client is None:
                 client = self.clients[key] = _Client(
                     self.injected or self.factory(),
@@ -410,6 +454,7 @@ class PublisherClients:
 
                 check_request_allowed()
                 client.active += 1
+                client.drained.clear()
                 executing = time.monotonic()
                 from .poll_trace import TRANSPORT_PROGRESS
                 progress = {'phase': 'transport', 'sent': False}
@@ -423,7 +468,6 @@ class PublisherClients:
                     async with asyncio.timeout(timeout):
                         response = await client.session.request(method, url, timeout=timeout, **kwargs)
                     client.pre_send_timeouts = 0
-                    self._pre_send_replaced.discard(key)
                     return response
                 except (TimeoutError, httpx.TimeoutException) as exc:
                     # This scope starts after joint admission. Never retire a
@@ -447,11 +491,13 @@ class PublisherClients:
                     http_timing(progress['phase'])
                     TRANSPORT_PROGRESS.reset(progress_token)
                     client.active -= 1
+                    if not client.active:
+                        client.drained.set()
                     client.used_at = time.monotonic()
                     if source:
                         source.cost.observe(max(.001,time.monotonic()-executing))
                     if client.retired or getattr(client.session, "broken", False):
-                        if self.clients.get(key) is client:
+                        if not client.active and self.clients.get(key) is client:
                             self.clients.pop(key)
                         client.retired = True
                     if client.retired and not client.active:
@@ -471,14 +517,14 @@ class PublisherClients:
         for key, client in list(self.clients.items()):
             if not client.active and time.monotonic() - client.used_at > seconds:
                 self.clients.pop(key)
-                self._pre_send_replaced.discard(key)
+                self._pre_send_rebuilt.pop(key, None)
                 client.retired = True
                 await client.session.close()
 
     async def close(self):
         clients = list(self.clients.values())
         self.clients.clear()
-        self._pre_send_replaced.clear()
+        self._pre_send_rebuilt.clear()
         for session in {id(c.session): c.session for c in clients}.values():
             await session.close()
         if self._closing:
@@ -504,13 +550,26 @@ class _HttpxSession:
         import httpx
         from .schema import utc_now
 
+        fields_only=kwargs.pop('toms_rss_fields_only',False)
         try:
             async with self.client.stream(method, url, **kwargs) as response:
                 data = bytearray()
+                selection=None
+                if fields_only and response.status_code==200:
+                    from .toms_rss import parser
+                    selection=parser()
+                total=0
                 async for chunk in response.aiter_bytes():
-                    if len(data) + len(chunk) > RESPONSE_LIMIT.get():
+                    total+=len(chunk)
+                    if total > RESPONSE_LIMIT.get():
                         raise ValueError("publisher_response_exceeds_4mib")
-                    data.extend(chunk)
+                    if selection is not None:
+                        selection.feed(chunk)
+                    else:
+                        data.extend(chunk)
+                if selection is not None:
+                    response.extensions['compact_rss']=selection.close()
+                    response.extensions['xml_decompressed_bytes']=total
                 response._content = bytes(
                     data
                 )  # match httpx.Response.aread without unbounded buffering
@@ -557,3 +616,6 @@ class PublisherHttpx:
 
     async def aclose(self):
         await self.clients.close()
+
+    async def get_toms_rss(self,url,**kwargs):
+        return await self.get(url,toms_rss_fields_only=True,**kwargs)

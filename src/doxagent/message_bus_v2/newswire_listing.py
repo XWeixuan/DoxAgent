@@ -237,9 +237,9 @@ async def poll_listing(adapter, context):
                     row.metadata["discovery_method"] = "http_listing"
                     row.raw_payload["listing_url"] = url
                     rows.setdefault(row.url, row)
-                # Visit every card, including equal timestamps. Follow pages on
-                # bursts/recovery until a known article or the admission boundary.
-                if set(old).intersection(r.url for r in parsed) or max(r.published_at for r in parsed) <= cutoff or len(parsed) < recipe["size"]:
+                # A mixed page does not end a burst. Keep the existing bounded
+                # scan, stopping on a fully known page, the time boundary or EOF.
+                if all(r.url in old for r in parsed) or max(r.published_at for r in parsed) <= cutoff or len(parsed) < recipe["size"]:
                     break
             else:
                 raise ValueError("wire_listing_window_overflow:no_overlap_within_page_budget")

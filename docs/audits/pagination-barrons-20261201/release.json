@@ -1,0 +1,9 @@
+{
+  "commit": "db63a726b3a62630afb4472b387765858a891181",
+  "roles": {
+    "v2-message-collector": "sha256:2da4791c6c19617ed780f572f42fc6411cce996519c6c049780bddc28a55cafb",
+    "v2-site-access": "sha256:1dda1fb9007a10dd6946410de0b36f6e2b3a102449383902048f87728b7e2e35",
+    "v2-content-enrichment": "sha256:ee96fab57fa8c498d12e7d012027c20ffac59c91a7b537c61bafb29e4a7efde1",
+    "v2-api": "sha256:b858c51810449552afebb6a8fc33456c370228ec6e3bdc2b309ccde342b4dbc6"
+  }
+}

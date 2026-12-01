@@ -9,7 +9,7 @@ NOW = datetime(2026, 11, 20, 8, tzinfo=UTC)
 
 def records(key, found, published, *, ticker="MU", kind="realtime", pending=False):
     return [dict(kind="native:article_body_results", ticker="", id=key, source_id="news", data={
-        "first_observed_at":found.isoformat(), "initial_result_at":None if pending else (found+timedelta(seconds=2)).isoformat(),
+        "first_observed_at":found.isoformat(), "initial_request_at":found.isoformat(), "initial_result_at":None if pending else (found+timedelta(seconds=2)).isoformat(),
         "initial_outcome":None if pending else "FULL", "outcome":None if pending else "FULL", "status":"PENDING" if pending else "READY"}),
         dict(kind="native:live_deliveries", ticker=ticker, id=key+":"+ticker, source_id="news", parent=key, data={
             "first_discovered_at":found.isoformat(), "consumable_at":published.isoformat() if published else None,
@@ -80,3 +80,18 @@ def test_recent_article_full_ratio_uses_available_body_not_its_old_failed_attemp
     metrics=reduce_articles(select_article_facts_many(store,[('MU','news')],NOW)['MU','news'])
     assert metrics['body_total']==metrics['body_full']==1
     assert metrics['first_body_seconds']==[2]
+
+
+def test_historical_cache_and_missing_request_are_visible_without_invented_duration(tmp_path):
+    store=ReadStore(tmp_path/'read.db');store.migrate()
+    found=NOW-timedelta(minutes=2)
+    cached=records('cached',found,found+timedelta(seconds=3))
+    cached[0]['data'].update(first_observed_at=(NOW-timedelta(days=34)).isoformat(),
+                             initial_request_at=None,cache_total=1)
+    unknown=records('unknown',found,found+timedelta(seconds=3))
+    unknown[0]['data']['initial_request_at']=None
+    store.ingest('test','cache',cached+unknown)
+    facts=select_article_facts_many(store,[('MU','news')],NOW)['MU','news']
+    assert all(x['first_body_seconds'] is None for x in facts)
+    assert {x['first_body_basis'] for x in facts}=={'cache_reuse','missing_request_start'}
+    assert reduce_articles(facts)['body_total']==reduce_articles(facts)['body_full']==2

@@ -42,7 +42,7 @@ async def test_twenty_cases_share_fixed_connection_bounded_requests_and_cancel_s
     monkeypatch.setattr("doxagent.codex_worker.w3_market.market_active", lambda _: True)
     provider = Provider()
     market = W3MarketPreparer(
-        W3ResearchStore(tmp_path), SimpleNamespace(w3_market_refresh_seconds=30), provider
+        W3ResearchStore(tmp_path), SimpleNamespace(w3_market_enabled=True, w3_market_refresh_seconds=30), provider
     )
     manifests = [
         dict(
@@ -78,7 +78,7 @@ async def test_twenty_cases_share_fixed_connection_bounded_requests_and_cancel_s
 async def test_cancellation_keeps_request_gate_until_blocking_call_finishes(tmp_path):
     provider = Provider()
     market = W3MarketPreparer(
-        W3ResearchStore(tmp_path), SimpleNamespace(w3_market_refresh_seconds=30), provider
+        W3ResearchStore(tmp_path), SimpleNamespace(w3_market_enabled=True, w3_market_refresh_seconds=30), provider
     )
     tasks = [asyncio.create_task(market.request("MU", "5 mins", "14400 S")) for _ in range(20)]
     await asyncio.sleep(0.001)
@@ -118,7 +118,7 @@ def test_offline_market_preserves_ten_minute_bars_and_cutoff():
 def test_since_version_does_not_repeat_unchanged_bars_after_poll(tmp_path, monkeypatch):
     monkeypatch.setattr("doxagent.codex_worker.w3_market.market_active", lambda _: True)
     market = W3MarketPreparer(
-        W3ResearchStore(tmp_path), SimpleNamespace(w3_market_refresh_seconds=30), Provider()
+        W3ResearchStore(tmp_path), SimpleNamespace(w3_market_enabled=True, w3_market_refresh_seconds=30), Provider()
     )
     manifest = dict(case_id="c", ticker="MU")
     market.cases["c"] = dict(

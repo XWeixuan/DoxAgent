@@ -236,6 +236,7 @@ class ArticlePipeline:
                                     observation, auth = await self.browser.read(url, expand=info.expansion_required)
                             attempts.append(FetchAttempt(stage, url, final_url=observation.url,
                                 status_code=observation.status or None, reason=observation.reason,
+                                request_started_at=observation.request_started_at,
                                 latency_ms=int((time.monotonic()-phase_started)*1000)))
                 except TimeoutError:
                     observation = Observation(url, "", 0, "transport_timeout")

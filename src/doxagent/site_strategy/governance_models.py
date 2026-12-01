@@ -16,11 +16,13 @@ def dual_active_crawler(scope, purpose):
 
 
 def parallel_source_runtime(scope, purpose):
-    """Reuters pool is opt-in per purpose; legacy dual-active remains crawler-only."""
+    """Explicit Reuters pool and Investing crawler pool; other scopes stay unchanged."""
     return bool(dual_active_crawler(scope, purpose) or (
         scope and scope.owner_site_id == "reuters" and scope.source_id == "reuters_site_search"
         and str(purpose) in {"CRAWLER", "BODY"}
-        and scope.verification_plan.get(str(purpose).lower() + "_routing") == "active_pool"))
+        and scope.verification_plan.get(str(purpose).lower() + "_routing") == "active_pool") or (
+        scope and scope.owner_site_id == 'investing' and scope.source_id == 'investing_ticker_news'
+        and str(purpose) == 'CRAWLER' and scope.verification_plan.get('crawler_routing') == 'active_pool'))
 
 
 def scope_identity_ids(scope):

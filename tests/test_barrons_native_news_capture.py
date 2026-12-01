@@ -29,7 +29,7 @@ def story(url="https://www.barrons.com/articles/micron-chip-report-123", **chang
     }
 
 
-def feeds(main=None, other=None):
+def feeds(main=None, other=None, press=None):
     return [
         {
             "status": 200,
@@ -46,8 +46,9 @@ def feeds(main=None, other=None):
             ),
         }
         for channel, items in zip(
-            ("Barrons", "BarronsDowJonesNetwork"),
-            ([story()] if main is None else main, [] if other is None else other),
+            ("Barrons", "BarronsDowJonesNetwork", "BarronsPressReleases"),
+            ([story()] if main is None else main, [] if other is None else other,
+             [] if press is None else press),
             strict=True,
         )
     ]
@@ -85,6 +86,17 @@ def test_only_explicitly_complete_empty_feeds_are_valid_empty():
     assert parse(render_news_feeds(feeds(main=[]))) == []
     with pytest.raises(RuntimeError, match="empty_or_changed"):
         parse('<main data-barrons-feed="complete"><section data-dj-section="barrons"/></main>')
+
+
+def test_native_zero_count_channel_omits_children_for_new_listing():
+    payload={'blocks':[{'$type':'News.MoreHeadlinesCard','contentFeed':'BarronsDowJonesNetwork',
+                       'contentSource':'ChartingSymbol','count':0,'isInfinite':True}]}
+    response=[{'status':200,'text':json.dumps(payload)}]
+    rendered=render_news_feeds(response,channels=['BarronsDowJonesNetwork'])
+    assert 'data-feed-complete="true"' in rendered
+    payload['blocks'][0]['count']=1
+    with pytest.raises(BarronsNewsFeedError):
+        render_news_feeds([{'status':200,'text':json.dumps(payload)}],channels=['BarronsDowJonesNetwork'])
 
 
 @pytest.mark.parametrize("stamp", [None, {"value": "yesterday"}, {"value": "2026-10-19T18:20:00"}])
@@ -128,6 +140,7 @@ async def test_capture_uses_same_origin_browser_fetch_no_locator_or_interception
     assert all(p.startswith("/market-data/api/news?") for p in paths)
     assert "channel=Barrons&" in paths[0]
     assert "channel=BarronsDowJonesNetwork&" in paths[1]
+    assert "channel=BarronsPressReleases&" in paths[2]
     assert all("chartingSymbol=stock%2F%2F%2Fmu&" in p for p in paths)
 
 
@@ -139,7 +152,7 @@ async def test_channels_are_independent_and_empty_success_has_explicit_contract(
     )
     assert parse(html) == []
     assert len(page.evaluate.call_args.args[1]) == 1
-    other = feeds(other=[story("https://www.wsj.com/articles/chips-123")])[1:]
+    other = feeds(other=[story("https://www.wsj.com/articles/chips-123")])[1:2]
     page.evaluate.return_value = other
     assert (
         len(
@@ -400,7 +413,16 @@ async def test_real_chromium_reuses_owned_anchor_across_tickers(tmp_path, monkey
             assert response.final_url == request.url
             assert response.stage_timings["fetch_anchor_reused"] == int(ticker == "INTC")
         assert len(acquired) == 1 and len(runtime.fetch_anchors.idle) == 1
-        assert sum(("/stocks/" if site=='barrons' else '/quote/') in url for url in requested) == 1
+        if site=='barrons':
+            assert sum('/stocks/' in url for url in requested)==1
+        else:
+            # Timestamp-only work deliberately loads each ticker's pending-date
+            # context. One existing lease/anchor is reused; each ticker navigates
+            # exactly once. It is not the ordinary origin-fetch listing mode.
+            quote_requests=[url for url in requested if '/quote/' in url]
+            assert quote_requests==[
+                'https://finance.yahoo.com/quote/MU/latest-news/',
+                'https://finance.yahoo.com/quote/INTC/latest-news/']
         assert any(("stock%2F%2F%2Fintc" if site=='barrons' else '/intc.html') in url for url in requested)
         target = acquired[0].page._doxagent_target_id
         owned = runtime.target_owner.list_for_instance(

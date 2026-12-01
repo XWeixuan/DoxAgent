@@ -5,8 +5,12 @@ from __future__ import annotations
 import asyncio
 import re
 import threading
+import time
+import functools
+import sys
+from concurrent.futures import ThreadPoolExecutor
 from collections import OrderedDict, defaultdict
-from contextvars import ContextVar
+from contextvars import ContextVar, copy_context
 from contextlib import aclosing
 from datetime import UTC, datetime, timedelta
 from html import unescape
@@ -24,6 +28,7 @@ from doxagent.settings import DoxAgentSettings
 from .collection_override import REQUEST_GATE, CollectionStopped
 
 _NEWS_SEND=ContextVar('ibkr_news_send',default=None)
+_NEWS_BODY_TRACE=ContextVar('ibkr_news_body_trace',default=None)
 
 
 class NewsRequestError(RuntimeError):
@@ -36,19 +41,34 @@ class NewsRequestTimeout(NewsRequestError):
 
 def _observe_connection_send(connection):
     """Observe framed socket bytes, independent of SDK/protobuf message APIs."""
+    send_gate = threading.Lock()
+    next_send = 0.0
     def send(packet):
-        with connection.lock:
-            if not connection.isConnected():
-                raise ConnectionError('ibkr_news_disconnected')
-            started = utc_now().isoformat()
-            sent = connection.socket.send(packet)
+        nonlocal next_send
+        # This lock owns only the news socket's send clock. Never sleep with
+        # the connection lock held; the reader and callbacks remain runnable.
+        with send_gate:
+            delay=next_send-time.perf_counter()
+            if delay>0:
+                time.sleep(delay)
+            with connection.lock:
+                if not connection.isConnected():
+                    raise ConnectionError('ibkr_news_disconnected')
+                started = utc_now().isoformat()
+                sent = connection.socket.send(packet)
+            next_send=time.perf_counter()+.1
         if sent != len(packet):
             raise ConnectionError('ibkr_news_incomplete_socket_write')
         trace = _NEWS_SEND.get()
         if trace is not None:
-            trace.update(request_started_at=started, proof_basis='TRANSPORT_SEND')
+            trace.update(request_started_at=started, proof_basis='TRANSPORT_SEND',sdk_send_wait_ms=round(max(0,delay)*1000))
         return sent
     connection.sendMsg = send
+
+
+def _row_version(row):
+    stamp=_published(row.get('time'))
+    return (stamp.isoformat() if stamp else str(row.get('time','')),str(row.get('headline','')))
 
 
 class IbkrNewsGatewayProtocol(Protocol):
@@ -66,6 +86,7 @@ class IbkrNewsGateway:
         self._app: Any | None = None
         self._thread: threading.Thread | None = None
         self._lock = threading.RLock()
+        self._routing_lock = threading.RLock()
         self._id_lock = threading.Lock()
         self._stream_lock = threading.Lock()
         self._subscriptions: dict[str, int] = {}
@@ -76,6 +97,25 @@ class IbkrNewsGateway:
         self._data_source = None
         self._articles = OrderedDict()
         self._delivered = defaultdict(dict)
+        self._delivered_versions = defaultdict(dict)
+        self._tick_versions = OrderedDict()
+
+    def _receive_tick(self, ticker, row):
+        key=(str(row['providerCode']),str(row['articleId']))
+        tick_key=(ticker,*key)
+        version=_row_version(row)
+        with self._stream_lock:
+            if self._tick_versions.get(tick_key)==version:
+                return False
+            self._tick_versions[tick_key]=version
+            self._tick_versions.move_to_end(tick_key)
+            while len(self._tick_versions)>4096:
+                self._tick_versions.popitem(last=False)
+            self._delivered[ticker].pop(':'.join(key),None)
+            self._stream[ticker].append(row)
+        if self.on_news is not None:
+            self.on_news(ticker)
+        return True
 
     def _request_id(self) -> int:
         with self._id_lock:
@@ -140,11 +180,7 @@ class IbkrNewsGateway:
                     (key for key, value in owner._subscriptions.items() if value == tickerId), ""
                 )
                 if ticker:
-                    with owner._stream_lock:
-                        owner._delivered[ticker].pop(providerCode + ':' + articleId, None)
-                        owner._articles.pop((providerCode, articleId), None)
-                        owner._stream[ticker].append(
-                            {
+                    owner._receive_tick(ticker, {
                                 "time": timeStamp,
                                 "providerCode": providerCode,
                                 "articleId": articleId,
@@ -152,11 +188,7 @@ class IbkrNewsGateway:
                                 "extraData": extraData,
                                 "transport": "tick_292",
                                 "callback_at": datetime.now(UTC).isoformat(),
-                            }
-                        )
-
-                    if owner.on_news is not None:
-                        owner.on_news(ticker)
+                            })
 
             def historicalNews(
                 self,
@@ -176,6 +208,7 @@ class IbkrNewsGateway:
                         "articleId": articleId,
                         "headline": headline,
                         "transport": "historical_fallback",
+                        "callback_at": datetime.now(UTC).isoformat(),
                     }
                 )
 
@@ -238,12 +271,16 @@ class IbkrNewsGateway:
             "SMART",
             "USD",
         )
-        app.reqContractDetails(request_id, contract)
-        if not event.wait(self.settings.ibkr_tws_timeout_seconds):
-            raise RuntimeError(f"IBKR contract lookup timed out for {ticker}")
-        conid = app.contract_results.get(request_id)
+        try:
+            app.reqContractDetails(request_id, contract)
+            if not event.wait(self.settings.ibkr_tws_timeout_seconds):
+                raise NewsRequestTimeout(f"IBKR contract lookup timed out for {ticker}")
+            conid = app.contract_results.get(request_id)
+        finally:
+            app.contract_events.pop(request_id, None)
+            app.contract_results.pop(request_id, None)
         if conid is None:
-            raise RuntimeError(f"IBKR contract not found for {ticker}")
+            raise NewsRequestError(f"IBKR contract not found for {ticker}")
         self._conids[ticker] = conid
         return int(conid)
 
@@ -263,25 +300,36 @@ class IbkrNewsGateway:
         app.reqMktData(request_id, contract, generic, False, False, [])
         return True
 
-    def _article(self, app: Any, provider: str, article_id: str) -> tuple[int | None, str | None]:
+    def _article(self, app: Any, provider: str, article_id: str, version=None) -> tuple[int | None, str | None]:
+        cache_key=(provider,article_id,version)
+        body_trace=_NEWS_BODY_TRACE.get()
         with self._stream_lock:
-            cached = self._articles.get((provider, article_id))
+            cached = self._articles.get(cache_key)
         if cached and datetime.now(UTC) - cached[0] < timedelta(seconds=60):
+            if body_trace is not None:
+                body_trace.update(cache_reused=True,available_at=cached[0].isoformat())
             return cached[1]
         request_id = self._request_id()
         event = app.article_events.setdefault(request_id, threading.Event())
         try:
-            app.reqNewsArticle(request_id, provider, article_id, [])
+            token=_NEWS_SEND.set(body_trace)
+            try:
+                app.reqNewsArticle(request_id, provider, article_id, [])
+            finally:
+                _NEWS_SEND.reset(token)
             if not event.wait(min(self.settings.ibkr_tws_timeout_seconds, 5)):
+                if body_trace is not None:body_trace['error']='sdk_article_timeout'
                 return None, None
             result = cast(tuple[int | None, str | None], app.article_results.get(request_id, (None, None)))
+            if body_trace is not None:
+                body_trace.update(result_at=utc_now().isoformat(),cache_reused=False)
         finally:
             with self._stream_lock:
                 app.article_events.pop(request_id, None)
                 app.article_results.pop(request_id, None)
         if result[0] == 0 and result[1]:
             with self._stream_lock:
-                self._articles[(provider, article_id)] = (datetime.now(UTC), result)
+                self._articles[cache_key] = (datetime.now(UTC), result)
                 while len(self._articles) > 512:
                     self._articles.popitem(last=False)
         return result
@@ -289,7 +337,7 @@ class IbkrNewsGateway:
     def poll(self, ticker, since, until):
         from doxagent.ibkr_data_sources import router
 
-        def invoke(source):
+        def connect(source):
             with self._lock:
                 endpoint = (source["host"], int(source["port"]))
                 if self._data_source != endpoint:
@@ -298,26 +346,25 @@ class IbkrNewsGateway:
                         update=dict(ibkr_tws_host=endpoint[0], ibkr_tws_port=endpoint[1])
                     )
                     self._data_source = endpoint
-            try:
-                rows, metadata = self._poll(ticker, since, until)
-                metadata["data_source"] = source["name"]
-                return rows, metadata
-            except NewsRequestError:
-                # Do not disconnect unrelated tick subscriptions for one absent
-                # historicalNewsEnd. Router failover still owns true connectivity.
-                raise
-            except Exception:
-                self.close()
-                raise
+                self._ensure()
+                return source['name']
 
-        return router(self.settings).run("news", invoke)
+        # Choose/connect once before allowing concurrent ticker requests. Queued
+        # callers must see the updated sticky selection/cooldown, rather than
+        # repeatedly reconnecting the unavailable PAPER endpoint or closing a
+        # LIVE socket another ticker is using.
+        with self._routing_lock:
+            name = router(self.settings).run('news', connect)
+        rows, metadata = self._poll(ticker, since, until)
+        metadata['data_source'] = name
+        return rows, metadata
 
     def _poll(
         self, ticker: str, since: datetime, until: datetime
     ) -> tuple[list[JsonObject], JsonObject]:
         with self._lock:
             app = self._ensure()
-            self._subscribe(app, ticker)
+        self._subscribe(app, ticker)
         transport = "tick_292"
         has_more = False
         error_start = len(app.errors)
@@ -337,9 +384,11 @@ class IbkrNewsGateway:
         try:
             token=_NEWS_SEND.set(trace)
             try:
-                app.reqHistoricalNews(request_id,conid,providers,
-                    since.astimezone(UTC).strftime("%Y%m%d %H:%M:%S UTC"),
-                    until.astimezone(UTC).strftime("%Y%m%d %H:%M:%S UTC"),300,[])
+                # Current IB news accepts the documented dashed date format.
+                # Supplying both dates makes the server ignore endDateTime;
+                # request the latest bounded page and retain the local cutoff.
+                app.reqHistoricalNews(request_id,conid,providers,"",
+                    until.astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S"),300,[])
             finally:
                 _NEWS_SEND.reset(token)
             if not event.wait(self.settings.ibkr_tws_timeout_seconds):
@@ -354,6 +403,7 @@ class IbkrNewsGateway:
         if trace is not None:
             trace["response_received_at"] = datetime.now(UTC).isoformat()
             trace["status"] = "CALLBACK_COMPLETE"
+            trace["sdk_callback_ms"]=round((datetime.fromisoformat(trace["response_received_at"])-datetime.fromisoformat(trace["request_started_at"])).total_seconds()*1000)
         if not any('_hasMore' in item for item in raw):
             if trace is not None:
                 trace['status'] = 'SDK_ERROR'
@@ -367,8 +417,14 @@ class IbkrNewsGateway:
             if "articleId" in row:
                 key = str(row.get('providerCode')) + ':' + str(row.get('articleId'))
                 delivered = self._delivered[ticker].get(key)
-                if not delivered or (until - datetime.fromisoformat(delivered)).total_seconds() >= 1800:
-                    unique[(str(row.get("providerCode")), str(row.get("articleId")))] = row
+                if (not delivered or self._delivered_versions[ticker].get(key) != list(_row_version(row))
+                        or (until - datetime.fromisoformat(delivered)).total_seconds() >= 1800):
+                    pair=(str(row.get('providerCode')),str(row.get('articleId')))
+                    previous=unique.get(pair)
+                    if previous is None or _row_version(row)[0]>_row_version(previous)[0] or (
+                            _row_version(row)[0]==_row_version(previous)[0] and
+                            (row.get('transport')=='tick_292' or previous.get('transport')!='tick_292')):
+                        unique[pair]=row
         eligible = [
             row
             for row in unique.values()
@@ -383,7 +439,8 @@ class IbkrNewsGateway:
             self._stream[ticker] = [
                 row
                 for row in self._stream[ticker]
-                if (str(row.get('providerCode')) + ':' + str(row.get('articleId'))) not in self._delivered[ticker]
+                if (self._delivered_versions[ticker].get(str(row.get('providerCode'))+':'+str(row.get('articleId'))) != list(_row_version(row))
+                    or (str(row.get('providerCode'))+':'+str(row.get('articleId'))) not in self._delivered[ticker])
                 and ((stamp := _published(row.get("time"))) is None or stamp >= since)
             ]
             # Selection is not durable acceptance. Keep selected rows until
@@ -454,20 +511,39 @@ class IbkrNewsAdapter:
         self._callbacks = {}
         self._active_bindings = None
         self._article_slots = asyncio.Semaphore(getattr(settings, 'ibkr_news_article_concurrency', 4))
+        self._sdk_executor = ThreadPoolExecutor(max_workers=24,thread_name_prefix='ibkr-news-sdk')
+        self._downloads = {}
         if isinstance(self.gateway, IbkrNewsGateway):
             self.gateway.on_news = self._callback
 
+    async def _sdk(self, fn, *args):
+        queued=time.monotonic()
+        context=copy_context()
+        def execute():
+            scheduler=sys.modules.get('doxagent.message_bus_v2.scheduler')
+            timings=scheduler.POLL_TIMINGS.get() if scheduler is not None else None
+            if timings is not None:
+                timings['ibkr_executor_wait_ms']=timings.get('ibkr_executor_wait_ms',0)+round((time.monotonic()-queued)*1000)
+            return fn(*args)
+        work=functools.partial(context.run,execute)
+        return await asyncio.get_running_loop().run_in_executor(self._sdk_executor,work)
+
     async def poll(self, context: PollContext) -> PollResult:
+        from .poll_trace import REQUESTS
+        request_offset = len(REQUESTS.get() or [])
         self._contexts[context.ticker] = (asyncio.get_running_loop(), context, REQUEST_GATE.get())
         since = context.requested_at - timedelta(hours=24)
         prior = context.checkpoint.get("last_sdk_until")
         if isinstance(self.gateway, IbkrNewsGateway):
             self.gateway._delivered[context.ticker].update(context.checkpoint.get('recent_sdk_articles', {}))
+            self.gateway._delivered_versions[context.ticker].update(context.checkpoint.get('recent_sdk_versions',{}))
         if prior:
             since = max(since, datetime.fromisoformat(prior) - timedelta(minutes=5))
+        admission_started=time.monotonic()
         async with context.request_permit():
+            admission_wait_ms=round((time.monotonic()-admission_started)*1000)
             work = asyncio.create_task(
-                asyncio.to_thread(self.gateway.poll, context.ticker, since, context.requested_at)
+                self._sdk(self.gateway.poll, context.ticker, since, context.requested_at)
             )
             try:
                 rows, metadata = await asyncio.shield(work)
@@ -478,11 +554,26 @@ class IbkrNewsAdapter:
                 # a non-daemon IBAPI reader during interpreter shutdown.
                 await asyncio.gather(work, return_exceptions=True)
                 raise
+        metadata['sdk_admission_wait_ms']=admission_wait_ms
         if not isinstance(self.gateway, IbkrNewsGateway):
             return self._result(context, rows, metadata)
-        from .poll_trace import REQUESTS
-        receipts = [r for r in REQUESTS.get() or [] if r.get('transport') == 'ibkr_sdk' and r.get('response_received_at')]
+        receipts = [r for r in (REQUESTS.get() or [])[request_offset:]
+                    if r.get('transport') == 'ibkr_sdk' and r.get('response_received_at')
+                    and r.get('status') == 'CALLBACK_COMPLETE'
+                    and r.get('proof_basis') == 'TRANSPORT_SEND']
+        metadata['validated_request_ids'] = [r['physical_request_id'] for r in receipts]
         received = datetime.fromisoformat(receipts[-1]['response_received_at']) if receipts else context.requested_at
+        if context.on_page is not None:
+            # historicalNewsEnd proves the list. Article downloads use the
+            # existing durable callback path, outside the 45-second list budget.
+            with self.gateway._stream_lock:
+                pending = len(self.gateway._stream[context.ticker])
+            result = self._result(context, [], {**metadata, 'pending_count': pending})
+            checkpoint = dict(context.checkpoint if pending else result.next_checkpoint)
+            checkpoint['recent_sdk_articles'] = dict(self.gateway._delivered[context.ticker])
+            checkpoint['recent_sdk_versions'] = dict(self.gateway._delivered_versions[context.ticker])
+            self._callback(context.ticker)
+            return result.model_copy(update={'next_checkpoint': checkpoint})
         completed = []
         async with aclosing(self._complete_rows(rows, self.gateway._app)) as batches:
             async for batch in batches:
@@ -491,7 +582,8 @@ class IbkrNewsAdapter:
                     result = self._result(context, batch, metadata)
                     recent = self._recent(context, batch)
                     await context.on_page(result.messages, observed_at=received,
-                                          checkpoint={**context.checkpoint, 'recent_sdk_articles': recent})
+                                          checkpoint={**context.checkpoint, 'recent_sdk_articles': recent},
+                                          validated_request_ids=metadata['validated_request_ids'])
                     self._ack_rows(context.ticker, batch, recent)
         result = self._result(context, completed, metadata)
         if context.on_page:
@@ -500,18 +592,37 @@ class IbkrNewsAdapter:
         return result
 
     async def _complete_rows(self, rows, app, gate=None):
-        async def complete(row):
+        async def download(row):
+            observation={}
+            token=_NEWS_BODY_TRACE.set(observation)
+            try:
+                return await download_inner(row,observation)
+            finally:
+                _NEWS_BODY_TRACE.reset(token)
+        async def download_inner(row,observation):
             async with self._article_slots:
                 if gate is not None:
                     gate.check()
-                work = asyncio.create_task(asyncio.to_thread(
-                    self.gateway._article, app, str(row['providerCode']), str(row['articleId'])))
+                work = asyncio.create_task(self._sdk(
+                    self.gateway._article, app, str(row['providerCode']), str(row['articleId']),_row_version(row)))
                 try:
                     kind, body = await asyncio.shield(work)
                 except asyncio.CancelledError:
                     await asyncio.gather(work, return_exceptions=True)
                     raise
-            return {**row, 'articleType': kind, **({'articleText': body} if body and kind == 0 else {})}
+            return kind,body,observation
+        async def complete(row):
+            key=(str(row['providerCode']),str(row['articleId']),_row_version(row))
+            task=self._downloads.get(key)
+            if task is None:
+                task=self._downloads[key]=asyncio.create_task(download(row))
+            try:
+                kind,body,observation=await asyncio.shield(task)
+                return {**row,'articleType':kind,'sdk_body':observation,
+                        **({'articleText':body} if body and kind==0 else {})}
+            finally:
+                if task.done() and self._downloads.get(key) is task:
+                    self._downloads.pop(key,None)
         pending = {asyncio.create_task(complete(row)) for row in rows}
         tasks = set(pending)
         failure = None
@@ -543,7 +654,7 @@ class IbkrNewsAdapter:
 
     def _ack_rows(self, ticker, rows, recent):
         def version(row):
-            return tuple(str(row.get(k, '')) for k in ('providerCode','articleId','time','headline','extraData','callback_at'))
+            return (str(row.get('providerCode')),str(row.get('articleId')),_row_version(row))
         acknowledged = {version(r) for r in rows}
         with self.gateway._stream_lock:
             remaining = [r for r in self.gateway._stream[ticker] if version(r) not in acknowledged]
@@ -552,6 +663,10 @@ class IbkrNewsAdapter:
             for r in remaining:
                 recent.pop(str(r['providerCode'])+':'+str(r['articleId']), None)
             self.gateway._delivered[ticker] = recent
+            for row in rows:
+                key=str(row['providerCode'])+':'+str(row['articleId'])
+                self.gateway._delivered_versions[ticker][key]=list(_row_version(row))
+            self.gateway._delivered_versions[ticker]={k:v for k,v in self.gateway._delivered_versions[ticker].items() if k in recent}
             self.gateway._stream[ticker] = remaining
 
     def _result(self, context, rows, metadata):
@@ -657,16 +772,28 @@ class IbkrNewsAdapter:
         try:
             while True:
                 with self.gateway._stream_lock:
-                    rows = [dict(row) for row in self.gateway._stream[context.ticker]]
+                    pending=[r for r in self.gateway._stream[context.ticker]
+                        if (str(r['providerCode'])+':'+str(r['articleId'])) not in self.gateway._delivered[context.ticker]
+                        or self.gateway._delivered_versions[context.ticker].get(str(r['providerCode'])+':'+str(r['articleId'])) != list(_row_version(r))]
+                    self.gateway._stream[context.ticker]=pending
+                    unique={}
+                    for row in pending:
+                        key=(str(row['providerCode']),str(row['articleId']),_row_version(row))
+                        if key not in unique or row.get('transport')=='tick_292':
+                            unique[key]=dict(row)
+                    rows=list(unique.values())
                 if not rows:
                     return
                 app = self.gateway._app
                 async with aclosing(self._complete_rows(rows, app, gate)) as batches:
                     async for batch in batches:
-                        received = min(datetime.fromisoformat(r['callback_at']) for r in batch if r.get('callback_at'))
-                        current = context.model_copy(update={'requested_at': utc_now()})
+                        stamps = [datetime.fromisoformat(r['callback_at']) for r in batch if r.get('callback_at')]
+                        received = min(stamps) if stamps else context.requested_at
+                        active = self._contexts.get(context.ticker)
+                        current_context = active[1] if active else context
+                        current = current_context.model_copy(update={'requested_at': utc_now()})
                         result = self._result(current, batch, {'provider_names': dict(app.providers)})
-                        await context.on_page(result.messages, observed_at=received, bootstrap=False)
+                        await current_context.on_page(result.messages, observed_at=received, bootstrap=False)
                         self._ack_rows(context.ticker, batch, self._recent(context, batch))
                 # A tick received while the prior batch was running still needs capture.
         except CollectionStopped:
@@ -680,8 +807,12 @@ class IbkrNewsAdapter:
         if isinstance(self.gateway, IbkrNewsGateway):
             self.gateway.on_news = None
         self._contexts.clear()
+        for task in self._callbacks.values():
+            task.cancel()
         await asyncio.gather(*self._callbacks.values(), return_exceptions=True)
+        await asyncio.gather(*self._downloads.values(),return_exceptions=True)
         self.gateway.close()
+        self._sdk_executor.shutdown(wait=True,cancel_futures=True)
 
 
 __all__ = [

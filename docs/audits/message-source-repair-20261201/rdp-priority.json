@@ -1,0 +1,38 @@
+{
+  "changes": [
+    {
+      "pid": 4546,
+      "name": "xrdp",
+      "before_nice": 0,
+      "after_nice": -5
+    },
+    {
+      "pid": 134971,
+      "name": "Xorg",
+      "before_nice": 0,
+      "after_nice": -5
+    },
+    {
+      "pid": 135137,
+      "name": "xrdp-chansrv",
+      "before_nice": 0,
+      "after_nice": -5
+    },
+    {
+      "pid": 135262,
+      "name": "xfce4-session",
+      "before_nice": 0,
+      "after_nice": -5
+    },
+    {
+      "pid": 135355,
+      "name": "xfwm4",
+      "before_nice": 0,
+      "after_nice": -5
+    }
+  ],
+  "cpu_weight": 500,
+  "sessions_restarted": false,
+  "chrome_restarted": false,
+  "active_rdp_connection_observed": false
+}

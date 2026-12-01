@@ -89,7 +89,7 @@ export default function BindingSettings({
                       "poll-state " + current.health_group.toLowerCase()
                     }
                   >
-                    {
+                    {current.countdown_state === "PAUSED" ? "已暂停" :
                       {
                         succeeded: "正常",
                         partial: "部分成功",

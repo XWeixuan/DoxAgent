@@ -1,0 +1,44 @@
+{
+  "secz_selection_unchanged": true,
+  "secz_count": 28,
+  "UAMY": {
+    "bindings": [
+      "access_newswire_massive",
+      "businesswire_massive",
+      "corporate_ir_press_releases",
+      "ibkr_news",
+      "sec_edgar",
+      "thefly_ticker_news",
+      "x_official_posts"
+    ],
+    "x_accounts": [
+      "nyse_uamy"
+    ]
+  },
+  "USAR": {
+    "bindings": [
+      "access_newswire_massive",
+      "barrons_ticker_news",
+      "benzinga_news",
+      "bloomberg_massive",
+      "businesswire_massive",
+      "corporate_ir_press_releases",
+      "finnhub_company_news",
+      "globenewswire_massive",
+      "google_news_search_rss",
+      "ibkr_news",
+      "investing_ticker_news",
+      "investorshub_ticker_news",
+      "prnewswire_massive",
+      "reuters_site_search",
+      "sec_edgar",
+      "thefly_ticker_news",
+      "tmx_newsfile_massive",
+      "x_official_posts",
+      "yahoo_finance_news"
+    ],
+    "x_accounts": [
+      "usarareearth"
+    ]
+  }
+}

@@ -526,7 +526,7 @@ def test_failed_market_diagnostic_never_blocks_shared_w3_loop(tmp_path):
             raise RuntimeError("market unavailable")
 
     runner = CodexW3AgentRunner(worker=Worker(), workspace=None, context_provider=None,
-                               journal=journal, prompt_root=tmp_path)
+                               journal=journal, prompt_root=tmp_path, market_enabled=True)
     runner.entry_enabled = lambda case: True
     gap = journal.gap
 

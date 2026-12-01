@@ -293,6 +293,7 @@ def compile_series(responses, *, now, hours=None, minutes=None, daily=False):
 class W3MarketPreparer:
     def __init__(self, store, settings, provider=None):
         self.store, self.settings = store, settings
+        self.enabled = getattr(settings, "w3_market_enabled", False)
         self.provider = provider or MarketProvider(settings)
         self.cases, self.fixed, self.tasks, self.fixed_locks = {}, {}, {}, {}
         self.gate = asyncio.Semaphore(2)
@@ -303,7 +304,7 @@ class W3MarketPreparer:
         self.fixed_tasks = {}
 
     def warm_fixed(self, ticker):
-        if self.closed or not getattr(self.settings, "ibkr_tws_enabled", False):
+        if not self.enabled or self.closed or not getattr(self.settings, "ibkr_tws_enabled", False):
             return
         previous = self.fixed_tasks.get(ticker)
         if previous is not None and not previous.done():
@@ -314,6 +315,8 @@ class W3MarketPreparer:
         task.add_done_callback(self.all_tasks.discard)
 
     async def request(self, ticker, bar, duration, venue="SMART", end=None):
+        if not self.enabled:
+            raise RuntimeError("W3 market snapshots disabled")
         if self.closed:
             raise RuntimeError("market preparer closed")
 
@@ -337,7 +340,7 @@ class W3MarketPreparer:
         return await asyncio.shield(pending)
 
     def start(self, manifest):
-        if self.closed or manifest.get("mode") == "OFFLINE_REPLAY":
+        if not self.enabled or self.closed or manifest.get("mode") == "OFFLINE_REPLAY":
             return
         self.loop = asyncio.get_running_loop()
         case = manifest["case_id"]
@@ -365,6 +368,8 @@ class W3MarketPreparer:
         return results, failures
 
     async def prepare_fixed(self, ticker):
+        if not self.enabled:
+            return
         async with self.fixed_locks.setdefault(ticker, asyncio.Lock()):
             now = datetime.now(UTC)
             cached = self.fixed.get(ticker)
@@ -406,6 +411,8 @@ class W3MarketPreparer:
                 }
 
     async def run(self, case):
+        if not self.enabled:
+            return
         state = self.cases[case]
         manifest = state["manifest"]
         ticker = manifest["ticker"]
@@ -476,6 +483,8 @@ class W3MarketPreparer:
         self.cases.pop(case, None)
 
     def view(self, manifest, args):
+        if not self.enabled:
+            return {"status": "DISABLED"}
         if manifest.get("mode") == "OFFLINE_REPLAY":
             return manifest.get("market_view") or {
                 "status": "UNAVAILABLE",

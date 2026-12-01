@@ -643,8 +643,6 @@ class GlobalPollScheduler:
                         },
                     )
                 )
-        elif source.source_id == "barrons_ticker_news":
-            units.append(("OTHER_HEAD", {}))
         elif (
             source.adapter_ref in {"builtin:newswire_rss", "builtin:newswire_rss@1"}
             and len(binding.source_parameters.get("rss_urls", [])) > 1
@@ -694,7 +692,10 @@ class GlobalPollScheduler:
                         ):
                             unit = "TAIL:" + query["query_key"]
                             old = state.units.get(unit, {}).get("checkpoint", {})
-                            if not old or any(
+                            revision = {k:e.get('head_revision') for k,e in head_cp.get('endpoints',{}).items()}
+                            tail_revision = {k:e.get('head_revision') for k,e in old.get('endpoints',{}).items()}
+                            changed = any(revision.values()) and revision != tail_revision
+                            if not old or changed or any(
                                 e.get("tail_pending") for e in old.get("endpoints", {}).values()
                             ):
                                 units.append(
@@ -702,8 +703,9 @@ class GlobalPollScheduler:
                                         unit,
                                         {
                                             "freeze_query_plan": True,
-                                            "query_plan_override": {**plan, "queries": [query]},
-                                            "checkpoint": old or head_cp,
+                                            "query_plan_override": {**plan, "queries": [query],
+                                                '_coverage_head_revision':revision},
+                                            "checkpoint": head_cp if changed else (old or head_cp),
                                         },
                                     )
                                 )

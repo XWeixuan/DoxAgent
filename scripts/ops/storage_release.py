@@ -381,7 +381,7 @@ def native_sdk_version(context, native):
 
 
 def build(repo, commit, root, kinds, *, sdk='doxagent-ibapi:approved-7d361219',
-          chrome='doxagent-chrome:approved-cc38be0a', resume_dependencies=False):
+          chrome='doxagent-chrome:approved-cc38be0a', resume_dependencies=False, reuse_dependencies=False):
     commit = run(['git','-C',str(repo),'rev-parse',commit+'^{commit}'])
     state = json.loads((root/'state.json').read_text()) if (root/'state.json').exists() else {}
     receipt = dict(commit=commit,images={},dependencies={},started=time.time())
@@ -475,6 +475,20 @@ def build(repo, commit, root, kinds, *, sdk='doxagent-ibapi:approved-7d361219',
             ('repair-agent','deploy/Dockerfile.initialization-repair-agent','repair-agent-deps','backend'),
         ):
             if kind not in required:continue
+            if reuse_dependencies:
+                # Explicit baseline rebuild: reuse only recorded source-free dependency
+                # stages, never an application/overlay image. The source-release
+                # definition aligns the pinned SDK without reinstalling other deps.
+                previous=state.get('dependencies',{}).get(kind)
+                if not previous:raise ValueError('recorded dependency unavailable: '+kind)
+                info=json.loads(run(['docker','image','inspect',previous['image']]))[0]
+                labels=info['Config'].get('Labels') or {}
+                if labels.get('doxagent.role')!='dependencies' or labels.get('doxagent.owner')!='doxagent':
+                    raise ValueError('baseline rebuild requires source-free dependencies')
+                check="from pathlib import Path; assert not Path('/app/src/doxagent').exists()"
+                subprocess.run(['docker','run','--rm','--network','none','--entrypoint','python',info['Id'],'-c',check],check=True)
+                dependencies[kind]=dict(previous,layers=info['RootFS']['Layers'])
+                continue
             text=(context/dockerfile).read_text()
             # Everything before the app-stage boundary is a stable dependency.
             boundary={'backend':'FROM backend-deps AS backend','site':'FROM site-deps AS site',
@@ -860,6 +874,8 @@ def main():
     parser.add_argument('--manifest',type=Path)
     parser.add_argument('--resume-dependencies',action='store_true',
                         help='resume a completed/cancelled dependency build from BuildKit cache; the write reserve still applies')
+    parser.add_argument('--reuse-dependencies',action='store_true',
+                        help='baseline rebuild from recorded source-free dependency images; align SDK in source-release')
     args=parser.parse_args()
     if args.command=='storage-status':
         path=args.root/'state.json';state=json.loads(path.read_text()) if path.exists() else {}
@@ -870,7 +886,7 @@ def main():
         state=json.loads(path.read_text()) if path.exists() else {}
         if args.command=='build':
             if not args.commit:parser.error('build requires an exact commit')
-            result=build(args.repo,args.commit,args.root,args.kind or ['backend','site','supervisor'],resume_dependencies=args.resume_dependencies)
+            result=build(args.repo,args.commit,args.root,args.kind or ['backend','site','supervisor'],resume_dependencies=args.resume_dependencies,reuse_dependencies=args.reuse_dependencies)
         elif args.command=='release':
             if not args.commit:parser.error('release requires an exact commit')
             result=release_components(args.root,state,args.repo,args.commit,args.component,

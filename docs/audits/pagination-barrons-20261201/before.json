@@ -1,0 +1,1716 @@
+{
+  "since": "2026-11-30T21:14:51.706462+00:00",
+  "at": "2026-11-30T21:14:51.706462+00:00",
+  "source_definitions": {
+    "digitimes_semiconductors": "site:auto",
+    "ctee_semiconductor": "builtin:ctee_semiconductor",
+    "spacenews_rss": "builtin:defense_public@1",
+    "calcalist_search": "builtin:defense_public@1",
+    "reuters_site_search": "builtin:reuters_site_search",
+    "x_official_posts": "builtin:x_official_stream@1",
+    "aviationweek_rss": "builtin:defense_public@1",
+    "airspaceforces_space": "builtin:defense_public@1",
+    "ans_nuclear_newswire": "builtin:energy_public@1",
+    "army_news_releases": "builtin:defense_public@1",
+    "army_news_rss": "builtin:defense_public@1",
+    "aviationweek_rocketlab": "builtin:defense_public@1",
+    "aws_platform_marketplace_rss": "builtin:newswire_rss",
+    "barrons_ticker_news": "site:auto",
+    "benzinga_news": "builtin:benzinga_news",
+    "breakingdefense_space": "builtin:defense_public@1",
+    "canary_media": "builtin:energy_public@1",
+    "crn_cloud_security_datacenter": "builtin:technology_public@1",
+    "darpa_news": "builtin:technology_public@1",
+    "data_center_frontier": "builtin:energy_public@1",
+    "dcd_energy_ticker": "builtin:energy_public@1",
+    "dcd_infrastructure_rss": "builtin:energy_public@1",
+    "defensescoop_drones": "builtin:defense_public@1",
+    "defensescoop_space": "builtin:defense_public@1",
+    "digitimes_tw_rss": "builtin:digitimes_tw_rss",
+    "dod_contracts": "builtin:defense_public@1",
+    "dod_releases": "builtin:defense_public@1",
+    "doe_energy_news": "builtin:energy_public@1",
+    "enterprise_apps_official_rss": "builtin:newswire_rss",
+    "etnews_rss": "builtin:etnews_rss",
+    "finnhub_company_news": "builtin:finnhub_company_news",
+    "ibkr_news": "builtin:ibkr_news",
+    "investing_ticker_news": "site:auto",
+    "investorshub_ticker_news": "site:auto",
+    "ionq_nautilus_rss": "builtin:newswire_rss",
+    "ionq_quantum_actors_rss": "builtin:newswire_rss",
+    "iridium_press_releases": "builtin:defense_public@1",
+    "lakehouse_platform_official_rss": "builtin:newswire_rss",
+    "nasa_2026_releases": "builtin:defense_public@1",
+    "national_quantum_initiative": "builtin:energy_public@1",
+    "nbis_official_actor_rss": "builtin:newswire_rss",
+    "nist_news": "builtin:energy_public@1",
+    "nrc_event_notifications": "builtin:energy_public@1",
+    "nrc_news_releases": "builtin:energy_public@1",
+    "nro_press_releases": "builtin:energy_public@1",
+    "nsf_news": "builtin:energy_public@1",
+    "optical_systems_official_rss": "builtin:newswire_rss",
+    "power_engineering_energy": "builtin:energy_public@1",
+    "power_magazine_energy": "builtin:energy_public@1",
+    "quantum_computing_report": "builtin:technology_public@1",
+    "quantum_insider": "builtin:technology_public@1",
+    "register_software_cloud_security": "builtin:technology_public@1",
+    "sdxcentral_news": "builtin:technology_public@1",
+    "sec_edgar": "builtin:sec_edgar@1",
+    "shephard_uncrewed": "builtin:defense_public@1",
+    "siliconangle_ai": "builtin:technology_public@1",
+    "siliconangle_software": "builtin:technology_public@1",
+    "spacecom_launches": "builtin:defense_public@1",
+    "ssc_newsroom": "builtin:defense_public@1",
+    "thefly_ticker_news": "builtin:thefly_public@1",
+    "thelec_semiconductors_rss": "builtin:thelec_semiconductors_rss",
+    "trendforce_news": "site:auto",
+    "trendforce_press_releases": "site:auto",
+    "unmannedairspace_counteruas": "builtin:defense_public@1",
+    "utility_dive": "builtin:energy_public@1",
+    "venturebeat_ai": "builtin:technology_public@1",
+    "venturebeat_software": "builtin:technology_public@1",
+    "wccftech_hardware": "builtin:technology_public@1",
+    "world_nuclear_news": "builtin:energy_public@1",
+    "yahoo_finance_news": "builtin:yahoo_finance_news",
+    "businesswire_massive": "builtin:newswire_massive@1",
+    "prnewswire_massive": "builtin:newswire_massive@1",
+    "globenewswire_massive": "builtin:newswire_massive@1",
+    "access_newswire_massive": "builtin:newswire_massive@1",
+    "tmx_newsfile_massive": "builtin:newswire_massive@1",
+    "bloomberg_massive": "builtin:newswire_massive@1",
+    "theblock_crypto": "builtin:technology_public@1",
+    "coindesk_crypto": "builtin:technology_public@1",
+    "rg_prediction_markets": "builtin:technology_public@1",
+    "unchained_crypto": "builtin:technology_public@1",
+    "decrypt_crypto": "builtin:technology_public@1",
+    "cointelegraph_crypto": "builtin:technology_public@1",
+    "bankingdive_fintech": "builtin:technology_public@1",
+    "bleepingcomputer_crypto": "builtin:technology_public@1",
+    "sbcamericas_prediction_markets": "builtin:technology_public@1",
+    "ledgerinsights_news": "builtin:technology_public@1",
+    "thedefiant_fintech_regulation": "builtin:technology_public@1",
+    "cftc_trading_rules": "builtin:technology_public@1",
+    "cftc_press_releases": "builtin:technology_public@1",
+    "occ_newsroom": "builtin:technology_public@1",
+    "fda_release": "builtin:technology_public@1",
+    "endpoints_biopharma": "builtin:technology_public@1",
+    "fiercebiotech_biotech": "builtin:technology_public@1",
+    "stat_biotech_trials": "builtin:technology_public@1",
+    "hkex_akeso": "builtin:technology_public@1",
+    "akeso_press_releases": "builtin:technology_public@1",
+    "taiho_press_releases": "builtin:technology_public@1",
+    "ash_cullinan": "builtin:technology_public@1",
+    "aes_abstract_search": "builtin:technology_public@1",
+    "google_news_search_rss": "builtin:google_news_search_rss",
+    "huggingnews_rss": "builtin:huggingnews_rss",
+    "quantum_zeitgeist": "builtin:technology_public@1",
+    "technews_hardware": "builtin:technology_public@1",
+    "tomshardware_rss": "builtin:tomshardware_rss",
+    "sec_crypto_newsroom": "builtin:technology_public@1",
+    "marketsmedia_exchanges": "builtin:technology_public@1",
+    "sifma_advocacy_press": "builtin:technology_public@1",
+    "exchange_infrastructure_press": "builtin:technology_public@1",
+    "tzero_press_releases": "builtin:technology_public@1",
+    "corporate_ir_press_releases": "builtin:corporate_ir@1"
+  },
+  "barrons_bindings": [
+    {
+      "ticker": "BE",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "CEG",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "COHR",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "INTC",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "IONQ",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "MU",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "NBIS",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "ONDS",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "RKLB",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "SNOW",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "COIN",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "SECZ",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "USAR",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "UAMY",
+      "enabled": false,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    },
+    {
+      "ticker": "ALM",
+      "enabled": true,
+      "polling": {
+        "active_windows": [],
+        "alert_after_seconds": 1800,
+        "enabled": true,
+        "target_interval_seconds": 20,
+        "tolerance_ratio": 0.1
+      }
+    }
+  ],
+  "units": [
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "BE",
+      "binding_id": "BE:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:40.493644+00:00",
+      "last_capture_at": "2026-11-30T21:14:39.992000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "BE",
+      "binding_id": "BE:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "failed",
+      "last_error_code": "site_queue_timeout",
+      "last_success_at": "2026-11-30T21:14:18.903024+00:00",
+      "last_capture_at": "2026-11-30T21:14:18.752222+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "CEG",
+      "binding_id": "CEG:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:49.459609+00:00",
+      "last_capture_at": "2026-11-30T21:14:49.001000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "CEG",
+      "binding_id": "CEG:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:48.965225+00:00",
+      "last_capture_at": "2026-11-30T21:14:48.410000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "COHR",
+      "binding_id": "COHR:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "failed",
+      "last_error_code": "site_queue_timeout",
+      "last_success_at": "2026-11-30T21:14:14.874428+00:00",
+      "last_capture_at": "2026-11-30T21:14:14.739558+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "COHR",
+      "binding_id": "COHR:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:43.655685+00:00",
+      "last_capture_at": "2026-11-30T21:14:43.098000+00:00"
+    },
+    {
+      "source_id": "ctee_semiconductor",
+      "ticker": "COHR",
+      "binding_id": "COHR:ctee_semiconductor",
+      "unit": "SHARED",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:41.676376+00:00",
+      "last_capture_at": "2026-11-30T21:14:41.347000+00:00"
+    },
+    {
+      "source_id": "ctee_semiconductor",
+      "ticker": "NBIS",
+      "binding_id": "NBIS:ctee_semiconductor",
+      "unit": "SHARED",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:41.676376+00:00",
+      "last_capture_at": "2026-11-30T21:14:41.347000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "INTC",
+      "binding_id": "INTC:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "failed",
+      "last_error_code": "site_queue_timeout",
+      "last_success_at": "2026-11-30T21:14:19.555338+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.512479+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "INTC",
+      "binding_id": "INTC:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.273013+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.682000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "MU",
+      "binding_id": "MU:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.207765+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.743000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "MU",
+      "binding_id": "MU:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:50.549838+00:00",
+      "last_capture_at": "2026-11-30T21:14:50.163000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "NBIS",
+      "binding_id": "NBIS:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "failed",
+      "last_error_code": "site_queue_timeout",
+      "last_success_at": "2026-11-30T21:14:20.821670+00:00",
+      "last_capture_at": "2026-11-30T21:14:20.799656+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "NBIS",
+      "binding_id": "NBIS:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:40.890779+00:00",
+      "last_capture_at": "2026-11-30T21:14:40.294000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "ONDS",
+      "binding_id": "ONDS:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:41.817463+00:00",
+      "last_capture_at": "2026-11-30T21:14:41.335000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "ONDS",
+      "binding_id": "ONDS:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.949614+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.278000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "RKLB",
+      "binding_id": "RKLB:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:47.395144+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.855000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "RKLB",
+      "binding_id": "RKLB:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:49.667208+00:00",
+      "last_capture_at": "2026-11-30T21:14:49.395000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "SNOW",
+      "binding_id": "SNOW:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "partial",
+      "last_error_code": "UNPROVEN_LISTING",
+      "last_success_at": "2026-11-30T21:14:13.712844+00:00",
+      "last_capture_at": "2026-11-30T21:14:13.682315+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "SNOW",
+      "binding_id": "SNOW:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:48.467234+00:00",
+      "last_capture_at": "2026-11-30T21:14:48.022000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "IONQ",
+      "binding_id": "IONQ:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "failed",
+      "last_error_code": "site_queue_timeout",
+      "last_success_at": "2026-11-30T21:14:17.971982+00:00",
+      "last_capture_at": "2026-11-30T21:14:17.920288+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "IONQ",
+      "binding_id": "IONQ:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "failed",
+      "last_error_code": "site_queue_timeout",
+      "last_success_at": "2026-11-30T21:14:17.597159+00:00",
+      "last_capture_at": "2026-11-30T21:14:17.585265+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "BE",
+      "binding_id": "BE:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "CEG",
+      "binding_id": "CEG:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "COHR",
+      "binding_id": "COHR:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "INTC",
+      "binding_id": "INTC:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "MU",
+      "binding_id": "MU:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "NBIS",
+      "binding_id": "NBIS:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "ONDS",
+      "binding_id": "ONDS:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "RKLB",
+      "binding_id": "RKLB:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "SNOW",
+      "binding_id": "SNOW:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "BE",
+      "binding_id": "BE:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "CEG",
+      "binding_id": "CEG:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "COHR",
+      "binding_id": "COHR:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "INTC",
+      "binding_id": "INTC:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "MU",
+      "binding_id": "MU:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "NBIS",
+      "binding_id": "NBIS:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "ONDS",
+      "binding_id": "ONDS:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "RKLB",
+      "binding_id": "RKLB:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "SNOW",
+      "binding_id": "SNOW:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "BE",
+      "binding_id": "BE:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "CEG",
+      "binding_id": "CEG:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "COHR",
+      "binding_id": "COHR:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "INTC",
+      "binding_id": "INTC:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "MU",
+      "binding_id": "MU:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "NBIS",
+      "binding_id": "NBIS:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "ONDS",
+      "binding_id": "ONDS:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "RKLB",
+      "binding_id": "RKLB:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "SNOW",
+      "binding_id": "SNOW:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "BE",
+      "binding_id": "BE:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "CEG",
+      "binding_id": "CEG:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "COHR",
+      "binding_id": "COHR:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "INTC",
+      "binding_id": "INTC:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "MU",
+      "binding_id": "MU:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "NBIS",
+      "binding_id": "NBIS:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "ONDS",
+      "binding_id": "ONDS:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "RKLB",
+      "binding_id": "RKLB:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "SNOW",
+      "binding_id": "SNOW:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "BE",
+      "binding_id": "BE:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "CEG",
+      "binding_id": "CEG:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "COHR",
+      "binding_id": "COHR:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "INTC",
+      "binding_id": "INTC:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "MU",
+      "binding_id": "MU:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "NBIS",
+      "binding_id": "NBIS:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "ONDS",
+      "binding_id": "ONDS:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "RKLB",
+      "binding_id": "RKLB:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "SNOW",
+      "binding_id": "SNOW:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "BE",
+      "binding_id": "BE:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.356747+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.348646+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "CEG",
+      "binding_id": "CEG:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.356747+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.348646+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "COHR",
+      "binding_id": "COHR:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.356747+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.348646+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "INTC",
+      "binding_id": "INTC:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.356747+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.348646+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "IONQ",
+      "binding_id": "IONQ:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.356747+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.348646+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "MU",
+      "binding_id": "MU:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.356747+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.348646+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "NBIS",
+      "binding_id": "NBIS:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.356747+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.348646+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "ONDS",
+      "binding_id": "ONDS:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.356747+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.348646+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "RKLB",
+      "binding_id": "RKLB:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.356747+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.348646+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "SNOW",
+      "binding_id": "SNOW:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.356747+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.348646+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "BE",
+      "binding_id": "BE:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_error_code": "BLOOMBERG_LATEST_FAILED",
+      "last_success_at": "2026-11-30T21:13:57.557702+00:00",
+      "last_capture_at": "2026-11-30T21:13:57.506304+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "CEG",
+      "binding_id": "CEG:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_error_code": "BLOOMBERG_LATEST_FAILED",
+      "last_success_at": "2026-11-30T21:13:57.557702+00:00",
+      "last_capture_at": "2026-11-30T21:13:57.506304+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "COHR",
+      "binding_id": "COHR:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_error_code": "BLOOMBERG_LATEST_FAILED",
+      "last_success_at": "2026-11-30T21:13:57.557702+00:00",
+      "last_capture_at": "2026-11-30T21:13:57.506304+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "INTC",
+      "binding_id": "INTC:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_error_code": "BLOOMBERG_LATEST_FAILED",
+      "last_success_at": "2026-11-30T21:13:57.557702+00:00",
+      "last_capture_at": "2026-11-30T21:13:57.506304+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "IONQ",
+      "binding_id": "IONQ:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_error_code": "BLOOMBERG_LATEST_FAILED",
+      "last_success_at": "2026-11-30T21:13:57.557702+00:00",
+      "last_capture_at": "2026-11-30T21:13:57.506304+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "MU",
+      "binding_id": "MU:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_error_code": "BLOOMBERG_LATEST_FAILED",
+      "last_success_at": "2026-11-30T21:13:57.557702+00:00",
+      "last_capture_at": "2026-11-30T21:13:57.506304+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "NBIS",
+      "binding_id": "NBIS:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_error_code": "BLOOMBERG_LATEST_FAILED",
+      "last_success_at": "2026-11-30T21:13:57.557702+00:00",
+      "last_capture_at": "2026-11-30T21:13:57.506304+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "ONDS",
+      "binding_id": "ONDS:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_error_code": "BLOOMBERG_LATEST_FAILED",
+      "last_success_at": "2026-11-30T21:13:57.557702+00:00",
+      "last_capture_at": "2026-11-30T21:13:57.506304+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "RKLB",
+      "binding_id": "RKLB:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_error_code": "BLOOMBERG_LATEST_FAILED",
+      "last_success_at": "2026-11-30T21:13:57.557702+00:00",
+      "last_capture_at": "2026-11-30T21:13:57.506304+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "SNOW",
+      "binding_id": "SNOW:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_error_code": "BLOOMBERG_LATEST_FAILED",
+      "last_success_at": "2026-11-30T21:13:57.557702+00:00",
+      "last_capture_at": "2026-11-30T21:13:57.506304+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "IONQ",
+      "binding_id": "IONQ:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "IONQ",
+      "binding_id": "IONQ:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "IONQ",
+      "binding_id": "IONQ:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "IONQ",
+      "binding_id": "IONQ:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "IONQ",
+      "binding_id": "IONQ:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "COIN",
+      "binding_id": "COIN:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:42.251974+00:00",
+      "last_capture_at": "2026-11-30T21:14:41.650000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "COIN",
+      "binding_id": "COIN:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:43.619556+00:00",
+      "last_capture_at": "2026-11-30T21:14:42.834000+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "COIN",
+      "binding_id": "COIN:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "COIN",
+      "binding_id": "COIN:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.356747+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.348646+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "COIN",
+      "binding_id": "COIN:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_error_code": "BLOOMBERG_LATEST_FAILED",
+      "last_success_at": "2026-11-30T21:13:57.557702+00:00",
+      "last_capture_at": "2026-11-30T21:13:57.506304+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "COIN",
+      "binding_id": "COIN:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "COIN",
+      "binding_id": "COIN:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "COIN",
+      "binding_id": "COIN:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "COIN",
+      "binding_id": "COIN:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "CGEM",
+      "binding_id": "CGEM:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "PRAX",
+      "binding_id": "PRAX:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "RGNX",
+      "binding_id": "RGNX:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "XENE",
+      "binding_id": "XENE:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "CGEM",
+      "binding_id": "CGEM:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "PRAX",
+      "binding_id": "PRAX:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "RGNX",
+      "binding_id": "RGNX:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "XENE",
+      "binding_id": "XENE:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "CGEM",
+      "binding_id": "CGEM:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "PRAX",
+      "binding_id": "PRAX:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "RGNX",
+      "binding_id": "RGNX:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "XENE",
+      "binding_id": "XENE:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "CGEM",
+      "binding_id": "CGEM:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "PRAX",
+      "binding_id": "PRAX:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "RGNX",
+      "binding_id": "RGNX:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "XENE",
+      "binding_id": "XENE:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "CGEM",
+      "binding_id": "CGEM:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "PRAX",
+      "binding_id": "PRAX:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "RGNX",
+      "binding_id": "RGNX:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "XENE",
+      "binding_id": "XENE:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "SECZ",
+      "binding_id": "SECZ:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "SECZ",
+      "binding_id": "SECZ:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.356747+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.348646+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "SECZ",
+      "binding_id": "SECZ:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_error_code": "BLOOMBERG_LATEST_FAILED",
+      "last_success_at": "2026-11-30T21:13:57.557702+00:00",
+      "last_capture_at": "2026-11-30T21:13:57.506304+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "SECZ",
+      "binding_id": "SECZ:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "SECZ",
+      "binding_id": "SECZ:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "SECZ",
+      "binding_id": "SECZ:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "SECZ",
+      "binding_id": "SECZ:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "SECZ",
+      "binding_id": "SECZ:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.539366+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.089000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "SECZ",
+      "binding_id": "SECZ:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:47.461498+00:00",
+      "last_capture_at": "2026-11-30T21:14:47.195000+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "USAR",
+      "binding_id": "USAR:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "failed",
+      "last_error_code": "site_queue_timeout",
+      "last_success_at": "2026-11-30T21:14:23.335883+00:00",
+      "last_capture_at": "2026-11-30T21:14:23.221313+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "USAR",
+      "binding_id": "USAR:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:39.533321+00:00",
+      "last_capture_at": "2026-11-30T21:14:39.105000+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "UAMY",
+      "binding_id": "UAMY:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "ticker": "USAR",
+      "binding_id": "USAR:access_newswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:26.628904+00:00",
+      "last_capture_at": "2026-11-30T21:14:26.376197+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "USAR",
+      "binding_id": "USAR:bloomberg_massive",
+      "unit": "WIRE:realtime",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:45.356747+00:00",
+      "last_capture_at": "2026-11-30T21:14:45.348646+00:00"
+    },
+    {
+      "source_id": "bloomberg_massive",
+      "ticker": "USAR",
+      "binding_id": "USAR:bloomberg_massive",
+      "unit": "WIRE:latest",
+      "status": "failed",
+      "last_error_code": "BLOOMBERG_LATEST_FAILED",
+      "last_success_at": "2026-11-30T21:13:57.557702+00:00",
+      "last_capture_at": "2026-11-30T21:13:57.506304+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "UAMY",
+      "binding_id": "UAMY:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "businesswire_massive",
+      "ticker": "USAR",
+      "binding_id": "USAR:businesswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:19.960845+00:00",
+      "last_capture_at": "2026-11-30T21:14:19.954852+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "USAR",
+      "binding_id": "USAR:globenewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:27.541471+00:00",
+      "last_capture_at": "2026-11-30T21:14:27.520317+00:00"
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "ticker": "USAR",
+      "binding_id": "USAR:globenewswire_massive",
+      "unit": "WIRE:all",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:44.444941+00:00",
+      "last_capture_at": "2026-11-30T21:14:44.443087+00:00"
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "ticker": "USAR",
+      "binding_id": "USAR:prnewswire_massive",
+      "unit": "WIRE:listing",
+      "status": "succeeded",
+      "last_error_code": null,
+      "last_success_at": "2026-11-30T21:14:46.971317+00:00",
+      "last_capture_at": "2026-11-30T21:14:46.968112+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "ALM",
+      "binding_id": "ALM:barrons_ticker_news",
+      "unit": "HEAD",
+      "status": "failed",
+      "last_error_code": "site_queue_timeout",
+      "last_success_at": "2026-11-30T21:14:15.249831+00:00",
+      "last_capture_at": "2026-11-30T21:14:15.248233+00:00"
+    },
+    {
+      "source_id": "barrons_ticker_news",
+      "ticker": "ALM",
+      "binding_id": "ALM:barrons_ticker_news",
+      "unit": "OTHER_HEAD",
+      "status": "failed",
+      "last_error_code": "site_queue_timeout",
+      "last_success_at": "2026-11-30T21:14:14.885675+00:00",
+      "last_capture_at": "2026-11-30T21:14:14.885004+00:00"
+    }
+  ],
+  "cycles": []
+}

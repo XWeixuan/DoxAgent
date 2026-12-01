@@ -90,6 +90,7 @@ class SiteAccessTransport:
                 status_code=result.status_code,
                 latency_ms=int((time.monotonic() - started) * 1000),
                 reason=reason,
+                request_started_at=physical_request_started_at(result),
                 response_bytes=len(result.body.encode("utf-8")),
                 retry_after_seconds=_retry_seconds(result),
                 transient_hint=result.disposition.value
@@ -148,6 +149,7 @@ class SiteAccessBrowserReader:
                 result.body,
                 result.status_code or 0,
                 _reason(result),
+                request_started_at=physical_request_started_at(result),
             ),
             metadata,
         )
@@ -209,3 +211,18 @@ def _trace(result: AccessResult, phase: str) -> dict[str, object]:
 
 
 __all__ = ["SiteAccessBrowserReader", "SiteAccessTransport"]
+
+
+def physical_request_started_at(result: AccessResult) -> str | None:
+    """Earliest owner-observed wire send; admission and RPC times are not sends."""
+    if result.served_from_shared_capture:
+        return None
+    stamps = []
+    for attempt in [result, *result.attempts]:
+        for key, value in attempt.stage_timings.items():
+            if (key == "request_started_epoch_ms" or
+                (key.startswith("request_") and key.endswith("_started_epoch_ms")
+                 and key.split("_")[1].isdigit())):
+                if isinstance(value, (int, float)) and value > 0:
+                    stamps.append(value)
+    return datetime.fromtimestamp(min(stamps) / 1000, UTC).isoformat() if stamps else None

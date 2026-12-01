@@ -1906,7 +1906,7 @@ class SiteStrategyService:
 
     async def _execute_uncached(self, request: AccessRequest, *, resolved=None) -> AccessResult:
         resolved = resolved or await registry_io(self._resolve_request, request)
-        if (resolved.enabled and resolved.site_id == "reuters"
+        if (resolved.enabled and resolved.site_id in {"reuters", "investing"}
                 and request.purpose in {SitePurpose.CRAWLER, SitePurpose.BODY}
                 and request.mode is not AccessMode.HTTP_PUBLIC
                 and not any(k.startswith(("_maintenance", "_recovery")) for k in request.recipe_parameters)):
@@ -1938,7 +1938,8 @@ class SiteStrategyService:
                             sum(limit for _, limit, _ in members)) if len(members) > 1
                             else min(resolved.access.max_concurrency, members[0][1])),
                         "min_interval_ms": max(scope.verification_plan.get("min_parallel_interval_ms", 0),
-                            self.budgets.joint.combined_interval_ms(
+                            resolved.access.min_interval_ms if scope.source_id == 'investing_ticker_news'
+                            else self.budgets.joint.combined_interval_ms(
                                 resolved.access.min_interval_ms, members))})})
                     if request.purpose is SitePurpose.BODY and not parallel_source_runtime(scope, request.purpose):
                         # Same aggregate clock/slots, existing BODY route and auth
@@ -2086,6 +2087,7 @@ class SiteStrategyService:
         risk_failures = 0
         unavailable = 0
         auth_missing = 0
+        unknown_denial = None
         maintenance_blocked = 0
         runtime_failure = None
         pending_result = None
@@ -2453,6 +2455,7 @@ class SiteStrategyService:
                 )
             if category is FailureCategory.AUTH_OR_ACCESS_UNKNOWN:
                 if request.purpose is SitePurpose.CRAWLER and response.status_code == 403:
+                    unknown_denial=(combination,profile,egress,response,reason)
                     await self.health.mark_unknown_denial(
                         resolved.runtime_key,
                         combination.combination_id,
@@ -2657,6 +2660,11 @@ class SiteStrategyService:
         elif runtime_failure:
             disposition = AccessDisposition.SERVICE_UNAVAILABLE
             category, reason = runtime_failure
+        elif unknown_denial is not None:
+            combination,profile,egress,response,reason=unknown_denial
+            denied=self._result_from_response(request,resolved,combination,profile,egress,response,
+                AccessDisposition.ACCESS_EXHAUSTED,FailureCategory.AUTH_OR_ACCESS_UNKNOWN,reason,attempts,started)
+            return denied.model_copy(update={'retry_not_before':next_retry})
         else:
             disposition = AccessDisposition.SERVICE_UNAVAILABLE
             category = FailureCategory.EGRESS_UNAVAILABLE

@@ -260,9 +260,10 @@ def parse_barrons_ticker_listing(html: str, *, ticker: str, now: datetime) -> li
         host = (parsed.hostname or "").removeprefix("www.")
         if parsed.scheme != "https" or host not in _DJ_PUBLISHERS:
             continue
-        if not re.search(r"/(?:articles|story|news)/[^/]+", parsed.path):
+        if not re.search(r"/(?:articles|story|news|press-release)/[^/]+", parsed.path):
             continue
         is_barrons = host == "barrons.com"
+        is_press = is_barrons and parsed.path.startswith('/press-release/')
         if wrapped:
             section = next(
                 (
@@ -272,9 +273,12 @@ def parse_barrons_ticker_listing(html: str, *, ticker: str, now: datetime) -> li
                 ),
                 None,
             )
-            if section not in {"barrons", "other"}:
+            if section not in {"barrons", "other", "press"}:
                 continue
-            if is_barrons != (section == "barrons"):
+            if section == 'press':
+                if not is_press:
+                    continue
+            elif is_press or is_barrons != (section == "barrons"):
                 continue
         # Other publishers are admitted only under the explicitly labelled Dow Jones section.
         under_other = any(
@@ -345,20 +349,20 @@ def parse_barrons_ticker_listing(html: str, *, ticker: str, now: datetime) -> li
             payload={
                 "listing": "barrons_ticker",
                 "ticker": ticker,
-                "section": "barrons" if is_barrons else "other_dow_jones",
+                "section": "press_releases" if is_press else "barrons" if is_barrons else "other_dow_jones",
             },
         )
     if not rows:
         if candidate_count:
             return []
         expected_sections = set((scope.get("data-feed-channels") or "barrons,other").split(","))
-        if (expected_sections and expected_sections <= {"barrons", "other"}
+        if (expected_sections and expected_sections <= {"barrons", "other", "press"}
             and scope.get("data-barrons-feed") == "complete" and {
             node.get("data-dj-section")
             for node in wrapped
             if node.get("data-feed-complete") == "true"
         } == expected_sections):
-            return []  # Both native tab contracts succeeded, with no eligible stories.
+            return []  # Requested native tabs succeeded, with no eligible stories.
         raise RuntimeError("barrons_ticker_news_empty_or_changed")
     return list(rows.values())
 
@@ -383,60 +387,10 @@ class IndustryListingAdapter:
             self._public_clients=PublisherClients(session=self._public_session)
         return await self._public_clients.request(urlparse(url).hostname,'GET',url,**options)
 
-    async def _barrons_http(self, context):
-        from .barrons_sources import render_news_feeds
-        from .schema import utc_now
-
-        channel = {"HEAD": "Barrons", "OTHER_HEAD": "BarronsDowJonesNetwork"}.get(
-            context.acquisition_unit
-        )
-        if channel is None:
-            return None
-        url = (
-            "https://www.barrons.com/market-data/api/news?channel="
-            + channel
-            + "&chartingSymbol=stock%2F%2F%2F"
-            + quote(context.ticker.lower(), safe="")
-            + "&pageNumber=0&count=40&_=" + str(time.time_ns())
-        )
-        async with context.request_permit():
-            response = await self._public_get(
-                url,
-                proxy=HTTP_EGRESSES["us-standard-5"],
-                timeout=8,
-                allow_redirects=False,
-                headers={"Cache-Control": "no-cache"},
-            )
-            received = utc_now()
-            event=getattr(response,'bus_request_event',None)
-            if event is not None:
-                event.update(
-                    response_received_at=received.isoformat(),
-                    status_code=response.status_code,
-                    validators={
-                        k: response.headers[k]
-                        for k in ("date", "age", "etag", "last-modified")
-                        if k in response.headers
-                    },
-                )
-        html = render_news_feeds(
-            [{"status": response.status_code, "text": response.text}], channels=[channel]
-        )
-        messages = parse_barrons_ticker_listing(
-            html, ticker=context.ticker, now=context.requested_at
-        )
-        return PollResult(
-            messages=messages,
-            window_coverage="PARTIAL" if context.window_start else "COMPLETE",
-            acquisition_metadata={
-                "listing_variant": "barrons",
-                "listing_transport": "public_json",
-                "channel": channel,
-                "listing_received_at": received.isoformat(),
-            },
-        )
-
     async def _get(self, context: PollContext | SharedPollContext, url: str) -> PollResult:
+        if self.variant == 'barrons':
+            from .barrons_listing import poll
+            return await poll(self, context, url)
         deadline = time.monotonic() + 45
         if self.variant in {'trendforce_press', 'trendforce_news'} and time.monotonic() >= self._public_retry_at:
             try:
@@ -453,15 +407,6 @@ class IndustryListingAdapter:
                     acquisition_metadata={'listing_url':url,'listing_variant':self.variant,'listing_transport':'public_http'})
             except Exception:
                 self._public_retry_at = time.monotonic()+60
-        if self.variant == "barrons" and isinstance(context, PollContext):
-            try:
-                result = await self._barrons_http(context) if time.monotonic() >= self._public_retry_at else None
-                if result is not None:
-                    self._public_retry_at = 0.0
-                    return result
-            except Exception:
-                # One existing identity-browser fallback; no exit rotation or retry cascade.
-                self._public_retry_at = time.monotonic() + 60
         if self.browser is None:
             raise RuntimeError("publisher listing requires Site Access browser")
         try:
@@ -479,11 +424,6 @@ class IndustryListingAdapter:
                     if self.variant == "digitimes":
                         from doxagent.site_strategy.schema import AccessMode
                         recipe_options["mode"] = AccessMode.HTTP_PUBLIC
-                    if self.variant == "barrons" and isinstance(context, PollContext):
-                        channel = {"HEAD":"Barrons", "OTHER_HEAD":"BarronsDowJonesNetwork"}.get(
-                            context.acquisition_unit)
-                        if channel:
-                            recipe_options["recipe_parameters"] = {"channel":channel}
                     status, final_url, _headers, html = await self.browser.get(
                         url,
                         operation_id=f"{run_id}:{self.variant}" + (":canonical" if hop else ""),
@@ -534,7 +474,7 @@ class IndustryListingAdapter:
                 "canonical_redirects": canonical_redirects,
                 **({"validated_request_ids": [e["physical_request_id"] for e in events[event_offset:]
                     if e.get("status_code")==200 and e.get("role", "listing")=="listing"]}
-                   if canonical_redirects and events is not None else {}),
+                   if (canonical_redirects or self.variant == "barrons") and events is not None else {}),
                 "listing_variant": (
                     "trendforce_press" if "/presscenter/news" in url else self.variant
                 ),
@@ -694,6 +634,18 @@ class SharedFeedAdapter:
         raise RuntimeError("shared publisher feed requires poll_shared")
 
     async def poll_shared(self, context: SharedPollContext) -> PollResult:
+        from .publisher_http import RESPONSE_LIMIT
+
+        # Full-content RSS is much larger after HTTP decompression. The same
+        # bounded budget must govern transport and the post-fetch XML check.
+        limit = 8 * 1024 * 1024 if context.source.source_id == 'tomshardware_rss' else 2_000_000
+        token = RESPONSE_LIMIT.set(limit)
+        try:
+            return await self._poll_shared(context, limit)
+        finally:
+            RESPONSE_LIMIT.reset(token)
+
+    async def _poll_shared(self, context: SharedPollContext, size_limit: int) -> PollResult:
         source = context.source
         if not source.entry_url or not source.content_language:
             raise RuntimeError("shared publisher feed URL/language is missing")
@@ -727,8 +679,10 @@ class SharedFeedAdapter:
                             from .publisher_http import PublisherHttpx
                             client = PublisherHttpx(proxy=str(route_proxy), timeout=12)
                             self._route_clients[str(route_proxy)] = client
-                        return await client.get(source.entry_url, timeout=timeout)
-                    return await self.client.get(source.entry_url, timeout=timeout)
+                        get=client.get_toms_rss if source.source_id=='tomshardware_rss' else client.get
+                        return await get(source.entry_url, timeout=timeout)
+                    get=(getattr(self.client,'get_toms_rss',self.client.get) if source.source_id=='tomshardware_rss' else self.client.get)
+                    return await get(source.entry_url, timeout=timeout)
 
                 transport_errors = (
                     TimeoutError,
@@ -740,7 +694,7 @@ class SharedFeedAdapter:
                         send, selected_routes, transport_errors,
                     )
                     status = response.status_code
-                    body = response.text
+                    body = response.extensions.get('compact_rss',response.text)
                 except transport_errors:
                     if not browser_fallback:
                         raise
@@ -765,11 +719,13 @@ class SharedFeedAdapter:
                         )
                     if status != 200:
                         raise RuntimeError(f"publisher_browser_feed_http_{status}")
-                    body = normalize_browser_feed(body)
+                    body = normalize_browser_feed(body, max_bytes=size_limit)
                     route_used = "managed_browser"
         if route_used != "managed_browser":
             response.raise_for_status()
-        if len(body.encode("utf-8")) > 2_000_000:
+        # This full-content feed naturally exceeds 2 MB; retain a bounded,
+        # source-specific limit without truncating XML or dropping articles.
+        if len(body.encode("utf-8")) > size_limit:
             raise RuntimeError("publisher_feed_exceeds_size_limit")
         messages = parse_shared_feed(
             body,
@@ -790,13 +746,15 @@ class SharedFeedAdapter:
                 "http_route": route_used,
                 "http_status": status,
                 "xml_valid": True,
+                **({'xml_decompressed_bytes':response.extensions['xml_decompressed_bytes'],
+                    'xml_selection_mode':'fields_only'} if route_used!='managed_browser' and 'xml_decompressed_bytes' in response.extensions else {}),
             },
         )
 
 
-def normalize_browser_feed(body: str) -> str:
+def normalize_browser_feed(body: str, *, max_bytes: int = 2_000_000) -> str:
     """Chrome may display XML as escaped text; never accept an HTML refusal as XML."""
-    if len(body.encode("utf-8")) > 2_000_000:
+    if len(body.encode("utf-8")) > max_bytes:
         raise RuntimeError("publisher_feed_exceeds_size_limit")
     try:
         root = ElementTree.fromstring(body)

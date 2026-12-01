@@ -114,6 +114,7 @@ class TechnologyBodyReader:
                         url=record.url,
                         phase="direct",
                         status_code=capture.status,
+                        request_started_at=getattr(capture, "request_started_at", None),
                         reason=f"http_{capture.status}",
                         retry_after_seconds=retry_after(capture.headers.get("retry-after")),
                     )
@@ -194,6 +195,7 @@ class TechnologyBodyReader:
                     url=record.url,
                     phase="direct",
                     status_code=200,
+                    request_started_at=getattr(capture, "request_started_at", None),
                     reason=None if candidate else reason,
                 )
             ],
