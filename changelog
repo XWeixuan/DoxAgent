@@ -3731,3 +3731,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-02 基线构建校验补充：Schema生成器按LF规范化共享契约的来源摘要，避免Windows CRLF工作区生成的source_sha256与提交内容不符；不改变业务Schema字段。
 
 2026-12-02 企业IR低延迟优化：沿既有Collector/Bridge/BODY提高IR优先级；端点实际周期独立配置，Q4 API快轮询而RSS30秒独立检查点；MU Newsroom桶化新鲜请求；专用IR Capture/FetchAttempt传递真实请求起点。执行容量拟16槽分阶段验证，不新增Chrome、服务、持久队列。
+
+2026-12-02 IR计时收尾：独立BODY请求临时复用既有有界REQUESTS见证，真实发起后才填起点；补W1详情/冻结输入、W3 payload与提交段的原BoundaryTrace，不增加日志系统、不改模型语义。

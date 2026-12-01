@@ -3,6 +3,7 @@ import sys
 import dynamic_ownership_release as release
 
 PACKAGES = {
+    'ir_runtime_trace': {'v2-scheduler':['persistent_runtime_v2/service.py','persistent_runtime_v2/w3_context.py'], 'v2-content-enrichment':['message_bus_v2/corporate_ir/http.py']},
     'ir_latency': {'v2-message-collector':['message_bus_v2/corporate_ir/http.py','message_bus_v2/polling_cadence.py','message_bus_v2/rss_http_race.py','message_bus_v2/collection_plane/worker.py'], 'v2-message-bus':['message_bus_v2/collection_plane/store.py'], 'v2-content-enrichment':['message_bus_v2/corporate_ir/http.py','message_bus_v2/corporate_ir/body.py','message_bus_v2/live_repository.py']},
     'bus_route': {'v2-message-bus':['message_bus_v2/http_routes.py']},
     'body_timing': {'v2-content-enrichment':['content_enrichment/managed.py','content_enrichment/transport.py','content_enrichment/pipeline.py','message_bus_v2/technology_sources.py','message_bus_v2/technology_body.py']},

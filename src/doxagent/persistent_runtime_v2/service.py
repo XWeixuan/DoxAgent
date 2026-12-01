@@ -1018,11 +1018,12 @@ class PersistentRuntimeV2Service:
                 facts=[SimpleNamespace(fact_id=f['fact_id']) for f in e['facts']])
                 for e in saved_details['canonical_events']], missing_event_ids=[])
         else:
-            details = self._w1_known_for_case(case).details(
-                case.ticker,
-                index.version,
-                requested_canonical,
-            )
+            with span("w1.selected_details", case_id=case.case_id):
+                details = self._w1_known_for_case(case).details(
+                    case.ticker,
+                    index.version,
+                    requested_canonical,
+                )
         if details is None:
             raise RuntimeInputUnavailable(
                 "event_detail_unavailable",
@@ -1454,7 +1455,8 @@ class PersistentRuntimeV2Service:
                     "reference_context": reference_context or {},
                     "model_settings": model_settings,
                 }
-                self.journal.set("round_inputs", round_key, frozen, release_event_body=(lane == "W1" and round_name == "R2"))
+                with span("round.freeze_inputs", case_id=case.case_id, lane=lane, round_name=round_name):
+                    self.journal.set("round_inputs", round_key, frozen, release_event_body=(lane == "W1" and round_name == "R2"))
             schema = output_model.model_json_schema()
             compatible_hashes = {digest(schema)}
             if output_model is W1FactExtractionResult:
@@ -2399,7 +2401,8 @@ class PersistentRuntimeV2Service:
         }:
             execution = self._v4_execution()
             if effect.effect_type is RuntimeSideEffect.ROUTE_TO_W3:
-                execution.trade(case)
+                with span("w3.route_trade", case_id=case.case_id):
+                    execution.trade(case)
             else:
                 execution.operations(case)
             return

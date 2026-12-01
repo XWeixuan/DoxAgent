@@ -181,6 +181,17 @@ class PublicHttp:
             )
 
     async def fetch(self, spec, *, url=None, headers=None, binary=False):
+        from ..poll_trace import REQUESTS, REQUEST_ROLE
+        token = REQUESTS.set([]) if REQUESTS.get() is None else None
+        role = REQUEST_ROLE.set('article') if token is not None else None
+        try:
+            return await self._fetch(spec, url=url, headers=headers, binary=binary)
+        finally:
+            if token is not None:
+                REQUEST_ROLE.reset(role)
+                REQUESTS.reset(token)
+
+    async def _fetch(self, spec, *, url=None, headers=None, binary=False):
         if spec.method == "browser" and url is None:
             status, body, final = await self.browser.fetch(spec)
             return Capture(status, final, body, {}, len(body.encode()))

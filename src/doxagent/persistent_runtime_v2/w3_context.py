@@ -405,6 +405,7 @@ def base_trade_input(source, w1, w2, *, events=None, cutoff_at=None):
     )
 
 
+@observed("case.build_payload")
 def build_case_payload(case, context, *, events, history, labels, state, journal=None):
     if case.running_mode is RunningMode.LIGHTWEIGHT:
         assessment = case.w1_final.model_dump(mode="json")
