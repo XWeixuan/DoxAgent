@@ -3627,3 +3627,10 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 ## 2026-12-01 IBKR 共享连接竞态与 SEC 辅助请求分类
 - 将 IBKR 端点选择/握手恢复置于单一连接锁内，建立连接后才允许不同 ticker 并发请求；避免并发启动时重复使用失效端点快照及跨 ticker 关闭共享 LIVE 连接。请求失败不进入连接路由器，撤回不再需要的通用路由器扩展。
 - SEC CIK 映射标为 metadata、8-K 辅助正文标为 article，只由真实 submissions 响应更新列表采集凭据，修复初始化/刷新元数据时的 UNPROVEN_LISTING 假失败。
+
+
+## 2026-12-01 Barrons 三频道合批与 SDK 列表/BODY 解耦（最终方案）
+- 持续自然观察证实 Barrons 固定直连仍会复发 HTTP 403，因此撤下该不稳定的公开 HTTP 路径，复用已有持久 Chrome native-fetch 一次并行抓全部三频道。每 ticker 只保留 HEAD（45→15 浏览器单元），每频道40条与20秒周期不变；原 OTHER_HEAD/PRESS_HEAD 由既有配置对账停用。
+- 列表解析显式关联本次三频道真实传输凭据。复用原身份、Profile、锚点和既有三频道采集函数，不增加浏览器或出口轮换。
+- IBKR 收到真实 historicalNewsEnd 后完成列表轮次，正文通过既有异步回调/下载池补全；待正文持久捕获前保留原增量检查点，成功捕获后才确认 article ACK。保留原 BODY 并发、完整性和时间门槛；停机取消排队回调并等待正在运行的 SDK 下载收尾。
+- 相关17项回归通过，含慢BODY不阻塞列表、正文持久捕获后ACK、单ticker故障隔离、三频道一次采集与多响应凭据验证。

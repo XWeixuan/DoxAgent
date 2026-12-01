@@ -374,7 +374,6 @@ class IndustryListingAdapter:
         self._public_session = None
         self._public_clients = None
         self._public_retry_at = 0.0
-        self._barrons_retry_at = {}
 
     async def close(self):
         if self._public_clients is not None:
@@ -387,60 +386,6 @@ class IndustryListingAdapter:
         if self._public_clients is None:
             self._public_clients=PublisherClients(session=self._public_session)
         return await self._public_clients.request(urlparse(url).hostname,'GET',url,**options)
-
-    async def _barrons_http(self, context):
-        from .barrons_sources import render_news_feeds, UNIT_CHANNELS
-        from .schema import utc_now
-
-        channel = UNIT_CHANNELS.get(context.acquisition_unit)
-        if channel is None:
-            return None
-        url = (
-            "https://www.barrons.com/market-data/api/news?channel="
-            + channel
-            + "&chartingSymbol=stock%2F%2F%2F"
-            + quote(context.ticker.lower(), safe="")
-            + "&pageNumber=0&count=40&_=" + str(time.time_ns())
-        )
-        async with context.request_permit():
-            response = await self._public_get(
-                url,
-                # The former German exit returns an HTML 403 for this public
-                # JSON endpoint. Keep one verified fixed route; Chrome identity
-                # and BODY egress remain owned by Site Access.
-                proxy=HTTP_EGRESSES["server-direct"],
-                timeout=8,
-                allow_redirects=False,
-                headers={"Cache-Control": "no-cache"},
-            )
-            received = utc_now()
-            event=getattr(response,'bus_request_event',None)
-            if event is not None:
-                event.update(
-                    response_received_at=received.isoformat(),
-                    status_code=response.status_code,
-                    validators={
-                        k: response.headers[k]
-                        for k in ("date", "age", "etag", "last-modified")
-                        if k in response.headers
-                    },
-                )
-        html = render_news_feeds(
-            [{"status": response.status_code, "text": response.text}], channels=[channel]
-        )
-        messages = parse_barrons_ticker_listing(
-            html, ticker=context.ticker, now=context.requested_at
-        )
-        return PollResult(
-            messages=messages,
-            window_coverage="PARTIAL" if context.window_start else "COMPLETE",
-            acquisition_metadata={
-                "listing_variant": "barrons",
-                "listing_transport": "public_json",
-                "channel": channel,
-                "listing_received_at": received.isoformat(),
-            },
-        )
 
     async def _get(self, context: PollContext | SharedPollContext, url: str) -> PollResult:
         deadline = time.monotonic() + 45
@@ -459,20 +404,6 @@ class IndustryListingAdapter:
                     acquisition_metadata={'listing_url':url,'listing_variant':self.variant,'listing_transport':'public_http'})
             except Exception:
                 self._public_retry_at = time.monotonic()+60
-        if self.variant == "barrons" and isinstance(context, PollContext):
-            key = (context.ticker, context.acquisition_unit)
-            try:
-                result = await self._barrons_http(context) if time.monotonic() >= self._barrons_retry_at.get(key, 0) else None
-                if result is not None:
-                    self._barrons_retry_at.pop(key, None)
-                    return result
-            except Exception as exc:
-                # One existing identity-browser fallback; no exit rotation or retry cascade.
-                from .scheduler import POLL_TIMINGS
-                timing = POLL_TIMINGS.get()
-                if timing is not None:
-                    timing['barrons_http_failure'] = getattr(exc, 'reason_code', None) or type(exc).__name__
-                self._barrons_retry_at[key] = time.monotonic() + 60
         if self.browser is None:
             raise RuntimeError("publisher listing requires Site Access browser")
         try:
@@ -490,11 +421,6 @@ class IndustryListingAdapter:
                     if self.variant == "digitimes":
                         from doxagent.site_strategy.schema import AccessMode
                         recipe_options["mode"] = AccessMode.HTTP_PUBLIC
-                    if self.variant == "barrons" and isinstance(context, PollContext):
-                        from .barrons_sources import UNIT_CHANNELS
-                        channel = UNIT_CHANNELS.get(context.acquisition_unit)
-                        if channel:
-                            recipe_options["recipe_parameters"] = {"channel":channel}
                     status, final_url, _headers, html = await self.browser.get(
                         url,
                         operation_id=f"{run_id}:{self.variant}" + (":canonical" if hop else ""),
@@ -545,7 +471,7 @@ class IndustryListingAdapter:
                 "canonical_redirects": canonical_redirects,
                 **({"validated_request_ids": [e["physical_request_id"] for e in events[event_offset:]
                     if e.get("status_code")==200 and e.get("role", "listing")=="listing"]}
-                   if canonical_redirects and events is not None else {}),
+                   if (canonical_redirects or self.variant == "barrons") and events is not None else {}),
                 "listing_variant": (
                     "trendforce_press" if "/presscenter/news" in url else self.variant
                 ),

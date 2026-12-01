@@ -95,24 +95,9 @@ def test_barrons_scheduler_adds_press_head_without_new_bindings():
     binding = TickerSourceBinding(ticker='MU', source_id=source.source_id, binding_id='MU:barrons_ticker_news')
     state = PollState(binding_id=binding.binding_id, source_id=source.source_id, ticker='MU')
     units = list(GlobalPollScheduler.work_units(None, source, binding, state, datetime.now(UTC), include_all=True))
-    assert [options['acquisition_unit'] for _, options in units] == ['HEAD', 'OTHER_HEAD', 'PRESS_HEAD']
+    assert [options['acquisition_unit'] for _, options in units] == ['HEAD']
 
 
-async def test_barrons_press_http_uses_verified_native_channel(monkeypatch):
-    from doxagent.message_bus_v2.industry_sources import IndustryListingAdapter
-
-    @asynccontextmanager
-    async def permit(): yield
-
-    text = (Path(__file__).parent / 'fixtures/barrons-press-releases.json').read_text(encoding='utf-8-sig')
-    adapter = IndustryListingAdapter(None, 'barrons')
-    get = AsyncMock(return_value=SimpleNamespace(status_code=200, text=text, headers={}))
-    monkeypatch.setattr(adapter, '_public_get', get)
-    result = await adapter._barrons_http(SimpleNamespace(acquisition_unit='PRESS_HEAD', ticker='ALM',
-        requested_at=datetime.now(UTC), request_permit=permit, window_start=None))
-    assert len(result.messages) == 23
-    assert 'channel=BarronsPressReleases&' in get.call_args.args[0]
-    assert get.await_count == 1
 
 
 def test_empty_press_channel_keeps_explicit_zero_item_contract():
@@ -125,26 +110,30 @@ def test_empty_press_channel_keeps_explicit_zero_item_contract():
     assert parse_barrons_ticker_listing(rendered, ticker='MU', now=datetime.now(UTC)) == []
 
 
-async def test_barrons_http_cooldown_does_not_send_other_tickers_or_tabs_to_browser(monkeypatch):
+async def test_barrons_three_tabs_share_one_browser_capture_and_exact_proof():
     from doxagent.message_bus_v2.barrons_sources import render_news_feeds
     from doxagent.message_bus_v2.industry_sources import IndustryListingAdapter
     from doxagent.message_bus_v2.manifests import initial_sources
-    from doxagent.message_bus_v2.schema import PollContext, PollResult
-
+    from doxagent.message_bus_v2.schema import PollContext
+    from doxagent.message_bus_v2.poll_trace import REQUESTS, validate_listing
+    events=[]
+    async def get(url, **kwargs):
+        assert kwargs['recipe_ref']=='builtin:barrons_ticker@1'
+        assert 'channel' not in kwargs.get('recipe_parameters',{})
+        feeds=[]
+        for channel in ['Barrons','BarronsDowJonesNetwork','BarronsPressReleases']:
+            raw = (Path(__file__).parent / 'fixtures/barrons-press-releases.json').read_text(encoding='utf-8-sig') if channel=='BarronsPressReleases' else json.dumps({'blocks':[{'$type':'News.MoreHeadlinesCard','contentSource':'ChartingSymbol','contentFeed':channel,'count':0}]})
+            feeds.append({'status':200,'text':raw})
+            events.append({'physical_request_id':channel,'status_code':200,'proof_basis':'TRANSPORT_SEND','response_received_at':datetime.now(UTC).isoformat()})
+        return 200,url,{},render_news_feeds(feeds)
     @asynccontextmanager
-    async def permit(): yield
-
-    raw = {'blocks': [{'$type': 'News.MoreHeadlinesCard', 'contentSource': 'ChartingSymbol',
-                      'contentFeed': 'BarronsPressReleases', 'count': 0}]}
-    rendered = render_news_feeds([{'status': 200, 'text': json.dumps(raw)}], channels=['BarronsPressReleases'])
-    browser = SimpleNamespace(get=AsyncMock(return_value=(200, 'https://www.barrons.com/market-data/stocks/MU', {}, rendered)))
-    adapter = IndustryListingAdapter(browser, 'barrons')
-    public = AsyncMock(side_effect=[ValueError('one native endpoint failed'), PollResult(), PollResult()])
-    monkeypatch.setattr(adapter, '_barrons_http', public)
-    source = next(s for s in initial_sources() if s.source_id == 'barrons_ticker_news')
-    for ticker, unit in [('MU', 'PRESS_HEAD'), ('MU', 'PRESS_HEAD'), ('INTC', 'PRESS_HEAD'), ('MU', 'HEAD')]:
-        binding = TickerSourceBinding(ticker=ticker, source_id=source.source_id, binding_id=ticker+':'+source.source_id)
-        context = PollContext(ticker=ticker, source=source, binding=binding, acquisition_unit=unit, request_permit=permit)
-        await adapter._get(context, 'https://www.barrons.com/market-data/stocks/'+ticker)
-    assert public.await_count == 3
-    assert browser.get.await_count == 2
+    async def permit():yield
+    browser=SimpleNamespace(get=AsyncMock(side_effect=get))
+    source=next(s for s in initial_sources() if s.source_id=='barrons_ticker_news')
+    binding=TickerSourceBinding(ticker='ALM',source_id=source.source_id,binding_id='ALM:'+source.source_id)
+    token=REQUESTS.set(events)
+    try:
+        result=await IndustryListingAdapter(browser,'barrons').poll(PollContext(ticker='ALM',source=source,binding=binding,request_permit=permit))
+        assert len(result.messages)==23 and browser.get.await_count==1
+        assert len(validate_listing(events,result.acquisition_metadata['validated_request_ids']))==3
+    finally:REQUESTS.reset(token)

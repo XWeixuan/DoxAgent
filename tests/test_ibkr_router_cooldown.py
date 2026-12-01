@@ -108,3 +108,49 @@ def test_concurrent_news_tickers_share_one_endpoint_selection(monkeypatch):
         rows=list(pool.map(lambda t:gateway.poll(t,now,now),['ALM','UAMY','SECZ','MU']))
     assert attempts == [1,2]
     assert all(meta['data_source']=='live' for _,meta in rows)
+
+
+@pytest.mark.asyncio
+async def test_real_gateway_listing_returns_before_slow_sdk_body(monkeypatch):
+    import asyncio
+    from contextlib import asynccontextmanager
+    from datetime import datetime, UTC
+    from unittest.mock import AsyncMock
+    from doxagent.settings import DoxAgentSettings
+    from doxagent.message_bus_v2.ibkr_news import IbkrNewsAdapter
+    from doxagent.message_bus_v2.manifests import initial_sources
+    from doxagent.message_bus_v2.schema import PollContext,TickerSourceBinding
+    from doxagent.message_bus_v2.poll_trace import REQUESTS
+    now=datetime.now(UTC);body_ready=asyncio.Event()
+    adapter=IbkrNewsAdapter(DoxAgentSettings(_env_file=None))
+    gateway=adapter.gateway
+    gateway._app=SimpleNamespace(providers=[('DJ-N','Dow Jones')])
+    gateway.close=lambda:None
+    row=dict(time=now.isoformat(),providerCode='DJ-N',articleId='a1',headline='Micron memory supply expands',callback_at=now.isoformat(),transport='historical_fallback')
+    def poll(*_):
+        gateway._stream['MU']=[dict(row)]
+        REQUESTS.get().append(dict(physical_request_id='sdk-end',transport='ibkr_sdk',status='CALLBACK_COMPLETE',proof_basis='TRANSPORT_SEND',response_received_at=now.isoformat()))
+        return [dict(row)],dict(has_more=False,provider_names={'DJ-N':'Dow Jones'})
+    gateway.poll=poll
+    async def complete(rows, app, gate=None):
+        await body_ready.wait()
+        yield [{**row,'articleType':0,'articleText':'<article><p>Verified full source article body.</p></article>'}]
+    adapter._complete_rows=complete
+    @asynccontextmanager
+    async def permit():yield
+    source=next(s for s in initial_sources() if s.source_id=='ibkr_news')
+    on_page=AsyncMock()
+    ctx=PollContext(ticker='MU',source=source,binding=TickerSourceBinding(ticker='MU',source_id=source.source_id,binding_id='MU:ibkr_news'),requested_at=now,checkpoint={'last_sdk_until':'2026-11-30T00:00:00+00:00'},request_permit=permit,on_page=on_page)
+    token=REQUESTS.set([])
+    try:
+        result=await asyncio.wait_for(adapter.poll(ctx),.2)
+        assert result.acquisition_metadata['validated_request_ids']==['sdk-end']
+        assert result.next_checkpoint['last_sdk_until']==ctx.checkpoint['last_sdk_until']
+        assert not on_page.called and gateway._stream['MU']
+        body_ready.set()
+        for _ in range(20):
+            if on_page.called:break
+            await asyncio.sleep(.01)
+        assert on_page.called and not gateway._stream['MU']
+    finally:
+        await adapter.close();REQUESTS.reset(token)

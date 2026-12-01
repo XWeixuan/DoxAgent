@@ -177,6 +177,7 @@ class IbkrNewsGateway:
                         "articleId": articleId,
                         "headline": headline,
                         "transport": "historical_fallback",
+                        "callback_at": datetime.now(UTC).isoformat(),
                     }
                 )
 
@@ -494,6 +495,16 @@ class IbkrNewsAdapter:
                     and r.get('proof_basis') == 'TRANSPORT_SEND']
         metadata['validated_request_ids'] = [r['physical_request_id'] for r in receipts]
         received = datetime.fromisoformat(receipts[-1]['response_received_at']) if receipts else context.requested_at
+        if context.on_page is not None:
+            # historicalNewsEnd proves the list. Article downloads use the
+            # existing durable callback path, outside the 45-second list budget.
+            with self.gateway._stream_lock:
+                pending = len(self.gateway._stream[context.ticker])
+            result = self._result(context, [], {**metadata, 'pending_count': pending})
+            checkpoint = dict(context.checkpoint if pending else result.next_checkpoint)
+            checkpoint['recent_sdk_articles'] = dict(self.gateway._delivered[context.ticker])
+            self._callback(context.ticker)
+            return result.model_copy(update={'next_checkpoint': checkpoint})
         completed = []
         async with aclosing(self._complete_rows(rows, self.gateway._app)) as batches:
             async for batch in batches:
@@ -675,10 +686,13 @@ class IbkrNewsAdapter:
                 app = self.gateway._app
                 async with aclosing(self._complete_rows(rows, app, gate)) as batches:
                     async for batch in batches:
-                        received = min(datetime.fromisoformat(r['callback_at']) for r in batch if r.get('callback_at'))
-                        current = context.model_copy(update={'requested_at': utc_now()})
+                        stamps = [datetime.fromisoformat(r['callback_at']) for r in batch if r.get('callback_at')]
+                        received = min(stamps) if stamps else context.requested_at
+                        active = self._contexts.get(context.ticker)
+                        current_context = active[1] if active else context
+                        current = current_context.model_copy(update={'requested_at': utc_now()})
                         result = self._result(current, batch, {'provider_names': dict(app.providers)})
-                        await context.on_page(result.messages, observed_at=received, bootstrap=False)
+                        await current_context.on_page(result.messages, observed_at=received, bootstrap=False)
                         self._ack_rows(context.ticker, batch, self._recent(context, batch))
                 # A tick received while the prior batch was running still needs capture.
         except CollectionStopped:
@@ -692,6 +706,8 @@ class IbkrNewsAdapter:
         if isinstance(self.gateway, IbkrNewsGateway):
             self.gateway.on_news = None
         self._contexts.clear()
+        for task in self._callbacks.values():
+            task.cancel()
         await asyncio.gather(*self._callbacks.values(), return_exceptions=True)
         self.gateway.close()
 
