@@ -3622,3 +3622,8 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 ## 2026-12-01 商务部固定直连与 IBKR 有界并发
 - 用户明确批准商务部公告固定服务器直连。将既有战略材料目录的该源 route 改为 server-direct，同步 collector 与 BODY；其余材料来源、绑定、解析和时效门槛原样保留。
 - IBKR 保留既有 1 秒物理发送间隔，改用已有需求自适应并发机制（上限 4），避免单 ticker 的慢回调堵住其他 ticker；不提高发送速率上限，不改20秒轮询周期。
+
+
+## 2026-12-01 IBKR 共享连接竞态与 SEC 辅助请求分类
+- 将 IBKR 端点选择/握手恢复置于单一连接锁内，建立连接后才允许不同 ticker 并发请求；避免并发启动时重复使用失效端点快照及跨 ticker 关闭共享 LIVE 连接。请求失败不进入连接路由器，撤回不再需要的通用路由器扩展。
+- SEC CIK 映射标为 metadata、8-K 辅助正文标为 article，只由真实 submissions 响应更新列表采集凭据，修复初始化/刷新元数据时的 UNPROVEN_LISTING 假失败。

@@ -590,3 +590,29 @@ async def test_failed_atomic_replace_preserves_existing_rate_state(tmp_path, mon
 def test_document_urls_cannot_escape_own_filing(url):
     with pytest.raises(ValueError, match="outside_filing"):
         archive_url(url, BASE)
+
+
+async def test_mapping_and_filing_metadata_do_not_ambiguate_listing_proof():
+    from doxagent.message_bus_v2.poll_trace import REQUESTS, request_started, validate_listing
+    from doxagent.message_bus_v2.schema import utc_now
+    class TracedHttp:
+        async def get(self, url, **kwargs):
+            event = request_started('GET', url, admitted=True)
+            event.update(response_received_at=utc_now().isoformat(), status_code=200)
+            if 'company_tickers' in url:
+                value = {'0': {'ticker': 'RKLB', 'cik_str': 1819994}}
+            elif 'submissions' in url:
+                value = submissions(items=[''])
+            else:
+                return 200, {}, b'<html><body><p>Item 1.01 Entry into a Material Definitive Agreement</p></body></html>'
+            return 200, {}, json.dumps(value).encode()
+    events=[]
+    token=REQUESTS.set(events)
+    try:
+        ctx=context();ctx.binding.source_parameters={}
+        result=await SecEdgarAdapter(TracedHttp()).poll(ctx)
+        assert result.messages
+        assert [r['role'] for r in events] == ['metadata','listing','article']
+        assert len(validate_listing(events)) == 1
+    finally:
+        REQUESTS.reset(token)

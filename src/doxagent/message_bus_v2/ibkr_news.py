@@ -66,6 +66,7 @@ class IbkrNewsGateway:
         self._app: Any | None = None
         self._thread: threading.Thread | None = None
         self._lock = threading.RLock()
+        self._routing_lock = threading.RLock()
         self._id_lock = threading.Lock()
         self._stream_lock = threading.Lock()
         self._subscriptions: dict[str, int] = {}
@@ -293,7 +294,7 @@ class IbkrNewsGateway:
     def poll(self, ticker, since, until):
         from doxagent.ibkr_data_sources import router
 
-        def invoke(source):
+        def connect(source):
             with self._lock:
                 endpoint = (source["host"], int(source["port"]))
                 if self._data_source != endpoint:
@@ -302,22 +303,18 @@ class IbkrNewsGateway:
                         update=dict(ibkr_tws_host=endpoint[0], ibkr_tws_port=endpoint[1])
                     )
                     self._data_source = endpoint
-            try:
-                rows, metadata = self._poll(ticker, since, until)
-                metadata["data_source"] = source["name"]
-                return rows, metadata
-            except NewsRequestError as exc:
-                # Do not disconnect unrelated tick subscriptions for one absent
-                # historicalNewsEnd. Router failover still owns true connectivity.
-                if self._app is None or not self._app.isConnected():
-                    self.close()
-                    raise ConnectionError('ibkr_news_disconnected') from exc
-                raise
-            except Exception:
-                self.close()
-                raise
+                self._ensure()
+                return source['name']
 
-        return router(self.settings).run("news", invoke, request_errors=(NewsRequestError,))
+        # Choose/connect once before allowing concurrent ticker requests. Queued
+        # callers must see the updated sticky selection/cooldown, rather than
+        # repeatedly reconnecting the unavailable PAPER endpoint or closing a
+        # LIVE socket another ticker is using.
+        with self._routing_lock:
+            name = router(self.settings).run('news', connect)
+        rows, metadata = self._poll(ticker, since, until)
+        metadata['data_source'] = name
+        return rows, metadata
 
     def _poll(
         self, ticker: str, since: datetime, until: datetime
