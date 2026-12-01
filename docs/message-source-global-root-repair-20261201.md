@@ -332,6 +332,6 @@ IBKR首次BODY均值存在历史缓存时间污染：文章 `f9087d907c925163df6
 
 ## 留存证据与操作记录
 
-本地证据目录：`artifacts/audits/source-repair-current-20261201/`，重点为before.json、proxy-probes.json、window-before.json、window-final.json、day-metrics-acceptance.json；生产收据保存在`/data/bus/maintenance-20261201-current/`及各不可变发布receipt。临时SSH代理不包含在代码或报告中，配置凭据未进入Git。
+本地证据目录：`artifacts/audits/source-repair-current-20261201/`，重点为before.json、proxy-probes.json、window-before.json、window-final.json、day-metrics-acceptance.json；生产收据保存在`/data/bus/maintenance-20261201-current/`及各不可变发布receipt。已核验并停止隔离SSH代理进程14568，全局代理及原RDP选择保持原状。自动审批两次拒绝临时文件删除（仅返回blocked by policy），故私有临时目录仍保留；其位置记录于local-ssh-probe.json，配置凭据未进入Git。
 
 所有重要业务决策与取舍已在前文列明；生产发布及配置更改均有收据。最终判定：共享容量、查询语义、新ticker定位、RSS大小、IBKR请求生命周期、商务部路由已有实质修复；外部403/429和部分超时仍未解决，不能将本轮称为全量恢复完成。
