@@ -421,6 +421,8 @@ async def poll_ir(collector, adapter, spec, context):
     from .admission import evaluate_admission
 
     recipe = IR_RECIPES[spec.endpoint_id]
+    if spec.parser_parameters.get("http_route"):
+        recipe = replace(recipe, route=spec.parser_parameters["http_route"])
     listing = ListingAdapter(adapter, adapter.listing_http)
 
     async def http(checkpoint):

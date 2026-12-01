@@ -3735,3 +3735,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-02 IR计时收尾：独立BODY请求临时复用既有有界REQUESTS见证，真实发起后才填起点；补W1详情/冻结输入、W3 payload与提交段的原BoundaryTrace，不增加日志系统、不改模型语义。
 
 2026-12-02 IR分档与正文见证：仅七个轻入口1秒，其余2/5秒；补齐PDF等专用分支的真实请求尝试，原生正文无网络仍不造时间。
+
+2026-12-02 INTC灰度回退：1秒触发直连IP的WAF 202；恢复原20秒。验证同机新直连会话仍202、既有固定us-standard-5 RSS200且12条有效，列表/RSS统一使用该已验证固定出口，无轮换和新增浏览器。
