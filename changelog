@@ -3741,3 +3741,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-02 IR实际周期投影：端点head同步实际schedule_interval_seconds，避免运行1/2秒仍显示原模板20秒；不改绑定默认值与暂停状态。
 
 2026-12-02 IR正式频率复核：SNOW响应约0.5MB且无验证器，回主2秒档；ONDS因直连两路403回5秒并验证固定美国出口完整20条RSS；BE/MU直连RSS429亦验证同固定出口各10条后恢复，仍保留RSS30秒节奏。未新增备用链路或循环换出口。
+
+2026-12-02 INTC固定出口自然稳定30分钟后，复用现有Q4分支节奏推进HTTP5秒/RSS30秒，避免永久停在20秒；仍保留完整双入口覆盖和固定出口。

@@ -468,7 +468,7 @@ async def poll_ir(collector, adapter, spec, context):
     async def rss(checkpoint):
         async with context.request_permit():
             result = await collector.ir(adapter, spec, context.binding, checkpoint)
-        if spec.endpoint_id in {'mu.ir', 'be.press'} and context.source.default_parameters.get('endpoint_intervals'):
+        if spec.endpoint_id in {'mu.ir', 'be.press', 'intc.press'} and context.source.default_parameters.get('endpoint_intervals'):
             result.next_checkpoint = {**result.next_checkpoint, '_rss_next_due': (utc_now()+timedelta(seconds=30)).isoformat()}
         return result
 

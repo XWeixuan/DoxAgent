@@ -22,12 +22,13 @@ async def test_micron_freshness_uses_collector_budget_and_preserves_body_url():
   h=PublicHttp(c);await h.fetch(spec);await h.fetch(spec,url='https://www.micron.com/article')
  assert '_ir_poll=' in urls[0] and urls[1]=='https://www.micron.com/article'
 
-async def test_q4_fast_tick_does_not_repeat_slow_rss(monkeypatch):
+@pytest.mark.parametrize('endpoint', ['mu.ir','be.press','intc.press'])
+async def test_q4_fast_tick_does_not_repeat_slow_rss(monkeypatch, endpoint):
  from datetime import timedelta
  from doxagent.message_bus_v2 import rss_http_race as race
  from doxagent.message_bus_v2.schema import PollResult,utc_now
- spec=next(s for s in initial_endpoints() if s.endpoint_id=='mu.ir')
- context=SimpleNamespace(checkpoint={'race_lanes':{'rss':{'_rss_next_due':(utc_now()+timedelta(seconds=30)).isoformat()}}},binding=SimpleNamespace(binding_id='MU:corporate_ir_press_releases'),source=SimpleNamespace(default_parameters={'endpoint_intervals':{'mu.ir':5}}))
+ spec=next(s for s in initial_endpoints() if s.endpoint_id==endpoint)
+ context=SimpleNamespace(checkpoint={'race_lanes':{'rss':{'_rss_next_due':(utc_now()+timedelta(seconds=30)).isoformat()}}},binding=SimpleNamespace(binding_id=spec.owner_ticker+':corporate_ir_press_releases'),source=SimpleNamespace(default_parameters={'endpoint_intervals':{'mu.ir':5}}))
  async def execute(c,runners):
   assert set(runners)=={'http'}
   return PollResult(next_checkpoint=c.checkpoint)
