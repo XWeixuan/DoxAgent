@@ -210,9 +210,10 @@ async def _source_scope(permit):
 
 
 def http_budget(role):
-    # Rebalance the same nine direct/Site HTTP slots (7+2, previously 5+4).
-    # Test traffic also needs collector_test, so it can occupy at most one of
-    # the seven direct slots; six remain available to production. Site BODY/Reader has its own four slots, never Chrome permits.
+    # The live roster now requires ~23 requests/s. Measured HTTP service time
+    # averages ~0.58s: seven slots cannot sustain that demand. Bound network
+    # concurrency at 24, retaining publisher/source limits and separate BODY
+    # and Chrome budgets. Test traffic still occupies at most one slot.
     # Yahoo owns a dedicated loop. Split its two slots explicitly rather than
     # accidentally creating a second "global" collector budget on that loop.
     if HTTP_CONTEXT.get() == "body" and role in {"collector", "yahoo_collector", "yahoo_graphql_collector", "body"}:
@@ -220,7 +221,7 @@ def http_budget(role):
     elif PROCESS_ROLE == "sweep" and role in {"collector", "yahoo_collector", "yahoo_graphql_collector"}:
         role = "sweep" if role == "collector" else "yahoo_sweep"
     limits = {
-        "collector": 7,
+        "collector": 24,
         "collector_test": 1,
         "yahoo_collector": 1,
         "yahoo_graphql_collector": 1,

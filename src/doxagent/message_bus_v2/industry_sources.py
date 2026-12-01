@@ -463,8 +463,12 @@ class IndustryListingAdapter:
                 if result is not None:
                     self._barrons_retry_at.pop(key, None)
                     return result
-            except Exception:
+            except Exception as exc:
                 # One existing identity-browser fallback; no exit rotation or retry cascade.
+                from .scheduler import POLL_TIMINGS
+                timing = POLL_TIMINGS.get()
+                if timing is not None:
+                    timing['barrons_http_failure'] = getattr(exc, 'reason_code', None) or type(exc).__name__
                 self._barrons_retry_at[key] = time.monotonic() + 60
         if self.browser is None:
             raise RuntimeError("publisher listing requires Site Access browser")

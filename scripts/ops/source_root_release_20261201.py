@@ -1,0 +1,8 @@
+"""Collector-only HTTP capacity, query and verified ticker-route repair."""
+import dynamic_ownership_release as release
+
+if __name__ == '__main__':
+    release.ROLES = ['v2-message-collector']
+    release.FILES_BY_ROLE = {'v2-message-collector': ['src/doxagent/message_bus_v2/' + f for f in [
+        'industry_sources.py', 'publisher_http.py', 'adapters.py', 'market_sources.py', 'market_locators.py']]}
+    release.main()

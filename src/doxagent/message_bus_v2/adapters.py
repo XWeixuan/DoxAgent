@@ -621,32 +621,18 @@ class BenzingaNewsAdapter(_BaseAdapter):
             self.settings.benzinga_news_base_url.rstrip("/") + "/api/v2/news",
             params={
                 **common_params,
-                "topics": context.ticker,
+                "tickers": context.ticker,
                 "dateFrom": window_start.isoformat(),
                 "dateTo": window_end.isoformat(),
             },
             headers={"accept": "application/json"},
         )
         rows = [row for row in _rows(data) if _benzinga_row_has_ticker(row, context.ticker)]
-        query_mode = "bounded_topics_ticker"
-        if not rows:
-            data = await self._json(
-                context,
-                self.settings.benzinga_news_base_url.rstrip("/") + "/api/v2/news",
-                params={
-                    **common_params,
-                    "primaryTickers": context.ticker,
-                    "dateFrom": window_start.isoformat(),
-                    "dateTo": window_end.isoformat(),
-                },
-                headers={"accept": "application/json"},
-            )
-            rows = _rows(data)
-            query_mode = "primary_tickers_fallback"
+        query_mode = "bounded_tickers"
         result = self._rows(context, rows, query_mode=query_mode)
-        # Both the topics response and the optional primaryTickers response
-        # were parsed here; preserve each exact transport ID rather than making
-        # the collector guess which of two successful requests was validated.
+        # The provider's ticker filter includes secondary associations. Empty
+        # results are valid; a word search followed by a primary-only query
+        # doubles requests and does not implement that contract.
         ids = [e['physical_request_id'] for e in (requests[offset:] if requests is not None else [])
             if e.get('role','listing') == 'listing' and e.get('response_received_at')
             and e.get('proof_basis') == 'TRANSPORT_SEND' and e.get('status_code') == 200]
