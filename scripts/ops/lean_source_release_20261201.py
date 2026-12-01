@@ -4,6 +4,8 @@ import dynamic_ownership_release as release
 
 PACKAGES = {
     'google': {'v2-message-collector': ['message_bus_v2/publisher_http.py']},
+    'benzinga': {'v2-message-collector': ['message_bus_v2/adapters.py', 'message_bus_v2/benzinga_batch.py',
+                                       'message_bus_v2/collection_plane/worker.py']},
 }
 
 if __name__ == '__main__':

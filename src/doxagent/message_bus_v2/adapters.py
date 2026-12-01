@@ -602,78 +602,8 @@ class _BaseAdapter:
 
 class BenzingaNewsAdapter(_BaseAdapter):
     async def poll(self, context: PollContext) -> PollResult:
-        from .poll_trace import REQUESTS
-        requests = REQUESTS.get()
-        offset = len(requests) if requests is not None else 0
-        if context.window_cutoff is not None:
-            return await self._window_page(context)
-        token = _require(self.settings.benzinga_api_key, "BENZINGA_API_KEY")
-        common_params = {
-            "token": token,
-            "pageSize": 100,
-            "displayOutput": "full",
-            "sort": "created:desc",
-        }
-        window_end = context.requested_at.date()
-        window_start = window_end - timedelta(days=30)
-        data = await self._json(
-            context,
-            self.settings.benzinga_news_base_url.rstrip("/") + "/api/v2/news",
-            params={
-                **common_params,
-                "tickers": context.ticker,
-                "dateFrom": window_start.isoformat(),
-                "dateTo": window_end.isoformat(),
-            },
-            headers={"accept": "application/json"},
-        )
-        rows = [row for row in _rows(data) if _benzinga_row_has_ticker(row, context.ticker)]
-        query_mode = "bounded_tickers"
-        result = self._rows(context, rows, query_mode=query_mode)
-        # The provider's ticker filter includes secondary associations. Empty
-        # results are valid; a word search followed by a primary-only query
-        # doubles requests and does not implement that contract.
-        ids = [e['physical_request_id'] for e in (requests[offset:] if requests is not None else [])
-            if e.get('role','listing') == 'listing' and e.get('response_received_at')
-            and e.get('proof_basis') == 'TRANSPORT_SEND' and e.get('status_code') == 200]
-        return result.model_copy(update={'acquisition_metadata':{
-            **result.acquisition_metadata,'validated_request_ids':ids}})
-
-    async def _window_page(self, context: PollContext) -> PollResult:
-        assert context.window_start is not None and context.window_cutoff is not None
-        page = int(context.checkpoint.get("page", 0))
-        # Provider paging is not a snapshot token: preserve UNKNOWN coverage.
-        # Use update time so revisions of older articles are not skipped.
-        data = await self._json(
-            context,
-            self.settings.benzinga_news_base_url.rstrip("/") + "/api/v2/news",
-            params={
-                "token": _require(self.settings.benzinga_api_key, "BENZINGA_API_KEY"),
-                "pageSize": 100,
-                "page": page,
-                "displayOutput": "full",
-                "sort": "updated:asc",
-                "primaryTickers": context.ticker,
-                "updatedSince": int(context.window_start.timestamp()),
-            },
-            headers={"accept": "application/json"},
-        )
-        rows = _rows(data)
-        result = self._rows(context, rows, query_mode="closed_window_primary_tickers")
-        reached_cutoff = bool(rows) and all(
-            (stamp := _datetime_or_none(row.get("updated") or row.get("created")))
-            and stamp >= context.window_cutoff
-            for row in rows
-        )
-
-        capped = page >= 99 and len(rows) >= 100
-        return result.model_copy(
-            update={
-                "next_checkpoint": {"page": page + 1},
-                "window_done": len(rows) < 100 or capped or reached_cutoff,
-                "window_coverage": "PARTIAL" if capped or result.failures else "UNKNOWN",
-            }
-        )
+        from .benzinga_batch import poll
+        return await poll(self, context)
 
     def _rows(self, context: PollContext, rows: list[JsonObject], *, query_mode: str) -> PollResult:
         messages: list[RawMessageInput] = []

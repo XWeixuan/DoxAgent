@@ -198,6 +198,22 @@ class Collector:
                 if key not in desired:
                     desired[key] = [s, [], unit, options]
                 desired[key][1].append(b)
+        # Merge only this provider's native batch requests, before dispatch.
+        # Each binding keeps HEAD/state; membership is part of its generation.
+        benzinga = defaultdict(list)
+        for key, (s, targets, unit, options) in list(desired.items()):
+            if s.source_id == 'benzinga_news' and unit == 'HEAD':
+                for target in targets:
+                    benzinga[canonical_json([target.source_parameters, target.polling.model_dump(mode='json')])].append((target,s,options))
+                del desired[key]
+        for members in benzinga.values():
+            members.sort(key=lambda x:x[0].ticker)
+            for offset in range(0,len(members),5):
+                batch=members[offset:offset+5]
+                targets=[x[0] for x in batch]
+                fingerprint=sha256_text(canonical_json([(b.binding_id,b.source_parameters) for b in targets]))
+                desired[('benzinga:'+fingerprint,'HEAD')]=[batch[0][1],targets,'HEAD',
+                    {**batch[0][2],'benzinga_tickers':[b.ticker for b in targets],'request_multiplier':2}]
         phases = balanced_phases(desired)
         # Demand is physical endpoints/queries/channels, never a fixed ticker count.
         rates = defaultdict(float)
@@ -325,7 +341,7 @@ class Collector:
                     else targets[0].source_parameters,
                     options.get("query_plan_override"),
                     options["ir_spec"].fingerprint if "ir_spec" in options else None,
-                ]
+                ] + ([options['benzinga_tickers']] if options.get('benzinga_tickers') else [])
             )
         )
 
@@ -497,7 +513,8 @@ class Collector:
         async def on_page(messages, *, checkpoint=None, observed_at=None, **evidence):
             nonlocal page_committed,page_event_offset,committed_checkpoint
             from ..poll_trace import validate_listing
-            listings = validate_listing(events,evidence.get('validated_request_ids'),since=page_event_offset)
+            listings = validate_listing(events,evidence.get('validated_request_ids'),
+                since=0 if evidence.get('validated_request_ids') is not None else page_event_offset)
             page_event_offset=len(events)
             observed = (
                 max(e["response_received_at"] for e in listings)
@@ -579,6 +596,8 @@ class Collector:
                         plan = options.get("query_plan_override") or self.planner._query_plans.get(
                             (source.source_id, b.ticker)
                         )
+                        if options.get('benzinga_tickers'):
+                            plan={**(plan or {}),'benzinga_tickers':options['benzinga_tickers']}
                         result = await adapter.poll(
                             PollContext(
                                 poll_run_id=run_id,
@@ -766,8 +785,18 @@ class Collector:
         return tuple((k,canonical_json(v) if k in keys else Collector._continuations(v))
                      for k,v in sorted(value.items()) if k in keys or isinstance(v,dict))
 
-    def add_payload(self, pages, source, targets, unit, messages, observed, run_id, bootstrap):
+    def add_payload(self, pages, source, targets, unit, messages, observed, run_id, bootstrap, *, associated=False):
         if not messages:
+            return
+        if source.source_id == 'benzinga_news' and not associated:
+            from ..adapters import _benzinga_row_has_ticker
+            groups=defaultdict(list)
+            for message in messages:
+                indexes=tuple(i for i,b in enumerate(targets) if _benzinga_row_has_ticker(message.raw_payload,b.ticker))
+                if indexes:
+                    groups[indexes].append(message)
+            for indexes, subset in groups.items():
+                self.add_payload(pages,source,[targets[i] for i in indexes],unit,subset,observed,run_id,bootstrap,associated=True)
             return
         context = AdmissionContext(observed_at=datetime.fromisoformat(observed))
         from ..body_results import article_key, update_hint
