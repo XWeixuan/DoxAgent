@@ -1,10 +1,12 @@
 """Reviewed transaction overlays; preserve each component's current SDK and business code."""
 import hashlib
+import importlib.util
 import io
 import json
 import subprocess
 import sys
 import tarfile
+import time
 from pathlib import Path
 
 import dynamic_ownership_release as release
@@ -51,10 +53,51 @@ def main():
                 expected = release.git(BASE, path)
                 if hashlib.sha256(actual(container,path)).digest() != hashlib.sha256(expected).digest():
                     raise RuntimeError('review production file drift before overlay: '+role+' '+path)
-    if sys.argv[1] == 'migrate':
+    if sys.argv[1] in {'migrate', 'finish'}:
         commit = release.run(['sudo','-u','ubuntu','git','-C',str(release.REPO),'rev-parse',sys.argv[sys.argv.index('--commit')+1]])
         directory = release.ROOT/('dynamic-ownership-'+commit[:12])
         manifest = json.loads((directory/'manifest.private.json').read_bytes())
+        if sys.argv[1] == 'finish':
+            spec=importlib.util.spec_from_file_location('canonical_release',directory/'storage_release.py')
+            owner=importlib.util.module_from_spec(spec);spec.loader.exec_module(owner)
+            with owner.lock(release.ROOT):
+                state=json.loads((release.ROOT/'state.json').read_bytes())
+                for role, baseline in manifest['baselines'].items():
+                    current=json.loads(release.run(['docker','inspect','doxagent-v2-'+role+'-1']))[0]
+                    assert current['Image'] in {baseline,manifest['components'][role]['image']}, 'component changed during release: '+role
+                name='doxagent-v2-v2-scheduler-1'
+                original=json.loads(release.run(['docker','inspect',name]))[0]
+                policy=original['HostConfig']['RestartPolicy']
+                restart=policy['Name'] or 'no'
+                if restart=='on-failure' and policy.get('MaximumRetryCount'):
+                    restart+=':'+str(policy['MaximumRetryCount'])
+                try:
+                    if original['State']['Running']:
+                        # Existing SIGTERM handler calls close(): stop claims,
+                        # drain API/Effect Futures and ACK, then exit normally.
+                        # Worker stays alive; there is no SIGKILL or forced stop.
+                        subprocess.run(['docker','update','--restart=no',original['Id']],check=True)
+                        subprocess.run(['docker','kill','--signal=TERM',original['Id']],check=True)
+                        deadline=time.monotonic()+300
+                        while json.loads(release.run(['docker','inspect',original['Id']]))[0]['State']['Running']:
+                            if time.monotonic()>deadline:
+                                raise RuntimeError('graceful drain still running; no task interrupted')
+                            time.sleep(1)
+                    owner.reconcile=lambda *_:{'deferred':'normal host retirement timer'}
+                    pending={role:manifest['components'][role] for role in ('codex-worker','v2-scheduler')
+                             if state['components'][role]['current']['image']!=manifest['components'][role]['image']}
+                    owner.deploy(release.ROOT,state,dict(manifest,components=pending))
+                    receipt=dict(commit=commit,roles={role:state['components'][role]['current']['image'] for role in ROLE_FILES},at=time.time())
+                    owner.atomic(directory/'deployed.json',receipt)
+                    print(json.dumps(receipt),flush=True)
+                except BaseException:
+                    # Restore the original service only if it still exists;
+                    # canonical deploy itself owns any replacement/rollback.
+                    if subprocess.run(['docker','inspect',original['Id']],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:
+                        subprocess.run(['docker','update','--restart='+restart,original['Id']],check=True)
+                        subprocess.run(['docker','start',original['Id']],check=True)
+                    raise
+            return
         overlay = directory/'migration.private.json'
         release_config = {'services':{'v2-scheduler': {'image':manifest['components']['v2-scheduler']['image']}}}
         overlay.write_text(json.dumps(release_config))
