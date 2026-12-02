@@ -10,7 +10,7 @@ from .capital import CapitalLedger, get, put
 from .planning import TradingConfig
 from .schema import historical_profile, legacy_entry_profile
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def account_pin(db, environment):

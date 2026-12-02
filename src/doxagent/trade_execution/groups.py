@@ -130,7 +130,13 @@ def advance(repo, identity, *, db=None):
             job = jobs.get(attempts.get(fill["attempt_id"]))
             if job and job["leg"] == "ENTRY":
                 spent[job.get("role", "MAIN")] += decimal(fill["quantity"]) * decimal(fill["price"])
-        if execution.get("allocation_policy_version", 1) >= 2:
+        if execution.get("allocation_policy_version") == 3:
+            nominal = decimal(plan["main_cap"])
+            excess = max(decimal(0), spent["MAIN"] - nominal)
+            execution['main_notional_excess_usd'] = str(excess)
+            execution['hedge_notional_excess_usd'] = str(max(decimal(0), spent['HEDGE'] - decimal(execution.get('hedge_grant_usd',0))))
+            execution["actual_hedge_ratio"] = str(spent["HEDGE"]/spent["MAIN"]) if spent["MAIN"] else None
+        elif execution.get("allocation_policy_version", 1) >= 2:
             nominal = decimal(execution["nominal_budget_usd"])
             excess = max(decimal(0), sum(spent.values(), decimal(0)) - nominal)
             execution["actual_hedge_ratio"] = (

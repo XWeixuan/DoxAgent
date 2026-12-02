@@ -119,6 +119,8 @@ def test_fifo_offset_realizes_old_lot_and_late_commission(setup, tmp_path):  # n
         # Historical FIFO records predate virtual lot ownership and today's
         # per-ticker grants. Replay their recorded fill, not a new trading rule.
         if identity == "trade:A":
+            from tests.test_trade_execution import pin_legacy
+            pin_legacy(repo, identity)
             asyncio.run(run_job(executor, repo, clock, identity + ":entry"))
         with repo.transaction() as db:
             import json

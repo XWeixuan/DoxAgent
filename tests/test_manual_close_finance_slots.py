@@ -205,7 +205,7 @@ def test_margin_two_legs_share_slot_budget_with_integer_hedge(tmp_path):
     for suffix in (":entry", ":hedge:entry"):
         asyncio.run(run_job(executor, repo, clock, "trade:pair" + suffix))
     group = repo.require("executions", "trade:pair")
-    assert Decimal(group["budget_usd"]) == 2000
+    assert Decimal(group["plan"]["main_cap"]) == 2000
     main, hedge = broker.sent
     assert main["quantity"] >= 1 and hedge["quantity"] >= 1
     main_value = Decimal(main["quantity"]) * broker.prices["MU"]
@@ -213,7 +213,7 @@ def test_margin_two_legs_share_slot_budget_with_integer_hedge(tmp_path):
     assert main_value + hedge_value <= Decimal(group["nominal_budget_usd"])
     assert Decimal(".25") <= hedge_value / main_value <= Decimal(".45")
     assert main["side"] == "SELL" and hedge["side"] == "BUY"
-    assert group["fee_reserve_usd"] == "2"
+    assert Decimal(group["fee_reserve_usd"]) == Decimal("2.7")
 
 
 def test_stale_cycle_cannot_override_reduced_capital_at_atomic_grant(tmp_path):

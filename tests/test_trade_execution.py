@@ -62,7 +62,19 @@ def admit(repo, revision, identity="trade:A", side="LONG", ticker="MU", config=N
     if config is not None:
         value["trading_config"] = config
     repo.admit(value)
+    pin_legacy(repo, identity)
     return value
+
+
+def pin_legacy(repo, identity):
+    """Seed a pre-v3 frozen execution; production never downgrades a group."""
+    import json
+    with repo.transaction() as db:
+        row = db.execute("SELECT payload FROM te_executions WHERE id=?", (identity,)).fetchone()
+        if row:
+            group = json.loads(row[0])
+            group['allocation_policy_version'] = 2
+            db.execute("UPDATE te_executions SET payload=? WHERE id=?", (json.dumps(group), identity))
 
 
 class Broker:

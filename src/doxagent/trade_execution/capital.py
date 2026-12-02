@@ -48,6 +48,21 @@ class CapitalLedger:
     def __init__(self, repo):
         self.repo = repo
 
+    def set_main_limit(self, account, amount, reason, *, actor="local-admin"):
+        amount = decimal(amount)
+        if amount <= 0 or not reason.strip():
+            raise ValueError("positive main limit and reason required")
+        with self.repo.transaction() as db:
+            value = get(db, "execution_account_limits", account, {})
+            value.update(
+                margin_main_limit_usd=str(amount),
+                reason=reason,
+                actor=actor,
+                changed_at=self.repo.journal.clock().isoformat(),
+            )
+            put(db, "execution_account_limits", account, value)
+        return value
+
     def set_ticker_limit(self, account, limit, reason, *, actor="local-admin"):
         if type(limit) is not int or limit < 1 or not reason.strip():
             raise ValueError("positive integer ticker limit and reason required")
@@ -58,6 +73,7 @@ class CapitalLedger:
             changed_at=self.repo.journal.clock().isoformat(),
         )
         with self.repo.transaction() as db:
+            value = {**get(db, "execution_account_limits", account, {}), **value}
             put(db, "execution_account_limits", account, value)
         return value
 
@@ -343,6 +359,10 @@ class CapitalLedger:
         return values
 
     def capacity(self, db, execution, profile, equity, snapshot):
+        if execution.get("allocation_policy_version") == 3:
+            from .independent_budget import capacity
+
+            return capacity(self, db, execution, equity)
         account, ticker = execution["account"], execution["ticker"]
         groups = self.groups(db, account, execution["id"])
         locked = sum((decimal(g["budget_usd"]) for g in groups), ZERO)

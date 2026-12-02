@@ -73,6 +73,10 @@ def parser() -> Any:
     cmd.add_argument("--profile", required=True)
     cmd.add_argument("--max-concurrent-tickers", type=int, required=True)
     cmd.add_argument("--reason", required=True)
+    cmd = sub.add_parser("set-main-limit")
+    cmd.add_argument("--profile", required=True)
+    cmd.add_argument("--amount", required=True)
+    cmd.add_argument("--reason", required=True)
     cmd = sub.add_parser("run-worker")
     cmd.add_argument("--once", action="store_true")
     sub.add_parser("status")
@@ -276,6 +280,10 @@ def main() -> Any:
                 fee_kind=args.fee_kind,
                 execution_id=args.execution_id,
             )
+    elif args.command == "set-main-limit":
+        from .capital import CapitalLedger
+        output = CapitalLedger(repo).set_main_limit(
+            repo.profile(args.profile).expected_account_id, args.amount, args.reason)
     elif args.command == "set-ticker-limit":
         from .capital import CapitalLedger
 

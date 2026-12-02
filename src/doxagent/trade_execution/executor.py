@@ -748,6 +748,9 @@ class Executor:
             return
         fills = repo.fills(job["id"])
         remaining = decimal(cycle["equity"]) if entry and cycle else None
+        independent = execution.get("allocation_policy_version") == 3
+        if entry and independent:
+            remaining = decimal(execution["hedge_hard_cap_usd"] if job.get("role") == "HEDGE" else execution["main_limit_usd"])
         if not entry and execution.get("manual_exit_pricing") is not None:
             override = manual_exit_parameters(
                 execution["manual_exit_pricing"], quote, side, rules,
@@ -770,6 +773,8 @@ class Executor:
                 remaining_notional=remaining if entry else None,
                 remaining_qty=lot["remaining_qty"] if lot else 0,
             )
+        if entry and independent and side == "SELL":
+            parameters["sizing_price"] = str(max(decimal(parameters["sizing_price"]), decimal(quote["bid"])))
         if parameters["quantity"] <= 0:
             repo.finish(job, "BELOW_ONE_SHARE", complete=bool(fills))
             return
@@ -816,6 +821,8 @@ class Executor:
                         strategy=strategy,
                         remaining_notional=decimal(cycle["equity"]),
                     )
+                    if independent and hedge["side"] == "SELL":
+                        planned["sizing_price"] = str(max(decimal(planned["sizing_price"]), reference))
                     data["hedge_plan"] = dict(
                         contract=hedge_contract,
                         sizing_price=planned["sizing_price"],
@@ -1100,6 +1107,17 @@ class Executor:
                     Decimal(0),
                 )
                 lower, upper = ratio_bounds(decimal(execution["trading_config"]["hedge_ratio"]))
+                if execution.get("allocation_policy_version") == 3:
+                    from .independent_budget import goal
+                    cap = decimal(execution["hedge_grant_usd"])
+                    g = goal(main, decimal(execution["trading_config"]["hedge_ratio"]), cap)
+                    if spent > 0 and ((g["capped"] and (status == "Filled" or filled == attempt["quantity"])) or spent >= cap or (not g["capped"] and spent >= g["lower"])):
+                        repo.finish(job, "HEDGE_CAP_COMPLETED" if g["capped"] else "HEDGE_TARGET_SATISFIED", complete=True)
+                    elif expired or status in {"Inactive", "Rejected"}:
+                        repo.finish(job, expired_reason if expired else "BROKER_REJECTED")
+                    else:
+                        repo.update_job(job, state="READY", failures=0)
+                    return
                 if main and spent > upper * main:
                     repo.finish(job, "HEDGE_ABOVE_RATIO_LIMIT")
                 elif main and spent > 0 and lower * main <= spent <= upper * main:

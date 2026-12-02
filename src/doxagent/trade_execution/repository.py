@@ -232,6 +232,13 @@ class ExecutionRepository:
             )
             if not old:
                 value["budget_ticker_limit"] = CapitalLedger.ticker_limit(db, value)
+                if profile.account_type == "MARGIN":
+                    from .capital import get
+                    limit = get(db, "execution_account_limits", account, {}).get("margin_main_limit_usd", "2000")
+                    if decimal(limit) <= 0:
+                        raise ValueError("INVALID_MAIN_LIMIT")
+                    value.update(allocation_policy_version=3, main_limit_usd=str(decimal(limit)),
+                                 hedge_hard_cap_usd=str(decimal(limit)*Decimal("1.5")))
                 db.execute("UPDATE te_executions SET payload=? WHERE id=?", (encode(value), identity))
                 for leg in value.get("legs", []):
                     self._put_job(
@@ -528,6 +535,17 @@ class ExecutionRepository:
                     "UPDATE te_executions SET payload=? WHERE id=?",
                     (encode(execution), execution["id"]),
                 )
+
+            if policy_version == 3:
+                from .independent_budget import prepare
+                try:
+                    prepared, reason = prepare(self, db, execution, current, data, cycle)
+                except ValueError as exc:
+                    save_diagnostic(str(exc))
+                    return None, str(exc)
+                if prepared is None:
+                    return None, reason
+                return self._prepare_attempt_in(db, current, prepared, broker_next_id, client_id), None
 
             if not execution.get("budget_usd"):
                 slot_equity = decimal(cycle["equity"]) / CapitalLedger.ticker_limit(db, execution)
@@ -828,6 +846,10 @@ class ExecutionRepository:
                         or not actual
                         or actual != decimal(value.get("main_notional_usd", 0))
                     ):
+                        return None
+                if execution.get("allocation_policy_version") == 3:
+                    from .independent_budget import submit_allowed
+                    if not submit_allowed(self, db, execution, job, value):
                         return None
                 from .configuration import active_in
 

@@ -18,6 +18,23 @@ from .trade_outcomes import with_execution_state
 
 def allocation_detail(execution):
     """Small display summary; machine reason codes remain unchanged."""
+    if execution.get("allocation_policy_version") == 3 and execution.get("plan"):
+        parts = [
+            f"主仓上限 ${Decimal(execution['main_limit_usd']):.2f}",
+            f"主仓授权 ${Decimal(execution['plan']['main_cap']):.2f}",
+        ]
+        if execution.get("hedge_grant_usd"):
+            parts += [
+                f"同ticker对冲上限 ${Decimal(execution['hedge_hard_cap_usd']):.2f}",
+                f"本组对冲授权 ${Decimal(execution['hedge_grant_usd']):.2f}",
+                f"原目标倍率 {execution['trading_config']['hedge_ratio']}",
+            ]
+            diag = execution.get("allocation_diagnostics", {}).get("HEDGE", {})
+            if diag.get("capped"):
+                parts.append("按对冲额度封顶")
+        if execution.get("actual_hedge_ratio") is not None:
+            parts.append(f"实际倍率 {Decimal(execution['actual_hedge_ratio']):.4f}")
+        return {"allocation_detail": " · ".join(parts)}
     diagnostics = execution.get("allocation_diagnostics", {})
     diagnostic = diagnostics.get("HEDGE") or diagnostics.get("MAIN")
     if not diagnostic:

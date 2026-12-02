@@ -225,6 +225,8 @@ def admit_ticker(repo, revision, ticker, *, direction="LONG", identity=None):
             },
         }
     )
+    from tests.test_trade_execution import pin_legacy
+    pin_legacy(repo, identity or f"trade:{ticker}")
 
 
 def test_shared_pool_counts_filled_positions_and_integer_minimum(tmp_path):
