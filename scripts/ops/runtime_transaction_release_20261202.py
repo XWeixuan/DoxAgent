@@ -66,7 +66,7 @@ def main():
             "s.migrate(tables=('runtime_values',));c=s.connection();"
             "assert e==c.execute(\"SELECT epoch FROM v2_source_state WHERE source='runtime'\").fetchone()[0];"
             "rows=c.execute(\"SELECT sql FROM sqlite_master WHERE type='trigger' AND name LIKE 'v2_capture_runtime_values_%'\").fetchall();"
-            "assert len(rows)==3 and all('worker_requests' in r[0] and 'selection_snapshot' in r[0] for r in rows);"
+            "assert len(rows)==3 and all('worker_requests' not in r[0] and 'selection_snapshot' not in r[0] and 'trade_intents' in r[0] for r in rows);"
             "print(json.dumps(dict(epoch_preserved=True,capture_triggers=len(rows),migration='technical-cdc-only')));c.close()"
         )
         subprocess.run([*manifest['compose_command'],'-f',str(release.ROOT/'compose.current.json'),
