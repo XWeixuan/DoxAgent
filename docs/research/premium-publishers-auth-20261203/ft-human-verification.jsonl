@@ -1,0 +1,2 @@
+{"operation_id": "maintenance_op_2ca712c78a3d4c39bb7cca5d21f9ba26", "state": "DONE", "stage": "DONE", "error": null, "result": {"generation": 2}}
+{"operation_id": "maintenance_op_8414e690ee854682b836060e1c0f69b5", "state": "DONE", "stage": "DONE", "error": null, "result": {"challenge": "CLEARED", "authentication": "UNKNOWN", "crawler": "NOT_TESTED", "body": "NOT_TESTED", "reason": "challenge_required", "session_closed": false, "cleanup_pending": false}}

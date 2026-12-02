@@ -1,5 +1,7 @@
 # The Information / Financial Times 全局 Massive：开发与匿名验证
 
+后续订阅验证及当前验收状态见：[2026-12-03 全文、质量与真实发现时效验收](the-information-ft-subscription-body-and-discovery-validation-20261203.md)。初版中的账号待验证状态及早期生产提交以该报告的最新回执为准。
+
 日期：2026-12-02。本文区分代码接入、匿名实测、订阅验收和正式启用，不能将它们混为已经完成的生产验收。
 
 ## 结论及交付边界

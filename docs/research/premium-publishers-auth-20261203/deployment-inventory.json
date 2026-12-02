@@ -1,0 +1,175 @@
+{
+  "free_bytes": 13354496000,
+  "compose_base_command": [
+    "docker",
+    "compose",
+    "--env-file",
+    "/home/ubuntu/doxagent/.env.v2",
+    "-p",
+    "doxagent-v2",
+    "-f",
+    "/home/ubuntu/doxagent/docker-compose.v2-production.yml",
+    "-f",
+    "/home/ubuntu/doxagent/deploy/docker-compose.server.yml",
+    "-f",
+    "/home/ubuntu/doxagent/deploy/docker-compose.initialization-repair.yml",
+    "-f",
+    "/var/lib/doxagent/cohr-nbis-projection-recovery-20261018/docker-compose.projector.yml",
+    "-f",
+    "/var/lib/doxagent/releases/openrouter-balance.compose.yml",
+    "-f",
+    "/var/lib/doxagent/releases/google-body.compose.json",
+    "-f",
+    "/var/lib/doxagent/agent-mcp/compose.agent-mcp.json",
+    "-f",
+    "/var/lib/doxagent/agent-mcp/wechat-20261111/compose.wechat.json",
+    "-f",
+    "/var/lib/doxagent/releases/dynamic-ownership-4d24119d1484/cdecr-site-access.json"
+  ],
+  "components": {
+    "v2-content-enrichment": {
+      "container_id": "7e77322cbec3",
+      "image": "sha256:ddc857b14c7c5e0e96a3c9b45e253d4adeaff3ad2f0daf005e9959574ab39c62",
+      "started_at": "2026-12-02T17:02:21.274414175Z",
+      "revision": "8a77f0ff8a56a14a362ac0234d87678cfff00ed6",
+      "source_sha": "226d64b5d54338e696ed0fd11a3bace7c74b1ae65d33dc84e14d5d836e28d495",
+      "state_image": "sha256:ddc857b14c7c5e0e96a3c9b45e253d4adeaff3ad2f0daf005e9959574ab39c62",
+      "state_commit": "8a77f0ff8a56a14a362ac0234d87678cfff00ed6",
+      "current_keys": [
+        "image",
+        "commit",
+        "accepted_at",
+        "schema",
+        "references",
+        "compose"
+      ],
+      "working_dir": "/home/ubuntu/doxagent"
+    },
+    "v2-message-bus": {
+      "container_id": "dc0378bbbc7c",
+      "image": "sha256:6e6ede5a9393d149f9e1fa8e682c02b4bfeff563e48ec56746544fe64bdc3cac",
+      "started_at": "2026-12-02T17:02:05.006388867Z",
+      "revision": "8a77f0ff8a56a14a362ac0234d87678cfff00ed6",
+      "source_sha": "226d64b5d54338e696ed0fd11a3bace7c74b1ae65d33dc84e14d5d836e28d495",
+      "state_image": "sha256:6e6ede5a9393d149f9e1fa8e682c02b4bfeff563e48ec56746544fe64bdc3cac",
+      "state_commit": "8a77f0ff8a56a14a362ac0234d87678cfff00ed6",
+      "current_keys": [
+        "image",
+        "commit",
+        "accepted_at",
+        "schema",
+        "references",
+        "compose"
+      ],
+      "working_dir": "/home/ubuntu/doxagent"
+    },
+    "v2-message-collector": {
+      "container_id": "a03095acca52",
+      "image": "sha256:f27171202d0d326cfc581121d44b0f566235cdf7d76c49e29f64a56809bba112",
+      "started_at": "2026-12-02T17:01:48.674455389Z",
+      "revision": "8a77f0ff8a56a14a362ac0234d87678cfff00ed6",
+      "source_sha": "226d64b5d54338e696ed0fd11a3bace7c74b1ae65d33dc84e14d5d836e28d495",
+      "state_image": "sha256:f27171202d0d326cfc581121d44b0f566235cdf7d76c49e29f64a56809bba112",
+      "state_commit": "8a77f0ff8a56a14a362ac0234d87678cfff00ed6",
+      "current_keys": [
+        "image",
+        "commit",
+        "accepted_at",
+        "schema",
+        "references",
+        "compose"
+      ],
+      "working_dir": "/home/ubuntu/doxagent"
+    },
+    "v2-api": {
+      "container_id": "531508ec5a10",
+      "image": "sha256:e7bcba688742967f160fa019a141b4b50289a46d4eb955aa3df4540a565a79da",
+      "started_at": "2026-12-02T17:01:10.352762036Z",
+      "revision": "8a77f0ff8a56a14a362ac0234d87678cfff00ed6",
+      "source_sha": "226d64b5d54338e696ed0fd11a3bace7c74b1ae65d33dc84e14d5d836e28d495",
+      "state_image": "sha256:e7bcba688742967f160fa019a141b4b50289a46d4eb955aa3df4540a565a79da",
+      "state_commit": "8a77f0ff8a56a14a362ac0234d87678cfff00ed6",
+      "current_keys": [
+        "image",
+        "commit",
+        "accepted_at",
+        "schema",
+        "references",
+        "compose"
+      ],
+      "working_dir": "/home/ubuntu/doxagent"
+    },
+    "v2-scheduler": {
+      "container_id": "5dba649e2600",
+      "image": "sha256:d8b929b44eac34daf535b002120d9cc2c15f3527275e6aaa3be0b6da7b64d57c",
+      "started_at": "2026-12-02T16:17:11.411050598Z",
+      "revision": "f87bd3a02cd16679e586dc02340e1c929ed9c31c",
+      "source_sha": "226d64b5d54338e696ed0fd11a3bace7c74b1ae65d33dc84e14d5d836e28d495",
+      "state_image": "sha256:d8b929b44eac34daf535b002120d9cc2c15f3527275e6aaa3be0b6da7b64d57c",
+      "state_commit": "f87bd3a02cd16679e586dc02340e1c929ed9c31c",
+      "current_keys": [
+        "image",
+        "commit",
+        "accepted_at",
+        "schema",
+        "references",
+        "compose"
+      ],
+      "working_dir": "/home/ubuntu/doxagent"
+    },
+    "v2-delivery": {
+      "container_id": "7b7363035ce2",
+      "image": "sha256:113c7f9b342e4c1470cc4b15c329eb17d3de2c323f671ff8828eeec57e244c84",
+      "started_at": "2026-12-02T16:07:54.261951752Z",
+      "revision": "f87bd3a02cd16679e586dc02340e1c929ed9c31c",
+      "source_sha": "226d64b5d54338e696ed0fd11a3bace7c74b1ae65d33dc84e14d5d836e28d495",
+      "state_image": "sha256:113c7f9b342e4c1470cc4b15c329eb17d3de2c323f671ff8828eeec57e244c84",
+      "state_commit": "f87bd3a02cd16679e586dc02340e1c929ed9c31c",
+      "current_keys": [
+        "image",
+        "commit",
+        "accepted_at",
+        "schema",
+        "references",
+        "compose"
+      ],
+      "working_dir": "/home/ubuntu/doxagent"
+    },
+    "v2-web": {
+      "container_id": "3a2bf993f7a3",
+      "image": "sha256:3b5c543d113ea64e62d9af0015eed2d9f13063e528d2ed99adef75c3b4164245",
+      "started_at": "2026-12-01T21:26:00.730056859Z",
+      "revision": "9a449f2665f96c1884b6907d0d977785fd725bba",
+      "source_sha": null,
+      "state_image": "sha256:3b5c543d113ea64e62d9af0015eed2d9f13063e528d2ed99adef75c3b4164245",
+      "state_commit": "9a449f2665f96c1884b6907d0d977785fd725bba",
+      "current_keys": [
+        "image",
+        "commit",
+        "accepted_at",
+        "schema",
+        "references",
+        "compose"
+      ],
+      "working_dir": "/home/ubuntu/doxagent"
+    },
+    "v2-site-access": {
+      "container_id": "f248b4e81461",
+      "image": "sha256:7e0324998d7af236adf3fe39d2c40f3314dc350ca325747a0ab67840a45ad941",
+      "started_at": "2026-12-01T21:21:25.51964104Z",
+      "revision": "9a449f2665f96c1884b6907d0d977785fd725bba",
+      "source_sha": "226d64b5d54338e696ed0fd11a3bace7c74b1ae65d33dc84e14d5d836e28d495",
+      "state_image": "sha256:7e0324998d7af236adf3fe39d2c40f3314dc350ca325747a0ab67840a45ad941",
+      "state_commit": "9a449f2665f96c1884b6907d0d977785fd725bba",
+      "current_keys": [
+        "image",
+        "commit",
+        "accepted_at",
+        "schema",
+        "references",
+        "compose"
+      ],
+      "working_dir": "/home/ubuntu/doxagent"
+    }
+  }
+}

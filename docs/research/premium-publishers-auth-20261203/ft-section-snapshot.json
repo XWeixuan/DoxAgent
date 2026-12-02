@@ -1,0 +1,832 @@
+{
+  "news-feed": {
+    "at": "2026-12-02T17:16:36.145551+00:00",
+    "status": 200,
+    "count": 25,
+    "diagnostics": {},
+    "items": [
+      {
+        "url": "https://www.ft.com/content/70376dd9-66f5-4c85-8886-b872e396bbe0",
+        "title": "Lack of AI stocks helps London’s FTSE 100 outpace Wall Street",
+        "published": "2026-12-02T17:06:41+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/b1ee29fd-d223-4344-b8e6-d8d19bcc9678",
+        "title": "The best theatre shows to see in London and beyond",
+        "published": "2026-12-02T17:05:52+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/4975a409-a3f1-4929-b039-97606f874144",
+        "title": "Phoebe Bridgers at the O2 Arena — cathartic connection, and not a phone in sight",
+        "published": "2026-12-02T17:00:11+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/99016be0-972f-4c6c-ae7c-4e7bdcb1b74f",
+        "title": "How to crack the class ceiling at work",
+        "published": "2026-12-02T17:00:11+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/e00db682-3482-4730-8f94-d69b71628f97",
+        "title": "UK and EU plan to award youth mobility places by lottery",
+        "published": "2026-12-02T16:54:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/71823af1-a8e8-4fce-a02a-bde8a842e266",
+        "title": "US baseball shuts down as team owners push for player salary cap",
+        "published": "2026-12-02T16:45:39+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/01981c95-b3fb-4a54-b6c6-766730987c26",
+        "title": "‘Pervert glasses’ and my part in their (I hope) downfall",
+        "published": "2026-12-02T16:26:45+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/e41fe9b1-faff-46c3-ba13-14d5a4b13dbb",
+        "title": "Huang urges faster AI development in first public appearance since Nvidia crisis",
+        "published": "2026-12-02T16:14:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/3e454289-e7b8-4d50-bb81-9ef526a6cfca",
+        "title": "Ministry of Defence says it did not overpay for falsely marketed explosives",
+        "published": "2026-12-02T15:42:54+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/58cb20e7-359f-4bc3-a30f-eeb271a57235",
+        "title": "Google’s former top scientist raises $1.2bn for AI start-up",
+        "published": "2026-12-02T15:01:42+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/8b634ddc-a486-48dc-83e9-65509bb289e6",
+        "title": "Norway replaces head of Nobel Peace Prize committee",
+        "published": "2026-12-02T14:57:24+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/ddffc468-18e6-4aa9-823c-3d0db64bb97a",
+        "title": "Warren Buffett’s unrepeatable success",
+        "published": "2026-12-02T14:38:04+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/07011a99-7278-44a2-b62c-3daa4a31d410",
+        "title": "US tech stocks fall after Huang’s testimony in Washington",
+        "published": "2026-12-02T14:32:41+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/7f016661-172d-4dad-b9c7-19f8c8ff4ebb",
+        "title": "Tusk accuses former Polish government of tapping his phone",
+        "published": "2026-12-02T14:12:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/0dd0b440-8d52-49b8-842c-cf9014ac2e93",
+        "title": "‘I will miss him terribly’: Bill Gates and Jamie Dimon lead tributes",
+        "published": "2026-12-02T13:28:49+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/fbff9c7c-4346-4e30-9110-50c6d13b8534",
+        "title": "UK Supreme Court overturns Apple’s $500mn patent bill",
+        "published": "2026-12-02T13:24:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/39f74159-f6e3-499c-a2cf-f470f5ca7a1b",
+        "title": "Healey’s defence plan is too reliant on other people’s war chests",
+        "published": "2026-12-02T13:18:14+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/f1de792d-01de-41ee-a95f-b0ff33df6bcb",
+        "title": "Russian oligarch’s ex-wife says her divorce demands pale next to his $300mn superyacht",
+        "published": "2026-12-02T13:15:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/36a10ee0-5642-4fa2-aaf7-1e55fdbf6851",
+        "title": "How did Warren Buffett stack up against the world’s mightiest hedge funds?",
+        "published": "2026-12-02T13:00:32+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/0a5bd700-31c4-43a3-9dbb-b2a6ee0dfcfb",
+        "title": "Revolut backer Glade Brook raises fresh funds to capitalise on AI ‘shake-out’",
+        "published": "2026-12-02T13:00:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/598869c4-7be9-42b0-aee5-51fe05a0c1ee",
+        "title": "What remains of Trumpism?",
+        "published": "2026-12-02T12:52:46+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/c8258293-fcb7-49c6-acde-5c637aeb08c8",
+        "title": "Dozens die in Iran from alcohol poisoning",
+        "published": "2026-12-02T12:39:06+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/10274a3b-f633-4f44-8b81-1cabc6995eec",
+        "title": "Winter’s chilling tales with a warming seasonal twist",
+        "published": "2026-12-02T12:27:15+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/2a7480f8-22ac-4955-9714-a3c4a90a2814",
+        "title": "UK envoy reassured Trump officials over Burnham’s AI push",
+        "published": "2026-12-02T12:23:07+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/e74cda86-2e52-496f-ae4b-543fa8c00e14",
+        "title": "Lear — Ian McKellen takes on Shakespeare and his own mortality in frank and moving new work",
+        "published": "2026-12-02T12:22:10+00:00"
+      }
+    ]
+  },
+  "technology": {
+    "at": "2026-12-02T17:16:39.518341+00:00",
+    "status": 200,
+    "count": 25,
+    "diagnostics": {},
+    "items": [
+      {
+        "url": "https://www.ft.com/content/70376dd9-66f5-4c85-8886-b872e396bbe0",
+        "title": "Lack of AI stocks helps London’s FTSE 100 outpace Wall Street",
+        "published": "2026-12-02T17:06:41+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/01981c95-b3fb-4a54-b6c6-766730987c26",
+        "title": "‘Pervert glasses’ and my part in their (I hope) downfall",
+        "published": "2026-12-02T16:26:45+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/e41fe9b1-faff-46c3-ba13-14d5a4b13dbb",
+        "title": "Huang urges faster AI development in first public appearance since Nvidia crisis",
+        "published": "2026-12-02T16:14:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/58cb20e7-359f-4bc3-a30f-eeb271a57235",
+        "title": "Google’s former top scientist raises $1.2bn for AI start-up",
+        "published": "2026-12-02T15:01:42+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/07011a99-7278-44a2-b62c-3daa4a31d410",
+        "title": "US tech stocks fall after Huang’s testimony in Washington",
+        "published": "2026-12-02T14:32:41+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/fbff9c7c-4346-4e30-9110-50c6d13b8534",
+        "title": "UK Supreme Court overturns Apple’s $500mn patent bill",
+        "published": "2026-12-02T13:24:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/0a5bd700-31c4-43a3-9dbb-b2a6ee0dfcfb",
+        "title": "Revolut backer Glade Brook raises fresh funds to capitalise on AI ‘shake-out’",
+        "published": "2026-12-02T13:00:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/2a7480f8-22ac-4955-9714-a3c4a90a2814",
+        "title": "UK envoy reassured Trump officials over Burnham’s AI push",
+        "published": "2026-12-02T12:23:07+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/3b61c0c4-b3b6-4826-bbbb-1874c034e900",
+        "title": "Tim Teter: Nvidia’s Washington ‘fixer’ under fire on Capitol Hill",
+        "published": "2026-12-02T11:17:40+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/efe15b29-ac21-474b-aa6a-9f64c636a450",
+        "title": "Huang admits Nvidia chips were smuggled into China",
+        "published": "2026-12-02T05:14:33+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/9bca0c8c-2f1f-4f63-9473-44d0ed1256a5",
+        "title": "The equity bears have it wrong — a collapse is not on the cards",
+        "published": "2026-12-02T05:00:12+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/abe6407a-617b-4e3d-a32b-5d0f31110e30",
+        "title": "How to stop the scam surge",
+        "published": "2026-12-02T05:00:12+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/96b3b815-0d4b-4525-9161-367bd530b16b",
+        "title": "God’s whispers, delivered by unicycle",
+        "published": "2026-12-02T05:00:12+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/b13343d9-0394-4a01-b904-4ac3cb0236a7",
+        "title": "Huang says he did not give sensitive information to suspected Chinese spy",
+        "published": "2026-12-02T00:40:11+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/cb0ed23a-d9df-4e8e-af60-bab004c0f4cc",
+        "title": "OpenAI’s frontier models take ‘major step’ in cyber capability, UK watchdog says",
+        "published": "2026-12-01T22:13:28+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/de7565ef-fda3-454b-9ca0-894ae2c43bda",
+        "title": "BlackRock turns bullish on US stocks following tech sell-off",
+        "published": "2026-12-01T22:06:28+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/f8b93c1d-c545-442e-83ee-8a20b19e60fc",
+        "title": "US borrowing costs rise to highest level in two weeks",
+        "published": "2026-12-01T18:41:37+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/937845f1-0ed8-4ab7-a493-3b91de3141b4",
+        "title": "The ‘intelligence explosion’ must be contained",
+        "published": "2026-12-01T18:04:16+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/ffbc7a2b-c91e-4c79-b33c-f5593ea294f9",
+        "title": "Jensen Huang is back. But for how long?",
+        "published": "2026-12-01T17:46:17+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/2c0f5414-4a08-4a33-90c2-49c694931f2a",
+        "title": "The three crucial questions facing Jensen Huang on Capitol Hill",
+        "published": "2026-12-01T15:39:27+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/017810de-fc54-4459-8bbe-0d81fcd5ffd5",
+        "title": "How Burnham learnt to start worrying about AI",
+        "published": "2026-12-01T15:05:44+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/82162084-d04c-4b93-999f-0792362e9343",
+        "title": "Huang to be grilled by Congress over affair with suspected spy",
+        "published": "2026-12-01T14:00:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/3dc57e6d-04e6-4947-a431-d9cf505592e6",
+        "title": "Trump and Huang can’t save each other",
+        "published": "2026-12-01T12:38:55+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/7cc65862-fb6b-4a59-9339-d8f97303ce74",
+        "title": "Banks must speed up efforts to protect encryption against quantum threat, says Lloyds boss",
+        "published": "2026-12-01T11:09:09+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/525a1f3d-6348-4b15-8f0f-d36919c108e7",
+        "title": "Anthropic discovers theoretical way to solve complex maths used in encryption",
+        "published": "2026-12-01T08:36:20+00:00"
+      }
+    ],
+    "comparison": {
+      "in_global_time_window": 8,
+      "covered": 8,
+      "missing": [],
+      "older_outside_window": 17
+    }
+  },
+  "companies": {
+    "at": "2026-12-02T17:16:39.953787+00:00",
+    "status": 200,
+    "count": 24,
+    "diagnostics": {
+      "non_article_entries": [
+        {
+          "url": "https://www.ft.com/reports/wealth",
+          "kind": "report_collection"
+        }
+      ]
+    },
+    "items": [
+      {
+        "url": "https://www.ft.com/content/70376dd9-66f5-4c85-8886-b872e396bbe0",
+        "title": "Lack of AI stocks helps London’s FTSE 100 outpace Wall Street",
+        "published": "2026-12-02T17:06:41+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/71823af1-a8e8-4fce-a02a-bde8a842e266",
+        "title": "US baseball shuts down as team owners push for player salary cap",
+        "published": "2026-12-02T16:45:39+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/01981c95-b3fb-4a54-b6c6-766730987c26",
+        "title": "‘Pervert glasses’ and my part in their (I hope) downfall",
+        "published": "2026-12-02T16:26:45+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/e41fe9b1-faff-46c3-ba13-14d5a4b13dbb",
+        "title": "Huang urges faster AI development in first public appearance since Nvidia crisis",
+        "published": "2026-12-02T16:14:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/58cb20e7-359f-4bc3-a30f-eeb271a57235",
+        "title": "Google’s former top scientist raises $1.2bn for AI start-up",
+        "published": "2026-12-02T15:01:42+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/ddffc468-18e6-4aa9-823c-3d0db64bb97a",
+        "title": "Warren Buffett’s unrepeatable success",
+        "published": "2026-12-02T14:38:04+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/07011a99-7278-44a2-b62c-3daa4a31d410",
+        "title": "US tech stocks fall after Huang’s testimony in Washington",
+        "published": "2026-12-02T14:32:41+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/0dd0b440-8d52-49b8-842c-cf9014ac2e93",
+        "title": "‘I will miss him terribly’: Bill Gates and Jamie Dimon lead tributes",
+        "published": "2026-12-02T13:28:49+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/fbff9c7c-4346-4e30-9110-50c6d13b8534",
+        "title": "UK Supreme Court overturns Apple’s $500mn patent bill",
+        "published": "2026-12-02T13:24:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/39f74159-f6e3-499c-a2cf-f470f5ca7a1b",
+        "title": "Healey’s defence plan is too reliant on other people’s war chests",
+        "published": "2026-12-02T13:18:14+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/36a10ee0-5642-4fa2-aaf7-1e55fdbf6851",
+        "title": "How did Warren Buffett stack up against the world’s mightiest hedge funds?",
+        "published": "2026-12-02T13:00:32+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/0a5bd700-31c4-43a3-9dbb-b2a6ee0dfcfb",
+        "title": "Revolut backer Glade Brook raises fresh funds to capitalise on AI ‘shake-out’",
+        "published": "2026-12-02T13:00:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/de0f7353-22a6-441a-880b-42cddb792aed",
+        "title": "Don’t be fooled by this year’s clean power slowdown",
+        "published": "2026-12-02T12:00:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/3b61c0c4-b3b6-4826-bbbb-1874c034e900",
+        "title": "Tim Teter: Nvidia’s Washington ‘fixer’ under fire on Capitol Hill",
+        "published": "2026-12-02T11:17:40+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/5463b4f8-8a7b-4c5f-88b4-59954944b0a9",
+        "title": "Warren Buffett, America’s legendary investor, dies at 96",
+        "published": "2026-12-02T11:11:38+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/76bf6c72-af12-4266-b65a-55956c76dc9a",
+        "title": "Buffett proved you don’t need to be a genius to get rich",
+        "published": "2026-12-02T11:02:43+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/53126a42-5e35-48bd-915b-4b54f6b67bd6",
+        "title": "FirstFT: Tributes pour in for Warren Buffett",
+        "published": "2026-12-02T10:55:49+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/695a5a98-956d-4473-9ca6-07d990655241",
+        "title": "Burnham right to rebuild EU ties, says Barclays boss",
+        "published": "2026-12-02T10:14:37+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/0ff901c2-8a0c-41cf-8cb8-77bda1c34413",
+        "title": "Licence fee expansion to fund BBC is in everyone’s interests",
+        "published": "2026-12-02T09:30:03+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/ae9f77c0-bdb9-48d5-8aed-8d61a8ac9ecf",
+        "title": "Berkeley shares plunge as it becomes latest housebuilder to warn on profits",
+        "published": "2026-12-02T08:12:42+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/cc037ac6-3cc3-43bd-b759-a81a58722028",
+        "title": "The six deals that shaped Buffett’s career",
+        "published": "2026-12-02T07:33:28+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/fb3f3669-50b9-4974-9987-13cd34cb9053",
+        "title": "Nato looks to bolster its deterrence as Russia escalates attacks on Europe",
+        "published": "2026-12-02T06:00:01+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/efe15b29-ac21-474b-aa6a-9f64c636a450",
+        "title": "Huang admits Nvidia chips were smuggled into China",
+        "published": "2026-12-02T05:14:33+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/3ddff704-e2ab-4dd4-a8ee-712efb04c567",
+        "title": "Trump’s diesel deal with Putin ‘dead in the water’ as last tanker changes course",
+        "published": "2026-12-02T05:01:01+00:00"
+      }
+    ],
+    "comparison": {
+      "in_global_time_window": 12,
+      "covered": 12,
+      "missing": [],
+      "older_outside_window": 12
+    }
+  },
+  "markets": {
+    "at": "2026-12-02T17:16:40.384782+00:00",
+    "status": 200,
+    "count": 25,
+    "diagnostics": {},
+    "items": [
+      {
+        "url": "https://www.ft.com/content/70376dd9-66f5-4c85-8886-b872e396bbe0",
+        "title": "Lack of AI stocks helps London’s FTSE 100 outpace Wall Street",
+        "published": "2026-12-02T17:06:41+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/07011a99-7278-44a2-b62c-3daa4a31d410",
+        "title": "US tech stocks fall after Huang’s testimony in Washington",
+        "published": "2026-12-02T14:32:41+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/36a10ee0-5642-4fa2-aaf7-1e55fdbf6851",
+        "title": "How did Warren Buffett stack up against the world’s mightiest hedge funds?",
+        "published": "2026-12-02T13:00:32+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/5463b4f8-8a7b-4c5f-88b4-59954944b0a9",
+        "title": "Warren Buffett, America’s legendary investor, dies at 96",
+        "published": "2026-12-02T11:11:38+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/dfc62b1e-32d7-4cfe-83b4-f69f9ecf1c25",
+        "title": "Putin’s war with Ukraine pushes Russia into expensive borrowing",
+        "published": "2026-12-02T11:00:57+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/d28da894-1561-4570-b8b3-e180f53096d4",
+        "title": "How tight are US financial conditions, actually?",
+        "published": "2026-12-02T06:30:01+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/3ddff704-e2ab-4dd4-a8ee-712efb04c567",
+        "title": "Trump’s diesel deal with Putin ‘dead in the water’ as last tanker changes course",
+        "published": "2026-12-02T05:01:01+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/9bca0c8c-2f1f-4f63-9473-44d0ed1256a5",
+        "title": "The equity bears have it wrong — a collapse is not on the cards",
+        "published": "2026-12-02T05:00:12+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/f46c6435-365c-41e3-866e-84f205931184",
+        "title": "Warren Buffett dies at 96",
+        "published": "2026-12-02T05:00:00+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/400d40d1-96b3-442f-ba86-6247f678110e",
+        "title": "US approves sweeping overhaul of energy infrastructure development",
+        "published": "2026-12-01T23:15:17+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/de7565ef-fda3-454b-9ca0-894ae2c43bda",
+        "title": "BlackRock turns bullish on US stocks following tech sell-off",
+        "published": "2026-12-01T22:06:28+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/20b1cb0f-9ddf-42fe-9157-350d51481574",
+        "title": "California accuses Berkshire truck stop unit of inflating petrol prices",
+        "published": "2026-12-01T21:10:55+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/43eaa950-0108-4f72-8279-9c2b9f7f87d4",
+        "title": "Will Kevin Warsh ruin Christmas?",
+        "published": "2026-12-01T21:00:00+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/f8b93c1d-c545-442e-83ee-8a20b19e60fc",
+        "title": "US borrowing costs rise to highest level in two weeks",
+        "published": "2026-12-01T18:41:37+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/c2e6d3dc-eaae-48ca-96be-a48c2f72c07f",
+        "title": "Bitcoin investor’s Caribbean enclave to gain sweeping powers",
+        "published": "2026-12-01T16:35:07+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/4bcde274-1bca-4e47-b74e-8f04d9646d9b",
+        "title": "The real challenge for Hernández de Cos at ECB",
+        "published": "2026-12-01T12:30:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/14402232-9c86-42ca-af72-3d43186eafda",
+        "title": "Colombia’s oil and gas revival faces stiff competition",
+        "published": "2026-12-01T12:00:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/399ba199-23f6-4b47-91cf-365ca8e0f923",
+        "title": "Africa’s richest man Dangote raises $2bn for refinery in bumper Nigeria IPO",
+        "published": "2026-12-01T11:49:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/7cc65862-fb6b-4a59-9339-d8f97303ce74",
+        "title": "Banks must speed up efforts to protect encryption against quantum threat, says Lloyds boss",
+        "published": "2026-12-01T11:09:09+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/2775844a-b8ee-408f-86a4-48e642521202",
+        "title": "How AI became the biggest threat to global finance",
+        "published": "2026-12-01T07:26:53+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/2f6f5cea-7c08-493d-8760-a67393257974",
+        "title": "Kevin Warsh and the ghost of Christmas past",
+        "published": "2026-12-01T06:30:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/18f6e7ee-f81c-4373-849f-4edbcf2eab18",
+        "title": "OpenAI’s high-stakes fundraising",
+        "published": "2026-12-01T05:00:38+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/88753f9b-75e1-4c0f-8950-257f9863c194",
+        "title": "World’s biggest miners suffer $500bn hit as AI boom fades",
+        "published": "2026-12-01T05:00:28+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/f0b8467c-47e3-4588-8d39-3fbba65eb477",
+        "title": "Cinven tried to blacklist Gibson Dunn during $2.2bn debt deal",
+        "published": "2026-12-01T05:00:22+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/8426bab7-6a3a-474b-a900-e9cfc3a79b26",
+        "title": "OpenAI investor doubts grow over valuation and cash needs",
+        "published": "2026-12-01T05:00:22+00:00"
+      }
+    ],
+    "comparison": {
+      "in_global_time_window": 3,
+      "covered": 3,
+      "missing": [],
+      "older_outside_window": 22
+    }
+  },
+  "world": {
+    "at": "2026-12-02T17:16:40.740217+00:00",
+    "status": 200,
+    "count": 25,
+    "diagnostics": {},
+    "items": [
+      {
+        "url": "https://www.ft.com/content/70376dd9-66f5-4c85-8886-b872e396bbe0",
+        "title": "Lack of AI stocks helps London’s FTSE 100 outpace Wall Street",
+        "published": "2026-12-02T17:06:41+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/e00db682-3482-4730-8f94-d69b71628f97",
+        "title": "UK and EU plan to award youth mobility places by lottery",
+        "published": "2026-12-02T16:54:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/71823af1-a8e8-4fce-a02a-bde8a842e266",
+        "title": "US baseball shuts down as team owners push for player salary cap",
+        "published": "2026-12-02T16:45:39+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/01981c95-b3fb-4a54-b6c6-766730987c26",
+        "title": "‘Pervert glasses’ and my part in their (I hope) downfall",
+        "published": "2026-12-02T16:26:45+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/e41fe9b1-faff-46c3-ba13-14d5a4b13dbb",
+        "title": "Huang urges faster AI development in first public appearance since Nvidia crisis",
+        "published": "2026-12-02T16:14:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/3e454289-e7b8-4d50-bb81-9ef526a6cfca",
+        "title": "Ministry of Defence says it did not overpay for falsely marketed explosives",
+        "published": "2026-12-02T15:42:54+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/ddffc468-18e6-4aa9-823c-3d0db64bb97a",
+        "title": "Warren Buffett’s unrepeatable success",
+        "published": "2026-12-02T14:38:04+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/07011a99-7278-44a2-b62c-3daa4a31d410",
+        "title": "US tech stocks fall after Huang’s testimony in Washington",
+        "published": "2026-12-02T14:32:41+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/7f016661-172d-4dad-b9c7-19f8c8ff4ebb",
+        "title": "Tusk accuses former Polish government of tapping his phone",
+        "published": "2026-12-02T14:12:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/0dd0b440-8d52-49b8-842c-cf9014ac2e93",
+        "title": "‘I will miss him terribly’: Bill Gates and Jamie Dimon lead tributes",
+        "published": "2026-12-02T13:28:49+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/fbff9c7c-4346-4e30-9110-50c6d13b8534",
+        "title": "UK Supreme Court overturns Apple’s $500mn patent bill",
+        "published": "2026-12-02T13:24:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/39f74159-f6e3-499c-a2cf-f470f5ca7a1b",
+        "title": "Healey’s defence plan is too reliant on other people’s war chests",
+        "published": "2026-12-02T13:18:14+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/36a10ee0-5642-4fa2-aaf7-1e55fdbf6851",
+        "title": "How did Warren Buffett stack up against the world’s mightiest hedge funds?",
+        "published": "2026-12-02T13:00:32+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/0a5bd700-31c4-43a3-9dbb-b2a6ee0dfcfb",
+        "title": "Revolut backer Glade Brook raises fresh funds to capitalise on AI ‘shake-out’",
+        "published": "2026-12-02T13:00:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/598869c4-7be9-42b0-aee5-51fe05a0c1ee",
+        "title": "What remains of Trumpism?",
+        "published": "2026-12-02T12:52:46+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/c8258293-fcb7-49c6-acde-5c637aeb08c8",
+        "title": "Dozens die in Iran from alcohol poisoning",
+        "published": "2026-12-02T12:39:06+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/2a7480f8-22ac-4955-9714-a3c4a90a2814",
+        "title": "UK envoy reassured Trump officials over Burnham’s AI push",
+        "published": "2026-12-02T12:23:07+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/d7efe0f5-1c48-4be9-a1b0-90378bf705b5",
+        "title": "No threat from suspicious package found at UK-US military base, says MoD",
+        "published": "2026-12-02T11:22:24+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/3b61c0c4-b3b6-4826-bbbb-1874c034e900",
+        "title": "Tim Teter: Nvidia’s Washington ‘fixer’ under fire on Capitol Hill",
+        "published": "2026-12-02T11:17:40+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/091616f2-1584-438d-8c47-8c7a485a0833",
+        "title": "In Paris, leftwing economists feel they are winning the battle",
+        "published": "2026-12-02T11:14:00+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/5463b4f8-8a7b-4c5f-88b4-59954944b0a9",
+        "title": "Warren Buffett, America’s legendary investor, dies at 96",
+        "published": "2026-12-02T11:11:38+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/76bf6c72-af12-4266-b65a-55956c76dc9a",
+        "title": "Buffett proved you don’t need to be a genius to get rich",
+        "published": "2026-12-02T11:02:43+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/dfc62b1e-32d7-4cfe-83b4-f69f9ecf1c25",
+        "title": "Putin’s war with Ukraine pushes Russia into expensive borrowing",
+        "published": "2026-12-02T11:00:57+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/53126a42-5e35-48bd-915b-4b54f6b67bd6",
+        "title": "FirstFT: Tributes pour in for Warren Buffett",
+        "published": "2026-12-02T10:55:49+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/695a5a98-956d-4473-9ca6-07d990655241",
+        "title": "Burnham right to rebuild EU ties, says Barclays boss",
+        "published": "2026-12-02T10:14:37+00:00"
+      }
+    ],
+    "comparison": {
+      "in_global_time_window": 17,
+      "covered": 17,
+      "missing": [],
+      "older_outside_window": 8
+    }
+  },
+  "commodities": {
+    "at": "2026-12-02T17:16:41.145016+00:00",
+    "status": 200,
+    "count": 25,
+    "diagnostics": {},
+    "items": [
+      {
+        "url": "https://www.ft.com/content/3ddff704-e2ab-4dd4-a8ee-712efb04c567",
+        "title": "Trump’s diesel deal with Putin ‘dead in the water’ as last tanker changes course",
+        "published": "2026-12-02T05:01:01+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/400d40d1-96b3-442f-ba86-6247f678110e",
+        "title": "US approves sweeping overhaul of energy infrastructure development",
+        "published": "2026-12-01T23:15:17+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/20b1cb0f-9ddf-42fe-9157-350d51481574",
+        "title": "California accuses Berkshire truck stop unit of inflating petrol prices",
+        "published": "2026-12-01T21:10:55+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/14402232-9c86-42ca-af72-3d43186eafda",
+        "title": "Colombia’s oil and gas revival faces stiff competition",
+        "published": "2026-12-01T12:00:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/399ba199-23f6-4b47-91cf-365ca8e0f923",
+        "title": "Africa’s richest man Dangote raises $2bn for refinery in bumper Nigeria IPO",
+        "published": "2026-12-01T11:49:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/88753f9b-75e1-4c0f-8950-257f9863c194",
+        "title": "World’s biggest miners suffer $500bn hit as AI boom fades",
+        "published": "2026-12-01T05:00:28+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/ae41d056-add8-45ac-a164-3a07e828d7eb",
+        "title": "Inside Rio Tinto’s big bet on lithium",
+        "published": "2026-12-01T05:00:12+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/ec873545-023e-431b-89ed-2c8336f4282a",
+        "title": "Long-awaited gas boom takes shape",
+        "published": "2026-12-01T03:00:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/637689ab-bce8-4f9f-ad26-bc004561f77a",
+        "title": "Eni to build world’s largest floating LNG project in race to diversify supplies",
+        "published": "2026-11-30T20:37:12+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/4e71f1d6-d71d-4aeb-857b-d6c08861eec1",
+        "title": "European petrol prices near Iran war lows as refineries crank up production",
+        "published": "2026-11-30T05:00:18+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/3acfa994-06b6-48e8-89c1-d8986c321ed0",
+        "title": "Gold industry calls for crackdown on $90bn illicit trade",
+        "published": "2026-11-30T05:00:17+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/7629f8ea-daa6-4e9d-a91a-4f48b1e1235f",
+        "title": "Energy sector confronts $675bn bill for ‘just in case’ system to reduce disruption",
+        "published": "2026-11-30T05:00:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/68be9c58-2789-4f90-aecc-6ff3f2374353",
+        "title": "‘We drilled all the easy wells’: Is America’s fracking boom over?",
+        "published": "2026-11-30T05:00:08+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/1b1d3763-be97-4cd1-9766-53362d12d30c",
+        "title": "US corn farmers’ push for ethanol ‘lifeline’ rankles oil refiners",
+        "published": "2026-11-29T16:00:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/f58be509-0b9a-48b2-abc3-afe88b876c6a",
+        "title": "Russian attacks on Ukraine’s steel plants prompt fears of ‘zombie cities’",
+        "published": "2026-11-29T05:00:11+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/b9308f74-c823-4144-83ce-7229836bbe59",
+        "title": "Argentina loses bid to halt Falklands oil drilling",
+        "published": "2026-11-28T14:07:00+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/f9c4da80-cc2c-4b0b-b083-b7acd0337790",
+        "title": "Iran hitting same ships twice to deter traffic from Strait of Hormuz",
+        "published": "2026-11-28T05:00:41+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/98b72508-3d41-4f03-9a9a-bfb345e3a902",
+        "title": "Copper thieves prey on Japan’s ancient shrines in AI frenzy",
+        "published": "2026-11-28T01:01:26+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/a8ecccda-f986-4ae9-9f45-9470d2be8c65",
+        "title": "EU weighs tighter export controls to prevent battery waste going to China",
+        "published": "2026-11-27T13:26:26+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/76befc28-cba3-4c9b-bdc3-cced4b304ab1",
+        "title": "92 Labour MPs call for Rosebank oilfield to be rejected",
+        "published": "2026-11-27T10:21:13+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/698d29bd-490b-41ef-a3e3-20edc2b591f7",
+        "title": "‘It’s not nation versus nation. It’s hyperscaler versus hyperscaler’",
+        "published": "2026-11-27T06:30:02+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/2586bde3-a1e1-463c-b5fc-0775e8512d28",
+        "title": "Venezuelan oil magnate defends contentious deal with Trump",
+        "published": "2026-11-27T05:01:01+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/da45883c-6612-4071-b363-a826c6edb085",
+        "title": "Roughnecks lose out to AI as automation in the oil industry gathers pace",
+        "published": "2026-11-27T05:00:04+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/0f537b6e-7426-43a1-b82c-4e444335507b",
+        "title": "Big Oil looks to diversify with move into electricity generation",
+        "published": "2026-11-27T05:00:04+00:00"
+      },
+      {
+        "url": "https://www.ft.com/content/bece6b13-2af4-4704-8511-ac460985582f",
+        "title": "Trafigura calls for greater European metals support after zinc shutdown",
+        "published": "2026-11-26T12:00:09+00:00"
+      }
+    ],
+    "comparison": {
+      "in_global_time_window": 0,
+      "covered": 0,
+      "missing": [],
+      "older_outside_window": 25
+    }
+  }
+}

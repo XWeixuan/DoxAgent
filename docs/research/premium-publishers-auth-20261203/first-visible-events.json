@@ -1,0 +1,32 @@
+[
+  {
+    "entry": "ft-rss",
+    "url": "https://www.ft.com/content/e41fe9b1-faff-46c3-ba13-14d5a4b13dbb",
+    "title": "Huang urges faster AI development in first public appearance since Nvidia crisis",
+    "published": "Wed, 02 Dec 2026 16:14:02 GMT",
+    "updated": null,
+    "last_absent_at": 1796228056.2794805,
+    "first_present_at": 1796228076.9901266,
+    "published_to_observed_s": 34.990126609802246
+  },
+  {
+    "entry": "ft-rss",
+    "url": "https://www.ft.com/content/01981c95-b3fb-4a54-b6c6-766730987c26",
+    "title": "‘Pervert glasses’ and my part in their (I hope) downfall",
+    "published": "Wed, 02 Dec 2026 16:26:45 GMT",
+    "updated": null,
+    "last_absent_at": 1796228875.8431551,
+    "first_present_at": 1796228896.8149216,
+    "published_to_observed_s": 91.81492161750793
+  },
+  {
+    "entry": "ti-feed",
+    "url": "https://www.theinformation.com/articles/nvidias-desktop-chips-become-chinas-fallback-ai-training",
+    "title": "Nvidia’s Desktop Chips Become China’s Fallback for AI Training",
+    "published": "2026-12-02T16:30:47Z",
+    "updated": "2026-12-02T16:30:48Z",
+    "last_absent_at": 1796229049.9956799,
+    "first_present_at": 1796229070.902945,
+    "published_to_observed_s": 23.902945041656494
+  }
+]

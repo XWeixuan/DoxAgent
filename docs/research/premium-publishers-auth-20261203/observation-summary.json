@@ -1,0 +1,190 @@
+{
+  "http-observations.jsonl": {
+    "ft-commodities": {
+      "rows": 57,
+      "statuses": {
+        "200": 57
+      },
+      "parsed": 57,
+      "first_at": 1796227994.444779,
+      "last_at": 1796229175.3470914
+    },
+    "ft-companies": {
+      "rows": 10,
+      "statuses": {
+        "200": 10
+      },
+      "parsed": 0,
+      "first_at": 1796227993.4492607,
+      "last_at": 1796229097.9376895
+    },
+    "ft-latest-html": {
+      "rows": 10,
+      "statuses": {
+        "403": 10
+      },
+      "parsed": 0,
+      "first_at": 1796227992.0170612,
+      "last_at": 1796229094.3029463
+    },
+    "ft-markets": {
+      "rows": 57,
+      "statuses": {
+        "200": 57
+      },
+      "parsed": 57,
+      "first_at": 1796227994.0603533,
+      "last_at": 1796229175.34705
+    },
+    "ft-rss": {
+      "rows": 57,
+      "statuses": {
+        "200": 57
+      },
+      "parsed": 57,
+      "first_at": 1796227992.004712,
+      "last_at": 1796229172.390961
+    },
+    "ft-technology": {
+      "rows": 57,
+      "statuses": {
+        "200": 57
+      },
+      "parsed": 57,
+      "first_at": 1796227992.922562,
+      "last_at": 1796229169.941326
+    },
+    "ft-world": {
+      "rows": 57,
+      "statuses": {
+        "200": 57
+      },
+      "parsed": 57,
+      "first_at": 1796227994.0604217,
+      "last_at": 1796229173.8616977
+    },
+    "ti-briefings-html": {
+      "rows": 10,
+      "statuses": {
+        "403": 10
+      },
+      "parsed": 0,
+      "first_at": 1796227991.8277133,
+      "last_at": 1796229078.0435529
+    },
+    "ti-feed": {
+      "rows": 58,
+      "statuses": {
+        "200": 58
+      },
+      "parsed": 58,
+      "first_at": 1796227988.8254702,
+      "last_at": 1796229176.8001196
+    },
+    "ti-latest-html": {
+      "rows": 10,
+      "statuses": {
+        "403": 10
+      },
+      "parsed": 0,
+      "first_at": 1796227991.826847,
+      "last_at": 1796229076.9128854
+    },
+    "ti-subscriber": {
+      "rows": 10,
+      "statuses": {
+        "403": 10
+      },
+      "parsed": 0,
+      "first_at": 1796227988.8255076,
+      "last_at": 1796229076.9128482
+    }
+  },
+  "browser-phase1.jsonl": {
+    "ft-browser": {
+      "rows": 6,
+      "statuses": {
+        "200": 6
+      },
+      "parsed": 6,
+      "first_at": 1796228358.8565118,
+      "last_at": 1796228611.4126139
+    },
+    "ti-browser": {
+      "rows": 5,
+      "statuses": {
+        "200": 4,
+        "None": 1
+      },
+      "parsed": 4,
+      "first_at": 1796228347.241407,
+      "last_at": 1796228631.8957229
+    }
+  },
+  "ft-paired-observations.jsonl": {
+    "ft-browser-paired": {
+      "rows": 16,
+      "statuses": {
+        "200": 5,
+        "None": 11
+      },
+      "parsed": 5,
+      "first_at": 1796229127.4796765,
+      "last_at": 1796229574.1010032
+    },
+    "ft-rss-paired": {
+      "rows": 31,
+      "statuses": {
+        "200": 31
+      },
+      "parsed": 31,
+      "first_at": 1796229124.5163372,
+      "last_at": 1796229573.714814
+    }
+  },
+  "initial-body.jsonl": {
+    "all": {
+      "rows": 21,
+      "statuses": {
+        "200": 12,
+        "None": 9
+      },
+      "parsed": 0,
+      "first_at": 1796228031.4747014,
+      "last_at": 1796228155.7184043
+    }
+  },
+  "clean-body-followup.jsonl": {
+    "all": {
+      "rows": 7,
+      "statuses": {
+        "None": 7
+      },
+      "parsed": 0,
+      "first_at": null,
+      "last_at": null
+    }
+  },
+  "quality-recheck.jsonl": {
+    "all": {
+      "rows": 8,
+      "statuses": {
+        "None": 8
+      },
+      "parsed": 0,
+      "first_at": null,
+      "last_at": null
+    }
+  },
+  "ft-final-body.jsonl": {
+    "all": {
+      "rows": 6,
+      "statuses": {
+        "None": 6
+      },
+      "parsed": 0,
+      "first_at": null,
+      "last_at": null
+    }
+  }
+}
