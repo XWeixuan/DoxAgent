@@ -50,6 +50,17 @@ def test_two_global_massive_units_not_ticker_polling_and_disabled_until_auth():
         assert endpoint_units(s) == ["WIRE:all"]
 
 
+def test_release_preserves_running_ir_endpoint_interval_override():
+    from doxagent.message_bus_v2.polling_cadence import unit_interval
+
+    source = SimpleNamespace(
+        source_id="corporate_ir_press_releases",
+        default_parameters={"endpoint_intervals": {"intc.press": 5}},
+    )
+    assert unit_interval(source, "IR:intc.press", 20) == 5
+    assert unit_interval(source, "TAIL:IR:intc.press", 20) == 20
+
+
 def test_registration_is_idempotent_without_enabling_or_binding_tickers(tmp_path):
     from scripts.ops.configure_premium_publishers import configure
     from tests.test_content_enrichment_hub import _setup

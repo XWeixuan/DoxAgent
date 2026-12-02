@@ -96,6 +96,10 @@ IR_INTERVALS.update({t.lower()+'.press':20 for t in ('XENE','RGNX','PRAX','CGEM'
 IR_INTERVALS.update({'coin.blog':20,'coin.ir':20,'coin.deribit':20})
 
 def unit_interval(source, unit, base):
+    if source.source_id == 'corporate_ir_press_releases' and not unit.startswith('TAIL:'):
+        interval = source.default_parameters.get('endpoint_intervals', {}).get(unit.removeprefix('IR:'))
+        if interval is not None:
+            return max(1, int(interval))
     if source.source_id == 'bloomberg_massive' and unit.removeprefix('TEST:') == 'WIRE:realtime':
         return min(10, base)
     # Legacy IR parsing copies the binding period over every endpoint spec.
