@@ -1,0 +1,96 @@
+{
+  "code_commit": "6c3d42bd9351057c51a4004adb6698ca1aa19032",
+  "checked_at_utc": "2026-12-02T15:27:46.655153+00:00",
+  "roles": {
+    "v2-api": {
+      "image": "sha256:17da65c8b9026341b8df6a1df10fb132e2adccdc4f7b1cfe897f967fe93f69ee",
+      "revision": "6c3d42bd9351057c51a4004adb6698ca1aa19032",
+      "started_at": "2026-12-02T15:23:56.88058454Z",
+      "source_preservation": {
+        "changed_source_files": [
+          "doxagent/content_enrichment/extractor.py",
+          "doxagent/content_enrichment/native.py",
+          "doxagent/message_bus_v2/manifests.py",
+          "doxagent/message_bus_v2/newswire_sources.py",
+          "doxagent/message_bus_v2/polling_cadence.py",
+          "doxagent/message_bus_v2/premium_publishers.py",
+          "doxagent/message_bus_v2/source_catalog.json",
+          "doxagent/message_bus_v2/source_identity.py"
+        ],
+        "unrelated_source_changes": 0
+      }
+    },
+    "v2-message-collector": {
+      "image": "sha256:566ebc34aa87947fd74be172c642bea88ff7e8f99603a6cd9b24dfd38e2e102b",
+      "revision": "6c3d42bd9351057c51a4004adb6698ca1aa19032",
+      "started_at": "2026-12-02T15:24:36.368352425Z",
+      "source_preservation": {
+        "changed_source_files": [
+          "doxagent/content_enrichment/extractor.py",
+          "doxagent/content_enrichment/native.py",
+          "doxagent/message_bus_v2/manifests.py",
+          "doxagent/message_bus_v2/newswire_sources.py",
+          "doxagent/message_bus_v2/polling_cadence.py",
+          "doxagent/message_bus_v2/premium_publishers.py",
+          "doxagent/message_bus_v2/source_catalog.json",
+          "doxagent/message_bus_v2/source_identity.py"
+        ],
+        "unrelated_source_changes": 0
+      }
+    },
+    "v2-message-bus": {
+      "image": "sha256:a403e7b591033b5b4c73449ff1dc22c58bcdab24aaaa60fb0f7bd1abece72651",
+      "revision": "6c3d42bd9351057c51a4004adb6698ca1aa19032",
+      "started_at": "2026-12-02T15:24:50.558186124Z",
+      "source_preservation": {
+        "changed_source_files": [
+          "doxagent/content_enrichment/extractor.py",
+          "doxagent/content_enrichment/native.py",
+          "doxagent/message_bus_v2/manifests.py",
+          "doxagent/message_bus_v2/newswire_sources.py",
+          "doxagent/message_bus_v2/polling_cadence.py",
+          "doxagent/message_bus_v2/premium_publishers.py",
+          "doxagent/message_bus_v2/source_catalog.json",
+          "doxagent/message_bus_v2/source_identity.py"
+        ],
+        "unrelated_source_changes": 0
+      }
+    },
+    "v2-content-enrichment": {
+      "image": "sha256:dc7db0584f1e816c7c8620e73bfb0009fe864c7355e15e3992edb4abd8ad8d38",
+      "revision": "6c3d42bd9351057c51a4004adb6698ca1aa19032",
+      "started_at": "2026-12-02T15:25:06.303560304Z",
+      "source_preservation": {
+        "changed_source_files": [
+          "doxagent/content_enrichment/extractor.py",
+          "doxagent/content_enrichment/native.py",
+          "doxagent/message_bus_v2/manifests.py",
+          "doxagent/message_bus_v2/newswire_sources.py",
+          "doxagent/message_bus_v2/polling_cadence.py",
+          "doxagent/message_bus_v2/premium_publishers.py",
+          "doxagent/message_bus_v2/source_catalog.json",
+          "doxagent/message_bus_v2/source_identity.py"
+        ],
+        "unrelated_source_changes": 0
+      }
+    }
+  },
+  "registered_sources": {
+    "the_information_massive": {
+      "enabled": false,
+      "bindings": 0,
+      "delivery_mode": "production"
+    },
+    "financial_times_massive": {
+      "enabled": false,
+      "bindings": 0,
+      "delivery_mode": "production"
+    }
+  },
+  "login_inventory_verified": {
+    "the_information": "the_information-1",
+    "ft": "ft-1"
+  },
+  "awaiting_user_login": true,
+  "business_acceptance": "not_yet_verified"
+}

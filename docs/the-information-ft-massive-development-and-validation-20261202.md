@@ -8,7 +8,7 @@
 
 匿名阶段可用的发现入口是 The Information 公开 Atom Feed 和 FT 全站 News Feed RSS。两者持续观察可读，均捕获了自然新增文章；FT 栏目对照未发现同一保留时间窗内的遗漏，因此不增加五栏目常驻抓取。
 
-**这仍是待订阅验证的初版，而非已经验证的最终最优方案。** The Information subscriber_feed 的真实认证、全文、覆盖及与 Web 同步程度尚未通过；FT 的登录全文及 RSS/Web 相对首次发现延迟也尚未通过。源码中两个源默认关闭，没有创建正式 Ticker 绑定或向生产 Bus 投入这些探测消息。本轮未将功能代码发布到生产主进程，也未提交到 origin/main；远端仅准备了两个 Site Access 身份，并用独立诊断进程运行候选请求及新 Adapter。
+**这仍是待订阅验证的初版，而非已经验证的最终最优方案。** The Information subscriber_feed 的真实认证、全文、覆盖及与 Web 同步程度尚未通过；FT 的登录全文及 RSS/Web 相对首次发现延迟也尚未通过。源码中两个源默认关闭，没有创建正式 Ticker 绑定或向生产 Bus 投入这些探测消息。匿名阶段交付时尚未发布；随后按用户要求完成生产发布，详见文末“生产发布与登录准备”。源仍未启用、无 Ticker 绑定，订阅验收仍未通过。
 
 ## 实际入口及观察方法
 
@@ -143,3 +143,25 @@ python scripts/ops/observe_premium_publisher_feeds.py \
 - `adapter-canary.jsonl`：新 Adapter 的真实传输、列表验证和去重证明。
 
 最终验收状态：匿名发现/共享处理接入已完成；订阅认证、真实全文质量、RSS 相对 Web 的首次可见差、长期覆盖和正式生产端到端均待账号阶段验收。
+
+
+## 生产发布与登录准备（2026-12-02 追加）
+
+按用户后续授权，功能代码已提交 origin/main 并同步服务器，生产运行的代码提交为 `6c3d42bd9351057c51a4004adb6698ca1aa19032`。追加的文档/回执提交无需重建镜像。
+
+通过现有 `dynamic_ownership_release` 和带锁 `storage_release` owner，以四个角色当前已接受的镜像为基底，仅发布版本化清单中的文件。API、Collector、Bus、BODY 均完成切换；API/Collector 健康检查通过，Bus/BODY 正常运行。Site Access、Chrome Supervisor、Scheduler、交易和初始化服务未重启。
+
+发布前核对实际源码，发现 Collector 当前已有 `endpoint_intervals` 的 IR 单元调度覆盖，而 origin/main 的对应源码缺少这四行。已在本次 cadence 文件中保留该现有逻辑并增加回归，避免用新源注册文件覆盖 INTC 等现行频率。发布后对比四个角色共 904 个非目录库源文件：除本轮八个新增/变更源文件外无其他差异；当前角色原有的 store、worker、IR HTTP/BODY 等修复保持。详细镜像与哈希核验结果见 `deployment-receipt.json`。
+
+发布准备阶段专项及 Native 回归 **28 passed**。生产实际已安装的 Adapter 再次验证：北京时间 23:26:28—23:26:29，TI 200/20 条、FT 200/25 条，随后两者 304/零增量；每次均绑定真实物理请求与列表验证，未使用临时 PYTHONPATH 替换，也没有向 Bus 注入探测消息。见 `installed-adapter-canary.jsonl`。
+
+两个源已注册：enabled=false、bindings=0、delivery_mode=production。没有提前启用正式分发。
+
+已从生产登录工具所使用的 `/v1/maintenance/inventory` 确认以下两行实际可选，认证状态尚为 UNKNOWN：
+
+| 工具中名称 | 身份 | 维护 scope |
+|---|---|---|
+| The Information / Subscription | `the_information-1` | `publisher:the_information` |
+| Financial Times / Subscription | `ft-1` | `publisher:ft` |
+
+用户通过远端“Site 登录与验证”依次选择上述身份，正常完成订阅登录及网页要求的人工验证。若切换网站需要腾出查看器，释放查看器即可，不要退出网站账号。完成后由本聊天继续检查真实订阅全文、质量标记、Feed 认证及成对新稿的发现时效；本轮没有将身份强写为 VALID，也没有提前宣称业务验收通过。
