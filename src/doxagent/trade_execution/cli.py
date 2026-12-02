@@ -90,6 +90,9 @@ def parser() -> Any:
                 management.add_argument('--'+option, required=True)
         if name == 'group-resume-exit':
             management.add_argument('--verification', required=True, help='Explicit operator-reviewed historical fills/manual-operation evidence JSON')
+        if name == 'group-exit':
+            management.add_argument('--price-mode', choices=('MIDPOINT', 'OFFSET'))
+            management.add_argument('--price-offset', help='Fraction 0..0.005; e.g. 0.001 means 0.1%%; requires OFFSET')
     cmd = sub.add_parser("resume-exit")
     cmd.add_argument("--lot", required=True)
     cmd.add_argument("--reason", required=True)
@@ -341,6 +344,10 @@ def main() -> Any:
                 actor=args.actor, reason=args.reason)
             if args.command=='group-resume-exit':
                 request['verification'] = json.loads(Path(args.verification).read_text(encoding='utf-8'))
+            elif args.price_mode or args.price_offset is not None:
+                request['exit_pricing'] = dict(mode=args.price_mode)
+                if args.price_offset is not None:
+                    request['exit_pricing']['offset'] = args.price_offset
             output = submit(repo, request)
     elif args.command == "resume-exit":
         output = repo.resume_exit(args.lot, args.reason)

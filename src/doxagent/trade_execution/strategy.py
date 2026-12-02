@@ -68,6 +68,47 @@ def entry_book_ready(quote, max_age):
     return bid <= ask and (ask - bid) / ((ask + bid) / 2) < Decimal(".03")
 
 
+def validate_exit_pricing(value):
+    """Optional group-local manual LMT policy; offsets are fractions, not percent."""
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise ValueError("INVALID_EXIT_PRICING")
+    if value == {"mode": "MIDPOINT"}:
+        return dict(value)
+    if set(value) == {"mode", "offset"} and value["mode"] == "OFFSET":
+        try:
+            offset = decimal(value["offset"])
+            if 0 <= offset <= Decimal(".005"):
+                return dict(mode="OFFSET", offset=str(offset))
+        except (TypeError, ValueError, InvalidOperation):
+            pass
+    raise ValueError("INVALID_EXIT_PRICING")
+
+
+def manual_exit_parameters(pricing, quote, side, rules, max_age):
+    """Return None to wait for a usable book, never fall back to aggressive pricing."""
+    pricing = validate_exit_pricing(pricing)
+    sides = ("BUY", "SELL") if pricing["mode"] == "MIDPOINT" else (side,)
+    if not all(valid_quote_side(quote, s, max_age) for s in sides):
+        return None
+    reference = decimal(quote["ask" if side == "BUY" else "bid"])
+    offset = decimal(pricing.get("offset", "0"))
+    if pricing["mode"] == "MIDPOINT":
+        bid, ask = decimal(quote["bid"]), decimal(quote["ask"])
+        if bid > ask:
+            return None
+        cap = (bid + ask) / 2
+    else:
+        cap = reference * (1 + offset if side == "BUY" else 1 - offset)
+    # Inward tick rounding respects the requested maximum concession.
+    limit = round_price(cap, "SELL" if side == "BUY" else "BUY", rules)
+    if limit <= 0:
+        return None
+    return dict(limit_price=str(limit), sizing_price=str(limit), raw_cap=str(cap),
+                tolerance=str(offset), pricing_mode=pricing["mode"])
+
+
 def price_and_quantity(
     *,
     side: str,

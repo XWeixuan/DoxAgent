@@ -28,7 +28,10 @@ from .recovery import (
 )
 from .repository import TERMINAL_ORDERS, ExecutionRepository
 from .sessions import Sessions
-from .strategy import decimal, entry_book_ready, order_type, price_and_quantity, valid_quote_side
+from .strategy import (
+    decimal, entry_book_ready, manual_exit_parameters, order_type,
+    price_and_quantity, valid_quote_side,
+)
 
 
 class Executor:
@@ -745,17 +748,28 @@ class Executor:
             return
         fills = repo.fills(job["id"])
         remaining = decimal(cycle["equity"]) if entry and cycle else None
-        parameters = price_and_quantity(
-            side=side,
-            kind=kind,
-            retry=bool(attempts),
-            session=session,
-            quote=quote,
-            rules=rules,
-            strategy=strategy,
-            remaining_notional=remaining if entry else None,
-            remaining_qty=lot["remaining_qty"] if lot else 0,
-        )
+        if not entry and execution.get("manual_exit_pricing") is not None:
+            override = manual_exit_parameters(
+                execution["manual_exit_pricing"], quote, side, rules,
+                strategy.quote_max_age_seconds,
+            )
+            if override is None:
+                repo.update_job(job, state="WAIT_QUOTE", delay=1,
+                                error="MANUAL_EXIT_BOOK_UNAVAILABLE")
+                return
+            parameters = dict(override, quantity=lot["remaining_qty"])
+        else:
+            parameters = price_and_quantity(
+                side=side,
+                kind=kind,
+                retry=bool(attempts),
+                session=session,
+                quote=quote,
+                rules=rules,
+                strategy=strategy,
+                remaining_notional=remaining if entry else None,
+                remaining_qty=lot["remaining_qty"] if lot else 0,
+            )
         if parameters["quantity"] <= 0:
             repo.finish(job, "BELOW_ONE_SHARE", complete=bool(fills))
             return
@@ -943,6 +957,11 @@ class Executor:
         field = "ask" if attempt["side"] == "BUY" else "bid"
         stamp = attempt["quote"].get(field + "_received_at", attempt["quote"].get(field + "_at"))
         invalid_quote |= bool(stamp and time.time() - stamp > strategy.quote_max_age_seconds)
+        if attempt.get("pricing_mode") == "MIDPOINT":
+            invalid_quote |= not all(
+                valid_quote_side(attempt["quote"], s, strategy.quote_max_age_seconds)
+                for s in ("BUY", "SELL")
+            )
         if current["state"] in {"DONE", "FAILED"} or invalid_quote:
             repo.void_prepared_attempt(attempt, if_prepared=True)
             if current["state"] not in {"DONE", "FAILED"}:
