@@ -210,6 +210,8 @@ class SourceOutbox:
             from .source_lifecycle import migrate as migrate_lifecycle, migrate_expiry_index, migrate_archive_times
 
             migrate_lifecycle(db)
+            from .source_native_gc import migrate as migrate_native_gc
+            migrate_native_gc(db)
             migrate_archive_times(db)
             migrate_expiry_index(db)
             names.add('v2_source_receipts')
@@ -292,8 +294,8 @@ class SourceOutbox:
                         key = f"CAST({alias}.rowid AS TEXT)"
                     condition = (
                         f"WHEN {alias}.namespace IN ('trade_intents','trade_receipts',"
-                        "'analysis_trade_decisions','candidates','worker_receipts','worker_requests',"
-                        "'round_inputs','schedule','selection_snapshot','worker_invocations',"
+                        "'analysis_trade_decisions','candidates',"
+                        "'worker_invocations',"
                         "'reference_deliveries','policy_direction_usage','policy_consumptions',"
                         "'policy_authorization_head','policy_authorization_applied','policy_consumption_migration',"
                         "'policy_watch','policy_watch_applied','policy_watch_validation','message_pins','w3_operations_applied','w3_global_input','w3_operations_input')"
@@ -669,11 +671,6 @@ class SourceOutbox:
                     "trade_receipts",
                     "analysis_trade_decisions",
                     "candidates",
-                    "worker_receipts",
-                    "worker_requests",
-                    "round_inputs",
-                    "schedule",
-                    "selection_snapshot",
                     "worker_invocations",
                     "reference_deliveries",
                     "policy_direction_usage",

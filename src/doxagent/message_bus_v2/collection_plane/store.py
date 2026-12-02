@@ -258,6 +258,8 @@ class AcquisitionStore:
                 head["ir_endpoint"] = {
                     **spec,
                     **ir,
+                    "target_interval_seconds": state.get("schedule_interval_seconds") or spec["target_interval_seconds"],
+                    "schedule_interval_seconds": state.get("schedule_interval_seconds"),
                     "status": "failed"
                     if state.get("status") == "failed"
                     else ir.get("status", "never_polled"),
@@ -670,6 +672,7 @@ class AcquisitionStore:
             sources=[r[0] for r in db.execute("SELECT DISTINCT source_id FROM captures WHERE status='PENDING' ORDER BY source_id")]
             cursor=getattr(self,"_pending_source","")
             sources=[s for s in sources if s>cursor]+[s for s in sources if s<=cursor]
+            sources.sort(key=lambda s: s != "corporate_ir_press_releases")
             rows=[]
             self._pending_round=getattr(self,"_pending_round",0)+1
             order="ASC" if self._pending_round%8==0 else "DESC"

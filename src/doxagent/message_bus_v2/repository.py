@@ -2866,7 +2866,7 @@ class MessageBusV2Repository:
         return MaterializedStreamItem(item=item, members=members)
 
     def read_stream(
-        self, ticker: str, *, after_offset: int = 0, limit: int = 100
+        self, ticker: str, *, after_offset: int = 0, limit: int = 100, headers_only: bool = False
     ) -> list[MaterializedStreamItem]:
         normalized = ticker.strip().upper()
         with self._connect() as connection:
@@ -2881,7 +2881,7 @@ class MessageBusV2Repository:
                 result.append(
                     MaterializedStreamItem(
                         item=item,
-                        members=self._materialized_members(connection, item.stream_item_id),
+                        members=self._materialized_members(connection, item.stream_item_id, headers_only=headers_only and item.publication_mode is PublicationMode.IMMEDIATE),
                     )
                 )
         return result
@@ -2911,10 +2911,16 @@ class MessageBusV2Repository:
                               (ticker, after_offset, limit)).fetchone()[0]
 
     def _materialized_members(
-        self, connection: sqlite3.Connection, stream_item_id: str
+        self, connection: sqlite3.Connection, stream_item_id: str, *, headers_only: bool = False
     ) -> list[MaterializedStreamMember]:
+        standard = "std.data_json"
+        if headers_only:
+            # Older whole-payload Native records and CLOSED inputs retain their decoder contract.
+            standard = ("CASE WHEN json_type(std.data_json,'$.body') IS NOT NULL "
+                        "AND json_extract(std.data_json,'$.admission_context.mode') IS NOT 'CLOSED_SWEEP' "
+                        "THEN json_set(std.data_json,'$.body','') ELSE std.data_json END")
         rows = connection.execute(
-            """select sm.data_json as relation_json, std.data_json as standard_json
+            f"""select sm.data_json as relation_json, {standard} as standard_json
                from stream_members sm
                join standard_messages std
                  on std.standard_message_id=sm.standard_message_id

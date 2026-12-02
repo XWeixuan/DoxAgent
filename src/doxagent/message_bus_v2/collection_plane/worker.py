@@ -440,7 +440,7 @@ class Collector:
                                 str(task.exception()),
                             )
                         del self.inflight[key]
-                for key, (s, targets, unit, options) in list(self.desired.items()):
+                for key, (s, targets, unit, options) in sorted(self.desired.items(), key=lambda item: item[1][0].source_id != "corporate_ir_press_releases"):
                     if key in self.inflight:
                         continue
                     state = self.states[(targets[0].binding_id, unit)]["state"]

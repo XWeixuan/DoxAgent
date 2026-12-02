@@ -16,7 +16,7 @@ from doxagent.workflows.codex_document3.schema import PolicyDecision
 from . import policy_consumption
 from .fencing import assert_write_lease
 from .journal import digest, encode
-from .message_pin import apply_pin_actions
+from .message_pin import apply_pin_actions, message_content
 from .policy_watch import apply_v4_actions
 from .schema import (
     ArchiveRecord,
@@ -399,6 +399,7 @@ class W3Execution:
 
     @observed("case.trade")
     def trade(self, case):
+        pending = None
         bundle = self._register_entry(case) if (is_pin_watch_contract(case.w3_contract_version)
                   and getattr(self.agent, 'entry_enabled', lambda c: False)(case)) else None
         stage = bundle[0][TRADE_PHASE] if bundle else self.registry.begin_stage(case.case_id, TRADE_PHASE)
@@ -497,8 +498,11 @@ class W3Execution:
                         self._resume_result, case.case_id, TRADE_PHASE, record["record_id"], reader
                     )
                 raise
-            self._write_result(lambda: self.registry.save_result(
-                case.case_id, TRADE_PHASE, decision, thread_id=record["thread_id"], worker_job_id=job.job_id))
+            if is_pin_watch_contract(case.w3_contract_version):
+                pending = self._prepare_result(TRADE_PHASE, decision, job, record['thread_id'])
+            else:
+                self._write_result(lambda: self.registry.save_result(
+                    case.case_id, TRADE_PHASE, decision, thread_id=record["thread_id"], worker_job_id=job.job_id))
         else:
             if case.frozen_inputs.get('w3_trade_mode') == 'dual_consensus':
                 return self._commit_pair(case)
@@ -506,7 +510,7 @@ class W3Execution:
                 stage["result_json"]
             )
             record = self.registry.bound(case.case_id) or self.registry.owned(case.case_id) or {"thread_id": stage["thread_id"]}
-        return self._commit_trade(case, record, decision)
+        return self._commit_trade(case, record, decision, pending=pending)
 
     def _trade_pair(self, case, payload, context, research, event_keys, registration=None):
         records = {}
@@ -556,8 +560,13 @@ class W3Execution:
             payload=result.model_dump(mode='json') if hasattr(result,'model_dump') else result
             return key, job, payload, encode(payload), encode(refs)
 
+        pending = []
+
         def save_batch(results):
             prepared = [prepare_save(*result) for result in results]
+            if len(results) == len(records):
+                pending.extend(prepared)
+                return
             ack = encode({"case_id": case.case_id})
 
             def persist():
@@ -608,19 +617,22 @@ class W3Execution:
             if reader:
                 from functools import partial
 
-                exc.effect_continuation = partial(self._resume_pair, case.case_id, reader)
+                exc.effect_continuation = partial(self._resume_pair, case.case_id, reader, pending)
             raise
-        return self._commit_pair(case)
+        return self._commit_pair(case, pending=pending)
 
-    def _resume_pair(self, case_id, reader):
+    def _resume_pair(self, case_id, reader, pending=None):
         reader()
-        return self._commit_pair(self.service.repository.get_case(case_id))
+        return self._commit_pair(self.service.repository.get_case(case_id), pending=pending)
 
-    def _commit_pair(self, case):
+    def _commit_pair(self, case, pending=None):
         from .w3_consensus import aggregate
         from .w3_contracts import W3DirectionDecision
 
         stages = self.registry.trade_stages(case.case_id)
+        for key, job, payload, encoded, refs in pending or ():
+            stages[key] = dict(stages[key], result_json=payload, worker_job_id=job.job_id,
+                               thread_id=job.thread_id, input_refs=json.loads(refs))
         main = stages[TRADE_PHASE]
         if main["status"] == "COMMITTED":
             self._restore_trade(case, main)
@@ -660,7 +672,7 @@ class W3Execution:
         representative = (encode(summary), encode(result), record['thread_id'],
                           selected['worker_job_id'] if summary['result_source'] == 'MODEL_BRANCH' else None)
         return self._commit_trade(case, record, W3DirectionDecision.model_validate(result),
-                                  consensus=(representative, stages))
+                                  consensus=(representative, stages), pending=pending)
 
     def _resume_result(self, case_id, phase, record_id, reader):
         from doxagent.w3_timing import mark
@@ -669,6 +681,21 @@ class W3Execution:
         stage = self.registry.stage(case_id, phase)
         if stage["result_json"] is None:
             result, job = reader()
+            if is_pin_watch_contract(case.w3_contract_version):
+                with self.journal.transaction(write=False, expand=False) as db:
+                    row = db.execute("SELECT * FROM runtime_v2_w3_threads WHERE record_id=?", (record_id,)).fetchone()
+                if row is None:
+                    raise W3Error('w3_case_thread_missing', 'Frozen Case thread is unavailable')
+                record = dict(row)
+                pending = self._prepare_result(phase, result, job, job.thread_id or record['thread_id'])
+                if phase == TRADE_PHASE:
+                    return self._commit_trade(case, record, result, pending=pending)
+                trade_stage = self.registry.stage(case_id, TRADE_PHASE)
+                state = self.journal.get('w3_operations_input', case_id)
+                if state is None:
+                    raise W3Error('w3_frozen_input_missing', 'Frozen Operations input is unavailable')
+                return self._commit_operations(case, record, result, trade_stage, state, pending=pending)
+
             self._write_result(lambda: self.registry.save_result(case_id, phase, result,
                                       thread_id=job.thread_id, worker_job_id=job.job_id))
             mark('phase.result_saved', task_phase=phase, job_id=job.job_id)
@@ -699,7 +726,22 @@ class W3Execution:
         for job_id in job_ids or ():
             self.service._effect_executor.submit(self._ack, job_id)
 
-    def _commit_trade(self, case, record, decision, *, consensus=None):
+    def _prepare_result(self, phase, result, job, thread_id):
+        from types import SimpleNamespace
+        payload = result.model_dump(mode='json') if hasattr(result, 'model_dump') else result
+        return [(phase, SimpleNamespace(job_id=job.job_id, thread_id=thread_id), payload, encode(payload), None)]
+
+    def _save_pending_results(self, db, case_id, pending):
+        for key, job, payload, encoded, refs in pending or ():
+            old = db.execute("SELECT result_json,worker_job_id FROM runtime_v2_w3_stages WHERE case_id=? AND phase=?", (case_id,key)).fetchone()
+            if old and old[0] is not None and (json.loads(old[0]) != payload or old[1] != job.job_id):
+                raise ValueError("saved result and Job are immutable")
+            self.registry.save_result_in_transaction(db, case_id, key, payload, encoded,
+                                                    thread_id=job.thread_id, worker_job_id=job.job_id)
+            if refs is not None:
+                db.execute("UPDATE runtime_v2_w3_stages SET input_refs=? WHERE case_id=? AND phase=?", (refs,case_id,key))
+
+    def _commit_trade(self, case, record, decision, *, consensus=None, pending=None):
         case.w3_trade_decision = decision.model_dump(mode="json")
         trade, override = self._trade_record(case, decision)
         operations = RuntimeEffect(
@@ -718,6 +760,7 @@ class W3Execution:
         def commit():
             with self.journal.transaction() as db:
                 assert_write_lease(db)
+                self._save_pending_results(db, case.case_id, pending)
                 if consensus is not None:
                     representative, expected = consensus
                     rows = db.execute('SELECT phase,result_json,worker_job_id,thread_id FROM runtime_v2_w3_stages WHERE case_id=?', (case.case_id,)).fetchall()
@@ -938,6 +981,7 @@ class W3Execution:
 
     @observed("case.operations")
     def operations(self, case):
+        pending = None
         trade_stage = self.registry.stage(case.case_id, TRADE_PHASE)
         if not trade_stage or trade_stage["status"] != "COMMITTED":
             raise W3Error("w3_trade_not_committed", "Operations require a committed trade decision")
@@ -1001,21 +1045,24 @@ class W3Execution:
                         self._resume_result, case.case_id, OPERATIONS_PHASE, record["record_id"], reader
                     )
                 raise
-            self._write_result(lambda: self.registry.save_result(
-                case.case_id, OPERATIONS_PHASE, result, thread_id=record["thread_id"], worker_job_id=job.job_id))
+            if is_pin_watch_contract(case.w3_contract_version):
+                pending = self._prepare_result(OPERATIONS_PHASE, result, job, record['thread_id'])
+            else:
+                self._write_result(lambda: self.registry.save_result(
+                    case.case_id, OPERATIONS_PHASE, result, thread_id=record["thread_id"], worker_job_id=job.job_id))
         else:
             result = contract_models(case.w3_contract_version)[1].model_validate(
                 stage["result_json"]
             )
         try:
-            return self._commit_operations(case, record, result, trade_stage, state)
+            return self._commit_operations(case, record, result, trade_stage, state, pending=pending)
         except Exception as exc:
             exc.w3_step = 'COMMIT'
             raise
 
-    def _commit_operations(self, case, record, result, trade_stage, state):
+    def _commit_operations(self, case, record, result, trade_stage, state, *, pending=None):
         if is_pin_watch_contract(case.w3_contract_version):
-            return self._commit_pin_watch(case, record, result, state)
+            return self._commit_pin_watch(case, record, result, state, pending=pending)
         repository = self.service.repository
         atomic = hasattr(repository, 'allocate_provisional_in_transaction')
         provisionals = []
@@ -1175,7 +1222,7 @@ class W3Execution:
 
         self._queue_ack(acknowledgements)
 
-    def _commit_pin_watch(self, case, record, result, state):
+    def _commit_pin_watch(self, case, record, result, state, *, pending=None):
         from .w3_contracts import has_legacy_pin_watch_schema
 
         repo = self.service.repository
@@ -1212,26 +1259,38 @@ class W3Execution:
             else None
         )
 
+        pin_message = message_content(case.source) if result.pin_actions else None
+        from doxagent.w3_timing import span
+
         def commit():
             with self.journal.transaction() as db:
-                assert_write_lease(db)
-                if policy_consumption.get_value(db, "w3_operations_applied", case.case_id) is None:
-                    for provisional in provisionals:
-                        repo.allocate_provisional_in_transaction(db, provisional)
-                    if case.running_mode is RunningMode.LIGHTWEIGHT:
-                        watch = [dict(policy_id=a.policy_id, action=a.action,
-                                      status="IGNORED_LIGHTWEIGHT") for a in result.watch_actions]
-                    else:
-                        watch = apply_v4_actions(
-                            db, case=case, result=result, frozen=state, now=self.journal.clock()
+                with span('operations.sql.fence'):
+                    assert_write_lease(db)
+                with span('operations.sql.stage_result'):
+                    self._save_pending_results(db, case.case_id, pending)
+                with span('operations.sql.idempotency'):
+                    applied = policy_consumption.get_value(db, 'w3_operations_applied', case.case_id)
+                if applied is None:
+                    with span('operations.sql.provisionals', count=len(provisionals)):
+                        for provisional in provisionals:
+                            repo.allocate_provisional_in_transaction(db, provisional)
+                    with span('operations.sql.watch', count=len(result.watch_actions)):
+                        if case.running_mode is RunningMode.LIGHTWEIGHT:
+                            watch = [dict(policy_id=a.policy_id, action=a.action,
+                                          status="IGNORED_LIGHTWEIGHT") for a in result.watch_actions]
+                        else:
+                            watch = apply_v4_actions(
+                                db, case=case, result=result, frozen=state, now=self.journal.clock()
+                            )
+                    with span('operations.sql.pin', count=len(result.pin_actions)):
+                        pins = apply_pin_actions(
+                            db,
+                            case=case,
+                            actions=result.pin_actions,
+                            prepared_message=pin_message,
+                            frozen=state["pins"],
+                            now=self.journal.clock(),
                         )
-                    pins = apply_pin_actions(
-                        db,
-                        case=case,
-                        actions=result.pin_actions,
-                        frozen=state["pins"],
-                        now=self.journal.clock(),
-                    )
                     policy_consumption.put_value(
                         db,
                         "w3_operations_applied",
@@ -1247,14 +1306,15 @@ class W3Execution:
                             or [],
                         ),
                     )
-                acknowledgements = self.registry.commit_stage(db, case.case_id, OPERATIONS_PHASE)
-                self._save_case_in_transaction(db, case, prepared)
-                if route and hasattr(repo, "save_w3_case_in_transaction"):
-                    repo.save_w3_case_in_transaction(db, route, route_payload)
-                db.execute(
-                    "UPDATE runtime_v2_w3_threads SET owner_case_id=NULL,lease_until=NULL WHERE owner_case_id=?",
-                    (case.case_id,),
-                )
+                with span('operations.sql.business'):
+                    acknowledgements = self.registry.commit_stage(db, case.case_id, OPERATIONS_PHASE)
+                    self._save_case_in_transaction(db, case, prepared)
+                    if route and hasattr(repo, "save_w3_case_in_transaction"):
+                        repo.save_w3_case_in_transaction(db, route, route_payload)
+                    db.execute(
+                        "UPDATE runtime_v2_w3_threads SET owner_case_id=NULL,lease_until=NULL WHERE owner_case_id=?",
+                        (case.case_id,),
+                    )
                 return acknowledgements
 
         acknowledgements = self._write_result(commit)
@@ -1493,10 +1553,12 @@ class W3Execution:
                         "DELETE FROM runtime_values WHERE namespace='worker_requests' AND key=?",
                         (receipt_key,),
                     )
-                db.execute(
-                    "DELETE FROM runtime_values WHERE namespace='w3_ack_pending' AND key=?",
+                outstanding_release = db.execute(
+                    "SELECT 1 FROM runtime_values WHERE namespace='w3_resident_release' AND key=?",
                     (job_id,),
-                )
+                ).fetchone()
+                if release_requested or not outstanding_release:
+                    db.execute("DELETE FROM runtime_values WHERE namespace='w3_ack_pending' AND key=?", (job_id,))
                 if release_requested:
                     db.execute("DELETE FROM runtime_values WHERE namespace='w3_resident_release' AND key=?", (job_id,))
         except Exception as exc:

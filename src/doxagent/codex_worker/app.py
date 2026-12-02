@@ -330,10 +330,10 @@ def create_worker_app(
     @app.post("/v1/jobs/{job_id}/acknowledge", dependencies=[Depends(require_service_auth)])
     async def acknowledge_job(job_id: str, release_resident: bool = False):
         try:
-            job = await write_io(jobs.store.path, jobs.store.acknowledge, job_id, retry=True)
-            await disk.run(jobs._persist, job)
+            job, request = await write_io(jobs.store.path, jobs.store.acknowledge_sql, job_id, retry=True)
             if release_resident and job.thread_id:
                 await jobs._runtime.release_thread(job.thread_id)
+            await blocking(jobs.store.cleanup_acknowledged, job, request)
             return {"job_id": job.job_id, "acknowledged": True}
         except ValueError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc

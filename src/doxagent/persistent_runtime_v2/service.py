@@ -764,14 +764,17 @@ class PersistentRuntimeV2Service:
             case.orchestration_revision = 3
             case.w2_contract_version = None
             case.frozen_inputs.pop("w2_contracts", None)
-        if self.journal:
-            ControlRepository(self.journal).admit(
-                case.case_id,
-                case.ticker,
-                case.source.eligibility_at or case.source.message_bus_event_time,
-                origin_identity=f"inbox:{case.ticker}:{case.source.source_message_id}",
-            )
-        case = self.repository.save_case(case)
+        if self.journal and hasattr(self.repository, 'save_admitted_case') and self.repository.path.resolve() == self.journal.path.resolve():
+            case = self.repository.save_admitted_case(case, ControlRepository(self.journal))
+        else:
+            if self.journal:
+                ControlRepository(self.journal).admit(
+                    case.case_id,
+                    case.ticker,
+                    case.source.eligibility_at or case.source.message_bus_event_time,
+                    origin_identity=f"inbox:{case.ticker}:{case.source.source_message_id}",
+                )
+            case = self.repository.save_case(case)
         mark('case.admission_ready')
         if case.status is not RuntimeCaseStatus.RUNNING:
             return case
@@ -1018,11 +1021,12 @@ class PersistentRuntimeV2Service:
                 facts=[SimpleNamespace(fact_id=f['fact_id']) for f in e['facts']])
                 for e in saved_details['canonical_events']], missing_event_ids=[])
         else:
-            details = self._w1_known_for_case(case).details(
-                case.ticker,
-                index.version,
-                requested_canonical,
-            )
+            with span("w1.selected_details", case_id=case.case_id):
+                details = self._w1_known_for_case(case).details(
+                    case.ticker,
+                    index.version,
+                    requested_canonical,
+                )
         if details is None:
             raise RuntimeInputUnavailable(
                 "event_detail_unavailable",
@@ -1398,7 +1402,7 @@ class PersistentRuntimeV2Service:
         model_settings = self._round_model_settings(case, lane, round_name)
         turns = [
             turn
-            for turn in self.repository.list_turns(case.case_id)
+            for turn in (self.repository.list_round_turns(case.case_id, lane, round_name) if hasattr(self.repository, "list_round_turns") else self.repository.list_turns(case.case_id))
             if turn.lane == lane and turn.round_name == round_name
         ]
         for turn in reversed(turns):
@@ -1454,7 +1458,8 @@ class PersistentRuntimeV2Service:
                     "reference_context": reference_context or {},
                     "model_settings": model_settings,
                 }
-                self.journal.set("round_inputs", round_key, frozen, release_event_body=(lane == "W1" and round_name == "R2"))
+                with span("round.freeze_inputs", case_id=case.case_id, lane=lane, round_name=round_name):
+                    self.journal.set("round_inputs", round_key, frozen, release_event_body=(lane == "W1" and round_name == "R2"))
             schema = output_model.model_json_schema()
             compatible_hashes = {digest(schema)}
             if output_model is W1FactExtractionResult:
@@ -1625,51 +1630,8 @@ class PersistentRuntimeV2Service:
                 )
                 from .round_receipt import complete as complete_with_receipt
 
-                result = complete_with_receipt(
-                    self.journal,
-                    self.responses,
-                    RuntimeResponsesRequest(
-                        model=model_settings["model"],
-                        reasoning_effort=model_settings["reasoning_effort"],
-                        timeout_seconds=model_settings["timeout_seconds"],
-                        transport=model_settings["transport"],
-                        provider=model_settings.get("provider", "bailian"),
-                        provider_endpoint=model_settings.get("provider_endpoint"),
-                        cache_ttl=model_settings.get("cache_ttl"),
-                        provisional_cache_batch_size=model_settings.get(
-                            "provisional_cache_batch_size"
-                        ),
-                        instructions=frozen["instructions"]
-                        + (_retry_correction_context(last_error) if last_error else ""),
-                        payload=payload,
-                        reference_context=frozen.get("reference_context", {}),
-                        output_model=output_model,
-                        schema_name=schema_name,
-                        cache_context_keys=cache_context_keys,
-                        previous_response_id=None if stateless_parent else previous_response_id,
-                        inherit_context=False if stateless_parent else inherit_context,
-                        replay_parent=replay_parent,
-                        metadata={
-                            "vertex_project": case.frozen_inputs.get("models", {}).get(
-                                "vertex_project", ""
-                            ),
-                            **({"w1_daily_index": "w1-daily-known-index.v1"}
-                               if lane == "W1" and round_name == "R1"
-                               and case.frozen_inputs.get("w1_daily_index") else {}),
-                            "runtime": "persistent_v2",
-                            "case_id": case.case_id,
-                            "lane": lane,
-                            "round": round_name,
-                            **({"service_tier": model_settings["service_tier"]}
-                               if model_settings.get("service_tier") else {}),
-                            **({"output_contract": model_settings["output_contract"]}
-                               if model_settings.get("output_contract") else {}),
-                            **({"case_cache_layout": model_settings["case_cache_layout"]}
-                               if model_settings.get("case_cache_layout") else {}),
-                        },
-                    ),
-                    f"{round_key}:{attempt}",
-                )
+                receipt_timing = {}
+                result = complete_with_receipt(self.journal, self.responses, RuntimeResponsesRequest(model=model_settings['model'], reasoning_effort=model_settings['reasoning_effort'], timeout_seconds=model_settings['timeout_seconds'], transport=model_settings['transport'], provider=model_settings.get('provider', 'bailian'), provider_endpoint=model_settings.get('provider_endpoint'), cache_ttl=model_settings.get('cache_ttl'), provisional_cache_batch_size=model_settings.get('provisional_cache_batch_size'), instructions=frozen['instructions'] + (_retry_correction_context(last_error) if last_error else ''), payload=payload, reference_context=frozen.get('reference_context', {}), output_model=output_model, schema_name=schema_name, cache_context_keys=cache_context_keys, previous_response_id=None if stateless_parent else previous_response_id, inherit_context=False if stateless_parent else inherit_context, replay_parent=replay_parent, metadata={'vertex_project': case.frozen_inputs.get('models', {}).get('vertex_project', ''), **({'w1_daily_index': 'w1-daily-known-index.v1'} if lane == 'W1' and round_name == 'R1' and case.frozen_inputs.get('w1_daily_index') else {}), 'runtime': 'persistent_v2', 'case_id': case.case_id, 'lane': lane, 'round': round_name, **({'service_tier': model_settings['service_tier']} if model_settings.get('service_tier') else {}), **({'output_contract': model_settings['output_contract']} if model_settings.get('output_contract') else {}), **({'case_cache_layout': model_settings['case_cache_layout']} if model_settings.get('case_cache_layout') else {})}), f'{round_key}:{attempt}', timing=receipt_timing)
                 if output_model in {W2PolicyAssessmentResultV2, W2NovelFactAlignmentResultV2}:
                     from dataclasses import replace
 
@@ -1683,6 +1645,7 @@ class PersistentRuntimeV2Service:
                     attempt=attempt,
                     previous_response_id=previous_response_id,
                     result=result,
+                    recorded=(receipt_timing["started_at"], receipt_timing["finished_at"]) if receipt_timing else None,
                     started_at=started_at,
                     context_mode=context_mode,
                     model_settings=model_settings,
@@ -1836,10 +1799,11 @@ class PersistentRuntimeV2Service:
         started_at: datetime,
         model_settings: dict[str, Any],
         context_mode: str = "EXPLICIT",
+        recorded=None,
     ) -> None:
         from .round_receipt import completion_times
 
-        recorded = completion_times(self.journal, f"{case.case_id}:{lane}:{round_name}:{attempt}")
+        recorded = recorded or completion_times(self.journal, f"{case.case_id}:{lane}:{round_name}:{attempt}")
         finished_at = utc_now()
         if recorded:
             started_at, finished_at = recorded
@@ -2399,7 +2363,8 @@ class PersistentRuntimeV2Service:
         }:
             execution = self._v4_execution()
             if effect.effect_type is RuntimeSideEffect.ROUTE_TO_W3:
-                execution.trade(case)
+                with span("w3.route_trade", case_id=case.case_id):
+                    execution.trade(case)
             else:
                 execution.operations(case)
             return

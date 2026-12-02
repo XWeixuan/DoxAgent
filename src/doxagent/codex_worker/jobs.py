@@ -1098,7 +1098,10 @@ class WorkerJobManager:
     async def _update(self, job_id: str, **updates: object) -> None:
         def update_record():
             with span('worker.update_sql'):
-                job = self.store.get(job_id).model_copy(update={**updates, "updated_at": utc_now()})
+                old = self.store.get(job_id)
+                job = old.model_copy(update={**updates, "updated_at": utc_now()})
+                if old.resource_receipt.get('w3_case_phase'):
+                    job.resource_receipt = {**job.resource_receipt, 'w3_case_phase': old.resource_receipt['w3_case_phase']}
                 self.store.save(job)
             if job.status in {'succeeded', 'failed', 'cancelled'}:
                 from doxagent.w3_timing import mark
@@ -1134,6 +1137,8 @@ class WorkerJobManager:
             self._condition.notify_all()
 
     def _persist(self, job: WorkerJob) -> None:
+        if job.resource_receipt.get('w3_case_phase'):
+            return  # JobStore, paid receipt and Native thread history remain authoritative.
         relative = f"audit/jobs/{job.job_id}.json"
         self._workspaces.write_text(
             job.run_id,

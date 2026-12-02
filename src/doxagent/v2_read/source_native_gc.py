@@ -4,6 +4,7 @@ from datetime import UTC,datetime,timedelta
 import json
 import re
 import shutil
+import sqlite3
 import time
 
 from .outbox import quoted
@@ -21,7 +22,6 @@ def queue_owner_exit(db,identities):
     """Explicit process-owner settlement; every other reference still protects content."""
     identities=list(identities)
     if not identities:return
-    migrate(db)
     db.executemany("INSERT INTO v2_native_exit VALUES(?,-1) ON CONFLICT(id) DO UPDATE SET not_before="
         "CASE WHEN (SELECT state FROM artifact WHERE id=excluded.id)='LIVE' THEN -1 ELSE v2_native_exit.not_before END",[(x,) for x in identities])
 
@@ -85,7 +85,6 @@ def reconcile(source, *, limit=64, seconds=.3):
     if wanted - scan.keys():
         with closing(source.connection(write=True)) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            migrate(db)
             db.executemany("INSERT OR IGNORE INTO v2_native_ref_scan VALUES(?,0,0)",
                            [(key,) for key in wanted - scan.keys()])
     for table, owner, columns, keys in owners:
@@ -253,7 +252,11 @@ def collect(source, *, now=None, limit=32, queued_only=False):
     # Publishers continue to use their ordinary SQLite writer and state guards.
     try:
         with WriterLock(source.path.parent / 'native-collection'):
-            return _collect(source, now=now, limit=limit, queued_only=queued_only)
+            return _collect(source, now=now, limit=min(limit, 1) if source.source == 'runtime' else limit, queued_only=queued_only)
+    except sqlite3.OperationalError as exc:
+        if (getattr(exc, 'sqlite_errorcode', 0) & 255) not in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}:
+            raise
+        return dict(quarantined=0, deleted=0, allocated=0, deferred='writer_busy')
     except RuntimeError as exc:
         if str(exc) != 'EXECUTOR_ALREADY_RUNNING':
             raise
@@ -306,7 +309,9 @@ def _collect(source, *, now, limit, queued_only=False):
             if not db.execute("SELECT 1 FROM v2_native_exit WHERE not_before<=? LIMIT 1",(time.time(),)).fetchone():
                 return report
     with closing(source.connection(write=True)) as db,db:
-        db.execute('BEGIN IMMEDIATE');migrate(db)
+        if source.source == 'runtime':
+            db.execute('PRAGMA busy_timeout=0')
+        db.execute('BEGIN IMMEDIATE')
         # A current-source snapshot can still read a formerly-current native
         # hash after its business owner changes. CDC pins protect the bridge,
         # not that older SQLite snapshot's files. Hold only this source's file
@@ -329,7 +334,6 @@ def _collect(source, *, now, limit, queued_only=False):
                 db.execute('DELETE FROM v2_native_exit WHERE id=?',row)
             else:candidates.append(row)
         if not early and (page or cursor):
-            migrate_transport(db)
             current = db.execute(
                 "SELECT cursor FROM v2_transport_gc_state WHERE kind='native-age-scan'"
             ).fetchone()
@@ -359,6 +363,10 @@ def _collect(source, *, now, limit, queued_only=False):
             else:
                 db.execute("UPDATE artifact SET state='DELETED' WHERE id=?",(digest,))
                 db.execute('DELETE FROM v2_native_exit WHERE id=?',(digest,))
+    with closing(source.connection(write=True)) as db, db:
+        if source.source == 'runtime':
+            db.execute('PRAGMA busy_timeout=0')
+        db.execute('BEGIN IMMEDIATE')
         for digest,not_before in db.execute('SELECT id,not_before FROM v2_native_exit WHERE not_before>=0 AND not_before<=? ORDER BY not_before LIMIT ?',(time.time(),limit)).fetchall():
             p=root/'native-files'/digest[:2]/digest;q=quarantine/digest
             if p.is_symlink() or q.is_symlink():raise ValueError('linked native quarantine')
@@ -387,6 +395,8 @@ def _collect(source, *, now, limit, queued_only=False):
             if q.exists():
                 raise
         with closing(source.connection(write=True)) as db, db:
+            if source.source == 'runtime':
+                db.execute('PRAGMA busy_timeout=0')
             db.execute('BEGIN IMMEDIATE')
             if db.execute("UPDATE artifact SET state='DELETED' WHERE id=? AND state='DELETING'", (digest,)).rowcount:
                 db.execute('DELETE FROM v2_native_exit WHERE id=?', (digest,))

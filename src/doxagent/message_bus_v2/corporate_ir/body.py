@@ -78,6 +78,22 @@ class IrBodyReader:
         self.slots = asyncio.Semaphore(4)
 
     async def extract(self, job, record):
+        from ..poll_trace import REQUESTS, REQUEST_ROLE
+        from doxagent.monitoring.media_enrichment import FetchAttempt
+        events = []
+        token, role = REQUESTS.set(events), REQUEST_ROLE.set('article')
+        try:
+            result = await self._extract(job, record)
+            if not result.attempts:
+                result.attempts = [FetchAttempt('direct', record.url,
+                    request_started_at=e['request_started_at'], status_code=e.get('status_code'))
+                    for e in events if e.get('proof_basis') == 'TRANSPORT_SEND']
+            return result
+        finally:
+            REQUEST_ROLE.reset(role)
+            REQUESTS.reset(token)
+
+    async def _extract(self, job, record):
         spec = IrEndpointSpec.model_validate(job.message.metadata["ir_endpoint_spec"])
         if spec.owner_ticker != job.binding.ticker:
             raise ValueError("IR frozen body endpoint owner mismatch")
@@ -146,9 +162,12 @@ class IrBodyReader:
                 from .snowflake import model_url
                 fetch_url = model_url(record.url)
             capture = await self.http.fetch(spec, url=fetch_url)
+        from doxagent.monitoring.media_enrichment import FetchAttempt
+        attempt = FetchAttempt("direct", record.url, final_url=capture.url, status_code=capture.status,
+            request_started_at=getattr(capture, "request_started_at", None))
         if capture.status != 200:
             return MediaExtractionResult(
-                record=record, reason=f"ir_http_{capture.status}", http_status=capture.status
+                record=record, reason=f"ir_http_{capture.status}", http_status=capture.status, attempts=[attempt]
             )
         document, article_url = capture.body, capture.url
         if spec.parser_ref == 'snowflake_json':
@@ -175,6 +194,7 @@ class IrBodyReader:
             final_url=article_url,
             http_status=capture.status,
             reason=None if candidate else reason,
+            attempts=[attempt],
             extraction_method="ir_public_aem_model" if spec.parser_ref == 'snowflake_json' else "ir_public_http",
             diagnostics=diagnostics,
         )

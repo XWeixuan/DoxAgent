@@ -42,11 +42,12 @@ def test_model_article_rejects_other_canonical_and_discards_sidebar():
 async def test_snowflake_body_reads_public_model_and_reports_actual_source():
     spec = next(s for s in initial_endpoints() if s.endpoint_id == 'snow.press')
     raw = json.dumps(model())
-    http = SimpleNamespace(fetch=AsyncMock(return_value=Capture(200, model_url(URL), raw, {}, len(raw))))
+    http = SimpleNamespace(fetch=AsyncMock(return_value=Capture(200, model_url(URL), raw, {}, len(raw), request_started_at="2026-12-02T00:00:00+00:00")))
     message = RawMessageInput(title=TITLE, url=URL, raw_payload={}, metadata={'ir_endpoint_spec': spec.model_dump(mode='json')})
     record = MediaEnrichmentRecord('id','id','corporate_ir_press_releases','SNOW',TITLE,'',URL)
     result = await IrBodyReader(http).extract(SimpleNamespace(message=message,binding=SimpleNamespace(ticker='SNOW')), record)
     assert result.succeeded and result.diagnostics['outcome'] == 'FULL'
+    assert result.attempts[0].request_started_at == "2026-12-02T00:00:00+00:00"
     assert result.final_url == URL and result.diagnostics['body_source_url'] == model_url(URL)
     http.fetch.assert_awaited_once_with(spec, url=model_url(URL))
 

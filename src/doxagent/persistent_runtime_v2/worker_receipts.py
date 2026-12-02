@@ -31,6 +31,7 @@ class ReceiptWorker:
         on_update=None,
         repair_output: bool = False,
         on_recovery=None,
+        ready_binding=None,
     ) -> None:
         self.worker, self.journal, self.scope = worker, journal, scope
         self.allow_new_dispatch = True
@@ -43,6 +44,7 @@ class ReceiptWorker:
         self.on_update = on_update
         self.repair_output = repair_output
         self.on_recovery = on_recovery
+        self.ready_binding = ready_binding
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self.worker, name)
@@ -70,6 +72,7 @@ class ReceiptWorker:
         if request.task_phase is not None and self.case_id:
             identity += f":{self.case_id}"
         self.last_identity = identity
+        pending_freeze = None
         rejected = await read_io(self.journal.get, "worker_rejected", identity, False)
         frozen = await read_io(self.journal.get, "worker_requests", identity)
         if frozen is None:
@@ -88,16 +91,11 @@ class ReceiptWorker:
             frozen = request.model_copy(update={"idempotency_key": digest(identity)}).model_dump(
                 mode="json"
             )
-            (
-                await write_io(
-                    self.journal.path,
-                    self.journal.set,
-                    "worker_requests",
-                    identity,
-                    frozen,
-                    retry=True,
-                )
-            )
+            encoded = await read_io(self.journal.prepare_value, 'worker_requests', frozen)
+            if request.task_phase in {'trade_decision', 'post_decision_operations'}:
+                pending_freeze = ('worker_requests', identity, encoded)
+            else:
+                await write_io(self.journal.path, self.journal.set_prepared, 'worker_requests', identity, encoded, retry=True)
         receipt = await read_io(self.journal.get, "worker_receipts", identity)
         if receipt is not None:
             job = WorkerJob.model_validate(receipt)
@@ -106,14 +104,7 @@ class ReceiptWorker:
                 if not rejected or recovered:
                     if recovered:
                         (
-                            await write_io(
-                                self.journal.path,
-                                self.journal.set,
-                                "worker_rejected",
-                                identity,
-                                False,
-                                retry=True,
-                            )
+                            await write_io(self.journal.path, self.journal.set_prepared, 'worker_rejected', identity, self.journal.prepare_value('worker_rejected', False), retry=True)
                         )
                     return WorkerJob.model_validate(job)
         if frozen.get("retired_process"):
@@ -121,7 +112,8 @@ class ReceiptWorker:
         existing_job = None
         generation_updates = None
         if request.task_phase is not None:
-            await read_io(self._rate_wait, job if receipt is not None else None)
+            if receipt is not None and self._failure_kind(job) == "rate_limit":
+                await read_io(self._rate_wait, job)
             if receipt is None:
                 existing_job = await self._lookup(WorkerRunRequest.model_validate(frozen))
         if not self.allow_new_dispatch:
@@ -198,10 +190,21 @@ class ReceiptWorker:
             existing_job = await self._lookup(dispatched_request)
         if existing_job is None:
             if request.task_phase is not None:
-                probe = await self._admit(dispatched_request, generation_updates)
+                updates = list(generation_updates or ()) + ([pending_freeze] if pending_freeze else [])
+                probe = await self._admit(dispatched_request, updates, replace_request=generation_updates is not None)
             else:
                 await write_io(self.journal.path, ControlRepository(self.journal).dispatch,
                                frozen["idempotency_key"], request.ticker, retry=True)
+        if existing_job is not None and (pending_freeze or self.ready_binding):
+            # Existing accepted Jobs bypass quota admission, but their local identity still freezes.
+            def restore_identity():
+                from .fencing import assert_write_lease
+                with self.journal.transaction(operation='worker.restore_identity', expand=False) as db:
+                    assert_write_lease(db)
+                    self._bind_ready(db)
+                    if pending_freeze:
+                        db.execute("INSERT OR IGNORE INTO runtime_values VALUES(?,?,?)", pending_freeze)
+            await write_io(self.journal.path, restore_identity, retry=True)
         try:
             if existing_job is not None and hasattr(self.worker, "resume_job"):
                 job = await self.worker.resume_job(dispatched_request, existing_job,
@@ -237,12 +240,19 @@ class ReceiptWorker:
                 seconds=900 if invocation["provider_outcome"] == "usage_limit" else 60
             )).isoformat()
         # Native file encoding must not run inside the shared short-write owner.
+        def encode_terminal():
+            # Encode the paid Job once. Reuse its Native references in both durable owners,
+            # including late generations which may only retain the invocation owner.
+            encoded_job = self.journal.content.encode(job_data)
+            metadata = json.loads(self.journal.content.encode({k:v for k,v in invocation.items() if k != 'job'}))
+            metadata['job'] = json.loads(encoded_job)
+            return json.dumps(metadata, ensure_ascii=False, separators=(',', ':'), sort_keys=True), encoded_job
+
         with span('worker.receipt_encode'):
-            encoded_invocation, encoded_job = await read_io(lambda: (
-                self.journal.content.encode(invocation), self.journal.content.encode(job_data)))
+            encoded_invocation, encoded_job = await read_io(encode_terminal)
 
         def save_terminal():
-            with self.journal.transaction(operation="worker.terminal") as db:
+            with self.journal.transaction(operation="worker.terminal", expand=False) as db:
                 old = db.execute("SELECT 1 FROM runtime_values WHERE namespace='worker_invocations' "
                                  "AND key=?", (job.job_id,)).fetchone()
                 db.execute("INSERT INTO runtime_values VALUES('worker_invocations',?,?) "
@@ -264,7 +274,8 @@ class ReceiptWorker:
         if recovered:
             self._notify_recovery()
         if request.task_phase is not None:
-            await read_io(self._rate_wait, job, retry_at=invocation.get('provider_retry_at'))
+            if self._failure_kind(job) == 'rate_limit':
+                await read_io(self._rate_wait, job, retry_at=invocation.get('provider_retry_at'))
             if invocation['provider_outcome'] == 'usage_limit':
                 self._paused(await read_io(self.journal.get,'w3_provider_pause','codex',{}))
         await self._recover_o3_patch(identity, frozen, job)
@@ -324,7 +335,16 @@ class ReceiptWorker:
             from doxagent.codex_runtime.errors import W3PreparationError
             raise W3PreparationError('w3_dispatch_unknown', type(cause).__name__) from cause
 
-    async def _admit(self, request, updates):
+    def _bind_ready(self, db):
+        if self.ready_binding is None:
+            return
+        thread_id, workspace, record_id = self.ready_binding
+        changed = db.execute("UPDATE runtime_v2_w3_threads SET thread_id=?,workspace=? WHERE record_id=? "
+                             "AND (thread_id IS NULL OR thread_id=?)", (thread_id,workspace,record_id,thread_id)).rowcount
+        if not changed:
+            raise ValueError('Case READY identity changed before dispatch')
+
+    async def _admit(self, request, updates, *, replace_request=False):
         from doxagent.codex_runtime.client import dispatch_job_id
         from .fencing import assert_write_lease
         owner = dispatch_job_id(request)
@@ -365,8 +385,9 @@ class ReceiptWorker:
                 settled_probe = probe_job is not None and probe_job.status == 'succeeded'
 
         def admit():
-            with self.journal.transaction(operation='w3.quota_admit') as db:
+            with self.journal.transaction(operation='w3.quota_admit', expand=False) as db:
                 assert_write_lease(db)
+                self._bind_ready(db)
                 from doxagent.v2_control.repository import ControlRepository
                 ControlRepository(self.journal).dispatch_in_transaction(
                     db, request.idempotency_key, request.ticker, case_id=self.case_id)
@@ -399,9 +420,15 @@ class ReceiptWorker:
                         db.execute("UPDATE runtime_values SET payload=? WHERE namespace='w3_provider_pause' "
                                    "AND key='codex'", (json.dumps(current),))
                     token = (current['job_id'], owner)
-                if updates:
-                    db.executemany("INSERT INTO runtime_values VALUES(?,?,?) ON CONFLICT(namespace,key) "
-                                   "DO UPDATE SET payload=excluded.payload", updates)
+                for namespace, key, payload in updates or ():
+                    if namespace == 'worker_requests' and not replace_request:
+                        old = db.execute("SELECT payload FROM runtime_values WHERE namespace=? AND key=?", (namespace,key)).fetchone()
+                        if old and old[0] != payload:
+                            raise ValueError('Worker request identity was already frozen')
+                        db.execute("INSERT OR IGNORE INTO runtime_values VALUES(?,?,?)", (namespace,key,payload))
+                    else:
+                        db.execute("INSERT INTO runtime_values VALUES(?,?,?) ON CONFLICT(namespace,key) "
+                                   "DO UPDATE SET payload=excluded.payload", (namespace,key,payload))
                 return token, recovered
         # The necessary dispatch ticket and any generation/probe updates share
         # this writer entry. Successful existing Jobs bypass admission entirely.
@@ -481,20 +508,7 @@ class ReceiptWorker:
         content = patch.model_dump_json(indent=2)
         await self.worker.write_text(request["run_id"], target, content)
         (
-            await write_io(
-                self.journal.path,
-                self.journal.set,
-                "worker_artifact_recovery",
-                identity,
-                {
-                    "job_id": job.job_id,
-                    "source": source,
-                    "target": target,
-                    "source_sha256": hashlib.sha256((response.content or "").encode()).hexdigest(),
-                    "target_sha256": hashlib.sha256(content.encode()).hexdigest(),
-                },
-                retry=True,
-            )
+            await write_io(self.journal.path, self.journal.set_prepared, 'worker_artifact_recovery', identity, await read_io(self.journal.prepare_value, 'worker_artifact_recovery', {'job_id': job.job_id, 'source': source, 'target': target, 'source_sha256': hashlib.sha256((response.content or '').encode()).hexdigest(), 'target_sha256': hashlib.sha256(content.encode()).hexdigest()}), retry=True)
         )
         return True
 

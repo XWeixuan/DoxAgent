@@ -421,6 +421,8 @@ async def poll_ir(collector, adapter, spec, context):
     from .admission import evaluate_admission
 
     recipe = IR_RECIPES[spec.endpoint_id]
+    if spec.parser_parameters.get("http_route"):
+        recipe = replace(recipe, route=spec.parser_parameters["http_route"])
     listing = ListingAdapter(adapter, adapter.listing_http)
 
     async def http(checkpoint):
@@ -465,9 +467,16 @@ async def poll_ir(collector, adapter, spec, context):
 
     async def rss(checkpoint):
         async with context.request_permit():
-            return await collector.ir(adapter, spec, context.binding, checkpoint)
+            result = await collector.ir(adapter, spec, context.binding, checkpoint)
+        if spec.endpoint_id in {'mu.ir', 'be.press', 'intc.press'} and context.source.default_parameters.get('endpoint_intervals'):
+            result.next_checkpoint = {**result.next_checkpoint, '_rss_next_due': (utc_now()+timedelta(seconds=30)).isoformat()}
+        return result
 
-    result = await execute(context, {"http": http, "rss": rss})
+    runners = {"http": http, "rss": rss}
+    due = context.checkpoint.get('race_lanes', {}).get('rss', {}).get('_rss_next_due')
+    if due and datetime.fromisoformat(due) > utc_now():
+        runners.pop('rss')
+    result = await execute(context, runners)
     state = result.next_checkpoint["race_lanes"].get("rss", {}).get(
         "ir_state"
     ) or context.checkpoint.get("ir_state")

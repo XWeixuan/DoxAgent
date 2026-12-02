@@ -196,12 +196,12 @@ def sync_business_facts(source, store, *, budget=None):
             position = positions.get(key, (previous, 0))
             page = read.execute('SELECT rowid AS _rowid,* FROM '+table+' WHERE '+column+
                 '=? AND valid_from>? AND valid_from<=? AND (valid_from,rowid)>(?,?) '
-                'ORDER BY valid_from,rowid LIMIT 128', (kind,previous,boundary,*position)).fetchall()
+                'ORDER BY valid_from,rowid LIMIT ?', (kind,previous,boundary,*position,16 if budget is not None else 128)).fetchall()
             last = None
             used_bytes = 0
             for row in page:
                 size = len(row['payload'].encode()) if group != 'metric' else len(row['dimensions'].encode())
-                if last is not None and used_bytes + size > 1024*1024:
+                if last is not None and used_bytes + size > (64*1024 if budget is not None else 1024*1024):
                     break
                 used_bytes += size
                 last = (row['valid_from'], row['_rowid'])
@@ -219,7 +219,7 @@ def sync_business_facts(source, store, *, budget=None):
                     value=json.loads(row['payload'])
                     if 'activated_at' in value:
                         records.append(('field:'+kind,row['ticker'],row['id'],encode({k:value[k] for k in ('activated_at','runtime_activation_id') if k in value})))
-            if last is not None and (len(page) == 128 or last[1] != page[-1]['_rowid']):
+            if last is not None and (len(page) == (16 if budget is not None else 128) or last[1] != page[-1]['_rowid']):
                 positions[key] = last
                 boundary = last[0] - 1
             else:
@@ -232,6 +232,8 @@ def sync_business_facts(source, store, *, budget=None):
                 db.executemany('INSERT INTO v2_serving_business_facts VALUES(?,?,?,?) ON CONFLICT(kind,ticker,id) DO UPDATE SET payload=excluded.payload WHERE payload<>excluded.payload',records)
                 db.execute('INSERT INTO v2_transport_gc_state(kind,cursor) VALUES(?,?) ON CONFLICT(kind) DO UPDATE SET cursor=excluded.cursor',(key,boundary))
         cursors[key]=boundary
+        if records and budget is not None:
+            break  # Release the Runtime writer and return to the existing projection tick.
     source._fact_cursors=cursors
     source._fact_positions=positions
     complete=all(cursors.get(prefix+':'.join(j),0)>=seq for j in jobs)

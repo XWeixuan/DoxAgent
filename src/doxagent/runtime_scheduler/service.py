@@ -323,13 +323,14 @@ class UnifiedRuntimeSchedulerService:
                 bus = self._require_message_bus_v2()
                 runtime = self._require_runtime_v2_for_trading()
                 from doxagent.w3_timing import span, mark, slow_segment_trace
+                header_options = ({'headers_only': True} if callable(getattr(getattr(runtime, 'coordinator', None), 'prepare_case_inputs', None)) else {})
                 with span('ingress.bus_read'):
                     if stream_position is not None:
                         cursor, head = stream_position
-                        pending_stream = (bus.repository.read_stream(normalized, after_offset=cursor, limit=event_limit)
+                        pending_stream = (bus.repository.read_stream(normalized, after_offset=cursor, limit=event_limit, **header_options)
                                           if head > cursor else [])
                     else:
-                        pending_stream = bus.pending_stream(RUNTIME_V2_CONSUMER_ID, normalized, limit=event_limit)
+                        pending_stream = bus.pending_stream(RUNTIME_V2_CONSUMER_ID, normalized, limit=event_limit, **header_options)
                 read_at = datetime.now(UTC).isoformat()
                 pending_count_before_runtime = len(pending_stream)
                 coordinator = getattr(runtime, "coordinator", None)
@@ -351,16 +352,16 @@ class UnifiedRuntimeSchedulerService:
                             ids = coordinator.accept_stream(stream_item)
                             if ids is None:  # Older external coordinator adapters.
                                 coordinator.journal.set('inbox_highwater', normalized, stream_item.item.stream_offset)
-                            with span('ingress.bus_cursor'):
-                                bus.commit_stream(RUNTIME_V2_CONSUMER_ID, stream_item)
-                            mark('ingress.cursor_committed')
-                            consumed_count += 1
                             if getattr(self, 'background_runtime_dispatch', False):
                                 with span('ingress.dispatch'):
                                     if ids is None:
                                         coordinator.dispatch_realtime(normalized)
                                     else:
                                         coordinator.dispatch_realtime(normalized, task_ids=ids)
+                            with span('ingress.bus_cursor'):
+                                bus.commit_stream(RUNTIME_V2_CONSUMER_ID, stream_item)
+                            mark('ingress.cursor_committed')
+                            consumed_count += 1
                         continue
                     from doxagent.message_bus_v2.admission import evaluate_admission
                     from doxagent.message_bus_v2.schema import MaterializedStreamItem, utc_now

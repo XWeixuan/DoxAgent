@@ -54,7 +54,7 @@ class RuntimeMaintenance:
         self.resource_gc_due = False
 
     async def _retain_infrastructure_failure(self, durable, job):
-        from doxagent.control_io import write_io
+        from doxagent.control_io import read_io, write_io
 
         from .maintenance_recovery import transient_failure
 
@@ -67,14 +67,7 @@ class RuntimeMaintenance:
             and not job.cleanup_error
             and transient_failure(job.error_code or "", job.error_message or "")
         ):
-            await write_io(
-                self.journal.path,
-                self.journal.set,
-                "worker_receipts",
-                durable.last_identity,
-                job.model_dump(mode="json"),
-                retry=True,
-            )
+            await write_io(self.journal.path, self.journal.set_prepared, 'worker_receipts', durable.last_identity, await read_io(self.journal.prepare_value, 'worker_receipts', job.model_dump(mode='json')), retry=True)
 
     def collect_resources(self, *, should_yield=None):
         from .owner_exit import drain,register_legacy

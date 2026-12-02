@@ -638,7 +638,7 @@ class LiveRepository:
             publishers = db.execute(
                 "SELECT publisher,min(due_at) first_due,min(coalesce(ready_since,first_seen_at)) first_ready,max(first_seen_at) newest FROM " + due_table + " "
                 "WHERE state='FETCH_DUE' AND due_at<=? AND (work_kind IN ('recheck','capability_resume'))=? "
-                + recheck_filter + "GROUP BY publisher ORDER BY min(delivery_mode='test')," + ('first_due,newest DESC' if background else 'first_ready,first_due') + " LIMIT 64",
+                + recheck_filter + "GROUP BY publisher ORDER BY min(delivery_mode='test'),max(source_id='corporate_ir_press_releases') DESC," + ('first_due,newest DESC' if background else 'first_ready,first_due') + " LIMIT 64",
                 (stamp, int(background)),
             ).fetchall()
             rows = []
@@ -648,7 +648,7 @@ class LiveRepository:
                     rows += db.execute(
                         "SELECT article_key,input_revision FROM " + due_table + " WHERE state='FETCH_DUE' "
                         "AND publisher=? AND due_at<=? AND (work_kind IN ('recheck','capability_resume'))=? "
-                        + recheck_filter + "ORDER BY (delivery_mode='test')," + ('due_at,first_seen_at' if background else "coalesce(ready_since,first_seen_at),due_at") + " LIMIT ?",
+                        + recheck_filter + "ORDER BY (delivery_mode='test'),(source_id='corporate_ir_press_releases') DESC," + ('due_at,first_seen_at' if background else "coalesce(ready_since,first_seen_at),due_at") + " LIMIT ?",
                         (publisher[0], stamp, int(background), available),
                     ).fetchall()
                 if len(rows) >= limit:
