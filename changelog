@@ -3747,3 +3747,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-03 Runtime事务减负（独立分支）：删除SQLite Repository重复私有锁，锁外准备Native/JSON并保留短事务；技术CDC仅过滤无投影消费者namespace。合并Task/Control、Case/admission、READY/request/quota及v6结果/业务提交，保留paid receipt、partial结果和Effect完成时钟。SQL owner与gate改同级FIFO、同步Future直连、执行重试预算排除未执行队列等待；Worker ACK先SQL与resident释放、后文件清理，停写W3重复audit镜像并保护新增release义务。入站先可靠登记派发后Bus ACK、REALTIME header延迟正文冻结；复用轮次时钟与A/B公共准备；Runtime事实回存16条/64KiB短页、GC单资产且忙时让出。保留模型/提示词/Schema/交易与其他工作流业务规则；发布按各角色当前镜像窄覆盖。
 
 2026-12-03 Runtime发布收尾：连续瞬时空闲检查失败时，仅使用既有SIGTERM正常排空Scheduler，Worker保持服务直到已受理任务结束；随后复用正式发布owner替换，不强杀、不取消W3、不变更长期并发/超时。
+
+2026-12-03 Runtime迁移验收补充：技术CDC迁移按现有完整捕获表清单重装并核验capture_meta，避免仅传runtime_values缩窄元数据；不重置epoch、backfill或业务数据，不重跑模型。

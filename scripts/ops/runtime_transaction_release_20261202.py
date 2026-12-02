@@ -103,14 +103,18 @@ def main():
         overlay.write_text(json.dumps(release_config))
         code = (
             "import json,sqlite3;from doxagent.settings import DoxAgentSettings;"
-            "from doxagent.v2_read.outbox import SourceOutbox;"
+            "from doxagent.v2_read.outbox import SourceOutbox,TABLES;"
             "s=SourceOutbox(DoxAgentSettings().persistent_runtime_v2_sqlite_path,'runtime');"
-            "c=s.connection();e=c.execute(\"SELECT epoch FROM v2_source_state WHERE source='runtime'\").fetchone()[0];c.close();"
-            "s.migrate(tables=('runtime_values',));c=s.connection();"
+            "c=s.connection();e=c.execute(\"SELECT epoch FROM v2_source_state WHERE source='runtime'\").fetchone()[0];"
+            "installed={r[0] for r in c.execute(\"SELECT tbl_name FROM sqlite_master WHERE type='trigger' AND name LIKE 'v2_capture_%' GROUP BY tbl_name HAVING count(*)=3\")};"
+            "tables=tuple(t for t in TABLES['runtime'] if t in installed);"
+            "assert 'runtime_values' in tables and 'runtime_v2_cases' in tables and 'runtime_tasks' in tables;c.close();"
+            "s.migrate(tables=tables);c=s.connection();"
             "assert e==c.execute(\"SELECT epoch FROM v2_source_state WHERE source='runtime'\").fetchone()[0];"
             "rows=c.execute(\"SELECT sql FROM sqlite_master WHERE type='trigger' AND name LIKE 'v2_capture_runtime_values_%'\").fetchall();"
             "assert len(rows)==3 and all('worker_requests' not in r[0] and 'selection_snapshot' not in r[0] and 'trade_intents' in r[0] for r in rows);"
-            "print(json.dumps(dict(epoch_preserved=True,capture_triggers=len(rows),migration='technical-cdc-only')));c.close()"
+            "assert set(json.loads(c.execute(\"SELECT tables_json FROM v2_capture_meta WHERE source='runtime'\").fetchone()[0]))==set(tables);"
+            "print(json.dumps(dict(epoch_preserved=True,capture_triggers=len(rows),capture_tables=len(tables),migration='technical-cdc-only')));c.close()"
         )
         subprocess.run([*manifest['compose_command'],'-f',str(release.ROOT/'compose.current.json'),
                         '-f',str(overlay),'run','--rm','--no-deps','--entrypoint','python','v2-scheduler','-c',code],check=True)
