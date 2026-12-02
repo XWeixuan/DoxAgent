@@ -1,5 +1,7 @@
 # The Information / FT：订阅全文、正文质量与真实发现时效验收
 
+**最新配置：2026-12-03 05:48，经用户明确授权，两源已正式启用，各绑定全部20个监测ticker，并加入新ticker默认模板。下文“关闭/零绑定”为此前验收阶段状态，启用回执见文末；FT正文稳定性未因此变为验收通过。**
+
 日期：2026-12-03，北京时间。接续[初版报告](the-information-ft-massive-development-and-validation-20261202.md)。除证据原始 UTC / epoch 时间外，下文时间均为北京时间。
 
 ## 结论与当前状态
@@ -160,3 +162,17 @@ python -m pytest -q -p pytest_asyncio.plugin -o pythonpath=src \
 - deployment-inventory.json：实际镜像、提交和发布 owner 对齐。
 
 证据只含标题/URL、时间及质量计数，不含付费正文、完整 DOM、Cookie、密码、出口 IP 或个性化跟踪参数。完整付费捕获留在服务器 root 私有诊断目录，不入 Git。诊断进程已停止，未建定时器或常驻旁路。
+
+## 用户授权正式启用（05:48追加）
+
+使用 `scripts/ops/activate_premium_publishers.py`，通过既有 Source/Binding/DefaultProfile 配置 owner 执行，未修改采集、正文或相关性架构，不需重启服务。
+
+- 两源 enabled=true、version=3、production，20秒全局轮询，原有Massive专用规则、完整正文门槛、共享抓取保持。
+- 各20个绑定均 enabled=true、polling.enabled=true：ALM、BE、CEG、CGEM、COHR、COIN、INTC、IONQ、MU、NBIS、ONDS、PRAX、RGNX、RKLB、SECZ、SMMT、SNOW、UAMY、USAR、XENE。
+- 默认模板从v10增量更新为v11，仅增加两源条目；新ticker按既有正式初始化/激活流程继承，不新增调度器。使用生产当前模板在一次性数据库调用真实materialize_default_bindings，验证新ticker取得两个启用绑定、周期20秒，没有向生产创建测试ticker。
+- SMMT保持paused，其余19个保持running；所有ticker状态、监测词版本均未改变。SMMT订阅预置，恢复监测后才轮询。
+- 再次运行配置命令后源版本仍为3、默认模板仍为11，没有重复绑定或版本膨胀。
+- Collector自动热加载后，FT首批05:48:43采集、05:48:45接纳；TI首批05:48:47采集、05:48:50接纳。这里只证明采集批次进入既有处理链，不代表最终全文及ticker发布已全部成功。
+- 变更前配置保存在现有Bus数据卷 `ops/premium-publishers-activation-20261203/before.private.json`；回执为同目录activation.json。未将私有备份放入仓库。
+
+新增脱敏证据：`research/premium-publishers-auth-20261203/activation.json` 和 `activation-verification.json`。本次启用是用户在知悉剩余问题后明确要求的配置操作，**不撤销上述FT Challenge、TI全文Feed及真实发现时效的未验收结论**。

@@ -3759,3 +3759,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-03 Runtime迁移验收补充：技术CDC迁移按现有完整捕获表清单重装并核验capture_meta，避免仅传runtime_values缩窄元数据；不重置epoch、backfill或业务数据，不重跑模型。
 
 2026-12-03 Runtime主线合并：合入已发布验收的事务减负独立分支，保留主线付费媒体接入、正文边界及候选镜像保护；不重新发布生产。
+
+2026-12-03 The Information/FT正式启用：按用户授权通过既有配置owner启用两个全局Massive源，给全部20个现有监测ticker配置订阅并加入默认监测模板；保留ticker暂停状态、现有监测词、20秒全局轮询和完整正文门槛，不以配置启用冒充FT正文稳定性验收。
