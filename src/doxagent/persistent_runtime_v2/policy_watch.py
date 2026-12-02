@@ -25,6 +25,8 @@ def apply_v4_actions(db, *, case, result, frozen, now):
     """WATCH is routing state, not an unconsumed trade authorization."""
     from .message_pin import active_states
 
+    if not result.watch_actions:
+        return []
     known = {p["policy_id"] for p in case.frozen_inputs["projection"]["policies"]}
     related = set(case.w2_final.policy_ids if case.w2_final.policy_hit else [])
     related.update(related_ids(case.w2_final))
@@ -34,6 +36,7 @@ def apply_v4_actions(db, *, case, result, frozen, now):
     cancelled = {a.policy_id for a in result.watch_actions if a.action == "CANCEL"}
     actions = {a.policy_id: a for a in result.watch_actions if a.action == "SET"}
     actions.update({a.policy_id: a for a in result.watch_actions if a.action == "CANCEL"})
+    active_ids = {r['policy_id'] for r in active_states(db, 'policy_watch', case.ticker, now)} if actions else set()
     outcomes = []
     ordered = [a for a in actions.values() if a.action == "CANCEL"] + [
         a for a in actions.values() if a.action == "SET"
@@ -53,6 +56,8 @@ def apply_v4_actions(db, *, case, result, frozen, now):
                            (key,))
             else:
                 status = "STALE_OR_NOT_VISIBLE"
+            if status == "APPLIED":
+                active_ids.discard(pid)
         elif pid not in known or pid not in related:
             status = "OUTSIDE_POLICY_CONTEXT"
         elif pid in cancelled:
@@ -61,7 +66,7 @@ def apply_v4_actions(db, *, case, result, frozen, now):
             status = "ALREADY_ACTIVE_NO_EXTENSION"
         elif boundary(case.trading_date + timedelta(days=2)) <= now:
             status = "SOURCE_WINDOW_EXPIRED"
-        elif len(active_states(db, "policy_watch", case.ticker, now)) >= 2:
+        elif len(active_ids) >= 2:
             status = "CAPACITY_FULL"
         else:
             from .journal import digest
@@ -73,6 +78,8 @@ def apply_v4_actions(db, *, case, result, frozen, now):
                 expires_at=boundary(case.trading_date + timedelta(days=2)).isoformat(),
                 retain_after_ready=True,
             ))
+        if action.action == "SET" and status == "APPLIED":
+            active_ids.add(pid)
         outcomes.append(dict(policy_id=pid, action=action.action, status=status))
     return outcomes
 

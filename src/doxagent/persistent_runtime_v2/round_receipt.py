@@ -11,7 +11,7 @@ from .journal import digest
 from .transport import RuntimeResponsesError, RuntimeResponsesResult
 
 
-def complete(journal, client, request, identity):
+def complete(journal, client, request, identity, *, timing=None):
     if journal is None:
         return client.complete(request)
     from .fencing import assert_write_lease
@@ -52,6 +52,8 @@ def complete(journal, client, request, identity):
         if previous.get("input_hash") != fingerprint:
             raise ValueError("immutable provider attempt input conflict")
         if previous["status"] == "COMPLETED":
+            if timing is not None:
+                timing.update(started_at=datetime.fromisoformat(previous["provider_started_at"]), finished_at=datetime.fromisoformat(previous["provider_completed_at"]))
             data = previous["result"]
             return RuntimeResponsesResult(
                 **{**data, "value": request.output_model.model_validate(data["value"])}
@@ -97,15 +99,18 @@ def complete(journal, client, request, identity):
     data["value"] = result.value.model_dump(mode="json")
     # Completion fact is not a business publish, so it intentionally bypasses
     # the expired owner fence. A new owner still fences the SQL/business commit.
+    completed_at = datetime.now(UTC).isoformat()
     commit(
         path,
         {
             **dispatch,
             "status": "COMPLETED",
-            "provider_completed_at": datetime.now(UTC).isoformat(),
+            "provider_completed_at": completed_at,
             "result": data,
         },
     )
+    if timing is not None:
+        timing.update(started_at=datetime.fromisoformat(dispatch["provider_started_at"]), finished_at=datetime.fromisoformat(completed_at))
     return result
 
 

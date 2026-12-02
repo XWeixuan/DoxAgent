@@ -623,7 +623,6 @@ class SQLitePersistentRuntimeV2Repository:
 
         self.content = NativeContent(self.path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._lock = threading.RLock()
         self._initialize()
 
     def _connect(self) -> sqlite3.Connection:
@@ -837,52 +836,61 @@ class SQLitePersistentRuntimeV2Repository:
                                "ON runtime_v2_candidates(ticker,created_at,candidate_identity) "
                                "WHERE daily_status='PENDING'")
 
+    def save_admitted_case(self, case, control):
+        return self.save_case(case, admission=lambda db: control.admit_in_transaction(
+            db, case.case_id, case.ticker,
+            case.source.eligibility_at or case.source.message_bus_event_time,
+            origin_identity=f"inbox:{case.ticker}:{case.source.source_message_id}"))
+
     @retry_sqlite_write
-    def save_case(self, case: RuntimeCase) -> RuntimeCase:
+    def save_case(self, case: RuntimeCase, *, admission=None) -> RuntimeCase:
         # v6 R3 commits its immutable extraction independently of W3. Completion
         # and recovery may save an older snapshot; preserve already stored facts
         # in SQL rather than read/merge a second time outside the transaction.
         payload = self.content.encode(case.model_dump(mode="json"), split=("frozen_inputs",))
-        with self._lock, self._connect() as connection:
+        with write_lock(self.path), self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
             existing = connection.execute(
-                "SELECT payload_json FROM runtime_v2_cases WHERE source_message_id = ?",
+                "SELECT case_id FROM runtime_v2_cases WHERE source_message_id = ?",
                 (case.source.source_message_id,),
             ).fetchone()
-            if existing is not None:
-                saved = RuntimeCase.model_validate_json(existing[0])
-                if saved.case_id != case.case_id:
-                    return saved
-            connection.execute(
-                """
-                INSERT INTO runtime_v2_cases
-                    (case_id, source_message_id, ticker, trading_date, status,
-                     technical_status, payload_json, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(case_id) DO UPDATE SET
-                    status=excluded.status,
-                    technical_status=excluded.technical_status,
-                    payload_json=CASE
-                        WHEN json_extract(excluded.payload_json,'$.w3_contract_version')='persistent-runtime.w3.v6'
-                        AND json_extract(runtime_v2_cases.payload_json,'$.w1_extraction') IS NOT NULL
-                        THEN json_set(excluded.payload_json,'$.w1_extraction',
-                            json_extract(runtime_v2_cases.payload_json,'$.w1_extraction'))
-                        ELSE excluded.payload_json END,
-                    updated_at=excluded.updated_at
-                """,
-                (
-                    case.case_id,
-                    case.source.source_message_id,
-                    case.ticker,
-                    case.trading_date.isoformat(),
-                    case.status.value,
-                    case.technical_status.value,
-                    payload,
-                    case.created_at.isoformat(),
-                    case.updated_at.isoformat(),
-                ),
-            )
-            from .resource_refs import save_reader
-            save_reader(connection, case)
+            conflicting = existing is not None and existing[0] != case.case_id
+            if not conflicting:
+                if admission is not None:
+                    admission(connection)
+                connection.execute(
+                    """
+                    INSERT INTO runtime_v2_cases
+                        (case_id, source_message_id, ticker, trading_date, status,
+                         technical_status, payload_json, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(case_id) DO UPDATE SET
+                        status=excluded.status,
+                        technical_status=excluded.technical_status,
+                        payload_json=CASE
+                            WHEN json_extract(excluded.payload_json,'$.w3_contract_version')='persistent-runtime.w3.v6'
+                            AND json_extract(runtime_v2_cases.payload_json,'$.w1_extraction') IS NOT NULL
+                            THEN json_set(excluded.payload_json,'$.w1_extraction',
+                                json_extract(runtime_v2_cases.payload_json,'$.w1_extraction'))
+                            ELSE excluded.payload_json END,
+                        updated_at=excluded.updated_at
+                    """,
+                    (
+                        case.case_id,
+                        case.source.source_message_id,
+                        case.ticker,
+                        case.trading_date.isoformat(),
+                        case.status.value,
+                        case.technical_status.value,
+                        payload,
+                        case.created_at.isoformat(),
+                        case.updated_at.isoformat(),
+                    ),
+                )
+                from .resource_refs import save_reader
+                save_reader(connection, case)
+        if conflicting:
+            return self.get_case(existing[0])
         return case
 
     @retry_sqlite_write
@@ -899,7 +907,7 @@ class SQLitePersistentRuntimeV2Repository:
         w3_payload = (
             self.content.encode(w3_case.model_dump(mode="json")) if w3_case is not None else None
         )
-        with self._lock, self._connect() as connection:
+        with write_lock(self.path), self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             connection.execute(
                 """
@@ -1065,6 +1073,11 @@ class SQLitePersistentRuntimeV2Repository:
             )
         return turn
 
+    def list_round_turns(self, case_id, lane, round_name):
+        return self._read_models(RuntimeModelTurn,
+            "SELECT payload_json FROM runtime_v2_turns WHERE case_id=? AND lane=? AND round_name=? "
+            "ORDER BY created_at,attempt_number", (case_id,lane,round_name))
+
     def list_turns(self, case_id: str) -> list[RuntimeModelTurn]:
         return self._read_models(
             RuntimeModelTurn,
@@ -1147,7 +1160,7 @@ class SQLitePersistentRuntimeV2Repository:
             pending, expired = select_due(probe)
         if not pending and not expired:
             return []
-        with write_lock(self.path), self._lock, self._connect() as db:
+        with write_lock(self.path), self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             pending, expired = select_due(db)
             # The top N of each disjoint active set contains the global top N.
@@ -1353,7 +1366,7 @@ class SQLitePersistentRuntimeV2Repository:
             case_id=case_id, originating_node=originating_node,
             already_published=already_published,
         )
-        with write_lock(self.path), self._lock, self._connect() as connection:
+        with write_lock(self.path), self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             payload = self.allocate_provisional_in_transaction(connection, prepared)
         # Native expansion and model validation never occupy the SQL writer.
@@ -1380,7 +1393,7 @@ class SQLitePersistentRuntimeV2Repository:
 
     def apply_library_bridge(self, identity, items):
         prepared = [self.prepare_provisional(**item) for item in items]
-        with write_lock(self.path), self._lock, self._connect() as db:
+        with write_lock(self.path), self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("CREATE TABLE IF NOT EXISTS runtime_values(namespace TEXT NOT NULL,key TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(namespace,key))")
             if db.execute("SELECT 1 FROM runtime_values WHERE namespace='w1_library_bridge' AND key=?", (identity,)).fetchone():
@@ -1522,7 +1535,8 @@ class SQLitePersistentRuntimeV2Repository:
         return self._insert_daily_record("runtime_v2_trade_records", value)
 
     def claim_policy_activation(self, value: PolicyActivationRecord) -> bool:
-        with self._lock, self._connect() as connection:
+        encoded = self.content.encode(value.model_dump(mode="json"))
+        with write_lock(self.path), self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             connection.execute(
                 """
@@ -1538,7 +1552,7 @@ class SQLitePersistentRuntimeV2Repository:
                     value.case_id,
                     value.source_message_id,
                     value.policy_set_version,
-                    self.content.encode(value.model_dump(mode="json")),
+                    encoded,
                     value.activated_at.isoformat(),
                 ),
             )
@@ -1565,7 +1579,7 @@ class SQLitePersistentRuntimeV2Repository:
     @retry_sqlite_write
     def save_w3_case(self, value: W3RouteCase) -> W3RouteCase:
         encoded_payload = self.content.encode(value.model_dump(mode="json"))
-        with self._lock, self._connect() as connection:
+        with write_lock(self.path), self._connect() as connection:
             self.save_w3_case_in_transaction(connection, value, encoded_payload)
         return value
 
@@ -1608,7 +1622,7 @@ class SQLitePersistentRuntimeV2Repository:
         del max_concurrency
         normalized = ticker.upper()
         cutoff = utc_now() - timedelta(seconds=lease_seconds)
-        with self._lock, self._connect() as connection:
+        with write_lock(self.path), self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             stale = connection.execute(
                 "SELECT case_id FROM runtime_v2_w3_thread_slots WHERE acquired_at < ?",
@@ -1687,7 +1701,7 @@ class SQLitePersistentRuntimeV2Repository:
         thread_id: str | None = None,
         clear_main_thread: bool = False,
     ) -> None:
-        with self._lock, self._connect() as connection:
+        with write_lock(self.path), self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             connection.execute(
                 "DELETE FROM runtime_v2_w3_thread_slots WHERE case_id=?",
@@ -1788,7 +1802,7 @@ class SQLitePersistentRuntimeV2Repository:
         badcase_ids: list[str],
         w3_coverage_gap_ids: list[str],
     ) -> None:
-        with self._lock, self._connect() as connection:
+        with write_lock(self.path), self._connect() as connection:
             for key in candidate_keys:
                 connection.execute(
                     "UPDATE runtime_v2_candidates SET daily_status='PROCESSED' "
@@ -1839,11 +1853,10 @@ class SQLitePersistentRuntimeV2Repository:
                 ids,
             ).fetchall()
             for row in rows:
-                value = model.model_validate_json(row["payload_json"])
-                updated = value.model_copy(update={"daily_status": DailyRecordStatus.PROCESSED})
                 connection.execute(
-                    f"UPDATE {table} SET daily_status='PROCESSED',payload_json=? WHERE case_id=?",
-                    (self.content.encode(updated.model_dump(mode="json")), row["case_id"]),
+                    f"UPDATE {table} SET daily_status='PROCESSED',"
+                    "payload_json=json_set(payload_json,'$.daily_status','PROCESSED') "
+                    "WHERE case_id=? AND daily_status='PENDING'", (row['case_id'],)
                 )
 
     def _insert_case_record(self, table: str, value: T, case_id: str) -> T:

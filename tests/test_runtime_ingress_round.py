@@ -26,23 +26,27 @@ def admitted_scheduler(x, tmp_path):
     return V2Scheduler(repo, runtime_v2_service=runtime, message_bus_v2_service=x.bus)
 
 
-def test_ack_precedes_targeted_dispatch_and_native_body_only_materializes_once(inbox, tmp_path, monkeypatch):
+def test_durable_task_dispatch_precedes_bus_ack_and_header_materializes_once(inbox, tmp_path, monkeypatch):
     x = inbox
     s = admitted_scheduler(x, tmp_path)
     x.journal.set('schedule', 'MU', dict(last_boundary=semantic_day(x.now[0]).isoformat(), mode='REALTIME'))
     calls = []
     original = x.repo._materialized_members
-    def materialize(*a):
-        calls.append(a[-1])
-        return original(*a)
+    def materialize(*a, **kwargs):
+        calls.append((a[-1], kwargs))
+        return original(*a, **kwargs)
     monkeypatch.setattr(x.repo, '_materialized_members', materialize)
     dispatched = []
+    monkeypatch.setattr(x.coordinator, 'prepare_case_inputs', lambda inputs: inputs)
     def dispatch(ticker, *, task_ids):
-        assert x.repo.get_consumer_offset('persistent_runtime_v2', ticker).stream_offset == x.item.item.stream_offset
+        assert x.repo.get_consumer_offset('persistent_runtime_v2', ticker).stream_offset < x.item.item.stream_offset
+        assert all(x.journal.get_task(task_id) is not None for task_id in task_ids)
         dispatched.extend(task_ids)
     monkeypatch.setattr(x.coordinator, 'dispatch_realtime', dispatch)
     s.tick_ticker('MU', now=x.now[0], include_detail=False)
     assert len(calls) == 1 and len(dispatched) == 1
+    assert calls[0][1] == {'headers_only': True}
+    assert x.repo.get_consumer_offset('persistent_runtime_v2', 'MU').stream_offset == x.item.item.stream_offset
     assert x.journal.get_task(dispatched[0])['status'] == 'PENDING'
     assert s.repository.get_state('MU').counters.events_consumed == 1
 

@@ -79,6 +79,8 @@ class JobStore:
         return WorkerJob.model_validate_json(row[0]) if row else None
 
     def save(self, job: WorkerJob, request: WorkerRunRequest | None = None) -> None:
+        if request is not None and str(request.node) == 'persistent_runtime_w3' and request.task_phase in {'trade_decision', 'post_decision_operations'}:
+            job.resource_receipt = {**job.resource_receipt, 'w3_case_phase': request.task_phase}
         payload = job.model_dump_json()
         request_payload = request.model_dump_json() if request else None
         with closing(self.connect()) as db, db:
@@ -138,7 +140,7 @@ class JobStore:
                 )
             ]
 
-    def acknowledge(self, job_id: str) -> WorkerJob:
+    def acknowledge_sql(self, job_id: str) -> tuple[WorkerJob, WorkerRunRequest | None]:
         job = self.get(job_id)
         request = self.request(job_id)
         if job is None or job.status not in {"succeeded", "failed", "cancelled"}:
@@ -149,6 +151,10 @@ class JobStore:
             "post_decision_operations",
         }:
             raise ValueError("payload compaction is restricted to W3 Case phases")
+        if request is not None:
+            job.resource_receipt = {**job.resource_receipt, 'ack_cleanup': {
+                'run_id': request.run_id, 'attempt_id': request.attempt_id,
+                'idempotency_key': request.idempotency_key}}
         if job.telemetry:
             job.telemetry.events = []
         job.final_response = None
@@ -157,6 +163,12 @@ class JobStore:
                 "UPDATE jobs SET request=NULL,payload=? WHERE id=?", (job.model_dump_json(), job_id)
             )
             db.execute("DELETE FROM events WHERE job_id=?", (job_id,))
+        return job, request
+
+    def cleanup_acknowledged(self, job, request):
+        if request is None and job.resource_receipt.get('ack_cleanup'):
+            from types import SimpleNamespace
+            request = SimpleNamespace(**job.resource_receipt['ack_cleanup'])
         if request is not None:
             from .result_receipt import receipt_path
 
@@ -169,9 +181,13 @@ class JobStore:
                 if not target.resolve().is_relative_to(self.root.resolve()):
                     raise ValueError("job payload path escapes worker root")
                 target.unlink(missing_ok=True)
-            audit = run_root / "audit" / "jobs" / (job_id + ".json")
+            audit = run_root / "audit" / "jobs" / (job.job_id + ".json")
             if audit.is_file() and audit.resolve().is_relative_to(self.root.resolve()):
                 audit.write_text(job.model_dump_json(), encoding="utf-8")
+
+    def acknowledge(self, job_id: str) -> WorkerJob:
+        job, request = self.acknowledge_sql(job_id)
+        self.cleanup_acknowledged(job, request)
         return job
 
     @staticmethod

@@ -21,7 +21,7 @@ SHORT_WRITE = contextvars.ContextVar("short_sql_write", default=False)
 
 @contextmanager
 def short_write():
-    """Give completed-result SQL the same priority as the existing async owner.
+    """Mark a short SQL unit without changing its FIFO admission order.
 
     This marks the caller; it acquires no lock and cannot hold one over I/O.
     """
@@ -37,10 +37,10 @@ _locks = {}
 
 
 class _WriteLock:
-    """Reentrant SQL mutex; the existing short-write owner goes next.
+    """Reentrant FIFO SQL mutex; no producer can continually barge ahead.
 
-    RLock permits waiting ordinary writers to repeatedly barge ahead of that
-    owner, defeating its priority queue. Wake one eligible waiter, not every
+    RLock permits arriving writers to repeatedly barge ahead of older waiters.
+    Wake one eligible waiter, not every
     blocked Case, and never interrupt the current transaction.
     """
 
@@ -66,7 +66,7 @@ class _WriteLock:
                 return True
             if not blocking or timeout == 0:
                 return False
-            waiter = (0 if SHORT_WRITE.get() else 1, next(self._sequence), threading.Event())
+            waiter = (0, next(self._sequence), threading.Event())
             self._waiters.append(waiter)
             self._wake()
         deadline = time.monotonic() + timeout if timeout >= 0 else None
@@ -132,12 +132,14 @@ class _Owner:
 
                         def owned_call():
                             from doxagent.w3_timing import span
+                            executed = time.monotonic()
                             token = SHORT_WRITE.set(True)
                             try:
                                 with span("io.write", queued_ms=round((time.monotonic()-submitted)*1000,3),
                                           operation=getattr(function,'__qualname__',type(function).__name__)):
                                     return function(*args, **kwargs)
                             finally:
+                                future.execution_seconds = time.monotonic() - executed
                                 SHORT_WRITE.reset(token)
 
                         future.set_result(context.run(owned_call))
@@ -179,13 +181,13 @@ async def write_io(path, function, *args, priority=1, retry=False, **kwargs):
         owner = _owners.get(key)
         if owner is None:
             owner = _owners[key] = _Owner(key)
-    due = time.monotonic() + 30
+    remaining = 30.0
     while True:
         future = Future()
         try:
             owner.queue.put_nowait(
                 (
-                    priority,
+                    0,  # SQL admission is FIFO; Job execution priorities are separate.
                     next(owner.sequence),
                     future,
                     contextvars.copy_context(),
@@ -204,13 +206,52 @@ async def write_io(path, function, *args, priority=1, retry=False, **kwargs):
         except Exception as exc:
             from doxagent.persistent_runtime_v2.journal import is_sqlite_contention
 
-            if not retry or not is_sqlite_contention(exc) or time.monotonic() >= due:
+            remaining -= getattr(future, "execution_seconds", 0)
+            if not retry or not is_sqlite_contention(exc) or remaining <= 0.025:
                 raise
             # Only explicitly rollback-safe SQL callbacks opt in. The physical
             # owner/slot is already released; never sleep inside that queue.
             from doxagent.w3_timing import span
             with span('io.write_retry_delay'):
+                began = time.monotonic()
                 await asyncio.sleep(0.025)
+                remaining -= time.monotonic() - began
+
+
+def write_io_sync(path, function, *args, retry=False, **kwargs):
+    """Use the existing SQL owner directly from a synchronous business owner."""
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        pass
+    else:
+        raise RuntimeError("synchronous SQL wait on an event loop")
+    key = database_key(path)
+    with _registry_lock:
+        owner = _owners.get(key)
+        if owner is None:
+            owner = _owners[key] = _Owner(key)
+    if threading.current_thread() is owner.thread:
+        raise RuntimeError("SQL owner cannot wait on itself")
+    remaining = 30.0
+    while True:
+        future = Future()
+        try:
+            owner.queue.put_nowait((0, next(owner.sequence), future, contextvars.copy_context(),
+                                    function, args, kwargs, time.monotonic()))
+        except queue.Full as exc:
+            from doxagent.message_bus_v2.storage_lane import WriteAdmissionBusy
+            raise WriteAdmissionBusy("short-write queue full: " + Path(key).name) from exc
+        try:
+            return future.result()
+        except Exception as exc:
+            from doxagent.persistent_runtime_v2.journal import is_sqlite_contention
+            remaining -= getattr(future, "execution_seconds", 0)
+            if not retry or not is_sqlite_contention(exc) or remaining <= .025:
+                raise
+            began = time.monotonic()
+            time.sleep(.025)
+            remaining -= time.monotonic() - began
 
 
 async def loop_watch(state, *, interval=1.0):

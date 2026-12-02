@@ -51,7 +51,9 @@ def pin_snapshot(db, ticker, now):
     )
 
 
-def apply_pin_actions(db, *, case, actions, frozen, now):
+def apply_pin_actions(db, *, case, actions, frozen, now, prepared_message=None):
+    if not actions:
+        return []
     outcomes = []
     cancelled = {a.pin_id for a in actions if a.action == "CANCEL"}
     visible = {r["pin_id"] for r in frozen.get("items", [])}
@@ -69,7 +71,7 @@ def apply_pin_actions(db, *, case, actions, frozen, now):
         current = next(
             (
                 r
-                for r in active_states(db, "message_pins", case.ticker, now)
+                for r in initial
                 if r["pin_id"] == action.pin_id
             ),
             None,
@@ -80,11 +82,12 @@ def apply_pin_actions(db, *, case, actions, frozen, now):
                 "DELETE FROM runtime_values WHERE namespace='message_pins' AND key=?",
                 (encode([case.ticker, action.pin_id]),),
             )
+            initial = [r for r in initial if r["pin_id"] != action.pin_id]
             status = "APPLIED"
         outcomes.append(dict(action="CANCEL", pin_id=action.pin_id, status=status))
     identity = "pin_" + digest([case.ticker, case.source.stream_item_id, case.case_id])[:24]
     for action in [a for a in actions if a.action == "SET"]:
-        rows = active_states(db, "message_pins", case.ticker, now)
+        rows = initial
         if identity in cancelled or cancel_current:
             status = "CANCEL_WINS"
         elif any(same_message(r) for r in rows):
@@ -93,7 +96,7 @@ def apply_pin_actions(db, *, case, actions, frozen, now):
             status = "CAPACITY_FULL"
         else:
             # Strip URL: PIN carries only the specified message business content.
-            message = message_content(case.source)
+            message = dict(prepared_message) if prepared_message is not None else message_content(case.source)
             message.pop("url", None)
             put_value(
                 db,
@@ -111,6 +114,7 @@ def apply_pin_actions(db, *, case, actions, frozen, now):
                     expires_at=(now + timedelta(hours=24)).isoformat(),
                 ),
             )
+            initial.append(dict(pin_id=identity, stream_item_id=case.source.stream_item_id, source_message_id=case.source.source_message_id))
             status = "APPLIED"
         outcomes.append(dict(action="SET", pin_id=identity, status=status))
     return outcomes

@@ -537,6 +537,7 @@ class RuntimeJournal:
         *,
         seconds: float = 1800,
         prepare_inputs: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        dispatch=None,
     ) -> dict[str, Any] | None:
         now = self.clock()
         with self.transaction(operation="task.claim", expand=False) as db:
@@ -586,7 +587,10 @@ class RuntimeJournal:
             claimed = dict(
                 db.execute("SELECT * FROM runtime_tasks WHERE id=?", (identity,)).fetchone()
             )
+            if dispatch is not None:
+                dispatch(db, claimed)
         task = self._task(self.content.source_row(claimed))
+        task["_dispatch_ticket_saved"] = dispatch is not None
         return self.prepare_claimed(task, prepare_inputs) if prepare_inputs is not None else task
 
     def prepare_claimed(self, task, prepare_inputs):
@@ -800,6 +804,10 @@ class RuntimeJournal:
         return json.loads(self.content.text(row[0])) if row else default
 
     def set(self, namespace: str, key: str, value: Any, *, release_event_body=False) -> None:
+        payload = self.prepare_value(namespace, value)
+        self.set_prepared(namespace, key, payload, release_event_body=release_event_body)
+
+    def prepare_value(self, namespace, value):
         if namespace == 'sweep_bundle' and value.get('inputs'):
             inputs = value['inputs']
             value = {**value, 'event_body_ref': dict(root=inputs.get('event_library_root'),
@@ -822,6 +830,9 @@ class RuntimeJournal:
             else encode(value)
         )
 
+        return payload
+
+    def set_prepared(self, namespace, key, payload, *, release_event_body=False):
         def save():
             with self.transaction(
                 operation="value." + namespace, timeout=min(2, self.busy_timeout_seconds)

@@ -1698,10 +1698,10 @@ class MessageBusV2Service:
         return [item for item in published if item is not None]
 
     def pending_stream(
-        self, consumer_id: str, ticker: str, *, limit: int = 100
+        self, consumer_id: str, ticker: str, *, limit: int = 100, headers_only: bool = False
     ) -> list[MaterializedStreamItem]:
         cursor = self.repository.get_consumer_offset(consumer_id, ticker)
-        return self.repository.read_stream(ticker, after_offset=cursor.stream_offset, limit=limit)
+        return self.repository.read_stream(ticker, after_offset=cursor.stream_offset, limit=limit, **({"headers_only":True} if headers_only else {}))
 
     def commit_stream(self, consumer_id: str, item: MaterializedStreamItem) -> None:
         self.repository.commit_consumer_offset(

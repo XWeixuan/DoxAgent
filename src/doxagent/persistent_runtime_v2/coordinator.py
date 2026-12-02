@@ -366,7 +366,7 @@ class RuntimeCoordinator:
         lease, future = None, None
         try:
             # Durable lease arbitrates claimers. No registry mutex over SQL/I/O.
-            lease = self.journal.claim(task['id'], seconds=120)
+            lease = self.journal.claim(task['id'], seconds=120, dispatch=lambda db, row: ControlRepository(self.journal).dispatch_in_transaction(db, f"{row['id']}:{row['token']}", row['ticker'], case_id=row['id']))
             if not lease:
                 return False
             with self._tasks_lock:
@@ -374,6 +374,8 @@ class RuntimeCoordinator:
                     future = pool.submit(self._execute, lease)
                     self._leases[task['id']] = lease
                     self._futures[task['id']] = future
+        except ControlError:
+            return False  # Claim rolled back; resume the same pending Task after control permits.
         finally:
             try:
                 if lease is not None and future is None:
@@ -644,9 +646,10 @@ class RuntimeCoordinator:
     def _execute_owned(self, task: dict[str, Any]) -> None:
         try:
             kind = task["kind"]
-            ControlRepository(self.journal).dispatch(
-                f"{task['id']}:{task['token']}", task["ticker"], case_id=task["id"]
-            )
+            if not task.get("_dispatch_ticket_saved"):
+                ControlRepository(self.journal).dispatch(
+                    f"{task['id']}:{task['token']}", task["ticker"], case_id=task["id"]
+                )
             if kind == "CASE":
                 from doxagent.w3_timing import span
                 with span('case.freeze_task_inputs'):
@@ -744,9 +747,11 @@ class RuntimeCoordinator:
                 and semantic_day(source.message_bus_event_time) < semantic_day(admitted)
             ),
         )
-        self.journal.checkpoint(task, case_id=result.case_id)
         if result.status in {RuntimeCaseStatus.FAILED, RuntimeCaseStatus.UNAVAILABLE}:
+            self.journal.checkpoint(task, case_id=result.case_id)
             raise ValueError(result.error_code or "case failed")
+        if phase == "W1":
+            self.journal.checkpoint(task, case_id=result.case_id)
         if phase != "W1":
             self.journal.finish(task, case_id=result.case_id)
 

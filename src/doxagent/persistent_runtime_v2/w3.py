@@ -654,7 +654,7 @@ class CodexW3AgentRunner:
                 return components
             components = await self._worker.prepare_w3_research(case.ticker, await read_io(component_texts))
             if key:
-                await write_io(self._journal.path, self._journal.set, "w3_research_v2", key, components, retry=True)
+                await write_io(self._journal.path, self._journal.set_prepared, 'w3_research_v2', key, await read_io(self._journal.prepare_value, 'w3_research_v2', components), retry=True)
             return components
 
         async def install():
@@ -682,14 +682,7 @@ class CodexW3AgentRunner:
                 ),
             )
             (
-                await write_io(
-                    self._journal.path,
-                    self._journal.set,
-                    "w3_research_v2",
-                    research_pin_key(case),
-                    saved,
-                    retry=True,
-                )
+                await write_io(self._journal.path, self._journal.set_prepared, 'w3_research_v2', research_pin_key(case), await read_io(self._journal.prepare_value, 'w3_research_v2', saved), retry=True)
             )
             return saved
 
@@ -763,19 +756,9 @@ class CodexW3AgentRunner:
                 case, {"thread_id": record["parent_id"]}, active_public=False
             ))
             value = await self._worker.claim_w3_ready(request)
-        def save():
-            from .fencing import assert_write_lease
-
-            with self._journal.transaction(operation="w3.ready_binding") as db:
-                assert_write_lease(db)
-                db.execute(
-                    "UPDATE runtime_v2_w3_threads SET thread_id=?,workspace=? WHERE record_id=? "
-                    "AND (thread_id IS NOT ? OR workspace IS NOT ?)",
-                    (value["thread_id"], value["run_id"], record["record_id"],
-                     value["thread_id"], value["run_id"]),
-                )
-
-        await write_io(self._journal.path, save, priority=0, retry=True)
+        # The Worker already durably owns the Case binding. Publish its Runtime
+        # identity with the frozen request and dispatch ticket, before any POST.
+        record['_pending_ready_binding'] = (value['thread_id'], value['run_id'], record['record_id'])
         record.update(thread_id=value["thread_id"], workspace=value["run_id"])
 
     def stop_market(self, case_id):
@@ -1123,14 +1106,6 @@ class CodexW3AgentRunner:
     def write_result(self, callback):
         # Reuse the existing priority writer and its unchanged short SQL policy.
         # Only the SQL callback belongs here, never preparation/network I/O.
-        async def persist():
-            mark("result.loop_started")
-            with span("result.loop_handoff", queued_ms=(perf_counter() - submitted) * 1000):
-                try:
-                    return await write_io(self._journal.path, write, priority=0, retry=True)
-                finally:
-                    mark("result.loop_resumed")
-
         def write():
             mark("result.callback_started")
             try:
@@ -1144,7 +1119,8 @@ class CodexW3AgentRunner:
         submitted = perf_counter()
         mark("result.submitted")
         try:
-            return self._wait_v4(persist())
+            from doxagent.control_io import write_io_sync
+            return write_io_sync(self._journal.path, write, retry=True)
         finally:
             mark("result.owner_resumed")
 
@@ -1326,342 +1302,327 @@ class CodexW3AgentRunner:
             else:
                 await self._workspace.write_text(run, path, content)
 
-        single_skill = "w3/AGENTS.md" in assets
-        skill_path = "skills/skill.md" if single_skill else "skills/w3.md"
-        instructions = {"AGENTS.md": assets["w3/AGENTS.md" if single_skill else "w3/agent.md"]}
-        if single_skill:
-            instructions.update(self._optional_replay_skill(case, assets))
+        prepared = shared_trade.get('prepared_material') if shared_trade is not None else None
+        if new_entry and batch and prepared is not None:
+            prompt, schema = prepared['prompt'], prepared['schema']
+            files, packs = dict(prepared['files']), dict(prepared['packs'])
         else:
-            instructions[skill_path] = assets["w3/" + skill_path]
-        replay_instructions = (
-            assets.get("w3/backtest.md")
-            if self.environment.mode == "OFFLINE_REPLAY"
-            else None
-        )
-        if replay_instructions:
-            instructions["backtest.md"] = replay_instructions
-        if batch:
-            instruction_pack = digest(["w3-instructions-v1", instructions])
-            await self._workspace.ensure_research_pack(instruction_pack, instructions)
-            packs["."] = instruction_pack
-        else:
-            for path, content in instructions.items():
-                await write(run_id, path, content)
-        if research is not None and phase != "w3_template" and not new_entry:
-            asset_key, research_files, _ = research
-            if batch:
-                await self._workspace.ensure_research_pack(asset_key, research_files)
-                packs[f"context/research/{asset_key}"] = asset_key
-            elif not (
-                await read_io(self._journal.get, "w3_workspace_assets", digest([run_id, asset_key]))
-            ):
-                for path, content in research_files.items():
-                    await write(run_id, f"context/research/{asset_key}/{path}", content)
-                (
-                    await write_io(
-                        self._journal.path,
-                        self._journal.set,
-                        "w3_workspace_assets",
-                        digest([run_id, asset_key]),
-                        True,
-                        retry=True,
-                    )
-                )
-        reference_pack = ""
-        if context is not None and phase != "w3_template" and not new_entry:
-            if batch and phase != OPERATIONS_PHASE:
-                reference_pack = context.reference_identity or digest(
-                    [
-                        "w3-reference-v1",
-                        context.version_pin.event_library_version,
-                        context.reference_view,
-                    ]
-                )
-                await self._workspace.ensure_research_pack(
-                    reference_pack, {"reference_view.md": context.reference_view}
-                )
-                packs[f"{case_root}"] = reference_pack
+            single_skill = "w3/AGENTS.md" in assets
+            skill_path = "skills/skill.md" if single_skill else "skills/w3.md"
+            instructions = {"AGENTS.md": assets["w3/AGENTS.md" if single_skill else "w3/agent.md"]}
+            if single_skill:
+                instructions.update(self._optional_replay_skill(case, assets))
             else:
-                await write(run_id, f"{case_root}/reference_view.md", context.reference_view)
-        if phase == "w3_template":
-            schema = {
-                "type": "object",
-                "properties": {"ready": {"type": "boolean"}},
-                "required": ["ready"],
-                "additionalProperties": False,
-            }
-            template = assets["w3/template.md"] if not single_skill else ""
-        else:
-            trade_model, operations_model = contract_models(
-                case.w3_contract_version or W3_LEGACY_CONTRACT
-            )
-            model = operations_model if phase == OPERATIONS_PHASE else trade_model
-            schema = strict_json_schema(model.model_json_schema())
-            frozen = case.frozen_inputs.get("w3_contracts", {})
-            schema = frozen.get(
-                "w3_operations_schema" if phase == OPERATIONS_PHASE else "w3_trade_schema", schema
-            )
-            template = assets["w3/task.md"] if not single_skill else ""
-        if phase == OPERATIONS_PHASE and context is not None and not is_pin_watch_contract(case.w3_contract_version):
-            payload = dict(payload)
-            payload["allowed_reference_event_ids"] = sorted(
-                context.reference_event_ids
-                if context.reference_event_ids is not None
-                else set(_EVENT_ID.findall(context.reference_view))
-            )
-            payload["reference_rule"] = (
-                "novelty.reference_ids accepts only the listed E# Event IDs, not F#, PIN IDs, "
-                "news IDs or URLs. OLD requires actual fact coverage by one of these Events. "
-                "Previously seen articles and insufficient body are not Event coverage."
-            )
-        if is_pin_watch_contract(case.w3_contract_version) and phase != 'w3_template':
-            from .w3_v6 import trade_input, operations_input
-            if phase == OPERATIONS_PHASE:
-                payload = operations_input(case, payload, hide_w2=self._hide_w2_context)
-            else:
-                recent = self._journal.get('w3_recent_filled_snapshot', case.case_id, {}).get('items', [])
-                payload = trade_input(case, payload, recent, hide_w2=self._hide_w2_context)
-        if self._hide_w2_context:
-            from .w3_v6 import without_w2
-            payload = without_w2(payload)
-        task = dict(phase=phase, input=payload)
-        if new_entry:
-            task.update(
-                entry_version=ENTRY,
-                contract_version=case.w3_contract_version,
-                output_fields=list(schema.get("properties", {})),
-                instruction=(
-                    "Inherited AGENTS and unique Skill apply. "
-                    "This is the current phase input; do not reread contracts/task/schema "
-                    "routinely. Research uses w3_research tools with context_ref. "
-                    "Print one text body; follow next_cursor for incomplete relevant content."
-                ),
-            )
-            if phase != "w3_template":
-                frozen_key = case.case_id + ":" + phase
-                binding = await read_io(self._journal.get, "w3_context_v2", frozen_key)
-                if binding is None:
-                    manifest = await read_io(
-                        self._journal.get, "w3_context_manifest_v2", frozen_key
-                    )
-                    from doxagent.v2_read.native_content import NativeContent
-
-                    codec = NativeContent(self._journal.path)
-                    if manifest is not None:
-                        manifest = await read_io(codec.decode, manifest)
-                    if manifest is None:
-                        manifest = dict(
-                            case_id=case.case_id,
-                            w3_contract_version=case.w3_contract_version,
-                            phase=phase,
-                            ticker=case.ticker,
-                            inline_policy_ids=[p["policy_id"] for p in payload.get("policies", []) if "policy_id" in p],
-                            mode=self.environment.mode,
-                            cutoff_at=payload.get("cutoff_at")
-                            or case.source.message_bus_event_time.isoformat(),
-                            version_pin=context.version_pin.model_dump(mode="json"),
-                            components=context.components,
-                            **(
-                                {}
-                                if is_unified_contract(case.w3_contract_version)
-                                else dict(policy_usage=case.frozen_inputs.get("policy_usage", []))
-                            ),
-                            state={
-                                k: payload[k]
-                                for k in (
-                                    "watch",
-                                    "pins",
-                                    "submitted_decision",
-                                    "output_disposition",
-                                )
-                                if k in payload
-                            },
-                            history=payload.get("recent_trade_intents", []),
-                            events={
-                                **getattr(context, "citation_events", {}),
-                                **{
-                                    e.get("event_id", e.get("provisional_event_id")): e
-                                    for e in payload.get("w1", {}).get("events", [])
-                                },
-                            },
-                            evidence=case.frozen_inputs.get("w3_replay", {}).get(
-                                "evidence_files", {}
-                            ),
-                            deadline_at=case.frozen_inputs.get("w3_deadline_at"),
-                        )
-                        if is_pin_watch_contract(case.w3_contract_version):
-                            from .w3_v6 import scoped_manifest
-                            manifest = scoped_manifest(manifest)
-                            manifest['input_projection_issues'] = [
-                                dict(field='policies.cutoff', policy_title=p['title'],
-                                     reason='no_frozen_policy_provenance')
-                                for p in payload.get('policies', []) if p.get('cutoff') is None
-                            ]
-                            for key in ('state','history','events','policy_usage','inline_policy_ids'):
-                                manifest.pop(key, None)
-                        if not manifest["deadline_at"]:
-                            from datetime import UTC, timedelta
-
-                            manifest["deadline_at"] = (
-                                datetime.now(UTC) + timedelta(seconds=self._timeout_seconds + 60)
-                            ).isoformat()
-                        if self._market_enabled and self.environment.mode == "OFFLINE_REPLAY":
-                            from doxagent.codex_worker.w3_market import offline_market_view
-
-                            manifest["market_view"] = offline_market_view(
-                                manifest["evidence"], manifest["cutoff_at"], case.ticker
-                            )
-                        (
-                            await write_io(
-                                self._journal.path,
-                                self._journal.set,
-                                "w3_context_manifest_v2",
-                                frozen_key,
-                                json.loads(await read_io(codec.encode, manifest)),
-                                retry=True,
-                            )
-                        )
-                    binding = await measured(
-                        "case.context_bind",
-                        self._worker.bind_w3_context(case.case_id, phase, manifest),
-                    )
-                    (
-                        await write_io(
-                            self._journal.path,
-                            self._journal.set,
-                            "w3_context_v2",
-                            frozen_key,
-                            binding,
-                            priority=0,
-                            retry=True,
-                        )
-                    )
-                task.update(binding)
-                payload.pop("ibkr_history", None)
-                payload.pop("research_path", None)
-                task["input"] = payload
-        if self.environment.mode == "OFFLINE_REPLAY":
-            task["execution_environment"] = self.environment.compatibility()
-            task["instruction"] = (
-                "This is an offline historical replay. Web Search, external MCP providers, "
-                "IBKR API and "
-                "subagents are disabled. Use the supplied local precollected search and "
-                "price files instead of making network or IBKR calls. They replace only "
-                "evidence delivery; retain the skill's decision and operations rules. "
-                "Do not open URLs or use shell/Python network requests."
+                instructions[skill_path] = assets["w3/" + skill_path]
+            replay_instructions = (
+                assets.get("w3/backtest.md")
+                if self.environment.mode == "OFFLINE_REPLAY"
+                else None
             )
             if replay_instructions:
-                task["instruction"] = (
-                    "继承 AGENTS.md、唯一 Skill 与 backtest.md；按 input.cutoff_at 冻结时点，"
-                    "只完成本轮决策。通过 w3_research 读取本 Case 已提供的历史资料。"
-                )
-            if phase != "w3_template":
-                replay = case.frozen_inputs.get("w3_replay", {})
-                evidence_root = f"{case_root}/evidence"
-                if phase != OPERATIONS_PHASE and not new_entry:
-                    for name, content in replay.get("evidence_files", {}).items():
-                        await write(run_id, f"{evidence_root}/{name}", content)
-                else:
-                    evidence_root = f"attempts/{case.case_id[-24:]}-trade_decision/evidence"
-                task["evidence"] = (
-                    {
-                        "access": "w3_research.read",
-                        "kind": "raw_document",
-                        "ids": list(replay.get("evidence_files", {})),
-                    }
-                    if new_entry
-                    else dict(root=evidence_root, index=f"{evidence_root}/index.json")
-                )
-                if replay.get("policy_execution_view") and not new_entry:
-                    view_path = f"{case_root}/policy_execution_view.json"
-                    await write(
-                        run_id,
-                        view_path,
-                        json.dumps(replay["policy_execution_view"], ensure_ascii=False, indent=2),
-                    )
-                    task["policy_execution_view"] = view_path
-        if is_pin_watch_contract(case.w3_contract_version) and phase != 'w3_template':
-            task = {k:task[k] for k in ('phase','input','context_ref','output_fields', *(['evidence'] if self.environment.mode == 'OFFLINE_REPLAY' else [])) if k in task}
-            task['instruction'] = 'Use optional D1/D2 research, Web or other permitted tools only when relevant. Continue relevant incomplete pages using next_cursor.'
-        paths = dict(
-            task_path=f"{case_root}/task.json",
-            output_schema=f"{case_root}/output_schema.json",
-            skill_path=skill_path,
-            reference_path=(
-                f"attempts/{case.case_id[-24:]}-trade_decision/reference_view.md"
-                if phase == OPERATIONS_PHASE
-                else f"{case_root}/reference_view.md"
-            )
-            if phase != "w3_template"
-            else None,
-            research_path=f"context/research/{research[0]}"
-            if research
-            else payload.get("research_path", ""),
-        )
-        if single_skill:
-            task.update(paths)
-            if new_entry:
-                for name in (
-                    "research_path",
-                    "reference_path",
-                    "task_path",
-                    "output_schema",
-                    "skill_path",
+                instructions["backtest.md"] = replay_instructions
+            if batch:
+                instruction_pack = digest(["w3-instructions-v1", instructions])
+                await self._workspace.ensure_research_pack(instruction_pack, instructions)
+                packs["."] = instruction_pack
+            else:
+                for path, content in instructions.items():
+                    await write(run_id, path, content)
+            if research is not None and phase != "w3_template" and not new_entry:
+                asset_key, research_files, _ = research
+                if batch:
+                    await self._workspace.ensure_research_pack(asset_key, research_files)
+                    packs[f"context/research/{asset_key}"] = asset_key
+                elif not (
+                    await read_io(self._journal.get, "w3_workspace_assets", digest([run_id, asset_key]))
                 ):
-                    task.pop(name, None)
+                    for path, content in research_files.items():
+                        await write(run_id, f"context/research/{asset_key}/{path}", content)
+                    (
+                        await write_io(self._journal.path, self._journal.set_prepared, 'w3_workspace_assets', digest([run_id, asset_key]), self._journal.prepare_value('w3_workspace_assets', True), retry=True)
+                    )
+            reference_pack = ""
+            if context is not None and phase != "w3_template" and not new_entry:
+                if batch and phase != OPERATIONS_PHASE:
+                    reference_pack = context.reference_identity or digest(
+                        [
+                            "w3-reference-v1",
+                            context.version_pin.event_library_version,
+                            context.reference_view,
+                        ]
+                    )
+                    await self._workspace.ensure_research_pack(
+                        reference_pack, {"reference_view.md": context.reference_view}
+                    )
+                    packs[f"{case_root}"] = reference_pack
+                else:
+                    await write(run_id, f"{case_root}/reference_view.md", context.reference_view)
             if phase == "w3_template":
-                task["instruction"] = (
-                    "Initialize the shared AGENTS.md and unique skill only. "
-                    "Do not evaluate a message, research a trade, or perform operations. "
-                    'Return {"ready": true} under output_schema.'
+                schema = {
+                    "type": "object",
+                    "properties": {"ready": {"type": "boolean"}},
+                    "required": ["ready"],
+                    "additionalProperties": False,
+                }
+                template = assets["w3/template.md"] if not single_skill else ""
+            else:
+                trade_model, operations_model = contract_models(
+                    case.w3_contract_version or W3_LEGACY_CONTRACT
                 )
-        if replay_instructions and phase == "w3_template":
-            business_files = "AGENTS.md、唯一 Skill" if skill_path in instructions else "AGENTS.md"
-            task["instruction"] = (
-                f'初始化 {business_files} 与 backtest.md；不处理消息或开展研究。'
-                '返回 {"ready": true}。'
+                model = operations_model if phase == OPERATIONS_PHASE else trade_model
+                schema = strict_json_schema(model.model_json_schema())
+                frozen = case.frozen_inputs.get("w3_contracts", {})
+                schema = frozen.get(
+                    "w3_operations_schema" if phase == OPERATIONS_PHASE else "w3_trade_schema", schema
+                )
+                template = assets["w3/task.md"] if not single_skill else ""
+            if phase == OPERATIONS_PHASE and context is not None and not is_pin_watch_contract(case.w3_contract_version):
+                payload = dict(payload)
+                payload["allowed_reference_event_ids"] = sorted(
+                    context.reference_event_ids
+                    if context.reference_event_ids is not None
+                    else set(_EVENT_ID.findall(context.reference_view))
+                )
+                payload["reference_rule"] = (
+                    "novelty.reference_ids accepts only the listed E# Event IDs, not F#, PIN IDs, "
+                    "news IDs or URLs. OLD requires actual fact coverage by one of these Events. "
+                    "Previously seen articles and insufficient body are not Event coverage."
+                )
+            if is_pin_watch_contract(case.w3_contract_version) and phase != 'w3_template':
+                from .w3_v6 import trade_input, operations_input
+                if phase == OPERATIONS_PHASE:
+                    payload = operations_input(case, payload, hide_w2=self._hide_w2_context)
+                else:
+                    recent = self._journal.get('w3_recent_filled_snapshot', case.case_id, {}).get('items', [])
+                    payload = trade_input(case, payload, recent, hide_w2=self._hide_w2_context)
+            if self._hide_w2_context:
+                from .w3_v6 import without_w2
+                payload = without_w2(payload)
+            task = dict(phase=phase, input=payload)
+            if new_entry:
+                task.update(
+                    entry_version=ENTRY,
+                    contract_version=case.w3_contract_version,
+                    output_fields=list(schema.get("properties", {})),
+                    instruction=(
+                        "Inherited AGENTS and unique Skill apply. "
+                        "This is the current phase input; do not reread contracts/task/schema "
+                        "routinely. Research uses w3_research tools with context_ref. "
+                        "Print one text body; follow next_cursor for incomplete relevant content."
+                    ),
+                )
+                if phase != "w3_template":
+                    frozen_key = case.case_id + ":" + phase
+                    binding = await read_io(self._journal.get, "w3_context_v2", frozen_key)
+                    if binding is None:
+                        manifest = await read_io(
+                            self._journal.get, "w3_context_manifest_v2", frozen_key
+                        )
+                        from doxagent.v2_read.native_content import NativeContent
+
+                        codec = NativeContent(self._journal.path)
+                        if manifest is not None:
+                            manifest = await read_io(codec.decode, manifest)
+                        if manifest is None:
+                            manifest = dict(
+                                case_id=case.case_id,
+                                w3_contract_version=case.w3_contract_version,
+                                phase=phase,
+                                ticker=case.ticker,
+                                inline_policy_ids=[p["policy_id"] for p in payload.get("policies", []) if "policy_id" in p],
+                                mode=self.environment.mode,
+                                cutoff_at=payload.get("cutoff_at")
+                                or case.source.message_bus_event_time.isoformat(),
+                                version_pin=context.version_pin.model_dump(mode="json"),
+                                components=context.components,
+                                **(
+                                    {}
+                                    if is_unified_contract(case.w3_contract_version)
+                                    else dict(policy_usage=case.frozen_inputs.get("policy_usage", []))
+                                ),
+                                state={
+                                    k: payload[k]
+                                    for k in (
+                                        "watch",
+                                        "pins",
+                                        "submitted_decision",
+                                        "output_disposition",
+                                    )
+                                    if k in payload
+                                },
+                                history=payload.get("recent_trade_intents", []),
+                                events={
+                                    **getattr(context, "citation_events", {}),
+                                    **{
+                                        e.get("event_id", e.get("provisional_event_id")): e
+                                        for e in payload.get("w1", {}).get("events", [])
+                                    },
+                                },
+                                evidence=case.frozen_inputs.get("w3_replay", {}).get(
+                                    "evidence_files", {}
+                                ),
+                                deadline_at=case.frozen_inputs.get("w3_deadline_at"),
+                            )
+                            if is_pin_watch_contract(case.w3_contract_version):
+                                from .w3_v6 import scoped_manifest
+                                manifest = scoped_manifest(manifest)
+                                manifest['input_projection_issues'] = [
+                                    dict(field='policies.cutoff', policy_title=p['title'],
+                                         reason='no_frozen_policy_provenance')
+                                    for p in payload.get('policies', []) if p.get('cutoff') is None
+                                ]
+                                for key in ('state','history','events','policy_usage','inline_policy_ids'):
+                                    manifest.pop(key, None)
+                            if not manifest["deadline_at"]:
+                                from datetime import UTC, timedelta
+
+                                manifest["deadline_at"] = (
+                                    datetime.now(UTC) + timedelta(seconds=self._timeout_seconds + 60)
+                                ).isoformat()
+                            if self._market_enabled and self.environment.mode == "OFFLINE_REPLAY":
+                                from doxagent.codex_worker.w3_market import offline_market_view
+
+                                manifest["market_view"] = offline_market_view(
+                                    manifest["evidence"], manifest["cutoff_at"], case.ticker
+                                )
+                            (
+                                await write_io(self._journal.path, self._journal.set_prepared, 'w3_context_manifest_v2', frozen_key, await read_io(self._journal.prepare_value, 'w3_context_manifest_v2', json.loads(await read_io(codec.encode, manifest))), retry=True)
+                            )
+                        binding = await measured(
+                            "case.context_bind",
+                            self._worker.bind_w3_context(case.case_id, phase, manifest),
+                        )
+                        (
+                            await write_io(self._journal.path, self._journal.set_prepared, 'w3_context_v2', frozen_key, await read_io(self._journal.prepare_value, 'w3_context_v2', binding), priority=0, retry=True)
+                        )
+                    task.update(binding)
+                    payload.pop("ibkr_history", None)
+                    payload.pop("research_path", None)
+                    task["input"] = payload
+            if self.environment.mode == "OFFLINE_REPLAY":
+                task["execution_environment"] = self.environment.compatibility()
+                task["instruction"] = (
+                    "This is an offline historical replay. Web Search, external MCP providers, "
+                    "IBKR API and "
+                    "subagents are disabled. Use the supplied local precollected search and "
+                    "price files instead of making network or IBKR calls. They replace only "
+                    "evidence delivery; retain the skill's decision and operations rules. "
+                    "Do not open URLs or use shell/Python network requests."
+                )
+                if replay_instructions:
+                    task["instruction"] = (
+                        "继承 AGENTS.md、唯一 Skill 与 backtest.md；按 input.cutoff_at 冻结时点，"
+                        "只完成本轮决策。通过 w3_research 读取本 Case 已提供的历史资料。"
+                    )
+                if phase != "w3_template":
+                    replay = case.frozen_inputs.get("w3_replay", {})
+                    evidence_root = f"{case_root}/evidence"
+                    if phase != OPERATIONS_PHASE and not new_entry:
+                        for name, content in replay.get("evidence_files", {}).items():
+                            await write(run_id, f"{evidence_root}/{name}", content)
+                    else:
+                        evidence_root = f"attempts/{case.case_id[-24:]}-trade_decision/evidence"
+                    task["evidence"] = (
+                        {
+                            "access": "w3_research.read",
+                            "kind": "raw_document",
+                            "ids": list(replay.get("evidence_files", {})),
+                        }
+                        if new_entry
+                        else dict(root=evidence_root, index=f"{evidence_root}/index.json")
+                    )
+                    if replay.get("policy_execution_view") and not new_entry:
+                        view_path = f"{case_root}/policy_execution_view.json"
+                        await write(
+                            run_id,
+                            view_path,
+                            json.dumps(replay["policy_execution_view"], ensure_ascii=False, indent=2),
+                        )
+                        task["policy_execution_view"] = view_path
+            if is_pin_watch_contract(case.w3_contract_version) and phase != 'w3_template':
+                task = {k:task[k] for k in ('phase','input','context_ref','output_fields', *(['evidence'] if self.environment.mode == 'OFFLINE_REPLAY' else [])) if k in task}
+                task['instruction'] = 'Use optional D1/D2 research, Web or other permitted tools only when relevant. Continue relevant incomplete pages using next_cursor.'
+            paths = dict(
+                task_path=f"{case_root}/task.json",
+                output_schema=f"{case_root}/output_schema.json",
+                skill_path=skill_path,
+                reference_path=(
+                    f"attempts/{case.case_id[-24:]}-trade_decision/reference_view.md"
+                    if phase == OPERATIONS_PHASE
+                    else f"{case_root}/reference_view.md"
+                )
+                if phase != "w3_template"
+                else None,
+                research_path=f"context/research/{research[0]}"
+                if research
+                else payload.get("research_path", ""),
             )
-        task_text = await read_io(json.dumps, task, ensure_ascii=False)
-        task_file = await read_io(json.dumps, task, ensure_ascii=False, indent=2)
-        schema_file = await read_io(json.dumps, schema, ensure_ascii=False, indent=2)
-        await write(run_id, f"{case_root}/task.json", task_file)
-        await write(
-            run_id,
-            f"{case_root}/output_schema.json",
-            schema_file,
-        )
-        prompt = template
-        for token, value in {
-            "{phase}": phase,
-            "{payload}": task_text,
-            "{task_path}": f"{case_root}/task.json",
-            "{schema_path}": f"{case_root}/output_schema.json",
-            "{skill_path}": skill_path,
-            "{reference_path}": (
-                f"attempts/{case.case_id[-24:]}-trade_decision/reference_view.md"
-                if phase == OPERATIONS_PHASE
-                else f"{case_root}/reference_view.md"
-            ),
-            "{research_path}": (
-                f"context/research/{research[0]}" if research else payload.get("research_path", "")
-            ),
-        }.items():
-            prompt = prompt.replace(token, value)
-        if single_skill:
-            # Load the only business skill once in the mother thread; case turns
-            # inherit it and carry only phase-specific data and artifact pointers.
-            prompt = (
-                ((instructions[skill_path] + "\n\n") if skill_path in instructions else "")
-                + ((replay_instructions + "\n\n") if replay_instructions else "")
-                if phase == "w3_template"
-                else ""
-            ) + task_text
-            if phase == OPERATIONS_PHASE and is_pin_watch_contract(case.w3_contract_version):
-                from .w3_assets import operations_asset
-                prompt = operations_asset(assets) + '\n\n' + prompt
+            if single_skill:
+                task.update(paths)
+                if new_entry:
+                    for name in (
+                        "research_path",
+                        "reference_path",
+                        "task_path",
+                        "output_schema",
+                        "skill_path",
+                    ):
+                        task.pop(name, None)
+                if phase == "w3_template":
+                    task["instruction"] = (
+                        "Initialize the shared AGENTS.md and unique skill only. "
+                        "Do not evaluate a message, research a trade, or perform operations. "
+                        'Return {"ready": true} under output_schema.'
+                    )
+            if replay_instructions and phase == "w3_template":
+                business_files = "AGENTS.md、唯一 Skill" if skill_path in instructions else "AGENTS.md"
+                task["instruction"] = (
+                    f'初始化 {business_files} 与 backtest.md；不处理消息或开展研究。'
+                    '返回 {"ready": true}。'
+                )
+            task_text = await read_io(json.dumps, task, ensure_ascii=False)
+            task_file = await read_io(json.dumps, task, ensure_ascii=False, indent=2)
+            schema_file = await read_io(json.dumps, schema, ensure_ascii=False, indent=2)
+            await write(run_id, f"{case_root}/task.json", task_file)
+            await write(
+                run_id,
+                f"{case_root}/output_schema.json",
+                schema_file,
+            )
+            prompt = template
+            for token, value in {
+                "{phase}": phase,
+                "{payload}": task_text,
+                "{task_path}": f"{case_root}/task.json",
+                "{schema_path}": f"{case_root}/output_schema.json",
+                "{skill_path}": skill_path,
+                "{reference_path}": (
+                    f"attempts/{case.case_id[-24:]}-trade_decision/reference_view.md"
+                    if phase == OPERATIONS_PHASE
+                    else f"{case_root}/reference_view.md"
+                ),
+                "{research_path}": (
+                    f"context/research/{research[0]}" if research else payload.get("research_path", "")
+                ),
+            }.items():
+                prompt = prompt.replace(token, value)
+            if single_skill:
+                # Load the only business skill once in the mother thread; case turns
+                # inherit it and carry only phase-specific data and artifact pointers.
+                prompt = (
+                    ((instructions[skill_path] + "\n\n") if skill_path in instructions else "")
+                    + ((replay_instructions + "\n\n") if replay_instructions else "")
+                    if phase == "w3_template"
+                    else ""
+                ) + task_text
+                if phase == OPERATIONS_PHASE and is_pin_watch_contract(case.w3_contract_version):
+                    from .w3_assets import operations_asset
+                    prompt = operations_asset(assets) + '\n\n' + prompt
         if shared_trade is not None:
             if not shared_trade['ready'].is_set():
                 shared_trade.update(prompt=prompt, schema=schema)
+                if new_entry and batch:
+                    shared_trade['prepared_material'] = dict(prompt=prompt, schema=schema, files=dict(files), packs=dict(packs))
                 shared_trade['ready'].set()
             else:
                 prompt, schema = shared_trade['prompt'], shared_trade['schema']
@@ -1782,6 +1743,7 @@ class CodexW3AgentRunner:
                        record.get('stage_key') if shared_trade is not None else None))
             if phase == "trade_decision" else None,
             repair_output=phase == OPERATIONS_PHASE,
+            ready_binding=record.get("_pending_ready_binding"),
             on_recovery=getattr(self, '_recovery_notifier', None),
             replace_failed_model=bool(self._execution_model_override)
             and "w3_execution_profile" not in case.frozen_inputs,
@@ -1848,15 +1810,7 @@ class CodexW3AgentRunner:
                     allow_legacy_pin_watch=has_legacy_pin_watch_schema(case),
                 )
                 (
-                    await write_io(
-                        self._journal.path,
-                        self._journal.set,
-                        "w3_action_parse_issues",
-                        case.case_id,
-                        issues,
-                        priority=0,
-                        retry=True,
-                    )
+                    await write_io(self._journal.path, self._journal.set_prepared, 'w3_action_parse_issues', case.case_id, await read_io(self._journal.prepare_value, 'w3_action_parse_issues', issues), priority=0, retry=True)
                 )
             else:
                 result = parse_w3_trade_decision(
@@ -1988,14 +1942,7 @@ class CodexW3AgentRunner:
             case.frozen_inputs["w3_output_schema_hash"] = digest(schema)
             if self._journal:
                 (
-                    await write_io(
-                        self._journal.path,
-                        self._journal.set,
-                        "w3_case_contract",
-                        case.case_id,
-                        {"schema": schema, "sha256": digest(schema)},
-                        retry=True,
-                    )
+                    await write_io(self._journal.path, self._journal.set_prepared, 'w3_case_contract', case.case_id, await read_io(self._journal.prepare_value, 'w3_case_contract', {'schema': schema, 'sha256': digest(schema)}), retry=True)
                 )
         event_boundary = (
             case.source.published_at
@@ -2128,14 +2075,7 @@ class CodexW3AgentRunner:
             )
             if self._journal and watch_issues:
                 (
-                    await write_io(
-                        self._journal.path,
-                        self._journal.set,
-                        "policy_watch_validation",
-                        case.case_id,
-                        {"ticker": case.ticker, "case_id": case.case_id, "issues": watch_issues},
-                        retry=True,
-                    )
+                    await write_io(self._journal.path, self._journal.set_prepared, 'policy_watch_validation', case.case_id, await read_io(self._journal.prepare_value, 'policy_watch_validation', {'ticker': case.ticker, 'case_id': case.case_id, 'issues': watch_issues}), retry=True)
                 )
         except ValidationError as exc:
             if self._journal:

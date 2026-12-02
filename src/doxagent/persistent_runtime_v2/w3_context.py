@@ -133,11 +133,13 @@ def case_labels(case, *, history_matches, watch_followup, event_keys=None):
 
 @observed("history.global_snapshot")
 def global_snapshot(db, ticker, now):
+    rows = active_states(db, "policy_watch", ticker, now)
+    watch = dict(limit=2, used=len(rows), items=[{k:r[k] for k in ("policy_id", "reason", "start_semantic_day", "expires_at")} for r in rows])
     return dict(
         ticker=ticker,
-        watch=watch_snapshot(db, ticker, now),
+        watch=watch,
         pins=pin_snapshot(db, ticker, now),
-        watch_rows=active_states(db, "policy_watch", ticker, now),
+        watch_rows=rows,
     )
 
 
