@@ -8,6 +8,7 @@ from doxagent.persistent_runtime_v2.journal import digest, encode
 from . import groups
 from .capital import get, put
 from .exit_guard import NAMESPACE, locked
+from .strategy import validate_exit_pricing
 
 PENDING = "execution_management_pending"
 RECEIPTS = "execution_management_receipts"
@@ -16,6 +17,9 @@ RECEIPTS = "execution_management_receipts"
 def submit(repo, request):
     if request.get("action") not in {"EARLY_EXIT", "RESUME_FAILED_EXIT"}:
         raise ValueError("INVALID_MANAGEMENT_ACTION")
+    pricing = validate_exit_pricing(request.get("exit_pricing"))
+    if pricing is not None and request["action"] != "EARLY_EXIT":
+        raise ValueError("EXIT_PRICING_REQUIRES_EARLY_EXIT")
     for key in ("request_id", "execution_id", "account", "actor", "reason"):
         if not isinstance(request.get(key), str) or not request[key].strip():
             raise ValueError("MANAGEMENT_FIELD_REQUIRED:" + key)
@@ -65,6 +69,7 @@ def view(repo, identity, request_id=None):
             execution_id=identity,
             account=group["account"],
             group_state=group.get("group_state"),
+            exit_pricing=group.get("manual_exit_pricing"),
             lots={lot_value["id"]: lot_value["remaining_qty"] for lot_value in lots},
             lot_details=lots,
             unsettled_attempts=[
@@ -92,6 +97,9 @@ def view(repo, identity, request_id=None):
 
 def apply(repo, pending, snapshot=None):
     request = pending["request"]
+    pricing = validate_exit_pricing(request.get("exit_pricing"))
+    if pricing is not None and request["action"] != "EARLY_EXIT":
+        raise ValueError("EXIT_PRICING_REQUIRES_EARLY_EXIT")
     identity = request["execution_id"]
     rid = request["request_id"]
     now = repo.journal.clock()
@@ -261,6 +269,16 @@ def apply(repo, pending, snapshot=None):
             and all(j["state"] in {"DONE", "FAILED"} for j in jobs if j["leg"] == "ENTRY")
         )
         if not finished:
+            if pricing is not None and pricing != group.get("manual_exit_pricing"):
+                started = group.get("exit_requested_at") or db.execute(
+                    "SELECT 1 FROM te_attempts a JOIN te_jobs j ON j.id=a.job_id "
+                    "WHERE j.execution_id=? AND j.leg='EXIT' LIMIT 1", (identity,)
+                ).fetchone()
+                if started:
+                    raise ValueError("EXIT_PRICING_ALREADY_STARTED")
+                group["manual_exit_pricing"] = pricing
+                db.execute("UPDATE te_executions SET payload=? WHERE id=?",
+                           (encode(group), identity))
             reason = (
                 "MANUAL_EARLY_EXIT"
                 if request["action"] == "EARLY_EXIT"
@@ -300,6 +318,7 @@ def apply(repo, pending, snapshot=None):
             actor=request["actor"],
             reason=request["reason"],
             released_locks=locks,
+            exit_pricing=group.get("manual_exit_pricing"),
         )
         put(db, RECEIPTS, rid, result)
         db.execute("DELETE FROM runtime_values WHERE namespace=? AND key=?", (PENDING, rid))
