@@ -5,6 +5,7 @@ import json
 
 from doxagent.message_bus_v2.premium_publishers import initial_sources
 from doxagent.message_bus_v2.repository import MessageBusV2Repository
+from doxagent.message_bus_v2.schema import UpdateActor
 from doxagent.message_bus_v2.service import MessageBusV2Service
 from doxagent.settings import DoxAgentSettings
 
@@ -19,6 +20,19 @@ def configure(bus):
                 current = bus.register_source(source)
             elif current.adapter_ref != source.adapter_ref:
                 raise ValueError("Existing publisher adapter differs")
+            elif current.default_parameters.get("massive_regex_enabled") is not True:
+                current = bus.update_source(
+                    source.source_id,
+                    {
+                        "default_parameters": {
+                            **current.default_parameters,
+                            "massive_regex_enabled": True,
+                        },
+                        "parameter_schema": source.parameter_schema,
+                    },
+                    actor=UpdateActor.SYSTEM,
+                    reason="Keep Massive regex semantics in both test and production delivery",
+                )
             out[source.source_id] = {
                 "enabled": current.enabled,
                 "version": current.version,

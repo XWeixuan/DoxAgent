@@ -42,12 +42,15 @@ def context(sid, checkpoint=None):
 
 
 def test_two_global_massive_units_not_ticker_polling_and_disabled_until_auth():
+    from doxagent.message_bus_v2.massive_relevance import uses_massive_rules
+
     for s in initial_sources():
         assert s.acquisition_mode.value == "massive_distribution" and not s.enabled
         assert s.delivery_mode == "production" and s.distribution_policy.require_complete_body
         assert not s.distribution_policy.jev_enabled
         assert s.default_polling_config.target_interval_seconds == 20
         assert endpoint_units(s) == ["WIRE:all"]
+        assert uses_massive_rules(s.model_copy(update={"delivery_mode": "test"}))
 
 
 def test_release_preserves_running_ir_endpoint_interval_override():
@@ -91,6 +94,20 @@ def test_ft_syndication_query_and_canonical_page_share_identity():
     assert len(rows) == 3 and all("?syn" not in m.url for m in rows)
     assert rows[0].url == canonical_url("financial_times_massive", rows[0].url + "?other=2")
     assert all(m.publication_time_basis == "EXACT" for m in rows)
+
+
+def test_ft_report_collection_does_not_fail_actual_articles_and_is_audited():
+    xml = read("ft.xml").replace(
+        "</channel>",
+        """<item><title>FT Wealth: December</title>
+        <link>https://www.ft.com/reports/wealth?syn-25a6b1a6=1</link></item></channel>""",
+    )
+    stats = {}
+    rows = parse_feed("financial_times_massive", xml, NOW, diagnostics=stats)
+    assert len(rows) == 3
+    assert stats["non_article_entries"] == [
+        {"url": "https://www.ft.com/reports/wealth", "kind": "report_collection"}
+    ]
 
 
 @pytest.mark.parametrize(
@@ -190,6 +207,30 @@ def test_authenticated_xhtml_and_short_briefing_and_unknown_publication():
     )
     c = native_article(m)
     assert c and 120 < len(c.text) < 800
+
+
+@pytest.mark.parametrize("site", ["ft", "the_information"])
+def test_subscriber_body_boundary_excludes_share_topic_and_audio_widgets(site):
+    from doxagent.content_enrichment.quality import choose_candidate, inspect_html
+    from scripts.ops.configure_premium_publisher_sites import BODY_PARAMETERS
+
+    body = "The company will invest $2 billion in a new facility. " * 25
+    marker = 'id="article-body"' if site == "ft" else 'class="clipperable-content"'
+    url = (
+        "https://www.ft.com/content/00000000-0000-0000-0000-000000000000"
+        if site == "ft"
+        else "https://www.theinformation.com/articles/facility"
+    )
+    page = (
+        f'<html><body><h1>New facility</h1><article><div class="article-content">'
+        f"<p>Share on facebook (opens in a new window)</p><p>Prefer listening?</p>"
+        f"<div {marker}><p>{body}</p></div>"
+        "<p>Follow the topics in this article</p><p>Unrelated recommendations.</p>"
+        "</div></article></body></html>"
+    )
+    info = inspect_html(page, url, "New facility", strategy_parameters=BODY_PARAMETERS[site])
+    c, outcome, _ = choose_candidate(info, "New facility")
+    assert outcome == "FULL" and c and c.text == body.strip()
 
 
 async def test_unchanged_snapshot_is_deduped_and_old_items_not_silently_lost():

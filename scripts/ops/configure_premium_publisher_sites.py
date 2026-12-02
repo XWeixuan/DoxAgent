@@ -15,6 +15,15 @@ from doxagent.site_strategy.schema import (
 from doxagent.site_strategy.seeds import _site
 from doxagent.site_strategy.tokens import read_token
 
+BODY_PARAMETERS = {
+    "ft": {"body_xpath": ['//*[@id="article-body"]']},
+    "the_information": {
+        "body_xpath": [
+            '//*[contains(concat(" ",normalize-space(@class)," ")," clipperable-content ")]'
+        ]
+    },
+}
+
 
 def main():
     s = DoxAgentSettings()
@@ -141,6 +150,7 @@ def main():
         wanted.auth.body_requirement = "required"
         wanted.auth.crawler_requirement = "none"
         wanted.body.access_order = ["browser"]
+        wanted.body.parameters = {**wanted.body.parameters, **BODY_PARAMETERS[sid]}
         wanted.challenge.unknown_handling = "human"
         if wanted != current:
             c.request(

@@ -62,6 +62,7 @@ def initial_sources():
                 "endpoints": [{"endpoint_id": "all", "url": url, "format": "rss"}],
                 "feed_http_routes": ["direct"],
                 "discovery_mode": "public_feed",
+                "massive_regex_enabled": True,
             },
             parameter_schema={
                 "type": "object",
@@ -70,6 +71,7 @@ def initial_sources():
                     "endpoints": {"type": "array", "minItems": 1, "maxItems": 1},
                     "feed_http_routes": {"type": "array", "items": {"enum": ["direct"]}},
                     "discovery_mode": {"enum": ["public_feed", "subscriber_feed"]},
+                    "massive_regex_enabled": {"enum": [True]},
                 },
             },
         )
@@ -97,7 +99,7 @@ def canonical_url(sid, url):
     return urlunsplit(("https", "www." + domain, p.path.rstrip("/"), "", ""))
 
 
-def parse_feed(sid, raw, now, *, authenticated=False):
+def parse_feed(sid, raw, now, *, authenticated=False, diagnostics=None):
     root = ET.fromstring(raw)
     if root.tag.rsplit("}", 1)[-1] not in {"rss", "feed", "RDF"}:
         raise ValueError("publisher_not_a_feed")
@@ -109,6 +111,23 @@ def parse_feed(sid, raw, now, *, authenticated=False):
         title = _xml_child_text(node, {"title"})
         link = _feed_link(node)
         if not title or not link:
+            continue
+        parts = urlsplit(link)
+        if (
+            sid == "financial_times_massive"
+            and parts.scheme == "https"
+            and parts.hostname in {"www.ft.com", "ft.com"}
+            and parts.path.startswith("/reports/")
+        ):
+            # Observed FT Wealth issue indexes are collections, not article bodies.
+            # Keep this visible without making their presence fail every news item.
+            if diagnostics is not None:
+                diagnostics.setdefault("non_article_entries", []).append(
+                    {
+                        "url": urlunsplit(("https", "www.ft.com", parts.path, "", "")),
+                        "kind": "report_collection",
+                    }
+                )
             continue
         url = canonical_url(sid, link)
         published, basis = _feed_time(
@@ -236,9 +255,16 @@ async def poll(adapter, context):
             acquisition_metadata=meta,
         )
     response.raise_for_status()
+    parsed_diagnostics = {}
     rows = await asyncio.to_thread(
-        parse_feed, sid, response.text, context.requested_at, authenticated=subscribed
+        parse_feed,
+        sid,
+        response.text,
+        context.requested_at,
+        authenticated=subscribed,
+        diagnostics=parsed_diagnostics,
     )
+    meta.update(parsed_diagnostics)
     from .schema import canonical_json
 
     seen = {}

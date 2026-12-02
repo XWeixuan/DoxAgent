@@ -3733,3 +3733,6 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-02 The Information/FT全局Massive接入：复用Newswire共享采集单元、文章BODY及正则分发，不按Ticker抓取；保留Atom published/updated、Briefing覆盖、FT UUID去追踪参数和完整Feed窗口，不沿用旧Newswire30分钟丢弃。订阅者Feed经私有HTTP认证配置及正文完整性验证可直供Native BODY，匿名长预览不标FULL；公共HTTP后只使用本站现有持久Chrome，不增加Reader或多栏目生产轮询。注册默认关闭，账号及真实新增样本验收后启用。
 
 2026-12-02 The Information/FT生产准备：通过既有带锁角色发布器限定发布API、Collector、Bus、BODY文件；保留当前镜像中的既有IR优化，并将生产已有的IR endpoint_intervals调度覆盖保留于本次cadence源码。两个源注册后保持关闭，订阅登录后再做全文和真实时效验收。
+
+2026-12-03 The Information/FT订阅正文验收：对真实登录页面发现的正文边界问题增加本站body_xpath配置，FT限定article-body、The Information限定clipperable-content，避免分享/推荐/关注栏目及音频提示进入正文；复用现有质量门槛，不放宽FULL，不新增抓取回退。
+2026-12-03 付费媒体验收补充：FT Companies实际包含FT Wealth专题目录，正式Feed解析单独记录已确认的reports合集入口，避免一条非文章目录阻断其他文章；两个新源在测试和生产均明确使用Massive专用正则，不触发Decision Model。
