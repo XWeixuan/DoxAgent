@@ -165,3 +165,24 @@ def test_group_legs_ordered_and_other_group_unchanged(tmp_path):
     assert repo.require("executions", "group:A")["group_state"] == "CLOSED"
     assert repo.require("lots", "group:B")["remaining_qty"] == other
     assert repo.require("executions", "group:B").get("manual_exit_pricing") is None
+
+
+def test_automatic_exit_already_quoting_rejects_policy_change(setup):
+    from datetime import datetime
+
+    clock, repo, executor, broker = opened(setup)
+    clock.value = datetime.fromisoformat(repo.require("lots", "trade:A")["scheduled_exit"])
+    initial = len(broker.sent)
+    body = dict(request(repo), exit_pricing=dict(mode="MIDPOINT"))
+    pending = management.submit(repo, body)
+
+    def apply_while_quoting(*args, **kwargs):
+        with pytest.raises(ValueError, match="ALREADY_STARTED"):
+            management.apply(repo, pending)
+        return book()
+
+    broker.quote = apply_while_quoting
+    asyncio.run(executor.step("trade:A:exit"))
+    assert len(broker.sent) == initial + 1
+    assert broker.sent[-1]["limit_price"] == "99.50"
+    assert repo.require("executions", "trade:A").get("manual_exit_pricing") is None
