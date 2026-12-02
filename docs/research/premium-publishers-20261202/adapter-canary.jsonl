@@ -1,0 +1,4 @@
+{"source_id": "the_information_massive", "round": 0, "status": 200, "messages": 20, "physical_requests": 1, "validated_requests": 1, "transport": "publisher_curl", "observed_at": "2026-12-02T14:27:31.843952+00:00", "window_coverage": "PARTIAL"}
+{"source_id": "the_information_massive", "round": 1, "status": 304, "messages": 0, "physical_requests": 1, "validated_requests": 1, "transport": "publisher_curl", "observed_at": "2026-12-02T14:27:32.025107+00:00", "window_coverage": "PARTIAL"}
+{"source_id": "financial_times_massive", "round": 0, "status": 200, "messages": 25, "physical_requests": 1, "validated_requests": 1, "transport": "publisher_curl", "observed_at": "2026-12-02T14:27:32.806217+00:00", "window_coverage": "PARTIAL"}
+{"source_id": "financial_times_massive", "round": 1, "status": 304, "messages": 0, "physical_requests": 1, "validated_requests": 1, "transport": "publisher_curl", "observed_at": "2026-12-02T14:27:33.209303+00:00", "window_coverage": "PARTIAL"}

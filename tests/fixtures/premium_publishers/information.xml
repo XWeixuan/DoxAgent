@@ -1,0 +1,41 @@
+<ns0:feed xmlns:ns0="http://www.w3.org/2005/Atom" xml:lang="en-US">
+  <ns0:id>tag:www.theinformation.com,2005:/feed</ns0:id>
+  <ns0:link rel="alternate" type="text/html" href="https://www.theinformation.com" />
+  <ns0:link rel="self" type="application/atom+xml" href="https://www.theinformation.com/feed" />
+  <ns0:link rel="hub" href="https://theinformation.superfeedr.com/" />
+  <ns0:title>The Information</ns0:title>
+  <ns0:updated>2026-12-02T09:56:06Z</ns0:updated>
+  <ns0:entry>
+    <ns0:id>tag:www.theinformation.com,2005:Briefing/18498</ns0:id>
+    <ns0:published>2026-12-02T02:52:02Z</ns0:published>
+    <ns0:updated>2026-12-02T08:46:11Z</ns0:updated>
+    <ns0:link rel="alternate" type="text/html" href="https://www.theinformation.com/briefings/nvidia-ceo-gave-answers-china-left-devices-unattended-mistress-u-s-reps-said" />
+    <ns0:title>Nvidia CEO ‘Did Not Recall Basic Facts’ About Alice Huang’s Chip Business, U.S. Reps Said</ns0:title>
+    <ns0:content type="html">&lt;p&gt;Public teaser of an incomplete story ...&lt;/p&gt;</ns0:content>
+    <ns0:author>
+      <ns0:name>Amir Efrati</ns0:name>
+    </ns0:author>
+  </ns0:entry>
+  <ns0:entry>
+    <ns0:id>tag:www.theinformation.com,2005:Article/18317</ns0:id>
+    <ns0:published>2026-12-02T01:01:26Z</ns0:published>
+    <ns0:updated>2026-12-02T01:08:20Z</ns0:updated>
+    <ns0:link rel="alternate" type="text/html" href="https://www.theinformation.com/articles/nvidia-concedes-nothing" />
+    <ns0:title>Nvidia Concedes Nothing</ns0:title>
+    <ns0:content type="html">&lt;p&gt;A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. &lt;/p&gt;</ns0:content>
+    <ns0:author>
+      <ns0:name>Martin Peers</ns0:name>
+    </ns0:author>
+  </ns0:entry>
+  <ns0:entry>
+    <ns0:id>tag:www.theinformation.com,2005:Briefing/18497</ns0:id>
+    <ns0:published>2026-12-02T00:54:42Z</ns0:published>
+    <ns0:updated>2026-12-02T09:56:05Z</ns0:updated>
+    <ns0:link rel="alternate" type="text/html" href="https://www.theinformation.com/briefings/warren-buffett-dies-96" />
+    <ns0:title>Warren Buffett Dies at 96</ns0:title>
+    <ns0:content type="html">&lt;p&gt;Public teaser of an incomplete story ...&lt;/p&gt;</ns0:content>
+    <ns0:author>
+      <ns0:name>Tiffany Li</ns0:name>
+    </ns0:author>
+  </ns0:entry>
+</ns0:feed>

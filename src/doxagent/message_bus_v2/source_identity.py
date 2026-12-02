@@ -21,6 +21,7 @@ _ALIASES = {
     "benzinga": "benzinga",
     "cnbc": "cnbc",
     "financial times": "ft",
+    "the information": "the_information",
     "the wall street journal": "wsj",
     "wall street journal": "wsj",
     "yahoo finance": "yahoo",
@@ -36,6 +37,7 @@ _DOMAINS = {
     "benzinga.com": "benzinga",
     "cnbc.com": "cnbc",
     "ft.com": "ft",
+    "theinformation.com": "the_information",
     "wsj.com": "wsj",
     "yahoo.com": "yahoo",
 }

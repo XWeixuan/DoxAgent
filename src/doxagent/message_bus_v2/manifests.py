@@ -99,6 +99,7 @@ def initial_sources() -> list[SourceDefinition]:
     from .materials_sources import initial_sources as materials_sources
     from .thefly_source import initial_source as initial_fly_source
     from .newswire_sources import initial_sources as massive_sources
+    from .premium_publishers import initial_sources as premium_sources
 
     string_array = {"type": "array", "items": {"type": "string", "minLength": 1}}
     ticker_locator = {
@@ -395,6 +396,7 @@ def initial_sources() -> list[SourceDefinition]:
             minimum_request_gap_seconds=0,
         ),
         *massive_sources(),
+        *premium_sources(),
     ]
 
     return [source_defaults(source) for source in sources if source.source_id not in RETIRED_SOURCES]

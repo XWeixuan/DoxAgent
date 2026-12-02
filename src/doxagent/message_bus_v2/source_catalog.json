@@ -2869,6 +2869,53 @@
       "sector_ids": [
         "L1-10"
       ]
+    },
+    "the_information_massive": {
+      "description": "全局 Massive：The Information Article 与 Briefing。当前匿名阶段采用公开 Atom Feed；配置订阅认证后切换官方 subscriber_feed 并直接复用经完整性校验的全文。公开预览不标全文，按需复用本站持久 Chrome 正文身份；账号与自然新稿时效验收前保持未启用。",
+      "entry_points": [
+        "https://www.theinformation.com/subscriber_feed",
+        "https://www.theinformation.com/feed"
+      ],
+      "listing": {
+        "primary": [
+          "RSS"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "RSS",
+          "HTTP"
+        ],
+        "fallback": [
+          "CHROME_CDP"
+        ]
+      },
+      "applicability": "GLOBAL",
+      "sector_ids": []
+    },
+    "financial_times_massive": {
+      "description": "全局 Massive：FT News Feed，统一发现、去重与正文后分发，不按Ticker重复抓取。初版使用全站News Feed RSS；栏目RSS仅用于覆盖对照，不常驻并行。HTTP无法取得完整正文时复用本站持久Chrome身份；订阅全文与真实时效仍待登录验收。",
+      "entry_points": [
+        "https://www.ft.com/news-feed",
+        "https://www.ft.com/news-feed?format=rss"
+      ],
+      "listing": {
+        "primary": [
+          "RSS"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": [
+          "CHROME_CDP"
+        ]
+      },
+      "applicability": "GLOBAL",
+      "sector_ids": []
     }
   }
 }

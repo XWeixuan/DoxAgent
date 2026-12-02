@@ -1,0 +1,36 @@
+<rss xmlns:ns0="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>News Feed</title>
+    <description>News Feed</description>
+    <link>https://www.ft.com/news-feed</link>
+    <generator>RSS for Node</generator>
+    <lastBuildDate>Wed, 02 Dec 2026 13:38:34 GMT</lastBuildDate>
+    <ns0:link href="https://www.ft.com/news-feed?format=rss" rel="self" type="application/rss+xml" />
+    <copyright>© Copyright The Financial Times Ltd 2026. "FT" and "Financial Times" are trademarks of the Financial Times. See http://www.ft.com/servicestools/help/terms#legal1 for the terms and conditions of reuse.</copyright>
+    <language>en</language>
+    <webMaster>client.support@ft.com (FT Client Support)</webMaster>
+    <ttl>15</ttl>
+    <category>Newspapers</category>
+    <item>
+      <title>‘I will miss him terribly’: Bill Gates and Jamie Dimon lead tributes</title>
+      <description>&lt;p&gt;Public teaser of an incomplete story ...&lt;/p&gt;</description>
+      <link>https://www.ft.com/content/0dd0b440-8d52-49b8-842c-cf9014ac2e93?syn-25a6b1a6=1</link>
+      <guid isPermaLink="false">0dd0b440-8d52-49b8-842c-cf9014ac2e93</guid>
+      <pubDate>Wed, 02 Dec 2026 13:28:49 GMT</pubDate>
+    </item>
+    <item>
+      <title>UK Supreme Court overturns Apple’s $500mn patent bill</title>
+      <description>&lt;p&gt;A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. A long public excerpt is still not proof that the complete subscription article has been supplied. &lt;/p&gt;</description>
+      <link>https://www.ft.com/content/fbff9c7c-4346-4e30-9110-50c6d13b8534?syn-25a6b1a6=1</link>
+      <guid isPermaLink="false">fbff9c7c-4346-4e30-9110-50c6d13b8534</guid>
+      <pubDate>Wed, 02 Dec 2026 13:24:02 GMT</pubDate>
+    </item>
+    <item>
+      <title>Healey’s defence plan is too reliant on other people’s war chests  </title>
+      <description>&lt;p&gt;Public teaser of an incomplete story ...&lt;/p&gt;</description>
+      <link>https://www.ft.com/content/39f74159-f6e3-499c-a2cf-f470f5ca7a1b?syn-25a6b1a6=1</link>
+      <guid isPermaLink="false">39f74159-f6e3-499c-a2cf-f470f5ca7a1b</guid>
+      <pubDate>Wed, 02 Dec 2026 13:18:14 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

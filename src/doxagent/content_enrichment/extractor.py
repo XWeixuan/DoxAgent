@@ -113,6 +113,8 @@ class SharedContentExtractor:
                     )
 
     async def close(self) -> None:
+        if getattr(self, "_premium_http", None) is not None:
+            await self._premium_http.close()
         await self._google_access.close()
         if self._browser:
             await self._browser.close()
@@ -150,6 +152,33 @@ class SharedContentExtractor:
             assert self._session is not None
             from urllib.parse import urlparse
 
+            if record.source_id in {"the_information_massive", "financial_times_massive"}:
+                from curl_cffi.requests.exceptions import RequestException
+                from doxagent.message_bus_v2.premium_publishers import public_body
+                from doxagent.message_bus_v2.technology_sources import TechnologyHttp
+
+                if getattr(self, "_premium_http", None) is None:
+                    self._premium_http = TechnologyHttp(purpose="BODY")
+                try:
+                    public = await public_body(self._premium_http, record)
+                except (TimeoutError, OSError, RequestException):
+                    public = None
+                if (public and public.succeeded
+                        and public.diagnostics.get("outcome") in {"FULL", "SHORT_FULL"}):
+                    return public
+                if (self._pipeline_enabled and self._managed_pipeline is not None
+                        and urlparse(record.fetch_url or "").hostname not in self._disabled_hosts):
+                    from dataclasses import replace
+
+                    managed = await self._managed_pipeline.extract(record)
+                    return replace(managed, diagnostics={
+                        **managed.diagnostics,
+                        "public_http_status": public.http_status if public else None,
+                        "public_http_reason": public.reason if public else "transport_error",
+                    })
+                return public or MediaExtractionResult(
+                    record=record, reason="subscriber_identity_unavailable",
+                    diagnostics={"outcome": "UNAVAILABLE"})
             if (record.source_id and record.source_id.endswith("_massive")
                     and record.source_id != "bloomberg_massive" and self._pipeline is not None):
                 if (record.source_id in {'businesswire_massive','prnewswire_massive','tmx_newsfile_massive'}

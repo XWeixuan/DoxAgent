@@ -10,7 +10,10 @@ from doxagent.message_bus_v2.schema import RawMessageInput
 
 
 def native_article(message: RawMessageInput) -> Candidate | None:
-    """Only the two article APIs' body fields qualify; summaries and URLs never qualify."""
+    """Accept verified provider bodies or authenticated full feeds, never public teasers."""
+    if message.metadata.get("provider") == "premium_publisher_feed":
+        from doxagent.message_bus_v2.premium_publishers import native_subscriber_article
+        return native_subscriber_article(message)
     payload = message.raw_payload
     provider = message.metadata.get("provider")
     complete_sdk_article = False

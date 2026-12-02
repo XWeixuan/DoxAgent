@@ -134,6 +134,9 @@ class NewswireAdapter:
         raise RuntimeError('massive distribution requires shared polling')
 
     async def poll_shared(self,context):
+        from .premium_publishers import SOURCES, poll
+        if context.source.source_id in SOURCES:
+            return await poll(self,context)
         if context.source.source_id=='bloomberg_massive':
             if context.acquisition_unit.endswith('WIRE:realtime'):
                 from .bloomberg_realtime import poll_realtime

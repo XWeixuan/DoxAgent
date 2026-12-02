@@ -3729,3 +3729,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-02 三方版本收敛：合并本地消息源修复与origin/main的W3快通道/SDK0.172、正常O2、SECZ/材料源和独立相关性保护；补齐已上线的W3行情关闭源码/提示词、共享七域名策略及回归。生成统一Schema；正式source-release支持复用已记录的无应用源码依赖基底，成套校验0.172 Native并对齐SDK，服务器从统一提交重建应用镜像，不继承业务Overlay。私有配置/数据与基础设施保持，旧镜像/手工文件单独保全。验收见docs/three-way-baseline-sync-20261202.md。
 
 2026-12-02 基线构建校验补充：Schema生成器按LF规范化共享契约的来源摘要，避免Windows CRLF工作区生成的source_sha256与提交内容不符；不改变业务Schema字段。
+
+2026-12-02 The Information/FT全局Massive接入：复用Newswire共享采集单元、文章BODY及正则分发，不按Ticker抓取；保留Atom published/updated、Briefing覆盖、FT UUID去追踪参数和完整Feed窗口，不沿用旧Newswire30分钟丢弃。订阅者Feed经私有HTTP认证配置及正文完整性验证可直供Native BODY，匿名长预览不标FULL；公共HTTP后只使用本站现有持久Chrome，不增加Reader或多栏目生产轮询。注册默认关闭，账号及真实新增样本验收后启用。
