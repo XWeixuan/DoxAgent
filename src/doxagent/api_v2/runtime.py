@@ -150,7 +150,7 @@ def install(app: FastAPI) -> None:
         if view and view["wire"]["page"] != "RUNTIME":
             raise ApiFailure("SCOPE_MISMATCH", 400)
         require_case(ticker, case_id, view["seq"] if view else None)
-        if args.get("node") not in {"W1", "W2", "W3"}:
+        if args.get("node") not in {"W1", "W2", "W3", "W4"}:
             raise ApiFailure("VALIDATION_FAILED", 422)
         value = views.page(
             request.state.principal.user_id,

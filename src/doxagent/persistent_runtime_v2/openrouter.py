@@ -394,13 +394,13 @@ class RuntimeRecallOpenRouterClient:
         if request.provider != "openrouter":
             return self.bailian.complete(request)
         if (
-            request.metadata.get("lane") not in {"W1", "W2"}
+            request.metadata.get("lane") not in {"W1", "W2", "W4"}
             or request.metadata.get("round") not in {"R1", "R2", "R3"}
         ):
             raise RuntimeResponsesError(
-                "provider_route_invalid", "OpenRouter route requires a W1/W2 round", retryable=False
+                "provider_route_invalid", "OpenRouter route requires a Runtime round", retryable=False
             )
-        is_recall = request.metadata["round"] == "R1"
+        is_recall = request.metadata["round"] == "R1" and request.metadata["lane"] != "W4"
         if is_recall and (request.inherit_context or request.replay_parent):
             raise RuntimeResponsesError(
                 "provider_route_invalid", "Recall R1 requires explicit inputs", retryable=False

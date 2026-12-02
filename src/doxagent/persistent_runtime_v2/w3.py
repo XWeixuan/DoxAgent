@@ -1782,6 +1782,7 @@ class CodexW3AgentRunner:
                     model=profile["model"],
                     model_provider=profile["provider"],
                     effort=profile["effort"],
+                    w3_service_tier=profile.get("service_tier"),
                     execution_lane="background"
                     if phase == 'w3_template' or case.runtime_mode == 'CLOSED'
                     else "realtime",

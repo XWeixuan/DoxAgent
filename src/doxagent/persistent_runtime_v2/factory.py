@@ -276,6 +276,9 @@ def build_persistent_runtime_v2_service(
                 journal.set("w3_entry", "previous", prior_execution)
             journal.set("w3_entry", "pending", published_execution)
     service = PersistentRuntimeV2Service(
+        w4_enabled=settings.persistent_runtime_v2_w4_enabled,
+        w4_reasoning_effort=settings.persistent_runtime_v2_w4_reasoning_effort,
+        lightweight_w3_sol=settings.persistent_runtime_v2_lightweight_w3_sol,
         journal=journal,
         input_snapshot_loader=input_snapshot_loader,
         repository=runtime_repository,

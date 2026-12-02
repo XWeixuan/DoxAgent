@@ -871,6 +871,15 @@ class DoxAgentSettings(BaseSettings):
         default="qwen3.8-flash",
         validation_alias="DOXAGENT_PERSISTENT_RUNTIME_V2_MODEL",
     )
+    persistent_runtime_v2_w4_enabled: bool = Field(
+        default=False, validation_alias="DOXAGENT_PERSISTENT_RUNTIME_V2_W4_ENABLED",
+    )
+    persistent_runtime_v2_lightweight_w3_sol: bool = Field(
+        default=False, validation_alias="DOXAGENT_PERSISTENT_RUNTIME_V2_LIGHTWEIGHT_W3_SOL",
+    )
+    persistent_runtime_v2_w4_reasoning_effort: Literal["low", "medium", "high", "xhigh"] = Field(
+        default="xhigh", validation_alias="DOXAGENT_PERSISTENT_RUNTIME_V2_W4_REASONING_EFFORT",
+    )
     persistent_runtime_v2_reasoning_effort: Literal["medium"] = Field(
         default="medium",
         validation_alias="DOXAGENT_PERSISTENT_RUNTIME_V2_REASONING_EFFORT",

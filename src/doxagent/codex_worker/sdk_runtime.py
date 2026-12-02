@@ -450,14 +450,17 @@ class OpenAICodexRuntime:
         if request.node == CodexPersistentRuntimeNode.W3:
             # Operations is standard-tier even when resuming a Fast Trade thread.
             luna_fast = execution_model in {"gpt-6-luna", "gpt-6.2-sol"} and request.task_phase != "post_decision_operations"
-            if self._w3_service_tier is not None and request.task_phase != "post_decision_operations":
-                luna_fast = self._w3_service_tier == "fast"
+            tier_override = request.w3_service_tier or self._w3_service_tier
+            if tier_override is not None and request.task_phase != "post_decision_operations":
+                luna_fast = tier_override == "fast"
             if luna_fast and execution_model not in {"gpt-6-luna", "gpt-6.2-sol"}:
                 raise ValueError("W3 Fast requires a supported Luna/Sol model")
             tier = "fast" if luna_fast else "default"
             if request.w3_entry_version == "w3-entry-v6" and execution_model in {"gpt-6-luna", "gpt-6.2-sol"}:
                 # Retain one resident configuration. The server applies the
                 # actual speed to each newly started turn independently.
+                # fast_mode enables that resident capability; default turns
+                # stay standard-speed, including ordinary lightweight Sol.
                 turn_service_tier = tier
                 sdk_config["service_tier"] = "default"
                 sdk_config["features.fast_mode"] = True

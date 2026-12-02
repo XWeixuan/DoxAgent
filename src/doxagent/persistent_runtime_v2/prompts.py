@@ -15,6 +15,7 @@ class RuntimeV2PromptSet:
     w2_r1: str
     w2_r2: str
     w2_r3: str | None = None
+    w4_r1: str | None = None
 
     @classmethod
     def load(cls, root: Path | None = None) -> RuntimeV2PromptSet:
@@ -34,6 +35,7 @@ class RuntimeV2PromptSet:
             w2_r1=read("w2_r1.md"),
             w2_r2=read("w2_r2.md"),
             w2_r3=read("w2_r3.md"),
+            w4_r1=(prompt_root / "w4_r1.md").read_text(encoding="utf-8") if (prompt_root / "w4_r1.md").exists() else None,
         )
 
     def instructions(self, round_prompt: str) -> str:

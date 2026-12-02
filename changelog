@@ -3761,3 +3761,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-03 Runtime主线合并：合入已发布验收的事务减负独立分支，保留主线付费媒体接入、正文边界及候选镜像保护；不重新发布生产。
 
 2026-12-03 The Information/FT正式启用：按用户授权通过既有配置owner启用两个全局Massive源，给全部20个现有监测ticker配置订阅并加入默认监测模板；保留ticker暂停状态、现有监测词、20秒全局轮询和完整正文门槛，不以配置启用冒充FT正文稳定性验收。
+
+2026-12-03 W4 production revision: integrate from current production Git4da18fd2; freeze standalone Luna/xhigh/OpenAI/Fast W4 profile without inheriting W1 effort, preserve v4 Prompt. Freeze55 exact source exemptions (nine named plus CSV ranks31-80), record SKIPPED_SOURCE/basis without model receipt or charge; retain W1 NEW/OLD and realtime/CLOSED/recovery behavior. Freeze ordinary LIGHTWEIGHT single Sol/high standard tier per Case; IR/SEC source_fast takes precedence and remains Fast; FULL/Operations unchanged. Add request-local Worker tier, retain resident capability/config and per-turn default/fast isolation; no new global Worker speed setting. Targeted141 regressions passed; formal immutable overlay rollout and receipts in docs/w4-release-20261203.

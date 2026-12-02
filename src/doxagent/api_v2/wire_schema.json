@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "source_sha256": "f7133dabf63132f5d0db97d951b13f223b7fc5fd51ccf24b01a3f1cc4aaded35",
+  "source_sha256": "befa7411a248e5054a134b7c0b618da45e2a753c4c53837385fc683434d91396",
   "$defs": {
     "Id": {
       "type": "string"
@@ -8478,7 +8478,8 @@
           "enum": [
             "W1",
             "W2",
-            "W3"
+            "W3",
+            "W4"
           ]
         },
         "round": {

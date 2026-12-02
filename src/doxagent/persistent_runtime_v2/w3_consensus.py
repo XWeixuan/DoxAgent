@@ -48,7 +48,7 @@ def freeze_mode(case, journal):
             case.frozen_inputs["w3_trade_mode"] = "single"
             return "single"
         # Use the once-frozen source route; never re-read the source list here.
-        fast = case.frozen_inputs.get("w3_model_route", {}).get("route") == "source_fast"
+        fast = case.frozen_inputs.get("w3_model_route", {}).get("route") in {"source_fast", "lightweight_sol"}
         existing = "single" if fast else journal.get("w3_trade_config", "mode", "single")
         if existing not in {"single", "dual_consensus"}:
             raise ValueError("invalid W3 trade mode")

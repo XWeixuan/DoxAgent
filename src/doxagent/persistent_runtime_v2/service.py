@@ -69,6 +69,7 @@ from .schema import (
     W1NoveltyResult,
     W1NoveltyVerdict,
     W1Round1Result,
+    W4Assessment,
     W2NovelFactAlignmentResult,
     W2NovelFactAlignmentResultV2,
     W2PolicyAssessmentResult,
@@ -239,7 +240,9 @@ def _retry_error_usage(raw_output: str | None) -> dict[str, Any]:
     return usage
 
 
-def _retry_correction_context(error: Exception) -> str:
+def _retry_correction_context(error: Exception, *, lane: str | None = None) -> str:
+    if lane == "W4":
+        return f"\nReturn only valid JSON matching the W4 output schema. Previous error: {error}"
     usage = error.usage if isinstance(error, RuntimeResponsesError) else {}
     lines = [
         "\n\n# Previous Attempt Correction",
@@ -291,7 +294,13 @@ class PersistentRuntimeV2Service:
         input_snapshot_loader: Callable[[str], RuntimeInputSnapshot | None] | None = None,
         journal: RuntimeJournal | None = None,
         w2_contract_version: str | None = None,
+        w4_enabled: bool = False,
+        w4_reasoning_effort: str = "xhigh",
+        lightweight_w3_sol: bool = False,
     ) -> None:
+        self.w4_enabled = w4_enabled
+        self.w4_reasoning_effort = w4_reasoning_effort
+        self.lightweight_w3_sol = lightweight_w3_sol
         self.w2_contract_version = w2_contract_version
         self.repository = repository
         self.responses = responses
@@ -388,7 +397,7 @@ class PersistentRuntimeV2Service:
         self,
         case: RuntimeCase,
         index: KnownEventIndexSnapshot,
-        projection: RuntimePolicyProjection,
+        projection: RuntimePolicyProjection | None = None,
     ) -> tuple[Future[Any], Future[Any]]:
         # Both submissions are atomic with respect to pool shutdown. In-flight
         # Cases can still submit while coordinator.close drains their tasks.
@@ -405,10 +414,12 @@ class PersistentRuntimeV2Service:
             from contextvars import copy_context
 
             submitted = perf_counter()
+            light = case.running_mode is RunningMode.LIGHTWEIGHT
+            runner = self._settle_hot_lane if light else self._run_hot_lane
             return (
                 executor.submit(
                     copy_context().run,
-                    self._run_hot_lane,
+                    runner,
                     case,
                     "W1",
                     submitted,
@@ -416,13 +427,21 @@ class PersistentRuntimeV2Service:
                 ),
                 executor.submit(
                     copy_context().run,
-                    self._run_hot_lane,
+                    runner,
                     case,
-                    "W2",
+                    "W4" if light else "W2",
                     submitted,
-                    lambda: self._run_w2_hot(case, projection),
+                    (lambda: self._run_w4_hot(case)) if light else
+                    (lambda: self._run_w2_hot(case, projection)),
                 ),
             )
+
+    def _settle_hot_lane(self, *args):
+        """Both lightweight lanes settle before the sole owner publishes a route."""
+        try:
+            return self._run_hot_lane(*args), None, perf_counter()
+        except Exception as exc:
+            return None, exc, perf_counter()
 
     def _run_hot_lane(
         self,
@@ -759,6 +778,15 @@ class PersistentRuntimeV2Service:
             case.frozen_inputs["models"].setdefault("w1_r1_input_view", "provisional-md-v1")
             case.frozen_inputs["models"].setdefault("w1_r2_input_view", "w1-r2-fact-view-v1")
         if light:
+            from .w4_config import EXEMPT_SOURCES, POLICY, model_settings
+            case.frozen_inputs["w4_enabled"] = self.w4_enabled
+            case.frozen_inputs["w4_config"] = dict(policy=POLICY, exempt_sources=dict(EXEMPT_SOURCES))
+            case.frozen_inputs["models"].setdefault("rounds", {})["W4:R1"] = model_settings(self.w4_reasoning_effort)
+            if self.w4_enabled and case.source.source_id in EXEMPT_SOURCES:
+                case.w4_status = "SKIPPED_SOURCE"
+                case.w4_exemption = dict(policy=POLICY, source_id=case.source.source_id,
+                    basis=EXEMPT_SOURCES[case.source.source_id])
+            case.frozen_inputs["models"]["lightweight_w3_sol"] = self.lightweight_w3_sol
             if not is_pin_watch_contract(case.w3_contract_version):
                 raise RuntimeInputUnavailable("lightweight_contract_required", "Lightweight requires W3 v6")
             case.orchestration_revision = 3
@@ -951,7 +979,28 @@ class PersistentRuntimeV2Service:
     def _resume_lightweight(self, case, index, *, phase):
         started = perf_counter()
         try:
-            r1, final, response = self._run_w1_hot(case, index)
+            if case.frozen_inputs.get("w4_enabled", False) and case.w4_status != "SKIPPED_SOURCE":
+                w1_future, w4_future = self._submit_hot_lanes(case, index)
+                w1, w1_error, w1_finished = w1_future.result()
+                w4, w4_error, w4_finished = w4_future.result()
+                for error in (w1_error, w4_error):
+                    if isinstance(error, (ControlError, LeaseLost, CancelledError, RuntimeStopping)):
+                        raise error
+                    if error is not None and is_sqlite_contention(error):
+                        raise error
+                if w4_error is not None:
+                    case.w4_status = "FAILED"
+                    case.w4_error = f"{getattr(w4_error, 'code', type(w4_error).__name__)}: {w4_error}"
+                elif w4 is not None:
+                    case.w4_result, case.w4_status, case.w4_error = w4, "OK", None
+                case.frozen_inputs.setdefault("w4_timing", {
+                    "additional_wait_ms": round(max(0, w4_finished - w1_finished) * 1000),
+                })
+                if w1_error is not None:
+                    raise w1_error
+                r1, final, response = w1
+            else:
+                r1, final, response = self._run_w1_hot(case, index)
         except (ControlError, LeaseLost, CancelledError, RuntimeStopping):
             raise
         except Exception as exc:
@@ -961,13 +1010,18 @@ class PersistentRuntimeV2Service:
         case.w1_round1, case.w1_final = r1, final
         if phase == "W1":
             return self.repository.save_case(case)
-        new = final.result is W1NoveltyVerdict.NEW
+        dropped = case.w4_status == "OK" and case.w4_result.decision == "DROP"
+        new = final.result is W1NoveltyVerdict.NEW and not dropped
         case.route = RuntimeRouteDecision(
             primary_route=RuntimePrimaryRoute.W3 if new else RuntimePrimaryRoute.ARCHIVE,
             side_effects=[
                 RuntimeSideEffect.ROUTE_TO_W3 if new else RuntimeSideEffect.ARCHIVE_MESSAGE
             ],
-            reason=f"w1={final.result.value}/{final.confidence.value}",
+            reason=f"w1={final.result.value}/{final.confidence.value}" + (
+                ";w4=DROP" if dropped else ";w4=FAILED_PASS_THROUGH" if case.w4_status == "FAILED"
+                else ";w4=PASS" if case.w4_status == "OK"
+                else ";w4=SKIPPED_SOURCE" if case.w4_status == "SKIPPED_SOURCE" else ""
+            ),
         )
         case.status = RuntimeCaseStatus.PENDING_W3 if new else RuntimeCaseStatus.ADJUDICATED
         case.hot_path_latency_ms = round((perf_counter() - started) * 1000)
@@ -975,6 +1029,21 @@ class PersistentRuntimeV2Service:
         if self._dispatch_effects:
             self._wake_effects()
         return case
+
+    def _run_w4_hot(self, case):
+        if case.w4_status in {"FAILED", "SKIPPED_SOURCE"}:
+            return None  # Fail-open is durable; Sweep/recovery must not re-charge it.
+        if case.w4_result is not None:
+            return case.w4_result
+        prompt = case.frozen_inputs.get("prompts", {}).get("w4_r1")
+        if not prompt:
+            raise RuntimeResponsesError("w4_prompt_unconfigured", "W4 prompt has not been supplied", retryable=False)
+        result, _ = self._call_with_retry(
+            case=case, lane="W4", round_name="R1", round_prompt=prompt,
+            payload={"source_message": case.source.snapshot.model_dump(mode="json")},
+            output_model=W4Assessment, schema_name="w4_assessment",
+        )
+        return result
 
     def _run_w1_hot(
         self,
@@ -1373,7 +1442,14 @@ class PersistentRuntimeV2Service:
             ),
         }
         # Old Cases without a per-round manifest keep their original model/effort.
-        settings.update(models.get("rounds", {}).get(f"{lane}:{round_name}", {}))
+        key = f"{lane}:{round_name}"
+        if lane == "W4":
+            from .w4_config import model_settings
+            settings = model_settings()
+        settings.update(models.get("rounds", {}).get(key, {}))
+        if lane == "W4":
+            settings.pop("output_contract", None)
+            settings.pop("case_cache_layout", None)
         settings["transport"] = settings.get("transport") or (
             "chat_completions_json_schema"
             if settings.get("provider") == "openrouter"
@@ -1441,7 +1517,7 @@ class PersistentRuntimeV2Service:
         frozen_round_prompt = getattr(prompt_set, f"{lane.lower()}_{round_name.lower()}")
         if lane == "W1" and round_name == "R3":
             frozen_round_prompt += round_prompt[len(self.prompts.w1_r3) :]
-        round_instructions = prompt_set.instructions(frozen_round_prompt)
+        round_instructions = frozen_round_prompt if lane == "W4" else prompt_set.instructions(frozen_round_prompt)
         if lane == "W1" and round_name == "R1" and case.frozen_inputs.get("w1_daily_index"):
             round_instructions = case.frozen_inputs["w1_daily_index"]["instructions"]
         round_key = f"{case.case_id}:{lane}:{round_name}"
@@ -1631,7 +1707,7 @@ class PersistentRuntimeV2Service:
                 from .round_receipt import complete as complete_with_receipt
 
                 receipt_timing = {}
-                result = complete_with_receipt(self.journal, self.responses, RuntimeResponsesRequest(model=model_settings['model'], reasoning_effort=model_settings['reasoning_effort'], timeout_seconds=model_settings['timeout_seconds'], transport=model_settings['transport'], provider=model_settings.get('provider', 'bailian'), provider_endpoint=model_settings.get('provider_endpoint'), cache_ttl=model_settings.get('cache_ttl'), provisional_cache_batch_size=model_settings.get('provisional_cache_batch_size'), instructions=frozen['instructions'] + (_retry_correction_context(last_error) if last_error else ''), payload=payload, reference_context=frozen.get('reference_context', {}), output_model=output_model, schema_name=schema_name, cache_context_keys=cache_context_keys, previous_response_id=None if stateless_parent else previous_response_id, inherit_context=False if stateless_parent else inherit_context, replay_parent=replay_parent, metadata={'vertex_project': case.frozen_inputs.get('models', {}).get('vertex_project', ''), **({'w1_daily_index': 'w1-daily-known-index.v1'} if lane == 'W1' and round_name == 'R1' and case.frozen_inputs.get('w1_daily_index') else {}), 'runtime': 'persistent_v2', 'case_id': case.case_id, 'lane': lane, 'round': round_name, **({'service_tier': model_settings['service_tier']} if model_settings.get('service_tier') else {}), **({'output_contract': model_settings['output_contract']} if model_settings.get('output_contract') else {}), **({'case_cache_layout': model_settings['case_cache_layout']} if model_settings.get('case_cache_layout') else {})}), f'{round_key}:{attempt}', timing=receipt_timing)
+                result = complete_with_receipt(self.journal, self.responses, RuntimeResponsesRequest(model=model_settings['model'], reasoning_effort=model_settings['reasoning_effort'], timeout_seconds=model_settings['timeout_seconds'], transport=model_settings['transport'], provider=model_settings.get('provider', 'bailian'), provider_endpoint=model_settings.get('provider_endpoint'), cache_ttl=model_settings.get('cache_ttl'), provisional_cache_batch_size=model_settings.get('provisional_cache_batch_size'), instructions=frozen['instructions'] + (_retry_correction_context(last_error, lane=lane) if last_error else ''), payload=payload, reference_context=frozen.get('reference_context', {}), output_model=output_model, schema_name=schema_name, cache_context_keys=cache_context_keys, previous_response_id=None if stateless_parent else previous_response_id, inherit_context=False if stateless_parent else inherit_context, replay_parent=replay_parent, metadata={'vertex_project': case.frozen_inputs.get('models', {}).get('vertex_project', ''), **({'w1_daily_index': 'w1-daily-known-index.v1'} if lane == 'W1' and round_name == 'R1' and case.frozen_inputs.get('w1_daily_index') else {}), 'runtime': 'persistent_v2', 'case_id': case.case_id, 'lane': lane, 'round': round_name, **({'service_tier': model_settings['service_tier']} if model_settings.get('service_tier') else {}), **({'output_contract': model_settings['output_contract']} if model_settings.get('output_contract') else {}), **({'case_cache_layout': model_settings['case_cache_layout']} if model_settings.get('case_cache_layout') else {})}), f'{round_key}:{attempt}', timing=receipt_timing)
                 if output_model in {W2PolicyAssessmentResultV2, W2NovelFactAlignmentResultV2}:
                     from dataclasses import replace
 

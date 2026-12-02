@@ -112,6 +112,7 @@ class WorkerRunRequest(WorkerModel):
     data_mcp_enabled: bool = True
     research_assets_mcp_enabled: bool = False
     w3_entry_version: str | None = None
+    w3_service_tier: Literal["default", "fast"] | None = Field(default=None, exclude_if=lambda value: value is None)
     o4_operations_enabled: bool = False
     initialization_id: str | None = None
     idempotency_key: str | None = Field(default=None, min_length=1, max_length=512)

@@ -116,6 +116,7 @@ class ExecutionBundles:
             raise ValueError("execution manifest changed during load")
         revision = manifest.get("orchestration_revision", 1)
         prompts = RuntimeV2PromptSet(
+            w4_r1=assets.get("w4_r1.md"),
             **{
                 name: assets[f"{name}.md"].strip()
                 for name in (

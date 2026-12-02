@@ -26,7 +26,7 @@ def hot_path_contributions(store: Any, case: dict[str, Any]) -> list[dict]:
                 json.loads(row[0])
                 for row in db.execute(
                     "SELECT payload FROM object_current WHERE kind='attempt' AND ticker=? "
-                    "AND parent=? AND valid_to IS NULL AND route IN ('W1','W2')",
+                    "AND parent=? AND valid_to IS NULL AND route IN ('W1','W2','W4')",
                     (ticker, identity),
                 )
             ]
@@ -37,7 +37,10 @@ def hot_path_contributions(store: Any, case: dict[str, Any]) -> list[dict]:
         ]
         if (
             turns
-            and {turn["node_id"] for turn in turns} == ({"W1"} if light else {"W1", "W2"})
+            and {turn["node_id"] for turn in turns} == (
+                {"W1", "W4"} if light and any(t["node_id"] == "W4" for t in turns)
+                else {"W1"} if light else {"W1", "W2"}
+            )
             and all(
                 turn["timing"]["first_started_at"]["value"]
                 and turn["timing"]["completed_at"]["value"]

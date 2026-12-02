@@ -513,11 +513,16 @@ class RuntimeRouteDecision(RuntimeV2Model):
         return list(dict.fromkeys(value))
 
 
+class W4Assessment(RuntimeV2Model):
+    decision: Literal["PASS", "DROP"]
+    reason: str = Field(min_length=1)
+
+
 class RuntimeModelTurn(RuntimeV2Model):
     context_mode: Literal["EXPLICIT", "PREVIOUS_RESPONSE", "REPLAY_PARENT"] = "EXPLICIT"
     turn_id: str = Field(default_factory=lambda: new_runtime_v2_id("turn"))
     case_id: str
-    lane: Literal["W1", "W2"]
+    lane: Literal["W1", "W2", "W4"]
     round_name: Literal["R1", "R2", "R3"]
     attempt_number: int = Field(ge=1)
     status: RuntimeTechnicalStatus
@@ -568,6 +573,11 @@ class RuntimeEffect(RuntimeV2Model):
 
 
 class RuntimeCase(RuntimeV2Model):
+    w4_result: W4Assessment | None = None
+    w4_status: Literal["OK", "FAILED", "SKIPPED_SOURCE"] | None = None
+    w4_exemption: dict[str, str] | None = None
+    w4_error: str | None = None
+
     @property
     def running_mode(self):
         return self.version_pin.running_mode

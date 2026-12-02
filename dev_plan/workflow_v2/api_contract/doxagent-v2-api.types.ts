@@ -848,7 +848,7 @@ export interface ModelAttempt {
   sdk_seconds?: Value<number>;
   phase?: "w3_template" | "trade_decision" | "post_decision_operations" | null;
   context_mode?: "EXPLICIT" | "PREVIOUS_RESPONSE" | "REPLAY_PARENT";
-  attempt_id: Id; turn_id: Id | null; node_id: "W1" | "W2" | "W3";
+  attempt_id: Id; turn_id: Id | null; node_id: "W1" | "W2" | "W3" | "W4";
   round: "R1" | "R2" | "R3" | "AGENT"; ordinal: Count; attempt_number: Count;
   status: "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED";
   timing: Timing;

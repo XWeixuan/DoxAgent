@@ -29,10 +29,10 @@ def _w1_provisional_breakpoints(messages, ttl):
 def build_request(request):
     from .openrouter import build_case_schema_request, build_w1_r1_cached_request, build_w2_r1_cached_request
     if (request.model != "gpt-6-luna" or request.metadata.get("round") not in {"R1", "R2", "R3"}
-        or request.metadata.get("lane") not in {"W1", "W2"}
+        or request.metadata.get("lane") not in {"W1", "W2", "W4"}
         or request.provider_endpoint not in {None, ENDPOINT}):
-        raise RuntimeResponsesError("provider_route_invalid", "OpenAI route requires W1/W2 Luna R1/R2/R3", retryable=False)
-    recall = request.metadata["round"] == "R1"
+        raise RuntimeResponsesError("provider_route_invalid", "OpenAI route requires W1/W2/W4 Luna R1/R2/R3", retryable=False)
+    recall = request.metadata["round"] == "R1" and request.metadata["lane"] != "W4"
     ttl = request.cache_ttl or ("12h" if recall else "30m")
     if ttl not in {"30m", "12h"}:
         raise RuntimeResponsesError("provider_route_invalid", "OpenAI cache TTL requires 30m or 12h", retryable=False)
