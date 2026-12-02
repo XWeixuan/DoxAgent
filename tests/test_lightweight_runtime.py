@@ -456,7 +456,8 @@ def test_light_activation_and_replacement_cannot_restore_policy(tmp_path):
         )
 
 
-def test_switch_remains_pending_after_commit_until_run_and_both_acks(tmp_path):
+@pytest.mark.parametrize("switch_time", ["2026-10-12T15:00:00+00:00", "2026-10-10T12:00:00+00:00"])
+def test_switch_remains_pending_after_commit_until_run_and_both_acks(tmp_path, switch_time):
     from doxagent.ticker_initialization import (
         InitializationRepository,
         InitializationWorker,
@@ -466,7 +467,10 @@ def test_switch_remains_pending_after_commit_until_run_and_both_acks(tmp_path):
     from doxagent.v2_control.running_mode_switch import drive_switch
     from doxagent.v2_control.service import ControlService
 
-    service, journal, _ = light_runtime(tmp_path)
+    from datetime import datetime
+
+    service, journal, clock = light_runtime(tmp_path)
+    clock[0] = datetime.fromisoformat(switch_time)
     control = ControlRepository(journal)
     control.migrate()
     init = InitializationRepository(tmp_path / "initialization.db")
@@ -1001,27 +1005,6 @@ def test_switch_bus_admission_never_reinstalls_or_adds_bindings(tmp_path, monkey
     assert before == [b.model_dump(mode="json") for b in bus.repository.list_bindings(ticker="MU")]
 
 
-def test_switch_uses_new_york_weekend_and_real_closed_semantic_day(tmp_path):
-    from datetime import UTC, datetime
-
-    from doxagent.v2_control.running_mode_switch import require_closed_weekend
-
-    service, journal, clock = light_runtime(tmp_path)
-    try:
-        clock[0] = datetime(
-            2026, 10, 10, 5, tzinfo=UTC
-        )  # Saturday 01:00 ET, still Friday semantics.
-        with pytest.raises(ControlError, match="MODE_SWITCH_REQUIRES_CLOSED"):
-            require_closed_weekend(journal)
-        clock[0] = datetime(2026, 10, 10, 12, tzinfo=UTC)
-        require_closed_weekend(journal)
-        clock[0] = datetime(2026, 10, 9, 22, tzinfo=UTC)
-        with pytest.raises(ControlError, match="MODE_SWITCH_REQUIRES_WEEKEND"):
-            require_closed_weekend(journal)
-    finally:
-        service.close()
-
-
 def test_light_sweep_recovery_uses_its_frozen_bundle_mode(tmp_path):
     from doxagent.persistent_runtime_v2.maintenance_recovery import recover_failed
 
@@ -1157,3 +1140,18 @@ def test_selected_light_research_rerun_retains_running_mode(tmp_path):
     assert rerun.running_mode == "LIGHTWEIGHT"
     assert rerun.research_cutoff_at == original.research_cutoff_at
     assert [n.key for n in repo.nodes(rerun.initialization_id)] == ["o2"]
+
+
+def test_switch_only_ignores_explicitly_retired_held_maintenance(tmp_path):
+    service, journal, _ = light_runtime(tmp_path)
+    try:
+        journal.put_task("held", "MU", "MAINTENANCE", {})
+        with journal.transaction() as db:
+            db.execute("UPDATE runtime_tasks SET status='HELD' WHERE id='held'")
+        with pytest.raises(ControlError, match="MODE_SWITCH_BUSY:held"):
+            assert_quiet(journal, "MU")
+        with journal.transaction() as db:
+            db.execute("UPDATE runtime_tasks SET receipt=? WHERE id='held'", ('{"maintenance_retired":true}',))
+        assert_quiet(journal, "MU")
+    finally:
+        service.close()

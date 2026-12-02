@@ -1,10 +1,10 @@
-"""Weekend activation-only switch; unfinished FULL work never crosses modes."""
+"""Paused activation-only switch; unfinished FULL work never crosses modes."""
 
 from __future__ import annotations
 
 import json
+from contextlib import nullcontext
 from datetime import datetime
-from zoneinfo import ZoneInfo
 
 from .repository import ControlError
 
@@ -22,20 +22,22 @@ def active_switch(db, ticker: str) -> bool:
     return operation["kind"] == "RESTART" and operation["body"].get("running_mode") == "LIGHTWEIGHT"
 
 
-def assert_quiet(journal, ticker: str) -> None:
+def assert_quiet(journal, ticker: str, *, db=None, check_policy=True) -> None:
     """Read indexed unfinished metadata, never hydrate historical model inputs."""
     from doxagent.persistent_runtime_v2.maintenance_recovery import (
         COMPATIBILITY_REVISION,
         transient_failure,
     )
 
-    with journal.transaction(write=False, expand=False) as db:
+    with (nullcontext(db) if db is not None else journal.transaction(write=False, expand=False)) as db:
         names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         queries = [
             (
                 "runtime_tasks",
                 "SELECT id FROM runtime_tasks WHERE ticker=? "
-                "AND status IN ('PENDING','RUNNING','HELD') LIMIT 1",
+                "AND status IN ('PENDING','RUNNING','HELD') "
+                "AND NOT (kind='MAINTENANCE' AND status='HELD' "
+                "AND coalesce(json_extract(receipt,'$.maintenance_retired'),0)=1) LIMIT 1",
             ),
             (
                 "runtime_v2_cases",
@@ -60,6 +62,8 @@ def assert_quiet(journal, ticker: str) -> None:
             "runtime_v2_badcases",
             "runtime_v2_w3_coverage_gaps",
         ):
+            if not check_policy:
+                continue
             queries.append(
                 (
                     table,
@@ -67,7 +71,9 @@ def assert_quiet(journal, ticker: str) -> None:
                     "JOIN runtime_v2_cases c USING(case_id) WHERE c.ticker=? "
                     "AND r.daily_status='PENDING' AND coalesce("
                     "json_extract(c.payload_json,'$.version_pin.running_mode'),"
-                    "'FULL')='FULL' LIMIT 1",
+                    "'FULL')='FULL' AND NOT EXISTS (SELECT 1 FROM runtime_values v "
+                    "WHERE v.namespace='mode_switch_policy_retirement' AND v.key=c.ticker "
+                    f"AND json_extract(v.payload,'$.tables.{table}.highwater')>=r.rowid) LIMIT 1",
                 )
             )
         for table, sql in queries:
@@ -113,17 +119,38 @@ def assert_quiet(journal, ticker: str) -> None:
             raise ControlError("MODE_SWITCH_BUSY:" + row[0])
 
 
-def require_closed_weekend(journal) -> None:
-    from doxagent.persistent_runtime_v2.calendar import MarketCalendar
-    from doxagent.semantic_clock import semantic_day
+def switch_fence(db, ticker, operation_id, epoch):
+    row = db.execute("SELECT payload FROM v2_operations WHERE id=? AND ticker=? "
+                     "AND state IN ('ACCEPTED','RUNNING')", (operation_id, ticker)).fetchone()
+    state = db.execute("SELECT payload FROM v2_ticker_control WHERE ticker=?", (ticker,)).fetchone()
+    if not row or not state:
+        raise ControlError("OPERATION_SUPERSEDED")
+    operation, control = json.loads(row[0]), json.loads(state[0])
+    if (control['epoch'] != epoch or operation['epoch'] != epoch
+            or control['analysis_allowed'] or operation['kind'] != 'RESTART'
+            or operation['body'].get('running_mode') != 'LIGHTWEIGHT'):
+        raise ControlError("OPERATION_SUPERSEDED")
 
-    at = journal.clock()
-    local = at.astimezone(ZoneInfo("America/New_York"))
-    calendar = MarketCalendar(journal)
-    if local.weekday() < 5 or calendar.is_session(local.date()):
-        raise ControlError("MODE_SWITCH_REQUIRES_WEEKEND")
-    if calendar.closed_cycle(semantic_day(at)) is None:
-        raise ControlError("MODE_SWITCH_REQUIRES_CLOSED")
+
+def retire_policy_feedback(journal, db, operation, active):
+    """Retire only the approved Policy obligation; original rows remain untouched."""
+    ticker = operation['ticker']
+    prior = db.execute("SELECT payload FROM runtime_values WHERE "
+                       "namespace='mode_switch_policy_retirement' AND key=?", (ticker,)).fetchone()
+    if prior:
+        return
+    tables = {}
+    for table in ('runtime_v2_trade_records', 'runtime_v2_badcases', 'runtime_v2_w3_coverage_gaps'):
+        row = db.execute(f"SELECT coalesce(max(r.rowid),0),count(*) FROM {table} r "
+                         "JOIN runtime_v2_cases c USING(case_id) WHERE c.ticker=? "
+                         "AND r.daily_status='PENDING' AND coalesce("
+                         "json_extract(c.payload_json,'$.version_pin.running_mode'),'FULL')='FULL'",
+                         (ticker,)).fetchone()
+        tables[table] = dict(highwater=row[0], count=row[1])
+    audit = dict(operation_id=operation['id'], ticker=ticker, source_revision=active['revision_id'],
+                 at=journal.clock().isoformat(), reason='OPERATOR_STOPPED_POLICY_FEEDBACK', tables=tables)
+    db.execute("INSERT INTO runtime_values VALUES('mode_switch_policy_retirement',?,?)",
+               (ticker, json.dumps(audit, sort_keys=True)))
 
 
 def drive_switch(service, operation, state, active) -> bool:
@@ -135,8 +162,12 @@ def drive_switch(service, operation, state, active) -> bool:
     if state["analysis_allowed"]:
         raise ControlError("MODE_SWITCH_REQUIRES_PAUSE")
     if run is None:
-        require_closed_weekend(journal)
-        assert_quiet(journal, ticker)
+        with journal.transaction(operation='mode_switch.prepare', expand=False) as db:
+            switch_fence(db, ticker, operation['id'], state['epoch'])
+            assert_quiet(journal, ticker, db=db, check_policy=False)
+            if operation['body'].get('retire_policy_feedback') is True:
+                retire_policy_feedback(journal, db, operation, active)
+            assert_quiet(journal, ticker, db=db)
         try:
             run = submit_activation(
                 service.initialization,
@@ -146,7 +177,7 @@ def drive_switch(service, operation, state, active) -> bool:
                     for k, v in active["artifacts"].items()
                     if k in {"document1", "event_library", "monitoring_configuration"}
                 },
-                reason=operation["body"].get("reason") or "operator weekend switch",
+                reason=operation["body"].get("reason") or "operator running mode switch",
                 cutoff=datetime.fromisoformat(active["research_cutoff_at"]),
                 operation="SWITCH_RUNNING_MODE",
                 running_mode="LIGHTWEIGHT",

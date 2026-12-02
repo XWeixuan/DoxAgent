@@ -112,11 +112,15 @@ class ActivationAdapter:
         if context.node.key == "activation.commit":
             if context.run.operation_kind == "SWITCH_RUNNING_MODE":
                 from doxagent.persistent_runtime_v2.journal import RuntimeJournal
-                from doxagent.v2_control.running_mode_switch import assert_quiet, require_closed_weekend
-                journal = RuntimeJournal(self.settings.persistent_runtime_v2_sqlite_path)
-                require_closed_weekend(journal)
-                assert_quiet(journal, context.run.ticker)
-            context.repository.activate(context.lease, identity)
+                from doxagent.v2_control.running_mode_switch import assert_quiet, switch_fence
+                journal = RuntimeJournal(self.settings.persistent_runtime_v2_sqlite_path, initialize=False)
+                with journal.transaction(operation='mode_switch.commit', expand=False) as db:
+                    switch_fence(db, context.run.ticker, context.run.control_operation_id,
+                                 context.run.control_epoch)
+                    assert_quiet(journal, context.run.ticker, db=db)
+                    context.repository.activate(context.lease, identity)
+            else:
+                context.repository.activate(context.lease, identity)
             return NodeResult(artifacts={"revision_id": identity})
         worker = {"bus.ready": "bus", "runtime.ready": "runtime"}.get(context.node.key)
         if worker is None:

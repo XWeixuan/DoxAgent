@@ -160,6 +160,10 @@ def recover_failed(journal, ticker, *, limit=20, after="", running_mode=None):
         receipt["resume_reason"] = "automatic maintenance recovery"
         encoded = journal.content.encode(receipt)
         with journal.transaction(operation="maintenance.recover", expand=False) as db:
+            from doxagent.v2_control.running_mode_switch import active_switch
+
+            if active_switch(db, ticker):
+                continue
             db.execute(
                 "UPDATE runtime_tasks SET status='PENDING',generation=generation+1,"
                 "owner=NULL,lease_until=NULL,receipt=?,due_at=?,updated_at=? "

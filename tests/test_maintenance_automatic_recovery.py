@@ -453,3 +453,29 @@ async def test_real_http_exhaustion_retains_only_safe_terminal_receipt(tmp_path,
 
 async def _noop_o3(**kwargs):
     return SimpleNamespace(status="NOOP", policy_set_version=1)
+
+
+def test_switch_blocks_recovery_that_read_failed_work_before_switch(tmp_path, monkeypatch):
+    import json
+
+    journal, _ = ledger(tmp_path)
+    failed(journal, "old-full", "CODEX_START_TIMEOUT", "transport timeout")
+    ControlRepository(journal).migrate()
+    original = journal.content.encode
+
+    def begin_switch_before_recovery_write(value):
+        with journal.transaction() as db:
+            db.execute("INSERT OR IGNORE INTO v2_operations VALUES(?,?,?,?,?)", (
+                "switch", "MU", "RUNNING", journal.clock().isoformat(),
+                json.dumps({"kind": "RESTART", "body": {"running_mode": "LIGHTWEIGHT"}}),
+            ))
+        return original(value)
+
+    monkeypatch.setattr(journal.content, "encode", begin_switch_before_recovery_write)
+    recover_failed(journal, "MU")
+    assert journal.get_task("old-full")["status"] == "FAILED"
+    monkeypatch.setattr(journal.content, "encode", original)
+    with journal.transaction() as db:
+        db.execute("DELETE FROM v2_operations WHERE id='switch'")
+    recover_failed(journal, "MU")
+    assert journal.get_task("old-full")["status"] == "PENDING"
