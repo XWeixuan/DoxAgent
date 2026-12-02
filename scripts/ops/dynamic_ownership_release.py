@@ -97,6 +97,8 @@ def main():
                     candidate.setdefault('environment',{}).update(ENV_BY_ROLE[role])
                 manifest['components'][role]=candidate;manifest['hashes'][role]=hashes
                 state.setdefault('owned_images',[]).append(image)
+                state.setdefault('candidates', []).append(
+                    dict(image=image, expires=time.time()+48*3600))
             release.atomic(ROOT/'state.json',state)
             release.atomic(directory/'manifest.private.json',manifest)
             print(json.dumps(dict(commit=commit,roles={k:v['image'] for k,v in manifest['components'].items()})))

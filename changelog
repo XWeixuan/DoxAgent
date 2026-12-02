@@ -3736,3 +3736,4 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 
 2026-12-03 The Information/FT订阅正文验收：对真实登录页面发现的正文边界问题增加本站body_xpath配置，FT限定article-body、The Information限定clipperable-content，避免分享/推荐/关注栏目及音频提示进入正文；复用现有质量门槛，不放宽FULL，不新增抓取回退。
 2026-12-03 付费媒体验收补充：FT Companies实际包含FT Wealth专题目录，正式Feed解析单独记录已确认的reports合集入口，避免一条非文章目录阻断其他文章；两个新源在测试和生产均明确使用Massive专用正则，不触发Decision Model。
+2026-12-03 窄发布候选镜像保护：复用现有48小时candidates租期登记，修复镜像构建完成至部署之间被正常清理器提前回收的问题；不修改业务服务的保留规则。
