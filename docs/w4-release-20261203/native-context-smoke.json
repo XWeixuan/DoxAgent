@@ -1,0 +1,21 @@
+{
+  "nonbusiness": true,
+  "production_task_created": false,
+  "trade_action": false,
+  "thread_id": "01a238d7-cc58-7951-b2a9-75776b039fa2",
+  "context_preserved": true,
+  "turns": [
+    {
+      "id": "01a238d7-cd7c-7f42-8e27-acf46702602f",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "tier": "default"
+    },
+    {
+      "id": "01a238d7-dbb3-7340-88b0-93e26e2250e7",
+      "model": "gpt-6-luna",
+      "effort": "max",
+      "tier": "default"
+    }
+  ]
+}

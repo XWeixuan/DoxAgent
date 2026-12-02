@@ -1,0 +1,413 @@
+{
+  "commit": "d3036512b5af1d910b5dac852e66817c6e38c419",
+  "checked_at": "2026-12-02T22:25:20.114567+00:00",
+  "roles": {
+    "v2-api": {
+      "image": "sha256:0dfada097962f54d36711c018ad8feb1e4ff4f21bffe77aa28ddb5b88b1d62e4",
+      "running": true,
+      "health": "healthy",
+      "restart_count": 0,
+      "started_at": "2026-12-02T22:10:05.360880968Z",
+      "matches_candidate": true,
+      "previous": "sha256:e7bcba688742967f160fa019a141b4b50289a46d4eb955aa3df4540a565a79da",
+      "hash_mismatches": []
+    },
+    "v2-projector": {
+      "image": "sha256:d05f32a9928068c34382f28d82e4fdf816ca5a7dc56bcaa6185031088ea0987c",
+      "running": true,
+      "health": null,
+      "restart_count": 0,
+      "started_at": "2026-12-02T22:10:32.863082933Z",
+      "matches_candidate": true,
+      "previous": "sha256:fbb36d90f3b9c26916732b6af597d67bdb16caf784923c45aa7af9d58457698e",
+      "hash_mismatches": []
+    },
+    "v2-control": {
+      "image": "sha256:ffc6469b7efb8eca987e2249ced97a3a7faca27c29952c8c950fc7e6f272c295",
+      "running": true,
+      "health": null,
+      "restart_count": 0,
+      "started_at": "2026-12-02T22:20:36.957055953Z",
+      "matches_candidate": false,
+      "previous": "sha256:13874fba7628e5b482f8105f9ea092033ca08ae274a097f41f34ed5aa08e0ea7",
+      "hash_mismatches": []
+    },
+    "v2-maintenance": {
+      "image": "sha256:edda1601ff868257d2593a96675fb594e6fc81d658cc027f2de20f90e4b3ea0a",
+      "running": true,
+      "health": null,
+      "restart_count": 0,
+      "started_at": "2026-12-02T22:11:02.829910671Z",
+      "matches_candidate": true,
+      "previous": "sha256:1b3b001483937ab1fbd4fd7b2b8e7b653f4256085c579d681783f59d1a2b4ee4",
+      "hash_mismatches": []
+    },
+    "codex-worker": {
+      "image": "sha256:ab1092872d64946d5c8340d93a2460f81639f95b6365190dab67e94c6e43499a",
+      "running": true,
+      "health": "healthy",
+      "restart_count": 0,
+      "started_at": "2026-12-02T22:14:39.65116406Z",
+      "matches_candidate": true,
+      "previous": "sha256:17a85473345674fcc45d22d3252a0eb659369817d19f27463b7e706f6b8bdc9f",
+      "hash_mismatches": []
+    },
+    "v2-scheduler": {
+      "image": "sha256:8d8d87fea1f1ad7ff316c6cacbb8e0d77b899bfc6d350218b32fe82c2a66bd13",
+      "running": true,
+      "health": null,
+      "restart_count": 0,
+      "started_at": "2026-12-02T22:15:23.925205253Z",
+      "matches_candidate": true,
+      "previous": "sha256:d8b929b44eac34daf535b002120d9cc2c15f3527275e6aaa3be0b6da7b64d57c",
+      "hash_mismatches": []
+    }
+  },
+  "rollback": {
+    "state.json.before.private": {
+      "exists": true,
+      "mode": "0o600"
+    },
+    "compose.current.json.before.private": {
+      "exists": true,
+      "mode": "0o600"
+    }
+  },
+  "worker_global_tier": null,
+  "scheduler_config": {
+    "DOXAGENT_PERSISTENT_RUNTIME_V2_W4_ENABLED": "true",
+    "DOXAGENT_PERSISTENT_RUNTIME_V2_W4_REASONING_EFFORT": "xhigh",
+    "DOXAGENT_PERSISTENT_RUNTIME_V2_LIGHTWEIGHT_W3_SOL": "true",
+    "DOXAGENT_W3_FAST_SOURCE_IDS": "sec_edgar,corporate_ir_press_releases",
+    "DOXAGENT_PERSISTENT_RUNTIME_V2_API_PROFILE": "openai_luna_all_high",
+    "DOXAGENT_CODEX_WORKER_W3_SERVICE_TIER": null
+  },
+  "case_probe": {
+    "since": "2026-12-02T22:15:23.925205+00:00",
+    "observed_new_case_count": 31,
+    "headers": [
+      {
+        "case_id": "case_4e79ba2e43b243d3b40a9606be68922f",
+        "ticker": "COIN",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_5a52a3788fbc4e6bb1347ca47b1a9323",
+        "ticker": "COIN",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_94846dc0db3147dba2128002c280b493",
+        "ticker": "COIN",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_9f897ef167464952850891aa0d1b06fb",
+        "ticker": "SNOW",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_d34193f0fd064d869e720f31c25b0e40",
+        "ticker": "COIN",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_03856b0342674584a8fc4708cad20fe7",
+        "ticker": "COIN",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_ec26eccda5344b92b0e8e68cf6fa03e2",
+        "ticker": "CEG",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_2444354445be4cf4b5672a1b78eb2049",
+        "ticker": "BE",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_f3c0ecf74b2f499fa1f7d04fe8b059bb",
+        "ticker": "IONQ",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_e009a29366a2492da42be65bdfdd9873",
+        "ticker": "COHR",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_96508002e2924d2c9b971c2f9df44b74",
+        "ticker": "NBIS",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_9dc1fb851734458b8498702bd2a3ddeb",
+        "ticker": "MU",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_1618a24963a64290bd62d386020867e8",
+        "ticker": "INTC",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_3895f55258d8489f9516e7f4228aca27",
+        "ticker": "RKLB",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_fd925b7ac7db463e82eb9d639653b373",
+        "ticker": "IONQ",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_95a0e5b88c2d4dce9c0c7e7d0f90edbf",
+        "ticker": "COIN",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_db3f283b636e4675815a3becd9bc96db",
+        "ticker": "SNOW",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_dbdb78f32b064f2b9f3009818edfc74b",
+        "ticker": "COIN",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_5c52d3cb224c4b6c8011d53abe787efb",
+        "ticker": "SNOW",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_29ec64ea1b78477e9d9c7064094d5861",
+        "ticker": "SNOW",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_2250e88c8b7142339fc50f27aa65912f",
+        "ticker": "NBIS",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_b30108faa51b4fd7a5bf5f59c604100d",
+        "ticker": "INTC",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_c584d09a31d14e4bab12731e6ea8af4f",
+        "ticker": "SNOW",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_9f46a6387036499a80cb22aa35cf3895",
+        "ticker": "SNOW",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_65f1be97737f4ab1a7e70728a8c38143",
+        "ticker": "INTC",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_9ac5056fd04c47b793cd1a5506749263",
+        "ticker": "NBIS",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_f6314c02e7524543a4452cfff3d1f374",
+        "ticker": "SNOW",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_756ef7aed2e840b7b566a71f40b82502",
+        "ticker": "SNOW",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_e0f3d667071d4b888142ec2508f83fc9",
+        "ticker": "MU",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_3fc4e7f513704ff2917d1110d381fef1",
+        "ticker": "INTC",
+        "running_mode": "FULL",
+        "w4_status": null
+      },
+      {
+        "case_id": "case_777dd7ebdf704410935704cfbd8ec68d",
+        "ticker": "COIN",
+        "running_mode": "FULL",
+        "w4_status": null
+      }
+    ],
+    "samples": [
+      {
+        "case_id": "case_5a52a3788fbc4e6bb1347ca47b1a9323",
+        "ticker": "COIN",
+        "mode": "REALTIME",
+        "source_id": "google_news_search_rss",
+        "w4_status": null,
+        "w4_decision": null,
+        "exemption": null,
+        "w1": "NEW",
+        "route": "W3",
+        "w4_settings": null,
+        "w3_profile": {
+          "effort": "max",
+          "model": "gpt-6-luna",
+          "provider": null
+        },
+        "turns": [
+          {
+            "lane": "W1",
+            "round": "R1",
+            "status": "OK",
+            "model": "gpt-6-luna",
+            "effort": "high",
+            "input_tokens": 25797,
+            "output_tokens": 772
+          },
+          {
+            "lane": "W1",
+            "round": "R2",
+            "status": "OK",
+            "model": "gpt-6-luna",
+            "effort": "high",
+            "input_tokens": 3416,
+            "output_tokens": 404
+          },
+          {
+            "lane": "W2",
+            "round": "R1",
+            "status": "OK",
+            "model": "gpt-6-luna",
+            "effort": "high",
+            "input_tokens": 1158,
+            "output_tokens": 68
+          }
+        ],
+        "effects": [
+          [
+            "route_to_w3",
+            "RUNNING"
+          ]
+        ]
+      }
+    ],
+    "active_modes": [
+      [
+        "MU",
+        "FULL"
+      ],
+      [
+        "RKLB",
+        "FULL"
+      ],
+      [
+        "BE",
+        "FULL"
+      ],
+      [
+        "INTC",
+        "FULL"
+      ],
+      [
+        "NBIS",
+        "FULL"
+      ],
+      [
+        "COHR",
+        "FULL"
+      ],
+      [
+        "ONDS",
+        "FULL"
+      ],
+      [
+        "CEG",
+        "FULL"
+      ],
+      [
+        "SNOW",
+        "FULL"
+      ],
+      [
+        "IONQ",
+        "FULL"
+      ],
+      [
+        "COIN",
+        "FULL"
+      ],
+      [
+        "XENE",
+        "LIGHTWEIGHT"
+      ],
+      [
+        "PRAX",
+        "LIGHTWEIGHT"
+      ],
+      [
+        "RGNX",
+        "LIGHTWEIGHT"
+      ],
+      [
+        "CGEM",
+        "LIGHTWEIGHT"
+      ],
+      [
+        "SMMT",
+        "LIGHTWEIGHT"
+      ],
+      [
+        "SECZ",
+        "LIGHTWEIGHT"
+      ],
+      [
+        "UAMY",
+        "LIGHTWEIGHT"
+      ],
+      [
+        "USAR",
+        "LIGHTWEIGHT"
+      ],
+      [
+        "ALM",
+        "LIGHTWEIGHT"
+      ]
+    ]
+  }
+}

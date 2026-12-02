@@ -1,0 +1,31 @@
+{
+  "nonbusiness": true,
+  "production_case_created": false,
+  "model": "gpt-6-luna",
+  "effort": "xhigh",
+  "decision": "PASS",
+  "provider_usage": {
+    "input_tokens": 600,
+    "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_30m_tokens": 0,
+        "ttl_12h_tokens": 0
+      }
+    },
+    "output_tokens": 239,
+    "output_tokens_details": {
+      "reasoning_tokens": 173
+    },
+    "total_tokens": 839,
+    "service_tier": "fast",
+    "response_model": "gpt-6-luna",
+    "response_status": "completed",
+    "request_id": "req_4be5cea6841b49f288d8243730b26753",
+    "cache_ttl": "30m"
+  },
+  "input_tokens": 600,
+  "output_tokens": 239,
+  "response_id": "resp_0a6459793041fd51016b1099b1e6cc87d0bf486fc62649029c"
+}

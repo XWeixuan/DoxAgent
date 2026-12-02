@@ -1,0 +1,7 @@
+{
+  "role": "v2-control",
+  "observed_commit": "3afa97b931f56065a708d0df128a9bfdc59a23e2",
+  "image": "sha256:ffc6469b7efb8eca987e2249ced97a3a7faca27c29952c8c950fc7e6f272c295",
+  "inherits_w4_image": true,
+  "w4_file_hash_mismatches": []
+}
