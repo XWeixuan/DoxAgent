@@ -399,14 +399,19 @@
       ]
     },
     "corporate_ir_press_releases": {
-      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。",
+      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。",
       "entry_points": [
         "https://www.coinbase.com/blog/landing",
         "https://investor.coinbase.com/news/default.aspx",
         "https://insights.deribit.com/exchange-updates/",
         "https://investors.usare.com/news-events/news-releases",
         "https://usantimony.com/investors/",
-        "https://almonty.com/investors/market-announcements/"
+        "https://almonty.com/investors/market-announcements/",
+        "https://inventivapharma.com/investors/news-events/",
+        "https://live.euronext.com/en/listview/company-press-release/222127",
+        "https://ir.structuretx.com/press-releases",
+        "https://investors.absci.com/news-and-events/news-releases",
+        "https://ir.kodiak.com/news-releases"
       ],
       "listing": {
         "primary": [
@@ -2346,11 +2351,12 @@
       ]
     },
     "fda_release": {
-      "description": "FDA 官方医药监管信息，合并监测药品 Notable Approvals、CBER What’s New 和 Advisory Committee Calendar。会议日期与公告发布时间分别记录。医药、生物科技与医疗创新板块通用。",
+      "description": "FDA 官方医药监管信息，合并监测药品 Notable Approvals、CBER What’s New 和 Advisory Committee Calendar。会议日期与公告发布时间分别记录。医药、生物科技与医疗创新板块通用。 新增 Drug Safety Communications 药品安全通告，日期精度保留为日；沿用统一HTTP调度和正文补全。",
       "entry_points": [
         "https://www.fda.gov/drugs/news-events-human-drugs/notable-approvals-drugs",
         "https://www.fda.gov/vaccines-blood-biologics/news-events-biologics/whats-new-biologics",
-        "https://www.fda.gov/advisory-committees/advisory-committee-calendar"
+        "https://www.fda.gov/advisory-committees/advisory-committee-calendar",
+        "https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications"
       ],
       "listing": {
         "primary": [

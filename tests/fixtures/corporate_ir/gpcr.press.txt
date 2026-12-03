@@ -1,0 +1,93 @@
+<html><main><article class="clearfix node node--nir-news--nir-widget-list node--type-nir-news node--view-mode-nir-widget-list node--promoted">
+
+  
+
+    <div class="nir-widget--field">
+                        <div class="nir-widget--field nir-widget--news--headline">
+              <a href="/news-releases/news-release-details/structure-therapeutics-reports-third-quarter-2026-financial" hreflang="en">Structure Therapeutics Reports Third Quarter 2026 Financial Results and Recent Highlights</a>
+          </div>
+              
+              <div>
+          <div class="nir-widget--field nir-widget--news--teaser">
+            Phase 3 ACCOMPLISH-1 and ACCOMPLISH-2 registrational clinical trials of aleniglipron (oral small molecule GLP-1 receptor agonist) enrolling; topline data expected in 2H 2028 Additional aleniglipron data expected in Q4 2026 from supplementary body composition, type 2 diabetes and SWITCH studies
+          </div>
+        </div>
+          </div>
+
+    
+
+    
+
+
+    <div class="nir-widget--field--group llf-row">
+      <div class="llf-col-8">
+                  <div class="nir-widget--field nir-widget--news--date-time">
+            Nov 09, 2026
+          </div>
+        
+                  <div class="nir-widget--field nir-widget--news--addl-formats">
+
+                                        <div class="nir-widgets-file-link">
+    <a href="/node/8696/pdf" target="_blank"><span class="file-icon widget-file--application-pdf "></span>PDF Version</a>
+      </div>
+
+            
+          </div>
+              </div>
+      <div class="llf-col-4 llf-text-end llf-text-right">
+              </div>
+    </div>
+
+
+    
+</article>
+
+
+
+<article class="clearfix node node--nir-news--nir-widget-list node--type-nir-news node--view-mode-nir-widget-list node--promoted">
+
+  
+
+    <div class="nir-widget--field">
+                        <div class="nir-widget--field nir-widget--news--headline">
+              <a href="/news-releases/news-release-details/structure-therapeutics-participate-jefferies-global-healthcare" hreflang="en">Structure Therapeutics to Participate in the Jefferies Global Healthcare Conference</a>
+          </div>
+              
+              <div>
+          <div class="nir-widget--field nir-widget--news--teaser">
+            SAN FRANCISCO, Nov. 04, 2026 (GLOBE NEWSWIRE) -- Structure Therapeutics Inc. (NASDAQ: GPCR), a clinical-stage global biopharmaceutical company developing novel oral small molecule therapeutics for metabolic diseases, with a focus on chronic weight management, today announced that management will
+          </div>
+        </div>
+          </div>
+
+    
+
+    
+
+
+    <div class="nir-widget--field--group llf-row">
+      <div class="llf-col-8">
+                  <div class="nir-widget--field nir-widget--news--date-time">
+            Nov 04, 2026
+          </div>
+        
+                  <div class="nir-widget--field nir-widget--news--addl-formats">
+
+                                        <div class="nir-widgets-file-link">
+    <a href="/node/8681/pdf" target="_blank"><span class="file-icon widget-file--application-pdf "></span>PDF Version</a>
+      </div>
+
+            
+          </div>
+              </div>
+      <div class="llf-col-4 llf-text-end llf-text-right">
+              </div>
+    </div>
+
+
+    
+</article>
+
+
+
+</main></html>

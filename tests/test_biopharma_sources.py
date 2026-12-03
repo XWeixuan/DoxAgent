@@ -69,7 +69,7 @@ def test_only_two_sources_have_dates_and_entries_stay_grouped():
         "aes_abstract_search",
     }
     assert all(s.default_polling_config.target_interval_seconds == 20 for s in sources)
-    assert len(listing_recipes()["fda_release"]) == 3
+    assert len(listing_recipes()["fda_release"]) == 4
     assert len(listing_recipes()["akeso_press_releases"]) == 2
     assert len(listing_recipes()["stat_biotech_trials"]) == 2
     assert all("activation_window" not in s.model_dump() for s in sources)

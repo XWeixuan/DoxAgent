@@ -3,6 +3,7 @@
 import asyncio
 import html as html_stdlib
 import json
+from dataclasses import replace
 from datetime import datetime
 from urllib.parse import urlsplit
 
@@ -85,9 +86,9 @@ class IrBodyReader:
         try:
             result = await self._extract(job, record)
             if not result.attempts:
-                result.attempts = [FetchAttempt('direct', record.url,
+                result = replace(result, attempts=[FetchAttempt('direct', record.url,
                     request_started_at=e['request_started_at'], status_code=e.get('status_code'))
-                    for e in events if e.get('proof_basis') == 'TRANSPORT_SEND']
+                    for e in events if e.get('proof_basis') == 'TRANSPORT_SEND'])
             return result
         finally:
             REQUEST_ROLE.reset(role)
@@ -99,6 +100,9 @@ class IrBodyReader:
             raise ValueError("IR frozen body endpoint owner mismatch")
         if urlsplit(record.url).hostname not in spec.allowed_article_hosts:
             raise ValueError("IR body host not approved")
+        if spec.endpoint_id == 'iva.press':
+            from .biopharma import inventiva_body
+            return await inventiva_body(self, spec, job, record)
         if spec.parser_ref == 'usantimony' and urlsplit(record.url).path.lower().endswith('.pdf'):
             from ..fintech_body import pdf_text
             from doxagent.content_enrichment.quality import title_match

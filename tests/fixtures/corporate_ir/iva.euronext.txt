@@ -1,0 +1,21 @@
+<table><tr>
+                                                                                               <td class="rawmap views-field pl-0 views-field-field-company-pr-pub-datetime" headers="view-field-company-pr-pub-datetime-table-column"><span class="nowrap"> 23 Nov 2026</span> <br>
+<span class="nowrap"> 22:05 CET</span>          </td>
+                                                                                                       <td headers="view-field-company-name-table-column" class="views-field pl-0 views-field-field-company-name">INVENTIVA          </td>
+                                                                                                                       <td headers="view-title-table-column" class="views-field pl-0 views-field-title"><a href="" class="standardRightCompanyPressRelease" data-node-nid="12925547" data-toggle="modal" data-target="#standardRightCompanyPressRelease">
+Inventiva Reports Unaudited 2026 Third Quarter Financial Results¹
+        </a>          </td>
+                                                                                                       <td headers="view-field-icb-table-column" class="views-field pl-0 views-field-field-icb">20103010 Biotechnology          </td>
+                                                                                                       <td headers="view-field-company-press-releases-table-column" class="views-field pl-0 views-field-field-company-press-releases">Other subject          </td>
+                      </tr>
+          <tr>
+                                                                                               <td class="rawmap views-field pl-0 views-field-field-company-pr-pub-datetime" headers="view-field-company-pr-pub-datetime-table-column"><span class="nowrap"> 23 Nov 2026</span> <br>
+<span class="nowrap"> 22:05 CET</span>          </td>
+                                                                                                       <td headers="view-field-company-name-table-column" class="views-field pl-0 views-field-field-company-name">INVENTIVA          </td>
+                                                                                                                       <td headers="view-title-table-column" class="views-field pl-0 views-field-title"><a href="" class="standardRightCompanyPressRelease" data-node-nid="12925548" data-toggle="modal" data-target="#standardRightCompanyPressRelease">
+Inventiva publie ses informations financières non auditées du 3ème trimestre 2026¹
+        </a>          </td>
+                                                                                                       <td headers="view-field-icb-table-column" class="views-field pl-0 views-field-field-icb">20103010 Biotechnology          </td>
+                                                                                                       <td headers="view-field-company-press-releases-table-column" class="views-field pl-0 views-field-field-company-press-releases">Other subject          </td>
+                      </tr>
+          </table>

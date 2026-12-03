@@ -4,6 +4,7 @@ from .schema import IrEndpointSpec
 from .snowflake import LISTING_URL as SNOW_LISTING_URL, HOST as SNOW_API_HOST
 from .coinbase import Q4_URL as COIN_Q4_URL, CMS_URL as COIN_CMS_URL
 from ..securities_sources import SECZ_IR
+from .biopharma import INVENTIVA_API, EURONEXT_PAGE
 
 
 def initial_endpoints():
@@ -152,6 +153,28 @@ def initial_endpoints():
         )
         for k, t, n, u, m, p, h in rows
     ]
+    specs.extend([
+        IrEndpointSpec(endpoint_id=t.lower()+'.press', owner_ticker=t, display_name=n,
+                       entry_url=u, method='html', parser_ref='nir', allowed_article_hosts=[h],
+                       target_interval_seconds=2,
+                       parser_parameters={'http_route':'direct','http_method':'POST'})
+        for t,n,u,h in [
+            ('GPCR','Structure Therapeutics Press Releases','https://ir.structuretx.com/press-releases','ir.structuretx.com'),
+            ('ABSI','Absci News Releases','https://investors.absci.com/news-and-events/news-releases','investors.absci.com'),
+            ('KOD','Kodiak Sciences News Releases','https://ir.kodiak.com/news-releases','ir.kodiak.com'),
+        ]
+    ])
+    specs.extend([
+        IrEndpointSpec(endpoint_id='iva.press', owner_ticker='IVA', display_name='Inventiva Official Press Releases',
+                       entry_url=INVENTIVA_API, method='json', parser_ref='biopharma',
+                       allowed_article_hosts=['inventivapharma.com'], target_interval_seconds=5,
+                       parser_parameters={'http_route':'direct'}),
+        IrEndpointSpec(endpoint_id='iva.euronext', owner_ticker='IVA', display_name='Euronext Inventiva Company Press Releases',
+                       entry_url=EURONEXT_PAGE, method='html', parser_ref='biopharma',
+                       allowed_article_hosts=['live.euronext.com'], target_interval_seconds=5,
+                       date_timezone='Europe/Paris',
+                       parser_parameters={'http_route':'de-standard-1','http_method':'POST'}),
+    ])
     specs = [
         s.model_copy(update={"fallback_urls": ["https://investors.rocketlabcorp.com/news"]})
         if s.endpoint_id == "rklb.ir"

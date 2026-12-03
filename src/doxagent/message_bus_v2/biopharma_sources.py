@@ -15,6 +15,7 @@ from .schema import (
 from .technology_sources import TechnologySource
 
 TICKERS = ("XENE", "RGNX", "PRAX", "CGEM", "SMMT")
+EXPANSION_TICKERS = ("IVA", "KOD", "ABSI", "GPCR")
 FDA_CALENDAR = "https://www.fda.gov/datatables-json/advisory-committee-calendar-json"
 AES_EMBED = (
     "https://fuse.fusesearch.app/api/1/views/fgjcnalwpsvtsmopnhsw.js"
@@ -41,12 +42,13 @@ class BiopharmaSource(TechnologySource):
 CATALOG = (
     BiopharmaSource(
         "fda_release",
-        "FDA / Approvals, Biologics & Advisory Calendar",
+        "FDA / Approvals, Biologics, Advisory Calendar & Safety",
         "fda.gov",
         (
             "https://www.fda.gov/drugs/news-events-human-drugs/notable-approvals-drugs",
             "https://www.fda.gov/vaccines-blood-biologics/news-events-biologics/whats-new-biologics",
             "https://www.fda.gov/advisory-committees/advisory-committee-calendar",
+            "https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications",
         ),
         TICKERS,
         parser="bio_fda",
@@ -194,7 +196,7 @@ def listing_recipes():
             method = "GET"
             url = u
             if s.source_id == "fda_release":
-                parser = ("bio_fda_approvals", "bio_fda_biologics", "bio_fda_calendar")[i]
+                parser = ("bio_fda_approvals", "bio_fda_biologics", "bio_fda_calendar", "bio_fda_safety")[i]
                 url = FDA_CALENDAR if i == 2 else u
                 # The two public Drupal pages now stall on POST. GET with a
                 # cadence bucket keeps the same entry coverage and fresh checks.
@@ -218,7 +220,7 @@ def listing_recipes():
                     s.route,
                     s.transport,
                     method=method,
-                    fresh_query=s.source_id == 'fda_release' and i < 2,
+                    fresh_query=s.source_id == 'fda_release' and i != 2,
                     rss_fallback=False,
                     cache_diagnostic_only=True,
                 )
@@ -232,12 +234,25 @@ def subscription_ids(sources, ticker):
     import json
     from pathlib import Path
 
-    if ticker not in TICKERS:
+    if ticker not in (*TICKERS, *EXPANSION_TICKERS):
         return None
     metadata = json.loads(
         Path(__file__).with_name("source_catalog.json").read_text(encoding="utf-8")
     )["sources"]
     approved = {s.source_id for s in CATALOG if ticker in s.tickers}
+    if ticker in EXPANSION_TICKERS:
+        approved = {"corporate_ir_press_releases", "endpoints_biopharma", "fda_release",
+                    "fiercebiotech_biotech", "stat_biotech_trials"}
+        excluded = {"investing_ticker_news", "investorshub_ticker_news",
+                    "reuters_site_search", "yahoo_finance_news"}
+        if ticker not in {"GPCR", "KOD"}:
+            excluded.add("barrons_ticker_news")
+        approved.update(source.source_id for source in sources
+                        if source.enabled and source.delivery_mode == "production"
+                        and metadata.get(source.source_id, {}).get("applicability") == "GLOBAL"
+                        and source.source_id not in excluded
+                        and (source.source_id != "newswire_rss" or source.default_parameters.get("rss_urls")))
+        return approved
     for source in sources:
         entry = metadata.get(source.source_id, {})
         if not source.enabled or entry.get("applicability") != "GLOBAL":

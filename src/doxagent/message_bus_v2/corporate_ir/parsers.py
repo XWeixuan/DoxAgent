@@ -44,7 +44,10 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
     url = url or spec.entry_url
     rows = []
     next_url = None
-    if spec.parser_ref == 'materials':
+    if spec.parser_ref == 'biopharma':
+        from .biopharma import rows as biopharma_rows
+        rows = biopharma_rows(spec, raw)
+    elif spec.parser_ref == 'materials':
         from .materials import listing_rows
         rows = listing_rows(spec,raw)
     elif spec.parser_ref in {'coinbase_q4','coinbase_blog','deribit'}:
@@ -127,6 +130,14 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
                 links=card.xpath('.//a[contains(@href,"/news-releases/news-release-details/")]')
                 names=card.xpath('.//*[contains(@class,"nir-widget--news--headline")]')
                 dates=card.xpath('.//*[contains(@class,"nir-widget--news--date-time")]|.//*[contains(concat(" ",@class," ")," label ")]')
+                if not dates and card.xpath('.//span[@class="press-date"]'):
+                    days = card.xpath('.//span[@class="press-date"]')
+                    years = card.xpath('.//span[@class="press-year"]')
+                    if years and links:
+                        stamp = datetime.strptime(text(days[0]) + ' ' + text(years[0]), '%d %b / %y')
+                        name=text(names[0]) if names else text(links[0])
+                        rows.append((name,links[0].get('href'),stamp.date().isoformat(),False,'','',None))
+                    continue
                 if links and dates:
                     name=text(names[0]) if names else next((text(n) for n in links if text(n)), '')
                     rows.append((name,links[0].get('href'),text(dates[0]),False,'','',None))
@@ -222,7 +233,8 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
                 "acquisition_method": spec.method,
                 "feed_url": url,
                 "time_origin": date,
-                "publication_time_precision": "exact" if basis == "EXACT" else "day",
+                "publication_time_precision": ("minute" if spec.endpoint_id == "iva.euronext"
+                                               else "exact" if basis == "EXACT" else "day"),
                 "ir_body_field": field,
             },
         )

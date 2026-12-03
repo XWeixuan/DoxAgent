@@ -93,7 +93,7 @@ def parse_listing(recipe, raw, now):
             rows[m.url] = m
         return m
 
-    if recipe.parser in {"bio_fda_approvals", "bio_fda_biologics"}:
+    if recipe.parser in {"bio_fda_approvals", "bio_fda_biologics", "bio_fda_safety"}:
         tables = doc.xpath("//main//table")
         if not tables:
             raise ValueError("fda_table_missing")
@@ -102,7 +102,8 @@ def parse_listing(recipe, raw, now):
             links = tr.xpath(".//a[@href]")
             if not links:
                 continue
-            dates = [text(c) for c in cells if re.fullmatch(r"\d{1,2}/\d{1,2}/\d{4}", text(c))]
+            dates = [text(c).replace("-", "/") for c in cells
+                     if re.fullmatch(r"\d{1,2}[/-]\d{1,2}[/-]\d{4}", text(c))]
             if not dates:
                 continue
             for a in links:
