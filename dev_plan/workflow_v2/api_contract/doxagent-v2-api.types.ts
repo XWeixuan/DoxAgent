@@ -794,6 +794,7 @@ export interface AvailableSourceDetail extends AvailableSource { defaults: Bindi
 export interface BindSourceRequest { source_id: Id; source_version: Count; configuration: BindingEditable }
 export interface MutationReceipt { binding_id: Id; binding_version: Count; removed: boolean; updated_at: Instant }
 export interface RuntimeMetrics {
+  w4_pass_cases?: Metric; w4_drop_cases?: Metric; w4_pass_ratio?: Metric;
   related_cases?: Metric; long_w3_cases?: Metric; non_model_mean_seconds?: Metric;
   processed_cases: Metric; hot_path_mean_seconds: Metric; w3_mean_seconds: Metric;
   new_cases: Metric; old_cases: Metric; hit_cases: Metric; hit_case_ratio: Metric;
@@ -801,6 +802,8 @@ export interface RuntimeMetrics {
 }
 export type FirstRoundTag = "FIRST_ROUND_TRADE" | "POLICY_RELATED_EVENT" | "SUSPECTED_DUPLICATE_HIT";
 export interface CaseSummary {
+  /** Successful W4 model verdict; not the W1 route or source exemption. */
+  w4_decision?: "PASS" | "DROP" | null;
   running_mode?: RunningMode;
   runtime_tags?: ("LONG_W3_DECISION")[];
   w3_model_seconds?: number | null; non_model_seconds?: number | null;

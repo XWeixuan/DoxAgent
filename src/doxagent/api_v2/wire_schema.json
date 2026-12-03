@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "source_sha256": "85bee82f6b56254063a32bd7e12e03e52aa9814134829c0256d6ca69a45f9d08",
+  "source_sha256": "eabb90ca9e31feab18098ea79760a8d82889bdc2099c68c3951100237e067237",
   "$defs": {
     "Id": {
       "type": "string"
@@ -7790,6 +7790,15 @@
     "RuntimeMetrics": {
       "type": "object",
       "properties": {
+        "w4_pass_cases": {
+          "$ref": "#/$defs/Metric"
+        },
+        "w4_drop_cases": {
+          "$ref": "#/$defs/Metric"
+        },
+        "w4_pass_ratio": {
+          "$ref": "#/$defs/Metric"
+        },
         "related_cases": {
           "$ref": "#/$defs/Metric"
         },
@@ -7847,6 +7856,18 @@
     "CaseSummary": {
       "type": "object",
       "properties": {
+        "w4_decision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "PASS",
+            "DROP",
+            null
+          ],
+          "description": "Successful W4 model verdict; not the W1 route or source exemption."
+        },
         "running_mode": {
           "$ref": "#/$defs/RunningMode"
         },

@@ -12,6 +12,9 @@ import "../../src/business.css";
 import "../../src/refinement.css";
 
 const runtime = createRuntime(createTestAuth());
+const fixtureParams = new URLSearchParams(location.search);
+const w4Fixture = fixtureParams.has("w4");
+const w4Empty = fixtureParams.has("empty");
 const now = new Date().toISOString();
 const meta = {
   contract_version: "2.0.0-draft.2",
@@ -30,6 +33,13 @@ const context = (view: string, expired = false) => ({
   data: {
     ...wire.context(period),
     page: "RUNTIME",
+    ...(w4Fixture
+      ? {
+          activation: wire.resource({
+            running_mode: fixtureParams.has("full") ? "FULL" : "LIGHTWEIGHT",
+          }),
+        }
+      : {}),
     ticker: "SNOW",
     view_id: view,
     expires_at: new Date(Date.now() + (expired ? -1000 : 900000)).toISOString(),
@@ -64,9 +74,24 @@ const metricNames = [
 const metrics = (count: number) => ({
   meta,
   data: wire.resource(
-    Object.fromEntries(
-      metricNames.map((name) => [name, wire.metric(name, String(count))]),
-    ),
+    Object.fromEntries([
+      ...metricNames.map((name) => [name, wire.metric(name, String(count))]),
+      ...["w4_pass_cases", "w4_drop_cases", "w4_pass_ratio"].map((name, i) => [
+        name,
+        {
+          ...wire.metric(name, ["3", "2", "0.6"][i]),
+          ...(w4Empty
+            ? {
+                current: {
+                  state: "NOT_RECORDED",
+                  value: null,
+                  reason: "NOT_RECORDED",
+                },
+              }
+            : {}),
+        },
+      ]),
+    ]),
   ),
 });
 const graph = (view: string, items: CaseSummary[]) => ({
@@ -110,6 +135,11 @@ const rows: CaseSummary[] = Array.from({ length: 5 }, (_, i) => ({
   stream_item_id: `stream-${i}`,
   member_count: 1,
 }));
+if (w4Fixture) {
+  rows[0].w4_decision = "DROP";
+  rows[0].final_novelty = wire.value("NEW");
+  rows[1].w4_decision = "PASS"; // Still W1 OLD / ARCHIVE.
+}
 const calls: string[] = [];
 Object.assign(window, { runtimeRenewalCalls: calls });
 let serial = 0;
@@ -119,7 +149,13 @@ runtime.api.request = (async (name: string, path: string) => {
   const view = new URL(path, location.origin).searchParams.get("view_id")!;
   if (!view.startsWith("fresh-"))
     throw new ApiFailure("VIEW_EXPIRED", "快照已过期，请手动刷新。", 410);
-  if (name === "Cases") return page(view, rows);
+  if (name === "Cases")
+    return page(
+      view,
+      new URL(path, location.origin).searchParams.get("result") === "W4_DROP"
+        ? rows.filter((r) => r.w4_decision === "DROP")
+        : rows,
+    );
   if (name === "RuntimeMetrics") return metrics(5);
   if (name === "Graph") return graph(view, rows);
   throw new Error(`Unexpected fixture request: ${name}`);

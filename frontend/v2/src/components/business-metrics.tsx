@@ -68,12 +68,13 @@ export function MetricStrip({
     current?: boolean;
     money?: boolean;
     secondary?: Metric;
+    passRatio?: Metric;
   }[];
   period: Period;
 }) {
   return (
     <div className="business-metrics">
-      {items.map(({ label, metric, current, money, secondary }) => (
+      {items.map(({ label, metric, current, money, secondary, passRatio }) => (
         <article key={label} data-current={current || undefined}>
           <span>
             {(() => {
@@ -123,7 +124,9 @@ export function MetricStrip({
                       (v) =>
                         decimal(new Decimal(v).mul(100).toString(), 1) + "%",
                     )
-                  : metricText(metric, money)}
+                  : passRatio && metric.current.state !== "AVAILABLE"
+                    ? "—"
+                    : metricText(metric, money)}
                 {secondary && (
                   <>
                     {" "}
@@ -135,7 +138,9 @@ export function MetricStrip({
                             decimal(new Decimal(v).mul(100).toString(), 1) +
                             "%",
                         )
-                      : metricText(secondary)}
+                      : passRatio && secondary.current.state !== "AVAILABLE"
+                        ? "—"
+                        : metricText(secondary)}
                   </>
                 )}
               </strong>
@@ -143,13 +148,24 @@ export function MetricStrip({
           )}
           <MetricNote metric={metric} />
           <div className="metric-comparisons">
-            {!current && period !== "ALL" && (
+            {passRatio && (
+              <span title="成功模型判定的 PASS ÷ (PASS + DROP)；含 W1 OLD，不含来源豁免、技术失败或未完成判定。">
+                PASS 比例{" "}
+                {passRatio.current.state === "AVAILABLE"
+                  ? decimal(
+                      new Decimal(passRatio.current.value).mul(100).toString(),
+                      1,
+                    ) + "%"
+                  : "—"}
+              </span>
+            )}
+            {!passRatio && !current && period !== "ALL" && (
               <Comparison
                 label={secondary ? label.split(" / ")[0] : undefined}
                 metric={metric}
               />
             )}
-            {secondary && !current && period !== "ALL" && (
+            {!passRatio && secondary && !current && period !== "ALL" && (
               <Comparison label={label.split(" / ")[1]} metric={secondary} />
             )}
           </div>

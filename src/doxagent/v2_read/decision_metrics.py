@@ -16,6 +16,20 @@ def span_union(intervals, start, end):
     return sum((b - a).total_seconds() for a, b in merged)
 
 
+def w4_projection(native, summary, ticker):
+    """Two per-Case buckets; successful model verdicts only, independent of W1."""
+    if native.get("version_pin", {}).get("running_mode") != "LIGHTWEIGHT":
+        return summary, []
+    decision = (native.get("w4_result") or {}).get("decision")
+    if native.get("w4_status") != "OK" or decision not in {"PASS", "DROP"}:
+        decision = None
+    summary = {**summary, "w4_decision": decision}
+    counts = [dict(metric="w4_" + verdict.lower() + "_cases", ticker=ticker,
+                   entity=summary["case_id"], day=summary["semantic_day"], value=int(decision == verdict))
+              for verdict in ("PASS", "DROP")]
+    return summary, counts
+
+
 def project(store, ticker, summary, incoming):
     cid = summary["case_id"]
     native = store.get("native:runtime_v2_cases", ticker, cid) or {}
@@ -118,4 +132,5 @@ def project(store, ticker, summary, incoming):
         dict(metric=k, ticker=ticker, entity=cid, day=summary["semantic_day"], value=v)
         for k, v in values.items()
     ]
-    return summary, tag, counts
+    summary, w4_counts = w4_projection(native, summary, ticker)
+    return summary, tag, counts + w4_counts

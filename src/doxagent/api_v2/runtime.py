@@ -12,6 +12,7 @@ from .errors import ApiFailure
 
 
 RUNTIME_METRICS = (
+            "w4_pass_cases", "w4_drop_cases",
             "processed_cases",
             "new_cases",
             "old_cases",
@@ -46,6 +47,7 @@ def runtime_metrics_data(store, ticker, view, service=None):
     values = {
         name: service.metric(name, [ticker], view["seq"], days=days, previous_days=previous)
         for name in (
+            "w4_pass_cases", "w4_drop_cases",
             "processed_cases",
             "new_cases",
             "old_cases",
@@ -72,6 +74,26 @@ def runtime_metrics_data(store, ticker, view, service=None):
             unit=unit,
             comparison_applicable=period["comparison_applicable"],
         )
+    # Count zeros are meaningful once either successful verdict is present.
+    from decimal import Decimal
+    from .dto import available, coverage, missing
+    from doxagent.v2_read.metrics import compare, decimal_text
+    ratios = []
+    for window, field in ((days, "current"), (previous, "previous")):
+        counts = [service.value("w4_" + name + "_cases", [ticker], view["seq"], days=window)
+                  for name in ("pass", "drop")] if field == "current" or window else [Decimal(0), Decimal(0)]
+        total = sum(counts)
+        for name, count in zip(("pass", "drop"), counts):
+            values["w4_" + name + "_cases"][field] = available(decimal_text(count)) if total else missing()
+        ratios.append(counts[0] / total if total else None)
+    values["w4_pass_ratio"] = dict(
+        metric_id="w4_pass_ratio", unit="RATIO",
+        current=available(decimal_text(ratios[0])) if ratios[0] is not None else missing(),
+        previous=available(decimal_text(ratios[1])) if ratios[1] is not None else missing(),
+        change_pct=compare(*ratios, applicable=period["comparison_applicable"]),
+        current_coverage=coverage(), previous_coverage=coverage() if previous else None,
+        provisional=False,
+    )
     return values
 
 
@@ -118,7 +140,7 @@ def install(app: FastAPI) -> None:
             "POLICY_RELATED_EVENT",
             "SUSPECTED_DUPLICATE_HIT",
             "POLICY_HIT",
-            "POLICY_RECALLED", "LONG_W3_DECISION",
+            "POLICY_RECALLED", "LONG_W3_DECISION", "W4_DROP",
             "FAILURE",
         }:
             raise ApiFailure("VALIDATION_FAILED", 422)

@@ -10,6 +10,8 @@ import type {
   GraphEdge,
   NodeId,
   CaseSummary,
+  RuntimeMetrics,
+  Metric,
   Response,
   Resource,
   Page,
@@ -29,6 +31,7 @@ import {
 } from "@/components/business-metrics";
 import { Module, Notice } from "@/components/state";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import CaseDetails from "./runtime-case";
 import {
@@ -53,9 +56,22 @@ export const nodeNames: Record<NodeId, string> = {
 const resultNames = {
   ...nodeNames,
   BADCASE: "历史 Badcase",
+  W4_DROP: "W4 DROP",
   LONG_W3_DECISION: "长研判耗时",
   SUSPECTED_DUPLICATE_HIT: "疑似重复命中",
 };
+function w4MetricItem(metrics: RuntimeMetrics) {
+  const empty: Metric = {
+    ...metrics.hit_cases,
+    current: { state: "NOT_RECORDED", value: null, reason: "NOT_RECORDED" },
+  };
+  return {
+    label: "W4 PASS / DROP",
+    metric: metrics.w4_pass_cases ?? empty,
+    secondary: metrics.w4_drop_cases ?? empty,
+    passRatio: metrics.w4_pass_ratio ?? empty,
+  };
+}
 export default function RuntimePage() {
   const { ticker = "" } = useParams();
   const [p, setP] = useSearchParams();
@@ -393,11 +409,13 @@ function RuntimeBody({
                 metric: m.new_cases,
                 secondary: m.old_cases,
               },
-              {
-                label: "Policy 命中 / 相关（数量）",
-                metric: m.hit_cases,
-                secondary: m.related_cases,
-              },
+              context.data.activation.data?.running_mode === "LIGHTWEIGHT"
+                ? w4MetricItem(m)
+                : {
+                    label: "Policy 命中 / 相关（数量）",
+                    metric: m.hit_cases,
+                    secondary: m.related_cases,
+                  },
               ...(m.long_w3_cases
                 ? [{ label: "长研判耗时", metric: m.long_w3_cases }]
                 : []),
@@ -517,6 +535,7 @@ function RuntimeBody({
                 {(
                   [
                     "ARCHIVE",
+                    "W4_DROP",
                     "EVENT_DISCOVERY",
                     "FIRST_ROUND_TRADE",
                     "POLICY_RELATED_EVENT",
@@ -999,6 +1018,7 @@ function CaseResults({ row: c }: { row: CaseSummary }) {
           {c.result_settled ? "结果未记录" : "尚未形成结果"}
         </span>
       )}
+      {c.w4_decision === "DROP" && <Badge variant="outline">W4 DROP</Badge>}
       {[...(c.first_round_tags ?? []), ...(c.runtime_tags ?? [])].map((tag) => (
         <span className="domain-tag" key={tag}>
           {resultNames[tag]}

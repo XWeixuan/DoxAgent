@@ -954,6 +954,8 @@ class ReadStore:
         if result in {"FIRST_ROUND_TRADE", "POLICY_RELATED_EVENT", "SUSPECTED_DUPLICATE_HIT"} and kind == "case":
             where.append("EXISTS (SELECT 1 FROM json_each(objects.payload,'$.first_round_tags') WHERE value=?)")
             params.append(result)
+        elif result == "W4_DROP" and kind == "case":
+            where.append("json_extract(objects.payload,'$.w4_decision')='DROP'")
         elif result == "LONG_W3_DECISION" and kind == "case":
             where.append("objects.id IN (SELECT tagged.id FROM objects tagged WHERE tagged.kind='case_tag' AND tagged.ticker=? AND tagged.parent='LONG_W3_DECISION' AND tagged.valid_from<=? AND (tagged.valid_to IS NULL OR tagged.valid_to>?))")
             params.extend([ticker,seq,seq])
