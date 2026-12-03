@@ -347,7 +347,10 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
         finally:
             if not reserved:
                 slots.release()
-            if getattr(identity, "execution_mode", "identity") == "public_identity":
+            if (getattr(identity, "execution_mode", "identity") == "public_identity"
+                    and not request.recipe_parameters.get("_maintenance_canary")):
+                # A maintenance probe shares an identity with a human-owned tab.
+                # Its Owner, not per-request public cleanup, releases that tab.
                 handle = self.workers.workers.get(identity.identity_id)
                 warm_body = (_warm_public_body(identity) and response is not None
                              and response.stage_timings.get("body_page_retained")==1)

@@ -165,9 +165,14 @@ def test_durable_body_order_uses_ready_age_instead_of_reassigned_due_time(tmp_pa
         assert row[0]==row[1]
 
 
-@pytest.mark.parametrize('scope,retained,stops',[
-    ('publisher:newsfile',1,0),('publisher:newsfile',0,1),('publisher:other',1,1)])
-async def test_only_verified_newsfile_body_survives_public_work_complete(monkeypatch,scope,retained,stops):
+@pytest.mark.parametrize('scope,retained,maintenance,status,stops',[
+    ('publisher:newsfile',1,False,200,0),('publisher:newsfile',0,False,200,1),
+    ('publisher:other',1,False,200,1),('publisher:ft',0,False,200,1),
+    ('publisher:ft',0,True,200,0),('publisher:ft',0,True,403,0),
+    ('publisher:ft',0,True,0,0)])
+async def test_public_work_cleanup_preserves_maintenance_and_verified_newsfile_body(
+    monkeypatch,scope,retained,maintenance,status,stops
+):
     from contextvars import ContextVar
     from doxagent.site_strategy import worker_runtime as module
     from doxagent.site_strategy.runtime import RuntimeResponse
@@ -178,11 +183,17 @@ async def test_only_verified_newsfile_body_survives_public_work_complete(monkeyp
     runtime.workers=SimpleNamespace(command=AsyncMock(return_value={}),workers={
         'public':SimpleNamespace(stage='IDLE',pending={})})
     runtime.browser_runtimes=SimpleNamespace(stop_identity=AsyncMock())
-    response=RuntimeResponse(200,'https://example.test/article',{},stage_timings={'body_page_retained':retained})
+    response=RuntimeResponse(status,'https://example.test/article',{},stage_timings={'body_page_retained':retained})
     monkeypatch.setattr(module,'decode_response',lambda _:response)
     identity=SimpleNamespace(identity_id='public',execution_mode='public_identity',owner_scope_id=scope,
-                             runtime_kind=BrowserRuntimeKind.MANAGED_PLAYWRIGHT)
-    request=AccessRequest(operation_id='body:test',url=response.final_url,purpose=SitePurpose.BODY,mode=AccessMode.BROWSER,remaining_budget_ms=1000)
-    await runtime._browser(request,SimpleNamespace(model_dump=lambda **_:{}),identity,None)
+                             runtime_kind=BrowserRuntimeKind.EXTERNAL_CHROME if scope=='publisher:ft' else BrowserRuntimeKind.MANAGED_PLAYWRIGHT)
+    request=AccessRequest(operation_id='body:test',url=response.final_url,purpose=SitePurpose.BODY,mode=AccessMode.BROWSER,remaining_budget_ms=1000,
+                         recipe_parameters={'_maintenance_canary':True} if maintenance else {})
+    if status:
+        await runtime._browser(request,SimpleNamespace(model_dump=lambda **_:{}),identity,None)
+    else:
+        runtime.workers.command.side_effect=TimeoutError()
+        with pytest.raises(TimeoutError):
+            await runtime._browser(request,SimpleNamespace(model_dump=lambda **_:{}),identity,None)
     assert runtime.browser_runtimes.stop_identity.await_count==stops
     assert runtime._business_slots._value==4

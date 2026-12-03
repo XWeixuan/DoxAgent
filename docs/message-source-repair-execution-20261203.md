@@ -1,6 +1,6 @@
 # 消息源分批修复执行记录
 
-2026-12-03，北京时间。进行中，尚未全部完成。
+执行时间跨北京时间2026-12-03—12-04。除特别注明外，下文时间为UTC。完整状态与尚未通过项在最终结论单列。
 
 ## 第一批 P0：SNOW、FT列表与Newswire全族
 
@@ -106,3 +106,64 @@ be64cd198经现有组件Owner于UTC15:06:34–15:07:26发布Collector/Bus/Initia
 - 针对两条路径补Age90/86400秒，以及旧validation+cache.error诊断形状的有效200回归；真实403/429、Challenge、非法身份、分页/空头异常继续失败。109项相关检查通过；不设计新缓存、重试或防漏扫描。
 
 FT、S&P、Bloomberg尚不能宣称长期稳定全文可采。Bloomberg Age补齐的发布/自然验证收据在最终状态中单列。
+
+### FT维护页丢失的独立本地根因
+
+同URL维护验证未通过时，Owner报告session_closed=false，但紧接着Supervisor显示原浏览器已经不存在，之后CLOSE_LOGIN只能按original_page_lost收尾。代码确认：verify_scope_session走既有probe_recovery，已携带_maintenance_canary；WorkerRuntime却将public_identity普通业务的publisher_work_complete立即停机也作用于该验证，连同人工原页一起停止。**这是本地生命周期错误，与付费稿是否有权限是两件事。**
+
+局部修复仅让维护canary免于普通请求的立即停机，由既有维护Owner和生命周期收尾；普通采集仍立即释放，不改FT为always_on、不加新Profile/服务/查询。成功、403、执行超时均覆盖；容量正常归还、Newsfile原暖正文例外保留。46项相关检查通过，发布前worker_runtime与生产基线字节一致。已记录FT待人工登录页、Bloomberg原Challenge页的Native实例/target均在现场，为窄发布前后保留证明；不会用该修复宣称付费正文已恢复。
+
+## 正式十分钟逐源指标（UTC15:09–15:19）
+
+计数为ticker/unit回执，共享分发的19条不是19次独立网络请求；截止后完成者单列为边界在途，不计失败。实际刷新按每ticker/unit有效列表的实际接收时间相邻间隔计算；不是只读配置周期。
+
+|源|有效回执|失败回执|边界在途|实际刷新均值/P95（秒）|
+|---|---:|---:|---:|---|
+|canary_media|60|0|0|20.002/20.410|
+|ans_nuclear_newswire|30|0|0|19.992/20.651|
+|cointelegraph_crypto|90|0|0|20.003/20.261|
+|nist_news|120|0|0|20.003/20.317|
+|finnhub_company_news|379|0|1|30.002/30.318|
+|shephard_uncrewed|30|0|0|20.008/20.406|
+|taiho_press_releases|30|0|0|20.004/20.256|
+|corporate_ir_press_releases|7454|0|9|1.927/4.992|
+|investing_ticker_news|298|0|2|29.994/30.747|
+|financial_times_massive|570|0|0|20.006/20.410|
+|prnewswire_massive|380|0|0|30.004/33.311|
+|businesswire_massive|361|19|0|31.589/60.871|
+|globenewswire_massive|760|0|0|30.059/37.361|
+|access_newswire_massive|380|0|0|30.031/30.862|
+|tmx_newsfile_massive|380|0|0|30.010/30.331|
+|google_news_search_rss|465|14|1|21.866/20.492|
+|quantum_zeitgeist|50|0|0|60.038/61.996|
+|ibkr_news|564|3|0|19.916/22.056|
+|investorshub_ticker_news|296|1|3|30.122/34.207|
+|doe_critical_minerals|90|0|0|20.012/20.809|
+|barrons_ticker_news|447|0|3|20.001/20.804|
+
+重点行业入口全部无失败；IR24入口无失败，SNOW刷新均值1.999659秒/P95 2.271616秒，RKLB Updates 2.000050秒/P95 2.274996秒。IR跨不同入口合并的P95约4.992秒受原有不同周期影响，不等同于SNOW/RKLB回退。BW19条失败实际是一轮共享网络超时，随后恢复；Google14个真实429按既有冷却恢复，IBKR3次SDK请求超时、IHub1次准入排队仍如实计入。Quantum窗口内无失败，但统计之后又有一次限流状态，不能以窗口无失败宣称永不429。
+
+### 自然新文章的BODY与实时首发
+
+以下按首次建文章台账的owner源分组；跨源同URL合并后不重复算BODY。初次BODY只计实际有请求/结果时间的样本；Feed自带全文没有虚构0秒请求。首发端到端仅计已PUBLISHED、realtime、非bootstrap、时间EXACT且发现距标注发布不超过30分钟的稿；未发布、日期级、权限阻塞或无新稿都不是0秒。样本稀少，不用小样本P95承诺长期SLO。
+
+|源|新文章/当前结果|首次BODY均值/P95秒（n）|BODY启动前均值/P95秒|实时首发端到端均值/P95秒（n）|发现→Bus均值/P95秒|
+|---|---|---|---|---|---|
+|prnewswire_massive|8; FULL:8|0.392/0.706 (8)|2.299/4.276|NA/NA (0)|NA/NA|
+|globenewswire_massive|16; FULL:16|NA/NA (0)|NA/NA|NA/NA (0)|NA/NA|
+|x_official_posts|1; NOT_APPLICABLE:1|NA/NA (0)|NA/NA|6.238/6.238 (1)|1.028/1.028|
+|tomshardware_rss|1; FULL:1|1.189/1.189 (1)|1.182/1.182|NA/NA (0)|NA/NA|
+|businesswire_massive|14; FULL:11, PARTIAL:3|1.326/2.628 (14)|1.608/4.160|NA/NA (0)|NA/NA|
+|dcd_infrastructure_rss|2; FULL:2|0.719/0.898 (2)|2.371/2.818|108.023/164.828 (2)|3.431/4.110|
+|google_news_search_rss|8; SHORT_FULL:1, NOT_APPLICABLE:2, FULL:3, UNAVAILABLE:2|3.293/10.272 (4)|2.356/3.446|341.369/635.318 (4)|6.969/13.979|
+|investing_ticker_news|3; FULL:3|4.089/4.548 (3)|4.020/7.463|103.301/218.586 (3)|8.429/12.310|
+|yahoo_finance_news|6; FULL:5, UNAVAILABLE:1|2.592/11.930 (6)|1.179/1.857|539.363/539.363 (1)|4.200/13.258|
+|bloomberg_massive|2; UNAVAILABLE:2|NA/NA (0)|NA/NA|NA/NA (0)|NA/NA|
+|thedefiant_fintech_regulation|1; UNAVAILABLE:1|0.890/0.890 (1)|1.948/1.948|NA/NA (0)|NA/NA|
+|tmx_newsfile_massive|1; FULL:1|9.243/9.243 (1)|4.920/4.920|44.305/44.305 (1)|14.661/14.661|
+|theblock_crypto|1; FULL:1|0.469/0.469 (1)|1.468/1.468|18.094/18.094 (1)|2.289/2.289|
+|crn_cloud_security_datacenter|1; FULL:1|0.465/0.465 (1)|1.532/1.532|NA/NA (0)|NA/NA|
+
+该窗口Investing自然3篇均FULL，首次BODY均值4.089秒/P95 4.548秒，发现→Bus均值8.429秒/P95 12.310秒；发布者标注→Bus均值103.301秒/P95 218.586秒，不能拿30秒列表覆盖替代首发端到端已达标。此处未建立网页首次可见时间对照，不能把差值全部归给本站轮询或全部归给上游。IR、FT及多数修复行业源没有满足条件的自然新稿，实时端到端NA；SNOW/RKLB的FULL是真实canary，未重放旧稿来制造自然样本。
+
+以上读取有first_seen_at索引和1000文章上限，本次未截断、没有触发重采集/Case发布或模型调用。完整时间戳与样本计数见同目录两个ten-minute JSON。

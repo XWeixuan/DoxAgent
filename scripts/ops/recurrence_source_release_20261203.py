@@ -31,7 +31,7 @@ PACKAGES = {
 
 if __name__ == '__main__':
     package = sys.argv.pop(1)
-    release.FILES_BY_ROLE = {
+    release.FILES_BY_ROLE = {'v2-site-access': ['src/doxagent/site_strategy/worker_runtime.py']} if package=='site_access_canary' else {
         role: ['src/doxagent/message_bus_v2/' + f for f in files]
         for role, files in PACKAGES[package].items()
     }
