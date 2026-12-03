@@ -1,0 +1,77 @@
+{
+  "at": "2026-12-03T16:36:48.020073+00:00",
+  "browsers": {
+    "public-markets-nl": {
+      "running": true,
+      "instance_id": "8c936cc33ffe4646ba08c8cc36c35751",
+      "pid": 3857255,
+      "generation": 1
+    },
+    "investing-backup": {
+      "running": true,
+      "instance_id": "181cccb06e81464e821742dd1bfaf573",
+      "pid": 540725,
+      "generation": 1
+    },
+    "investing-cold-1": {
+      "running": false,
+      "instance_id": null,
+      "pid": null,
+      "generation": null
+    },
+    "investing-cold-2": {
+      "running": false,
+      "instance_id": null,
+      "pid": null,
+      "generation": null
+    }
+  },
+  "rate_limits": [
+    {
+      "at": "2026-12-03T15:56:57.960417+00:00",
+      "category": "COMBINATION_RISK_FAILURE",
+      "data": {
+        "combination_id": "investing-backup",
+        "exit_ip": "205.198.126.113",
+        "failure_category": "ACCESS_RATE_LIMIT",
+        "generation": 2393,
+        "identity_id": "investing-backup",
+        "network_ms": 1071,
+        "observed_at": "2026-12-03T15:56:57.936882Z",
+        "queue_wait_ms": 4,
+        "reason_code": "http_429",
+        "runtime_generation": 1,
+        "runtime_instance_id": "181cccb06e81464e821742dd1bfaf573",
+        "runtime_kind": "external_chrome",
+        "stage_timings": {
+          "attempt_ms": 1058,
+          "body_page_retained": 0,
+          "browser_runtime_ms": 1045,
+          "canonical_listing_direct": 0,
+          "capture_acquired_epoch_ms": 1796313417695,
+          "fetch_anchor_reused": 0,
+          "fetch_anchor_thawed": 1,
+          "global_wait_ms": 0,
+          "headers_received_epoch_ms": 1796313417633,
+          "navigation_ms": 493,
+          "page_acquire_ms": 17,
+          "page_release_ms": 221,
+          "prior_retry_ms": 0,
+          "request_0_body_epoch_ms": 1796313417199,
+          "request_0_headers_epoch_ms": 1796313417197,
+          "request_0_started_epoch_ms": 1796313416910,
+          "request_0_status_code": 429,
+          "request_1_headers_epoch_ms": 1796313417633,
+          "request_1_started_epoch_ms": 1796313417226,
+          "request_1_status_code": 429,
+          "request_started_epoch_ms": 1796313416910,
+          "worker_command_wait_ms": 0,
+          "worker_roundtrip_ms": 1053,
+          "worker_wait_ms": 0
+        },
+        "status_code": 429,
+        "transport": "BROWSER"
+      }
+    }
+  ]
+}

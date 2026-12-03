@@ -2,6 +2,15 @@
 
 执行时间跨北京时间2026-12-03—12-04。除特别注明外，下文时间为UTC。完整状态与尚未通过项在最终结论单列。
 
+## 当前交付结论
+
+本轮已按批开发、定向测试、窄发布和生产核验。SNOW、FT列表、Newswire Age误判、Google/Quantum真实429冷却、行业已证实的HTTP路径问题均已处理；FT经用户正常登录后，三篇真实付费正文分别在冷启动Chrome中取得FULL。没有宣称所有消息源均已恢复。
+
+- Investing冷备完成有限实验：新身份连续约21分钟承担正常列表负载，但没有经历本轮真实受限接替与原身份恢复，而且付费正文登录覆盖未证实。因此依用户设定的条件，不开发自动轮换；原两身份配置已恢复，实验Chrome关闭。
+- S&P的生产公开入口和既有Profile仍真实403；Bloomberg列表间歇403、订阅正文恢复未通过。保留真实失败及Bloomberg原Challenge页，不以删绑定、减覆盖或重建Profile制造成功。
+- 最终全局快照另有BleepingComputer 503、Ash超时；UTC16:37的后续正常轮询核对仍失败，属于本轮尚未修复的新发现，不能并入“已恢复”。Newsfile小样本正文启动等待也仍有异常观察项。
+- 最后发布后的十分钟观察及代码归档见文末；前面的时间窗口保留为各批次独立证据，不能混成一次连续无故障运行。
+
 ## 第一批 P0：SNOW、FT列表与Newswire全族
 
 - 代码706475cfe已推送codex/source-recurrence-repair-20261203；68项定向回归通过。
@@ -10,9 +19,9 @@
 - UTC13:29:18当前状态：IR24入口、FT19绑定、PRN19、BW19、Globe38、ACCESS19、Newsfile19全部正常。仍需累计正式窗口，不将首个绿色截面当长期验收。
 - 投入本批前Collector因另一项存储重建持有排他锁而重启；没有删除锁或终止该任务。重建完成后原Collector先恢复健康，本批才发布。该中断与本批补丁区分记录。
 
-## 待完成
+## 执行边界
 
-行业HTTP长尾；其余P3；Investing未通过条件及最终未完成边界随实际证据补充。
+沿用已确认诊断，补充实测仅用于决定出口、冷备及访问恢复的局部取舍。HTTP共享槽保持24；不新增常驻服务、全局重试或Chrome并发。未修改其他并行开发中的业务文件，生产镜像按各角色当前已接受镜像叠加，避免把原main的版本差异覆盖到线上。
 
 ## P0十分钟验收与P2决策
 
@@ -174,3 +183,120 @@ FT当前正文已恢复；S&P、Bloomberg的完整业务覆盖/全文仍未通�
 该窗口Investing自然3篇均FULL，首次BODY均值4.089秒/P95 4.548秒，发现→Bus均值8.429秒/P95 12.310秒；发布者标注→Bus均值103.301秒/P95 218.586秒，不能拿30秒列表覆盖替代首发端到端已达标。此处未建立网页首次可见时间对照，不能把差值全部归给本站轮询或全部归给上游。IR、FT及多数修复行业源没有满足条件的自然新稿，实时端到端NA；SNOW/RKLB的FULL是真实canary，未重放旧稿来制造自然样本。
 
 以上读取有first_seen_at索引和1000文章上限，本次未截断、没有触发重采集/Case发布或模型调用。完整时间戳与样本计数见同目录两个ten-minute JSON。
+
+## 重要业务决策与取舍
+
+|决策|实际依据|结果与代价|
+|---|---|---|
+|有效200、有合法本地基线的304不以Age判失败|Age表明缓存驻留，不能单独证明内容错或首发迟到；共享层和独立Bloomberg调用方均检查|删除硬门槛，保留诊断及真实HTTP/身份/解析失败；不重做缓存|
+|SNOW保留官方AEM和Q4两种正文路径|真实列表已混合官方域名，旧单一路径契约过窄|保留列表12条及原生标题/日期，按实际URL选择正文；不扩成任意外链|
+|FT付费BODY依靠现有Profile正常登录恢复|同一付费URL原为subscription_required，用户登录后业务路径三次冷启动均FULL|不复制Cookie、不常驻额外Chrome；未来Challenge恢复周期仍需实际验收|
+|Investing不开发未经证实的自动轮换|独立出口列表持续有效，但Pro覆盖和受限接替完整周期未通过|原两身份恢复，冷备Chrome为零；冷备实验不能作为正式容错验收|
+|行业源采用证实有效的固定SG路径|同方法/同内容对照14/14有效，直连7/14；fresh/reused不支持统一池失活结论|局部换既有路由，不增加HTTP24预算或全局重试；网络路径随时间变化仍可能再失败|
+|NIST只复用既有短时请求合并|两个ticker在同一入口重叠工作，失败诊断曾在共享路径丢失|保留两个入口及ticker契约，无新缓存框架/后台任务|
+|IBKR、DOE、IHub不为清历史红灯而重构|缺SDK结束回调是真实失败；DOE和IHub已自然恢复，低频异常无结构性修复证据|保留真实失败与已收到内容；不伪造完成、不扩浏览器或全局队列等待|
+|S&P/Bloomberg保持显式未恢复|真实403/恢复锁/正文无有效字符，网页框架200不足以验收|保留完整覆盖要求、原Profile及Challenge页；不改成残缺RSS、不强写READY|
+|按角色现有生产基线叠加并同步已验收代码|各角色历史差异和其他并行开发必须保留|Collector专有RSS节奏不覆盖到历史角色；避免未来整版发布退回旧代码|
+
+### Investing后续自然429补充证据
+
+恢复原配置后UTC15:56:57.936出现一次原backup真实429，15:58:22.301再次正常采集，观测到的响应恢复间隔约84.4秒；当前Native实例仍为同一181cccb…，没有在这次限制后由本轮主动重启。它进一步支持既有冷却能够自然恢复，**不补足冷备受限接替实验**。这次失败记录出口205.198.126.113，与初次观测backup的.114不同；出口名称和早先快照不能保证后续始终独立。限流究竟按账户、IP还是指纹仍未证明。证据：investing-late-natural-recovery.json。
+
+## 发布与验证留痕
+
+|批次/提交|实际变更角色|验收重点|
+|---|---|---|
+|P0 706475cfe；历史同步73d067a78|Collector/Bus/BODY；Initialization/O4|SNOW真实全文、FT混合Feed、Newswire有效200/304及真实错误|
+|P2 4d1e15789|Collector/Bus/Initialization/O4|真实429分类、持久冷却及自然恢复|
+|HTTP分段6410d6348、固定路径be64cd198|Collector/Bus/Initialization/O4|分段实测、覆盖对照、NIST共享失败证据、IR端点版本22|
+|Bloomberg Age e838c0a74|Collector/Bus/Initialization/O4|独立调用方残留门槛与旧诊断结构|
+|维护canary 52299efdf|仅Site Access|保留维护原页；正常业务仍按需释放|
+|Retry-After时钟 aa079ac0c|Collector/Bus/Initialization/O4|等待从收到响应起算，最后一次发布完成UTC16:24:18|
+
+每次发布复用既有动态发布Owner及其锁/哈希校验，各角色镜像由当前已接受镜像叠加目标模块。Initialization/O4切换前确认无运行任务；Supervisor未重启，未变更交易、Worker等其他角色。最后四角色及Site Access均running/restart0，Site Access启动时间UTC16:04:16。
+
+无敏感配置的发布清单见[release-manifests-public.json](../artifacts/audits/source-repair-execution-20261203/release-manifests-public.json)，包含每批基线镜像、实际候选镜像和目标文件哈希。原始私有回退元数据保存在生产`/var/lib/doxagent/releases/dynamic-ownership-<commit前12位>/`；如需回退，应由同一发布Owner只处理相关角色，保留其他角色当前版本，不整组回滚。IR route的变更前收据保存在Bus持久目录，含私有数据，未提交仓库。
+
+测试按批定向执行：P0 68、P2 139、行业241、IR 45及3项修正后的定向契约、Bloomberg109、维护canary46、限流时钟47均通过；这些集合有重叠，不累加成独立总数。较宽行业检查还命中两个旧LiveQueue/Delivery测试失败，使用未修改的HTTP/Energy模块对照仍失败，分别为旧正文/投递积压优先级测试及缺binding_id的fixture；本轮未改live.py，未宣称全仓测试通过。目标Ruff及提交空白检查通过。
+
+FT证明见[ft-after-user-login-business.json](../artifacts/audits/source-repair-execution-20261203/ft-after-user-login-business.json)；S&P与Bloomberg阻塞证据、最终指标同存上述审计目录。临时验证没有重放历史稿、生成业务Case或调用模型。
+
+## 最后发布后的十分钟自然观察（UTC16:25–16:35，北京时间12月4日00:25–00:35）
+
+四角色最后一次发布全部完成后才开始计时。以下统计派发在窗口内、截止前已完成的回执；截止后完成者列边界在途，不计失败。仍为ticker/unit回执，共享源会分发，不能当独立网络请求数。
+
+|源|有效|失败|边界在途|实际有效刷新均值/P95秒|
+|---|---:|---:|---:|---|
+|canary_media|60|0|0|20.011/20.370 (n=58)|
+|ans_nuclear_newswire|30|0|0|19.997/21.241 (n=29)|
+|cointelegraph_crypto|90|0|0|20.004/20.321 (n=87)|
+|nist_news|120|0|0|20.003/20.399 (n=116)|
+|finnhub_company_news|379|0|1|29.997/30.660 (n=360)|
+|shephard_uncrewed|30|0|0|20.008/20.619 (n=29)|
+|taiho_press_releases|30|0|0|20.002/20.552 (n=29)|
+|corporate_ir_press_releases|7457|0|6|1.926/4.991 (n=7433)|
+|investing_ticker_news|298|0|2|30.002/31.278 (n=283)|
+|financial_times_massive|570|0|0|20.004/20.407 (n=551)|
+|prnewswire_massive|380|0|0|30.000/31.425 (n=361)|
+|businesswire_massive|380|0|0|29.988/31.982 (n=361)|
+|globenewswire_massive|741|19|0|30.763/35.743 (n=703)|
+|access_newswire_massive|380|0|0|29.990/32.803 (n=361)|
+|tmx_newsfile_massive|361|19|0|31.662/61.370 (n=342)|
+|google_news_search_rss|470|13|0|21.593/20.600 (n=453)|
+|quantum_zeitgeist|49|1|0|61.343/61.072 (n=44)|
+|ibkr_news|570|0|0|20.002/20.307 (n=551)|
+|investorshub_ticker_news|296|2|2|30.223/35.113 (n=281)|
+|doe_critical_minerals|89|1|0|20.226/20.969 (n=86)|
+|barrons_ticker_news|448|0|2|20.007/21.170 (n=433)|
+|spglobal_metals_mining|0|90|0|NA (n=0)|
+|bloomberg_massive|735|465|0|23.401/60.033 (n=705)|
+
+失败没有清零：GlobeNewswire和Newsfile各一次共享超时，分别于16:34:41和16:33:31正常返回；19条分发回执不是19次网络超时。Google真实429按冷却计入；Quantum一次stdlib读超时、DOE一次有效200却无可解析列表、IHub偶发队列等待继续如实记录。Quantum16:27:07、IHub16:31:54正常返回，DOE在截止后再次短暂失败并于16:35:43恢复。这些不是Age失败，也不能归为已彻底消除。S&P持续访问受限，Bloomberg混有真实403与非合法JSON/解析错误，列表与正文仍不满足完整业务验收。未为消除本窗口低频记录增加全局重试或改写解析成功条件。
+
+### 自然新稿的BODY与首发指标
+
+按窗口首次发现文章分组，结果为随后有界查询时的当前状态，可能包含窗口结束后完成的BODY/投递；不是窗口末刻的状态回放。实时首发口径与前一窗口一致。全文率=FULL或SHORT_FULL / 已有明确正文结果，排除NOT_APPLICABLE和仍在途；无样本为NA。
+
+|源|新稿/当前结果|全文率|首次BODY均值/P95秒|发现→BODY启动均值/P95秒|首发端到端均值/P95秒|发现→Bus均值/P95秒|
+|---|---|---|---|---|---|---|
+|google_news_search_rss|5; UNAVAILABLE:2, FULL:3|3/5=60.0%|4.644/10.673 (n=5)|2.731/3.284 (n=5)|703.550/1396.265 (n=4)|6.169/13.166 (n=4)|
+|globenewswire_massive|13; FULL:13|13/13=100.0%|NA (n=0)|NA (n=0)|136.449/152.189 (n=3)|4.624/6.221 (n=3)|
+|prnewswire_massive|7; FULL:7|7/7=100.0%|0.345/0.451 (n=7)|2.827/4.896 (n=7)|NA (n=0)|NA (n=0)|
+|businesswire_massive|6; FULL:6|6/6=100.0%|1.594/3.861 (n=6)|2.015/5.332 (n=6)|NA (n=0)|NA (n=0)|
+|bloomberg_massive|1; UNAVAILABLE:1|0/1=0.0%|NA (n=0)|NA (n=0)|NA (n=0)|NA (n=0)|
+|yahoo_finance_news|2; FULL:2|2/2=100.0%|1.783/2.123 (n=2)|1.851/1.863 (n=2)|973.155/998.548 (n=2)|3.960/4.353 (n=2)|
+|register_software_cloud_security|2; FULL:2|2/2=100.0%|1.484/1.847 (n=2)|1.291/1.480 (n=2)|9.640/9.640 (n=1)|3.884/3.884 (n=1)|
+|theblock_crypto|1; FULL:1|1/1=100.0%|0.679/0.679 (n=1)|1.699/1.699 (n=1)|NA (n=0)|NA (n=0)|
+|dcd_infrastructure_rss|1; FULL:1|1/1=100.0%|1.816/1.816 (n=1)|1.494/1.494 (n=1)|85.892/85.892 (n=1)|4.135/4.135 (n=1)|
+|decrypt_crypto|1; FULL:1|1/1=100.0%|1.105/1.105 (n=1)|1.672/1.672 (n=1)|NA (n=0)|NA (n=0)|
+|barrons_ticker_news|1; UNAVAILABLE:1|0/1=0.0%|NA (n=0)|NA (n=0)|207.494/207.494 (n=1)|1.911/1.911 (n=1)|
+|tmx_newsfile_massive|2; FULL:2|2/2=100.0%|5.326/9.130 (n=2)|28.673/34.132 (n=2)|NA (n=0)|NA (n=0)|
+|x_official_posts|4; NOT_APPLICABLE:4|NA|NA (n=0)|NA (n=0)|5.578/6.000 (n=4)|0.587/0.962 (n=4)|
+
+全局必需入口末次状态快照（2026-12-03T16:35:29.205724+00:00）：117个源、737个ticker/unit。末次仍非succeeded的源如下；它只是末次快照，不能替代上述累计失败率。
+
+|源|末次状态分布|
+|---|---|
+|bloomberg_massive|succeeded:15, failed:15|
+|bleepingcomputer_crypto|failed:1|
+|doe_critical_minerals|succeeded:2, failed:1|
+|spglobal_metals_mining|failed:3|
+|ash_cullinan|failed:1|
+
+全局快照额外发现BleepingComputer真实503、Ash请求超时；二者16:34仍曾成功，说明并非本窗口全程失败，也没有证据证明与本轮局部补丁同因。UTC16:37:04复查仍失败，16:35:30之后尚无成功回执，**本轮未修复这两项新发现，根因只定位到实际HTTP503/请求超时，未证明更深层上游原因**。证据见final-extra-source-followup.json和final-transient-recovery.json；未在本轮重新开展全面调查或把新故障隐去。
+
+Newsfile两篇正文虽最终均FULL，发现→BODY启动均值28.673秒、P95 34.132秒，较前窗口单篇4.920秒延长；是本轮保留的性能异常观察项。样本为2篇且未分离出稳定复发机制，不能称已根治，也不据此盲目增加Chrome。Google/Yahoo较大的发布标注→Bus与发现→Bus数值分别列示，未建立上游首次可见对照，不能将全部时差归因于本地队列。
+
+原Investing两Chrome保持运行，两个实验身份均无运行实例（cold-2未创建）。UTC16:30的宿主PID转换后，两原生进程树PSS分别798019/819311 KiB，合计约1.54GiB；不是RSS相加或总Supervisor内存。FT未常驻浏览器，Bloomberg原实例及Challenge target在最终核对时仍PRESENT。
+
+前一自然窗口正文完成率补充：PRN8/8、Globe16/16、BW11/14=78.6%、Google4/6=66.7%、Investing3/3、Yahoo5/6=83.3%、Bloomberg0/2、TheDefiant0/1，其余有正文样本的源见原表。不同窗口稿件不同，不能据此断定全部BODY质量已恢复或发生回退；未对本轮范围外的单篇访问/内容质量失败作无证据改造。
+
+窗口内没有符合条件的IR自然首发样本时，IR发布→Bus仍为NA；2秒列表刷新及真实canary FULL不能替代自然端到端秒级验收。对无样本的FT和行业源同理。
+
+证据：[最终列表窗口](../artifacts/audits/source-repair-execution-20261203/final-window-ten-minute.json)、[最终BODY队列](../artifacts/audits/source-repair-execution-20261203/final-body-ten-minute.json)、[全部源末次快照](../artifacts/audits/source-repair-execution-20261203/final-all-heads.json)、[冷备实验摘要](../artifacts/audits/source-repair-execution-20261203/investing-experiment-summary.json)。查询未截断、无业务重放或额外常驻任务。
+
+## 代码交付与后续条件
+
+已验收代码与本报告在隔离分支codex/source-recurrence-repair-20261203归档，并普通快进同步远端main；保留用户原工作目录中的其他未提交修改，没有重置或合并覆盖原工作树。核心代码末次提交aa079ac0c，后续提交仅整理本报告和无敏感凭据的验收材料。
+
+后续条件：S&P需正常可用的完整生产访问路径/会话或官方接口；Bloomberg需原身份真正通过Challenge并取得所需列表与订阅全文；Investing自动冷备只有在独立出口、完整正文覆盖、真实受限接替和冷却恢复完整周期成立后才值得开发。现有正常采集和冷却继续运行，本轮不为等待未知发生时间的下一次限制而新增驻留资源或定时任务。

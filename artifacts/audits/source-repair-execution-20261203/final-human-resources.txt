@@ -1,0 +1,5 @@
+{"at": "2026-12-03T16:28:56.767899+00:00", "identities": [{"identity": "ft-1", "running": false, "instance": null, "pages": []}, {"identity": "bloomberg-latest-lab-1", "running": true, "instance": "2c4904a50823483da8e3d09d3c1c7b98", "pages": [{"owner": "challenge_e7173bea945f4030ba3eaa5044850a4a", "state": "WAITING_HUMAN", "target": "9D3AD80171C9F6167A3D283A5888615D", "expected_instance": "2c4904a50823483da8e3d09d3c1c7b98", "present": true}]}]}
+doxagent-v2-v2-message-collector-1 69.16% 486.6MiB / 4GiB
+doxagent-v2-v2-content-enrichment-1 10.84% 306.5MiB / 4GiB
+doxagent-v2-v2-site-access-1 135.88% 3.296GiB / 10GiB
+doxagent-v2-v2-chrome-supervisor-1 134.51% 6.866GiB / 10GiB

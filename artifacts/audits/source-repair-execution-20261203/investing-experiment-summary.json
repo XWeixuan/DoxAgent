@@ -1,0 +1,203 @@
+{
+  "at": "2026-12-03T14:26:34.553843+00:00",
+  "counts": [
+    {
+      "key": [
+        "ACCESS_RESULT",
+        "public-markets-nl",
+        "CRAWLER",
+        "SUCCESS",
+        "ok"
+      ],
+      "n": 322
+    },
+    {
+      "key": [
+        "ACCESS_RESULT",
+        null,
+        "CRAWLER",
+        "BUDGET_DEFERRED",
+        "scope_activation_in_progress"
+      ],
+      "n": 6
+    },
+    {
+      "key": [
+        "ACCESS_RESULT",
+        "investing-cold-1",
+        "CRAWLER",
+        "SUCCESS",
+        "ok"
+      ],
+      "n": 325
+    },
+    {
+      "key": [
+        "ACCESS_RESULT",
+        "public-markets-nl",
+        "BODY",
+        "SUCCESS",
+        "ok"
+      ],
+      "n": 9
+    },
+    {
+      "key": [
+        "ACCESS_RESULT",
+        null,
+        "BODY",
+        "BUDGET_DEFERRED",
+        "body_admission_pending"
+      ],
+      "n": 5
+    },
+    {
+      "key": [
+        "ACCESS_RESULT",
+        "investing-cold-1",
+        "BODY",
+        "SUCCESS",
+        "ok"
+      ],
+      "n": 1
+    },
+    {
+      "key": [
+        "ACCESS_RESULT",
+        "investing-cold-1",
+        "BODY",
+        "AUTH_REQUIRED",
+        "login_required"
+      ],
+      "n": 1
+    }
+  ],
+  "bounds": {
+    "public-markets-nl": {
+      "first": "2026-12-03T14:04:49.106330+00:00",
+      "last": "2026-12-03T14:26:31.310824+00:00"
+    },
+    "null": {
+      "first": "2026-12-03T14:04:50.100475+00:00",
+      "last": "2026-12-03T14:26:18.107009+00:00"
+    },
+    "investing-cold-1": {
+      "first": "2026-12-03T14:05:05.026774+00:00",
+      "last": "2026-12-03T14:26:33.574528+00:00"
+    }
+  },
+  "browsers": {
+    "public-markets-nl": {
+      "running": true,
+      "instance_id": "8c936cc33ffe4646ba08c8cc36c35751",
+      "pid": 3857255,
+      "generation": 1
+    },
+    "investing-backup": {
+      "running": false,
+      "instance_id": null,
+      "pid": null,
+      "generation": null
+    },
+    "investing-cold-1": {
+      "running": true,
+      "instance_id": "02577da0f806410797f1d0e82c80e3fc",
+      "pid": 520923,
+      "generation": 1
+    },
+    "investing-cold-2": {
+      "running": false,
+      "instance_id": null,
+      "pid": null,
+      "generation": null
+    }
+  },
+  "actual_429_events": [],
+  "egress_proof": [
+    {
+      "route": "tr-standard-1",
+      "status": 200,
+      "ip": "185.40.106.84",
+      "seconds": 1.0196900269947946
+    },
+    {
+      "route": "sg-standard-1",
+      "status": 200,
+      "ip": "188.253.121.25",
+      "seconds": 0.519084018887952
+    },
+    {
+      "route": "us-standard-5",
+      "status": 200,
+      "ip": "205.198.126.113",
+      "seconds": 0.922448277939111
+    }
+  ],
+  "cold_body": [
+    {
+      "url": "https://www.investing.com/news/stock-market-news/wednesday-insider-buys-and-sells-gilead-kinetik-umac-and-more-93CH-5064624",
+      "disposition": "SUCCESS",
+      "reason": "ok",
+      "quality": "FULL",
+      "quality_reason": "complete_article",
+      "chars": 6941,
+      "identity": "investing-cold-1",
+      "instance": "02577da0f806410797f1d0e82c80e3fc",
+      "exit_ip": "185.40.106.84",
+      "shared": false
+    },
+    {
+      "url": "https://www.investing.com/news/pro/stifel-maintains-snowflake-at-buy-with-a-price-target-of-42500-5064547",
+      "disposition": "AUTH_REQUIRED",
+      "reason": "login_required",
+      "quality": "UNAVAILABLE",
+      "quality_reason": "login_required",
+      "chars": 0,
+      "identity": "investing-cold-1",
+      "instance": "02577da0f806410797f1d0e82c80e3fc",
+      "exit_ip": "185.40.106.84",
+      "shared": false
+    }
+  ],
+  "original_paid_control": {
+    "identity": "public-markets-nl",
+    "instance": "8c936cc33ffe4646ba08c8cc36c35751",
+    "disposition": "SUCCESS",
+    "reason": "ok",
+    "quality": "FULL",
+    "quality_reason": "complete_article",
+    "chars": 3905,
+    "shared": false
+  },
+  "memory": {
+    "at": "2026-12-03T14:16:40.334195+00:00",
+    "namespace": "host-translated",
+    "browsers": {
+      "original": {
+        "host_root": 3187729,
+        "running": true,
+        "processes": 26,
+        "pss_kib": 938589,
+        "pss_measured_processes": 26,
+        "rss_sum_kib": 2956040
+      },
+      "cold_candidate": {
+        "host_root": 541588,
+        "running": true,
+        "processes": 19,
+        "pss_kib": 653423,
+        "pss_measured_processes": 19,
+        "rss_sum_kib": 2269180
+      },
+      "retired_original": {
+        "host_root": null,
+        "running": false,
+        "processes": 0,
+        "pss_kib": null,
+        "pss_measured_processes": 0,
+        "rss_sum_kib": 0
+      }
+    }
+  },
+  "decision": "No automatic rotation: restricted-original handover/recovery cycle and paid coverage unproven; original pair restored; cold Chrome stopped."
+}

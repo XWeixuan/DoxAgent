@@ -1,0 +1,2039 @@
+{
+  "since": "2026-12-03T13:29:00+00:00",
+  "until": "2026-12-03T13:39:00+00:00",
+  "snapshot_at": "2026-12-03T13:40:17.812291+00:00",
+  "sources": {
+    "barrons_ticker_news": {
+      "required_units": 15,
+      "healthy_units": 15,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 450
+      },
+      "failures": {},
+      "physical_operations": 450,
+      "refresh_seconds": {
+        "n": 435,
+        "mean": 19.981008183908045,
+        "p95": 22.657941
+      }
+    },
+    "benzinga_news": {
+      "required_units": 19,
+      "healthy_units": 19,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 760
+      },
+      "failures": {},
+      "physical_operations": 160,
+      "refresh_seconds": {
+        "n": 741,
+        "mean": 14.993863774628883,
+        "p95": 16.367174
+      }
+    },
+    "canary_media": {
+      "required_units": 2,
+      "healthy_units": 0,
+      "errors_now": [
+        {
+          "binding": "BE:canary_media",
+          "unit": "FEED:bd9f86f953b4a5cb13216d0d",
+          "code": "HTTP_LISTING_FAILED_RSS_FALLBACK",
+          "detail": "TimeoutError:",
+          "last_success_at": "2026-12-03T13:36:49.925458+00:00"
+        },
+        {
+          "binding": "CEG:canary_media",
+          "unit": "FEED:bd9f86f953b4a5cb13216d0d",
+          "code": "HTTP_LISTING_FAILED_RSS_FALLBACK",
+          "detail": "TimeoutError:",
+          "last_success_at": "2026-12-03T13:36:49.925458+00:00"
+        }
+      ],
+      "statuses": {
+        "CAPTURED": 4,
+        "FAILED": 28
+      },
+      "failures": {
+        "HTTP_LISTING_FAILED_RSS_FALLBACK": 28
+      },
+      "physical_operations": 16,
+      "refresh_seconds": {
+        "n": 2,
+        "mean": 60.692106,
+        "p95": 60.692106
+      }
+    },
+    "corporate_ir_press_releases": {
+      "required_units": 24,
+      "healthy_units": 23,
+      "errors_now": [
+        {
+          "binding": "RKLB:corporate_ir_press_releases",
+          "unit": "IR:rklb.updates",
+          "code": "URLError",
+          "detail": "URLError:<urlopen error _ssl.c:999: The handshake operation timed out>",
+          "last_success_at": "2026-12-03T13:40:09.525055+00:00"
+        }
+      ],
+      "statuses": {
+        "CAPTURED": 6209,
+        "FAILED": 51
+      },
+      "failures": {
+        "TimeoutError": 27,
+        "URLError": 24
+      },
+      "physical_operations": 6260,
+      "refresh_seconds": {
+        "n": 6185,
+        "mean": 2.31918404737268,
+        "p95": 5.225978
+      }
+    },
+    "data_center_frontier": {
+      "required_units": 6,
+      "healthy_units": 6,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 180
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 174,
+        "mean": 19.979856896551723,
+        "p95": 20.949498
+      }
+    },
+    "dcd_energy_ticker": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 20.02986179310344,
+        "p95": 21.379473
+      }
+    },
+    "dcd_infrastructure_rss": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 60
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 58,
+        "mean": 19.97309048275862,
+        "p95": 21.43733
+      }
+    },
+    "digitimes_semiconductors": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 50
+      },
+      "failures": {},
+      "physical_operations": 10,
+      "refresh_seconds": {
+        "n": 45,
+        "mean": 59.94144444444445,
+        "p95": 60.935
+      }
+    },
+    "digitimes_tw_rss": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 145,
+        "FAILED": 5
+      },
+      "failures": {
+        "TimeoutError": 5
+      },
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 140,
+        "mean": 20.737125750000008,
+        "p95": 21.566201
+      }
+    },
+    "doe_energy_news": {
+      "required_units": 7,
+      "healthy_units": 7,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 210
+      },
+      "failures": {},
+      "physical_operations": 120,
+      "refresh_seconds": {
+        "n": 203,
+        "mean": 19.972020413793103,
+        "p95": 20.896308
+      }
+    },
+    "finnhub_company_news": {
+      "required_units": 19,
+      "healthy_units": 19,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 321,
+        "FAILED": 10
+      },
+      "failures": {
+        "TimeoutError": 3,
+        "publisher_response_timeout": 7
+      },
+      "physical_operations": 331,
+      "refresh_seconds": {
+        "n": 302,
+        "mean": 35.16126848675498,
+        "p95": 52.701656
+      }
+    },
+    "ibkr_news": {
+      "required_units": 19,
+      "healthy_units": 19,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 570
+      },
+      "failures": {},
+      "physical_operations": 570,
+      "refresh_seconds": {
+        "n": 551,
+        "mean": 20.00146786569872,
+        "p95": 21.255789
+      }
+    },
+    "investing_ticker_news": {
+      "required_units": 15,
+      "healthy_units": 15,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 299
+      },
+      "failures": {},
+      "physical_operations": 299,
+      "refresh_seconds": {
+        "n": 284,
+        "mean": 30.030404929577458,
+        "p95": 31.34
+      }
+    },
+    "investorshub_ticker_news": {
+      "required_units": 15,
+      "healthy_units": 15,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 291,
+        "FAILED": 8
+      },
+      "failures": {
+        "TimeoutError": 1,
+        "site_queue_timeout": 7
+      },
+      "physical_operations": 299,
+      "refresh_seconds": {
+        "n": 276,
+        "mean": 31.373768115942035,
+        "p95": 37.251
+      }
+    },
+    "power_engineering_energy": {
+      "required_units": 7,
+      "healthy_units": 7,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 210
+      },
+      "failures": {},
+      "physical_operations": 180,
+      "refresh_seconds": {
+        "n": 203,
+        "mean": 19.99261819704434,
+        "p95": 21.046547
+      }
+    },
+    "power_magazine_energy": {
+      "required_units": 9,
+      "healthy_units": 9,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 270
+      },
+      "failures": {},
+      "physical_operations": 270,
+      "refresh_seconds": {
+        "n": 261,
+        "mean": 19.999306613026814,
+        "p95": 21.094318
+      }
+    },
+    "sec_edgar": {
+      "required_units": 19,
+      "healthy_units": 19,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 1139
+      },
+      "failures": {},
+      "physical_operations": 1139,
+      "refresh_seconds": {
+        "n": 1120,
+        "mean": 9.942476916071422,
+        "p95": 10.569537
+      }
+    },
+    "technews_hardware": {
+      "required_units": 10,
+      "healthy_units": 10,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 300
+      },
+      "failures": {},
+      "physical_operations": 60,
+      "refresh_seconds": {
+        "n": 290,
+        "mean": 19.96937087931031,
+        "p95": 21.624999
+      }
+    },
+    "thefly_ticker_news": {
+      "required_units": 18,
+      "healthy_units": 18,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 359
+      },
+      "failures": {},
+      "physical_operations": 359,
+      "refresh_seconds": {
+        "n": 341,
+        "mean": 29.961662126099696,
+        "p95": 31.639956
+      }
+    },
+    "tomshardware_rss": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 150
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 145,
+        "mean": 20.016356448275857,
+        "p95": 21.295348
+      }
+    },
+    "trendforce_news": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 150
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 145,
+        "mean": 20.009106137931038,
+        "p95": 21.721016
+      }
+    },
+    "trendforce_press_releases": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 150
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 145,
+        "mean": 19.97561496551723,
+        "p95": 21.01292
+      }
+    },
+    "utility_dive": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 60
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 58,
+        "mean": 19.993524137931043,
+        "p95": 20.946856
+      }
+    },
+    "wccftech_hardware": {
+      "required_units": 15,
+      "healthy_units": 15,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 450
+      },
+      "failures": {},
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 435,
+        "mean": 19.97949457471268,
+        "p95": 20.927061
+      }
+    },
+    "yahoo_finance_news": {
+      "required_units": 45,
+      "healthy_units": 45,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 898
+      },
+      "failures": {},
+      "physical_operations": 898,
+      "refresh_seconds": {
+        "n": 853,
+        "mean": 29.942329684642427,
+        "p95": 30.803
+      }
+    },
+    "ans_nuclear_newswire": {
+      "required_units": 1,
+      "healthy_units": 0,
+      "errors_now": [
+        {
+          "binding": "CEG:ans_nuclear_newswire",
+          "unit": "FEED:391841846a827fda0e706bd6",
+          "code": "HTTP_RSS_BOTH_FAILED",
+          "detail": "http:TimeoutError:; rss:TimeoutError:",
+          "last_success_at": "2026-12-03T13:31:46.215233+00:00"
+        }
+      ],
+      "statuses": {
+        "CAPTURED": 6,
+        "FAILED": 24
+      },
+      "failures": {
+        "HTTP_RSS_BOTH_FAILED": 24
+      },
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 5,
+        "mean": 28.231642799999996,
+        "p95": 50.773279
+      }
+    },
+    "nrc_event_notifications": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.978247724137926,
+        "p95": 20.496859
+      }
+    },
+    "nrc_news_releases": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.982231586206893,
+        "p95": 20.909174
+      }
+    },
+    "world_nuclear_news": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.975136482758625,
+        "p95": 21.109622
+      }
+    },
+    "ctee_semiconductor": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 20
+      },
+      "failures": {},
+      "physical_operations": 10,
+      "refresh_seconds": {
+        "n": 18,
+        "mean": 60.12722222222222,
+        "p95": 61.443
+      }
+    },
+    "darpa_news": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 150
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 145,
+        "mean": 19.996896275862095,
+        "p95": 21.072645
+      }
+    },
+    "optical_systems_official_rss": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.989344965517247,
+        "p95": 20.732971
+      }
+    },
+    "sdxcentral_news": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 95,
+        "FAILED": 5
+      },
+      "failures": {
+        "SiteAccessError": 5
+      },
+      "physical_operations": 20,
+      "refresh_seconds": {
+        "n": 90,
+        "mean": 31.68661111111108,
+        "p95": 60.218
+      }
+    },
+    "siliconangle_ai": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 150
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 145,
+        "mean": 19.997607793103445,
+        "p95": 20.986024
+      }
+    },
+    "venturebeat_ai": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 150
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 145,
+        "mean": 20.017751068965516,
+        "p95": 21.218959
+      }
+    },
+    "nbis_official_actor_rss": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 60
+      },
+      "failures": {},
+      "physical_operations": 60,
+      "refresh_seconds": {
+        "n": 58,
+        "mean": 20.01449782758621,
+        "p95": 21.019502
+      }
+    },
+    "army_news_releases": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.994260206896556,
+        "p95": 20.791054
+      }
+    },
+    "army_news_rss": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.987109931034478,
+        "p95": 21.057762
+      }
+    },
+    "shephard_uncrewed": {
+      "required_units": 1,
+      "healthy_units": 0,
+      "errors_now": [
+        {
+          "binding": "ONDS:shephard_uncrewed",
+          "unit": "SHARED",
+          "code": "RuntimeError",
+          "detail": "RuntimeError:defense_all_endpoints_failed:TimeoutError:;TimeoutError:",
+          "last_success_at": "2026-12-03T13:28:45.628581+00:00"
+        }
+      ],
+      "statuses": {
+        "FAILED": 30
+      },
+      "failures": {
+        "DEFENSE_ENDPOINT_FAILED": 3,
+        "RuntimeError": 27
+      },
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      }
+    },
+    "aviationweek_rocketlab": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.974470620689658,
+        "p95": 20.511332
+      }
+    },
+    "breakingdefense_space": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.986130068965515,
+        "p95": 20.994417
+      }
+    },
+    "defensescoop_space": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.98351879310345,
+        "p95": 21.101254
+      }
+    },
+    "iridium_press_releases": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.98895820689655,
+        "p95": 20.942603
+      }
+    },
+    "nasa_2026_releases": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.987140793103446,
+        "p95": 20.495081
+      }
+    },
+    "spacecom_launches": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.99870017241379,
+        "p95": 20.851646
+      }
+    },
+    "spacenews_rss": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 10
+      },
+      "failures": {},
+      "physical_operations": 10,
+      "refresh_seconds": {
+        "n": 9,
+        "mean": 60.024319000000006,
+        "p95": 63.133108
+      }
+    },
+    "ssc_newsroom": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.976189758620688,
+        "p95": 21.026502
+      }
+    },
+    "aws_platform_marketplace_rss": {
+      "required_units": 3,
+      "healthy_units": 3,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 90
+      },
+      "failures": {},
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 87,
+        "mean": 20.000839425287356,
+        "p95": 21.031854
+      }
+    },
+    "crn_cloud_security_datacenter": {
+      "required_units": 3,
+      "healthy_units": 3,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 89
+      },
+      "failures": {},
+      "physical_operations": 89,
+      "refresh_seconds": {
+        "n": 86,
+        "mean": 19.968414848837206,
+        "p95": 20.855628
+      }
+    },
+    "enterprise_apps_official_rss": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 140
+      },
+      "failures": {},
+      "physical_operations": 140,
+      "refresh_seconds": {
+        "n": 135,
+        "mean": 21.42243943703705,
+        "p95": 30.302505
+      }
+    },
+    "lakehouse_platform_official_rss": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 60
+      },
+      "failures": {},
+      "physical_operations": 60,
+      "refresh_seconds": {
+        "n": 58,
+        "mean": 19.999297034482762,
+        "p95": 21.04057
+      }
+    },
+    "register_software_cloud_security": {
+      "required_units": 3,
+      "healthy_units": 3,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 90
+      },
+      "failures": {},
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 87,
+        "mean": 19.989533459770115,
+        "p95": 21.075179
+      }
+    },
+    "siliconangle_software": {
+      "required_units": 3,
+      "healthy_units": 3,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 90
+      },
+      "failures": {},
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 87,
+        "mean": 19.99038690804598,
+        "p95": 20.929521
+      }
+    },
+    "venturebeat_software": {
+      "required_units": 3,
+      "healthy_units": 3,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 90
+      },
+      "failures": {},
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 87,
+        "mean": 20.000205862068974,
+        "p95": 20.809767
+      }
+    },
+    "ionq_nautilus_rss": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.97646444827586,
+        "p95": 20.86205
+      }
+    },
+    "ionq_quantum_actors_rss": {
+      "required_units": 3,
+      "healthy_units": 3,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 90
+      },
+      "failures": {},
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 87,
+        "mean": 20.000181103448266,
+        "p95": 20.88825
+      }
+    },
+    "national_quantum_initiative": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 29
+      },
+      "failures": {},
+      "physical_operations": 29,
+      "refresh_seconds": {
+        "n": 28,
+        "mean": 20.049856249999998,
+        "p95": 21.003508
+      }
+    },
+    "nro_press_releases": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.956408551724138,
+        "p95": 20.532553
+      }
+    },
+    "nsf_news": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.986780241379314,
+        "p95": 20.669619
+      }
+    },
+    "quantum_computing_report": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.968496896551727,
+        "p95": 21.164788
+      }
+    },
+    "quantum_insider": {
+      "required_units": 3,
+      "healthy_units": 3,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 90
+      },
+      "failures": {},
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 87,
+        "mean": 19.997126505747133,
+        "p95": 21.153904
+      }
+    },
+    "etnews_rss": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 150
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 145,
+        "mean": 19.963430758620675,
+        "p95": 20.778531
+      }
+    },
+    "huggingnews_rss": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 150
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 145,
+        "mean": 20.022355586206913,
+        "p95": 21.944293
+      }
+    },
+    "thelec_semiconductors_rss": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 150
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 145,
+        "mean": 20.00553827586207,
+        "p95": 20.558832
+      }
+    },
+    "defensescoop_drones": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 60
+      },
+      "failures": {},
+      "physical_operations": 60,
+      "refresh_seconds": {
+        "n": 58,
+        "mean": 19.99152736206896,
+        "p95": 20.914868
+      }
+    },
+    "dod_contracts": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 60
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 58,
+        "mean": 19.982206551724136,
+        "p95": 21.205808
+      }
+    },
+    "dod_releases": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 60
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 58,
+        "mean": 19.98948189655173,
+        "p95": 20.707157
+      }
+    },
+    "aviationweek_rss": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 50
+      },
+      "failures": {},
+      "physical_operations": 50,
+      "refresh_seconds": {
+        "n": 45,
+        "mean": 59.99092746666668,
+        "p95": 61.239911
+      }
+    },
+    "unmannedairspace_counteruas": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 60
+      },
+      "failures": {},
+      "physical_operations": 60,
+      "refresh_seconds": {
+        "n": 58,
+        "mean": 20.045566034482754,
+        "p95": 24.929068
+      }
+    },
+    "airspaceforces_space": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 20.002898103448274,
+        "p95": 20.631258
+      }
+    },
+    "businesswire_massive": {
+      "required_units": 19,
+      "healthy_units": 19,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 361,
+        "FAILED": 19
+      },
+      "failures": {
+        "HTTP_LISTING_FAILED_RSS_FALLBACK": 19
+      },
+      "physical_operations": 20,
+      "refresh_seconds": {
+        "n": 342,
+        "mean": 31.667433055555485,
+        "p95": 62.63727
+      }
+    },
+    "globenewswire_massive": {
+      "required_units": 38,
+      "healthy_units": 38,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 760
+      },
+      "failures": {},
+      "physical_operations": 40,
+      "refresh_seconds": {
+        "n": 722,
+        "mean": 30.034329605263277,
+        "p95": 33.059052
+      }
+    },
+    "prnewswire_massive": {
+      "required_units": 19,
+      "healthy_units": 19,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 380
+      },
+      "failures": {},
+      "physical_operations": 20,
+      "refresh_seconds": {
+        "n": 361,
+        "mean": 30.102125473684115,
+        "p95": 33.890973
+      }
+    },
+    "google_news_search_rss": {
+      "required_units": 17,
+      "healthy_units": 17,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 503,
+        "FAILED": 7
+      },
+      "failures": {
+        "HTTPStatusError": 7
+      },
+      "physical_operations": 510,
+      "refresh_seconds": {
+        "n": 486,
+        "mean": 20.25267337242798,
+        "p95": 21.10879
+      }
+    },
+    "reuters_site_search": {
+      "required_units": 14,
+      "healthy_units": 14,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 140
+      },
+      "failures": {},
+      "physical_operations": 140,
+      "refresh_seconds": {
+        "n": 126,
+        "mean": 60.08988095238096,
+        "p95": 62.028
+      }
+    },
+    "access_newswire_massive": {
+      "required_units": 19,
+      "healthy_units": 19,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 380
+      },
+      "failures": {},
+      "physical_operations": 20,
+      "refresh_seconds": {
+        "n": 361,
+        "mean": 30.048589105263304,
+        "p95": 34.082238
+      }
+    },
+    "tmx_newsfile_massive": {
+      "required_units": 19,
+      "healthy_units": 19,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 361,
+        "FAILED": 19
+      },
+      "failures": {
+        "publisher_response_timeout": 19
+      },
+      "physical_operations": 20,
+      "refresh_seconds": {
+        "n": 342,
+        "mean": 31.75621838888894,
+        "p95": 60.211629
+      }
+    },
+    "bloomberg_massive": {
+      "required_units": 30,
+      "healthy_units": 15,
+      "errors_now": [
+        {
+          "binding": "BE:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "CEG:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "COHR:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "INTC:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "IONQ:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "MU:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "NBIS:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "ONDS:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "RKLB:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "SNOW:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "COIN:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "SECZ:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "USAR:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "ALM:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        },
+        {
+          "binding": "UAMY:bloomberg_massive",
+          "unit": "WIRE:latest",
+          "code": "BLOOMBERG_LATEST_FAILED",
+          "detail": "JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
+          "last_success_at": "2026-12-03T13:39:38.845063+00:00"
+        }
+      ],
+      "statuses": {
+        "CAPTURED": 810,
+        "FAILED": 390
+      },
+      "failures": {
+        "BLOOMBERG_LATEST_FAILED": 315,
+        "BLOOMBERG_REALTIME_FAILED": 75
+      },
+      "physical_operations": 80,
+      "refresh_seconds": {
+        "n": 780,
+        "mean": 20.731630961538432,
+        "p95": 89.285737
+      }
+    },
+    "bankingdive_fintech": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.98538520689655,
+        "p95": 20.899783
+      }
+    },
+    "bleepingcomputer_crypto": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.969590000000004,
+        "p95": 22.056765
+      }
+    },
+    "cftc_press_releases": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.9836798275862,
+        "p95": 21.446149
+      }
+    },
+    "cftc_trading_rules": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 60
+      },
+      "failures": {},
+      "physical_operations": 60,
+      "refresh_seconds": {
+        "n": 58,
+        "mean": 19.98703262068966,
+        "p95": 21.917343
+      }
+    },
+    "coindesk_crypto": {
+      "required_units": 6,
+      "healthy_units": 6,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 180
+      },
+      "failures": {},
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 174,
+        "mean": 20.004611999999966,
+        "p95": 21.168249
+      }
+    },
+    "cointelegraph_crypto": {
+      "required_units": 3,
+      "healthy_units": 0,
+      "errors_now": [
+        {
+          "binding": "COIN:cointelegraph_crypto",
+          "unit": "FEED:ed12c17baa6a106611e9b7ce",
+          "code": "HTTP_LISTING_FAILED",
+          "detail": "TimeoutError:",
+          "last_success_at": "2026-12-03T13:29:13.315891+00:00"
+        },
+        {
+          "binding": "COIN:cointelegraph_crypto",
+          "unit": "FEED:c716f1913f3f933f5ee0378c",
+          "code": "HTTP_LISTING_FAILED",
+          "detail": "TimeoutError:",
+          "last_success_at": "2026-12-03T13:39:20.172775+00:00"
+        },
+        {
+          "binding": "COIN:cointelegraph_crypto",
+          "unit": "FEED:b074e264dba77e5ddb7cc554",
+          "code": "HTTP_LISTING_FAILED",
+          "detail": "TimeoutError:",
+          "last_success_at": "2026-12-03T13:39:26.873054+00:00"
+        }
+      ],
+      "statuses": {
+        "CAPTURED": 4,
+        "FAILED": 86
+      },
+      "failures": {
+        "HTTP_LISTING_FAILED": 86
+      },
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 1,
+        "mean": 303.574394,
+        "p95": 303.574394
+      }
+    },
+    "decrypt_crypto": {
+      "required_units": 4,
+      "healthy_units": 4,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 119,
+        "FAILED": 1
+      },
+      "failures": {
+        "HTTP_LISTING_FAILED": 1
+      },
+      "physical_operations": 120,
+      "refresh_seconds": {
+        "n": 115,
+        "mean": 20.18726789565217,
+        "p95": 24.509179
+      }
+    },
+    "ledgerinsights_news": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 58,
+        "FAILED": 2
+      },
+      "failures": {
+        "HTTP_LISTING_FAILED": 2
+      },
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 56,
+        "mean": 19.947585035714294,
+        "p95": 21.794403
+      }
+    },
+    "occ_newsroom": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 20.03356879310345,
+        "p95": 21.166474
+      }
+    },
+    "rg_prediction_markets": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 20.0246244137931,
+        "p95": 21.703221
+      }
+    },
+    "sbcamericas_prediction_markets": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 20.028492379310343,
+        "p95": 20.925554
+      }
+    },
+    "theblock_crypto": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 60
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 58,
+        "mean": 20.018025724137935,
+        "p95": 21.714246
+      }
+    },
+    "thedefiant_fintech_regulation": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 60
+      },
+      "failures": {},
+      "physical_operations": 60,
+      "refresh_seconds": {
+        "n": 58,
+        "mean": 20.01665029310345,
+        "p95": 21.094446
+      }
+    },
+    "unchained_crypto": {
+      "required_units": 6,
+      "healthy_units": 6,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 180
+      },
+      "failures": {},
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 174,
+        "mean": 19.987588206896543,
+        "p95": 21.017411
+      }
+    },
+    "calcalist_search": {
+      "required_units": 3,
+      "healthy_units": 3,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 37
+      },
+      "failures": {},
+      "physical_operations": 37,
+      "refresh_seconds": {
+        "n": 33,
+        "mean": 59.96651278787879,
+        "p95": 60.977468
+      }
+    },
+    "endpoints_biopharma": {
+      "required_units": 4,
+      "healthy_units": 4,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 120
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 116,
+        "mean": 19.978836000000026,
+        "p95": 20.585989
+      }
+    },
+    "fda_release": {
+      "required_units": 12,
+      "healthy_units": 12,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 360
+      },
+      "failures": {},
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 348,
+        "mean": 19.997180022988466,
+        "p95": 20.909075
+      }
+    },
+    "fiercebiotech_biotech": {
+      "required_units": 4,
+      "healthy_units": 4,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 120
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 116,
+        "mean": 20.00616065517243,
+        "p95": 20.851337
+      }
+    },
+    "stat_biotech_trials": {
+      "required_units": 8,
+      "healthy_units": 8,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 240
+      },
+      "failures": {},
+      "physical_operations": 60,
+      "refresh_seconds": {
+        "n": 232,
+        "mean": 20.000200499999995,
+        "p95": 21.198517
+      }
+    },
+    "taiho_press_releases": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.97389365517241,
+        "p95": 20.742679
+      }
+    },
+    "quantum_zeitgeist": {
+      "required_units": 5,
+      "healthy_units": 5,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 49,
+        "FAILED": 1
+      },
+      "failures": {
+        "HTTP_LISTING_FAILED": 1
+      },
+      "physical_operations": 50,
+      "refresh_seconds": {
+        "n": 44,
+        "mean": 61.527478409090925,
+        "p95": 62.721372
+      }
+    },
+    "marketsmedia_exchanges": {
+      "required_units": 4,
+      "healthy_units": 4,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 120
+      },
+      "failures": {},
+      "physical_operations": 60,
+      "refresh_seconds": {
+        "n": 116,
+        "mean": 19.980931189655188,
+        "p95": 20.78702
+      }
+    },
+    "sec_crypto_newsroom": {
+      "required_units": 4,
+      "healthy_units": 4,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 120
+      },
+      "failures": {},
+      "physical_operations": 120,
+      "refresh_seconds": {
+        "n": 116,
+        "mean": 19.98115794827586,
+        "p95": 20.883525
+      }
+    },
+    "sifma_advocacy_press": {
+      "required_units": 4,
+      "healthy_units": 4,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 120
+      },
+      "failures": {},
+      "physical_operations": 120,
+      "refresh_seconds": {
+        "n": 116,
+        "mean": 19.998628663793106,
+        "p95": 21.192488
+      }
+    },
+    "exchange_infrastructure_press": {
+      "required_units": 2,
+      "healthy_units": 2,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 60
+      },
+      "failures": {},
+      "physical_operations": 60,
+      "refresh_seconds": {
+        "n": 58,
+        "mean": 19.975424137931032,
+        "p95": 21.265767
+      }
+    },
+    "tzero_press_releases": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.974232310344828,
+        "p95": 21.128409
+      }
+    },
+    "nist_news": {
+      "required_units": 4,
+      "healthy_units": 0,
+      "errors_now": [
+        {
+          "binding": "IONQ:nist_news",
+          "unit": "FEED:b78e62c667f3dcb1fec7730f",
+          "code": "publisher_endpoint_backoff",
+          "detail": "TimeoutError:",
+          "last_success_at": "2026-12-03T13:28:17.633906+00:00"
+        },
+        {
+          "binding": "IONQ:nist_news",
+          "unit": "FEED:04d98de24a20fee87d6301f1",
+          "code": "publisher_endpoint_backoff",
+          "detail": "TimeoutError:",
+          "last_success_at": "2026-12-03T13:28:24.511288+00:00"
+        },
+        {
+          "binding": "USAR:nist_news",
+          "unit": "FEED:b78e62c667f3dcb1fec7730f",
+          "code": "publisher_endpoint_backoff",
+          "detail": "TimeoutError:",
+          "last_success_at": "2026-12-03T13:28:11.676822+00:00"
+        },
+        {
+          "binding": "USAR:nist_news",
+          "unit": "FEED:04d98de24a20fee87d6301f1",
+          "code": "publisher_endpoint_backoff",
+          "detail": "TimeoutError:",
+          "last_success_at": "2026-12-03T13:28:14.993098+00:00"
+        }
+      ],
+      "statuses": {
+        "FAILED": 67
+      },
+      "failures": {
+        "publisher_endpoint_backoff": 67
+      },
+      "physical_operations": 67,
+      "refresh_seconds": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      }
+    },
+    "dod_materials_releases_contracts": {
+      "required_units": 6,
+      "healthy_units": 6,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 180
+      },
+      "failures": {},
+      "physical_operations": 60,
+      "refresh_seconds": {
+        "n": 174,
+        "mean": 19.99261117241378,
+        "p95": 20.913011
+      }
+    },
+    "doe_critical_minerals": {
+      "required_units": 3,
+      "healthy_units": 3,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 90
+      },
+      "failures": {},
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 87,
+        "mean": 20.008588195402304,
+        "p95": 21.280671
+      }
+    },
+    "exim_news": {
+      "required_units": 3,
+      "healthy_units": 3,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 90
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 87,
+        "mean": 19.970425793103463,
+        "p95": 21.052505
+      }
+    },
+    "mining_critical_minerals": {
+      "required_units": 6,
+      "healthy_units": 6,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 180
+      },
+      "failures": {},
+      "physical_operations": 60,
+      "refresh_seconds": {
+        "n": 174,
+        "mean": 19.99802536206896,
+        "p95": 21.226744
+      }
+    },
+    "mofcom_announcements": {
+      "required_units": 3,
+      "healthy_units": 3,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 90
+      },
+      "failures": {},
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 87,
+        "mean": 19.989329885057465,
+        "p95": 21.0684
+      }
+    },
+    "smm_critical_materials": {
+      "required_units": 9,
+      "healthy_units": 9,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 270
+      },
+      "failures": {},
+      "physical_operations": 90,
+      "refresh_seconds": {
+        "n": 261,
+        "mean": 20.003564931034497,
+        "p95": 20.825921
+      }
+    },
+    "spglobal_metals_mining": {
+      "required_units": 3,
+      "healthy_units": 0,
+      "errors_now": [
+        {
+          "binding": "ALM:spglobal_metals_mining",
+          "unit": "FEED:09350537fb07083f25a08bfa",
+          "code": "HTTP_LISTING_FAILED",
+          "detail": "ValueError:public_listing_http_403",
+          "last_success_at": null
+        },
+        {
+          "binding": "UAMY:spglobal_metals_mining",
+          "unit": "FEED:09350537fb07083f25a08bfa",
+          "code": "HTTP_LISTING_FAILED",
+          "detail": "ValueError:public_listing_http_403",
+          "last_success_at": null
+        },
+        {
+          "binding": "USAR:spglobal_metals_mining",
+          "unit": "FEED:09350537fb07083f25a08bfa",
+          "code": "HTTP_LISTING_FAILED",
+          "detail": "ValueError:public_listing_http_403",
+          "last_success_at": null
+        }
+      ],
+      "statuses": {
+        "FAILED": 90
+      },
+      "failures": {
+        "HTTP_LISTING_FAILED": 90
+      },
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 0,
+        "mean": null,
+        "p95": null
+      }
+    },
+    "whitehouse_presidential_actions": {
+      "required_units": 3,
+      "healthy_units": 3,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 90
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 87,
+        "mean": 20.036370965517253,
+        "p95": 21.067601
+      }
+    },
+    "dla_strategic_materials": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 30
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 29,
+        "mean": 19.97286820689655,
+        "p95": 20.819806
+      }
+    },
+    "financial_times_massive": {
+      "required_units": 19,
+      "healthy_units": 19,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 570
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 551,
+        "mean": 20.03762931034479,
+        "p95": 21.182797
+      }
+    },
+    "the_information_massive": {
+      "required_units": 19,
+      "healthy_units": 19,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 570
+      },
+      "failures": {},
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 551,
+        "mean": 19.97395658620688,
+        "p95": 20.571891
+      }
+    },
+    "ash_cullinan": {
+      "required_units": 1,
+      "healthy_units": 1,
+      "errors_now": [],
+      "statuses": {
+        "CAPTURED": 28,
+        "FAILED": 2
+      },
+      "failures": {
+        "HTTP_LISTING_FAILED": 2
+      },
+      "physical_operations": 30,
+      "refresh_seconds": {
+        "n": 27,
+        "mean": 21.47950033333333,
+        "p95": 40.402265
+      }
+    }
+  }
+}
