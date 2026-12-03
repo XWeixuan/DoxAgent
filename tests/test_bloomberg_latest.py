@@ -122,7 +122,7 @@ async def test_burst_reads_past_partial_overlap_until_end():
     assert 'pageNumber=2' in a.listing_request.call_args_list[1].args[1]
 
 
-@pytest.mark.parametrize("bad", [response({},status=403), response(items(),age=90), response({"appId":"challenge"}),response([])])
+@pytest.mark.parametrize("bad", [response({},status=403), response({},status=429), response({"appId":"challenge"}),response([])])
 async def test_failure_never_invokes_rss_or_advances_checkpoint(bad):
     cp={"seen":{"retained":"prior-hint"}}
     a=adapter_for(bad);a.poll_feed=AsyncMock(side_effect=AssertionError("RSS must not run"))
@@ -131,6 +131,32 @@ async def test_failure_never_invokes_rss_or_advances_checkpoint(bad):
     assert result.next_checkpoint==cp and not result.window_done
     assert not result.acquisition_metadata['validated_request_ids']
     a.poll_feed.assert_not_called()
+
+
+def legacy_cache_diagnostic(response, url, method):
+    # The former shared evidence shape must not revive either caller's gate.
+    from doxagent.message_bus_v2.newswire_listing import cache_evidence
+    value=cache_evidence(response,url,method)
+    value.update(validation={'observed_age_seconds':int(response.headers['age'])},
+                 error='PUBLIC_LISTING_CACHE_TOO_OLD')
+    return value
+
+
+@pytest.mark.parametrize('age', [90, 86400])
+@pytest.mark.parametrize('legacy_shape', [False, True])
+async def test_latest_keeps_high_age_as_diagnostic(monkeypatch, age, legacy_shape):
+    if legacy_shape:
+        from doxagent.message_bus_v2 import newswire_listing
+        original=newswire_listing.cache_evidence
+        def evidence(response,url,method):
+            value=original(response,url,method)
+            value.update(validation={'observed_age_seconds':age},error='PUBLIC_LISTING_CACHE_TOO_OLD')
+            return value
+        monkeypatch.setattr(newswire_listing,'cache_evidence',evidence)
+    result=await poll_latest(adapter_for(response(items(),age=age),response([],age=age)),context())
+    assert not result.failures and len(result.messages)==25
+    assert result.messages[0].published_at==parse_stories(json.dumps(items()),source())[0].published_at
+    assert result.acquisition_metadata['cache'][0]['age']==str(age)
 
 
 async def test_partial_page_failure_preserves_first_page_and_retries_from_old_checkpoint():

@@ -38,6 +38,8 @@ P2已通过现有组件发布Owner窄发布Collector/Bus/Initialization/O4，UTC
 
 实验脚本为一次性运维操作，不是新常驻服务。关键证据位于artifacts/audits/source-repair-execution-20261203/cold-final-site.json、cold-body-explicit.json、original-pro-control.json、investing-natural-recovery.json、cold-memory-translated.json。
 
+补充对照：恢复原配置后，同一Pro文章强制原backup身份时，结果是未发网的access_combinations_unavailable，并未证明原backup本就具备该付费正文能力。因此“新Profile缺Pro”不能被夸大为已经证实比原backup退化；能够确定的是原primary能读全文、备用成员的完整付费覆盖尚未独立验收。未实施自动轮换的主要依据仍是没有跨越真实受限接替周期，不能宣称冷备已经解决429。
+
 ## 第三阶段：行业HTTP分段与已证实的重复工作
 
 `industry-phases.json`以同方法、同出口分别测首次连接、20秒后复用、新连接；每入口三次，共30次，无生产capture或配置写入。Canary三次200耗时5.225/2.782/5.336秒；ANS三次200为1.553/3.562/5.233秒；CT regulation、prediction-markets均200，coinbase三次均8秒超时，前两次已经收到头和部分BODY；NIST News复用1.763秒而新连接一次在建连阶段超时，CHIPS三次200但TLS一次5.832秒；Taiho三次200为1.660/1.316/1.688秒；Shephard RSS三次200，HTML复用一次在首包1.189秒后读体到8秒超时。**这些结果不支持将发送后超时统一归为连接池失活。** 有限HTTP/1.1与HTTP/2对照均能成功，也未证明统一改HTTP版本的价值。Finnhub同日SNOW原API方法三次均200/63条，首次6.918秒、复用1.712秒、新连接6.167秒，未出现支持批量退池的证据。
@@ -75,3 +77,32 @@ SG14/14有效，直连7/14有效；能成功的直连列表条数、首批URL与
 路由与失败证据修正：241项行业回归通过；IR检查45通过/3项旧fixture失败，修正已退役RSS的历史fixture显式准备及SNOW既有新配方预期后，三项定向复验通过。没有让生产重新启用退役RSS。发布前Collector八个相关模块的上个提交基线与实际镜像源码一致；只叠加本批明确差异。
 
 逐角色基线核对还发现：Bus/Initialization/O4的rss_http_race与Collector存在既有IR高频轮询节奏差异，不能借ANS一行路由变更把Collector的30秒RSS抑制策略带入历史角色。因此该文件只发布Collector；其他三角色通过EnergyCatalog使用新SG RSS路由，保留其原race模块。其他七模块四角色基线相同。该取舍保护已有历史采集语义，不以整文件覆盖掩盖差异。
+
+### 固定路径发布与正式窗口
+
+be64cd198经现有组件Owner于UTC15:06:34–15:07:26发布Collector/Bus/Initialization/O4，均restart0、OOM=false；初始化与O4发布前均无在途任务。RKLB通过现有配置Owner只改自身路由/端点revision，IR source version21→22。SNOW既有路由、所有轮询间隔、槽位和其他绑定保留。正式窗口为UTC15:09–15:19（北京时间23:09–23:19），按完成时间严格截止，边界未完成单列，详见下文生成表。
+
+## 第四阶段：正常访问与业务采集分别验收
+
+### FT BODY
+
+- 本轮兼容login:close虽返回closed=true并关闭诊断页/释放Profile锁，治理维护台账仍遗留本轮OPEN LOGIN。核对控制token与创建时间确认是本轮会话，再通过现有Maintenance CLOSE_LOGIN Owner正确收尾；没有动用户原来的页面。后续操作使用Owner，不以接口closed布尔值代替完整维护状态。
+- Owner正常验证Q&A文章2108c8f9…取得FULL并标记auth VALID、route_ready。随后正式SharedContentExtractor body_v2.2读取其他三篇真实文章，第一篇收到真实403/challenge，后两篇因风险准入未再发网。因此单篇正常页FULL没有达到自动BODY验收。
+- 对第一篇失败的Bitcoin付费文章做同URL正常验证，得到ENTITLEMENT_MISSING/subscription_required。该结果只证明当前ft-1 Profile对该稿没有通过授权，**不能推出用户的FT订阅本身失效**，也不能把公开/不同文章可读泛化为付费覆盖已恢复。
+- FT使用public_identity按需释放；目前证据不足以将同URL付费权限失败唯一归因于浏览器释放策略，没有为猜测而常驻新Chrome、重建Profile或复制Cookie。
+- 已为用户准备现有ft-1的正常LOGIN维护窗口，session maintenance_7f4fb3a52cea454ab041df634054c42e，并请求用户在该Profile登录、确认该付费稿全文可读；等待回复期间保留该人工页。后续以这篇真实失败稿及另外几篇的正式BODY成功作为验收，不以Q&A的FULL替代。此处是当前必要的人工权限步骤，不是再次询问自动采集许可。
+
+### S&P Metals & Mining
+
+生产公开搜索token：直连403、既有SG出口403；真实生产spglobal_energy-1 Profile访问筛选列表与token也均403/Access Denied。不是代理连接不可达或有效200解析误报。该身份没有现成crawler recipe，HTTP搜索仍未打通；没有用一个正常网页框架/200当成完整News+Infographic覆盖。
+
+本轮不将其改成仅5条News的RSS，也不新增Profile/常驻Chrome。仍需能正常访问的生产会话/网络或官方授权接口，并分别验证完整覆盖与正文；现状态保留失败。证据：sp-public-token-control.json、sp-existing-profile-probe.json。
+
+### Bloomberg及Newswire遗漏交叉检查
+
+- 列表当前间歇有效、间歇真实bloomberg_latest_http_403，不是全部停摆，也不是Age能证明首发迟到。真实原Profile有一次200，但正文仅render_required、0有效字符；正常页面200不等于订阅FULL。
+- 原恢复任务仍automation_active=true，BACKOFF，attempt_count92、automatic_verification_stalled；一次既有PRIMARY BODY激活被recovery_pending正确拒绝，未强行READY或绕开恢复锁。保留原Chrome/Profile/Challenge页，现场核实原target 9D3AD…仍在同一Native实例、没有OPEN人工会话；不以释放/重建原页制造恢复。
+- 最终源码交叉检查发现Latest/Realtime各自仍有Age>60/45秒及cache.error硬门槛，前面的P0共享函数修改遗漏了独立调用方。新版共享诊断已不再产出旧validation/error字段，故这些门槛目前基本不可达；仍完整移除，防止旧结构/其他调用路径恢复后再次成为硬失败。
+- 针对两条路径补Age90/86400秒，以及旧validation+cache.error诊断形状的有效200回归；真实403/429、Challenge、非法身份、分页/空头异常继续失败。109项相关检查通过；不设计新缓存、重试或防漏扫描。
+
+FT、S&P、Bloomberg尚不能宣称长期稳定全文可采。Bloomberg Age补齐的发布/自然验证收据在最终状态中单列。

@@ -3794,3 +3794,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-03 行业HTTP长尾局部修复：NIST两个ticker相同入口的重叠POST复用既有POWER两秒合并机制，保留两个入口、各ticker契约、原出口与HTTP24共享槽。PublisherSession在curl reset前将DNS/TCP/TLS/首包/读体/未收头六个数值写入既有周期诊断，包括失败/取消，不写headers或正文、不新增记录或重试。有限新/复用连接实测不支持统一失活池归因，因此不对所有响应超时重建连接。发布及自然验证另记。
 
 2026-12-03 行业网络路径实测修复：7入口直连与既有SG固定出口成对核验，SG14/14有效且条数一致、直连7/14且多次8秒超时；固定Canary/ANS/CT三tag/NIST两入口至SG。Shephard两入口和Finnhub亦验证同覆盖，后者复用已有SG客户端的独立publisher池，不新增实例或预算。RKLB Updates同入口列表13条、SG原生正文FULL5654字符后，只改该端点已存在路由参数，保留两秒轮询。补齐NIST/POWER共享失败请求的实际发网证据传递，避免合并后丢失失败追踪。未统一重建池、加超时/全局重试、改变方法或全局网络路由。
+
+2026-12-03 Bloomberg独立Age残留清理：最终交叉检查发现Latest/Realtime调用方仍保留60/45秒和cache.error硬门槛，虽在新版共享诊断形状下基本不可达，仍完整删除，避免旧诊断结构重新接入后复发。新增高Age、旧validation/error形状成功回归，真实403/429、Challenge、身份和分页错误仍失败，109项相关检查通过。没有据此声称恢复Bloomberg受限列表或订阅正文。

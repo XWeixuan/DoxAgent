@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 from doxagent.message_bus_v2.bloomberg_realtime import POLL_URL, TOPICS, parse_snapshot, poll_realtime, topic_checksum
 from doxagent.message_bus_v2.poll_trace import REQUESTS
-from tests.test_bloomberg_latest import context, source
+from tests.test_bloomberg_latest import context, source, legacy_cache_diagnostic
 
 FIXTURES=Path(__file__).parent/'fixtures/bloomberg_latest'
 
@@ -98,10 +98,15 @@ async def test_invalid_snapshot_cannot_advance_or_borrow_session_html_proof(bad)
     finally:REQUESTS.reset(token)
 
 
-async def test_stale_snapshot_fails_and_never_fetches_rss_or_a_browser():
-    a=adapter(age=90)
+@pytest.mark.parametrize('age', [90, 86400])
+@pytest.mark.parametrize('legacy_shape', [False, True])
+async def test_high_age_snapshot_is_valid_and_never_fetches_rss_or_a_browser(monkeypatch, age, legacy_shape):
+    if legacy_shape:
+        monkeypatch.setattr('doxagent.message_bus_v2.bloomberg_realtime.cache_evidence',legacy_cache_diagnostic)
+    a=adapter(age=age)
     result=await poll_realtime(a,context())
-    assert result.failures and not result.messages
+    assert not result.failures and len(result.messages)==5
+    assert result.acquisition_metadata['cache'][0]['age']==str(age)
     assert all('rss' not in u and 'sitemap' not in u for u,h in a.seen)
 
 

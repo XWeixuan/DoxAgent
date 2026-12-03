@@ -108,13 +108,8 @@ async def poll_latest(adapter, context, *, slot_seconds=30):
                 caches.append(cache)
                 if response.status_code != 200:
                     raise ValueError("bloomberg_latest_http_" + str(response.status_code))
-                if cache.get("error"):
-                    raise ValueError(cache["error"])
-                # The source promises near-real-time discovery; old cache is a source
-                # failure, even when the response is fast and syntactically valid.
-                age = cache.get("validation", {}).get("observed_age_seconds")
-                if age is not None and age > 60:
-                    raise ValueError("bloomberg_latest_stale_cache")
+                # Cache metadata stays diagnostic; the actual response and
+                # article identity/time contract determine acquisition success.
                 parsed = await asyncio.to_thread(parse_stories, response.text, source)
                 if not parsed:
                     if page == 1:

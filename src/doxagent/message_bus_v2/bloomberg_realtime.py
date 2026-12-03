@@ -151,8 +151,7 @@ async def poll_realtime(adapter, context):
                 if response.status_code in {401, 403, 412}:
                     state["token"] = None
                 raise ValueError("bloomberg_realtime_http_" + str(response.status_code))
-            if evidence.get("error") or evidence.get("validation", {}).get("observed_age_seconds", 0) > 45:
-                raise ValueError("bloomberg_realtime_stale_cache")
+            # Age/cache diagnostics cannot reject a valid publisher snapshot.
             rows = parse_snapshot(response.text)
             parsed_ids.extend(ids)
             snapshot_valid = True
