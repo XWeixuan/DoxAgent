@@ -64,11 +64,12 @@ def build_persistent_runtime_v2_service(
         if not settings.persistent_runtime_v2_w3_enabled:
             raise ValueError("managed initialization requires W3 execution to be configured")
         root = Path(settings.persistent_runtime_v2_w3_prompt_root)
-        for relative in (
+        required = ('trade.md','operations.md','weekend_sweep.md') if (root / 'trade.md').is_file() else (
             "AGENTS.md",
             "skills/skill.md",
             "skills/weekend_sweep.md",
-        ):
+        )
+        for relative in required:
             if not (root / relative).is_file():
                 raise ValueError(f"W3 execution asset unavailable: {relative}")
 
@@ -233,11 +234,8 @@ def build_persistent_runtime_v2_service(
         from .w3_contracts import asset_contract_version
 
         w3_root = Path(settings.persistent_runtime_v2_w3_prompt_root)
-        assets = {
-            "w3/" + path.relative_to(w3_root).as_posix(): path.read_text(encoding="utf-8")
-            for path in w3_root.rglob("*")
-            if path.is_file()
-        }
+        from .w3_assets import load_assets
+        assets = load_assets(w3_root)
         for component in ("event_library", "document3", "open_event_atlas"):
             component_root = Path("prompts/codex_v2") / component
             assets.update(

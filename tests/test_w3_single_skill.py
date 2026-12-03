@@ -81,9 +81,10 @@ def test_factory_publishes_new_contract_from_current_prompt_directory(tmp_path):
         assert w1["model"] == "anthropic/claude-haiku-5.5" and w1["reasoning_effort"] == "high"
         assert w1["provider_endpoint"] == "google-vertex/global" and w1["cache_ttl"] == "1h"
         assert w1["provisional_cache_batch_size"] == 5
-        assert bundle["contracts"]["w3_contract_version"] == CURRENT_W3_CONTRACT
-        assert bundle["contracts"]["w3_asset_layout"] == "agents-skill.v1"
-        for name in ("AGENTS.md", "skills/skill.md", "skills/weekend_sweep.md"):
+        from doxagent.persistent_runtime_v2.w3_contracts import W3_V6_CONTRACT
+        assert bundle["contracts"]["w3_contract_version"] == W3_V6_CONTRACT
+        assert bundle["contracts"]["w3_asset_layout"] == "trade-operations.v1"
+        for name in ("trade.md", "operations.md", "weekend_sweep.md"):
             assert bundle["assets"]["w3/" + name] == (
                 Path(settings.persistent_runtime_v2_w3_prompt_root) / name
             ).read_text(encoding="utf-8")

@@ -216,11 +216,11 @@ class WeekendSelection:
         if prompt is None:
             execution = self.journal.get("execution", "active")
             assets = self.runtime.execution_bundles.get(execution)["assets"] if execution else {}
-            prompt = assets.get("w3/skills/weekend_sweep.md")
+            prompt = assets.get('w3/weekend_sweep.md', assets.get("w3/skills/weekend_sweep.md"))
             if prompt is None:
                 prompt = (
                     Path(self.settings.persistent_runtime_v2_w3_prompt_root)
-                    / "skills/weekend_sweep.md"
+                    / ('weekend_sweep.md' if (Path(self.settings.persistent_runtime_v2_w3_prompt_root) / 'trade.md').is_file() else "skills/weekend_sweep.md")
                 ).read_text(encoding="utf-8")
             self.journal.checkpoint(task, skill=prompt)
         worker = HttpCodexWorkerClient(

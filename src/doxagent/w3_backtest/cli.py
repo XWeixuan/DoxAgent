@@ -160,8 +160,9 @@ def execute_run(
     contract = read_json(prompts / "contract.json").get("w3_contract_version")
     if contract != "persistent-runtime.w3.v6":
         raise ValueError("only v6 Trade-only prompt packs are supported")
-    prompt_files = ["AGENTS.md"]
-    if not curated or (prompts / "skills/skill.md").is_file():
+    trade_only = (prompts/'trade.md').is_file()
+    prompt_files = ['trade.md' if trade_only else "AGENTS.md"]
+    if not trade_only and (not curated or (prompts / "skills/skill.md").is_file()):
         prompt_files.append("skills/skill.md")
     if curated:
         prompt_files.append("backtest.md")

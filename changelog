@@ -3802,3 +3802,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-04 Retry-After接收时刻校正：Technology/Quantum明确限流响应从实际收到响应的UTC时间起算，避免网络/准入耗时吃掉服务端要求的等待期。新增慢12秒收到429后完整等待120秒的回归，47项技术源检查通过；正常周期、槽位和重试次数不变。
 
 2026-12-04 消息源分批生产验收归档：P0/P2/行业固定出口/Bloomberg Age/维护canary/限流时钟均经正式Owner发布并保留镜像与哈希回退收据；用户正常登录后FT三篇付费稿经不同冷启动实例均FULL。最后十分钟IR7457/0、FT570/0、重点行业无失败；Newswire仍有共享超时后恢复，Google等低频真失败如实计入。Investing冷备未满足完整条件，不开发自动轮换，原两身份恢复且实验Chrome关闭。S&P、Bloomberg及末段新出现的BleepingComputer503/Ash超时未恢复；Newsfile两篇BODY启动延长保留为异常项。完整指标、取舍和验收边界见docs/message-source-repair-execution-20261203.md。
+
+2026-12-04 W3 Trade-only提示词：将用户新版AGENTS全文原样迁为trade.md；新增trade-operations.v1冻结布局，公共Template/READY/Case仅装载trade.md，Operations继续第二阶段注入根目录operations.md，Sweep读取根目录weekend_sweep.md。资产加载忽略镜像层残留AGENTS/skills；保留旧Case冻结布局及Thread/Job身份，模板禁用隐式Project AGENTS发现；同步回测提示词包文件路径兼容。模型、双/单任务、Schema及交易规则不变。

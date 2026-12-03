@@ -673,6 +673,11 @@ class OpenAICodexRuntime:
             sdk_config["web_search"] = request.web_search_mode
         elif request.read_only and not request.data_mcp_enabled:
             sdk_config["web_search"] = "disabled"
+        if (str(request.node) == 'persistent_runtime_w3' and request.task_phase == 'w3_template'
+                and (cwd / 'trade.md').is_file()):
+            # The complete business prompt is supplied explicitly, once. Do not
+            # discover an unrelated parent/project AGENTS file for this layout.
+            sdk_config['project_doc_max_bytes'] = 0
         if request.research_assets_mcp_enabled:
             if request.task_phase != "w3_template":
                 # Fork/Resume inherits the mother's AGENTS and Skill. Changing
@@ -797,11 +802,11 @@ class OpenAICodexRuntime:
                             "audit boundaries. "
                         )
                         + (
-                            "For W3 v5 the public AGENTS and unique Skill are inherited. "
+                            "For W3, use the frozen business instructions supplied by the template. "
                             "The current user turn is the authoritative phase input. "
                             "Do not reread contracts/task/schema unless a real version or "
                             "input discrepancy requires it. "
-                            if request.w3_entry_version
+                            if str(request.node) == 'persistent_runtime_w3'
                             else "Read the attempt-local AGENTS.md and task.json named "
                             "in the turn before acting, then follow their file paths. "
                         )

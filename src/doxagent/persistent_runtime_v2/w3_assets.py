@@ -12,10 +12,21 @@ _cache = OrderedDict()
 
 
 def instruction_assets(assets):
+    if "w3/trade.md" in assets:
+        return {"w3/trade.md": assets["w3/trade.md"]}
     names = {"w3/AGENTS.md", "w3/skills/skill.md"}
     if names.issubset(assets):
         return {k: v for k, v in assets.items() if k in names}
     return {k: v for k, v in assets.items() if k.startswith("w3/")}
+
+
+def load_assets(root):
+    """Ignore obsolete image-layer files when the root uses the trade-only layout."""
+    root = Path(root)
+    paths = ([root / name for name in ('trade.md', 'operations.md', 'weekend_sweep.md', 'contract.json', 'backtest.md')]
+             if (root / 'trade.md').is_file() else root.rglob('*'))
+    return {'w3/' + p.relative_to(root).as_posix(): p.read_text(encoding='utf-8')
+            for p in paths if p.is_file()}
 
 
 def research_assets(context, journal):
@@ -46,7 +57,9 @@ def research_assets(context, journal):
 
 
 def operations_asset(assets):
-    """New bundles use skills/; previously frozen Cases retain their old asset."""
+    """Resolve from the frozen layout, including old Cases surviving a publication."""
+    if "w3/trade.md" in assets:
+        return assets['w3/operations.md']
     if "w3/skills/operations.md" in assets:
         return assets["w3/skills/operations.md"]
     return assets["w3/operations.md"]

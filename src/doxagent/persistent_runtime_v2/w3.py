@@ -706,6 +706,16 @@ class CodexW3AgentRunner:
             return {}
         return {skill: assets[key]}
 
+    def _instruction_files(self, case, assets):
+        if 'w3/trade.md' in assets:
+            return {'trade.md': assets['w3/trade.md']}, 'trade.md', True
+        single_skill = 'w3/AGENTS.md' in assets
+        skill_path = 'skills/skill.md' if single_skill else 'skills/w3.md'
+        files = {'AGENTS.md': assets['w3/AGENTS.md' if single_skill else 'w3/agent.md']}
+        files.update(self._optional_replay_skill(case, assets) if single_skill
+                     else {skill_path: assets['w3/' + skill_path]})
+        return files, skill_path, single_skill
+
     def _ready_configuration(self, case, template, *, active_public=True):
         from .w3_models import preparation_profile
         profile = preparation_profile(
@@ -722,10 +732,7 @@ class CodexW3AgentRunner:
             w3_entry_version=case.frozen_inputs.get('w3_contracts',{}).get('w3_entry_version',ENTRY),
             profile=profile,
             web_search_mode=self.environment.web_search_mode,
-            instructions={
-                "AGENTS.md": assets["w3/AGENTS.md"],
-                **self._optional_replay_skill(case, assets),
-            },
+            instructions=self._instruction_files(case, assets)[0],
         )
 
     @property
@@ -1307,13 +1314,7 @@ class CodexW3AgentRunner:
             prompt, schema = prepared['prompt'], prepared['schema']
             files, packs = dict(prepared['files']), dict(prepared['packs'])
         else:
-            single_skill = "w3/AGENTS.md" in assets
-            skill_path = "skills/skill.md" if single_skill else "skills/w3.md"
-            instructions = {"AGENTS.md": assets["w3/AGENTS.md" if single_skill else "w3/agent.md"]}
-            if single_skill:
-                instructions.update(self._optional_replay_skill(case, assets))
-            else:
-                instructions[skill_path] = assets["w3/" + skill_path]
+            instructions, skill_path, single_skill = self._instruction_files(case, assets)
             replay_instructions = (
                 assets.get("w3/backtest.md")
                 if self.environment.mode == "OFFLINE_REPLAY"
@@ -1405,7 +1406,7 @@ class CodexW3AgentRunner:
                     contract_version=case.w3_contract_version,
                     output_fields=list(schema.get("properties", {})),
                     instruction=(
-                        "Inherited AGENTS and unique Skill apply. "
+                        "Inherited frozen W3 business instructions apply. "
                         "This is the current phase input; do not reread contracts/task/schema "
                         "routinely. Research uses w3_research tools with context_ref. "
                         "Print one text body; follow next_cursor for incomplete relevant content."
@@ -1570,12 +1571,14 @@ class CodexW3AgentRunner:
                         task.pop(name, None)
                 if phase == "w3_template":
                     task["instruction"] = (
-                        "Initialize the shared AGENTS.md and unique skill only. "
+                        ("Initialize trade.md only. " if 'w3/trade.md' in assets
+                         else "Initialize the shared AGENTS.md and unique skill only. ") +
                         "Do not evaluate a message, research a trade, or perform operations. "
                         'Return {"ready": true} under output_schema.'
                     )
             if replay_instructions and phase == "w3_template":
-                business_files = "AGENTS.md、唯一 Skill" if skill_path in instructions else "AGENTS.md"
+                business_files = ('trade.md' if 'w3/trade.md' in assets else
+                                  "AGENTS.md、唯一 Skill" if skill_path in instructions else "AGENTS.md")
                 task["instruction"] = (
                     f'初始化 {business_files} 与 backtest.md；不处理消息或开展研究。'
                     '返回 {"ready": true}。'

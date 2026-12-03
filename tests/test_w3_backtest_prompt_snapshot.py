@@ -7,14 +7,17 @@ from doxagent.w3_backtest.cli import execute_run
 
 @pytest.mark.parametrize("model", [None, "gpt-6.1-sol"])
 @pytest.mark.parametrize("with_skill", [True, False])
+@pytest.mark.parametrize('trade_only', [False, True])
 def test_prompt_snapshot_preserves_contract_and_rejects_changed_marker(
-    tmp_path, monkeypatch, model, with_skill
+    tmp_path, monkeypatch, model, with_skill, trade_only
 ):
     from doxagent.w3_backtest import dataset, report, runner, decision_runner
 
     prompts = tmp_path / "prompts"
     (prompts / "skills").mkdir(parents=True)
     business_files = ("AGENTS.md", "skills/skill.md") if with_skill else ("AGENTS.md",)
+    if trade_only:
+        business_files=('trade.md',*business_files)
     for name in (*business_files, "backtest.md"):
         (prompts / name).write_text("fixture", encoding="utf-8")
     marker = prompts / "contract.json"
@@ -58,8 +61,9 @@ def test_prompt_snapshot_preserves_contract_and_rejects_changed_marker(
     assert (run / "prompt_snapshot/contract.json").read_bytes() == marker.read_bytes()
     hashes = json.loads((run / "run_manifest.json").read_text())["prompt_hashes"]
     assert "contract.json" in hashes
-    assert ("skills/skill.md" in hashes) is with_skill
-    assert (run / "prompt_snapshot/skills/skill.md").exists() is with_skill
+    assert ('trade.md' in hashes) is trade_only
+    assert ("skills/skill.md" in hashes) is (with_skill and not trade_only)
+    assert (run / "prompt_snapshot/skills/skill.md").exists() is (with_skill and not trade_only)
     with pytest.raises(ValueError, match="new --run-id|only v6"):
         execute_run(
             tmp_path / "dataset", run, prompt_root=prompts, model="gpt-6-luna", effort="max"

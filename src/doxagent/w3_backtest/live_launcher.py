@@ -31,7 +31,7 @@ def evaluate(args):
     prompts = root / "prompt_source"
     prompts.mkdir()
     prompt_source = args.prompt_root or root / "acquisition/production_prompts"
-    for name in ("AGENTS.md", "skills/skill.md", "skill.md", "contract.json"):
+    for name in (('trade.md','contract.json') if (prompt_source/'trade.md').is_file() else ("AGENTS.md", "skills/skill.md", "skill.md", "contract.json")):
         if (prompt_source / name).is_file():
             target = prompts / name
             target.parent.mkdir(parents=True, exist_ok=True)

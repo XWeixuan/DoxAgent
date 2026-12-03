@@ -104,7 +104,8 @@ def test_scoped_research_cannot_recover_legacy_policy(tmp_path):
 
 
 @pytest.mark.parametrize("hide_w2", [False, True])
-def test_v6_real_runner_injects_operations_only_at_phase(tmp_path, hide_w2):
+@pytest.mark.parametrize('trade_only', [False, True])
+def test_v6_real_runner_injects_operations_only_at_phase(tmp_path, hide_w2, trade_only):
     from doxagent.persistent_runtime_v2.w3 import CodexW3AgentRunner
     from tests.test_persistent_runtime_w3 import _Context, _Workspace
     from tests.test_runtime_policy_direction_usage import fixture_case
@@ -138,6 +139,8 @@ def test_v6_real_runner_injects_operations_only_at_phase(tmp_path, hide_w2):
         "w3/skills/skill.md": "trade-only",
         "w3/skills/operations.md": "OPERATIONS_FROZEN_TEXT",
     }
+    if trade_only:
+        case.frozen_inputs['w3_assets'].update({'w3/trade.md':'UNIFIED_TRADE', 'w3/operations.md':'OPERATIONS_FROZEN_TEXT'})
     case.frozen_inputs["w3_contracts"] = {"w3_entry_version": "w3-entry-v6"}
     j = RuntimeJournal(tmp_path / "r.db")
     w = Worker()
@@ -188,6 +191,9 @@ def test_v6_real_runner_injects_operations_only_at_phase(tmp_path, hide_w2):
             )
             req = w.requests[-1]
             assert req.w3_entry_version == "w3-entry-v6"
+            if trade_only:
+                assert runner._ready_configuration(case, {'thread_id':'parent'})['instructions'] == {'trade.md':'UNIFIED_TRADE'}
+                assert not any(k.endswith('AGENTS.md') or 'skills/' in k for k in runner._workspace.files)
             if hide_w2:
                 assert '"w2"' not in req.prompt and '"policies"' not in req.prompt
                 assert '"policy_targets"' not in req.prompt

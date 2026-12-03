@@ -548,12 +548,13 @@ class ReplayRunner:
             ]
         assets = {
             "w3/" + p: (self.prompt_root / p).read_text(encoding="utf-8")
-            for p in ("AGENTS.md", "skills/skill.md")
+            for p in (('trade.md',) if (self.prompt_root/'trade.md').is_file() else ("AGENTS.md", "skills/skill.md"))
         }
         from doxagent.persistent_runtime_v2.w3_contracts import is_pin_watch_contract
         if is_pin_watch_contract(replay_contract):
-            assets['w3/skills/operations.md'] = (self.prompt_root/'skills/operations.md').read_text(encoding='utf8')
-            if 'W3_OPERATIONS_PLACEHOLDER' in assets['w3/skills/operations.md']:
+            operations_path = 'operations.md' if 'w3/trade.md' in assets else 'skills/operations.md'
+            assets['w3/'+operations_path] = (self.prompt_root/operations_path).read_text(encoding='utf8')
+            if 'W3_OPERATIONS_PLACEHOLDER' in assets['w3/'+operations_path]:
                 raise ValueError('Replace operations placeholder before v6 replay')
         if marker.exists():
             assets["w3/contract.json"] = marker.read_text(encoding="utf-8")

@@ -72,7 +72,7 @@ for name,key in [('document1','document1_run_id'),('document2','document2_run_id
 active=load(rt,rc,"select payload from runtime_values where namespace='execution' and key='active'",())
 bundle=load(rt,rc,'select payload from runtime_snapshots where id=?',(active,))
 print(json.dumps(dict(case=c,research=research,recovery_errors=errors,
- prompt_bundle_id=active,assets={k:v for k,v in bundle['assets'].items() if k in ['w3/AGENTS.md','w3/skills/skill.md']},
+ prompt_bundle_id=active,assets={k:v for k,v in bundle['assets'].items() if k in ['w3/trade.md','w3/AGENTS.md','w3/skills/skill.md']},
  contracts=bundle['contracts'])))
 """.replace("CASE_ID", repr(case_id))
     native = remote_python(script, host)
@@ -215,14 +215,16 @@ def run(source, output, prompts, model=None, effort=None, service_tier=None):
             (research / name).write_text(native["research"][key]["content"], encoding="utf-8")
     pack = output / "prompts"
     pack.mkdir()
-    for name in ("AGENTS.md", "skills/skill.md", "contract.json"):
+    trade_only = (prompts/'trade.md').is_file()
+    for name in (('trade.md','contract.json') if trade_only else ("AGENTS.md", "skills/skill.md", "contract.json")):
         if (prompts / name).is_file():
             target = pack / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(prompts / name, target)
-    if not (pack / "AGENTS.md").is_file() or not (pack / "AGENTS.md").read_text(encoding="utf-8-sig").strip():
-        raise ValueError("nonempty AGENTS.md is required")
-    if (prompts / "skill.md").is_file() and not (pack / "skills/skill.md").exists():
+    business = pack / ('trade.md' if trade_only else 'AGENTS.md')
+    if not business.is_file() or not business.read_text(encoding="utf-8-sig").strip():
+        raise ValueError('nonempty '+business.name+' is required')
+    if not trade_only and (prompts / "skill.md").is_file() and not (pack / "skills/skill.md").exists():
         (pack / "skills").mkdir(exist_ok=True)
         shutil.copyfile(prompts / "skill.md", pack / "skills/skill.md")
     if not (pack / "contract.json").exists():

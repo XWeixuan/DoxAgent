@@ -672,8 +672,8 @@ class PersistentRuntimeV2Service:
                     k: v
                     for k, v in w3_bundle["assets"].items()
                     if (
-                        k in {"w3/AGENTS.md", "w3/skills/skill.md", "w3/skills/operations.md", "w3/operations.md"}
-                        if w3_bundle["contracts"].get("w3_asset_layout") in {"agents-skill.v1", "agents-skill-operations.v1"}
+                        k in {"w3/trade.md", "w3/AGENTS.md", "w3/skills/skill.md", "w3/skills/operations.md", "w3/operations.md"}
+                        if w3_bundle["contracts"].get("w3_asset_layout") in {"trade-operations.v1", "agents-skill.v1", "agents-skill-operations.v1"}
                         else k.startswith("w3/")
                     )
                 }

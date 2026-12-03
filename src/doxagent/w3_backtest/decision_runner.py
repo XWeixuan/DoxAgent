@@ -101,8 +101,9 @@ class DecisionReplayRunner:
         self.trade_mode=trade_mode
         self.service_tier = service_tier
         prompts = Path(prompt_root)
-        prompt_files = ["AGENTS.md", "backtest.md", "contract.json"]
-        if (prompts / "skills/skill.md").is_file():
+        trade_only = (prompts/'trade.md').is_file()
+        prompt_files = ['trade.md' if trade_only else "AGENTS.md", "backtest.md", "contract.json"]
+        if not trade_only and (prompts / "skills/skill.md").is_file():
             prompt_files.append("skills/skill.md")
         self.assets = {
             "w3/" + name: (prompts / name).read_text(encoding="utf-8-sig")

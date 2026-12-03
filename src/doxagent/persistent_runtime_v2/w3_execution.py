@@ -82,7 +82,7 @@ class W3Execution:
             return
         bundle = self.service.execution_bundles.get(active)
         assets = instruction_assets(bundle["assets"])
-        if "w3/AGENTS.md" not in assets:
+        if "w3/AGENTS.md" not in assets and 'w3/trade.md' not in assets:
             return
         load_pin = getattr(self.service.input_snapshot_loader, 'public_pin', None)
         if load_pin:

@@ -53,17 +53,19 @@ class ExecutionBundles:
             operations_schema = strict_json_schema(operations_model.model_json_schema())
             if value["orchestration_revision"] != 3:
                 raise ValueError("Two-phase W3 requires the native Policy orchestration revision 3")
-            required = ("w3/AGENTS.md", "w3/skills/skill.md")
+            trade_only = 'w3/trade.md' in value['assets']
+            required = ('w3/trade.md',) if trade_only else ("w3/AGENTS.md", "w3/skills/skill.md")
             v6 = is_pin_watch_contract(w3_contract_version)
             if v6:
-                required += ("w3/skills/operations.md",)
-                if "W3_OPERATIONS_PLACEHOLDER" in value["assets"].get("w3/skills/operations.md", ""):
+                operations_key = 'w3/operations.md' if trade_only else 'w3/skills/operations.md'
+                required += (operations_key,)
+                if "W3_OPERATIONS_PLACEHOLDER" in value["assets"].get(operations_key, ""):
                     raise ValueError("Replace operations placeholder before publishing v6")
             if any(not value["assets"].get(key, "").strip() for key in required):
-                raise ValueError("Two-phase W3 requires AGENTS.md and the single skills/skill.md")
+                raise ValueError("Missing nonempty W3 instructions for the selected frozen layout: " + ', '.join(required))
             value.setdefault("contracts", {}).update(
                 w3_contract_version=w3_contract_version,
-                w3_asset_layout="agents-skill-operations.v1" if v6 else "agents-skill.v1",
+                w3_asset_layout='trade-operations.v1' if trade_only else "agents-skill-operations.v1" if v6 else "agents-skill.v1",
                 w3_entry_version="w3-entry-v6" if v6 else "w3-entry-v5",
                 w3_research_scope="d1-d2.v1" if v6 else "legacy",
                 w3_citation_scope_version="loaded-events.v1",

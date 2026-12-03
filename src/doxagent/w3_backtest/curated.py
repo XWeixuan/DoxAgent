@@ -80,7 +80,7 @@ rt=ro(ROOT/'runtime/runtime.sqlite3')
 a=load(rt.execute("select payload from runtime_values "
  "where namespace='execution' and key='active'").fetchone()[0])
 b=load(rt.execute('select payload from runtime_snapshots where id=?',(a,)).fetchone()[0])
-assets={k:b['assets'][k] for k in ['w3/AGENTS.md','w3/skills/skill.md','w3/skills/operations.md'] if k in b['assets']}
+assets={k:b['assets'][k] for k in ['w3/trade.md','w3/operations.md','w3/AGENTS.md','w3/skills/skill.md','w3/skills/operations.md'] if k in b['assets']}
 emit('prompts',bundle_id=a,assets=assets,contracts=b['contracts'])
 """,
         host,
@@ -103,7 +103,7 @@ emit('prompts',bundle_id=a,assets=assets,contracts=b['contracts'])
             bundle_id=value["bundle_id"],
             hashes={
                 n: hashlib.sha256((destination / n).read_bytes()).hexdigest()
-                for n in ("AGENTS.md", "skills/skill.md", "contract.json", "backtest.md", "skills/operations.md") if (destination/n).exists()
+                for n in ("trade.md", "operations.md", "AGENTS.md", "skills/skill.md", "contract.json", "backtest.md", "skills/operations.md") if (destination/n).exists()
             },
         ),
     )
@@ -374,7 +374,7 @@ def construction_tasks(root, keys=None, batch_size=4):
             instructions=(
                 "先读构造规范手册；只读本批 inputs/*/case.js"
                 "on、research D1/D2、任务prompt_root中的"
-                "AGENTS.md、skills/skill.md、ba"
+                "冻结的交易提示词、ba"
                 "cktest.md。禁止读 Gold、catalog、原始C"
                 "ase、preparation或历史报告，禁止读取实施方案。"
                 "基于身处 as_of 的 W3 研究需要执行真实 Web S"
