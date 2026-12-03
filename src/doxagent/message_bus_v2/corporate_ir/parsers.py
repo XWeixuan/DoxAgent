@@ -80,10 +80,12 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
             raise IrContractError('Snowflake list model missing hits')
         for card in payload['hits']:
             title = ' '.join(card['title']['lines'])
-            link = card['button']['buttonLink']['url']
-            if not link.startswith('/en/news/press-releases/'):
-                raise IrContractError('Snowflake list article path mismatch')
-            rows.append((title, 'https://www.snowflake.com' + link,
+            from .snowflake import article_url
+            try:
+                link = article_url(card['button']['buttonLink']['url'])
+            except ValueError as exc:
+                raise IrContractError(str(exc)) from exc
+            rows.append((title, link,
                          card['publicationDate'], False, '', '', None))
         parsed = urlsplit(url)
         query = parse_qs(parsed.query)

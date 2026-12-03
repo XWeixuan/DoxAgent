@@ -117,7 +117,7 @@ def parse_feed(sid, raw, now, *, authenticated=False, diagnostics=None):
             sid == "financial_times_massive"
             and parts.scheme == "https"
             and parts.hostname in {"www.ft.com", "ft.com"}
-            and parts.path.startswith("/reports/")
+            and (parts.path.startswith("/reports/") or parts.path.rstrip('/') == '/ft-seasonal-appeal')
         ):
             # Observed FT Wealth issue indexes are collections, not article bodies.
             # Keep this visible without making their presence fail every news item.
@@ -125,11 +125,22 @@ def parse_feed(sid, raw, now, *, authenticated=False, diagnostics=None):
                 diagnostics.setdefault("non_article_entries", []).append(
                     {
                         "url": urlunsplit(("https", "www.ft.com", parts.path, "", "")),
-                        "kind": "report_collection",
+                        "kind": "report_collection" if parts.path.startswith('/reports/') else 'campaign_landing',
                     }
                 )
             continue
-        url = canonical_url(sid, link)
+        try:
+            url = canonical_url(sid, link)
+        except ValueError as exc:
+            if diagnostics is None or sid != 'financial_times_massive':
+                raise
+            # Retain valid articles and an explicit partial failure. Do not turn
+            # an unfamiliar article shape into a silent non-article exclusion.
+            diagnostics.setdefault('invalid_entries', []).append({
+                'url': urlunsplit((parts.scheme, parts.hostname or '', parts.path, '', '')),
+                'reason': str(exc),
+            })
+            continue
         published, basis = _feed_time(
             _xml_child_text(node, {"published", "pubDate"}), language="en", now=now
         )
@@ -297,10 +308,19 @@ async def poll(adapter, context):
         etag=response.headers.get("etag"),
         modified=response.headers.get("last-modified"),
     )
+    failures = []
+    if parsed_diagnostics.get('invalid_entries'):
+        from .schema import AcquisitionFailure
+        failures.append(AcquisitionFailure(source_id=sid, binding_id='shared:'+sid, ticker='*',
+            error_code='PUBLISHER_FEED_ENTRY_INVALID', error_message='Feed contains unsupported article identities',
+            raw_hash=cp['digest'], original_payload=parsed_diagnostics))
+        # Re-read the unresolved item next cycle instead of hiding it behind 304.
+        cp.update(etag=None, modified=None)
     return PollResult(
         messages=delta,
+        failures=failures,
         next_checkpoint=cp,
-        window_done=True,
+        window_done=not failures,
         window_coverage="PARTIAL",
         acquisition_metadata=meta,
     )

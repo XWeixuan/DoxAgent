@@ -156,9 +156,11 @@ class IrBodyReader:
                         "candidate_summary": [candidate.summary()],
                     },
                 )
+        from .snowflake import is_model_article
+        snowflake_model = spec.parser_ref == 'snowflake_json' and is_model_article(record.url)
         async with self.slots:
             fetch_url = record.url
-            if spec.parser_ref == 'snowflake_json':
+            if snowflake_model:
                 from .snowflake import model_url
                 fetch_url = model_url(record.url)
             capture = await self.http.fetch(spec, url=fetch_url)
@@ -170,7 +172,7 @@ class IrBodyReader:
                 record=record, reason=f"ir_http_{capture.status}", http_status=capture.status, attempts=[attempt]
             )
         document, article_url = capture.body, capture.url
-        if spec.parser_ref == 'snowflake_json':
+        if snowflake_model:
             from .snowflake import article_html
             document = article_html(json.loads(capture.body), record.url)
             article_url = record.url
@@ -184,7 +186,7 @@ class IrBodyReader:
                 exact_publication, capture.body, spec
             ),
         }
-        if spec.parser_ref == 'snowflake_json':
+        if snowflake_model:
             diagnostics.update(body_source='ir_public_aem_model', body_source_url=fetch_url)
         if candidate:
             diagnostics["candidate_summary"] = [candidate.summary()]
@@ -195,7 +197,7 @@ class IrBodyReader:
             http_status=capture.status,
             reason=None if candidate else reason,
             attempts=[attempt],
-            extraction_method="ir_public_aem_model" if spec.parser_ref == 'snowflake_json' else "ir_public_http",
+            extraction_method="ir_public_aem_model" if snowflake_model else "ir_public_http",
             diagnostics=diagnostics,
         )
 

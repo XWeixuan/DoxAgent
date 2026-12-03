@@ -3784,3 +3784,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-03 W4筛选/KPI生产验收：dfb4ac892619 已发布四个展示角色，哈希一致并保留前一镜像；512条Case按128分4批补齐，读取四源追平无错误。真实筛选/分页/明细API200；冻结7天视图独立核对COIN 12PASS/31DROP=27.9%、MU 27/26=50.9%，包含3/4条PASS+W1 OLD、排除豁免及未完成。五个业务角色进程未改变；详见docs/w4-filter-kpi-20261203/production-proof.json。
 
 2026-12-03 W4 DROP标签样式统一：复用Case结果domain-tag，统一4px圆角、13px/600字重、内边距，并与归档原因共用实底配色，移除细边胶囊Badge。本轮仅发布Web，筛选、KPI、研判明细和所有后端/业务进程保持原样。
+
+2026-12-03 P0消息源复发修复：SNOW混合官方AEM/Q4链接统一校验、正文按实际URL选择原生路径，复用已验证美国BODY出口；FT已知活动/合集条目审计与正常文章解耦，未知身份保留显式部分失败并禁用条件冻结；Newswire共享列表移除全部Age/Date/TTL硬性成功门槛，保留诊断与真实HTTP/身份/解析失败，Newsfile RSS 304必须具备本地基线。三组68项针对性回归通过，生产发布及自然验收另留收据；不新增服务、浏览器或轮询范围。

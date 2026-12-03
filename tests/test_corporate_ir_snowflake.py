@@ -59,3 +59,37 @@ def test_snowflake_json_uses_dates_and_distinct_offset_page():
     assert len(rows) == 2 and 'offset=2' in following
     assert rows[0].published_at.date().isoformat() == '2026-11-03'
     assert rows[0].publication_time_basis == 'DATE'
+
+
+FINANCIAL = 'https://investors.snowflake.com/news/news-details/2026/Financial-Results/default.aspx'
+
+
+def test_snowflake_mixed_official_hosts_keep_all_releases():
+    spec = next(s for s in initial_endpoints() if s.endpoint_id == 'snow.press')
+    cards = [{'title': {'lines': [TITLE]}, 'button': {'buttonLink': {'url': u}},
+              'publicationDate': 'DEC 02, 2026'} for u in [URL, FINANCIAL]]
+    rows, _ = parse_listing(spec, json.dumps({'hits': cards, 'totalMatches': 2}))
+    assert {r.url for r in rows} == {URL, FINANCIAL}
+    assert all(r.publication_time_basis == 'DATE' for r in rows)
+    cards[1]['button']['buttonLink']['url'] = FINANCIAL.replace('investors.snowflake.com', 'evil.test')
+    with pytest.raises(ValueError, match='path mismatch'):
+        parse_listing(spec, json.dumps({'hits': cards, 'totalMatches': 2}))
+
+
+@pytest.mark.asyncio
+async def test_financial_release_uses_official_html_and_preserves_refusal():
+    spec = next(s for s in initial_endpoints() if s.endpoint_id == 'snow.press')
+    page = '<html><article><h1>'+TITLE+'</h1>'+''.join(
+        '<p>Quarter '+str(i)+' revenue grew to $950 million with strong customer demand and operating cash flow.</p>'
+        for i in range(12))+'</article></html>'
+    http = SimpleNamespace(fetch=AsyncMock(return_value=Capture(200, FINANCIAL, page, {}, len(page))))
+    message = RawMessageInput(title=TITLE, url=FINANCIAL, raw_payload={}, metadata={'ir_endpoint_spec': spec.model_dump(mode='json')})
+    record = MediaEnrichmentRecord('id','id','corporate_ir_press_releases','SNOW',TITLE,'',FINANCIAL)
+    reader = IrBodyReader(http)
+    job = SimpleNamespace(message=message,binding=SimpleNamespace(ticker='SNOW'))
+    result = await reader.extract(job, record)
+    assert result.succeeded and result.extraction_method == 'ir_public_http'
+    http.fetch.assert_awaited_once_with(spec, url=FINANCIAL)
+    http.fetch.return_value = Capture(429, FINANCIAL, 'challenge', {}, 9)
+    result = await reader.extract(job, record)
+    assert not result.succeeded and result.reason == 'ir_http_429'

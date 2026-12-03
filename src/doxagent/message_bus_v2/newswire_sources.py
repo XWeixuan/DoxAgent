@@ -197,6 +197,8 @@ class NewswireAdapter:
             metadata={'wire_status':response.status_code,'route':route,'endpoint':endpoint['endpoint_id'],
                 'request_seconds':round(time.monotonic()-started,3),'response_bytes':len(response.content)}
             if response.status_code==304:
+                if not cp.get('digest'):
+                    raise ValueError('wire_feed_304_without_baseline')
                 return PollResult(messages=[],next_checkpoint=cp,window_done=True,window_coverage='PARTIAL',
                     acquisition_metadata=metadata)
             response.raise_for_status()

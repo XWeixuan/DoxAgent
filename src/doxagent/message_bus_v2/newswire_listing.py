@@ -171,24 +171,21 @@ def parse_listing(text, source, now):
 
 
 def cache_evidence(response, url, method):
-    from .public_listing import cache_evidence as check_cache
-
+    # Cache metadata is diagnostic. It cannot establish article visibility or
+    # turn an otherwise valid 200 / locally based 304 into a failed acquisition.
     evidence = {key: response.headers.get(key) for key in
                 ("age", "cache-control", "etag", "last-modified", "date", "warning", "x-cache")}
     evidence.update(url=url, method=method, status=response.status_code)
-    try:
-        evidence["validation"] = check_cache(SimpleNamespace(headers=response.headers), SimpleNamespace(max_age_seconds=120))
-        if urlsplit(url).hostname == 'www.accessnewswire.com':
+    if urlsplit(url).hostname == 'www.accessnewswire.com':
+        try:
             ttl=re.search(r'(?:^|,)\s*max-age=(\d+)',response.headers.get('cache-control',''),re.I)
             age=response.headers.get('age','')
             if ('graced' in response.headers.get('x-cache','').lower()
                     or (ttl and age.isdigit() and int(age)>int(ttl[1]))):
-                # A usable publisher page may be served from stale-while-revalidate.
-                # Expose timeliness degradation separately from HTTP/parser failure;
-                # preserve the existing hard 120s stale limit and available cards.
+                # This is a cache observation, not proof of publication delay.
                 evidence['freshness_warning']='publisher_stale_grace'
-    except ValueError as exc:
-        evidence["error"] = str(exc)
+        except (TypeError, ValueError):
+            pass
     return evidence
 
 
@@ -220,8 +217,6 @@ async def poll_listing(adapter, context):
                                [("If-None-Match", "etag"), ("If-Modified-Since", "modified")] if head.get(key)})
                 response, route = await adapter.listing_request(context, url, recipe, headers)
                 caches.append(cache_evidence(response, url, recipe["method"]))
-                if caches[-1].get("error"):
-                    raise ValueError(caches[-1]["error"])
                 if response.status_code == 304:
                     if page != 1 or not head.get("baseline"):
                         raise ValueError("wire_listing_304_without_baseline")

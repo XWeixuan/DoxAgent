@@ -191,6 +191,9 @@ def initial_endpoints():
         **s.parser_parameters,
         **({'http_method':'POST'} if s.owner_ticker in {'USAR','UAMY'} else {}),
     }}) if s.owner_ticker in {'USAR','UAMY','ALM'} else s for s in specs]
+    specs = [s.model_copy(update={'parser_parameters': {
+        **s.parser_parameters, 'body_http_route': 'us-standard-5',
+    }}) if s.endpoint_id == 'snow.press' else s for s in specs]
     return [s.model_copy(update={
         'parser_parameters': {**s.parser_parameters, 'http_rss_race': True},
         'revision': max(3, s.revision),

@@ -1,6 +1,6 @@
 """Public AEM endpoints advertised by Snowflake's own press-release frontend."""
 from html import escape
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 HOST = 'publish-p57963-e462109.adobeaemcloud.com'
 ORIGIN = 'https://' + HOST
@@ -8,6 +8,27 @@ CONTENT = '/content/snowflake-site/global'
 LISTING_URL = (ORIGIN + CONTENT + '/en/news/press-releases/_jcr_content/root/responsivegrid/'
                'container/container/flexible_column_cont/flexible_column_content_container_1/'
                'filterable_resources.filter.json?offset=0&pageSize=12&orderBy=customPublicationDate&sortOrder=desc')
+
+
+def article_url(link):
+    url = urljoin('https://www.snowflake.com', link)
+    parsed = urlsplit(url)
+    if (parsed.scheme != 'https' or parsed.username or parsed.password
+            or parsed.port not in (None, 443)):
+        raise ValueError('Snowflake list article path mismatch')
+    if is_model_article(url) or (
+        parsed.hostname == 'investors.snowflake.com'
+        and parsed.path.startswith('/news/news-details/')
+        and parsed.path.endswith('/default.aspx')
+    ):
+        return url
+    raise ValueError('Snowflake list article path mismatch')
+
+
+def is_model_article(url):
+    parsed = urlsplit(url)
+    return (parsed.hostname in {'www.snowflake.com', 'snowflake.com'}
+            and parsed.path.startswith('/en/news/press-releases/'))
 
 
 def model_url(article_url):

@@ -75,8 +75,8 @@ def test_challenge_or_shell_is_not_an_empty_healthy_listing(sid):
 
 
 @pytest.mark.parametrize("headers", [{"Age": "121"}, {"Age": "invalid"}, {"Warning": "110 - stale"}])
-def test_stale_cache_is_failure(headers):
-    assert cache_evidence(response(headers=headers), "https://wire.test", "GET").get("error")
+def test_cache_headers_are_diagnostics_not_acquisition_failure(headers):
+    assert 'error' not in cache_evidence(response(headers=headers), "https://wire.test", "GET")
 
 
 def test_access_current_date_does_not_hide_grace_cached_payload():
@@ -84,7 +84,7 @@ def test_access_current_date_does_not_hide_grace_cached_payload():
     evidence=cache_evidence(response(headers=headers),'https://www.accessnewswire.com/newsroom?page=1','GET')
     assert evidence['freshness_warning']=='publisher_stale_grace' and 'error' not in evidence
     headers['Age']='121'
-    assert cache_evidence(response(headers=headers),'https://www.accessnewswire.com/newsroom?page=1','GET').get('error')
+    assert 'error' not in cache_evidence(response(headers=headers),'https://www.accessnewswire.com/newsroom?page=1','GET')
 
 
 async def test_access_revalidation_headers_survive_saved_baseline():
@@ -172,11 +172,12 @@ async def test_paging_covers_burst_and_failed_second_page_keeps_first_page_news(
     assert all(r.metadata["discovery_method"] == "http_listing_partial" for r in result.messages)
 
 
-async def test_cache_age_failure_is_auditable_and_falls_back_instead_of_claiming_freshness():
+async def test_old_cache_metadata_does_not_discard_valid_primary_cards():
     adapter = SimpleNamespace(listing_request=AsyncMock(return_value=(response(fixture("prnewswire"), headers={"age": "500", "cache-control": "max-age=60"}), "direct")), poll_feed=AsyncMock(return_value=PollResult()))
     result = await poll_listing(adapter, context())
-    assert result.failures and result.acquisition_metadata["cache"][0]["age"] == "500"
-    assert "cache_age" in result.failures[0].error_message
+    assert not result.failures and len(result.messages) == 3
+    assert result.acquisition_metadata["cache"][0]["age"] == "500"
+    adapter.poll_feed.assert_not_called()
 
 
 async def test_one_old_outlier_cannot_hide_fresh_articles_on_the_next_page(monkeypatch):
@@ -415,3 +416,43 @@ def test_businesswire_id_ignores_actual_rss_and_frontend_slug_differences(tmp_pa
     live.accept(live.prepare_input(s,[],[changed],observed_at=utc_now().isoformat(),unit='WIRE:listing'))
     with repo._connect() as db:
         assert tuple(db.execute('SELECT state,input_revision FROM live_articles WHERE article_key=?',(retained,)).fetchone())==('FETCH_DUE',2)
+
+
+@pytest.mark.parametrize("sid,name", [("prnewswire_massive","prnewswire"),("globenewswire_massive","gn"),("access_newswire_massive","access"),("businesswire_massive","bw")])
+async def test_each_wire_primary_accepts_old_200_and_based_304_but_rejects_baseless_304(sid,name):
+    page = json.dumps(bw_packet()) if name == "bw" else fixture(name)
+    headers = {"age":"90000","date":"Mon, 01 Jan 2024 00:00:00 GMT","warning":"110 - stale","cache-control":"max-age=1"}
+    adapter = SimpleNamespace(listing_request=AsyncMock(return_value=(response(page,headers=headers),"direct")),poll_feed=AsyncMock(return_value=PollResult()))
+    first = await poll_listing(adapter,context(sid))
+    assert first.messages and not first.failures
+    adapter.poll_feed.assert_not_called()
+    adapter.listing_request.return_value = response(status=304,headers=headers),"direct"
+    second = await poll_listing(adapter,context(sid,checkpoint=first.next_checkpoint))
+    assert not second.messages and not second.failures
+    invalid = await poll_listing(adapter,context(sid))
+    assert invalid.failures and "304_without_baseline" in invalid.failures[0].error_message
+
+
+@pytest.mark.parametrize("status",[200,304,403])
+async def test_newsfile_feed_has_no_age_gate_and_requires_real_baseline(status):
+    from doxagent.message_bus_v2.newswire_sources import NewswireAdapter
+    from doxagent.message_bus_v2.schema import sha256_text
+    engine = NewswireAdapter()
+    s = source("tmx_newsfile_massive")
+    url = s.default_parameters["endpoints"][0]["url"]
+    xml = "<rss><channel><item><title>Company financial results</title><link>https://www.newsfilecorp.com/release/123456</link><pubDate>Fri, 06 Nov 2026 18:55:00 GMT</pubDate></item></channel></rss>"
+    client = SimpleNamespace(get=AsyncMock(return_value=response(xml,status,{"age":"90000"})))
+    engine.clients["direct"]=client
+    ctx = context("tmx_newsfile_massive").model_copy(update={"acquisition_unit":"TEST:WIRE:"+s.default_parameters['endpoints'][0]['endpoint_id'],"checkpoint":{"digest":"saved","seen":{"old":"hash"}}})
+    try:
+        if status == 403:
+            with pytest.raises(httpx.HTTPStatusError):await engine.poll_feed(ctx)
+        else:
+            result=await engine.poll_feed(ctx)
+            assert not result.failures
+            if status==304:
+                with pytest.raises(ValueError,match="304_without_baseline"):
+                    await engine.poll_feed(ctx.model_copy(update={"checkpoint":{}}))
+    finally:
+        engine.clients.clear()
+        await engine.close()

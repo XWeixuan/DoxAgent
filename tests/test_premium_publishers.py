@@ -416,3 +416,23 @@ async def test_premium_body_uses_one_public_request_then_one_managed_path():
     assert out.diagnostics["public_http_status"] == 403
     assert engine._premium_http.fetch.await_count == 1
     assert engine._managed_pipeline.extract.await_count == 1
+
+
+
+def test_ft_campaign_landing_is_audited_without_poisoning_articles():
+    xml=read("ft.xml").replace("</channel>","<item><title>FT Financial Literacy and Inclusion Campaign</title><link>https://www.ft.com/ft-seasonal-appeal?syn-track=1</link></item></channel>")
+    diagnostics={}
+    rows=parse_feed("financial_times_massive",xml,NOW,diagnostics=diagnostics)
+    assert len(rows)==3
+    assert diagnostics['non_article_entries']==[{'url':'https://www.ft.com/ft-seasonal-appeal','kind':'campaign_landing'}]
+
+
+async def test_ft_unfamiliar_entry_keeps_valid_articles_and_explicit_failure_without_conditional_freeze():
+    xml=read("ft.xml").replace("</channel>","<item><title>Unknown shape</title><link>https://www.ft.com/new-article-shape</link></item></channel>")
+    response=httpx.Response(200,text=xml,headers={'etag':'v1'},request=httpx.Request('GET',SOURCES['financial_times_massive'][2]))
+    adapter=SimpleNamespace(listing_request=AsyncMock(return_value=(response,'direct')))
+    result=await poll(adapter,context('financial_times_massive'))
+    assert len(result.messages)==3 and len(result.failures)==1 and not result.window_done
+    assert result.failures[0].error_code=='PUBLISHER_FEED_ENTRY_INVALID'
+    assert result.next_checkpoint['etag'] is None
+    assert result.acquisition_metadata['invalid_entries'][0]['reason']=='ft_article_identity_invalid'
