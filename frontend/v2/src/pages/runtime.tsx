@@ -31,7 +31,6 @@ import {
 } from "@/components/business-metrics";
 import { Module, Notice } from "@/components/state";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import CaseDetails from "./runtime-case";
 import {
@@ -1018,7 +1017,7 @@ function CaseResults({ row: c }: { row: CaseSummary }) {
           {c.result_settled ? "结果未记录" : "尚未形成结果"}
         </span>
       )}
-      {c.w4_decision === "DROP" && <Badge variant="outline">W4 DROP</Badge>}
+      {c.w4_decision === "DROP" && <span className="domain-tag result-W4_DROP">W4 DROP</span>}
       {[...(c.first_round_tags ?? []), ...(c.runtime_tags ?? [])].map((tag) => (
         <span className="domain-tag" key={tag}>
           {resultNames[tag]}

@@ -3782,3 +3782,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-03 W4 DROP筛选与轻量KPI：Case摘要保留成功W4判定，列表增加独立标签和既有结果筛选，归档/业务状态/明细不变。轻量模式Policy卡替换为W4 PASS/DROP及PASS比例，仅计模型OK判定，排除豁免/失败/未完成，包含PASS+W1 OLD；FULL和Overview实际W3口径保留。沿既有投影每Case仅增加两个聚合贡献，原分页/冻结视图/刷新不变，无新表、任务或历史扫描请求。相关后端59、前端78、浏览器15项通过；详见docs/w4-filter-kpi-20261203/README.md。
 
 2026-12-03 W4筛选/KPI生产验收：dfb4ac892619 已发布四个展示角色，哈希一致并保留前一镜像；512条Case按128分4批补齐，读取四源追平无错误。真实筛选/分页/明细API200；冻结7天视图独立核对COIN 12PASS/31DROP=27.9%、MU 27/26=50.9%，包含3/4条PASS+W1 OLD、排除豁免及未完成。五个业务角色进程未改变；详见docs/w4-filter-kpi-20261203/production-proof.json。
+
+2026-12-03 W4 DROP标签样式统一：复用Case结果domain-tag，统一4px圆角、13px/600字重、内边距，并与归档原因共用实底配色，移除细边胶囊Badge。本轮仅发布Web，筛选、KPI、研判明细和所有后端/业务进程保持原样。
