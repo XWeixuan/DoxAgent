@@ -292,6 +292,8 @@ def create_app(
             if service.repository.get_strategy(scope.owner_site_id) is None:
                 raise ValueError("unknown owner site")
             previous = maintenance.store.get_scope(scope.scope_id)
+            if f'scope:{scope.scope_id}' in service._switching_scopes:
+                raise ValueError('scope activation in progress; retry configuration after drain')
             from .governance_models import scope_identity_ids
             if (
                 previous

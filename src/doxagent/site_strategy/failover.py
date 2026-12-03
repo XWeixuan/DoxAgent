@@ -10,7 +10,7 @@ from .governance_repository import GovernanceRepository, capability_fingerprint
 from .schema import AccessCombination, AccessMode, AccessRequest, SitePurpose, utc_now
 from .storage import registry_io
 from .verification import body_verification_url, validate_capture, validate_crawler_capture
-from .governance_models import parallel_source_runtime, scope_identity_ids
+from .governance_models import parallel_source_runtime, scope_identity_ids, scope_active_identity_ids, investing_cold_pool
 
 
 class FailoverCoordinator:
@@ -70,6 +70,9 @@ class FailoverCoordinator:
         if recovering and any(c["purpose"] == purpose.value for c in recovery.affected_contexts):
             reasons.append("recovery_pending")
         state = repo.get_runtime(f"scope:{scope.scope_id}")
+        if investing_cold_pool(scope) and identity_id not in scope_active_identity_ids(scope, state):
+            return {'selectable': False, 'eligible': False,
+                    'skip_reasons': ['cold_standby'], 'proof_ready': False}
         member = state.combinations.get(identity_id)
         if member:
             if member.purpose_rejected_until.get(purpose.value, utc_now()) > utc_now():
@@ -114,6 +117,7 @@ class FailoverCoordinator:
             # auth/recovery/cooldown checks above, without switching the crawler.
             and not (purpose is SitePurpose.BODY and identity_id == scope.primary_identity_id)
             and identity_id != state.active_combination_id
+            and not investing_cold_pool(scope)
             and not proof
             and (
                 identity_id != scope.primary_identity_id or state.active_combination_id is not None

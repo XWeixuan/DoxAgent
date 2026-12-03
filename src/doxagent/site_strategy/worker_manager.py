@@ -13,7 +13,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .governance_models import scope_identity_ids
+from .governance_models import scope_identity_ids, scope_active_identity_ids, investing_cold_pool
 from .browser_operations import MAX_FRAME_BYTES
 from .operation_gate import OperationGate
 from .schema import BrowserRuntimeKind, IdentityOperationalState, SiteStrategySpec, digest_json
@@ -127,6 +127,13 @@ class IdentityWorkerManager:
         return result
 
     async def ensure(self, identity, egress):
+        # All controller commands, including LOGIN/recovery, pass this point.
+        # A cold Profile needs an active slot before it may open Chrome.
+        if identity.owner_scope_id == 'source:investing_ticker_news':
+            scope = self.owner.store.get_scope(identity.owner_scope_id)
+            state = self.repository.get_runtime('scope:' + identity.owner_scope_id)
+            if investing_cold_pool(scope) and identity.identity_id not in scope_active_identity_ids(scope, state):
+                raise IdentityOperationError('RUNTIME_UNAVAILABLE', 'cold_standby_requires_active_slot')
         current_spec = self.repository.get_identity(identity.identity_id)
         if current_spec is not None and current_spec.revision != identity.revision:
             raise IdentityOperationError("RUNTIME_UNAVAILABLE","identity_configuration_changed_requires_drain")

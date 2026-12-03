@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from .governance_models import scope_identity_ids, parallel_source_runtime
+from .governance_models import scope_identity_ids, scope_active_identity_ids, parallel_source_runtime, investing_cold_pool
 from .storage import registry_io
 import hashlib
 import inspect
@@ -824,7 +824,10 @@ class SiteStrategyService:
                      or parallel_source_runtime(scope, "CRAWLER"))
             ):
                 route = (await registry_io(self.repository.get_runtime, f"scope:{scope.scope_id}"))
-                hot.update(scope_identity_ids(scope) if parallel_source_runtime(scope, "CRAWLER")
+                if investing_cold_pool(scope):
+                    from .investing_standby import schedule
+                    schedule(self, scope)
+                hot.update(scope_active_identity_ids(scope, route) if parallel_source_runtime(scope, "CRAWLER")
                            else [route.active_combination_id or scope.primary_identity_id])
         candidates = []
         if scopes:
@@ -844,6 +847,13 @@ class SiteStrategyService:
                 or (not scopes and identity.lifecycle.residency is not BrowserResidency.ALWAYS_ON)
             ):
                 continue
+            if identity.owner_scope_id and identity.owner_scope_id == 'source:investing_ticker_news':
+                state = await registry_io(self.repository.get_runtime, 'scope:' + identity.owner_scope_id)
+                member = state.combinations.get(identity.identity_id)
+                scope = await registry_io(GovernanceRepository(self.repository).get_scope, identity.owner_scope_id)
+                if investing_cold_pool(scope) and ('scope:' + identity.owner_scope_id in self._switching_scopes
+                        or member and member.cooldown_until and member.cooldown_until > utc_now()):
+                    continue
             profile = (await registry_io(self.repository.get_profile, identity.profile_id))
             if (profile and profile.maintenance_session_id) or (
                 (await registry_io(self.repository.get_identity_runtime, identity.identity_id)).operational_state
@@ -1906,6 +1916,25 @@ class SiteStrategyService:
 
     async def _execute_uncached(self, request: AccessRequest, *, resolved=None) -> AccessResult:
         resolved = resolved or await registry_io(self._resolve_request, request)
+        scope = None
+        if resolved.site_id == 'investing' and not any(
+                k.startswith(('_maintenance', '_recovery')) for k in request.recipe_parameters):
+            from .governance_repository import GovernanceRepository
+            from .investing_standby import schedule
+            scope = await registry_io(GovernanceRepository(self.repository).get_scope,
+                                      resolved.match_evidence.get('scope_id', ''))
+            if investing_cold_pool(scope):
+                schedule(self, scope)
+        result = await self._execute_uncached_pool(request, resolved=resolved)
+        if investing_cold_pool(scope):
+            from .investing_standby import schedule
+            task = schedule(self, scope)
+            if task and not task.done() and result.failure_category is FailureCategory.ACCESS_RATE_LIMIT:
+                result = result.model_copy(update={'retry_not_before':utc_now() + timedelta(seconds=2)})
+        return result
+
+    async def _execute_uncached_pool(self, request: AccessRequest, *, resolved=None) -> AccessResult:
+        resolved = resolved or await registry_io(self._resolve_request, request)
         if (resolved.enabled and resolved.site_id in {"reuters", "investing"}
                 and request.purpose in {SitePurpose.CRAWLER, SitePurpose.BODY}
                 and request.mode is not AccessMode.HTTP_PUBLIC
@@ -1954,13 +1983,13 @@ class SiteStrategyService:
                         if value[0]:
                             affinity = hashlib.sha256(repr(value).encode()).hexdigest()[:24]
                     async with self.budgets.joint.route_members(resolved.runtime_key, members,
-                            affinity_key=affinity, affinity_members=scope_identity_ids(scope)) as selected:
+                            affinity_key=affinity, affinity_members=scope_active_identity_ids(scope, self.repository.get_runtime(resolved.runtime_key))) as selected:
                         result = await self._execute_uncached_selected(request, resolved=resolved,
                                                                        preferred_identity=selected)
                         return result.model_copy(update={"stage_timings": {**result.stage_timings,
                             "routing_balanced": 1, "routing_members": len(members),
                             "routing_affinity_enabled": int(affinity is not None),
-                            "routing_member_index": scope_identity_ids(scope).index(selected),
+                            "routing_member_index": scope_active_identity_ids(scope, self.repository.get_runtime(resolved.runtime_key)).index(selected),
                             "routing_selected_member": int(selected == scope.fallback_identity_id)}})
         return await self._execute_uncached_selected(request, resolved=resolved)
 
@@ -2021,7 +2050,7 @@ class SiteStrategyService:
                     candidates.sort(key=lambda c: (c.identity_id or c.combination_id) != preferred_identity)
         if not candidates:
             if scope and request.mode is not AccessMode.HTTP_PUBLIC:
-                for candidate in scope_identity_ids(scope):
+                for candidate in scope_active_identity_ids(scope, route):
                     if candidate and candidate not in request.excluded_combinations:
                         status = (await registry_io(self.failover.candidate_status, scope, candidate, request.purpose))
                         if status.get("eligible") and not status["selectable"]:
@@ -2183,6 +2212,7 @@ class SiteStrategyService:
                 and combination.identity_id != scope.primary_identity_id
                 and route.active_combination_id != combination.identity_id
                 and request.mode is not AccessMode.HTTP_PUBLIC
+                and not investing_cold_pool(scope)
                 and not (await registry_io(self.failover.usable, scope, combination.identity_id, request.purpose))
             ):
                 activation = (await self.failover.schedule_async(scope, request.purpose))
@@ -2368,6 +2398,8 @@ class SiteStrategyService:
                     retry_after_seconds=response.retry_after_seconds,
                     transport=request.mode,
                     handling_mode=(response.assessment or {}).get("handling_mode"),
+                    assigned_browser_at=(current.combinations[combination.combination_id].last_browser_at
+                                         if combination.combination_id in current.combinations else None),
                 )
                 self._event(request, resolved, combination, "COMBINATION_RISK_FAILURE", attempt)
                 if response.challenge_token is not None:

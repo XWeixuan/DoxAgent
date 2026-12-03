@@ -23,6 +23,7 @@ RISK_FAILURES = {
     FailureCategory.ACCESS_CHALLENGE,
     FailureCategory.ACCESS_BLOCK,
 }
+_UNASSIGNED = object()
 
 
 class CombinationHealthManager:
@@ -269,13 +270,23 @@ class CombinationHealthManager:
         retry_after_seconds: float | None = None,
         transport: AccessMode | None = None,
         handling_mode: str | None = None,
+        assigned_browser_at: datetime | None | object = _UNASSIGNED,
     ) -> SiteRuntimeState:
         async with self._locks[runtime_key]:
             state = (await registry_io(self.repository.get_runtime, runtime_key))
             runtime = state.combinations.setdefault(combination_id, CombinationRuntime())
             if (runtime_key.startswith("scope:") and transport in {AccessMode.BROWSER, AccessMode.BROWSER_FETCH}
                     and assigned_generation != state.generation):
-                return state  # A late page cannot refreeze a newer business proof/recovery gate.
+                # Two independent pool members can finish in the same generation.
+                # A failure on A must not discard B's concurrent genuine 429.
+                from .governance_models import investing_cold_pool, scope_active_identity_ids
+                from .governance_repository import GovernanceRepository
+                scope = await registry_io(GovernanceRepository(self.repository).get_scope,
+                                          runtime_key.removeprefix('scope:'))
+                if (assigned_browser_at is _UNASSIGNED or not investing_cold_pool(scope)
+                        or combination_id not in scope_active_identity_ids(scope, state)
+                        or runtime.last_browser_at != assigned_browser_at):
+                    return state  # Preserve the same identity's newer proof/recovery gate.
             runtime.last_failure = reason
             runtime.last_failure_at = utc_now()
             if transport in {AccessMode.BROWSER, AccessMode.BROWSER_FETCH}:
@@ -298,6 +309,13 @@ class CombinationHealthManager:
                     base = (60, 300, 900)[min(runtime.risk_strikes - 1, 2)]
                     delay = max(float(base), retry_after_seconds or 0)
                     runtime.state = "COOLDOWN"
+                    if category is FailureCategory.ACCESS_RATE_LIMIT and runtime_key.startswith('scope:'):
+                        from .governance_models import investing_cold_pool
+                        from .governance_repository import GovernanceRepository
+                        scope = await registry_io(GovernanceRepository(self.repository).get_scope,
+                                                  runtime_key.removeprefix('scope:'))
+                        if investing_cold_pool(scope):
+                            delay = max(delay, 900)
                     runtime.cooldown_until = utc_now() + timedelta(seconds=delay)
                     if category in {
                         FailureCategory.ACCESS_CHALLENGE,

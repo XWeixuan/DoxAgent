@@ -459,6 +459,7 @@ class CombinationRuntime(SiteModel):
 class SiteRuntimeState(SiteModel):
     runtime_key: str
     active_combination_id: str | None = None
+    active_pool_identity_ids: list[str] = Field(default_factory=list, max_length=2)
     combinations: dict[str, CombinationRuntime] = Field(default_factory=dict)
     generation: int = Field(default=0, ge=0)
     updated_at: datetime = Field(default_factory=utc_now)

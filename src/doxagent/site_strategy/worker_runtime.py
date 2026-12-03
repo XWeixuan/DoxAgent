@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from pathlib import Path
 from uuid import uuid4
 
-from .governance_models import scope_identity_ids, parallel_source_runtime
+from .governance_models import scope_identity_ids, scope_active_identity_ids, parallel_source_runtime
 from .browser_operations import decode_response
 from .browser_runtime import RuntimeProvenance
 from .budget import BROWSER_ADMITTED
@@ -83,7 +83,7 @@ class WorkerRuntimeFacade:
                 and primary and (primary.lifecycle.residency.value == "always_on"
                                  or parallel_source_runtime(scope, "CRAWLER"))
             ):
-                hot.update(scope_identity_ids(scope) if parallel_source_runtime(scope, "CRAWLER") else [selected])
+                hot.update(scope_active_identity_ids(scope, route) if parallel_source_runtime(scope, "CRAWLER") else [selected])
         now = time.monotonic()
         for identity_id, status in list(self.runtime.workers.status().items()):
             identity = await registry_io(self.runtime.repository.get_identity, identity_id)

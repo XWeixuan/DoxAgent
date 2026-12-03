@@ -6,7 +6,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import wraps
 
-from .governance_models import scope_identity_ids
+from .governance_models import scope_identity_ids, scope_active_identity_ids, investing_cold_pool
 from .governance_models import SourceAccessScope
 from .governance_repository import GovernanceRepository
 from .schema import AccessCombination, BrowserProfile, BrowserResidency
@@ -86,7 +86,9 @@ class ScopeResolver:
                 if not scopes:
                     return resolved
                 scope = self._provision_publisher(resolved, self.publisher_key(resolved))
-        members = scope_identity_ids(scope)
+        state = (self.governance.repository.get_runtime(f'scope:{scope.scope_id}')
+                 if investing_cold_pool(scope) else None)
+        members = scope_active_identity_ids(scope, state)
         combinations = [
             AccessCombination(id=identity, identity_id=identity, priority=index)
             for index, identity in enumerate(members)
