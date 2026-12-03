@@ -1,0 +1,1 @@
+{"at": "2026-12-03T18:29:23.278078+00:00", "namespace": "host-translated Chrome process trees", "browsers": {"investing-cold-1": {"container_root": 607149, "host_root": 1083663, "processes": 21, "measured": 21, "pss_kib": 729639}, "investing-cold-2": {"container_root": 607347, "host_root": 1084022, "processes": 27, "measured": 27, "pss_kib": 1018837}}}

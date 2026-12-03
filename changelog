@@ -3808,3 +3808,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-04 Investing冷备持久化兼容收尾：活动pair改存既有CombinationRuntime.capabilities扩展JSON，旧严格Runtime读取端可继续解析；兼容首轮字段输入并在Registry启动时一次性归并，不新建表或恢复任务。避免窄发布/回退时额外顶层字段使旧读取失败，保留实际活动成员、全部冷却及风险台账；相关兼容与迁移回归补齐。
 
 2026-12-04 W3 Trade-only提示词：将用户新版AGENTS全文原样迁为trade.md；新增trade-operations.v1冻结布局，公共Template/READY/Case仅装载trade.md，Operations继续第二阶段注入根目录operations.md，Sweep读取根目录weekend_sweep.md。资产加载忽略镜像层残留AGENTS/skills；保留旧Case冻结布局及Thread/Job身份，模板禁用隐式Project AGENTS发现；同步回测提示词包文件路径兼容。模型、双/单任务、Schema及交易规则不变。
+
+2026-12-04 Investing自动冷备生产验收：Site Access窄发布98d80ca3d及兼容收尾659e89713；两个真实429冷却身份由系统自动先关后换至TR/SG，两新身份均业务路径免费BODY FULL，维持两Chrome/原预算。正式15ticker十分钟297成功/1排队失败/1边界，刷新均值29.971秒/P95 31.424秒；两次控制服务切换及接管阶段的额外失败单列，不宣称零损耗。兼容后1147条运行态无未知顶层字段，活动Chrome未重启，Supervisor/Clash/Collector不变。旧身份实际半开复用、备用订阅登录与长期自然负载仍属验收边界，不再阻塞开发交付。见docs/investing-cold-standby-implementation-20261204.md。
