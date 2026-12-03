@@ -1,16 +1,16 @@
 <html><main><article class="clearfix node node--nir-news--nir-widget-list node--type-nir-news node--view-mode-nir-widget-list node--promoted">
 
-  
+
       <div class="nir-widget--field nir-widget--news--date-time">
       November 12, 2026
     </div>
-  
+
             <div class="nir-widget--field nir-widget--news--headline">
           <a href="/news-releases/news-release-details/kodiak-sciences-announces-recent-business-highlights-and-third-1" hreflang="en">Kodiak Sciences Announces Recent Business Highlights and Third Quarter 2026 Financial Results</a>
       </div>
-      
-  
-  
+
+
+
       <div class="nir-widget--field nir-widget--news--addl-formats">
 
                   <div class="nir-widget--title nir-widget--news--addl-formats--title">
@@ -20,26 +20,26 @@
     <a href="/node/12901/pdf" target="_blank"><span class="file-icon widget-file--application-pdf "></span>PDF Version</a>
       </div>
 
-        
+
     </div>
-  
-  
-  
-  
+
+
+
+
 </article>
 <article class="clearfix node node--nir-news--nir-widget-list node--type-nir-news node--view-mode-nir-widget-list node--promoted">
 
-  
+
       <div class="nir-widget--field nir-widget--news--date-time">
       November 11, 2026
     </div>
-  
+
             <div class="nir-widget--field nir-widget--news--headline">
           <a href="/news-releases/news-release-details/kodiak-sciences-present-three-upcoming-investor-conferences" hreflang="en">Kodiak Sciences to Present at Three Upcoming Investor Conferences</a>
       </div>
-      
-  
-  
+
+
+
       <div class="nir-widget--field nir-widget--news--addl-formats">
 
                   <div class="nir-widget--title nir-widget--news--addl-formats--title">
@@ -49,11 +49,11 @@
     <a href="/node/12881/pdf" target="_blank"><span class="file-icon widget-file--application-pdf "></span>PDF Version</a>
       </div>
 
-        
+
     </div>
-  
-  
-  
-  
+
+
+
+
 </article>
 </main></html>

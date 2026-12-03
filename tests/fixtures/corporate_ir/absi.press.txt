@@ -1,11 +1,11 @@
 <html><main><article class="clearfix node node--nir-news--nir-widget-list node--type-nir-news node--view-mode-nir-widget-list node--promoted">
 
-  
+
       <div class="small-3 large-2 columns ndq-press-date">
                     <span class="press-date">12</span>
-        
+
             <span class="press-year">Nov / 26</span>
-              
+
 
 
             </div>
@@ -13,22 +13,22 @@
             <div class="nir-widget--field nir-widget--news--headline">
           <a href="/news-releases/news-release-details/absci-reports-business-updates-and-third-quarter-2026-financial" hreflang="en">Absci Reports Business Updates and Third Quarter 2026 Financial and Operating Results</a>
       </div>
-      
+
   <div class="">
         <div>
       <div class="nir-widget--field nir-widget--news--teaser">
           ABS-201™ HEADLINE™ trial progressing on track; 13-week interim proof-of-concept data for pattern hair loss (PHL) anticipated next month Announced preliminary details for Phase 2 STORYLINE™ trial of ABS-201 for endometriosis Appointed former Galderma executive Gerry Muhle as Chief Commercial Officer
       </div>
     </div>
-  
-  
 
 
-  
+
+
+
     </div>
 
 
-    
+
   <div class="gcs-clear"></div>
 
 </div>
@@ -39,12 +39,12 @@
 
 <article class="clearfix node node--nir-news--nir-widget-list node--type-nir-news node--view-mode-nir-widget-list node--promoted">
 
-  
+
       <div class="small-3 large-2 columns ndq-press-date">
                     <span class="press-date">12</span>
-        
+
             <span class="press-year">Nov / 26</span>
-              
+
 
 
             </div>
@@ -52,22 +52,22 @@
             <div class="nir-widget--field nir-widget--news--headline">
           <a href="/news-releases/news-release-details/absci-appoints-gerry-muhle-chief-commercial-officer-build" hreflang="en">Absci Appoints Gerry Muhle as Chief Commercial Officer to Build Category-Defining Brands for ABS-201 and Its Broader Pipeline</a>
       </div>
-      
+
   <div class="">
         <div>
       <div class="nir-widget--field nir-widget--news--teaser">
           Global commercial executive brings a track record of launching prescription biologics and building consumer-driven brands at Galderma, Allergan and GSK VANCOUVER, Wash. and NEW YORK, Nov. 12, 2026 (GLOBE NEWSWIRE) -- Absci Corporation (Nasdaq: ABSI), a clinical-stage biopharmaceutical company
       </div>
     </div>
-  
-  
 
 
-  
+
+
+
     </div>
 
 
-    
+
   <div class="gcs-clear"></div>
 
 </div>
