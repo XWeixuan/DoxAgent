@@ -24,6 +24,7 @@ from .schema import (
     SourceKind,
     canonical_json,
     sha256_text,
+    utc_now,
 )
 
 COMMON = ("SNOW", "INTC", "MU", "COHR", "NBIS")
@@ -547,7 +548,9 @@ class TechnologyAdapter:
                     if capture.status == 429:
                         delay = max(60, delay or 0)
                     if delay:
-                        state["retry_at"] = (now + timedelta(seconds=max(60, delay))).isoformat()
+                        # Retry-After starts when the response arrives, not before
+                        # publisher admission and transport have consumed time.
+                        state["retry_at"] = (utc_now() + timedelta(seconds=max(60, delay))).isoformat()
                     exc = ValueError(f"technology_http_{capture.status}")
                     if capture.status == 429:
                         exc.reason_code = 'HTTP_RATE_LIMIT'

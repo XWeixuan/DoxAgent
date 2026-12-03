@@ -3798,3 +3798,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-03 Bloomberg独立Age残留清理：最终交叉检查发现Latest/Realtime调用方仍保留60/45秒和cache.error硬门槛，虽在新版共享诊断形状下基本不可达，仍完整删除，避免旧诊断结构重新接入后复发。新增高Age、旧validation/error形状成功回归，真实403/429、Challenge、身份和分页错误仍失败，109项相关检查通过。没有据此声称恢复Bloomberg受限列表或订阅正文。
 
 2026-12-04 维护验证生命周期局部修复：public_identity普通采集的立即释放误作用于既有_maintenance_canary，FT正常验证未通过时原LOGIN页已被整实例停止。维护探测交回原Owner收尾，普通采集及Newsfile暖正文策略保持原有释放行为；成功、403、超时均覆盖原页保留/容量归还，46项相关检查通过。无新状态机、查询、服务、常驻Chrome或Profile重建；此项修复不冒充FT付费权限恢复。
+
+2026-12-04 Retry-After接收时刻校正：Technology/Quantum明确限流响应从实际收到响应的UTC时间起算，避免网络/准入耗时吃掉服务端要求的等待期。新增慢12秒收到429后完整等待120秒的回归，47项技术源检查通过；正常周期、槽位和重试次数不变。

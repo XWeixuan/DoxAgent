@@ -5,6 +5,8 @@ import dynamic_ownership_release as release
 IR = ['corporate_ir/parsers.py', 'corporate_ir/snowflake.py', 'corporate_ir/catalog.py']
 WIRE = ['premium_publishers.py', 'newswire_listing.py', 'newswire_sources.py']
 PACKAGES = {
+    'rate_clock': {role: ['technology_sources.py']
+                   for role in ['v2-message-collector', 'v2-message-bus', 'v2-initialization', 'v2-o4']},
     'bloomberg_age': {role: ['bloomberg_latest.py', 'bloomberg_realtime.py']
                       for role in ['v2-message-collector', 'v2-message-bus', 'v2-initialization', 'v2-o4']},
     # The accepted non-Collector race module intentionally lacks Collector-only

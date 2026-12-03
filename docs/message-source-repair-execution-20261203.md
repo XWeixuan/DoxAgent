@@ -90,7 +90,8 @@ be64cd198经现有组件Owner于UTC15:06:34–15:07:26发布Collector/Bus/Initia
 - Owner正常验证Q&A文章2108c8f9…取得FULL并标记auth VALID、route_ready。随后正式SharedContentExtractor body_v2.2读取其他三篇真实文章，第一篇收到真实403/challenge，后两篇因风险准入未再发网。因此单篇正常页FULL没有达到自动BODY验收。
 - 对第一篇失败的Bitcoin付费文章做同URL正常验证，得到ENTITLEMENT_MISSING/subscription_required。该结果只证明当前ft-1 Profile对该稿没有通过授权，**不能推出用户的FT订阅本身失效**，也不能把公开/不同文章可读泛化为付费覆盖已恢复。
 - FT使用public_identity按需释放；目前证据不足以将同URL付费权限失败唯一归因于浏览器释放策略，没有为猜测而常驻新Chrome、重建Profile或复制Cookie。
-- 已为用户准备现有ft-1的正常LOGIN维护窗口，session maintenance_7f4fb3a52cea454ab041df634054c42e，并请求用户在该Profile登录、确认该付费稿全文可读；等待回复期间保留该人工页。后续以这篇真实失败稿及另外几篇的正式BODY成功作为验收，不以Q&A的FULL替代。此处是当前必要的人工权限步骤，不是再次询问自动采集许可。
+- 随后为用户准备现有ft-1的正常LOGIN维护窗口，session maintenance_7f4fb3a52cea454ab041df634054c42e；用户确认已登录且该付费稿全文可读。维护Owner于UTC16:03:27记录complete_article/VALID并正常关闭该本轮会话，早于控制服务切换，不能把之后无OPEN页误判为切换丢失原页。
+- 新控制服务发布后正式body_v2.2对同一Bitcoin稿、Leeds稿、Johannesburg稿全部200/FULL，分别5161/3621/3968字符，实际耗时13.805/13.497/16.932秒，三次不同Chrome实例、均shared=false。**FT当前业务BODY已恢复，且真实冷启动后登录态仍可用**；不需要因猜测延长成always_on，也不以Q&A的FULL替代付费验收。之后再次Challenge的长期无人值守恢复尚未跨周期验收。
 
 ### S&P Metals & Mining
 
@@ -105,13 +106,19 @@ be64cd198经现有组件Owner于UTC15:06:34–15:07:26发布Collector/Bus/Initia
 - 最终源码交叉检查发现Latest/Realtime各自仍有Age>60/45秒及cache.error硬门槛，前面的P0共享函数修改遗漏了独立调用方。新版共享诊断已不再产出旧validation/error字段，故这些门槛目前基本不可达；仍完整移除，防止旧结构/其他调用路径恢复后再次成为硬失败。
 - 针对两条路径补Age90/86400秒，以及旧validation+cache.error诊断形状的有效200回归；真实403/429、Challenge、非法身份、分页/空头异常继续失败。109项相关检查通过；不设计新缓存、重试或防漏扫描。
 
-FT、S&P、Bloomberg尚不能宣称长期稳定全文可采。Bloomberg Age补齐的发布/自然验证收据在最终状态中单列。
+FT当前正文已恢复；S&P、Bloomberg的完整业务覆盖/全文仍未通过。三者都不能仅以单页绿灯宣称长期稳定。Bloomberg Age补齐的发布/自然验证收据在最终状态中单列。
 
 ### FT维护页丢失的独立本地根因
 
 同URL维护验证未通过时，Owner报告session_closed=false，但紧接着Supervisor显示原浏览器已经不存在，之后CLOSE_LOGIN只能按original_page_lost收尾。代码确认：verify_scope_session走既有probe_recovery，已携带_maintenance_canary；WorkerRuntime却将public_identity普通业务的publisher_work_complete立即停机也作用于该验证，连同人工原页一起停止。**这是本地生命周期错误，与付费稿是否有权限是两件事。**
 
 局部修复仅让维护canary免于普通请求的立即停机，由既有维护Owner和生命周期收尾；普通采集仍立即释放，不改FT为always_on、不加新Profile/服务/查询。成功、403、执行超时均覆盖；容量正常归还、Newsfile原暖正文例外保留。46项相关检查通过，发布前worker_runtime与生产基线字节一致。已记录FT待人工登录页、Bloomberg原Challenge页的Native实例/target均在现场，为窄发布前后保留证明；不会用该修复宣称付费正文已恢复。
+
+该单文件Site Access补丁52299efdf已窄发布；Bloomberg原Chrome实例与target切换后仍完全相同、PRESENT；FT用户本轮会话在发布前已正常完成关闭。Controller停机只detach，不持有原生Chrome退出权，Supervisor未重启。FT付费恢复结论依据的是随后三次真实业务FULL，不是该生命周期补丁或页面存在本身。
+
+### 限流时钟最后校正
+
+最终检查确认Technology/Quantum的Retry-After仍使用调度时间，排队和传输会吃掉等待期；改成收到响应时的UTC时间，保持既有60秒缺省及显式更长Retry-After。慢12秒收到429、要求120秒时，调度后125秒仍不得再请求。47项相关检查通过，正常周期和资源预算不变，单模块发布。
 
 ## 正式十分钟逐源指标（UTC15:09–15:19）
 

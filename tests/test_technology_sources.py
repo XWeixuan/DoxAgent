@@ -291,8 +291,9 @@ def test_configuration_is_idempotent_preserves_terms_and_reserves_ionq(tmp_path)
 
 
 async def test_shared_endpoint_backoff_is_durable_and_sweep_does_not_replace_live_checkpoint(
-    tmp_path,
+    tmp_path, monkeypatch,
 ):
+    monkeypatch.setattr('doxagent.message_bus_v2.technology_sources.utc_now', lambda: NOW)
     repo = MessageBusV2Repository(tmp_path / "bus.db")
     bus = MessageBusV2Service(repo)
     bus.bootstrap()
@@ -399,6 +400,7 @@ async def test_grouped_endpoint_runs_commit_independently_and_keep_separate_back
 ):
     import asyncio
 
+    monkeypatch.setattr('doxagent.message_bus_v2.technology_sources.utc_now', lambda: NOW)
     monkeypatch.setattr("doxagent.message_bus_v2.scheduler.utc_now", lambda: NOW)
     repo = MessageBusV2Repository(tmp_path / "bus.db")
     bus = MessageBusV2Service(repo)
@@ -623,7 +625,8 @@ async def test_article_published_before_merge_is_not_republished_after_merge(tmp
         repo.close()
 
 
-async def test_quantum_headerless_429_does_not_use_five_second_transport_retry():
+async def test_quantum_headerless_429_does_not_use_five_second_transport_retry(monkeypatch):
+    monkeypatch.setattr('doxagent.message_bus_v2.technology_sources.utc_now', lambda: NOW)
     sid='quantum_zeitgeist'
     adapter=TechnologyAdapter(SimpleNamespace(fetch=AsyncMock(return_value=Capture(429,SOURCES[sid].urls[0],'rate limited',{}))))
     result=await adapter.poll_shared(context(sid))
@@ -632,3 +635,17 @@ async def test_quantum_headerless_429_does_not_use_five_second_transport_retry()
     calls=adapter.http.fetch.await_count
     later=await adapter.poll_shared(context(sid,checkpoint=result.next_checkpoint,at=NOW+timedelta(seconds=20)))
     assert adapter.http.fetch.await_count==calls and later.site_access_deferred
+
+
+async def test_slow_rate_limit_response_waits_full_retry_after_from_receipt(monkeypatch):
+    sid='quantum_zeitgeist'
+    received=NOW+timedelta(seconds=12)
+    monkeypatch.setattr('doxagent.message_bus_v2.technology_sources.utc_now', lambda: received)
+    http=SimpleNamespace(fetch=AsyncMock(return_value=Capture(429,SOURCES[sid].urls[0],'limited',{'retry-after':'120'})))
+    adapter=TechnologyAdapter(http)
+    unit=next(iter(endpoint_units(next(s for s in initial_sources() if s.source_id==sid))))
+    result=await adapter.poll_shared(context(sid,unit=unit))
+    assert result.site_access_retry_not_before==received+timedelta(seconds=120)
+    calls=http.fetch.await_count
+    await adapter.poll_shared(context(sid,checkpoint=result.next_checkpoint,at=NOW+timedelta(seconds=125),unit=unit))
+    assert http.fetch.await_count==calls
