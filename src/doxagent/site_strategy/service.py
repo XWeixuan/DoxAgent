@@ -754,6 +754,8 @@ class SiteStrategyService:
 
     async def start(self) -> None:
         """Acquire the single-owner profile lock and start the browser driver."""
+        from .investing_standby import migrate_legacy_runtime
+        await registry_io(migrate_legacy_runtime, self.repository)
         self.recovery.datadome_solver.normalize_legacy_jobs()
         await self.runtime.browser_runtimes.start()
         await self.profile_use.recover()

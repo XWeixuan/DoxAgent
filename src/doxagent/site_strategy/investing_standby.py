@@ -4,15 +4,39 @@ Uses the existing failover tasks/lock, runtime CAS, Profile owner and budgets.
 Cooling Profiles stay on disk; a due business request is their recovery probe.
 """
 import asyncio
+import json
 import logging
 import time
 
 from .governance_models import investing_cold_pool, scope_active_identity_ids, scope_identity_ids
 from .governance_repository import GovernanceRepository
-from .schema import AccessEvent, ProfileOperationalState, utc_now
+from .schema import AccessEvent, CombinationRuntime, ProfileOperationalState, SiteRuntimeState, utc_now
 from .storage import registry_io
 
 logger = logging.getLogger(__name__)
+
+
+def migrate_legacy_runtime(repo):
+    """One bounded format normalization under the existing Registry owner.
+
+    Old strict readers accept the existing capabilities JSON without knowing
+    about the cold pool. No schema/table change or recurring migration task.
+    """
+    with repo._lock:
+        rows = repo._connection.execute("select data_json from site_runtime "
+            "where json_type(data_json,'$.active_pool_identity_ids') is not null").fetchall()
+    for row in rows:
+        raw = json.loads(row[0])
+        members = raw.pop('active_pool_identity_ids')
+        state = SiteRuntimeState.model_validate(raw)
+        if members:
+            scope = GovernanceRepository(repo).get_scope(state.runtime_key.removeprefix('scope:'))
+            if not investing_cold_pool(scope) or not set(members) <= set(scope_identity_ids(scope)):
+                raise ValueError('legacy active pair does not belong to configured cold pool')
+            anchor = state.combinations.setdefault(scope.primary_identity_id, CombinationRuntime())
+            anchor.capabilities['POOL_ROUTING'] = {'active_identity_ids':members}
+        repo.save_runtime(state, expected_generation=state.generation)
+    return len(rows)
 
 
 def replacement(service, scope):
@@ -108,7 +132,9 @@ async def _replace(service, scope):
                         active = scope_active_identity_ids(current, state)
                         if retired not in active or candidate in active:
                             return {'reason': 'active_pair_changed', 'retry_at': time.monotonic() + 30}
-                        state.active_pool_identity_ids = [candidate if i == retired else i for i in active]
+                        active = [candidate if i == retired else i for i in active]
+                        anchor = state.combinations.setdefault(current.primary_identity_id, CombinationRuntime())
+                        anchor.capabilities['POOL_ROUTING'] = {'active_identity_ids':active}
                         if state.active_combination_id == retired:
                             state.active_combination_id = candidate
                         prior = state.generation
@@ -118,7 +144,7 @@ async def _replace(service, scope):
                         operation_id=f'cold-switch:{retired}:{state.generation}', site_id='investing',
                         category='INVESTING_COLD_SWITCH', payload={'scope_id':scope.scope_id,
                             'retired_identity_id':retired, 'replacement_identity_id':candidate,
-                            'retired_stopped':True, 'active_identity_ids':state.active_pool_identity_ids,
+                            'retired_stopped':True, 'active_identity_ids':active,
                             'cooldown_until':state.combinations[retired].cooldown_until.isoformat(),
                             'verification':'next_budgeted_business_request'}))
                     # Allocation opens no publisher URL. The first ordinary,

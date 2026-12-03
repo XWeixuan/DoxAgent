@@ -3805,4 +3805,6 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 
 2026-12-04 Investing冷备决策更正与实现：开发不再以自然429或订阅登录为前提。原scope登记两个冷备，既有runtime仅增加活动pair字段；真实429触发排空、确认关闭旧实例后替换，最多两Chrome、原站点和身份预算不变，无新服务/任务/表。冷却至少15分钟并遵守更长Retry-After，沿用半开业务验证，健康双槽满载时不额外启动恢复Chrome；未登录付费正文保留真实权限失败。补齐并发身份429代次边界及维护/冷备启动隔离，模拟测试和生产收据见docs/investing-cold-standby-implementation-20261204.md。
 
+2026-12-04 Investing冷备持久化兼容收尾：活动pair改存既有CombinationRuntime.capabilities扩展JSON，旧严格Runtime读取端可继续解析；兼容首轮字段输入并在Registry启动时一次性归并，不新建表或恢复任务。避免窄发布/回退时额外顶层字段使旧读取失败，保留实际活动成员、全部冷却及风险台账；相关兼容与迁移回归补齐。
+
 2026-12-04 W3 Trade-only提示词：将用户新版AGENTS全文原样迁为trade.md；新增trade-operations.v1冻结布局，公共Template/READY/Case仅装载trade.md，Operations继续第二阶段注入根目录operations.md，Sweep读取根目录weekend_sweep.md。资产加载忽略镜像层残留AGENTS/skills；保留旧Case冻结布局及Thread/Job身份，模板禁用隐式Project AGENTS发现；同步回测提示词包文件路径兼容。模型、双/单任务、Schema及交易规则不变。

@@ -44,13 +44,18 @@ def scope_active_identity_ids(scope, state=None):
     """Ownership includes cold Profiles; ordinary work only sees the active pair."""
     if not scope:
         return []
-    if investing_cold_pool(scope) and state and state.active_pool_identity_ids:
-        members = state.active_pool_identity_ids
+    configured = [i for i in [scope.primary_identity_id, scope.fallback_identity_id,
+                              *scope.verification_plan.get('additional_active_identity_ids', [])] if i]
+    if not investing_cold_pool(scope):
+        return configured
+    anchor = state.combinations.get(scope.primary_identity_id) if state else None
+    members = (anchor.capabilities.get('POOL_ROUTING', {}).get('active_identity_ids')
+               if anchor else None) or (state.active_pool_identity_ids if state else None)
+    if investing_cold_pool(scope) and members:
         if len(members) != 2 or len(set(members)) != 2 or not set(members) <= set(scope_identity_ids(scope)):
             raise ValueError('invalid Investing active pair')
         return list(members)
-    return [i for i in [scope.primary_identity_id, scope.fallback_identity_id,
-                       *scope.verification_plan.get('additional_active_identity_ids', [])] if i]
+    return configured
 
 
 class SourceAccessScope(SiteModel):

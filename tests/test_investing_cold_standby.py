@@ -1,5 +1,6 @@
 """Simulated real 429/Chrome lifecycle; no publisher traffic or live mutations."""
 import asyncio
+import json
 from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -234,3 +235,27 @@ async def test_cancelled_switch_releases_admission_and_does_not_start_spare(pool
     task.cancel()
     with pytest.raises(asyncio.CancelledError):await task
     assert not service._switching_scopes and not order and live==set(ids[:2])
+
+
+@pytest.mark.asyncio
+async def test_existing_strict_runtime_readers_accept_persisted_routing(pool):
+    repo,service,_,scope,ids,_,_=pool
+    await limited(pool,ids[0]);await investing_standby.schedule(service,scope)
+    raw=json.loads(repo._connection.execute('select data_json from site_runtime where runtime_key=?',
+        ('scope:'+scope.scope_id,)).fetchone()[0])
+    assert 'active_pool_identity_ids' not in raw
+    assert set(raw)=={'runtime_key','active_combination_id','combinations','generation','updated_at'}
+    assert raw['combinations'][ids[0]]['capabilities']['POOL_ROUTING']['active_identity_ids']==[ids[2],ids[1]]
+
+
+def test_first_rollout_format_migrates_without_losing_active_pair_or_cooldown(pool):
+    repo,_,_,scope,ids,_,_=pool
+    key='scope:'+scope.scope_id;state=repo.get_runtime(key)
+    raw=state.model_dump(mode='json');raw['active_pool_identity_ids']=[ids[2],ids[1]]
+    with repo.transaction() as connection:
+        connection.execute('insert or replace into site_runtime values(?,?,?,?)',
+            (key,json.dumps(raw),state.generation,utc_now().isoformat()))
+    assert investing_standby.migrate_legacy_runtime(repo)==1
+    state=repo.get_runtime(key)
+    assert scope_active_identity_ids(scope,state)==[ids[2],ids[1]]
+    assert investing_standby.migrate_legacy_runtime(repo)==0
