@@ -12,7 +12,7 @@
 
 ## 待完成
 
-P0持续观察和历史读取角色同步；P2、FT BODY；Investing有限实验与条件实现；行业HTTP长尾；其余P3。取舍及最终未完成边界随实际证据补充。
+行业HTTP长尾；其余P3；Investing未通过条件及最终未完成边界随实际证据补充。
 
 ## P0十分钟验收与P2决策
 
@@ -21,3 +21,19 @@ UTC13:29–13:39：FT570次ticker成功/0失败，PRN380/0，Globe760/0，ACCESS
 FT BODY通过正式SharedContentExtractor确认公共HTTP403、自动身份准入不可用；再用现有ft-1正常登录验证流程得到challenge_required、auth UNKNOWN，并已正常关闭本次诊断LOGIN以释放维护锁。没有输入凭据、强写READY或动原Profile；自动全文仍未恢复，留第四阶段。
 
 P2发现：Google429没有传回Retry-After；Quantum无头429会仅按5秒网络错误再试；PublicListing聚合会丢掉retry时间。仅修这三处与分类，139相关测试通过。IBKR实际无historicalNewsEnd时保留失败和已收到文章，不能伪造SDK完成；DOE两次异常后自然恢复，未证明模板变化；IHub未再缺定位，8秒队列偶发失败没有证明应增加实例或全局等候。后三项本批不做无证据改造。
+
+P2已通过现有组件发布Owner窄发布Collector/Bus/Initialization/O4，UTC13:46:59–13:47:51完成，均restart0。Google NBIS实际13:50:11.356收到429，持久retry时间13:51:11.967，下一轮13:51:12.334成功；期间无重试，之后恢复20秒周期。并非把冷却标成成功。
+
+## 第二阶段：Investing有限冷备实验与条件决策
+
+用户已明确确认拥有单独自动采集授权，本轮继续按该授权实测。没有以公开条款重复阻塞。
+
+1. 实测出口IP而非相信名称：两个原身份出口为205.198.126.113、205.198.126.114，均德国；原名us-standard-5也实际德国，因此SNOW修复只证明该固定出口有效，不能称美国地理位置使其恢复。新独立Profile investing-cold-1使用土耳其185.40.106.84；另一个既有新加坡HTTP路由188.253.121.25也可达，但未为追求备用数量继续创建第二个实验Profile。
+2. 先停止并释放原investing-backup，再让cold-1接替，与public-markets-nl一起承接正常15ticker、30秒生产负载；任何时刻最多两个Investing Chrome，未增加站点总预算、槽位或积压突发。对Supervisor已证实不存在的旧实例，通过既有TargetOwner将其残留target记为LOST后才CAS换成员，没有删Profile或动原public身份的人工作业页面。scope既有enabled准入开关用于短暂排空，首次启用原生canary时造成6个约11秒内的scope_activation_in_progress回执，如实计为切换失败。
+3. UTC14:05–14:26约21分钟自然运行：cold-1有效列表325次，原public身份322次；全15ticker早期窗口实际刷新均值30.000秒、P95 30.193秒。新身份免费正文实取FULL/6941字符；同一篇Pro文章新身份AUTH_REQUIRED/login_required，原身份实取FULL/3905字符（均非共享capture）。独立Profile没有原账户登录态，不能以免费正文成功冒充全部BODY覆盖。
+4. 观察窗口没有新的真实429，因此没有完成“原身份正受限时冷备接替并持续可用”的因果验证。历史真实429后，原两个Chrome实例不变即在13:22/13:23自然恢复，证明重启不是恢复的必要条件；本次停机前原backup已经健康，不能声称本次重启使429恢复，也不能确定站点唯一限流维度。
+5. 资源：UTC14:16正确转换Supervisor容器PID到宿主PID后，两个Chrome进程树PSS分别约916.6MiB、638.1MiB；RSS汇总会重复共享页，未拿RSS差值冒充净增内存。已关闭的原backup没有Chrome进程。该PSS只包含Chrome进程树，不包含Supervisor/Xvfb。
+
+**业务取舍：当前不开发自动冷备轮换。** 独立出口与免费列表可用已证明，但真实受限时的持续价值及Pro完整覆盖未通过；按用户的条件分支，不强行构造一次429、不加两个备用数量、不以单次绿灯验收。UTC14:26:49恢复原两身份与原verification_plan（scope revision7），cold-1 disabled并停止Chrome，独立Profile保留磁盘、零常驻Chrome。没有重置原限流/冷却台账。后续若继续此路线，应先正常独立登录授权账户，再在自然429窗口重复有界实验；本轮没有复制Cookie、Profile或索要密码。
+
+实验脚本为一次性运维操作，不是新常驻服务。关键证据位于artifacts/audits/source-repair-execution-20261203/cold-final-site.json、cold-body-explicit.json、original-pro-control.json、investing-natural-recovery.json、cold-memory-translated.json。
