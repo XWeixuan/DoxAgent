@@ -280,6 +280,7 @@ class RuntimeRecallOpenRouterClient:
         round_overrides: dict[str, Any] | None = None,
         vertex_project: str = "",
         openai_api_key: str = "",
+        w1_haiku_primary: bool = False,
     ) -> None:
         # A missing primary credential is handled as an attempt failure so the
         # orchestrator can use its frozen Bailian fallback instead of failing startup.
@@ -295,6 +296,7 @@ class RuntimeRecallOpenRouterClient:
         self._openai = None
         self._openai_api_key = openai_api_key
         self._round_overrides = round_overrides or {}
+        self._w1_haiku_primary = w1_haiku_primary
         self._vertex_project = vertex_project
         self._client = client or httpx.Client()
 
@@ -353,6 +355,16 @@ class RuntimeRecallOpenRouterClient:
         }
         if case_fallback:
             settings["case_fallback"] = case_fallback
+        if self._w1_haiku_primary:
+            # Swap complete frozen attempts, including each provider's transport
+            # and cache contract. Never carry OpenAI-only flags into Haiku.
+            for key in ("W1:R1", "W1:R2", "W1:R3"):
+                fallbacks = settings["recall_fallback" if key.endswith(":R1") else "case_fallback"]
+                primary = settings["rounds"][key]
+                fallback = fallbacks.get(key)
+                if primary.get("provider") != "openai" or not fallback or fallback.get("model") != HAIKU_MODEL:
+                    raise ValueError("W1 Haiku primary requires an OpenAI primary and Haiku fallback: " + key)
+                settings["rounds"][key], fallbacks[key] = fallback, primary
         return settings
 
     @staticmethod

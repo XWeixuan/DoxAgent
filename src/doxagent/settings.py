@@ -903,6 +903,9 @@ class DoxAgentSettings(BaseSettings):
         default="current", validation_alias="DOXAGENT_PERSISTENT_RUNTIME_V2_API_PROFILE"
     )
     vertex_project: str = Field(default="", validation_alias="DOXAGENT_VERTEX_PROJECT")
+    persistent_runtime_v2_w1_haiku_primary: bool = Field(
+        default=False, validation_alias="DOXAGENT_PERSISTENT_RUNTIME_V2_W1_HAIKU_PRIMARY"
+    )
     bailian_glm_endpoint: str = Field(default="", validation_alias="DOXAGENT_BAILIAN_GLM_ENDPOINT")
     bailian_glm_api_key: SecretStr | None = Field(default=None, validation_alias="DOXAGENT_BAILIAN_GLM_API_KEY")
     persistent_runtime_v2_w1_r1_model: str = Field(
