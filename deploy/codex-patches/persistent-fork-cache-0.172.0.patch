@@ -1,0 +1,687 @@
+diff --git a/codex-rs/app-server/src/external_agent_migration/session_importer.rs b/codex-rs/app-server/src/external_agent_migration/session_importer.rs
+index 1a3613b434..254f7b9373 100644
+--- a/codex-rs/app-server/src/external_agent_migration/session_importer.rs
++++ b/codex-rs/app-server/src/external_agent_migration/session_importer.rs
+@@ -466,6 +466,7 @@ impl ExternalAgentSessionImporter {
+         };
+         let now = Utc::now();
+         let create_params = CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+diff --git a/codex-rs/app-server/tests/common/rollout.rs b/codex-rs/app-server/tests/common/rollout.rs
+index e78238249e..2f3ccb6a8e 100644
+--- a/codex-rs/app-server/tests/common/rollout.rs
++++ b/codex-rs/app-server/tests/common/rollout.rs
+@@ -254,6 +254,7 @@ fn create_fake_rollout_with_source_and_parent_thread_id(
+ 
+     // Build JSONL lines
+     let meta = SessionMeta {
++        cache_affinity_session_id: None,
+         account_scoped: false,
+         attached_thread: false,
+         creator_user_id: None,
+@@ -352,6 +353,7 @@ pub fn create_fake_rollout_with_text_elements(
+ 
+     // Build JSONL lines
+     let meta = SessionMeta {
++        cache_affinity_session_id: None,
+         account_scoped: false,
+         attached_thread: false,
+         creator_user_id: None,
+diff --git a/codex-rs/app-server/tests/suite/conversation_summary.rs b/codex-rs/app-server/tests/suite/conversation_summary.rs
+index a1b6ee7bab..3895182cf7 100644
+--- a/codex-rs/app-server/tests/suite/conversation_summary.rs
++++ b/codex-rs/app-server/tests/suite/conversation_summary.rs
+@@ -122,6 +122,7 @@ async fn get_conversation_summary_by_thread_id_reads_pathless_store_thread() ->
+     let thread_id = ThreadId::from_string("00000000-0000-4000-8000-000000000125")?;
+     store
+         .create_thread(CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+diff --git a/codex-rs/app-server/tests/suite/v2/remote_thread_store.rs b/codex-rs/app-server/tests/suite/v2/remote_thread_store.rs
+index 6252312336..a67f66b962 100644
+--- a/codex-rs/app-server/tests/suite/v2/remote_thread_store.rs
++++ b/codex-rs/app-server/tests/suite/v2/remote_thread_store.rs
+@@ -285,6 +285,7 @@ async fn thread_list_repeated_cursor_returns_internal_error() -> Result<()> {
+     let thread_id = ThreadId::new();
+     thread_store
+         .create_thread(StoreCreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+@@ -537,6 +538,7 @@ async fn thread_delete_with_non_local_thread_store_does_not_create_local_persist
+     let unloaded_thread_id = ThreadId::from_string(&Uuid::new_v4().to_string())?;
+     thread_store
+         .create_thread(StoreCreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+diff --git a/codex-rs/app-server/tests/suite/v2/thread_read.rs b/codex-rs/app-server/tests/suite/v2/thread_read.rs
+index 151f86068f..6fd4230c6e 100644
+--- a/codex-rs/app-server/tests/suite/v2/thread_read.rs
++++ b/codex-rs/app-server/tests/suite/v2/thread_read.rs
+@@ -643,6 +643,7 @@ async fn thread_search_occurrences_reads_paginated_projection() -> Result<()> {
+     );
+     store
+         .create_thread(CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+@@ -3113,6 +3114,7 @@ async fn create_paginated_thread(
+     );
+     store
+         .create_thread(CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+@@ -3231,6 +3233,7 @@ async fn seed_pathless_store_thread(
+ ) -> Result<()> {
+     store
+         .create_thread(CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+diff --git a/codex-rs/app-server/tests/suite/v2/thread_resume.rs b/codex-rs/app-server/tests/suite/v2/thread_resume.rs
+index 16ab0c92ff..c95bcd4301 100644
+--- a/codex-rs/app-server/tests/suite/v2/thread_resume.rs
++++ b/codex-rs/app-server/tests/suite/v2/thread_resume.rs
+@@ -4931,6 +4931,7 @@ async fn thread_resume_prefers_persisted_git_metadata_for_local_threads() -> Res
+     let rollout_dir = rollout_path.parent().expect("rollout parent directory");
+     std::fs::create_dir_all(rollout_dir)?;
+     let session_meta = SessionMeta {
++        cache_affinity_session_id: None,
+         account_scoped: false,
+         attached_thread: false,
+         creator_user_id: None,
+diff --git a/codex-rs/app-server/tests/suite/v2/thread_timeline.rs b/codex-rs/app-server/tests/suite/v2/thread_timeline.rs
+index aa8a1cd99c..023e042db7 100644
+--- a/codex-rs/app-server/tests/suite/v2/thread_timeline.rs
++++ b/codex-rs/app-server/tests/suite/v2/thread_timeline.rs
+@@ -59,6 +59,7 @@ async fn local_store(codex_home: &Path) -> Result<LocalThreadStore> {
+ 
+ fn create_params(codex_home: &Path, thread_id: ThreadId) -> CreateThreadParams {
+     CreateThreadParams {
++        cache_affinity_session_id: None,
+         attached_thread: false,
+         creator_user_id: None,
+         creator_account_id: None,
+diff --git a/codex-rs/app-server/tests/suite/v2/thread_unarchive.rs b/codex-rs/app-server/tests/suite/v2/thread_unarchive.rs
+index a45211dcf2..ae6fd86fc1 100644
+--- a/codex-rs/app-server/tests/suite/v2/thread_unarchive.rs
++++ b/codex-rs/app-server/tests/suite/v2/thread_unarchive.rs
+@@ -247,6 +247,7 @@ async fn thread_unarchive_preserves_pathless_store_metadata() -> Result<()> {
+     let parent_thread_id = ThreadId::from_string("00000000-0000-4000-8000-000000000127")?;
+     store
+         .create_thread(CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+diff --git a/codex-rs/config/src/config_toml.rs b/codex-rs/config/src/config_toml.rs
+index c485a2e614..26db51b489 100644
+--- a/codex-rs/config/src/config_toml.rs
++++ b/codex-rs/config/src/config_toml.rs
+@@ -411,6 +411,8 @@ pub struct ConfigToml {
+     /// Defaults to `false`.
+     pub show_raw_agent_reasoning: Option<bool>,
+ 
++    pub experimental_inherit_fork_cache_affinity: Option<bool>,
++
+     pub model_reasoning_effort: Option<ReasoningEffort>,
+     pub plan_mode_reasoning_effort: Option<ReasoningEffort>,
+     pub model_reasoning_summary: Option<ReasoningSummary>,
+diff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs
+index e19b60095e..df1e6c3a82 100644
+--- a/codex-rs/core/src/config/mod.rs
++++ b/codex-rs/core/src/config/mod.rs
+@@ -1049,6 +1049,7 @@ pub struct Config {
+ 
+     /// When true, session is not persisted on disk. Default to `false`
+     pub ephemeral: bool,
++    pub experimental_inherit_fork_cache_affinity: bool,
+ 
+     /// Enable persistent dynamic tool updates only when every reader, including rollback
+     /// versions, can restore the updated tools and preserve them through compaction.
+@@ -4857,6 +4858,7 @@ impl Config {
+             history,
+             rollout_trace_limits,
+             ephemeral: ephemeral.unwrap_or_default(),
++            experimental_inherit_fork_cache_affinity: cfg.experimental_inherit_fork_cache_affinity.unwrap_or(false),
+             allow_persistent_dynamic_tool_updates: false,
+             extra_config: None,
+             bypass_hook_trust,
+diff --git a/codex-rs/core/src/session/session.rs b/codex-rs/core/src/session/session.rs
+index 8d72ed1171..17d4d6e123 100644
+--- a/codex-rs/core/src/session/session.rs
++++ b/codex-rs/core/src/session/session.rs
+@@ -976,21 +976,39 @@ impl Session {
+                 .runtime()
+                 .root_thread_instructions_provider(thread_id, instructions.thread_provider);
+         }
+-        // Ephemeral forks reuse cache routing, without sharing storage or lifecycle identity.
+-        let fork_cache_key = match &initial_history {
+-            InitialHistory::Forked(items)
+-                if config.ephemeral
+-                    && !session_configuration.session_source.is_non_root_agent() =>
+-            {
+-                items.iter().find_map(|item| match item {
+-                    RolloutItem::SessionMeta(meta) => Some(meta.meta.session_id.to_string()),
+-                    _ => None,
+-                })
++        // Resolve once, independently of session identity; save on the child.
++        let fork_cache_key = if session_configuration.session_source.is_non_root_agent() {
++            None
++        } else {
++            match &initial_history {
++                InitialHistory::Forked(items)
++                    if config.ephemeral
++                        || (config.experimental_inherit_fork_cache_affinity
++                            && matches!(prompt_cache_key, PromptCacheKey::SessionDerived)) =>
++                {
++                    items.first().and_then(|item| match item {
++                        RolloutItem::SessionMeta(meta) => Some(
++                            meta.meta
++                                .cache_affinity_session_id
++                                .unwrap_or(meta.meta.session_id),
++                        ),
++                        _ => None,
++                    })
++                }
++                InitialHistory::Resumed(resumed)
++                    if matches!(prompt_cache_key, PromptCacheKey::SessionDerived) =>
++                {
++                    resumed.history.first().and_then(|item| match item {
++                        RolloutItem::SessionMeta(meta)
++                            if meta.meta.id == resumed.conversation_id =>
++                        {
++                            meta.meta.cache_affinity_session_id
++                        }
++                        _ => None,
++                    })
++                }
++                _ => None,
+             }
+-            InitialHistory::New
+-            | InitialHistory::Cleared
+-            | InitialHistory::Resumed(_)
+-            | InitialHistory::Forked(_) => None,
+         };
+         let resumed_session_id = match &initial_history {
+             InitialHistory::Resumed(resumed) => {
+@@ -1135,6 +1153,7 @@ impl Session {
+                         })?;
+                         let auth = persistence_auth.await;
+                         let params = CreateThreadParams {
++                            cache_affinity_session_id: fork_cache_key,
+                             attached_thread,
+                             creator_user_id: auth.as_ref().and_then(CodexAuth::get_chatgpt_user_id),
+                             creator_account_id: auth.as_ref().and_then(CodexAuth::get_account_id),
+@@ -1905,7 +1924,7 @@ impl Session {
+                     &session_configuration.session_source,
+                     session_configuration.parent_thread_id,
+                 )
+-                .or(fork_cache_key),
++                .or_else(|| fork_cache_key.map(|id| id.to_string())),
+                 tx_event.clone(),
+                 codex_responses_headers,
+                 crate::cyber_access_program::ApiKeyCyberAccessPrograms::from_config(&config),
+diff --git a/codex-rs/core/src/session/tests.rs b/codex-rs/core/src/session/tests.rs
+index 4b5e4c93a9..de5b1415cc 100644
+--- a/codex-rs/core/src/session/tests.rs
++++ b/codex-rs/core/src/session/tests.rs
+@@ -4825,6 +4825,7 @@ async fn open_thread_persistence(session: &mut Session) -> PathBuf {
+     let live_thread = LiveThread::create(
+         Arc::clone(&session.services.thread_store),
+         CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+@@ -8774,6 +8775,7 @@ async fn shutdown_complete_does_not_append_to_thread_store_after_shutdown() {
+     let live_thread = LiveThread::create(
+         Arc::clone(&thread_store),
+         CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+@@ -8913,6 +8915,7 @@ async fn submission_loop_channel_close_runs_full_thread_teardown() -> anyhow::Re
+     let live_thread = LiveThread::create(
+         Arc::clone(&thread_store),
+         CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+@@ -11908,6 +11911,7 @@ async fn attach_in_memory_thread_store(
+     let live_thread = LiveThread::create(
+         Arc::clone(&thread_store),
+         CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+diff --git a/codex-rs/core/tests/suite/prompt_cache_key.rs b/codex-rs/core/tests/suite/prompt_cache_key.rs
+index 9a5037d390..eedb52b14e 100644
+--- a/codex-rs/core/tests/suite/prompt_cache_key.rs
++++ b/codex-rs/core/tests/suite/prompt_cache_key.rs
+@@ -227,8 +227,12 @@ async fn api_key_subagent_inherits_prompt_cache_key_policy(policy: PromptCacheKe
+     Ok(())
+ }
+ 
++#[test_case::test_case(false; "ephemeral")]
++#[test_case::test_case(true; "persistent")]
+ #[tokio::test]
+-async fn ephemeral_fork_shares_cache_routing_but_keeps_session_identity() -> Result<()> {
++async fn ephemeral_fork_shares_cache_routing_but_keeps_session_identity(
++    persistent: bool,
++) -> Result<()> {
+     use codex_core::ForkSnapshot;
+     use core_test_support::responses::mount_sse_sequence;
+ 
+@@ -246,7 +250,8 @@ async fn ephemeral_fork_shares_cache_routing_but_keeps_session_identity() -> Res
+     test.codex.flush_rollout().await?;
+     let parent_session = test.session_configured.session_id.to_string();
+     let mut config = test.config.clone();
+-    config.ephemeral = true;
++    config.ephemeral = !persistent;
++    config.experimental_inherit_fork_cache_affinity = persistent;
+     let fork = test
+         .thread_manager
+         .fork_legacy_thread(
+diff --git a/codex-rs/core/tests/suite/sqlite_state.rs b/codex-rs/core/tests/suite/sqlite_state.rs
+index 7c31f9911d..ff44858d67 100644
+--- a/codex-rs/core/tests/suite/sqlite_state.rs
++++ b/codex-rs/core/tests/suite/sqlite_state.rs
+@@ -557,6 +557,7 @@ async fn backfill_scans_existing_rollouts() -> Result<()> {
+             fs::create_dir_all(parent).expect("should create rollout directory");
+             let session_meta_line = SessionMetaLine {
+                 meta: SessionMeta {
++                    cache_affinity_session_id: None,
+                     account_scoped: false,
+                     attached_thread: false,
+                     creator_user_id: None,
+diff --git a/codex-rs/ext/guardian-v3/tests/evidence.rs b/codex-rs/ext/guardian-v3/tests/evidence.rs
+index 7e38340bb2..12580f5614 100644
+--- a/codex-rs/ext/guardian-v3/tests/evidence.rs
++++ b/codex-rs/ext/guardian-v3/tests/evidence.rs
+@@ -49,6 +49,7 @@ async fn captures_originals_without_generated_context_or_later_appends() -> anyh
+     );
+     store
+         .create_thread(CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+diff --git a/codex-rs/protocol/src/protocol.rs b/codex-rs/protocol/src/protocol.rs
+index 2172f6389b..6eaaf0bd7c 100644
+--- a/codex-rs/protocol/src/protocol.rs
++++ b/codex-rs/protocol/src/protocol.rs
+@@ -3541,6 +3541,9 @@ pub struct HistoryPosition {
+ /// and should be used when there is no config override.
+ #[derive(Serialize, Deserialize, Clone, Debug, JsonSchema)]
+ pub struct SessionMeta {
++    /// Routing hint, independent of business identity.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub cache_affinity_session_id: Option<SessionId>,
+     /// Scope discovery to the creator. Absent on threads created before account filtering.
+     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+     pub account_scoped: bool,
+@@ -3626,6 +3629,7 @@ impl Default for SessionMeta {
+     fn default() -> Self {
+         let id = ThreadId::default();
+         SessionMeta {
++            cache_affinity_session_id: None,
+             account_scoped: false,
+             creator_user_id: None,
+             creator_account_id: None,
+@@ -6991,3 +6995,25 @@ mod tests {
+         assert_eq!(info.model_context_window, Some(258_400));
+     }
+ }
++
++#[cfg(test)]
++mod cache_affinity_metadata_tests {
++    use super::*;
++    #[test]
++    fn cache_anchor_roundtrip_preserves_independent_identity_and_old_files() {
++        let mut meta = SessionMeta::default();
++        let own = meta.session_id;
++        let root = SessionId::from(ThreadId::default());
++        meta.cache_affinity_session_id = Some(root);
++        let mut json = serde_json::to_value(&meta).unwrap();
++        let restored: SessionMeta = serde_json::from_value(json.clone()).unwrap();
++        assert_eq!(restored.cache_affinity_session_id, Some(root));
++        assert_eq!(restored.session_id, own);
++        json.as_object_mut()
++            .unwrap()
++            .remove("cache_affinity_session_id");
++        let old: SessionMeta = serde_json::from_value(json).unwrap();
++        assert_eq!(old.cache_affinity_session_id, None);
++        assert_eq!(old.session_id, own);
++    }
++}
+diff --git a/codex-rs/rollout/src/compression_tests.rs b/codex-rs/rollout/src/compression_tests.rs
+index 2c3ac1451a..1194177f3a 100644
+--- a/codex-rs/rollout/src/compression_tests.rs
++++ b/codex-rs/rollout/src/compression_tests.rs
+@@ -1171,6 +1171,7 @@ fn write_rollout(path: &std::path::Path, thread_id: ThreadId, message: &str) ->
+     fs::create_dir_all(parent)?;
+     let session_meta_line = SessionMetaLine {
+         meta: SessionMeta {
++            cache_affinity_session_id: None,
+             account_scoped: false,
+             attached_thread: false,
+             creator_user_id: None,
+diff --git a/codex-rs/rollout/src/metadata_tests.rs b/codex-rs/rollout/src/metadata_tests.rs
+index c6b4ce3deb..66fb35abee 100644
+--- a/codex-rs/rollout/src/metadata_tests.rs
++++ b/codex-rs/rollout/src/metadata_tests.rs
+@@ -117,6 +117,7 @@ async fn extract_metadata_from_rollout_uses_session_meta() {
+         .join(format!("rollout-2026-01-27T12-34-56-{uuid}.jsonl"));
+ 
+     let session_meta = SessionMeta {
++        cache_affinity_session_id: None,
+         account_scoped: false,
+         creator_user_id: Some("creator-user".to_string()),
+         attached_thread: false,
+@@ -243,6 +244,7 @@ async fn extract_metadata_from_rollout_returns_latest_memory_mode() {
+         .join(format!("rollout-2026-01-27T12-34-56-{uuid}.jsonl"));
+ 
+     let session_meta = SessionMeta {
++        cache_affinity_session_id: None,
+         account_scoped: false,
+         creator_user_id: None,
+         attached_thread: false,
+@@ -594,6 +596,7 @@ fn write_rollout_in_sessions_with_cwd(
+     std::fs::create_dir_all(sessions_dir.as_path()).expect("create sessions dir");
+     let path = sessions_dir.join(format!("rollout-{filename_ts}-{thread_uuid}.jsonl"));
+     let session_meta = SessionMeta {
++        cache_affinity_session_id: None,
+         account_scoped: false,
+         creator_user_id: None,
+         attached_thread: false,
+diff --git a/codex-rs/rollout/src/recorder.rs b/codex-rs/rollout/src/recorder.rs
+index 3bc16c9bbd..2d83f40b8f 100644
+--- a/codex-rs/rollout/src/recorder.rs
++++ b/codex-rs/rollout/src/recorder.rs
+@@ -91,6 +91,7 @@ pub struct RolloutRecorder {
+ pub enum RolloutRecorderParams {
+     Create {
+         session_id: SessionId,
++        cache_affinity_session_id: Option<SessionId>,
+         conversation_id: ThreadId,
+         /// Overrides the rollout ID encoded in the filename.
+         ///
+@@ -219,6 +220,7 @@ impl RolloutRecorderParams {
+     ) -> Self {
+         Self::Create {
+             session_id: conversation_id.into(),
++            cache_affinity_session_id: None,
+             conversation_id,
+             rollout_id_override: None,
+             forked_from_id,
+@@ -264,6 +266,17 @@ impl RolloutRecorderParams {
+         self
+     }
+ 
++    pub fn with_cache_affinity_session_id(mut self, value: Option<SessionId>) -> Self {
++        if let Self::Create {
++            cache_affinity_session_id,
++            ..
++        } = &mut self
++        {
++            *cache_affinity_session_id = value;
++        }
++        self
++    }
++
+     pub fn with_session_id(mut self, session_id: SessionId) -> Self {
+         if let Self::Create { session_id: id, .. } = &mut self {
+             *id = session_id;
+@@ -945,6 +958,7 @@ impl RolloutRecorder {
+         let state = match params {
+             RolloutRecorderParams::Create {
+                 session_id,
++                cache_affinity_session_id,
+                 conversation_id,
+                 rollout_id_override,
+                 forked_from_id,
+@@ -981,6 +995,7 @@ impl RolloutRecorder {
+                     .map_err(|e| IoError::other(format!("failed to format timestamp: {e}")))?;
+ 
+                 let session_meta = SessionMeta {
++                    cache_affinity_session_id,
+                     session_id,
+                     id: conversation_id,
+                     forked_from_id,
+diff --git a/codex-rs/rollout/src/recorder_tests.rs b/codex-rs/rollout/src/recorder_tests.rs
+index efcc6d4dcb..ec06eb879b 100644
+--- a/codex-rs/rollout/src/recorder_tests.rs
++++ b/codex-rs/rollout/src/recorder_tests.rs
+@@ -215,6 +215,7 @@ async fn state_db_init_backfills_before_returning() -> anyhow::Result<()> {
+ 
+     let session_meta_line = SessionMetaLine {
+         meta: SessionMeta {
++            cache_affinity_session_id: None,
+             account_scoped: false,
+             attached_thread: false,
+             creator_user_id: None,
+diff --git a/codex-rs/rollout/src/session_index_tests.rs b/codex-rs/rollout/src/session_index_tests.rs
+index fe1a5a7176..c807d22887 100644
+--- a/codex-rs/rollout/src/session_index_tests.rs
++++ b/codex-rs/rollout/src/session_index_tests.rs
+@@ -35,6 +35,7 @@ fn write_rollout_with_source_and_provider(
+         ordinal: None,
+         item: RolloutItem::SessionMeta(Box::new(SessionMetaLine {
+             meta: SessionMeta {
++                cache_affinity_session_id: None,
+                 account_scoped: false,
+                 attached_thread: false,
+                 creator_user_id: None,
+diff --git a/codex-rs/rollout/src/state_db_tests.rs b/codex-rs/rollout/src/state_db_tests.rs
+index 276b718ae5..b77e6b7f0d 100644
+--- a/codex-rs/rollout/src/state_db_tests.rs
++++ b/codex-rs/rollout/src/state_db_tests.rs
+@@ -326,6 +326,7 @@ fn write_rollout_with_user_message(
+             ordinal: None,
+             item: RolloutItem::SessionMeta(Box::new(SessionMetaLine {
+                 meta: SessionMeta {
++                    cache_affinity_session_id: None,
+                     account_scoped: false,
+                     attached_thread: false,
+                     creator_user_id: None,
+diff --git a/codex-rs/rollout/src/tests.rs b/codex-rs/rollout/src/tests.rs
+index dfc4970978..1befe50a6a 100644
+--- a/codex-rs/rollout/src/tests.rs
++++ b/codex-rs/rollout/src/tests.rs
+@@ -1600,6 +1600,7 @@ async fn test_updated_at_uses_file_mtime() -> Result<()> {
+         ordinal: None,
+         item: RolloutItem::SessionMeta(Box::new(SessionMetaLine {
+             meta: SessionMeta {
++                cache_affinity_session_id: None,
+                 account_scoped: false,
+                 attached_thread: false,
+                 creator_user_id: None,
+diff --git a/codex-rs/state/src/extract.rs b/codex-rs/state/src/extract.rs
+index ba7348ce24..895abbb3b2 100644
+--- a/codex-rs/state/src/extract.rs
++++ b/codex-rs/state/src/extract.rs
+@@ -536,6 +536,7 @@ mod tests {
+             &mut metadata,
+             &RolloutItem::SessionMeta(Box::new(SessionMetaLine {
+                 meta: SessionMeta {
++                    cache_affinity_session_id: None,
+                     account_scoped: false,
+                     creator_user_id: None,
+                     attached_thread: false,
+@@ -785,6 +786,7 @@ mod tests {
+             &mut metadata,
+             &RolloutItem::SessionMeta(Box::new(SessionMetaLine {
+                 meta: SessionMeta {
++                    cache_affinity_session_id: None,
+                     account_scoped: false,
+                     creator_user_id: None,
+                     attached_thread: false,
+diff --git a/codex-rs/state/src/runtime/threads.rs b/codex-rs/state/src/runtime/threads.rs
+index e7c1159ab7..1df60f9884 100644
+--- a/codex-rs/state/src/runtime/threads.rs
++++ b/codex-rs/state/src/runtime/threads.rs
+@@ -3198,6 +3198,7 @@ mod tests {
+         );
+         let items = vec![RolloutItem::SessionMeta(Box::new(SessionMetaLine {
+             meta: SessionMeta {
++                cache_affinity_session_id: None,
+                 account_scoped: false,
+                 attached_thread: false,
+                 creator_user_id: None,
+@@ -3276,6 +3277,7 @@ mod tests {
+         );
+         let items = vec![RolloutItem::SessionMeta(Box::new(SessionMetaLine {
+             meta: SessionMeta {
++                cache_affinity_session_id: None,
+                 account_scoped: false,
+                 attached_thread: false,
+                 creator_user_id: None,
+diff --git a/codex-rs/thread-store/src/in_memory.rs b/codex-rs/thread-store/src/in_memory.rs
+index 35d71b5f93..cc640a9804 100644
+--- a/codex-rs/thread-store/src/in_memory.rs
++++ b/codex-rs/thread-store/src/in_memory.rs
+@@ -168,6 +168,7 @@ mod tests {
+         ] {
+             store
+                 .create_thread(CreateThreadParams {
++                    cache_affinity_session_id: None,
+                     attached_thread: false,
+                     creator_user_id: None,
+                     creator_account_id: None,
+@@ -449,6 +450,7 @@ mod tests {
+         history_mode: ThreadHistoryMode,
+     ) -> CreateThreadParams {
+         CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+@@ -593,6 +595,7 @@ impl InMemoryThreadStore {
+         let mut state = self.state.lock().await;
+         state.calls.create_thread += 1;
+         let session_meta = SessionMeta {
++            cache_affinity_session_id: params.cache_affinity_session_id,
+             attached_thread: params.attached_thread,
+             session_id: params.session_id,
+             id: params.thread_id,
+diff --git a/codex-rs/thread-store/src/local/create_thread.rs b/codex-rs/thread-store/src/local/create_thread.rs
+index 4b81225572..dc392b8c1f 100644
+--- a/codex-rs/thread-store/src/local/create_thread.rs
++++ b/codex-rs/thread-store/src/local/create_thread.rs
+@@ -44,6 +44,7 @@ pub(super) async fn create_thread(
+             params.creator_account_id,
+             /*account_scoped*/ true,
+         )
++        .with_cache_affinity_session_id(params.cache_affinity_session_id)
+         .with_session_id(params.session_id)
+         .with_attached_thread(params.attached_thread)
+         .with_selected_capability_roots(params.selected_capability_roots)
+diff --git a/codex-rs/thread-store/src/local/mod.rs b/codex-rs/thread-store/src/local/mod.rs
+index 006d8c6b8d..0547a29e08 100644
+--- a/codex-rs/thread-store/src/local/mod.rs
++++ b/codex-rs/thread-store/src/local/mod.rs
+@@ -2592,6 +2592,7 @@ mod tests {
+ 
+     fn create_thread_params(thread_id: ThreadId) -> CreateThreadParams {
+         CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+diff --git a/codex-rs/thread-store/src/local/pending_thread_metadata_tests.rs b/codex-rs/thread-store/src/local/pending_thread_metadata_tests.rs
+index 156ecc8cb5..ec94f672b0 100644
+--- a/codex-rs/thread-store/src/local/pending_thread_metadata_tests.rs
++++ b/codex-rs/thread-store/src/local/pending_thread_metadata_tests.rs
+@@ -639,6 +639,7 @@ fn staged_model_patch() -> ThreadMetadataPatch {
+ 
+ fn create_thread_params(thread_id: ThreadId) -> CreateThreadParams {
+     CreateThreadParams {
++        cache_affinity_session_id: None,
+         attached_thread: false,
+         creator_user_id: None,
+         creator_account_id: None,
+diff --git a/codex-rs/thread-store/src/local/revert_thread.rs b/codex-rs/thread-store/src/local/revert_thread.rs
+index 7f757ab4f3..49451640d6 100644
+--- a/codex-rs/thread-store/src/local/revert_thread.rs
++++ b/codex-rs/thread-store/src/local/revert_thread.rs
+@@ -188,6 +188,7 @@ async fn create_replacement_recorder(
+         source_meta.creator_account_id,
+         source_meta.account_scoped,
+     )
++    .with_cache_affinity_session_id(source_meta.cache_affinity_session_id)
+     .with_session_id(source_meta.session_id)
+     .with_attached_thread(source_meta.attached_thread)
+     .with_rollout_id(rollout_id)
+diff --git a/codex-rs/thread-store/src/local/revert_thread_tests.rs b/codex-rs/thread-store/src/local/revert_thread_tests.rs
+index 8bfeb04322..bcc21fbff7 100644
+--- a/codex-rs/thread-store/src/local/revert_thread_tests.rs
++++ b/codex-rs/thread-store/src/local/revert_thread_tests.rs
+@@ -350,6 +350,7 @@ async fn rollout_paths_for_thread(
+ async fn create_paginated_thread(store: &LocalThreadStore, thread_id: ThreadId) {
+     store
+         .create_thread(CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: Some("creator-user".to_string()),
+             creator_account_id: Some("creator-account".to_string()),
+diff --git a/codex-rs/thread-store/src/local/thread_history_materialization_tests.rs b/codex-rs/thread-store/src/local/thread_history_materialization_tests.rs
+index 7612fc930e..cf74477999 100644
+--- a/codex-rs/thread-store/src/local/thread_history_materialization_tests.rs
++++ b/codex-rs/thread-store/src/local/thread_history_materialization_tests.rs
+@@ -798,6 +798,7 @@ async fn paginated_realtime_items_materialize_separately_in_rollout_order() {
+     let legacy_thread_id = ThreadId::new();
+     store
+         .create_thread(CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+@@ -3150,6 +3151,7 @@ async fn create_paginated_subagent_thread(
+ ) {
+     store
+         .create_thread(CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+diff --git a/codex-rs/thread-store/src/thread_metadata_sync.rs b/codex-rs/thread-store/src/thread_metadata_sync.rs
+index c972769cec..eafdd33d1b 100644
+--- a/codex-rs/thread-store/src/thread_metadata_sync.rs
++++ b/codex-rs/thread-store/src/thread_metadata_sync.rs
+@@ -490,6 +490,7 @@ mod tests {
+     async fn create_metadata_records_originator_without_project() {
+         let thread_id = ThreadId::new();
+         let params = CreateThreadParams {
++            cache_affinity_session_id: None,
+             attached_thread: false,
+             creator_user_id: None,
+             creator_account_id: None,
+diff --git a/codex-rs/thread-store/src/types.rs b/codex-rs/thread-store/src/types.rs
+index ef98de57e8..975fa286fa 100644
+--- a/codex-rs/thread-store/src/types.rs
++++ b/codex-rs/thread-store/src/types.rs
+@@ -73,6 +73,8 @@ pub struct ExtraConfig {}
+ /// Parameters required to create a persisted thread.
+ #[derive(Clone, Debug, Serialize, Deserialize)]
+ pub struct CreateThreadParams {
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub cache_affinity_session_id: Option<SessionId>,
+     /// ChatGPT user that created this thread; absent when unavailable or for older threads.
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub creator_user_id: Option<String>,

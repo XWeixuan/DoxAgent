@@ -95,7 +95,7 @@ def test_all_worker_phases_use_the_frozen_case_profile(tmp_path, kind, model, ef
                 payload={},
                 context=context,
             )
-        assert [(r.model, r.effort) for r in worker.requests] == [("gpt-6-luna", "max"), (model, effort), ("gpt-6-luna", "max")]
+        assert [(r.model, r.effort) for r in worker.requests] == [("gpt-6.2-sol", "high"), (model, effort), ("gpt-6-luna", "max")]
         # Later policy reassessment does not switch the second phase's model.
         case.w2_final = case.w2_final.model_copy(update={"policy_hit": kind != "HIT"})
         assert freeze_case_profile(case)["model"] == model
@@ -141,8 +141,8 @@ def test_related_case_has_its_own_fork_with_the_same_luna_profile_as_hit(tmp_pat
         service._enqueue_route_effects(related, "")
         service.process_pending_effects()
         assert [(f.model, f.model_provider) for f in forks] == [
-            ("gpt-6-luna", None),
-            ("gpt-6-luna", None),
+            ("gpt-6.2-sol", None),
+            ("gpt-6.2-sol", None),
         ]
         assert (
             service.repository.get_case("hit").frozen_inputs["w3_execution_profile"]["effort"]

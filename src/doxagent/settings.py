@@ -44,7 +44,7 @@ class DoxAgentSettings(BaseSettings):
     w3_handoff_seconds: int = Field(
         default=90, ge=30, le=300, validation_alias="DOXAGENT_W3_HANDOFF_SECONDS"
     )
-    w3_ready_sol: int = Field(default=1, ge=0, le=16, validation_alias="DOXAGENT_W3_READY_SOL")
+    w3_ready_sol: int = Field(default=6, ge=0, le=16, validation_alias="DOXAGENT_W3_READY_SOL")
 
     codex_queue_high_watermark: int = Field(
         default=10000,

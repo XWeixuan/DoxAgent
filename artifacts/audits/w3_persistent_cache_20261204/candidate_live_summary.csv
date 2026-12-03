@@ -1,0 +1,12 @@
+label,model,requested_tier,input,cached,uncached,output,reasoning,wall_s,native_receipt_verified
+root_seed,gpt-6.2-sol,default,9926,0,9926,5,0,,True
+default_ordinary,gpt-6.2-sol,default,9950,5760,4190,5,0,3.055,True
+default_enhanced_1,gpt-6.2-sol,default,9953,9856,97,5,0,2.958,True
+default_ephemeral,gpt-6.2-sol,default,11885,9856,2029,5,0,3.854,False
+default_enhanced_2,gpt-6.2-sol,default,11888,9856,2032,5,0,2.661,True
+fast_ordinary,gpt-6.2-sol,fast,11885,5760,6125,5,0,4.17,True
+fast_enhanced_1,gpt-6.2-sol,fast,11888,9856,2032,5,0,2.644,True
+fast_ephemeral,gpt-6.2-sol,fast,11885,9856,2029,5,0,3.676,False
+fast_enhanced_2,gpt-6.2-sol,fast,11888,9856,2032,5,0,2.793,True
+operations_same_child,gpt-6-luna,default,12755,0,12755,58,51,2.675,True
+enhanced_cold_resume,gpt-6.2-sol,default,14301,4736,9565,5,0,4.725,True

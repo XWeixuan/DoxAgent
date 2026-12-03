@@ -37,9 +37,15 @@ def test_reused_thread_compaction_deduplication_and_child_isolation(tmp_path):
     write(path, [start("old"), receipt("old", "old", 9999), start("current"),
                  first, first, {"type": "compacted", "payload": {}},
                  receipt("current", "child", 8888, thread="child-thread"),
-                 receipt("current", "b", 200, total), start("next"),
+                 receipt("current", "b", 200, total),
+                 receipt("current", "a", 100, total), start("next"),
                  receipt("next", "next", 9999)])
-    assert read_turn_usage(path, "thread", "current") == (total, True)
+    archive = tmp_path / 'response_usage.json'
+    assert read_turn_usage(path, "thread", "current", archive) == (total, True)
+    saved = json.loads(archive.read_text())
+    assert [r['response_id'] for r in saved['responses']] == ['a', 'b']
+    assert [r['first_request'] for r in saved['responses']] == [True, False]
+    assert sum(r['input_tokens'] for r in saved['responses']) == total['input_tokens']
     assert read_turn_usage(path, "thread", "absent") == (None, False)
 
 
@@ -159,7 +165,7 @@ def test_unrecoverable_history_preserves_numbers_but_marks_partial(tmp_path):
 
 @pytest.mark.asyncio
 async def test_stream_completion_also_uses_native_turn_usage(tmp_path):
-    from openai_codex.generated.v2_all import Turn, TurnCompletedNotification
+    from openai_codex.generated.v2_all import Turn, TurnCompletedNotification, ItemCompletedNotification, ThreadItem
 
     path = tmp_path / "rollout.jsonl"
     write(path, [start("current"), receipt("current", "a", 100)])
@@ -171,12 +177,22 @@ async def test_stream_completion_also_uses_native_turn_usage(tmp_path):
         id = "current"
 
         async def stream(self):
+            item = ItemCompletedNotification.model_construct(thread_id='thread', turn_id='current',
+                item=ThreadItem.model_validate(dict(type='reasoning', id='reason',
+                    summary=['visible summary'], content=['not a public summary'])))
+            yield SimpleNamespace(payload=item)
+            yield SimpleNamespace(payload=item)  # Duplicate completion is not another summary.
             yield SimpleNamespace(payload=TurnCompletedNotification.model_construct(
                 thread_id="thread", turn=Turn.model_validate(
                     {"id": "current", "status": "completed", "items": [], "error": None}
                 )))
 
     result = await _SdkTurnHandle(thread_id="thread", handle=Handle(), codex_home=tmp_path,
+                                  request=SimpleNamespace(w3_entry_version='w3-entry-v6'),
                                   audit_path=tmp_path / "audit.jsonl").run()
     assert result.telemetry.observed_usage == usage(100)
     assert result.telemetry.usage_complete
+    saved = (tmp_path / 'reasoning_summary.jsonl').read_text()
+    assert len(saved.splitlines()) == 1
+    assert 'visible summary' in saved and 'not a public summary' not in saved
+    assert json.loads((tmp_path / 'response_usage.json').read_text())['complete']

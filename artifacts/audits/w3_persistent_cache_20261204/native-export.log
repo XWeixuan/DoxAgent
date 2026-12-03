@@ -1,0 +1,109 @@
+#0 building with "dox-sdk172-20261128" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile.cached-export
+#1 transferring dockerfile: 3.46kB 0.0s done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1.7
+#2 DONE 2.4s
+
+#3 docker-image://docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
+#3 resolve docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/rust:1.99.1-bookworm@sha256:e6f2cff35d0f309acf8433b4f05878ed77092602c5065cc81801177da0bb3a9c
+#4 DONE 1.4s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 [build-env  1/12] FROM docker.io/library/rust:1.99.1-bookworm@sha256:e6f2cff35d0f309acf8433b4f05878ed77092602c5065cc81801177da0bb3a9c
+#7 resolve docker.io/library/rust:1.99.1-bookworm@sha256:e6f2cff35d0f309acf8433b4f05878ed77092602c5065cc81801177da0bb3a9c 0.0s done
+#7 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 32.50kB 0.0s done
+#6 DONE 0.0s
+
+#8 [build-env  4/12] COPY w3-time-awareness-0.172.0.patch /tmp/w3-time-awareness.patch
+#8 CACHED
+
+#9 [build-env  6/12] RUN git -C /source apply --check /tmp/w3-time-awareness.patch     && git -C /source apply /tmp/w3-time-awareness.patch     && python3 /tmp/prepare_build.py normalize /source
+#9 CACHED
+
+#10 [build-env  9/12] RUN git -C /source apply --check /tmp/storage-log-policy-0.172.0.patch     && git -C /source apply /tmp/storage-log-policy-0.172.0.patch
+#10 CACHED
+
+#11 [build-env  2/12] RUN apt-get update && apt-get install -y --no-install-recommends     protobuf-compiler clang cmake pkg-config libssl-dev python3     && rm -rf /var/lib/apt/lists/*
+#11 CACHED
+
+#12 [build-env  5/12] COPY prepare_build.py /tmp/prepare_build.py
+#12 CACHED
+
+#13 [build-env 10/12] COPY persistent-fork-cache-0.172.0.patch /tmp/persistent-fork-cache.patch
+#13 CACHED
+
+#14 [build-env  7/12] WORKDIR /source/codex-rs
+#14 CACHED
+
+#15 [build-env 11/12] RUN git -C /source apply --check /tmp/persistent-fork-cache.patch && git -C /source apply /tmp/persistent-fork-cache.patch
+#15 CACHED
+
+#16 [build-env  3/12] RUN git init /source     && git -C /source remote add origin https://github.com/openai/codex.git     && git -C /source fetch --depth 1 origin 3d86e43b075adeba2193ec5c22ac92f55afd82e6     && git -C /source checkout --detach 3d86e43b075adeba2193ec5c22ac92f55afd82e6
+#16 CACHED
+
+#17 [build-env  8/12] COPY storage-log-policy-0.172.0.patch /tmp/storage-log-policy-0.172.0.patch
+#17 CACHED
+
+#18 [build-env 12/12] RUN mkdir -p /opt/v8-prebuilt     && curl -fL --retry 2 https://github.com/openai/codex/releases/download/rusty-v8-v152.2.0/librusty_v8_ptrcomp_sandbox_release_x86_64-unknown-linux-gnu.a.gz -o /opt/v8-prebuilt/v8.a.gz     && curl -fL --retry 2 https://github.com/openai/codex/releases/download/rusty-v8-v152.2.0/src_binding_ptrcomp_sandbox_release_x86_64-unknown-linux-gnu.rs -o /opt/v8-prebuilt/binding.rs     && echo 'b3b490f2aa809eda7f6ac727f851fb00ce8355be72827577cfaac28c7137dbcd  /opt/v8-prebuilt/v8.a.gz' | sha256sum -c -     && echo '3e4d5fecdbe0f98a6017e69d7ca82519a77fb032c5eb5e4cdbecdd3e2ec519d5  /opt/v8-prebuilt/binding.rs' | sha256sum -c -
+#18 CACHED
+
+#19 [build 1/1] RUN --mount=type=cache,target=/usr/local/cargo/registry     --mount=type=cache,target=/usr/local/cargo/git     --mount=type=cache,target=/source/codex-rs/target     cargo build --locked --release -p codex-cli -p codex-code-mode-host --bin codex --bin codex-code-mode-host     && mkdir -p /output && cp target/release/codex /output/codex     && strip --strip-unneeded /output/codex     && cp target/release/codex-code-mode-host /output/codex-code-mode-host     && strip --strip-unneeded /output/codex-code-mode-host     && cp /source/LICENSE /output/LICENSE.codex     && cp /tmp/persistent-fork-cache.patch /tmp/persistent-fork-cache-0.172.0.patch     && python3 /tmp/prepare_build.py manifest /source /tmp/w3-time-awareness.patch /output
+#19 0.155 info: syncing channel updates for 1.99.1-x86_64-unknown-linux-gnu
+#19 1.945 info: latest update on 2026-10-15 for version 1.99.1 (58cf8f9c3 2026-10-13)
+#19 1.956 info: downloading 3 components
+#19 7.727 warning: constant `LOG_PARTITION_ROW_LIMIT` is never used
+#19 7.727   --> state/src/runtime.rs:99:7
+#19 7.727    |
+#19 7.727 99 | const LOG_PARTITION_ROW_LIMIT: i64 = 1_000;
+#19 7.727    |       ^^^^^^^^^^^^^^^^^^^^^^^
+#19 7.727    |
+#19 7.727    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+#19 7.727
+#19 7.727 warning: method `prune_logs_after_insert` is never used
+#19 7.727   --> state/src/runtime/logs.rs:75:14
+#19 7.727    |
+#19 7.727  3 | impl StateRuntime {
+#19 7.727    | ----------------- method in this implementation
+#19 7.727 ...
+#19 7.727 75 |     async fn prune_logs_after_insert(
+#19 7.727    |              ^^^^^^^^^^^^^^^^^^^^^^^
+#19 7.727
+#19 7.727 warning: `codex-state` (lib) generated 2 warnings
+#19 7.730 warning: variable does not need to be mutable
+#19 7.730     --> app-server/src/lib.rs:1574:5
+#19 7.730      |
+#19 7.730 1574 |     mut loader_overrides: LoaderOverrides,
+#19 7.730      |     ----^^^^^^^^^^^^^^^^
+#19 7.730      |     |
+#19 7.730      |     help: remove this `mut`
+#19 7.730      |
+#19 7.730      = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+#19 7.730
+#19 7.730 warning: `codex-app-server` (lib) generated 1 warning (run `cargo fix --lib -p codex-app-server` to apply 1 suggestion)
+#19 7.732     Finished `release` profile [optimized] target(s) in 1.47s
+#19 DONE 9.2s
+
+#20 [artifact 1/1] COPY --from=build /output/ /
+#20 DONE 0.2s
+
+#21 exporting to client directory
+#21 copying files 14.53MB 0.1s
+#21 copying files 423.72MB 2.8s done
+#21 DONE 2.8s
+
+View build details: docker-desktop://dashboard/build/dox-sdk172-20261128/dox-sdk172-202611280/kel9i6ep3ysquinyf4y63zjj9

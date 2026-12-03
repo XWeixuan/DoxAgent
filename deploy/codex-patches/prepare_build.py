@@ -39,6 +39,8 @@ def manifest(source, patch, output):
         patch_sha256=digest(patch),
         storage_log_patch_sha256=digest(patch.with_name(f'storage-log-policy-{version}.patch')),
         storage_local_root_exit=True,
+        w3_persistent_fork_cache_affinity_v1=True,
+        cache_affinity_patch_sha256=digest(patch.with_name("persistent-fork-cache-0.172.0.patch")),
         cargo_lock_sha256=digest(source / "codex-rs/Cargo.lock"),
         binary_sha256=digest(output / "codex"),
         companions={
@@ -47,8 +49,8 @@ def manifest(source, patch, output):
                 "source": os.environ.get("DOX_NATIVE_COMPANION_SOURCE", "same pinned upstream build"),
             }
         },
-        symbols_sha256=digest(output / "symbols/codex.debug"),
-        packaging="GNU split debug; strip --strip-unneeded; symbols excluded from runtime image",
+        symbols_sha256=None,
+        packaging="release debug=0; strip --strip-unneeded; no duplicate debug export",
         architecture=platform.machine(),
         rustc=subprocess.check_output(["rustc", "--version"], text=True).strip(),
         build_command=os.environ.get("DOX_NATIVE_BUILD_COMMAND", "cargo build --locked --release -p codex-cli -p codex-code-mode-host --bins"),

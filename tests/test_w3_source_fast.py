@@ -12,8 +12,8 @@ def test_source_identity_and_freezing(source,fast):
     p=freeze_case_profile(case,fast_source_ids=ids)
     assert p["model"] == ("gpt-6.2-sol" if fast else "gpt-6-luna")
     assert p["effort"] == ("high" if fast else "max")
-    assert preparation_profile(case) == dict(model="gpt-6-luna",effort="max",provider=None)
-    assert execution_profile(case,phase="post_decision_operations") == preparation_profile(case)
+    assert preparation_profile(case) == dict(model="gpt-6.2-sol",effort="high",provider=None,service_tier="default")
+    assert execution_profile(case,phase="post_decision_operations") == dict(model="gpt-6-luna",effort="max",provider=None)
     case.source.source_id="other"
     assert freeze_case_profile(case,fast_source_ids=[]) == p
 

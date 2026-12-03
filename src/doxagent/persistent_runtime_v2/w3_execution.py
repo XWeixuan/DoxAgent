@@ -119,9 +119,10 @@ class W3Execution:
         if not new_public or not self.journal.get("w3_research_v2", research_pin_key(asset_case)):
             self.agent.prepare_public_assets(asset_case)
         initializing = False
-        for model, effort in (("gpt-6-luna", "max"),):
+        for model, effort in (("gpt-6.2-sol", "high"),):
             profile = dict(
-                model=model, effort=effort, provider=getattr(self.agent, "_model_provider", None)
+                model=model, effort=effort, provider=getattr(self.agent, "_model_provider", None),
+                service_tier="default"
             )
             case = SimpleNamespace(
                 ticker=ticker,

@@ -83,7 +83,7 @@ async def test_failed_empty_bound_slot_reconciles_original_operation_once(tmp_pa
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("entry_version", ["w3-entry-v5", "w3-entry-v6"])
-@pytest.mark.parametrize("model,target", [("gpt-6-luna", 2), ("gpt-6-luna", 6), ("gpt-6.1-sol", 1)])
+@pytest.mark.parametrize("model,target", [("gpt-6-luna", 2), ("gpt-6-luna", 6), ("gpt-6.1-sol", 1), ("gpt-6.2-sol", 6)])
 async def test_bound_ready_inventory_is_idempotent_concurrent_and_not_per_ticker(
     tmp_path, model, target, entry_version
 ):
@@ -97,7 +97,7 @@ async def test_bound_ready_inventory_is_idempotent_concurrent_and_not_per_ticker
         db.execute(
             "INSERT INTO w3_thread_registry VALUES('parent','TEMPLATE',NULL,'mother','ACTIVE')"
         )
-    settings = SimpleNamespace(w3_ready_luna=target if model == 'gpt-6-luna' else 2, w3_ready_sol=1)
+    settings = SimpleNamespace(w3_ready_luna=target if model == 'gpt-6-luna' else 2, w3_ready_sol=target if model != "gpt-6-luna" else 1)
     slots = W3ReadySlots(jobs, workspaces, settings, SimpleNamespace(ready={}))
     profile = dict(model=model, provider=None, effort="medium" if model == "gpt-6.1-sol" else "max")
     config = dict(parent_thread_id="parent", profile=profile, instructions={"AGENTS.md": "public"})
@@ -317,3 +317,66 @@ async def test_v5_attempt_and_cutoff_changes_keep_prepared_sdk_and_mcp(tmp_path)
         assert calls == ["fork", "turn", "resume", "turn"]
     finally:
         await runtime.close()
+
+
+@pytest.mark.asyncio
+async def test_sol_replaces_only_unclaimed_stock_without_doubling_capacity(tmp_path):
+    workspaces = LocalWorkspaceStore(tmp_path)
+    jobs = SimpleNamespace(store=JobStore(tmp_path), _runtime=Runtime(),
+                           _startup=asyncio.Semaphore(3))
+    jobs.thread_lifecycle = WorkerThreadLifecycle(jobs, workspaces)
+    with closing(jobs.store.connect()) as db, db:
+        for parent in ("old", "new"):
+            db.execute("INSERT INTO w3_thread_registry VALUES(?,'TEMPLATE',NULL,?,'ACTIVE')",
+                       (parent, parent))
+    slots = W3ReadySlots(jobs, workspaces,
+                         SimpleNamespace(w3_ready_luna=1, w3_ready_sol=1),
+                         SimpleNamespace(ready={}))
+    old_profile = dict(model="gpt-6-luna", provider=None, effort="max")
+    old = dict(parent_thread_id="old", profile=old_profile, instructions={})
+    new = dict(parent_thread_id="new", profile=dict(model="gpt-6.2-sol", provider=None,
+               effort="high", service_tier="default"), instructions={})
+    try:
+        await slots.configure(old)
+        while slots.tasks:
+            await asyncio.gather(*list(slots.tasks.values()))
+        request = dict(case_id="case", record_id="record", parent_thread_id="old",
+                       profile=old_profile)
+        binding = await slots.claim(request)
+        while slots.tasks:
+            await asyncio.gather(*list(slots.tasks.values()))
+        forks_before = jobs._runtime.forks
+        key = await slots.configure(new)
+        assert jobs._runtime.forks == forks_before  # retiring slot still owns capacity
+        assert (await slots.claim(request))["slot_id"] == binding["slot_id"]
+        with closing(jobs.store.connect()) as db, db:
+            assert db.execute("SELECT state FROM w3_ready_slots WHERE case_id='case'").fetchone()[0] == "BOUND"
+            db.execute("UPDATE w3_ready_slots SET state='RETIRED' WHERE state='RETIRING' AND case_id IS NULL")
+        await slots.fill(key)
+        while slots.tasks:
+            await asyncio.gather(*list(slots.tasks.values()))
+        assert jobs._runtime.forks == forks_before + 1  # preparation is Fork only
+    finally:
+        await slots.close()
+        await jobs.thread_lifecycle.close()
+
+
+def test_retiring_history_without_a_process_does_not_block_new_stock(tmp_path):
+    runtime = SimpleNamespace(pool=[SimpleNamespace(thread_id='old-thread',
+                              process=SimpleNamespace(returncode=None))])
+    jobs = SimpleNamespace(store=JobStore(tmp_path), _runtime=runtime)
+    slots = W3ReadySlots(jobs, LocalWorkspaceStore(tmp_path),
+                         SimpleNamespace(w3_ready_luna=1, w3_ready_sol=1), None)
+    config = dict(profile=dict(model='gpt-6.2-sol'), active_public=True)
+    slots.configs['new'] = config
+    with closing(jobs.store.connect()) as db, db:
+        db.execute("INSERT INTO w3_ready_slots(id,scope,config,state,run_id,thread_id) "
+                   "VALUES('old','old','{}','RETIRING','old-run','old-thread')")
+    assert slots._fill('new', config) is None  # Still a real resident.
+    runtime.pool[0].process.returncode = 0
+    slots.tasks['old'] = SimpleNamespace(done=lambda: False)
+    assert slots._fill('new', config) is None  # Preparation has not unwound yet.
+    slots.tasks.clear()
+    assert slots._fill('new', config) is not None
+    with closing(jobs.store.connect()) as db:
+        assert db.execute("SELECT state FROM w3_ready_slots WHERE id='old'").fetchone()[0] == 'RETIRING'

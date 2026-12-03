@@ -23,7 +23,7 @@ def test_first_w3_registration_freezes_model_then_mode(tmp_path,source,global_mo
         fast=source!="other"
         assert saved.frozen_inputs["w3_trade_mode"] == ("single" if fast else global_mode)
         assert saved.frozen_inputs["w3_execution_profile"]["model"] == ("gpt-6.2-sol" if fast else "gpt-6-luna")
-        assert preparation_profile(saved)["model"] == "gpt-6-luna"
+        assert preparation_profile(saved)["model"] == "gpt-6.2-sol"
         assert len([e for e in s.repository.list_effects(saved.case_id) if str(e.effect_type)=="route_to_w3"])==1
         j.set("w3_trade_config","mode","single" if global_mode=="dual_consensus" else "dual_consensus")
         a._fast_source_ids=frozenset()

@@ -50,6 +50,9 @@ RUN for binary in codex codex-code-mode-host; do \
       chmod 0755 "/opt/doxagent/codex-runtime/$binary"; \
     fi; \
     done
+RUN if [ -f /opt/doxagent/codex-runtime/codex ]; then \
+    python -c 'import hashlib,importlib.metadata as m,json,pathlib; r=pathlib.Path("/opt/doxagent/codex-runtime"); v=json.loads((r/"manifest.json").read_bytes()); assert v["upstream_version"]==m.version("openai-codex")==m.version("openai-codex-cli-bin"); assert v["w3_persistent_fork_cache_affinity_v1"] is True; assert hashlib.sha256((r/"codex").read_bytes()).hexdigest()==v["binary_sha256"]; assert hashlib.sha256((r/"codex-code-mode-host").read_bytes()).hexdigest()==v["companions"]["codex-code-mode-host"]["sha256"]'; \
+    fi
 COPY dev_plan/workflow_v2/api_contract ./dev_plan/workflow_v2/api_contract
 # A root checkout under umask 0077 can create 0600 files/0700 directories.
 # COPY preserves those host modes; the non-root browser owner must still import

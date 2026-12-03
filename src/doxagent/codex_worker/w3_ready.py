@@ -79,7 +79,8 @@ class W3ReadySlots:
             if (
                 config.get("active_public", True)
                 and old != key
-                and previous["profile"]["model"] == config["profile"]["model"]
+                and previous.get("active_public", True)
+                and previous.get("w3_entry_version", ENTRY) == config.get("w3_entry_version", ENTRY)
             ):
                 self.configs.pop(old)
 
@@ -135,7 +136,7 @@ class W3ReadySlots:
 
     def target(self, config):
         return (self.settings.w3_ready_sol if config["profile"]["model"] in
-                {"gpt-6-sol", "gpt-6.1-sol"} else self.settings.w3_ready_luna)
+                {"gpt-6-sol", "gpt-6.1-sol", "gpt-6.2-sol"} else self.settings.w3_ready_luna)
 
     def _fill(self, key, config):
         if not config.get("active_public", True):
@@ -148,6 +149,25 @@ class W3ReadySlots:
                 "WHERE scope=? AND state IN ('BUILDING','READY')",
                 (key,),
             ).fetchone()
+            # Retiring public residents still consume capacity during a model switch.
+            public_count = db.execute(
+                "SELECT count(*) FROM w3_ready_slots WHERE case_id IS NULL "
+                "AND state IN ('READY','BUILDING')"
+            ).fetchone()[0]
+            retiring = db.execute(
+                "SELECT id,thread_id FROM w3_ready_slots WHERE case_id IS NULL AND state='RETIRING'"
+            ).fetchall()
+            pool = getattr(self.jobs._runtime, "pool", None)
+            if pool is None:
+                public_count += len(retiring)
+            else:
+                live = {c.thread_id for c in tuple(pool)
+                        if c.process is not None and c.process.returncode is None}
+                public_count += sum(thread in live or (identity in self.tasks and not self.tasks[identity].done())
+                                    for identity, thread in retiring)
+            if public_count >= max((self.target(c) for c in self.configs.values()
+                                    if c.get("active_public", True)), default=target):
+                return
             if count >= target or building:
                 return
             failures = db.execute(

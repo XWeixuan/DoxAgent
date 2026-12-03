@@ -88,7 +88,10 @@ class _SdkTurnHandle:
                 path = await asyncio.to_thread(rollout_path, self._codex_home, self._thread_id)
                 if path is not None:
                     usage, complete = await asyncio.to_thread(
-                        read_turn_usage, path, self._thread_id, turn_id
+                        read_turn_usage, path, self._thread_id, turn_id,
+                        self._audit_path.with_name('response_usage.json')
+                        if self._audit_path is not None and self._probe_request is not None
+                        and self._probe_request.w3_entry_version == 'w3-entry-v6' else None,
                     )
                     if usage is not None:
                         telemetry.usage = type(telemetry.usage)(**usage)
@@ -176,6 +179,7 @@ class _SdkTurnHandle:
             AgentMessageThreadItem,
             ItemCompletedNotification,
             MessagePhase,
+            ReasoningThreadItem,
             ThreadTokenUsageUpdatedNotification,
             TurnCompletedNotification,
         )
@@ -187,7 +191,9 @@ class _SdkTurnHandle:
         completed = None
         final = fallback = None
         sequence = 0
-        # Retain compact, reasoning-free evidence on disk, not SDK tool payloads in RAM.
+        summary_ids = set()
+        summary_chars = 0
+        # Tool telemetry stays separate from the bounded public summary sidecar.
         with self._audit_path.open("a", encoding="utf-8") as audit:
             async for notification in self._handle.stream():
                 payload = notification.payload
@@ -201,6 +207,24 @@ class _SdkTurnHandle:
                     and payload.turn_id == self.turn_id
                 ):
                     item = payload.item.root
+                    if (isinstance(item, ReasoningThreadItem) and item.id not in summary_ids
+                            and len(summary_ids) < 128 and self._probe_request is not None
+                            and self._probe_request.w3_entry_version == 'w3-entry-v6'):
+                        # Only the public SDK summary, never reasoning content/encrypted data.
+                        text = '\n\n'.join(item.summary or [])
+                        visible = text[:max(0, 65536 - summary_chars)]
+                        summary_ids.add(item.id)
+                        summary_chars += len(visible)
+                        try:
+                            record = dict(thread_id=self.thread_id, turn_id=self.turn_id,
+                                          item_id=item.id, summary=visible,
+                                          truncated=len(visible) < len(text))
+                            with self._audit_path.with_name('reasoning_summary.jsonl').open(
+                                'a', encoding='utf-8'
+                            ) as saved:
+                                saved.write(json.dumps(record, ensure_ascii=False) + '\n')
+                        except OSError:
+                            pass
                     if isinstance(item, AgentMessageThreadItem):
                         if item.phase == MessagePhase.final_answer:
                             final = item.text
@@ -427,6 +451,8 @@ class OpenAICodexRuntime:
         )
         sdk_config: dict[str, Any] = {
             "features.multi_agent": multi_agent_enabled,
+            **({"experimental_inherit_fork_cache_affinity": True}
+               if request.w3_entry_version == "w3-entry-v6" else {}),
             "agents.max_threads": max(1, request.max_subagents),
             "agents.max_depth": 1,
             "web_search": "live",

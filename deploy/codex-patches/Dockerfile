@@ -16,6 +16,8 @@ WORKDIR /source/codex-rs
 COPY storage-log-policy-0.172.0.patch /tmp/storage-log-policy-0.172.0.patch
 RUN git -C /source apply --check /tmp/storage-log-policy-0.172.0.patch \
     && git -C /source apply /tmp/storage-log-policy-0.172.0.patch
+COPY persistent-fork-cache-0.172.0.patch /tmp/persistent-fork-cache-0.172.0.patch
+RUN git -C /source apply --check /tmp/persistent-fork-cache-0.172.0.patch && git -C /source apply /tmp/persistent-fork-cache-0.172.0.patch
 # The pinned Codex fork enables V8 pointer-compression+sandbox. Deno's default
 # release URL does not publish this pair. Use the same assets and SHA256s as
 # MODULE.bazel at 3d86e43b075adeba2193ec5c22ac92f55afd82e6.
@@ -28,20 +30,17 @@ ENV RUSTY_V8_ARCHIVE=/opt/v8-prebuilt/v8.a.gz
 ENV RUSTY_V8_SRC_BINDING_PATH=/opt/v8-prebuilt/binding.rs
 FROM build-env AS build
 ARG CARGO_BUILD_JOBS=2
+ENV CARGO_PROFILE_RELEASE_DEBUG=0
 ENV CARGO_NET_GIT_FETCH_WITH_CLI=true
 ENV DOX_NATIVE_BUILD_COMMAND="cargo build --locked --release -p codex-cli -p codex-code-mode-host --bin codex --bin codex-code-mode-host"
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=/source/codex-rs/target \
     cargo build --locked --release -p codex-cli -p codex-code-mode-host --bin codex --bin codex-code-mode-host \
-    && mkdir -p /output/symbols && cp target/release/codex /output/codex \
-    && objcopy --only-keep-debug /output/codex /output/symbols/codex.debug \
+    && mkdir -p /output && cp target/release/codex /output/codex \
     && strip --strip-unneeded /output/codex \
-    && objcopy --add-gnu-debuglink=/output/symbols/codex.debug /output/codex \
     && cp target/release/codex-code-mode-host /output/codex-code-mode-host \
-    && objcopy --only-keep-debug /output/codex-code-mode-host /output/symbols/codex-code-mode-host.debug \
     && strip --strip-unneeded /output/codex-code-mode-host \
-    && objcopy --add-gnu-debuglink=/output/symbols/codex-code-mode-host.debug /output/codex-code-mode-host \
     && cp /source/LICENSE /output/LICENSE.codex \
     && python3 /tmp/prepare_build.py manifest /source /tmp/w3-time-awareness.patch /output
 FROM scratch AS artifact

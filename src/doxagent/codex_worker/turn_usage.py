@@ -49,7 +49,7 @@ def _usage(value: object) -> dict[str, int] | None:
     return {k: value[k] for k in KEYS}
 
 
-def read_turn_usage(path: Path, thread_id: str, turn_id: str) -> tuple[dict[str, int] | None, bool]:
+def read_turn_usage(path: Path, thread_id: str, turn_id: str, audit_path: Path | None = None) -> tuple[dict[str, int] | None, bool]:
     """Deduplicate response IDs and cross-check the native turn accumulator.
 
     Missing or conflicting evidence is partial, never an invented zero.
@@ -89,8 +89,23 @@ def read_turn_usage(path: Path, thread_id: str, turn_id: str) -> tuple[dict[str,
             expected = _usage(payload.get("turn_token_usage"))
         if identity in seen and seen[identity] != usage:
             valid = False
-        seen.setdefault(identity, usage)
+        # Reverse scan: a replay must not move the response's first occurrence.
+        saved = seen.pop(identity, usage)
+        seen[identity] = saved
     if not seen:
         return None, False
     total = {key: sum(value[key] for value in seen.values()) for key in KEYS}
-    return total, started and valid and expected == total
+    complete = started and valid and expected == total
+    if audit_path is not None:
+        # Reuse the existing attempt archive; no second history or accounting source.
+        rows = list(reversed(seen.items()))
+        value = dict(thread_id=thread_id, turn_id=turn_id, complete=complete,
+                     responses=[dict(response_id=identity, first_request=(index == 0) if complete else None, **usage)
+                                for index, (identity, usage) in enumerate(rows)])
+        try:
+            pending = audit_path.with_suffix('.tmp')
+            pending.write_text(json.dumps(value, separators=(',', ':')), encoding='utf-8')
+            pending.replace(audit_path)
+        except OSError:
+            pass  # Optional audit cannot change business success or usage accounting.
+    return total, complete

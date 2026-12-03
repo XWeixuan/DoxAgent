@@ -38,8 +38,7 @@ def execution_profile(case, *, model="gpt-6-luna", effort="max", provider=None, 
 
 
 def preparation_profile(case, **kwargs):
-    """A source-routed turn consumes the existing Luna template/private READY."""
-    profile = execution_profile(case, **kwargs)
-    if case.frozen_inputs.get("w3_model_route", {}).get("route") in {"source_fast", "lightweight_sol"}:
-        return dict(model="gpt-6-luna", effort="max", provider=profile.get("provider"))
-    return profile
+    """One Sol public prefix, independent of the frozen business turn model."""
+    return dict(model="gpt-6.2-sol", effort="high",
+                provider=execution_profile(case, **kwargs).get("provider"),
+                service_tier="default")
