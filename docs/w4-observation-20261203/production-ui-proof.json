@@ -1,0 +1,147 @@
+{
+  "commit": "ccb218c1f37ce742b67a865338f3c7843059e3ae",
+  "checked_at": "2026-12-03T00:03:38.464757+00:00",
+  "roles": {
+    "v2-api": {
+      "image": "sha256:a793c034ebb7ff63a8dd869cc478dfbc58a1a31a38a2cda23f8c27e34e618e65",
+      "matches_candidate": true,
+      "running": true,
+      "health": "healthy",
+      "restart_count": 0,
+      "previous": "sha256:0dfada097962f54d36711c018ad8feb1e4ff4f21bffe77aa28ddb5b88b1d62e4",
+      "hash_mismatches": []
+    },
+    "v2-projector": {
+      "image": "sha256:f0a6e116efb1bc421076ab70f8d8c82c2a5bc0c66d49771298b57a9b01067590",
+      "matches_candidate": true,
+      "running": true,
+      "health": null,
+      "restart_count": 0,
+      "previous": "sha256:d05f32a9928068c34382f28d82e4fdf816ca5a7dc56bcaa6185031088ea0987c",
+      "hash_mismatches": []
+    },
+    "v2-maintenance": {
+      "image": "sha256:d5a82158d8a716800ac654bc0887839e48cab8b65e9176a1d72a3370702dd126",
+      "matches_candidate": true,
+      "running": true,
+      "health": null,
+      "restart_count": 0,
+      "previous": "sha256:edda1601ff868257d2593a96675fb594e6fc81d658cc027f2de20f90e4b3ea0a",
+      "hash_mismatches": []
+    },
+    "v2-web": {
+      "image": "sha256:b04de18375908924ea5813e4954353532db42cb8f5fde0cabd30c7a22f47780b",
+      "matches_candidate": true,
+      "running": true,
+      "health": "healthy",
+      "restart_count": 0,
+      "previous": "sha256:3b5c543d113ea64e62d9af0015eed2d9f13063e528d2ed99adef75c3b4164245",
+      "hash_mismatches": []
+    }
+  },
+  "unaffected": {
+    "v2-scheduler": {
+      "same_container": true,
+      "same_image": true,
+      "same_started_at": true,
+      "running": true
+    },
+    "codex-worker": {
+      "same_container": true,
+      "same_image": true,
+      "same_started_at": true,
+      "running": true
+    },
+    "v2-control": {
+      "same_container": true,
+      "same_image": true,
+      "same_started_at": true,
+      "running": true
+    },
+    "v2-executor": {
+      "same_container": true,
+      "same_image": true,
+      "same_started_at": true,
+      "running": true
+    },
+    "v2-initialization": {
+      "same_container": true,
+      "same_image": true,
+      "same_started_at": true,
+      "running": true
+    }
+  },
+  "rollback_private_modes": {
+    "state.json.before.private": "0o600",
+    "compose.current.json.before.private": "0o600"
+  },
+  "http_acceptance": {
+    "overview": {
+      "status": 200,
+      "seconds": 0.062,
+      "messages": 1234,
+      "w3_entered": 941,
+      "scope": "CURRENT_TRADING_DAY; whole day including before W4 observation"
+    },
+    "cases": [
+      {
+        "ticker": "COIN",
+        "case_id": "case_7ab22e5ff7a34f9cb443bbfa46582dfd",
+        "status": 200,
+        "seconds": 0.148,
+        "w4_status": "OK",
+        "decision": "DROP",
+        "w4_attempts": 1,
+        "w1_r3_not_executed_reason": "W4_DROP",
+        "initial_route": "ARCHIVE"
+      },
+      {
+        "ticker": "COIN",
+        "case_id": "case_f63178f943624db1b2721495660d5f80",
+        "status": 200,
+        "seconds": 0.258,
+        "w4_status": "SKIPPED_SOURCE",
+        "decision": null,
+        "w4_attempts": 0,
+        "exemption_source": "rg_prediction_markets",
+        "exemption_basis": "csv_rank_43",
+        "initial_route": "W3"
+      },
+      {
+        "ticker": "MU",
+        "case_id": "case_725c35f3c9f34e80b27dd736731c88eb",
+        "status": 200,
+        "seconds": 0.17,
+        "w4_status": "OK",
+        "decision": "PASS",
+        "w4_attempts": 1,
+        "w1": "OLD",
+        "initial_route": "ARCHIVE"
+      }
+    ],
+    "graph_validation": "Graphs.counts on the same API view revision validated NodeId W4, SOURCE/W4, W4/W3 and W4/ARCHIVE edges; COIN W4 count4 = W3 edge1 + DROP archive edge3."
+  },
+  "projection_health": {
+    "checked_at": "2026-12-03T00:04:39Z",
+    "research": {
+      "head": 144368,
+      "checkpoint": 144368,
+      "error": null
+    },
+    "initialization": {
+      "head": 232252,
+      "checkpoint": 232252,
+      "error": null
+    },
+    "bus": {
+      "head": 14641137,
+      "checkpoint": 14641137,
+      "error": null
+    },
+    "runtime": {
+      "head": 5770886,
+      "checkpoint": 5770886,
+      "error": null
+    }
+  }
+}

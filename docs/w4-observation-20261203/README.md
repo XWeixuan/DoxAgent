@@ -38,3 +38,10 @@ W4 模型过滤率 8/17=47.1%；占全部新 Case 8/18=44.4%。若只按原 W1 N
 相关后端 50 项通过，补充排队 W3 不计数检查后 W4 专项 12 项通过；前端 78 项单测通过，14 项浏览器检查通过（1262/1559px，包含旧轻量模式及失败 KPI 回归）。TypeScript、目标 ESLint、schema 生成和生产构建通过。构建仍有原有 >500k chunk 提示，本轮未为此重构。
 
 发布角色限定 API、Projector、Maintenance、Web；基于各角色当时不可变镜像叠加所需文件，保留前一镜像。Scheduler、Worker、Control 和交易执行器保持原进程及配置。正式发布回执另附 production-ui-proof.json。
+
+
+正式发布完成：应用提交 **ccb218c1f37ce742b67a865338f3c7843059e3ae** 已推送 main，API/Projector/Maintenance/Web 于北京时间 **08:03** 前完成切换。四角色镜像与候选一致，目标文件哈希零差异；API/Web healthy，全部 running/restart0。五个业务角色容器 ID、镜像和 StartedAt 均未变化。前一版本镜像及 0600 私有回退快照保留在正式 release owner 目录。补投影短暂停 Projector，合并 48 条（OK43/豁免5），无缺失记录，随后已恢复并追平四个源，error 均为空。
+
+生产 API 实测 Overview 200/0.062s，三条代表 Case 200/0.148–0.258s；DROP 的 W1 R3 正确标记 W4_DROP，豁免 attempts=0/decision=null，MU PASS+OLD 继续归档。链路读取通过 W4 NodeId 验证，COIN W4=4、进入 W3 边=1、DROP 归档边=3。测试时整个交易日 Overview messages=1234、w3_entered=941；该累计值包含观察前历史，不可当作本次 W4 的过滤率。
+
+本轮发布未做全站资源重构。磁盘发布前剩余 9.7GB，发布后 9.6GB，未进行额外清理或删除回退镜像。

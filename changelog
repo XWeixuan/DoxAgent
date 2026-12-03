@@ -3776,3 +3776,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 - 运行链路图与研判明细加入 W4，明确 DROP、来源豁免、技术失败放行及 W1 R3 被过滤；Overview 消息卡复用现有 W3 图聚合标注实际 W3 PASS 数量。
 - serving 仅保留 W4 小字段，复用现有投影/分页/刷新；无新增模型调用、业务状态写入或轮询。提供有界一次性显示补投影与正式四角色发布脚本。
 - 相关后端50项、W4专项12项、前端78项、浏览器14项以及类型/目标lint/构建通过；详见 docs/w4-observation-20261203/README.md。
+
+2026-12-03 W4 页面生产验收：ccb218c1f37c 已发布 API/Projector/Maintenance/Web，目标文件哈希一致并保留回退点；48条W4 Case补齐读取证据，四源投影追平无错误。真实Overview/三条Case API200，验证DROP的W1R3过滤、豁免零调用及PASS+OLD归档；Scheduler/Worker/Control/Executor/Initialization容器未改变。详见docs/w4-observation-20261203/production-ui-proof.json。
