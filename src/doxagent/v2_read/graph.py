@@ -10,6 +10,7 @@ NODES = (
     "W1",
     "W2",
     "W3",
+    "W4",
     "ARCHIVE",
     "EVENT_DISCOVERY",
     "FIRST_ROUND_TRADE",
@@ -79,7 +80,11 @@ def project(
     execution = native.get("frozen_inputs", {}).get("w3_execution_state", {})
     if summary.get("initial_route") == "W3" and (execution.get("phase") == "trade_decision" or native.get("w3_trade_decision") or native.get("w3_result")):
         nodes.add("W3")
+    if native.get("w4_status"):
+        nodes.add("W4")
     edges = set()
+    if "W4" in nodes:
+        edges.add(("SOURCE", "W4"))
     if "W1" in nodes:
         edges.add(("SOURCE", "W1"))
     if "W2" in nodes:
@@ -96,7 +101,7 @@ def project(
         if "W3" in nodes:
             edges.add((tag, "W3"))
     if "W3" in nodes and not tag_nodes:
-        edges.update((node, "W3") for node in ("W1", "W2") if node in nodes)
+        edges.update((node, "W3") for node in ("W1", "W2", "W4") if node in nodes)
     for result in summary["results"]:
         if result not in NODES:
             continue
@@ -107,6 +112,8 @@ def project(
             continue
         if summary["w3_status"] in {"RESOLVED", "FAILED", "FAILED_RETRYABLE"} and "W3" in nodes:
             origin = "W3"
+        elif result == "ARCHIVE" and (native.get("w4_result") or {}).get("decision") == "DROP" and "W4" in nodes:
+            origin = "W4"
         elif result == "EVENT_DISCOVERY" and "W1" in nodes:
             origin = "W1"
         else:
@@ -126,11 +133,12 @@ def project(
                     - min(map(datetime.fromisoformat, started))
                 ).total_seconds()
             )
-        final = native.get(node.lower() + "_final") or {}
+        final = native.get("w4_result" if node == "W4" else node.lower() + "_final") or {}
         if not final and not (node == "W3" and native.get("w3_result")):
             elapsed = None
         failed = (
-            (node == "W3" and summary["w3_status"] in {"FAILED", "FAILED_RETRYABLE"})
+            (node == "W4" and native.get("w4_status") == "FAILED")
+            or (node == "W3" and summary["w3_status"] in {"FAILED", "FAILED_RETRYABLE"})
             or node == "FAILURE"
             and node in nodes
             or (

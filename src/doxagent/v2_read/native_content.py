@@ -166,14 +166,14 @@ class NativeContent:
                     while len(self._projection_frozen)>64 or self._projection_frozen_bytes>16*1024*1024:
                         _,old=self._projection_frozen.popitem(last=False);self._projection_frozen_bytes-=len(old.encode())
             elif policy_key:self._projection_frozen.move_to_end(policy_key)
-            value['frozen_inputs']={k:self.decode(frozen[k]) for k in ('w3_execution_state','policy_watch_followup') if k in frozen}
+            value['frozen_inputs']={k:self.decode(frozen[k]) for k in ('w3_execution_state','policy_watch_followup','w4_enabled') if k in frozen}
             value['frozen_inputs']['projection']=json.loads(compact)
             return self.decode(value)
         key = frozen.get(MARKER) if isinstance(frozen, dict) else None
         cached = self._projection_frozen.get(key) if key else None
         if cached is None:
             full = self.decode(frozen)
-            thin = {k:v for k,v in full.items() if k in {'w3_execution_state','policy_watch_followup'}}
+            thin = {k:v for k,v in full.items() if k in {'w3_execution_state','policy_watch_followup','w4_enabled'}}
             thin['projection'] = {'policies':[
                 {'policy_id':p.get('policy_id'), 'activation_conditions':[
                     {k:c.get(k) for k in ('condition_id','decision')}

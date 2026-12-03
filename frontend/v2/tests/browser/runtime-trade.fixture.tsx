@@ -54,6 +54,7 @@ const nodes = [
   "W1",
   "W2",
   "W3",
+  "W4",
   "ARCHIVE",
   "EVENT_DISCOVERY",
   "FIRST_ROUND_TRADE",
@@ -78,7 +79,14 @@ const edges: Array<[NodeId, NodeId]> = [
   ["TRADE_INTENT", "TRADE_NOT_EXECUTED"],
 ];
 const lightweight = new URLSearchParams(location.search).has("lightweight");
-if (lightweight) edges.push(["W1", "W3"], ["W1", "ARCHIVE"]);
+if (lightweight)
+  edges.push(
+    ["SOURCE", "W4"],
+    ["W1", "W3"],
+    ["W4", "W3"],
+    ["W4", "ARCHIVE"],
+    ["W1", "ARCHIVE"],
+  );
 const graph = {
   graph_revision: 1,
   stream_cursor: "cursor",

@@ -18,8 +18,8 @@ from .errors import ApiFailure
 from .ib_gateway import GatewayMonitor
 
 
-def failed_cases_metric(store, view):
-    """Reuse the Runtime FAILURE-node buckets, not Case rows or attempt failures."""
+def graph_cases_metric(store, view, node="FAILURE", metric_id="failed_cases"):
+    """Reuse deduplicated Runtime graph buckets at the frozen view watermark."""
     from decimal import Decimal
     from doxagent.v2_read.metrics import Metrics, compare, decimal_text
     from doxagent.v2_read.repository import encode
@@ -35,7 +35,7 @@ def failed_cases_metric(store, view):
             "AND ticker IN (SELECT value FROM json_each(?)) "
             "AND day IN (SELECT value FROM json_each(?)) AND valid_from<=? "
             "AND (valid_to IS NULL OR valid_to>?)",
-            (encode({'node':'FAILURE'}), json.dumps(view['tickers']),
+            (encode({'node':node}), json.dumps(view['tickers']),
              json.dumps(sorted(set(days + previous))), view['seq'], view['seq']),
         ):
             totals[day] = totals.get(day, Decimal(0)) + Decimal(value)
@@ -44,13 +44,17 @@ def failed_cases_metric(store, view):
     service = Metrics(store)
     complete = service.complete('failed_cases', view['seq'], days)
     prior_complete = service.complete('failed_cases', view['seq'], previous)
-    return {'metric_id':'failed_cases', 'unit':'COUNT',
+    return {'metric_id':metric_id, 'unit':'COUNT',
             'current':available(decimal_text(current)) if complete or current else missing(),
             'previous':available(decimal_text(prior)) if prior is not None and prior_complete else missing(),
             'change_pct':compare(current, prior, applicable=complete and prior_complete),
             'current_coverage':coverage(complete=complete),
             'previous_coverage':coverage(complete=prior_complete) if previous else None,
             'provisional':False}
+
+
+def failed_cases_metric(store, view):
+    return graph_cases_metric(store, view)
 
 
 def select_overview_tickers(store, view, after, limit, run_state=None, health=None):
@@ -177,6 +181,7 @@ def install(app: FastAPI) -> None:
             ),
         )
         data['failed_cases'] = failed_cases_metric(store, view)
+        data['w3_entered'] = graph_cases_metric(store, view, 'W3', 'w3_entered')
         return respond(request, "OverviewMetrics", data, view_id=args["view_id"])
 
     @app.get(prefix + "/overview/tickers")

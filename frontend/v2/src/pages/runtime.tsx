@@ -40,6 +40,7 @@ export const nodeNames: Record<NodeId, string> = {
   W1: "W1 · 新旧判定",
   W2: "W2 · Policy 匹配",
   W3: "W3 · 二轮研判",
+  W4: "W4 · 关注价值筛选",
   ARCHIVE: "归档",
   EVENT_DISCOVERY: "事件发现",
   FIRST_ROUND_TRADE: "一轮判定交易",
@@ -675,6 +676,7 @@ const positions: Record<NodeId, [number, number]> = {
   W1: [234, 78],
   W2: [234, 256],
   W3: [464, 172],
+  W4: [234, 256],
   ARCHIVE: [702, 24],
   EVENT_DISCOVERY: [702, 92],
   FIRST_ROUND_TRADE: [464, 78],
@@ -689,6 +691,7 @@ const nodeColors: Record<NodeId, string> = {
   W1: "#42668b",
   W2: "#42668b",
   W3: "#a14066",
+  W4: "var(--primary)",
   ARCHIVE: "#68616f",
   EVENT_DISCOVERY: "#42668b",
   FIRST_ROUND_TRADE: "var(--primary)",
@@ -712,7 +715,7 @@ export function FlowGraph({
   select: (n?: NodeId) => void;
 }) {
   const hidden = new Set<NodeId>(
-    lightweight ? ["W2", "FIRST_ROUND_TRADE", "POLICY_RELATED_EVENT"] : [],
+    lightweight ? ["W2", "FIRST_ROUND_TRADE", "POLICY_RELATED_EVENT"] : ["W4"],
   );
   const edges = graph.edges.filter(
     (e) => !hidden.has(e.from) && !hidden.has(e.to),
@@ -720,9 +723,7 @@ export function FlowGraph({
   const visiblePathEdges = pathEdges.filter(
     (e) => !hidden.has(e.from) && !hidden.has(e.to),
   );
-  const layout: typeof positions = lightweight
-    ? { ...positions, W1: [234, 172] }
-    : positions;
+  const layout = positions;
   const keep = new Set<NodeId>(selected ? [selected] : []);
   const paths = new Map(visiblePathEdges.map((e) => [e.edge_id, e]));
   visiblePathEdges.forEach((e) => {
@@ -775,7 +776,7 @@ export function FlowGraph({
               接收
             </text>
             <text x="234" y="16">
-              {lightweight ? "W1 新旧判定" : "一轮并行判定"}
+              {lightweight ? "W1 / W4 并行判定" : "一轮并行判定"}
             </text>
             <text x="464" y="16">
               二轮研判

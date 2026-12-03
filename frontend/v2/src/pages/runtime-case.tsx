@@ -154,6 +154,58 @@ export default function CaseDetails({
               <p>尚未形成 W1 判定</p>
             )}
           </section>
+          {(d.summary.running_mode === "LIGHTWEIGHT" || d.w4?.data) && (
+            <section>
+              <h3>W4 · 关注价值筛选</h3>
+              {d.w4?.data ? (
+                <>
+                  <div className="verdict">
+                    <strong>
+                      {d.w4.data.status === "SKIPPED_SOURCE"
+                        ? "来源豁免"
+                        : d.w4.data.status === "FAILED"
+                          ? "技术失败放行"
+                          : (d.w4.data.decision ?? "判定中")}
+                    </strong>
+                    <span>{d.w4.data.status}</span>
+                  </div>
+                  {d.w4.data.reason && <p>{d.w4.data.reason}</p>}
+                  {d.w4.data.exemption && (
+                    <dl>
+                      <dt>豁免来源</dt>
+                      <dd>{d.w4.data.exemption.source_id}</dd>
+                      <dt>豁免依据</dt>
+                      <dd>
+                        {d.w4.data.exemption.basis} ·{" "}
+                        {d.w4.data.exemption.policy}
+                      </dd>
+                    </dl>
+                  )}
+                  {d.w4.data.status === "SKIPPED_SOURCE" ? (
+                    <p>未调用 W4 模型；后续仍按 W1 新旧判定路由。</p>
+                  ) : (
+                    <>
+                      {d.w4.data.status === "FAILED" && (
+                        <Notice>
+                          {d.w4.data.error}；按 W1 原有规则继续路由。
+                        </Notice>
+                      )}
+                      <Attempts
+                        ticker={ticker}
+                        caseId={caseId}
+                        view={view}
+                        node="W4"
+                        rounds={d.w4.data.rounds}
+                        first={d.w4.data.attempts}
+                      />
+                    </>
+                  )}
+                </>
+              ) : (
+                <p>未记录 W4 判定</p>
+              )}
+            </section>
+          )}
           {d.summary.running_mode !== "LIGHTWEIGHT" &&
             d.policy_watch &&
             (d.policy_watch.followup.length > 0 ||
@@ -701,6 +753,7 @@ export function RoundRows({
                           NOVELTY_NOT_NEW: "消息非 NEW",
                           NO_POLICY_HIT_OR_RELATED: "无 Policy 命中或相关",
                           LEGACY_CONTRACT: "旧编排",
+                          W4_DROP: "W4 已过滤",
                           DELTA_OWNED_BY_W3: "由 W3 捕获事实",
                           NO_DELTA_CAPTURE_REQUIRED: "无需事实抽取",
                         } as Record<string, string>

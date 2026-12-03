@@ -135,7 +135,15 @@ export function Metrics({
           <small>条</small>
         </>
       ),
-      foot: <Comparison metric={data.messages} />,
+      foot: (
+        <>
+          <span title="按 Ticker-Case 去重，含来源豁免及技术失败放行；仅统计已实际进入 W3 的消息。">
+            W3 PASS {data.w3_entered ? metricText(data.w3_entered) : "未记录"}{" "}
+            条
+          </span>
+          <Comparison metric={data.messages} />
+        </>
+      ),
       note: data.messages,
     },
     {

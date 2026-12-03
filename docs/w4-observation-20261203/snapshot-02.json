@@ -1,0 +1,817 @@
+{
+  "start": "2026-12-02T23:14:47+00:00",
+  "at": "2026-12-02T23:25:30.013217+00:00",
+  "cases": [
+    {
+      "rowid": 46846,
+      "case_id": "case_fd3a4ae0d8984cdf8aa2b729c7ee18dd",
+      "ticker": "SNOW",
+      "created_at": "2026-12-02T23:24:27.438314+00:00",
+      "source_id": "investing_ticker_news",
+      "title": "Snowflake Q3 FY27 slides: product revenue surges 45%, AI drives acceleration - Investing.com",
+      "mode": "LIGHTWEIGHT",
+      "status": "COMPLETED",
+      "w1": {
+        "confidence": "normal",
+        "fact_attributions": [],
+        "reason": "产品收入同比增长45%已由E624覆盖；AI推动收入增长及产品收入连续加速已由E628、E625覆盖。",
+        "reference_ids": [
+          "E624",
+          "E628",
+          "E625"
+        ],
+        "result": "OLD"
+      },
+      "w4_status": "OK",
+      "w4_result": {
+        "decision": "PASS",
+        "reason": "Snowflake产品收入增长45%，并称AI推动加速，属于核心业务表现与需求变化的重要线索。"
+      },
+      "w4_exemption": null,
+      "route": {
+        "primary_route": "ARCHIVE",
+        "reason": "w1=OLD/normal;w4=PASS",
+        "side_effects": [
+          "archive_message"
+        ]
+      },
+      "error_code": null,
+      "w4_timing": {
+        "additional_wait_ms": 0
+      },
+      "w3_profile": null,
+      "turns": [
+        {
+          "turn_id": "turn_bdddaba4891d4abca56ec96aad3418e3",
+          "lane": "W1",
+          "round_name": "R1",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "default",
+          "started_at": "2026-12-02T23:24:28.519244Z",
+          "finished_at": "2026-12-02T23:24:33.895219Z",
+          "latency_ms": 5064,
+          "input_tokens": 28908,
+          "output_tokens": 672,
+          "cached_input_tokens": 28771,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "12h",
+            "input_tokens": 28908,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 28771
+            },
+            "output_tokens": 672,
+            "output_tokens_details": {
+              "reasoning_tokens": 639
+            },
+            "request_id": "req_2209d042a0144eeaab02057bcfbde972",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "default",
+            "total_tokens": 29580
+          }
+        },
+        {
+          "turn_id": "turn_b77931ce63184789ae99c33bd962b578",
+          "lane": "W1",
+          "round_name": "R2",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "fast",
+          "started_at": "2026-12-02T23:24:34.158346Z",
+          "finished_at": "2026-12-02T23:24:36.134593Z",
+          "latency_ms": 1969,
+          "input_tokens": 3091,
+          "output_tokens": 389,
+          "cached_input_tokens": 2638,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "30m",
+            "input_tokens": 3091,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 2638
+            },
+            "output_tokens": 389,
+            "output_tokens_details": {
+              "reasoning_tokens": 314
+            },
+            "request_id": "req_8a9a633cbd2e442d8c63542593c2c30b",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "fast",
+            "total_tokens": 3480
+          }
+        },
+        {
+          "turn_id": "turn_377a14d2eb8e4ab7a4b4eedd2efafec2",
+          "lane": "W4",
+          "round_name": "R1",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "xhigh",
+          "service_tier": "fast",
+          "started_at": "2026-12-02T23:24:28.500659Z",
+          "finished_at": "2026-12-02T23:24:30.048442Z",
+          "latency_ms": 1543,
+          "input_tokens": 624,
+          "output_tokens": 191,
+          "cached_input_tokens": 0,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "30m",
+            "input_tokens": 624,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 191,
+            "output_tokens_details": {
+              "reasoning_tokens": 146
+            },
+            "request_id": "req_a59e3ede007c4d6a9fd4a759aa52a516",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "fast",
+            "total_tokens": 815
+          }
+        }
+      ],
+      "effects": [
+        {
+          "effect_type": "archive_message",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "rowid": 46845,
+      "case_id": "case_d4f3b7765c204d7c9d9f1df106bd2ae8",
+      "ticker": "SECZ",
+      "created_at": "2026-12-02T23:23:27.707952+00:00",
+      "source_id": "x_official_posts",
+      "title": "@Anchorage @sergiofly @RTB_io @solana Sergio is copying my look, just saying 😄",
+      "mode": "LIGHTWEIGHT",
+      "status": "COMPLETED",
+      "w1": {
+        "confidence": "normal",
+        "fact_attributions": [],
+        "reason": "消息声称 Sergio 正在模仿发帖者的穿搭或外貌风格；当前未提供已知事实覆盖这一说法。",
+        "reference_ids": [],
+        "result": "NEW"
+      },
+      "w4_status": "OK",
+      "w4_result": {
+        "decision": "DROP",
+        "reason": "内容只是关于穿搭的玩笑，未提供与 SECZ 业务相关的事实或事件线索。"
+      },
+      "w4_exemption": null,
+      "route": {
+        "primary_route": "ARCHIVE",
+        "reason": "w1=NEW/normal;w4=DROP",
+        "side_effects": [
+          "archive_message"
+        ]
+      },
+      "error_code": null,
+      "w4_timing": {
+        "additional_wait_ms": 0
+      },
+      "w3_profile": null,
+      "turns": [
+        {
+          "turn_id": "turn_2fc7a65cc6d046b3abe109bb7d3fba4e",
+          "lane": "W1",
+          "round_name": "R1",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "default",
+          "started_at": "2026-12-02T23:23:28.118838Z",
+          "finished_at": "2026-12-02T23:23:29.568900Z",
+          "latency_ms": 1447,
+          "input_tokens": 4260,
+          "output_tokens": 78,
+          "cached_input_tokens": 4055,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "12h",
+            "input_tokens": 4260,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 4055
+            },
+            "output_tokens": 78,
+            "output_tokens_details": {
+              "reasoning_tokens": 60
+            },
+            "request_id": "req_cc8836f560fa47388b9f6172a430aa9b",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "default",
+            "total_tokens": 4338
+          }
+        },
+        {
+          "turn_id": "turn_e588bc9b5ed44c59a619d0dde1fe2bd9",
+          "lane": "W1",
+          "round_name": "R2",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "fast",
+          "started_at": "2026-12-02T23:23:29.767290Z",
+          "finished_at": "2026-12-02T23:23:31.401166Z",
+          "latency_ms": 1626,
+          "input_tokens": 2810,
+          "output_tokens": 228,
+          "cached_input_tokens": 2638,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "30m",
+            "input_tokens": 2810,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 2638
+            },
+            "output_tokens": 228,
+            "output_tokens_details": {
+              "reasoning_tokens": 161
+            },
+            "request_id": "req_4892bd35ce9c4806b97db2410f714f5c",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "fast",
+            "total_tokens": 3038
+          }
+        },
+        {
+          "turn_id": "turn_a0d59eec597b4e2eb18c54023515c512",
+          "lane": "W4",
+          "round_name": "R1",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "xhigh",
+          "service_tier": "fast",
+          "started_at": "2026-12-02T23:23:28.102763Z",
+          "finished_at": "2026-12-02T23:23:29.145127Z",
+          "latency_ms": 1037,
+          "input_tokens": 630,
+          "output_tokens": 69,
+          "cached_input_tokens": 0,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "30m",
+            "input_tokens": 630,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 69,
+            "output_tokens_details": {
+              "reasoning_tokens": 25
+            },
+            "request_id": "req_94ffb93f18c2460690d26ef7f9b3547b",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "fast",
+            "total_tokens": 699
+          }
+        }
+      ],
+      "effects": [
+        {
+          "effect_type": "archive_message",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "rowid": 46844,
+      "case_id": "case_c7073b49765148f1a3292d240dbceedb",
+      "ticker": "SNOW",
+      "created_at": "2026-12-02T23:22:27.393373+00:00",
+      "source_id": "investing_ticker_news",
+      "title": "Snowflake Q3 FY27 slides: product revenue surges 45%, AI drives acceleration - Investing.com UK",
+      "mode": "LIGHTWEIGHT",
+      "status": "COMPLETED",
+      "w1": {
+        "confidence": "normal",
+        "fact_attributions": [],
+        "reason": "产品收入增长45%、产品收入增长加速及AI需求推动收入增长均已由对应已知事实覆盖。",
+        "reference_ids": [
+          "E624",
+          "E625",
+          "E628"
+        ],
+        "result": "OLD"
+      },
+      "w4_status": "OK",
+      "w4_result": {
+        "decision": "PASS",
+        "reason": "Snowflake产品收入增长45%，并称AI推动加速，属于反映核心业务增长与AI需求的重要经营信号，值得跟踪。"
+      },
+      "w4_exemption": null,
+      "route": {
+        "primary_route": "ARCHIVE",
+        "reason": "w1=OLD/normal;w4=PASS",
+        "side_effects": [
+          "archive_message"
+        ]
+      },
+      "error_code": null,
+      "w4_timing": {
+        "additional_wait_ms": 0
+      },
+      "w3_profile": null,
+      "turns": [
+        {
+          "turn_id": "turn_9937acbc844842d4b897e57b95c672e6",
+          "lane": "W1",
+          "round_name": "R1",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "default",
+          "started_at": "2026-12-02T23:22:28.247248Z",
+          "finished_at": "2026-12-02T23:22:33.209391Z",
+          "latency_ms": 4955,
+          "input_tokens": 28910,
+          "output_tokens": 633,
+          "cached_input_tokens": 28771,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "12h",
+            "input_tokens": 28910,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 28771
+            },
+            "output_tokens": 633,
+            "output_tokens_details": {
+              "reasoning_tokens": 600
+            },
+            "request_id": "req_102958e573aa4e0099041e6750a99184",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "default",
+            "total_tokens": 29543
+          }
+        },
+        {
+          "turn_id": "turn_bf3cdbeddbf04986893a11f5d59a0410",
+          "lane": "W1",
+          "round_name": "R2",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "fast",
+          "started_at": "2026-12-02T23:22:33.544502Z",
+          "finished_at": "2026-12-02T23:22:35.032804Z",
+          "latency_ms": 1467,
+          "input_tokens": 3093,
+          "output_tokens": 247,
+          "cached_input_tokens": 2638,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "30m",
+            "input_tokens": 3093,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 2638
+            },
+            "output_tokens": 247,
+            "output_tokens_details": {
+              "reasoning_tokens": 178
+            },
+            "request_id": "req_ef24c4b9b40b488385ce12769c275871",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "fast",
+            "total_tokens": 3340
+          }
+        },
+        {
+          "turn_id": "turn_bb4b02c6010741d8a206d2fdbbcebaf3",
+          "lane": "W4",
+          "round_name": "R1",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "xhigh",
+          "service_tier": "fast",
+          "started_at": "2026-12-02T23:22:28.215106Z",
+          "finished_at": "2026-12-02T23:22:29.693012Z",
+          "latency_ms": 1468,
+          "input_tokens": 626,
+          "output_tokens": 151,
+          "cached_input_tokens": 0,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "30m",
+            "input_tokens": 626,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 151,
+            "output_tokens_details": {
+              "reasoning_tokens": 99
+            },
+            "request_id": "req_421133730b584afe956ecf3780e81699",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "fast",
+            "total_tokens": 777
+          }
+        }
+      ],
+      "effects": [
+        {
+          "effect_type": "archive_message",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "rowid": 46843,
+      "case_id": "case_67b069479afb47fda512313593423c62",
+      "ticker": "SNOW",
+      "created_at": "2026-12-02T23:20:27.864416+00:00",
+      "source_id": "investing_ticker_news",
+      "title": "Earnings call transcript: Snowflake tops revenue forecasts in Q3 2026, shares jump - Investing.com India",
+      "mode": "LIGHTWEIGHT",
+      "status": "COMPLETED",
+      "w1": {
+        "confidence": "normal",
+        "fact_attributions": [],
+        "reason": "消息所称 Q3 营收超过预期、股价跳涨，已由 E590 和 E591 的临时事实覆盖。",
+        "reference_ids": [
+          "E590",
+          "E591"
+        ],
+        "result": "OLD"
+      },
+      "w4_status": "OK",
+      "w4_result": {
+        "decision": "PASS",
+        "reason": "Snowflake Q3 2026营收超预期，反映核心业务表现，值得跟踪。"
+      },
+      "w4_exemption": null,
+      "route": {
+        "primary_route": "ARCHIVE",
+        "reason": "w1=OLD/normal;w4=PASS",
+        "side_effects": [
+          "archive_message"
+        ]
+      },
+      "error_code": null,
+      "w4_timing": {
+        "additional_wait_ms": 0
+      },
+      "w3_profile": null,
+      "turns": [
+        {
+          "turn_id": "turn_11d639d2290f4e928b0a2ec1a8a35b20",
+          "lane": "W1",
+          "round_name": "R1",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "default",
+          "started_at": "2026-12-02T23:20:28.951731Z",
+          "finished_at": "2026-12-02T23:20:33.246826Z",
+          "latency_ms": 4291,
+          "input_tokens": 28912,
+          "output_tokens": 530,
+          "cached_input_tokens": 28540,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "12h",
+            "input_tokens": 28912,
+            "input_tokens_details": {
+              "cache_write_tokens": 231,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 231,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 28540
+            },
+            "output_tokens": 530,
+            "output_tokens_details": {
+              "reasoning_tokens": 503
+            },
+            "request_id": "req_7657fe5b56fc430d92f0ffeac206c676",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "default",
+            "total_tokens": 29442
+          }
+        },
+        {
+          "turn_id": "turn_8b425eab31614445b4196ef384623fa6",
+          "lane": "W1",
+          "round_name": "R2",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "fast",
+          "started_at": "2026-12-02T23:20:33.519769Z",
+          "finished_at": "2026-12-02T23:20:35.834358Z",
+          "latency_ms": 2278,
+          "input_tokens": 2977,
+          "output_tokens": 397,
+          "cached_input_tokens": 2638,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "30m",
+            "input_tokens": 2977,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 2638
+            },
+            "output_tokens": 397,
+            "output_tokens_details": {
+              "reasoning_tokens": 326
+            },
+            "request_id": "req_1624026c2bd24410986f1ffe60246d14",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "fast",
+            "total_tokens": 3374
+          }
+        },
+        {
+          "turn_id": "turn_8dd9ecec460d448a904588d5a0d8bc81",
+          "lane": "W4",
+          "round_name": "R1",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "xhigh",
+          "service_tier": "fast",
+          "started_at": "2026-12-02T23:20:28.936359Z",
+          "finished_at": "2026-12-02T23:20:29.968924Z",
+          "latency_ms": 1030,
+          "input_tokens": 628,
+          "output_tokens": 89,
+          "cached_input_tokens": 0,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "30m",
+            "input_tokens": 628,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 89,
+            "output_tokens_details": {
+              "reasoning_tokens": 46
+            },
+            "request_id": "req_500729fa72f545d8af86202468a5b765",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "fast",
+            "total_tokens": 717
+          }
+        }
+      ],
+      "effects": [
+        {
+          "effect_type": "archive_message",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    {
+      "rowid": 46842,
+      "case_id": "case_0b31572125f44ba2b06b1c2c9a57ee70",
+      "ticker": "COIN",
+      "created_at": "2026-12-02T23:16:32.241142+00:00",
+      "source_id": "google_news_search_rss",
+      "title": "Sweden vs Scotland | Prediction Markets - Coinbase",
+      "mode": "LIGHTWEIGHT",
+      "status": "COMPLETED",
+      "w1": {
+        "confidence": "normal",
+        "fact_attributions": [],
+        "reason": "标题指向 Coinbase 上与 Sweden vs Scotland 相关的预测市场内容；当前没有已知事实覆盖这一信息。",
+        "reference_ids": [],
+        "result": "NEW"
+      },
+      "w4_status": "OK",
+      "w4_result": {
+        "decision": "DROP",
+        "reason": "仅为 Coinbase 上瑞典对苏格兰比赛的预测市场页面标题，未提供产品上线或业务变化等重要信息。"
+      },
+      "w4_exemption": null,
+      "route": {
+        "primary_route": "ARCHIVE",
+        "reason": "w1=NEW/normal;w4=DROP",
+        "side_effects": [
+          "archive_message"
+        ]
+      },
+      "error_code": null,
+      "w4_timing": {
+        "additional_wait_ms": 0
+      },
+      "w3_profile": null,
+      "turns": [
+        {
+          "turn_id": "turn_395384352bf64376a69eea9b9df6c24d",
+          "lane": "W1",
+          "round_name": "R1",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "default",
+          "started_at": "2026-12-02T23:16:33.555181Z",
+          "finished_at": "2026-12-02T23:16:36.006352Z",
+          "latency_ms": 2448,
+          "input_tokens": 26322,
+          "output_tokens": 165,
+          "cached_input_tokens": 26075,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "12h",
+            "input_tokens": 26322,
+            "input_tokens_details": {
+              "cache_write_tokens": 199,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 199,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 26075
+            },
+            "output_tokens": 165,
+            "output_tokens_details": {
+              "reasoning_tokens": 147
+            },
+            "request_id": "req_b40d8c2cabb9407d9d6cc3ae968e20fe",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "default",
+            "total_tokens": 26487
+          }
+        },
+        {
+          "turn_id": "turn_a9da9a946a8441fc9abcf2cc707aa372",
+          "lane": "W1",
+          "round_name": "R2",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "fast",
+          "started_at": "2026-12-02T23:16:36.312693Z",
+          "finished_at": "2026-12-02T23:16:38.148200Z",
+          "latency_ms": 1829,
+          "input_tokens": 2805,
+          "output_tokens": 301,
+          "cached_input_tokens": 2638,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "30m",
+            "input_tokens": 2805,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 2638
+            },
+            "output_tokens": 301,
+            "output_tokens_details": {
+              "reasoning_tokens": 241
+            },
+            "request_id": "req_864bfc0ff6ab4b049bf6fd39b98c6608",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "fast",
+            "total_tokens": 3106
+          }
+        },
+        {
+          "turn_id": "turn_ed8dc9b913ad4517a151e844d0c41284",
+          "lane": "W4",
+          "round_name": "R1",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "xhigh",
+          "service_tier": "fast",
+          "started_at": "2026-12-02T23:16:33.525804Z",
+          "finished_at": "2026-12-02T23:16:35.367721Z",
+          "latency_ms": 1838,
+          "input_tokens": 600,
+          "output_tokens": 189,
+          "cached_input_tokens": 0,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "30m",
+            "input_tokens": 600,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 189,
+            "output_tokens_details": {
+              "reasoning_tokens": 141
+            },
+            "request_id": "req_30630051bcc445ba8a96712abe92ff8c",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "fast",
+            "total_tokens": 789
+          }
+        }
+      ],
+      "effects": [
+        {
+          "effect_type": "archive_message",
+          "status": "COMPLETED"
+        }
+      ]
+    }
+  ],
+  "health": {
+    "last_recovery_tick": "2026-12-02T23:25:17.721867+00:00",
+    "last_successful_tick": "2026-12-02T23:25:17.582673+00:00",
+    "existing_tickers": [
+      "ALM",
+      "BE",
+      "CEG",
+      "CGEM",
+      "COHR",
+      "COIN",
+      "INTC",
+      "IONQ",
+      "MU",
+      "NBIS",
+      "ONDS",
+      "PRAX",
+      "RGNX",
+      "RKLB",
+      "SECZ",
+      "SNOW",
+      "UAMY",
+      "USAR",
+      "XENE"
+    ],
+    "oldest_due": null,
+    "admission_degraded_reason": null,
+    "uncompensated_maintenance_failures": 29,
+    "oldest_maintenance_task": null,
+    "oldest_maintenance_due": null
+  }
+}

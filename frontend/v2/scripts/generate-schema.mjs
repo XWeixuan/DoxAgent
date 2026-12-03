@@ -120,6 +120,8 @@ if (existsSync(backendPath)) {
     "Fill",
     "ModelAttempt",
     "CaseDetail",
+    "NodeId",
+    "RuntimeRound",
     "CaseSummary",
     "RuntimeMetrics",
   ])

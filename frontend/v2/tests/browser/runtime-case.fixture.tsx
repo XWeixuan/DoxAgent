@@ -38,7 +38,7 @@ const timing = {
   basis: "RECORDED" as const,
 };
 const attempt = (
-  node: "W1" | "W2" | "W3",
+  node: "W1" | "W2" | "W3" | "W4",
   round: "R1" | "R2" | "R3" | "AGENT",
   status: ModelAttempt["status"],
   n = 1,
@@ -403,12 +403,49 @@ if (mode === "v5" || mode === "v5-failed") {
   } as never);
 }
 if (mode === "lightweight") {
+  const w4 = new URLSearchParams(location.search).get("w4") ?? "PASS";
+  details.w4 = resource({
+    status: w4 === "SKIPPED_SOURCE" || w4 === "FAILED" ? w4 : "OK",
+    decision: w4 === "PASS" || w4 === "DROP" ? w4 : null,
+    reason:
+      w4 === "DROP"
+        ? "普通行情评论，缺少值得进一步研究的信息增量。"
+        : w4 === "PASS"
+          ? "重要客户认证值得进一步研究。"
+          : null,
+    error: w4 === "FAILED" ? "调用超时" : null,
+    exemption:
+      w4 === "SKIPPED_SOURCE"
+        ? {
+            source_id: "corporate_ir_press_releases",
+            policy: "w4-source-exemptions-20261203.v1",
+            basis: "explicit",
+          }
+        : null,
+    timing,
+    attempts: page(
+      w4 === "SKIPPED_SOURCE"
+        ? []
+        : [attempt("W4", "R1", w4 === "FAILED" ? "FAILED" : "SUCCEEDED")],
+    ),
+    rounds: [
+      {
+        round: "R1",
+        attempt_count: w4 === "SKIPPED_SOURCE" ? 0 : 1,
+        not_executed_reason: null,
+      },
+    ],
+  });
   details.summary.running_mode = "LIGHTWEIGHT";
   details.summary.first_round_shape = "W1_ONLY";
   details.summary.first_round_tags = [];
   details.summary.final_policy_source = null;
   details.policy_set = null;
-  details.document2 = { state: "NOT_RECORDED", value: null, reason: "NOT_APPLICABLE" };
+  details.document2 = {
+    state: "NOT_RECORDED",
+    value: null,
+    reason: "NOT_APPLICABLE",
+  };
   details.w2 = { ...noReason, reason: "NOT_APPLICABLE" };
   details.policy_watch = undefined;
 }

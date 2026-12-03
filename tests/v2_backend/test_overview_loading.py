@@ -106,7 +106,8 @@ def test_shared_runtime_reads_keep_ordered_ticker_seeks(tmp_path, monkeypatch, f
         with original(*args, **kwargs) as db:
             def check():
                 progress.append(1)
-                return int(len(progress) > 100)
+                # One indexed seek per graph node in each snapshot branch.
+                return int(len(progress) > 110)  # Includes W4; unrelated rows still cannot be scanned.
             db.set_progress_handler(check, 100)
             yield db
     monkeypatch.setattr(store, "connect", bounded)

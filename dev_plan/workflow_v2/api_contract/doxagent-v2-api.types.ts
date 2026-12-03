@@ -219,6 +219,8 @@ export interface OverviewMetrics {
   trade_executed: Metric;
   trade_triggered: Metric;
   messages: Metric;
+  /** Deduplicated Cases with recorded W3 entry, including source exemptions. */
+  w3_entered?: Metric;
   api_token_cost: Metric;
   failed_cases: Metric;
   paper_realized_net_pnl: Metric;
@@ -823,7 +825,7 @@ export interface CaseSummary {
   trade_disposition: "RUNTIME_DELAY_EXCEEDED" | "BANNED_TRADE_DAY" | "EXECUTION_CONFIGURATION_NOT_APPLIED" | "NOT_EVALUATED" | "ANALYSIS_ONLY" | "SUPPRESSED_BY_CONTROL" | "MODE_UNAVAILABLE" | "CANDIDATE" | "READY" | "DUPLICATE_POLICY" | "DUPLICATE_REALTIME_OUTPUT" | "DUPLICATE_EVENT_TRADE" | "EXPIRED_SEMANTIC_DAY" | "SELECTED_CONDITION_INVALID" | "POLICY_MIGRATION_UNRESOLVED" | "EXECUTION_ACCEPTED" | "OUTPUT_RECORDED";
   stream_item_id: Id; member_count: Count;
 }
-export type NodeId = "SOURCE" | "W1" | "W2" | "W3" | "ARCHIVE" | "EVENT_DISCOVERY" | "FIRST_ROUND_TRADE" | "POLICY_RELATED_EVENT" | "TRADE_INTENT" | "TRADE_EXECUTION" | "TRADE_NOT_EXECUTED" | "FAILURE";
+export type NodeId = "SOURCE" | "W1" | "W2" | "W3" | "W4" | "ARCHIVE" | "EVENT_DISCOVERY" | "FIRST_ROUND_TRADE" | "POLICY_RELATED_EVENT" | "TRADE_INTENT" | "TRADE_EXECUTION" | "TRADE_NOT_EXECUTED" | "FAILURE";
 export interface NodeCounts {
   node_id: NodeId; case_count: Count; failed_case_count: Count;
   low_confidence_case_count: Count | null;
@@ -870,7 +872,7 @@ export interface RuntimeRound {
   round: "R1" | "R2" | "R3";
   attempt_count: Count;
   /** Only set when non-execution is proven, not inferred from a truncated attempts page. */
-  not_executed_reason: "W2_SKIPPED" | "NO_POLICY_CANDIDATE" | "NOVELTY_NOT_NEW" | "NO_POLICY_HIT_OR_RELATED" | "LEGACY_CONTRACT" | "DELTA_OWNED_BY_W3" | "NO_DELTA_CAPTURE_REQUIRED" | null;
+  not_executed_reason: "W4_DROP" | "W2_SKIPPED" | "NO_POLICY_CANDIDATE" | "NOVELTY_NOT_NEW" | "NO_POLICY_HIT_OR_RELATED" | "LEGACY_CONTRACT" | "DELTA_OWNED_BY_W3" | "NO_DELTA_CAPTURE_REQUIRED" | null;
 }
 export interface FactAttribution { event_id: Id; fact_ids: Id[] }
 export interface W1Detail {
@@ -881,6 +883,14 @@ export interface W1Detail {
   unresolved_reference_ids?: Id[];
   novelty: Value<"NEW" | "OLD">; confidence: Value<Confidence>; references: EventLink[];
   timing: Timing; attempts: Page<ModelAttempt>; reasoning: Resource<ContentRef>;
+}
+export interface W4Detail {
+  status: "OK" | "FAILED" | "SKIPPED_SOURCE" | "PENDING";
+  decision: "PASS" | "DROP" | null;
+  reason: string | null;
+  error: string | null;
+  exemption: { policy: string; source_id: string; basis: string } | null;
+  timing: Timing; attempts: Page<ModelAttempt>; rounds: RuntimeRound[];
 }
 export interface ConditionNovelty { condition_ids: Id[]; is_new: boolean }
 export interface W2NovelFactAlignmentDetail {
@@ -948,7 +958,7 @@ export interface CaseDetail {
   runtime_activation_id: Value<Id>;
   document1: Value<DocumentRef>; document2: Value<DocumentRef>;
   library: LibraryRef; policy_set: PolicySetRef | null; provisional_snapshot_version: Count;
-  hot_path: Timing; w1: Resource<W1Detail>; w2: Resource<W2Detail>; w3: Resource<W3Detail>;
+  hot_path: Timing; w4?: Resource<W4Detail>; w1: Resource<W1Detail>; w2: Resource<W2Detail>; w3: Resource<W3Detail>;
   messages: Page<MessageSummary>;
   failures: { failure_id: Id; stage: string; status: string; error: ApiError; occurred_at: Instant }[];
   candidate_count: Value<Count>; execution_count: Value<Count>;

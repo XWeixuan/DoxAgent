@@ -1,0 +1,156 @@
+{
+  "start": "2026-12-02T23:14:47+00:00",
+  "at": "2026-12-02T23:20:28.000460+00:00",
+  "cases": [
+    {
+      "rowid": 46842,
+      "case_id": "case_0b31572125f44ba2b06b1c2c9a57ee70",
+      "ticker": "COIN",
+      "created_at": "2026-12-02T23:16:32.241142+00:00",
+      "source_id": "google_news_search_rss",
+      "title": "Sweden vs Scotland | Prediction Markets - Coinbase",
+      "mode": "LIGHTWEIGHT",
+      "status": "COMPLETED",
+      "w1": {
+        "confidence": "normal",
+        "fact_attributions": [],
+        "reason": "标题指向 Coinbase 上与 Sweden vs Scotland 相关的预测市场内容；当前没有已知事实覆盖这一信息。",
+        "reference_ids": [],
+        "result": "NEW"
+      },
+      "w4_status": "OK",
+      "w4_result": {
+        "decision": "DROP",
+        "reason": "仅为 Coinbase 上瑞典对苏格兰比赛的预测市场页面标题，未提供产品上线或业务变化等重要信息。"
+      },
+      "w4_exemption": null,
+      "route": {
+        "primary_route": "ARCHIVE",
+        "reason": "w1=NEW/normal;w4=DROP",
+        "side_effects": [
+          "archive_message"
+        ]
+      },
+      "error_code": null,
+      "turns": [
+        {
+          "turn_id": "turn_395384352bf64376a69eea9b9df6c24d",
+          "lane": "W1",
+          "round_name": "R1",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "default",
+          "started_at": "2026-12-02T23:16:33.555181Z",
+          "finished_at": "2026-12-02T23:16:36.006352Z",
+          "latency_ms": 2448,
+          "input_tokens": 26322,
+          "output_tokens": 165,
+          "cached_input_tokens": 26075,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "12h",
+            "input_tokens": 26322,
+            "input_tokens_details": {
+              "cache_write_tokens": 199,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 199,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 26075
+            },
+            "output_tokens": 165,
+            "output_tokens_details": {
+              "reasoning_tokens": 147
+            },
+            "request_id": "req_b40d8c2cabb9407d9d6cc3ae968e20fe",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "default",
+            "total_tokens": 26487
+          }
+        },
+        {
+          "turn_id": "turn_a9da9a946a8441fc9abcf2cc707aa372",
+          "lane": "W1",
+          "round_name": "R2",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "fast",
+          "started_at": "2026-12-02T23:16:36.312693Z",
+          "finished_at": "2026-12-02T23:16:38.148200Z",
+          "latency_ms": 1829,
+          "input_tokens": 2805,
+          "output_tokens": 301,
+          "cached_input_tokens": 2638,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "30m",
+            "input_tokens": 2805,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 2638
+            },
+            "output_tokens": 301,
+            "output_tokens_details": {
+              "reasoning_tokens": 241
+            },
+            "request_id": "req_864bfc0ff6ab4b049bf6fd39b98c6608",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "fast",
+            "total_tokens": 3106
+          }
+        },
+        {
+          "turn_id": "turn_ed8dc9b913ad4517a151e844d0c41284",
+          "lane": "W4",
+          "round_name": "R1",
+          "status": "OK",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "xhigh",
+          "service_tier": "fast",
+          "started_at": "2026-12-02T23:16:33.525804Z",
+          "finished_at": "2026-12-02T23:16:35.367721Z",
+          "latency_ms": 1838,
+          "input_tokens": 600,
+          "output_tokens": 189,
+          "cached_input_tokens": 0,
+          "error_code": null,
+          "provider_usage": {
+            "cache_ttl": "30m",
+            "input_tokens": 600,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 189,
+            "output_tokens_details": {
+              "reasoning_tokens": 141
+            },
+            "request_id": "req_30630051bcc445ba8a96712abe92ff8c",
+            "response_model": "gpt-6-luna",
+            "response_status": "completed",
+            "service_tier": "fast",
+            "total_tokens": 789
+          }
+        }
+      ],
+      "effects": [
+        {
+          "effect_type": "archive_message",
+          "status": "COMPLETED"
+        }
+      ]
+    }
+  ]
+}

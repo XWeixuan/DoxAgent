@@ -3769,3 +3769,10 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-03 W4 production acceptance: deploy d3036512b to API/Projector/Control/Maintenance/Worker/Scheduler with previous-image and private rollback metadata retained. Cooperative idle gate first deferred busy Scheduler; extended180s idle wait accepted in41s without forced task stop. Scheduler enables W4/xhigh and lightweight singleSol; global Worker tier remains unset and W1 profile unchanged. All six roles running/restart0, W4 file hashes match; concurrent3afa97b93 Control overlay inherits W4 image and is preserved. Native nonbusiness smoke confirms Luna/xhigh/Fast and SolHigh/default to same-thread LunaMax/default context continuity without production Cases/Tasks/trades. Natural-flow sample so far FULL only; no claim of live lightweight-filter or latency acceptance. Final integration100 pass/one existing dirty_case fixture failure; targeted141 passed. See docs/w4-release-20261203/README.md.
 
 2026-12-03 普通转轻量生产完成：Control/Initialization/Scheduler已部署3afa97b93；原11个FULL ticker逐个PAUSE/静止/CAS激活/双真实ACK后均LIGHTWEIGHT且RUNNING，FULL剩余0，原消息绑定、资产引用、交易模式与mode_effective_at保留。按用户决定将216个原终止失败Case对账FAILED、7个原真实完成结果对账COMPLETED；原输入/决策/错误和审计保留，不重放。11条Policy水位退役17条Trade及8780条coverage反馈义务，原行不删、不假消费；历史Worker只据真实终态/认证不存在证据清理进程阻塞。详见docs/full-to-light-switch-execution-20261203.md。
+
+
+## 2026-12-03 W4 轻量模式观察与页面适配
+- 完整观察 07:14:47–07:44:47：18 Case，W4 PASS9/DROP8/来源豁免1，实际 W3 5、Operations5，未见新增技术失败与 W4 新增等待。
+- 运行链路图与研判明细加入 W4，明确 DROP、来源豁免、技术失败放行及 W1 R3 被过滤；Overview 消息卡复用现有 W3 图聚合标注实际 W3 PASS 数量。
+- serving 仅保留 W4 小字段，复用现有投影/分页/刷新；无新增模型调用、业务状态写入或轮询。提供有界一次性显示补投影与正式四角色发布脚本。
+- 相关后端50项、W4专项12项、前端78项、浏览器14项以及类型/目标lint/构建通过；详见 docs/w4-observation-20261203/README.md。

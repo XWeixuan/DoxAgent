@@ -87,6 +87,8 @@ class CaseEvidence:
                     in {
                         "version_pin",
                         "w1_final",
+                        "w4_result",
+                        "w4_exemption",
                         "w1_extraction",
                         "w2_alignment",
                         "first_round_tags",

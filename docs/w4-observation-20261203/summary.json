@@ -1,0 +1,84 @@
+{
+  "start": "2026-12-02T23:14:47+00:00",
+  "end": "2026-12-02T23:44:47+00:00",
+  "last_snapshot": "2026-12-02T23:44:50.298314+00:00",
+  "cases": 18,
+  "tickers": [
+    "BE",
+    "CEG",
+    "COIN",
+    "INTC",
+    "MU",
+    "NBIS",
+    "ONDS",
+    "SECZ",
+    "SNOW"
+  ],
+  "w4_status": {
+    "OK": 17,
+    "SKIPPED_SOURCE": 1
+  },
+  "decisions": {
+    "DROP": 8,
+    "PASS": 9,
+    "null": 1
+  },
+  "routes": {
+    "ARCHIVE": 13,
+    "W3": 5
+  },
+  "actual_W3": 5,
+  "operations_committed": 5,
+  "W4_calls": 17,
+  "W4_cost_usd_estimated": 0.010268800000000002,
+  "extra_wait_ms": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "errors": [],
+  "health": {
+    "last_recovery_tick": "2026-12-02T23:44:47.801957+00:00",
+    "last_successful_tick": "2026-12-02T23:44:47.660062+00:00",
+    "existing_tickers": [
+      "ALM",
+      "BE",
+      "CEG",
+      "CGEM",
+      "COHR",
+      "COIN",
+      "INTC",
+      "IONQ",
+      "MU",
+      "NBIS",
+      "ONDS",
+      "PRAX",
+      "RGNX",
+      "RKLB",
+      "SECZ",
+      "SNOW",
+      "UAMY",
+      "USAR",
+      "XENE"
+    ],
+    "oldest_due": null,
+    "admission_degraded_reason": null,
+    "uncompensated_maintenance_failures": 29,
+    "oldest_maintenance_task": null,
+    "oldest_maintenance_due": null
+  }
+}

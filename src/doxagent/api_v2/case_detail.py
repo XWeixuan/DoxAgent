@@ -88,6 +88,23 @@ def lifecycle_timing(evidence, case, summary, as_of):
     )
 
 
+def w4_detail(evidence, case, groups, page):
+    if not (case.get("w4_status") or case.get("frozen_inputs.w4_enabled")
+            or any(g["node"] == "W4" for g in groups)):
+        return None
+    result = case.get("w4_result") or {}
+    return {
+        "status": case.get("w4_status") or "PENDING",
+        "decision": result.get("decision"),
+        "reason": result.get("reason"),
+        "error": case.get("w4_error"),
+        "exemption": case.get("w4_exemption"),
+        "timing": evidence.interval(groups, "W4"),
+        "attempts": page("attempt", "W4"),
+        "rounds": [r for r in evidence.rounds(groups, "W4") if r["round"] == "R1"],
+    }
+
+
 def install(app: FastAPI) -> None:
     store, views = app.state.store, app.state.views
 
@@ -184,6 +201,11 @@ def install(app: FastAPI) -> None:
             [
                 "version_pin",
                 "trading_date",
+                "w4_status",
+                "w4_result",
+                "w4_error",
+                "w4_exemption",
+                "frozen_inputs.w4_enabled",
                 "w1_final",
                 "w1_extraction",
                 "w2_alignment",
@@ -470,6 +492,8 @@ def install(app: FastAPI) -> None:
                 reason = (
                     no_r3
                     if node == "W2"
+                    else "W4_DROP"
+                    if (case.get("w4_result") or {}).get("decision") == "DROP"
                     else "DELTA_OWNED_BY_W3"
                     if summary["initial_route"] == "W3" and summary["runtime_mode"] != "CLOSED"
                     else "NO_DELTA_CAPTURE_REQUIRED"
@@ -512,6 +536,7 @@ def install(app: FastAPI) -> None:
             if w1 or any(g["node"] == "W1" for g in groups)
             else None
         )
+        fourth = w4_detail(evidence, case, groups, page)
         related_result = {
             "policy_ids": (w2 or {}).get(
                 "related_policy_ids",
@@ -741,6 +766,7 @@ def install(app: FastAPI) -> None:
             "hot_path": interval(None),
             "lifecycle_timing": lifecycle_timing(evidence, case, summary, view["as_of"]),
             "w1": partial(first, w1),
+            "w4": resource(fourth, "NOT_RECORDED" if light else "NOT_APPLICABLE"),
             "w2": resource(None, "NOT_APPLICABLE") if light else partial(
                 second,
                 policy_result=w2,

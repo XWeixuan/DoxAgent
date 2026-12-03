@@ -1,0 +1,76 @@
+{
+  "tickers": {
+    "COIN": {
+      "cases": 4,
+      "OK": 3,
+      "DROP": 3,
+      "W3": 1,
+      "OPS": 1,
+      "NEW_DROP": 3,
+      "SKIPPED_SOURCE": 1,
+      "EXEMPT": 1
+    },
+    "SNOW": {
+      "cases": 7,
+      "OK": 7,
+      "PASS": 7,
+      "W3": 3,
+      "OPS": 3
+    },
+    "CEG": {
+      "cases": 1,
+      "OK": 1,
+      "DROP": 1,
+      "W3": 0,
+      "OPS": 0,
+      "NEW_DROP": 1
+    },
+    "ONDS": {
+      "cases": 1,
+      "OK": 1,
+      "DROP": 1,
+      "W3": 0,
+      "OPS": 0,
+      "NEW_DROP": 1
+    },
+    "INTC": {
+      "cases": 1,
+      "OK": 1,
+      "DROP": 1,
+      "W3": 0,
+      "OPS": 0,
+      "NEW_DROP": 1
+    },
+    "NBIS": {
+      "cases": 1,
+      "OK": 1,
+      "PASS": 1,
+      "W3": 1,
+      "OPS": 1
+    },
+    "MU": {
+      "cases": 1,
+      "OK": 1,
+      "PASS": 1,
+      "W3": 0,
+      "OPS": 0
+    },
+    "BE": {
+      "cases": 1,
+      "OK": 1,
+      "DROP": 1,
+      "W3": 0,
+      "OPS": 0,
+      "NEW_DROP": 1
+    },
+    "SECZ": {
+      "cases": 1,
+      "OK": 1,
+      "DROP": 1,
+      "W3": 0,
+      "OPS": 0,
+      "NEW_DROP": 1
+    }
+  },
+  "violations": []
+}
