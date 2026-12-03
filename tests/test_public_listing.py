@@ -898,3 +898,16 @@ async def test_api_body_only_modification_is_a_material_update_without_repeating
     assert len(updated.messages) == 1
     assert updated.messages[0].title == initial.messages[0].title
     assert update_hint(updated.messages[0]) != update_hint(initial.messages[0])
+
+
+@pytest.mark.parametrize('header,delay',[(None,60),('180',180)])
+async def test_quantum_primary_429_does_not_immediately_hit_same_publisher_rss(header,delay):
+    sid='quantum_zeitgeist';source=definition(sid);recipe=RECIPES[sid][0]
+    delegate=SimpleNamespace(poll_shared=AsyncMock())
+    engine=ListingAdapter(delegate,http=SimpleNamespace(fetch=AsyncMock(return_value=Capture(429,recipe.url,'rate limited',{'retry-after':header}if header else {}))))
+    before=utc_now()
+    ctx=SharedPollContext(run_id='rate',source=source,acquisition_unit=next(iter(endpoint_units(source))),requested_at=NOW,request_permit=permit)
+    result=await engine.poll_shared(ctx)
+    assert result.failures[0].error_code=='HTTP_RATE_LIMIT' and not result.window_done
+    assert delay <= (result.site_access_retry_not_before-before).total_seconds() < delay+5
+    delegate.poll_shared.assert_not_called()

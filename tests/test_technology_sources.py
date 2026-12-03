@@ -621,3 +621,14 @@ async def test_article_published_before_merge_is_not_republished_after_merge(tmp
         assert article_key(message, old_source.source_id) == article_key(message, source.source_id)
     finally:
         repo.close()
+
+
+async def test_quantum_headerless_429_does_not_use_five_second_transport_retry():
+    sid='quantum_zeitgeist'
+    adapter=TechnologyAdapter(SimpleNamespace(fetch=AsyncMock(return_value=Capture(429,SOURCES[sid].urls[0],'rate limited',{}))))
+    result=await adapter.poll_shared(context(sid))
+    assert result.failures and all(f.error_code=='HTTP_RATE_LIMIT' for f in result.failures)
+    assert result.site_access_retry_not_before >= NOW + timedelta(seconds=60)
+    calls=adapter.http.fetch.await_count
+    later=await adapter.poll_shared(context(sid,checkpoint=result.next_checkpoint,at=NOW+timedelta(seconds=20)))
+    assert adapter.http.fetch.await_count==calls and later.site_access_deferred

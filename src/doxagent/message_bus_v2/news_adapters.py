@@ -29,6 +29,7 @@ from doxagent.message_bus_v2.schema import (
     RawMessageInput,
     canonical_json,
     sha256_text,
+    utc_now,
 )
 from doxagent.settings import DoxAgentSettings
 from doxagent.site_strategy.client import SiteAccessError
@@ -642,6 +643,14 @@ class GoogleNewsSearchRssAdapter:
             response = await self.client.get(
                 url, headers={"User-Agent": self.settings.monitoring_rss_user_agent}
             )
+            if response.status_code == 429:
+                from doxagent.content_enrichment.transport import retry_after
+                delay = max(60, retry_after(response.headers.get('retry-after')) or 0)
+                return PollResult(window_done=False,
+                    site_access_retry_not_before=utc_now() + timedelta(seconds=delay),
+                    failures=[_failure(context, 'HTTP_RATE_LIMIT', 'Google RSS HTTP 429',
+                        {'http_status': 429, 'retry_after_seconds': delay})],
+                    acquisition_metadata={'http_status': 429, 'retry_after_seconds': delay})
             response.raise_for_status()
         rows = _rss_rows(response.text)
         messages: list[RawMessageInput] = []

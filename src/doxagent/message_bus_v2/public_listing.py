@@ -825,6 +825,8 @@ class ListingAdapter:
         return PollResult(
             messages=list({m.url: m for r in results for m in r.messages}.values()),
             failures=[f for r in results for f in r.failures],
+            site_access_retry_not_before=max((r.site_access_retry_not_before for r in results
+                if r.site_access_retry_not_before), default=None),
             next_checkpoint={
                 "listings": {
                     k: v for r in results for k, v in r.next_checkpoint.get("listings", {}).items()
@@ -840,7 +842,7 @@ class ListingAdapter:
                                              for r in results) else "UNKNOWN",
             acquisition_metadata={
                 "discovery_method": "rss_fallback"
-                if any(r.failures for r in results)
+                if any(r.acquisition_metadata.get('method') in {'rss_fallback', 'rss_fallback_failed'} for r in results)
                 else "http_listing",
                 "endpoints": [r.acquisition_metadata for r in results],
                 "validated_request_ids": [
@@ -1013,6 +1015,20 @@ class ListingAdapter:
                         ),
                     )
                     captures.append(capture)
+            if capture.status == 429:
+                from datetime import timedelta
+                from .schema import utc_now
+                from doxagent.content_enrichment.transport import retry_after
+                delay = max(60, retry_after(capture.headers.get('retry-after')) or 0)
+                # RSS on the same publisher is not an immediate rate-limit escape.
+                return PollResult(window_done=False,
+                    site_access_retry_not_before=utc_now() + timedelta(seconds=delay),
+                    failures=[AcquisitionFailure(source_id=source.source_id,
+                        binding_id=getattr(getattr(context, 'binding', None), 'binding_id', 'shared:'+source.source_id),
+                        ticker=getattr(context, 'ticker', '*'), error_code='HTTP_RATE_LIMIT',
+                        error_message='Public listing HTTP 429', raw_hash=sha256_text(recipe.url),
+                        original_payload={'listing_url':recipe.url,'http_status':429,'retry_after_seconds':delay})],
+                    acquisition_metadata={'http_status':429,'retry_after_seconds':delay})
             caches = [{"url": c.url, **cache_evidence(c, recipe)} for c in captures]
             for event in (events or [])[offset:]:
                 method = "POST" if recipe.parser == "frontier_api" else recipe.method

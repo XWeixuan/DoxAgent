@@ -544,9 +544,14 @@ class TechnologyAdapter:
                     from doxagent.content_enrichment.transport import retry_after
 
                     delay = retry_after(capture.headers.get("retry-after"))
+                    if capture.status == 429:
+                        delay = max(60, delay or 0)
                     if delay:
                         state["retry_at"] = (now + timedelta(seconds=max(60, delay))).isoformat()
-                    raise ValueError(f"technology_http_{capture.status}")
+                    exc = ValueError(f"technology_http_{capture.status}")
+                    if capture.status == 429:
+                        exc.reason_code = 'HTTP_RATE_LIMIT'
+                    raise exc
                 else:
                     rows = await asyncio.to_thread(
                         self.parse_listing, spec, capture.text, capture.url, now
@@ -628,7 +633,7 @@ class TechnologyAdapter:
                         source_id=spec.source_id,
                         binding_id="shared:" + spec.source_id,
                         ticker="*",
-                        error_code="TECHNOLOGY_ENDPOINT_FAILED",
+                        error_code=getattr(exc, 'reason_code', 'TECHNOLOGY_ENDPOINT_FAILED'),
                         error_message=state["error"],
                         raw_hash=sha256_text(url),
                         original_payload={"endpoint": url, "retry_at": state["retry_at"]},

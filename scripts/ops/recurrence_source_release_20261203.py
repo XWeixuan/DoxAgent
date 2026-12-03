@@ -5,6 +5,8 @@ import dynamic_ownership_release as release
 IR = ['corporate_ir/parsers.py', 'corporate_ir/snowflake.py', 'corporate_ir/catalog.py']
 WIRE = ['premium_publishers.py', 'newswire_listing.py', 'newswire_sources.py']
 PACKAGES = {
+    'p2': {role: ['news_adapters.py', 'technology_sources.py', 'public_listing.py', 'newswire_listing.py']
+           for role in ['v2-message-collector', 'v2-message-bus', 'v2-initialization', 'v2-o4']},
     'p0_live': {
         'v2-message-collector': IR + WIRE,
         'v2-message-bus': IR + WIRE,

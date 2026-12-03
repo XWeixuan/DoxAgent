@@ -11,7 +11,6 @@ import re
 import time
 from datetime import UTC, datetime, timedelta
 from html import unescape
-from types import SimpleNamespace
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 

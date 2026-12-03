@@ -84,3 +84,16 @@ async def test_negative_decision_keeps_opted_in_google_article_out_of_bus():
     await worker.classify([row])
     worker.publish.assert_not_awaited()
     assert worker.bus.storage.call.await_args.args[2] == "IRRELEVANT"
+
+
+@pytest.mark.parametrize('header,delay', [(None,60),('120',120)])
+async def test_google_real_429_preserves_failure_and_schedules_existing_cooldown(tmp_path,header,delay):
+    from tests.test_message_bus_v2_news_sources import _context
+    from doxagent.message_bus_v2.schema import utc_now
+    context,_=_context(tmp_path,'google_news_search_rss',{'search_terms':['Intel']})
+    before=utc_now()
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lambda r:httpx.Response(429,headers={'retry-after':header}if header else {}))) as client:
+        result=await GoogleNewsSearchRssAdapter(DoxAgentSettings(_env_file=None),client).poll(context)
+    assert result.failures[0].error_code=='HTTP_RATE_LIMIT' and not result.window_done
+    assert not result.messages and not result.next_checkpoint
+    assert delay <= (result.site_access_retry_not_before-before).total_seconds() < delay+5

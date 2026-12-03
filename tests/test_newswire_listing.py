@@ -436,10 +436,8 @@ async def test_each_wire_primary_accepts_old_200_and_based_304_but_rejects_basel
 @pytest.mark.parametrize("status",[200,304,403])
 async def test_newsfile_feed_has_no_age_gate_and_requires_real_baseline(status):
     from doxagent.message_bus_v2.newswire_sources import NewswireAdapter
-    from doxagent.message_bus_v2.schema import sha256_text
     engine = NewswireAdapter()
     s = source("tmx_newsfile_massive")
-    url = s.default_parameters["endpoints"][0]["url"]
     xml = "<rss><channel><item><title>Company financial results</title><link>https://www.newsfilecorp.com/release/123456</link><pubDate>Fri, 06 Nov 2026 18:55:00 GMT</pubDate></item></channel></rss>"
     client = SimpleNamespace(get=AsyncMock(return_value=response(xml,status,{"age":"90000"})))
     engine.clients["direct"]=client
