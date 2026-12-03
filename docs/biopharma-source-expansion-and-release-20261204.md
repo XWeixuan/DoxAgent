@@ -1,5 +1,7 @@
 # IVA / GPCR / ABSI / KOD 医药消息源扩展与发布
 
+**最新状态（06:44追加）：用户四份监测词已应用为v1，Massive改用与L2完全相同的词组；82个既有绑定现已全部启用。下文“每家13个待词”是此前配置阶段的历史状态，详见文末本轮回执。**
+
 2026-12-04，北京时间。**代码、生产发布和订阅预配置已完成；真实新稿端到端延迟尚无验收样本。** 用户前文的 PGCR 按后文及 [Structure Therapeutics 官方 IR](https://ir.structuretx.com/press-releases) 对应的 GPCR 实施，没有创建 PGCR。
 
 ## 交付范围
@@ -83,3 +85,22 @@ API/Collector healthy、Bus/BODY running，实际镜像及 release state 一致�
 本机C盘满导致的一次追加测试/Git暂存失败已单列，不算代码通过或生产失败。先前76项已完成，工作区移到D盘后追加5项、目录15项通过；未清理其他任务的数据。不会将磁盘失败的那次运行当作通过。
 
 证据目录：[research/biopharma-expansion-20261204/](research/biopharma-expansion-20261204/)。`installed-canary.jsonl`为实际安装版正文结果，`activation.json`为订阅和候选配置回执，`production-observation.json`为短期真实轮询，`deployment-inventory.json`为四角色镜像/owner对齐。证据仅元数据，不包含账号、Cookie或完整付费正文。
+
+## 监测词应用及绑定启用（06:44追加）
+
+用户提供四份 `*_monitoring_terms_en.json` 后，通过既有 MonitoringTermsService / MessageBusV2Service 应用，没有修改原始下载文件。输入文件原有独立Massive分组按用户本轮明确要求覆盖为同一ticker的完整L2规则，保留字段范围、大小写、whole_word和any/all/none语义；未自行增删普通L1/L2或相关性定义。
+
+| Ticker | 词表版本 | 英文L2 / Massive组数 | 已绑定 / 已启用 | 官方X账号 | 监测生命周期 |
+|---|---:|---:|---:|---|---|
+| IVA | 1 | 13 / 13 | 20 / 20 | inventivapharma | running |
+| GPCR | 1 | 18 / 18 | 21 / 21 | structuretx | running |
+| ABSI | 1 | 16 / 16 | 20 / 20 | abscibio | 初始化中，尚未正式启动 |
+| KOD | 1 | 24 / 24 | 21 / 21 | 文件为空，保留为空 | 初始化中，尚未正式启动 |
+
+所有规则通过结构、语言、正则编译及64KiB限制检查，重新读取确认 `massive_l2 == l2` 且其余内容与输入一致。这个检查不等同于已评估真实相关性精确率/召回率。
+
+原先每家13个待词绑定现在 enabled / polling.enabled 均为true，其他已有启用绑定保持。没有增加或删除任何绑定，四个排除源及Barron's范围不变；源级周期、身份和ticker状态没有更改，不需重启服务。KOD/ABSI的进行中初始化候选配置同步词表v1及全部绑定开关，正式激活不会被旧无词快照覆盖；没有替用户重启初始化或提前启动监测。KOD没有配置账号，因此源绑定启用不代表存在KOD的X账号监控规则。
+
+重复执行后四份词表和两个候选仍v1，switch_changes为空。私有输入与变更前备份保存在服务器受限目录，原始词表未放入Git；仓库仅记录输入SHA256、组数、版本和开关回执。
+
+可重复操作脚本：`scripts/ops/apply_biopharma_expansion_terms.py`。本次只执行既有配置owner，没有发布新业务镜像。证据：[research/biopharma-terms-20261204/](research/biopharma-terms-20261204/)，包括activation、idempotent及Collector实际执行版本核验。
