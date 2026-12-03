@@ -203,7 +203,11 @@ async def test_energy_bad_200_keeps_validators_and_backoff_belongs_only_to_one_f
     assert healthy.messages and not healthy.failures
 
 
-async def test_power_shared_http_request_survives_cancelled_ticker_and_reuses_slot():
+@pytest.mark.parametrize('source_id,url', [
+    ('power_magazine_energy', POWER_CEG[1]),
+    ('nist_news', SOURCES['nist_news'].urls[0]),
+])
+async def test_shared_http_request_survives_cancelled_ticker_and_reuses_slot(source_id, url):
     import asyncio
 
     release, started = asyncio.Event(), asyncio.Event()
@@ -215,36 +219,42 @@ async def test_power_shared_http_request_survives_cancelled_ticker_and_reuses_sl
 
     base = SimpleNamespace(fetch=AsyncMock(side_effect=fetch))
     http = EnergyHttp(base)
-    spec = SOURCES["power_magazine_energy"]
-    task = asyncio.create_task(http.fetch(POWER_CEG[1], spec))
+    spec = SOURCES[source_id]
+    task = asyncio.create_task(http.fetch(url, spec))
     await started.wait()
-    sibling = asyncio.create_task(http.fetch(POWER_CEG[1], spec))
+    sibling = asyncio.create_task(http.fetch(url, spec))
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
         await task
     release.set()
     assert (await sibling).status == 200
-    assert (await http.fetch(POWER_CEG[1], spec)).status == 200
+    assert (await http.fetch(url, spec)).status == 200
     assert base.fetch.await_count == 1
     await http.close()
 
 
-async def test_power_siblings_reference_the_same_real_request():
+@pytest.mark.parametrize('source_id,url,method', [
+    ('power_magazine_energy', POWER_CEG[1], 'GET'),
+    ('nist_news', SOURCES['nist_news'].urls[0], 'POST'),
+    ('nist_news', SOURCES['nist_news'].urls[1], 'POST'),
+])
+async def test_siblings_reference_the_same_real_request(source_id, url, method):
     import asyncio
     from doxagent.message_bus_v2.poll_trace import REQUESTS,request_started
     calls=[]
     class Transport:
         async def fetch(self,url,spec,**kwargs):
-            event=request_started('GET',url)
+            assert kwargs.get('method', 'GET') == method
+            event=request_started(method,url)
             calls.append(url)
             await asyncio.sleep(.01)
             event.update(response_received_at='2026-10-26T21:00:00+00:00',status_code=200)
             return SimpleNamespace(status=200,text='<rss/>')
-    http=EnergyHttp(Transport());spec=SOURCES['power_magazine_energy']
+    http=EnergyHttp(Transport());spec=SOURCES[source_id]
     async def consumer():
         events=[];token=REQUESTS.set(events)
         try:
-            await http.fetch(POWER_CEG[1],spec)
+            await http.fetch(url,spec)
             return events
         finally:REQUESTS.reset(token)
     first,second=await asyncio.gather(consumer(),consumer())

@@ -231,7 +231,7 @@ def parse_listing(spec, raw, url, now):
 
 
 class EnergyHttp:
-    """Coalesce overlapping POWER requests, with only two seconds of response reuse."""
+    """Coalesce identical POWER/NIST requests, with two seconds of response reuse."""
 
     def __init__(self, http=None):
         self.http = http or TechnologyHttp()
@@ -239,7 +239,7 @@ class EnergyHttp:
         self.feeds = {}
 
     async def fetch(self, url, spec, *, headers=None):
-        if spec.source_id != "power_magazine_energy" or url not in spec.urls:
+        if spec.source_id not in {"power_magazine_energy", "nist_news"} or url not in spec.urls:
             return await self._fetch(url, spec, headers=headers)
         now = time.monotonic()
         key = (url, canonical_json(headers or {}))

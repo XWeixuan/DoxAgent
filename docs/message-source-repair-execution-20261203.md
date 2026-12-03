@@ -37,3 +37,11 @@ P2已通过现有组件发布Owner窄发布Collector/Bus/Initialization/O4，UTC
 **业务取舍：当前不开发自动冷备轮换。** 独立出口与免费列表可用已证明，但真实受限时的持续价值及Pro完整覆盖未通过；按用户的条件分支，不强行构造一次429、不加两个备用数量、不以单次绿灯验收。UTC14:26:49恢复原两身份与原verification_plan（scope revision7），cold-1 disabled并停止Chrome，独立Profile保留磁盘、零常驻Chrome。没有重置原限流/冷却台账。后续若继续此路线，应先正常独立登录授权账户，再在自然429窗口重复有界实验；本轮没有复制Cookie、Profile或索要密码。
 
 实验脚本为一次性运维操作，不是新常驻服务。关键证据位于artifacts/audits/source-repair-execution-20261203/cold-final-site.json、cold-body-explicit.json、original-pro-control.json、investing-natural-recovery.json、cold-memory-translated.json。
+
+## 第三阶段：行业HTTP分段与已证实的重复工作
+
+`industry-phases.json`以同方法、同出口分别测首次连接、20秒后复用、新连接；每入口三次，共30次，无生产capture或配置写入。Canary三次200耗时5.225/2.782/5.336秒；ANS三次200为1.553/3.562/5.233秒；CT regulation、prediction-markets均200，coinbase三次均8秒超时，前两次已经收到头和部分BODY；NIST News复用1.763秒而新连接一次在建连阶段超时，CHIPS三次200但TLS一次5.832秒；Taiho三次200为1.660/1.316/1.688秒；Shephard RSS三次200，HTML复用一次在首包1.189秒后读体到8秒超时。**这些结果不支持将发送后超时统一归为连接池失活。** 有限HTTP/1.1与HTTP/2对照均能成功，也未证明统一改HTTP版本的价值。Finnhub同日SNOW原API方法三次均200/63条，首次6.918秒、复用1.712秒、新连接6.167秒，未出现支持批量退池的证据。
+
+生产NIST记录则确认IONQ/USAR同入口每隔约5秒各发POST，慢响应与重试在两个publisher槽中重叠，放大排队。将其接入原本只覆盖POWER的两秒重叠请求合并，不改变URL、方法、内容覆盖、ticker绑定或原网络期限；取消一个消费者不会取消另一个，两个消费者引用同一实际physical_request_id。新增既有周期的六个curl分段数值，失败/取消时在reset前取值，之后可用自然长时间运行证据区分建连和读体；诊断故障不影响curl释放，不新增服务/日志表/全局重试。
+
+测试：Energy 47项单独通过；扩展相关检查102通过、2失败。两项失败均为既有LiveQueue/DeliveryWorker用例（旧正文优先次序断言、fixture缺binding_id），在内存加载HEAD未修改的publisher_http/energy_sources后仍原样复现；本批不修改live.py或借机重构它们。新增curl分段、NIST合并/取消/真实请求引用用例通过，定向Ruff通过。生产发布与验证待下文补充；其余源的唯一底层网络原因尚未证实，不因希望消除红灯而批量改出口、HTTP版本、POST方法或HTTP24槽数。

@@ -3790,3 +3790,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-03 P2限流修复：Google RSS明确分类HTTP429并通过既有PollResult下次可执行时间遵守Retry-After（缺失时60秒）；Quantum及共享列表/Feed路径同样保留真实失败并等待，不立即命中同站RSS；补齐ListingAdapter合并时遗失retry时间的传递。无新增调度器、槽位或全局重试。139项相关回归和定向Ruff通过；IBKR缺结束回调、DOE偶发空响应及InvestorsHub低频排队仍按实证保留，未重写已自然恢复路径。
 
 2026-12-03 Investing有限冷备核验：新增一次性provision/replace/restore运维脚本，复用身份、scope CAS、drain与TargetOwner，最多两Chrome、原请求预算不变。独立土耳其出口21分钟真实15ticker列表可用，但Pro正文缺登录态且未跨受限切换周期，因此不开发自动轮换；已恢复原两身份，实验Chrome关闭、Profile留盘。详见消息源分批执行记录；不将自然冷却恢复归因于重启。
+
+2026-12-03 行业HTTP长尾局部修复：NIST两个ticker相同入口的重叠POST复用既有POWER两秒合并机制，保留两个入口、各ticker契约、原出口与HTTP24共享槽。PublisherSession在curl reset前将DNS/TCP/TLS/首包/读体/未收头六个数值写入既有周期诊断，包括失败/取消，不写headers或正文、不新增记录或重试。有限新/复用连接实测不支持统一失活池归因，因此不对所有响应超时重建连接。发布及自然验证另记。

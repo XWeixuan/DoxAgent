@@ -104,6 +104,37 @@ async def test_curl_cleanup_failure_discards_handle_without_losing_slot():
     await session.close()
 
 
+@pytest.mark.parametrize('first,body_ms,no_headers_ms', [(3, 5000, 0), (0, 0, 8000)])
+async def test_failed_curl_records_partial_transfer_phases_before_cleanup(
+    monkeypatch, first, body_ms, no_headers_ms
+):
+    from curl_cffi import CurlInfo
+    from curl_cffi.requests import AsyncSession
+    from doxagent.message_bus_v2.publisher_http import _LEASE
+    from doxagent.message_bus_v2.scheduler import POLL_TIMINGS
+
+    values = dict(zip((CurlInfo.NAMELOOKUP_TIME, CurlInfo.CONNECT_TIME,
+        CurlInfo.APPCONNECT_TIME, CurlInfo.STARTTRANSFER_TIME, CurlInfo.TOTAL_TIME),
+        (.1, .2, .5, first, 8)))
+    curl = SimpleNamespace(getinfo=values.__getitem__)
+    monkeypatch.setattr(AsyncSession, 'release_curl', lambda *_: values.clear())
+    timings = {'http_last_phase': 'transport'}
+    token = POLL_TIMINGS.set(timings)
+    lease = _LEASE.set({'curl': curl, 'released': False})
+    session = PublisherSession(max_clients=1)
+    try:
+        session.release_curl(curl)
+        assert not values  # Timing was read before upstream reset.
+        assert timings['curl_body_ms'] == body_ms
+        assert timings['curl_no_headers_ms'] == no_headers_ms
+        assert timings['curl_tls_ms'] == 300
+        assert timings['http_last_phase'] == 'transport'
+    finally:
+        _LEASE.reset(lease)
+        POLL_TIMINGS.reset(token)
+        await session.close()
+
+
 async def test_curl_callback_survives_upstream_cleanup_until_detach(monkeypatch):
     import gc
     import weakref

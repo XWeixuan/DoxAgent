@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from contextlib import asynccontextmanager, contextmanager
 from weakref import WeakKeyDictionary
 
-from curl_cffi import CurlOpt
+from curl_cffi import CurlInfo, CurlOpt
 from curl_cffi.requests import AsyncSession
 import httpx
 
@@ -296,6 +296,29 @@ class PublisherSession(AsyncSession):
             if lease.get("released"):
                 return
             lease["released"] = True
+            # Read before reset, including failed/cancelled transfers. Keep six
+            # scalars in the existing cycle instead of response/header logging.
+            from .scheduler import POLL_TIMINGS
+            timings = POLL_TIMINGS.get()
+            if timings is not None:
+                try:
+                    dns, tcp, tls, first, total = (
+                        float(curl.getinfo(info)) for info in (
+                            CurlInfo.NAMELOOKUP_TIME, CurlInfo.CONNECT_TIME,
+                            CurlInfo.APPCONNECT_TIME, CurlInfo.STARTTRANSFER_TIME,
+                            CurlInfo.TOTAL_TIME))
+                    for name, seconds in (
+                        ('curl_dns', dns), ('curl_tcp', max(0, tcp-dns)),
+                        ('curl_tls', max(0, tls-tcp)),
+                        ('curl_ttfb', max(0, first-max(tls,tcp)) if first else 0),
+                        ('curl_body', max(0, total-first) if first else 0),
+                        ('curl_no_headers', total if not first else 0),
+                    ):
+                        key = name + '_ms'
+                        timings[key] = timings.get(key, 0) + round(seconds * 1000)
+                except Exception:
+                    # Optional diagnostics must never interrupt handle cleanup.
+                    pass
         # curl_cffi clears these before curl_multi_remove_handle, which can
         # still invoke DEBUGFUNCTION. Keep CFFI handles alive until detach/reset
         # (or exceptional close) finishes; a dangling DEBUGDATA aborts Python.

@@ -111,9 +111,8 @@ async def main():
         disabled=old.model_copy(update={'enabled':False})
         client.request('POST','/v1/identities:apply',json={'spec':disabled.model_dump(mode='json'),
             'expected_revision':old.revision,'enabled':False,'actor':'source-cold-experiment'})
-    stopped=False
     for _ in range(12):
-        stopped=client.request('POST','/v1/identities/'+OLD+':drain').get('stopped')
+        client.request('POST','/v1/identities/'+OLD+':drain')
         if not (await supervisor.status(OLD)).get('running'):
             break
         await asyncio.sleep(1)
