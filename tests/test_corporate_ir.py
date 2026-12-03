@@ -231,8 +231,12 @@ def test_binding_owner_validation_and_independent_identity(tmp_path):
 
 def test_owner_configuration_is_idempotent_and_preserves_other_rss(tmp_path):
     from scripts.ops.configure_corporate_ir_sources import TICKERS, configure
+    from doxagent.message_bus_v2.schema import SourceDefinition
 
     repo, bus = _bus(tmp_path / "bus.db")
+    # The retired relay is historical input, no longer a bootstrap default.
+    repo.save_source(SourceDefinition(source_id='newswire_rss', display_name='Legacy RSS',
+        kind='api', adapter_ref='builtin:newswire_rss', scheduler_group='legacy.rss'))
     for ticker in TICKERS:
         bus.start_ticker(ticker)
     legacy = bus.configure_binding(

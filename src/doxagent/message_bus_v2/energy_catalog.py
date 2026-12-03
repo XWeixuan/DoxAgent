@@ -88,6 +88,7 @@ CATALOG = (
         ("https://www.nist.gov/news-events/news", "https://www.nist.gov/chips/chips-news-releases"),
         ("IONQ", "USAR"),
         parser="materials_nist",
+        route="sg-standard-1",
         mode=AcquisitionMode.BY_TICKER,
     ),
     EnergySource(
@@ -158,6 +159,7 @@ CATALOG = (
         "ans.org",
         ("https://www.ans.org/news/feed/",),
         ("CEG",),
+        route="sg-standard-1",
     ),
     EnergySource(
         "canary_media",
@@ -165,6 +167,7 @@ CATALOG = (
         "canarymedia.com",
         ("https://www.canarymedia.com/rss.rss",),
         ENERGY,
+        route="sg-standard-1",
     ),
     EnergySource(
         "nrc_news_releases",

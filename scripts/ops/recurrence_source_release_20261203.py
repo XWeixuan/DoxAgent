@@ -5,6 +5,13 @@ import dynamic_ownership_release as release
 IR = ['corporate_ir/parsers.py', 'corporate_ir/snowflake.py', 'corporate_ir/catalog.py']
 WIRE = ['premium_publishers.py', 'newswire_listing.py', 'newswire_sources.py']
 PACKAGES = {
+    # The accepted non-Collector race module intentionally lacks Collector-only
+    # two-second IR/RSS pacing. Their ANS historical path uses the Energy RSS
+    # route; preserve that module rather than import unrelated pacing changes.
+    'http_routes': {role: ['energy_sources.py', 'energy_catalog.py', 'public_listing.py',
+                          'fintech_sources.py', 'defense_sources.py', 'adapters.py',
+                          'corporate_ir/catalog.py'] + (['rss_http_race.py'] if role=='v2-message-collector' else [])
+                    for role in ['v2-message-collector', 'v2-message-bus', 'v2-initialization', 'v2-o4']},
     'p3_http': {role: ['publisher_http.py', 'energy_sources.py']
                 for role in ['v2-message-collector', 'v2-message-bus', 'v2-initialization', 'v2-o4']},
     'p2': {role: ['news_adapters.py', 'technology_sources.py', 'public_listing.py', 'newswire_listing.py']

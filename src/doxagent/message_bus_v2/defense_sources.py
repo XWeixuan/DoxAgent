@@ -180,6 +180,7 @@ CATALOG = (
             "https://www.shephardmedia.com/news/uv-online/",
         ),
         ("ONDS",),
+        route="sg-standard-1",
     ),
     Endpoint(
         "army_news_releases",

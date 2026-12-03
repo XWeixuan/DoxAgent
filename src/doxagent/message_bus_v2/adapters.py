@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import importlib.util
 import inspect
 import re
@@ -82,10 +81,10 @@ class AdapterRegistry:
 
         install(self.client)
         self._owns_client = client is None
-        # Google direct intermittently returns 429 for both RSS and wrappers.
-        # A separate fixed route leaves other publishers' clients untouched.
+        # Verified fixed SG route for Google and Finnhub. PublisherHttpx still
+        # owns independent host pools; other API publishers retain their routes.
         from .http_routes import HTTP_EGRESSES
-        self._google_client = (
+        self._sg_client = (
             PublisherHttpx(timeout=settings.tool_http_timeout_seconds, trust_env=False,
                            proxy=HTTP_EGRESSES['sg-standard-1'])
             if client is None else client
@@ -93,7 +92,7 @@ class AdapterRegistry:
         self.crawler_plane = crawler_plane
         self._builtins: dict[str, SourceAdapter] = {
             "benzinga_news": BenzingaNewsAdapter(settings, self.client),
-            "finnhub_company_news": FinnhubCompanyNewsAdapter(settings, self.client),
+            "finnhub_company_news": FinnhubCompanyNewsAdapter(settings, self._sg_client),
             "stocktwits_messages": StocktwitsMessagesAdapter(settings, self.client),
             "tikhub_x_search": TikHubXSearchAdapter(settings, self.client),
             "tikhub_x_user_posts": TikHubXUserPostsAdapter(settings, self.client),
@@ -108,7 +107,7 @@ class AdapterRegistry:
                 crawler_plane.browser if crawler_plane is not None else None,
                 self.client,
             ),
-            "google_news_search_rss": GoogleNewsSearchRssAdapter(settings, self._google_client),
+            "google_news_search_rss": GoogleNewsSearchRssAdapter(settings, self._sg_client),
             "ctee_semiconductor": CteeSemiconductorAdapter(
                 crawler_plane.browser if crawler_plane is not None else None
             ),
@@ -204,7 +203,7 @@ class AdapterRegistry:
             if inspect.isawaitable(result):
                 await result
         if self._owns_client:
-            await self._google_client.aclose()
+            await self._sg_client.aclose()
             await self.client.aclose()
 
     def resolve(self, adapter_ref: str, *, source_version: int) -> SourceAdapter:

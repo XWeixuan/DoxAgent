@@ -284,6 +284,33 @@ async def test_public_transport_retries_only_transient_failures_and_empty_200_on
     assert tls.fetch.await_count == 2
 
 
+async def test_failed_nist_shared_requests_keep_wire_evidence_for_both_tickers():
+    import asyncio
+    from doxagent.message_bus_v2.poll_trace import REQUESTS, request_started
+
+    calls=[]
+    class Transport:
+        async def fetch(self, url, spec, **kwargs):
+            calls.append(url)
+            request_started('POST', url)
+            await asyncio.sleep(.01)
+            raise TimeoutError()
+
+    http=EnergyHttp(Transport());spec=SOURCES['nist_news']
+    async def consumer():
+        events=[];token=REQUESTS.set(events)
+        try:
+            with pytest.raises(TimeoutError):
+                await http.fetch(spec.urls[0],spec)
+            return events
+        finally:
+            REQUESTS.reset(token)
+    first,second=await asyncio.gather(consumer(),consumer())
+    assert len(calls)==2  # One existing two-attempt policy, shared by both.
+    assert first==second and len(first)==2
+    await http.close()
+
+
 def test_nrc_reports_are_separate_stable_articles_and_keep_full_event_text():
     raw = (FIXTURES / "nrc_events.html").read_text(encoding="utf-8")
     spec = SOURCES["nrc_event_notifications"]

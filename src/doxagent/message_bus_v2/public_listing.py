@@ -105,6 +105,7 @@ RECIPES = {
             "https://www.canarymedia.com/rss.rss",
             "https://www.canarymedia.com/articles",
             "canary",
+            route="sg-standard-1",
             # GET's rendered list remains stale even behind fresh CDN responses.
             # This read-only list POST is uncached at both the edge and origin.
             method="POST",

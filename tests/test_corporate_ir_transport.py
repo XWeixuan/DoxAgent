@@ -79,6 +79,7 @@ def test_owner_recipe_upgrade_is_narrow_and_idempotent(tmp_path):
         "mu.newsroom",
         "be.press",
         "rklb.updates",
+        "snow.press",
     }
     version = repo.get_source(SOURCE_ID).version
     assert not configure(bus)["catalog_recipe_upgrades"]
@@ -86,11 +87,13 @@ def test_owner_recipe_upgrade_is_narrow_and_idempotent(tmp_path):
 
 
 def test_owner_migration_disables_sole_legacy_feed_without_invalid_empty_parameters(tmp_path):
-    from doxagent.message_bus_v2.schema import UpdateActor
+    from doxagent.message_bus_v2.schema import SourceDefinition, UpdateActor
     from scripts.ops.configure_corporate_ir_sources import TICKERS, configure
     from tests.fixtures.message_bus_v2 import _bus
 
     repo, bus = _bus(tmp_path / "bus.db")
+    repo.save_source(SourceDefinition(source_id='newswire_rss', display_name='Legacy RSS',
+        kind='api', adapter_ref='builtin:newswire_rss', scheduler_group='legacy.rss'))
     for ticker in TICKERS:
         bus.start_ticker(ticker)
     url = initial_endpoints()[0].entry_url

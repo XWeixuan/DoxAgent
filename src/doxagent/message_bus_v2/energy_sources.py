@@ -248,34 +248,40 @@ class EnergyHttp:
                 del self.feeds[old]
         entry = self.feeds.get(key)
         if entry is None:
+            events = []
             async def capture():
                 from .poll_trace import REQUESTS
-                events=[]
                 token=REQUESTS.set(events)
                 try:
                     async with asyncio.timeout(40):
-                        return await self._fetch(url,spec,headers=headers),events
+                        return await self._fetch(url,spec,headers=headers)
                 finally:
                     REQUESTS.reset(token)
             task = asyncio.create_task(capture())
-            entry = {"task": task, "completed": None}
+            entry = {"task": task, "completed": None, "events": events}
             self.feeds[key] = entry
             task.add_done_callback(lambda _: entry.update(completed=time.monotonic()))
         try:
             # One cancelled ticker must not cancel a physical request shared by its sibling.
             from .publisher_http import network_wait
             with network_wait():
-                result,events = await asyncio.shield(entry["task"])
+                result = await asyncio.shield(entry["task"])
         except Exception:
-            self.feeds.pop(key, None)
+            if self.feeds.get(key) is entry:
+                self.feeds.pop(key, None)
             raise
+        finally:
+            # Failed shared transfers are physical requests too. Every consumer
+            # references the same send evidence even when capture raises.
+            from .poll_trace import REQUESTS
+            consumer=REQUESTS.get()
+            if consumer is not None:
+                known={e.get('physical_request_id') for e in consumer}
+                consumer.extend(dict(e) for e in entry['events']
+                    if e.get('physical_request_id') not in known)
         if result.status not in (200, 304):
-            self.feeds.pop(key, None)
-        from .poll_trace import REQUESTS
-        consumer=REQUESTS.get()
-        if consumer is not None:
-            known={e.get('physical_request_id') for e in consumer}
-            consumer.extend(dict(e) for e in events if e.get('physical_request_id') not in known)
+            if self.feeds.get(key) is entry:
+                self.feeds.pop(key, None)
         return result
 
     async def _fetch(self, url, spec, *, headers=None):

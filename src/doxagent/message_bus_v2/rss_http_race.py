@@ -94,6 +94,7 @@ RECIPES = {
             "https://www.ans.org/news/feed/",
             "https://www.ans.org/news/",
             "race_ans",
+            route="sg-standard-1",
             fresh_query=True,
         ),
     ),
