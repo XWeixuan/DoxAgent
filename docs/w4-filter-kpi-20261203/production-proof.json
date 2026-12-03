@@ -1,0 +1,271 @@
+{
+  "release": {
+    "commit": "dfb4ac8926191339b2f7e7265f6a7d8d85c3a06c",
+    "checked_at": "2026-12-03T11:43:56.466435+00:00",
+    "roles": {
+      "v2-api": {
+        "image": "sha256:c84c018864f1cb339c924bd40636fe28ecddf52f8fd46e1ada2f7dbeeea1abf0",
+        "matches_candidate": true,
+        "running": true,
+        "health": "healthy",
+        "restart_count": 0,
+        "previous": "sha256:a793c034ebb7ff63a8dd869cc478dfbc58a1a31a38a2cda23f8c27e34e618e65",
+        "hash_mismatches": []
+      },
+      "v2-projector": {
+        "image": "sha256:06aeb26ad7dfda80c3e3d6edde0b137bc2aa19c5babf4eb4072e66b7bf7d71d8",
+        "matches_candidate": true,
+        "running": true,
+        "health": null,
+        "restart_count": 0,
+        "previous": "sha256:f0a6e116efb1bc421076ab70f8d8c82c2a5bc0c66d49771298b57a9b01067590",
+        "hash_mismatches": []
+      },
+      "v2-maintenance": {
+        "image": "sha256:11d3b28c496bc17b50ff52f939b9171d5a943014a3679e3d1d94ffa2482b46a2",
+        "matches_candidate": true,
+        "running": true,
+        "health": null,
+        "restart_count": 0,
+        "previous": "sha256:d5a82158d8a716800ac654bc0887839e48cab8b65e9176a1d72a3370702dd126",
+        "hash_mismatches": []
+      },
+      "v2-web": {
+        "image": "sha256:86662476a9f2733e757552055d9026f9579cf23e296a713d093c46444fbb9d40",
+        "matches_candidate": true,
+        "running": true,
+        "health": "healthy",
+        "restart_count": 0,
+        "previous": "sha256:b04de18375908924ea5813e4954353532db42cb8f5fde0cabd30c7a22f47780b",
+        "hash_mismatches": []
+      }
+    },
+    "unaffected": {
+      "v2-scheduler": {
+        "same_container": true,
+        "same_image": true,
+        "same_started_at": true,
+        "running": true
+      },
+      "codex-worker": {
+        "same_container": true,
+        "same_image": true,
+        "same_started_at": true,
+        "running": true
+      },
+      "v2-control": {
+        "same_container": true,
+        "same_image": true,
+        "same_started_at": true,
+        "running": true
+      },
+      "v2-executor": {
+        "same_container": true,
+        "same_image": true,
+        "same_started_at": true,
+        "running": true
+      },
+      "v2-initialization": {
+        "same_container": true,
+        "same_image": true,
+        "same_started_at": true,
+        "running": true
+      }
+    },
+    "rollback_private_modes": {
+      "state.json.before.private": "0o600",
+      "compose.current.json.before.private": "0o600"
+    }
+  },
+  "backfill": {
+    "applied": true,
+    "selected": 512,
+    "missing_retained": 0,
+    "batches": 4,
+    "statuses": {
+      "OK": 460,
+      "SKIPPED_SOURCE": 52
+    },
+    "seconds": 11.993
+  },
+  "verification": {
+    "http": [
+      {
+        "path": "/api/doxagent/v2/read-context",
+        "status": 200,
+        "seconds": 0.102
+      },
+      {
+        "path": "/api/doxagent/v2/tickers/COIN/runtime/cases",
+        "status": 200,
+        "seconds": 0.06
+      },
+      {
+        "path": "/api/doxagent/v2/tickers/COIN/runtime/cases",
+        "status": 200,
+        "seconds": 0.064
+      },
+      {
+        "path": "/api/doxagent/v2/tickers/COIN/runtime/cases/case_e685c37a51d04d78bf54d0cc91b9b713",
+        "status": 200,
+        "seconds": 0.22
+      },
+      {
+        "path": "/api/doxagent/v2/read-context",
+        "status": 200,
+        "seconds": 0.116
+      },
+      {
+        "path": "/api/doxagent/v2/tickers/MU/runtime/cases",
+        "status": 200,
+        "seconds": 0.072
+      },
+      {
+        "path": "/api/doxagent/v2/tickers/MU/runtime/cases",
+        "status": 200,
+        "seconds": 0.036
+      },
+      {
+        "path": "/api/doxagent/v2/tickers/MU/runtime/cases/case_8bcc0f5d333a4cbf85891e4c0011de6e",
+        "status": 200,
+        "seconds": 0.168
+      },
+      {
+        "path": "/api/doxagent/v2/read-context",
+        "status": 200,
+        "seconds": 0.06
+      },
+      {
+        "path": "/api/doxagent/v2/overview/operations",
+        "status": 200,
+        "seconds": 4.013
+      }
+    ],
+    "tickers": [
+      {
+        "ticker": "COIN",
+        "days": [
+          "2026-11-27",
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03"
+        ],
+        "seq": 16398845,
+        "independent_native_counts": {
+          "DROP": 31,
+          "SKIPPED_SOURCE": 13,
+          "PASS": 12
+        },
+        "pass_w1_old": 3,
+        "pass_count": "12",
+        "drop_count": "31",
+        "pass_ratio": "0.2790697674418604651162790698",
+        "filtered_pages": [
+          {
+            "ids": [
+              "case_e685c37a51d04d78bf54d0cc91b9b713",
+              "case_6daaf5b51903431a9db9a5287437f70d"
+            ],
+            "all_drop": true
+          },
+          {
+            "ids": [
+              "case_d64920fc18534b3b860fbd83008d07cd",
+              "case_a9d212530ea64a37a8721d82e837c95d"
+            ],
+            "all_drop": true
+          }
+        ]
+      },
+      {
+        "ticker": "MU",
+        "days": [
+          "2026-11-27",
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03"
+        ],
+        "seq": 16398850,
+        "independent_native_counts": {
+          "PASS": 27,
+          "DROP": 26,
+          "SKIPPED_SOURCE": 6,
+          "None": 2
+        },
+        "pass_w1_old": 4,
+        "pass_count": "27",
+        "drop_count": "26",
+        "pass_ratio": "0.5094339622641509433962264151",
+        "filtered_pages": [
+          {
+            "ids": [
+              "case_8bcc0f5d333a4cbf85891e4c0011de6e",
+              "case_63fe95fd991c4ba7abe98a6737fc971a"
+            ],
+            "all_drop": true
+          },
+          {
+            "ids": [
+              "case_541fff60521e468da207e91ef77c5042",
+              "case_55849b55d6ee4aa5ae5c44a3d2c1a249"
+            ],
+            "all_drop": true
+          }
+        ]
+      }
+    ],
+    "operational_http_metric": {
+      "w4_pass_cases": {
+        "state": "AVAILABLE",
+        "value": "1",
+        "reason": null
+      },
+      "w4_drop_cases": {
+        "state": "AVAILABLE",
+        "value": "1",
+        "reason": null
+      },
+      "w4_pass_ratio": {
+        "state": "AVAILABLE",
+        "value": "0.5",
+        "reason": null
+      }
+    },
+    "source_health": [
+      {
+        "source": "research",
+        "head": 144368,
+        "checkpoint": 144368,
+        "checked_at": "2026-12-03T11:43:55.241403Z",
+        "error": null
+      },
+      {
+        "source": "initialization",
+        "head": 232290,
+        "checkpoint": 232290,
+        "checked_at": "2026-12-03T11:43:55.251829Z",
+        "error": null
+      },
+      {
+        "source": "bus",
+        "head": 14722238,
+        "checkpoint": 14722238,
+        "checked_at": "2026-12-03T11:43:55.263955Z",
+        "error": null
+      },
+      {
+        "source": "runtime",
+        "head": 5783342,
+        "checkpoint": 5783342,
+        "checked_at": "2026-12-03T11:43:55.279726Z",
+        "error": null
+      }
+    ]
+  }
+}
