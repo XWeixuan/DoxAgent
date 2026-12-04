@@ -15,13 +15,16 @@ import time
 
 ROOT = Path('/var/lib/doxagent/releases')
 REPO = Path('/home/ubuntu/doxagent')
-FILES = ['src/doxagent/' + name for name in (
-    'codex_worker/schema.py', 'codex_worker/sdk_runtime.py',
-    'codex_worker/thread_lifecycle.py', 'codex_worker/w3_harness.py',
-    'codex_worker/w3_ready.py', 'persistent_runtime_v2/execution_bundle.py',
-    'persistent_runtime_v2/w3.py', 'persistent_runtime_v2/w3_execution.py')]
+ROLE_FILES = {
+    'codex-worker': ['src/doxagent/codex_worker/' + name + '.py' for name in (
+        'schema', 'sdk_runtime', 'thread_lifecycle', 'w3_harness', 'w3_ready')],
+    'v2-scheduler': ['src/doxagent/' + name + '.py' for name in (
+        'codex_worker/schema', 'codex_worker/w3_harness',
+        'persistent_runtime_v2/execution_bundle', 'persistent_runtime_v2/w3',
+        'persistent_runtime_v2/w3_execution')],
+}
 NEW_FILES = {'src/doxagent/codex_worker/w3_harness.py'}
-ROLES = ('codex-worker', 'v2-scheduler')
+ROLES = tuple(ROLE_FILES)
 
 
 def call(*args):
@@ -72,17 +75,17 @@ def main():
             for name, expected in [('codex', native['binary_sha256']),
                                    ('codex-code-mode-host', native['companions']['codex-code-mode-host']['sha256'])]:
                 assert digest(args.runtime / name) == expected
-            patch = git('diff', args.delta + '^', args.delta, '--', *FILES)
-            assert patch
             manifest = dict(commit=args.commit, compose_command=state['compose_base_command'],
                             components={}, baseline={})
             receipt = dict(commit=args.commit, delta=args.delta, native=native, roles={})
-            for role in ROLES:
+            for role, paths in ROLE_FILES.items():
+                patch = git('diff', args.delta + '^', args.delta, '--', *paths)
+                assert patch
                 info = inspect(role)
                 assert info['Image'] == state['components'][role]['current']['image']
                 context = directory / role
                 context.mkdir(exist_ok=True)
-                for path in FILES:
+                for path in paths:
                     if path in NEW_FILES:
                         continue
                     packet = call('docker', 'cp', info['Id'] + ':/app/' + path, '-')
@@ -94,7 +97,7 @@ def main():
                 (context / 'change.patch').write_bytes(patch)
                 subprocess.run(['git', 'apply', '--check', 'change.patch'], cwd=context, check=True)
                 subprocess.run(['git', 'apply', 'change.patch'], cwd=context, check=True)
-                hashes = {path: digest(context / path) for path in FILES}
+                hashes = {path: digest(context / path) for path in paths}
                 target = context / 'native'
                 target.mkdir(exist_ok=True)
                 for name in ('codex', 'codex-code-mode-host', 'manifest.json', 'LICENSE.codex'):
@@ -123,10 +126,10 @@ def main():
                 base = 'doxagent-w3-lean:base-' + info['Image'][7:19]
                 subprocess.run(['docker', 'tag', info['Image'], base], check=True)
                 recipe = ['FROM ' + base, 'USER root', 'LABEL org.opencontainers.image.revision=' + args.commit]
-                recipe += ['COPY --chmod=0644 ' + path + ' /app/' + path for path in FILES]
+                recipe += ['COPY --chmod=0644 ' + path + ' /app/' + path for path in paths]
                 recipe += ['COPY native/ /opt/doxagent/codex-runtime/',
                            'RUN chmod 0755 /opt/doxagent/codex-runtime/codex /opt/doxagent/codex-runtime/codex-code-mode-host',
-                           'RUN python -m compileall -q --invalidation-mode checked-hash ' + ' '.join('/app/' + p for p in FILES),
+                           'RUN python -m compileall -q --invalidation-mode checked-hash ' + ' '.join('/app/' + p for p in paths),
                            'USER ' + (info['Config'].get('User') or 'root'),
                            'RUN python -c ' + shlex.quote(check)]
                 (context / 'Dockerfile').write_text('\n'.join(recipe) + '\n')
