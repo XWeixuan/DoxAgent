@@ -46,7 +46,7 @@ def digest(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('build', 'deploy'))
+    parser.add_argument('action', choices=('build', 'deploy', 'finish'))
     parser.add_argument('--commit', required=True)
     parser.add_argument('--delta', required=True)
     parser.add_argument('--runtime', type=Path, required=True)
@@ -150,6 +150,25 @@ def main():
             owner.atomic(ROOT / 'state.json', state)
             owner.atomic(directory / 'manifest.private.json', manifest)
             owner.atomic(directory / 'build.json', receipt)
+        elif args.action == 'finish':
+            manifest = json.loads((directory / 'manifest.private.json').read_bytes())
+            role='codex-worker'
+            candidate=copy.deepcopy(manifest['components'][role])
+            assert inspect(role)['Image'] == candidate['image']
+            live=copy.deepcopy(config['services'][role])
+            # Preserve any independently accepted environment changes.
+            environment=live.setdefault('environment', {})
+            old=manifest['baseline'][role]['config'].get('environment', {}).get('DOXAGENT_W3_CACHE_DIAGNOSTICS')
+            if old is None:
+                environment.pop('DOXAGENT_W3_CACHE_DIAGNOSTICS', None)
+            else:
+                environment['DOXAGENT_W3_CACHE_DIAGNOSTICS']=old
+            candidate.update(live)
+            final=dict(commit=args.commit,compose_command=state['compose_base_command'],components={role:candidate})
+            owner.reconcile = lambda *_: {'deferred': 'normal host resource timer'}
+            owner.deploy(ROOT,state,final)
+            receipt=dict(commit=args.commit,diagnostics_restored=old,at=time.time())
+            owner.atomic(directory / 'finish.json',receipt)
         else:
             manifest = json.loads((directory / 'manifest.private.json').read_bytes())
             for role, baseline in manifest['baseline'].items():
