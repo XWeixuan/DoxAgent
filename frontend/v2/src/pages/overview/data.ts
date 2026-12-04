@@ -79,7 +79,7 @@ export function useOverview(
           view_id: view,
           ...(name === "Tickers"
             ? {
-                limit: "20",
+                limit: "50",
                 cursor,
                 run_state: filtersSupported && run !== "ALL" ? run : undefined,
                 health:
