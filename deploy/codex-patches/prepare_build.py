@@ -40,6 +40,8 @@ def manifest(source, patch, output):
         storage_log_patch_sha256=digest(patch.with_name(f'storage-log-policy-{version}.patch')),
         storage_local_root_exit=True,
         w3_persistent_fork_cache_affinity_v1=True,
+        w3_lean_harness_v1=True,
+        lean_harness_patch_sha256=digest(patch.with_name("w3-lean-harness-0.172.0.patch")),
         cache_affinity_patch_sha256=digest(patch.with_name("persistent-fork-cache-0.172.0.patch")),
         cargo_lock_sha256=digest(source / "codex-rs/Cargo.lock"),
         binary_sha256=digest(output / "codex"),

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "capability": "w3-time-awareness-v1",
+  "upstream_version": "0.172.0",
+  "upstream_commit": "3d86e43b075adeba2193ec5c22ac92f55afd82e6",
+  "patch_sha256": "4aa7974aabe23cfbaa596dafcbc030932c0150cd00d3bb10cf9caaed11ac6ccd",
+  "storage_log_patch_sha256": "e2cd2feea5dda9bb6df4291016625a90429f34c6220805715b15599af9310c3f",
+  "storage_local_root_exit": true,
+  "w3_persistent_fork_cache_affinity_v1": true,
+  "w3_lean_harness_v1": true,
+  "lean_harness_patch_sha256": "305d987e773eabee4fef72e9483d289247ddb267bebc4c34e3356ba21caf2521",
+  "cache_affinity_patch_sha256": "a5b9a5564a8ef58472a3e196294c355df3a920bd5ba74ddaa243fd3393520b8a",
+  "cargo_lock_sha256": "0c017d96dae581ea09834ddbda7c572dd48e771cf86e9f87f8b3bcb4ab16f686",
+  "binary_sha256": "5987f661c6806334b46e828670ad25c8a58665b6918f8ad2e1062a64806524b4",
+  "companions": {
+    "codex-code-mode-host": {
+      "sha256": "219eb1265524ec8161c6ee4880f8fb718c84d3234097dfa7b659ddd6f08d141e",
+      "source": "same pinned upstream build"
+    }
+  },
+  "symbols_sha256": null,
+  "packaging": "release debug=0; strip --strip-unneeded; no duplicate debug export",
+  "architecture": "x86_64",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "build_command": "cargo build --locked --release -p codex-cli -p codex-code-mode-host --bin codex --bin codex-code-mode-host",
+  "lock_preparation": "upstream local workspace versions only; third-party pins unchanged"
+}

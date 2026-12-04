@@ -729,6 +729,7 @@ class CodexW3AgentRunner:
         return dict(
             parent_thread_id=template["thread_id"],
             active_public=active_public,
+            w3_harness_profile=case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile"),
             w3_entry_version=case.frozen_inputs.get('w3_contracts',{}).get('w3_entry_version',ENTRY),
             profile=profile,
             web_search_mode=self.environment.web_search_mode,
@@ -1295,6 +1296,7 @@ class CodexW3AgentRunner:
 
         assets = case.frozen_inputs["w3_assets"]
         new_entry = self.entry_enabled(case)
+        lean_harness = case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile") == "w3-lean-v1"
         if is_pin_watch_contract(case.w3_contract_version) and not new_entry:
             raise W3Error('w3_v6_worker_required', 'v6 requires the scoped research entry')
         run_id = record["workspace"]
@@ -1365,6 +1367,8 @@ class CodexW3AgentRunner:
                     "required": ["ready"],
                     "additionalProperties": False,
                 }
+                if lean_harness:
+                    schema = case.frozen_inputs["w3_contracts"]["w3_trade_schema"]
                 template = assets["w3/template.md"] if not single_skill else ""
             else:
                 trade_model, operations_model = contract_models(
@@ -1576,13 +1580,26 @@ class CodexW3AgentRunner:
                         "Do not evaluate a message, research a trade, or perform operations. "
                         'Return {"ready": true} under output_schema.'
                     )
-            if replay_instructions and phase == "w3_template":
+            if phase == "w3_template" and lean_harness:
+                from doxagent.codex_worker.w3_harness import TEMPLATE_RESULT
+                task["output_fields"] = list(schema["properties"])
+                task["instruction"] = (
+                    "Initialize the frozen trade.md only. Do not evaluate a message, use tools, "
+                    "research a trade, or perform operations. This is a template acknowledgement, "
+                    "not a business decision. Return exactly " + json.dumps(TEMPLATE_RESULT) + "."
+                )
+            if replay_instructions and phase == "w3_template" and not lean_harness:
                 business_files = ('trade.md' if 'w3/trade.md' in assets else
                                   "AGENTS.md、唯一 Skill" if skill_path in instructions else "AGENTS.md")
                 task["instruction"] = (
                     f'初始化 {business_files} 与 backtest.md；不处理消息或开展研究。'
                     '返回 {"ready": true}。'
                 )
+            if phase not in ("w3_template", OPERATIONS_PHASE) and lean_harness:
+                current = task.get("input", {})
+                stable = ("ticker", "pins", "recent_trade", "contexts")
+                task["input"] = {**{key: current[key] for key in stable if key in current},
+                                 **{key: value for key, value in current.items() if key not in stable}}
             task_text = await read_io(json.dumps, task, ensure_ascii=False)
             task_file = await read_io(json.dumps, task, ensure_ascii=False, indent=2)
             schema_file = await read_io(json.dumps, schema, ensure_ascii=False, indent=2)
@@ -1770,14 +1787,17 @@ class CodexW3AgentRunner:
                     thread_id=record.get("thread_id"),
                     task_phase=phase,
                     w3_time_awareness=self._trade_time_context(case, phase),
+                    w3_harness_profile=case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile"),
                     web_search_mode="disabled"
-                    if phase == "w3_template"
+                    if phase == "w3_template" and not lean_harness
                     else self.environment.web_search_mode,
                     read_only=True,
                     data_mcp_enabled=False
                     if phase == "w3_template" or new_entry
                     else self.environment.data_mcp_enabled,
-                    research_assets_mcp_enabled=new_entry and phase != "w3_template",
+                    # Existing shared HTTP MCP: expose the same static contracts at Root.
+                    # Root has no context_ref and never performs a business read.
+                    research_assets_mcp_enabled=new_entry and (phase != "w3_template" or lean_harness),
                     w3_entry_version=case.frozen_inputs.get("w3_contracts", {}).get("w3_entry_version") if new_entry else None,
                     allow_subagents=False,
                     max_subagents=0,
@@ -1805,8 +1825,10 @@ class CodexW3AgentRunner:
             )
         try:
             if phase == "w3_template":
-                if json.loads(job.final_response) != {"ready": True}:
-                    raise ValueError("template initialization did not return ready=true")
+                from doxagent.codex_worker.w3_harness import TEMPLATE_RESULT
+                expected = (TEMPLATE_RESULT if case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile") == "w3-lean-v1" else {"ready": True})
+                if json.loads(job.final_response) != expected:
+                    raise ValueError("template initialization returned an invalid acknowledgement")
                 result = {"ready": True}
             elif phase == OPERATIONS_PHASE:
                 result, issues = parse_w3_operations(
@@ -1820,6 +1842,9 @@ class CodexW3AgentRunner:
                 result = parse_w3_trade_decision(
                     job.final_response, version=case.w3_contract_version or W3_LEGACY_CONTRACT
                 )
+                if (case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile") == "w3-lean-v1"
+                        and result.reason == "W3_TEMPLATE_READY"):
+                    raise ValueError("template acknowledgement cannot be submitted as a Trade decision")
             if context is not None and phase != "w3_template" and not is_pin_watch_contract(case.w3_contract_version):
                 known = {
                     p.policy_id: {c.condition_id for c in p.activation_conditions}

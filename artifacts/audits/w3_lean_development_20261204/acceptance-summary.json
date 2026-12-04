@@ -1,0 +1,436 @@
+{
+  "generated_responses": 19,
+  "canonical_attribution_matches": 19,
+  "completed_turns": 12,
+  "research_calls": [
+    {
+      "kind": "research_call",
+      "tool": "read",
+      "error": false,
+      "args": {
+        "context_ref": "w3ctx_4b74f57fda3163daff693e547af6d01100930557749c24a1ad4efd26f4f10a4a",
+        "objects": [
+          {
+            "kind": "d2_unit",
+            "id": "HBM与AI平台商业采用",
+            "shell": "AI与服务器内存商业兑现"
+          }
+        ],
+        "max_bytes": 12500
+      },
+      "bytes": 6503,
+      "batch": "candidate.jsonl"
+    },
+    {
+      "kind": "research_call",
+      "tool": "read",
+      "error": false,
+      "args": {
+        "context_ref": "w3ctx_4b74f57fda3163daff693e547af6d01100930557749c24a1ad4efd26f4f10a4a",
+        "objects": [
+          {
+            "kind": "d2_unit",
+            "id": "HBM与AI平台商业采用",
+            "shell": "AI与服务器内存商业兑现"
+          }
+        ],
+        "max_bytes": 12500,
+        "cursor": "eyJvZmZzZXQiOjU0MjAsInJlc291cmNlIjoiW1wicmVhZFwiLHtcIm9iamVjdHNcIjpbe1wiaWRcIjpcIkhCTeS4jkFJ5bmz5Y-w5ZWG5Lia6YeH55SoXCIsXCJraW5kXCI6XCJkMl91bml0XCIsXCJzaGVsbFwiOlwiQUnkuI7mnI3liqHlmajlhoXlrZjllYbkuJrlhZHnjrBcIn1dfV0iLCJzaWduYXR1cmUiOiIzMTA2N2YxMWQ1OTFkZDYzOGM5NTg5MTliYzc3OWE2YTU4ZWQwNjMzODM2NjIwMTEzNThhZDM2ZmU2NmJiZTczIn0="
+      },
+      "bytes": 2011,
+      "batch": "candidate.jsonl"
+    },
+    {
+      "kind": "research_call",
+      "tool": "read",
+      "error": false,
+      "args": {
+        "context_ref": "w3ctx_b940ef3236b39a1fd01f752a1c1c6e33767d2f214f46e2c4e96d1fd8739e8f49",
+        "objects": [
+          {
+            "kind": "d2_unit",
+            "id": "GPU代际供给与集群产品",
+            "shell": "AI基础设施与云运营经济性"
+          }
+        ],
+        "max_bytes": 12000
+      },
+      "bytes": 5744,
+      "batch": "candidate.jsonl"
+    },
+    {
+      "kind": "research_call",
+      "tool": "market_view",
+      "error": false,
+      "args": {
+        "context_ref": "w3ctx_b940ef3236b39a1fd01f752a1c1c6e33767d2f214f46e2c4e96d1fd8739e8f49"
+      },
+      "bytes": 559,
+      "batch": "candidate.jsonl"
+    }
+  ],
+  "groups": [
+    {
+      "batch": "candidate.jsonl",
+      "label": "root",
+      "responses": 1,
+      "input_tokens": 6915,
+      "cached_input_tokens": 0,
+      "output_tokens": 36,
+      "reasoning_output_tokens": 0,
+      "uncached_input_tokens": 6915,
+      "first_input": 6915,
+      "first_cached": 0,
+      "first_business": [
+        {
+          "input_tokens": 4500,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 4500,
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "batch": "candidate.jsonl",
+      "label": "cold_0",
+      "responses": 1,
+      "input_tokens": 7031,
+      "cached_input_tokens": 6784,
+      "output_tokens": 33,
+      "reasoning_output_tokens": 0,
+      "uncached_input_tokens": 247,
+      "first_input": 7031,
+      "first_cached": 6784,
+      "first_business": [
+        {
+          "input_tokens": 4500,
+          "cached_tokens": 4371,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 4500,
+              "cached_tokens": 4371,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "batch": "candidate.jsonl",
+      "label": "cold_1",
+      "responses": 1,
+      "input_tokens": 7031,
+      "cached_input_tokens": 6784,
+      "output_tokens": 33,
+      "reasoning_output_tokens": 0,
+      "uncached_input_tokens": 247,
+      "first_input": 7031,
+      "first_cached": 6784,
+      "first_business": [
+        {
+          "input_tokens": 4500,
+          "cached_tokens": 4371,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 4500,
+              "cached_tokens": 4371,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "batch": "candidate.jsonl",
+      "label": "later",
+      "responses": 1,
+      "input_tokens": 7084,
+      "cached_input_tokens": 6784,
+      "output_tokens": 33,
+      "reasoning_output_tokens": 0,
+      "uncached_input_tokens": 300,
+      "first_input": 7084,
+      "first_cached": 6784,
+      "first_business": [
+        {
+          "input_tokens": 4500,
+          "cached_tokens": 4371,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 4500,
+              "cached_tokens": 4371,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "batch": "candidate.jsonl",
+      "label": "fast",
+      "responses": 1,
+      "input_tokens": 7031,
+      "cached_input_tokens": 6784,
+      "output_tokens": 33,
+      "reasoning_output_tokens": 0,
+      "uncached_input_tokens": 247,
+      "first_input": 7031,
+      "first_cached": 6784,
+      "first_business": [
+        {
+          "input_tokens": 4500,
+          "cached_tokens": 4371,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 4500,
+              "cached_tokens": 4371,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "batch": "candidate.jsonl",
+      "label": "web_capability",
+      "responses": 1,
+      "input_tokens": 7112,
+      "cached_input_tokens": 6784,
+      "output_tokens": 160,
+      "reasoning_output_tokens": 99,
+      "uncached_input_tokens": 328,
+      "first_input": 7112,
+      "first_cached": 6784,
+      "first_business": [
+        {
+          "input_tokens": 4500,
+          "cached_tokens": 4371,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 4500,
+              "cached_tokens": 4371,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "batch": "candidate.jsonl",
+      "label": "MU-02-02",
+      "responses": 4,
+      "input_tokens": 41656,
+      "cached_input_tokens": 22912,
+      "output_tokens": 791,
+      "reasoning_output_tokens": 169,
+      "uncached_input_tokens": 18744,
+      "first_input": 8036,
+      "first_cached": 6784,
+      "first_business": [
+        {
+          "input_tokens": 4500,
+          "cached_tokens": 4371,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 4500,
+              "cached_tokens": 4371,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "batch": "candidate.jsonl",
+      "label": "ADD-NBIS-CITI",
+      "responses": 3,
+      "input_tokens": 37729,
+      "cached_input_tokens": 29056,
+      "output_tokens": 592,
+      "reasoning_output_tokens": 80,
+      "uncached_input_tokens": 8673,
+      "first_input": 11031,
+      "first_cached": 6784,
+      "first_business": [
+        {
+          "input_tokens": 4500,
+          "cached_tokens": 4371,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 4500,
+              "cached_tokens": 4371,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "batch": "candidate.jsonl",
+      "label": "market_capability",
+      "responses": 2,
+      "input_tokens": 31528,
+      "cached_input_tokens": 26112,
+      "output_tokens": 143,
+      "reasoning_output_tokens": 0,
+      "uncached_input_tokens": 5416,
+      "first_input": 15570,
+      "first_cached": 10752,
+      "first_business": [
+        {
+          "input_tokens": 4500,
+          "cached_tokens": 4500,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 4500,
+              "cached_tokens": 4500,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "batch": "candidate.jsonl",
+      "label": "operations",
+      "responses": 1,
+      "input_tokens": 20952,
+      "cached_input_tokens": 0,
+      "output_tokens": 52,
+      "reasoning_output_tokens": 27,
+      "uncached_input_tokens": 20952,
+      "first_input": 20952,
+      "first_cached": 0,
+      "first_business": [
+        {
+          "input_tokens": 4500,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 4500,
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "batch": "web.jsonl",
+      "label": "root",
+      "responses": 1,
+      "input_tokens": 6915,
+      "cached_input_tokens": 0,
+      "output_tokens": 36,
+      "reasoning_output_tokens": 0,
+      "uncached_input_tokens": 6915,
+      "first_input": 6915,
+      "first_cached": 0,
+      "first_business": [
+        {
+          "input_tokens": 4500,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 4500,
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "batch": "web.jsonl",
+      "label": "web_case",
+      "responses": 2,
+      "input_tokens": 26189,
+      "cached_input_tokens": 17536,
+      "output_tokens": 384,
+      "reasoning_output_tokens": 17,
+      "uncached_input_tokens": 8653,
+      "first_input": 11014,
+      "first_cached": 6784,
+      "first_business": [
+        {
+          "input_tokens": 4500,
+          "cached_tokens": 4371,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 4500,
+              "cached_tokens": 4371,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schema_hashes_sol": [
+    "0dbd0923ccd97ae7b66ecf6b2519add3b69421b1b9c8b32a7e6418a8350184ff"
+  ],
+  "tool_hashes": [
+    "c486eb7e3e891bb1f16b0a7c19e8b99017bd750b18ee6a562fa95a4ab7532629"
+  ],
+  "reasoning_updates": [
+    {
+      "type": "configuration_update",
+      "reasoning": {
+        "effort": "high"
+      }
+    },
+    {
+      "type": "configuration_update",
+      "reasoning": {
+        "effort": "high"
+      }
+    }
+  ],
+  "caveats": [
+    "isolated OAuth validation; not production savings",
+    "one MU follow-up response had zero cached input",
+    "Fast requested; backend service tier absent",
+    "frozen LONG-labelled cases returned NO_TRADE; capability test, not trading quality equivalence"
+  ]
+}

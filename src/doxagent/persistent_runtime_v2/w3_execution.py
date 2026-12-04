@@ -149,6 +149,7 @@ class W3Execution:
             compatibility = digest(
                 [
                     assets,
+                    *([bundle["contracts"]["w3_harness_profile"]] if bundle.get("contracts", {}).get("w3_harness_profile") else []),
                     profile,
                     *capabilities,
                     business_contract,
@@ -272,6 +273,7 @@ class W3Execution:
         compatibility = digest(
             [
                 instruction_assets(case.frozen_inputs["w3_assets"]),
+                *([case.frozen_inputs["w3_contracts"]["w3_harness_profile"]] if case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile") else []),
                 profile,
                 *capabilities,
                 case.w3_contract_version or W3_LEGACY_CONTRACT,

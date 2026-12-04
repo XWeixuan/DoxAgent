@@ -111,6 +111,7 @@ class WorkerRunRequest(WorkerModel):
     read_only: bool = False
     data_mcp_enabled: bool = True
     research_assets_mcp_enabled: bool = False
+    w3_harness_profile: Literal["w3-lean-v1"] | None = Field(default=None, exclude_if=lambda value: value is None)
     w3_entry_version: str | None = None
     w3_service_tier: Literal["default", "fast"] | None = Field(default=None, exclude_if=lambda value: value is None)
     o4_operations_enabled: bool = False
