@@ -1,0 +1,10 @@
+{
+  "split_message_overhead_mean": 16,
+  "split_message_overhead_values": [
+    16
+  ],
+  "drop_output_fields_mean": 20,
+  "drop_output_fields_values": [
+    20
+  ]
+}

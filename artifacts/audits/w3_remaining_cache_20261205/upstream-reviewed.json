@@ -1,0 +1,131 @@
+{
+  "pinned": "3d86e43b075adeba2193ec5c22ac92f55afd82e6",
+  "latest": "938b777722a8c3d2cd3c1f408015328d46e73122",
+  "client_commits": [
+    {
+      "sha": "1396b2e0e72648cb63530dd2e968ee8dd8508da3",
+      "date": "2026-12-02T15:17:02Z",
+      "title": "Correlate Guardian failure reports with review and response IDs (#65276)"
+    },
+    {
+      "sha": "f20d485ea2fbd9911a848c4c5b48d9d92314cd4a",
+      "date": "2026-12-02T06:54:40Z",
+      "title": "Send the installation ID header on authenticated Responses requests (#65183)"
+    },
+    {
+      "sha": "abb3701f4ce0c445ca45f72de9ca57f1d7f3faee",
+      "date": "2026-12-02T03:47:42Z",
+      "title": "Refresh workspace Git status before sending WebSocket turn frames (#65158)"
+    },
+    {
+      "sha": "2c2a945de223ebb8467da856e97b0f42f5f2a88d",
+      "date": "2026-12-01T04:47:08Z",
+      "title": "Record why Responses WebSockets fall back to HTTP (#64923)"
+    },
+    {
+      "sha": "d3ca5182df452f8fdd9963e361ad16fe69f85217",
+      "date": "2026-11-25T14:22:54Z",
+      "title": "Present encrypted subagent replies as evidence in Guardian reviews (#63926)"
+    },
+    {
+      "sha": "35ca204afae1be31c4e68e93e78c352609a1983f",
+      "date": "2026-11-24T19:54:23Z",
+      "title": "Remove the image generation extension's dependency on `codex-core` (#63727)"
+    },
+    {
+      "sha": "98f8a3311ba7cac785e570713127e9127af4043a",
+      "date": "2026-11-24T00:26:55Z",
+      "title": "Exclude sequence numbers from Responses stream deltas by default (#63479)"
+    },
+    {
+      "sha": "a4ee1058d9b0da402eaecb222c7684bc2dadb3dc",
+      "date": "2026-11-23T22:58:47Z",
+      "title": "Request omission of preliminary reasoning ciphertext (#63461)"
+    },
+    {
+      "sha": "113e0c6d5e1559d7aa68caafc28203479f879788",
+      "date": "2026-11-23T16:52:47Z",
+      "title": "Allow per-subagent service tiers in `spawn_agent` (#63376)"
+    },
+    {
+      "sha": "ae6c0c8ac164bdead234d8cdc794dbcdc5b37d28",
+      "date": "2026-11-23T01:06:41Z",
+      "title": "Exclude per-item usage attribution by default (#63219)"
+    },
+    {
+      "sha": "7085656b5e86f2bae8e393eaaac83577432c2595",
+      "date": "2026-11-22T19:12:31Z",
+      "title": "Reuse runtime-authenticated Responses WebSockets (#63175)"
+    },
+    {
+      "sha": "8ecb4c9d0feb91ece02978f6aa77b540692b1ad9",
+      "date": "2026-11-20T23:43:31Z",
+      "title": "Ask the Responses API to omit the echoed tool catalog (#62863)"
+    }
+  ],
+  "scope": "Requested five issue discussions, selected current client/common request types, PR 64923 and 63219; not an exhaustive search.",
+  "docs": [
+    "https://developers.openai.com/api/docs/guides/prompt-caching",
+    "https://developers.openai.com/api/docs/guides/prompt-caching/diagnostics"
+  ],
+  "issues": [
+    {
+      "number": 60379,
+      "title": "Intermittent zero cached_tokens on a persistent Codex WebSocket with stable requests; cache diagnostics always unavailable",
+      "url": "https://github.com/openai/codex/issues/60379",
+      "state": "open",
+      "updated_at": "2026-12-01T16:46:02Z",
+      "comment_urls": [
+        "https://github.com/openai/codex/issues/60379#issuecomment-6746494858",
+        "https://github.com/openai/codex/issues/60379#issuecomment-6767138524",
+        "https://github.com/openai/codex/issues/60379#issuecomment-6782810695",
+        "https://github.com/openai/codex/issues/60379#issuecomment-7060469956",
+        "https://github.com/openai/codex/issues/60379#issuecomment-7127388388",
+        "https://github.com/openai/codex/issues/60379#issuecomment-7258142028",
+        "https://github.com/openai/codex/issues/60379#issuecomment-7283920171"
+      ]
+    },
+    {
+      "number": 63302,
+      "title": "GPT-6.2 Sol cache hits briefly drop to zero on `/v1/responses`",
+      "url": "https://github.com/openai/codex/issues/63302",
+      "state": "open",
+      "updated_at": "2026-11-23T09:50:13Z",
+      "comment_urls": []
+    },
+    {
+      "number": 47885,
+      "title": "Responses websocket: mid-turn requests intermittently lose the thread's prompt cache (cached_tokens drops to the shared prefix)",
+      "url": "https://github.com/openai/codex/issues/47885",
+      "state": "open",
+      "updated_at": "2026-10-23T01:54:54Z",
+      "comment_urls": [
+        "https://github.com/openai/codex/issues/47885#issuecomment-6355512061"
+      ]
+    },
+    {
+      "number": 61757,
+      "title": "First request after a long turn reports a near-full cache miss for logged-in users",
+      "url": "https://github.com/openai/codex/issues/61757",
+      "state": "open",
+      "updated_at": "2026-11-16T06:22:11Z",
+      "comment_urls": [
+        "https://github.com/openai/codex/issues/61757#issuecomment-6908906436"
+      ]
+    },
+    {
+      "number": 62246,
+      "title": "GPT-6.2 Sol: implicit cache boundary excludes the previous assistant output, unlike GPT-6.1 Sol",
+      "url": "https://github.com/openai/codex/issues/62246",
+      "state": "open",
+      "updated_at": "2026-11-18T10:42:55Z",
+      "comment_urls": [
+        "https://github.com/openai/codex/issues/62246#issuecomment-6976172873"
+      ]
+    }
+  ],
+  "latest_files_sha256": {
+    "latest-client.rs": "42a9bf0d7a5085999ceaa7e83b82d7261f34679d469aecdeddabc19584def2cd",
+    "latest-common.rs": "5cfd22f99f4cc8516e95b7e7e0f723a1bac7d51626709bc2dfe13d03a86b2343"
+  }
+}
