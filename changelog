@@ -3829,3 +3829,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-04 Overview ticker page size: request50 tickers instead of20 for the initial monitor list, refresh and cursor continuation through the existing shared loader. Keep current API bounds, filters, snapshot checks and explicit load-more behavior above50; no backend query, schema or polling changes.
 
 2026-12-04 全部消息源读取效率：高频IR物理机会在现有覆盖索引内归约为逻辑轮次，避免将24小时大量回执读入Python逐条重建；保留替代/互补、重试去重、24小时窗口、休市冻结和全部指标。只改查询，不加表/索引/任务或超时；生产数据候选探针121源680订阅约16～17秒返回，四个真实绑定与原算法结果完全一致。仅发布API单文件覆盖层，保留并行会话已部署的其他模块。见docs/source-catalog-read-efficiency-20261204.md。
+
+2026-12-04 全部消息源生产验收：53a476635已进入origin/main并正式仅替换API；新HTTP查询16.295秒返回121源680订阅，Chrome实际显示121/121及既有指标，44项相关回归通过。首次发布后请求曾超时，完整ASGI与后续HTTP/UI已成功；冷读/高负载长尾及既有STALE状态不据此宣称消失。其他容器与Acquisition Store模块保持原部署。
