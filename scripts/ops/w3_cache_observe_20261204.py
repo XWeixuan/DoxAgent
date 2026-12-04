@@ -62,6 +62,7 @@ v=json.load(urllib.request.urlopen(q,timeout=4));print(json.dumps({k:v[k] for k 
         milestone = json.loads(value.pop('parameters') or '{}').get('sdk.turn_parameters', {})
         value['model'] = milestone.get('model') or value['model']
         value['tier'] = milestone.get('turn_service_tier') or value['tier']
+        value['effort'] = milestone.get('effort')
         value['phase'] = value['phase'] or value.pop('request_phase')
         value['telemetry'] = json.loads(value['telemetry']) if value['telemetry'] else None
         if value['telemetry']:
@@ -88,9 +89,12 @@ v=json.load(urllib.request.urlopen(q,timeout=4));print(json.dumps({k:v[k] for k 
                 (value['case_id'],))]
         if native and value['thread_id']:
             path = native.execute('SELECT rollout_path FROM threads WHERE id=?', (value['thread_id'],)).fetchone()
-            if path and path[0] and Path(path[0]).is_file():
+            stored = Path(path[0]) if path and path[0] else None
+            if stored and stored.is_relative_to('/data'):
+                stored = data / stored.relative_to('/data')
+            if stored and stored.is_relative_to(data) and stored.is_file():
                 try:
-                    with Path(path[0]).open() as stream:
+                    with stored.open() as stream:
                         meta = json.loads(stream.readline(512*1024))['payload']
                     value['native_identity'] = {k:meta.get(k) for k in
                         ('id','session_id','cache_affinity_session_id','forked_from_id','history_mode')}

@@ -372,11 +372,14 @@ def test_retiring_history_without_a_process_does_not_block_new_stock(tmp_path):
     with closing(jobs.store.connect()) as db, db:
         db.execute("INSERT INTO w3_ready_slots(id,scope,config,state,run_id,thread_id) "
                    "VALUES('old','old','{}','RETIRING','old-run','old-thread')")
+        db.execute("INSERT INTO w3_ready_slots(id,scope,config,state,run_id) "
+                   "VALUES('failed','old','{}','RETIRING','failed-run')")
     assert slots._fill('new', config) is None  # Still a real resident.
     runtime.pool[0].process.returncode = 0
     slots.tasks['old'] = SimpleNamespace(done=lambda: False)
     assert slots._fill('new', config) is None  # Preparation has not unwound yet.
     slots.tasks.clear()
+    runtime.pool.append(SimpleNamespace(thread_id=None, process=SimpleNamespace(returncode=None)))
     assert slots._fill('new', config) is not None
     with closing(jobs.store.connect()) as db:
         assert db.execute("SELECT state FROM w3_ready_slots WHERE id='old'").fetchone()[0] == 'RETIRING'

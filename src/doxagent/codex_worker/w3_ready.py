@@ -162,7 +162,7 @@ class W3ReadySlots:
                 public_count += len(retiring)
             else:
                 live = {c.thread_id for c in tuple(pool)
-                        if c.process is not None and c.process.returncode is None}
+                        if c.thread_id is not None and c.process is not None and c.process.returncode is None}
                 public_count += sum(thread in live or (identity in self.tasks and not self.tasks[identity].done())
                                     for identity, thread in retiring)
             if public_count >= max((self.target(c) for c in self.configs.values()
