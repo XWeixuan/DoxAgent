@@ -1,0 +1,116 @@
+{
+  "window": {
+    "start": "2026-12-04T00:21:23.154425+00:00",
+    "end": "2026-12-04T00:36:26.293247+00:00",
+    "elapsed_s": 903.1410000000033,
+    "snapshots": 29
+  },
+  "healthy_snapshots": 29,
+  "case_count": 1,
+  "jobs": [
+    {
+      "id": "bfd2cf136d4f11c6907c1ca38f1154f3e3156a54aee82ce27fd3dd9ae60af68b",
+      "phase": "trade_decision",
+      "case_id": "case_39633363714445f78979f0f745e9583b",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "tier": "default",
+      "thread_id": "01a23e6a-6d27-7401-9c5d-9804746faaf8",
+      "status": "succeeded",
+      "sdk_start_ms": 30.422,
+      "summary_file": true,
+      "audit_source": "workspace",
+      "requests": 1,
+      "first_cached": 0,
+      "counts": {
+        "input_tokens": 21803,
+        "cached_input_tokens": 0,
+        "output_tokens": 295,
+        "reasoning_output_tokens": 26,
+        "uncached_input_tokens": 21803
+      },
+      "telemetry": {
+        "usage": {
+          "input_tokens": 21803,
+          "cached_input_tokens": 0,
+          "output_tokens": 295,
+          "reasoning_output_tokens": 26,
+          "total_tokens": 22098
+        },
+        "observed_usage": {
+          "input_tokens": 21803,
+          "cached_input_tokens": 0,
+          "output_tokens": 295,
+          "reasoning_output_tokens": 26,
+          "total_tokens": 22098
+        },
+        "usage_source": "native_turn_receipts_v1",
+        "usage_complete": true,
+        "sdk_duration_ms": 8214,
+        "worker_wall_time_ms": 8281,
+        "failures": []
+      }
+    },
+    {
+      "id": "dde22c9ebc930e5eb43e330b40902c5c7f06639b66bc6c3f097b48b1f58fc69d",
+      "phase": "post_decision_operations",
+      "case_id": "case_39633363714445f78979f0f745e9583b",
+      "model": "gpt-6-luna",
+      "effort": "max",
+      "tier": "default",
+      "thread_id": "01a23e6a-6d27-7401-9c5d-9804746faaf8",
+      "status": "succeeded",
+      "sdk_start_ms": 27.3,
+      "summary_file": true,
+      "audit_source": "workspace",
+      "requests": 1,
+      "first_cached": 0,
+      "counts": {
+        "input_tokens": 32203,
+        "cached_input_tokens": 0,
+        "output_tokens": 1046,
+        "reasoning_output_tokens": 924,
+        "uncached_input_tokens": 32203
+      },
+      "telemetry": {
+        "usage": {
+          "input_tokens": 32203,
+          "cached_input_tokens": 0,
+          "output_tokens": 1046,
+          "reasoning_output_tokens": 924,
+          "total_tokens": 33249
+        },
+        "observed_usage": {
+          "input_tokens": 32203,
+          "cached_input_tokens": 0,
+          "output_tokens": 1046,
+          "reasoning_output_tokens": 924,
+          "total_tokens": 33249
+        },
+        "usage_source": "native_turn_receipts_v1",
+        "usage_complete": true,
+        "sdk_duration_ms": 19778,
+        "worker_wall_time_ms": 19835,
+        "failures": []
+      }
+    }
+  ],
+  "resources": {
+    "codex-worker": {
+      "samples": 29,
+      "cpu_pct_min": 1.23,
+      "cpu_pct_max": 77.75,
+      "cpu_pct_mean": 29.23,
+      "memory_mib_min": 1326.1,
+      "memory_mib_max": 1588.2
+    },
+    "v2-scheduler": {
+      "samples": 29,
+      "cpu_pct_min": 105.16,
+      "cpu_pct_max": 187.46,
+      "cpu_pct_mean": 147.21,
+      "memory_mib_min": 236.6,
+      "memory_mib_max": 717.4
+    }
+  }
+}

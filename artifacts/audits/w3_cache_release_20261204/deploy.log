@@ -1,0 +1,15 @@
+c7e373ac7fc08c0b97f3bfaacd926f3f46e0ef3df740661a449fc83a0e7d89eb
+c7e373ac7fc08c0b97f3bfaacd926f3f46e0ef3df740661a449fc83a0e7d89eb
+{"graceful_scheduler_exit": true, "drain_seconds": 1.1974314509425312}
+a2c4c51874d9cba6c96c2d8d5da9ae9f30599f1fa7c6637da804745ed19e81fd
+ Container doxagent-v2-codex-worker-1  Recreate
+ Container doxagent-v2-codex-worker-1  Recreated
+ Container doxagent-v2-codex-worker-1  Starting
+ Container doxagent-v2-codex-worker-1  Started
+W3_CACHE_SOURCE_NATIVE_OK
+ Container doxagent-v2-v2-scheduler-1  Recreate
+ Container doxagent-v2-v2-scheduler-1  Recreated
+ Container doxagent-v2-v2-scheduler-1  Starting
+ Container doxagent-v2-v2-scheduler-1  Started
+W3_CACHE_SOURCE_NATIVE_OK
+{"commit": "41cc6d0d4598d984f1b1e2074397c6e77f59a00d", "roles": {"codex-worker": "sha256:a63a8f7d903fce0e184c23e96769e66429256b0989b96d2308d635b0a3524163", "v2-scheduler": "sha256:699e18669461f9d464aacbd59f25ee4514ea943a90dc743c2f1b9497858bcc9b"}, "at": 1796342899.1144855, "graceful_drain_seconds": 1.1974314509425312}

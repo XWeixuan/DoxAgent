@@ -1,0 +1,47 @@
+From https://github.com/XWeixuan/DoxAgent
+ * branch              codex/w3-persistent-cache -> FETCH_HEAD
+   41cc6d0d..333a5240  codex/w3-persistent-cache -> origin/codex/w3-persistent-cache
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 669B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/doxagent-v2:ownership-base-codex-worker-a63a8f7d903f
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/doxagent-v2:ownership-base-codex-worker-a63a8f7d903f@sha256:a63a8f7d903fce0e184c23e96769e66429256b0989b96d2308d635b0a3524163
+#4 resolve docker.io/library/doxagent-v2:ownership-base-codex-worker-a63a8f7d903f@sha256:a63a8f7d903fce0e184c23e96769e66429256b0989b96d2308d635b0a3524163 0.0s done
+#4 ...
+
+#5 [internal] load build context
+#5 transferring context: 42.01kB done
+#5 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/doxagent-v2:ownership-base-codex-worker-a63a8f7d903f@sha256:a63a8f7d903fce0e184c23e96769e66429256b0989b96d2308d635b0a3524163
+#4 DONE 1.9s
+
+#6 [2/4] COPY --chmod=0644 src/doxagent/codex_worker/w3_ready.py /app/src/doxagent/codex_worker/w3_ready.py
+#6 DONE 0.1s
+
+#7 [3/4] RUN umask 022 && python -m compileall -q --invalidation-mode checked-hash /app/src/doxagent/codex_worker
+#7 DONE 0.5s
+
+#8 [4/4] RUN python -c 'import hashlib; expected={'"'"'src/doxagent/codex_worker/w3_ready.py'"'"': '"'"'93569c8d12d03854deb7f37b6a647f1b7dde4170bc3936aa7e8120c6d75b17a8'"'"'}; assert all(hashlib.sha256(open("/app/"+p,"rb").read()).hexdigest()==h for p,h in expected.items())'
+#8 DONE 0.3s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 0.2s done
+#9 exporting manifest sha256:2bc5ce10f5a5d0a384de6ef907d546b5d6058a1935099f9ec97f411fc5243c74 0.0s done
+#9 exporting config sha256:a32a242b4db4cb862765071588f2a742c67650c60bdac13d2e2b2dcaf8f6207f done
+#9 exporting attestation manifest sha256:f2d75bd7994539e3ab57055bd7e91469276542b94194dca4f0dc3826f3bbf3b2 0.0s done
+#9 exporting manifest list sha256:5c191f4e9dae9404ab1798d3e73d7f5f130cf44d4b1e89eee525647506f2d6b0 0.0s done
+#9 naming to docker.io/library/doxagent-v2:ownership-333a52404cd4-codex-worker done
+#9 unpacking to docker.io/library/doxagent-v2:ownership-333a52404cd4-codex-worker 0.1s done
+#9 DONE 0.5s
+{"commit": "333a52404cd454355372064b389225490238bd3b", "roles": {"codex-worker": "sha256:5c191f4e9dae9404ab1798d3e73d7f5f130cf44d4b1e89eee525647506f2d6b0"}}
