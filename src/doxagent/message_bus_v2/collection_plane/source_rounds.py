@@ -102,18 +102,19 @@ def _compact_rounds(db,binding_id,plans,period,now,until):
             "SELECT count(*),min(at),max(at) FROM proof",(binding_id,plans[0]['unit'],*bounds)).fetchone()
         if row[0]<=expected:
             return _compact_result(row,expected,begin,end)
-    row=db.execute("WITH scalar AS MATERIALIZED (SELECT "
-        "CAST(strftime('%s',c.due_at) AS INTEGER)/? slot,json_extract(p.value,'$.group') group_id,"
+    row=db.execute("WITH plans AS MATERIALIZED (SELECT json_extract(value,'$.unit') unit,"
+        "json_extract(value,'$.group') group_id FROM json_each(?)),scalar AS MATERIALIZED (SELECT "
+        "CAST(strftime('%s',c.due_at) AS INTEGER)/? slot,p.group_id,"
         "json_extract(c.data_json,'$.listing_received_at') received "
-        "FROM json_each(?) p CROSS JOIN cycles c INDEXED BY cycles_unit_time "
-        "ON c.binding_id=? AND c.unit=json_extract(p.value,'$.unit') "
+        "FROM plans p CROSS JOIN cycles c INDEXED BY cycles_unit_time "
+        "ON c.binding_id=? AND c.unit=p.unit "
         "WHERE c.dispatch_at>=? AND c.dispatch_at<=? AND c.due_at>=? AND c.due_at<? "
         "AND c.status='CAPTURED' AND c.status!='SCHEDULE'),"
         "group_proof AS (SELECT slot,group_id,min(received) at FROM scalar "
         "WHERE received IS NOT NULL GROUP BY slot,group_id),"
         "round_proof AS (SELECT slot,max(at) at FROM group_proof GROUP BY slot HAVING count(*)=?) "
         "SELECT count(*),min(at),max(at) FROM round_proof",
-        (period,json.dumps(groups),binding_id,*bounds,len({p['group'] for p in groups}))).fetchone()
+        (json.dumps(groups),period,binding_id,*bounds,len({p['group'] for p in groups}))).fetchone()
     return _compact_result(row,expected,begin,end)
 
 
@@ -123,6 +124,66 @@ def _compact_result(row,expected,begin,end):
     return dict(expected=expected,succeeded=count,ratio=count/expected,
         refresh_seconds=(stamp(row[2])-stamp(row[1]))/gaps if gaps else None,
         from_at=instant(begin),until_at=instant(end),samples=gaps)
+
+
+def _compact_subrounds(db, binding_id, plans, period, now, until, *, deduplicate=False):
+    """Reduce fast units to the same logical rounds without loading every receipt.
+
+    Each unit period divides the source period, so every complete source slot
+    needs exactly period/unit_period distinct successful opportunities. Deduplicate
+    retries first, then OR alternative units and AND the required groups.
+    """
+    end = math.floor(until / period) * period
+    begin = max(math.ceil((now.timestamp()-86400)/period)*period,
+                math.ceil(max(p['epoch'] for p in plans)/period)*period)
+    expected = max(0, int((end-begin)/period))
+    if not expected:
+        return _summary(0, 0, [], None, end)
+    selected = [dict(unit=p['unit'], group=p.get('group') or p['unit'],
+                     epoch=round(p['epoch'], 3), interval=p['interval']) for p in plans]
+    valid = "received IS NOT NULL AND due=epoch+round((due-epoch)/interval)*interval"
+    # Normal owner receipts have one row per due. Group just the source slots;
+    # only an actual duplicate requires sorting every individual opportunity.
+    proof = (
+        "opportunities AS (SELECT unit,group_id,required,slot,due,min(received) at FROM scalar "
+        f"WHERE {valid} GROUP BY unit,slot,due), unit_proof AS ("
+        "SELECT unit,group_id,slot,max(at) at FROM opportunities "
+        "GROUP BY unit,slot HAVING count(*)=max(required))"
+        if deduplicate else
+        "opportunities AS MATERIALIZED (SELECT unit,group_id,slot,max(required) required,"
+        "count(*) receipts,count(DISTINCT due) proven,max(received) at FROM scalar "
+        f"WHERE {valid} GROUP BY unit,slot), unit_proof AS ("
+        "SELECT unit,group_id,slot,at FROM opportunities WHERE proven=required)"
+    )
+    duplicate = "0" if deduplicate else "(SELECT max(receipts-proven) FROM opportunities)"
+    row = db.execute("""WITH plans AS MATERIALIZED (
+        SELECT json_extract(value,'$.unit') unit,json_extract(value,'$.group') group_id,
+               json_extract(value,'$.epoch') epoch,json_extract(value,'$.interval') interval
+        FROM json_each(?)
+    ), scalar AS MATERIALIZED (
+        SELECT p.unit,p.group_id,?/p.interval required,
+               CAST(strftime('%s',substr(c.due_at,1,19)) AS INTEGER)/? slot,
+               round(CAST(strftime('%s',substr(c.due_at,1,19)) AS REAL)
+                     +CAST(substr(c.due_at,20) AS REAL),3) due,
+               p.epoch,p.interval,json_extract(c.data_json,'$.listing_received_at') received
+        FROM plans p CROSS JOIN cycles c INDEXED BY cycles_unit_time
+        ON c.binding_id=? AND c.unit=p.unit
+        WHERE c.dispatch_at>=? AND c.dispatch_at<=? AND c.due_at>=? AND c.due_at<?
+          AND c.status='CAPTURED' AND c.status!='SCHEDULE'
+    ), """ + proof + """, group_proof AS (
+        SELECT group_id,slot,min(at) at FROM unit_proof GROUP BY group_id,slot
+    ), round_proof AS (
+        SELECT slot,max(at) at FROM group_proof GROUP BY slot HAVING count(*)=?
+    ) SELECT count(*),min(at),max(at),""" + duplicate + " FROM round_proof", (
+        json.dumps(selected), period, period, binding_id,
+        instant(now.timestamp()-86400).replace('Z', '+00:00'),
+        instant(now.timestamp()).replace('Z', '+00:00'),
+        instant(begin).replace('Z', '+00:00'), instant(end).replace('Z', '+00:00'),
+        len({p['group'] for p in selected}),
+    )).fetchone()
+    if row[3]:
+        return _compact_subrounds(db, binding_id, plans, period, now, until, deduplicate=True)
+    return _compact_result(row, expected, begin, end)
 
 
 def recent_rounds_many(store, bindings, now, *, units=None, db=None):
@@ -165,6 +226,9 @@ def recent_rounds_many(store, bindings, now, *, units=None, db=None):
                               'epoch': epoch, 'interval': period})
             if plans and all(p['interval']==source_period for p in plans):
                 result[bid]=_compact_rounds(db,bid,plans,source_period,now,until)
+                continue
+            if plans and all(p['interval'] >= 1 and source_period % p['interval'] == 0 for p in plans):
+                result[bid]=_compact_subrounds(db,bid,plans,source_period,now,until)
                 continue
             for plan in plans:
                 start = now.timestamp() - 86400
