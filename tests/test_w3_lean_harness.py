@@ -27,8 +27,12 @@ def test_missing_native_capability_cannot_silently_ignore_profile(tmp_path):
     path.write_text('{}')
     with pytest.raises(RuntimeError):
         require_native(tmp_path / 'codex')
-    path.write_text(json.dumps({'w3_lean_harness_v1': True}))
+    path.write_text(json.dumps({'w3_lean_harness_v1': True, 'w3_business_guidance_v2': True}))
     require_native(tmp_path / 'codex')
+    path.write_text(json.dumps({'w3_lean_harness_v1': True}))
+    require_native(tmp_path / 'codex', 'w3-lean-v1')
+    with pytest.raises(RuntimeError, match='business guidance v2'):
+        require_native(tmp_path / 'codex', PROFILE)
 
 
 def test_new_bundle_freezes_profile_without_relaxing_trade_schema(tmp_path):
@@ -88,16 +92,17 @@ def test_template_uses_frozen_trade_format_and_strict_ack(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_sdk_applies_profile_to_fork_and_keeps_web_and_business_identity(tmp_path, monkeypatch):
+@pytest.mark.parametrize("profile", ["w3-lean-v1", PROFILE])
+async def test_sdk_applies_profile_to_fork_and_keeps_web_and_business_identity(tmp_path, monkeypatch, profile):
     from openai_codex import CodexConfig
     from tests.test_codex_runtime_v2 import _AsyncSdkClient
     from tests.test_persistent_runtime_worker_receipts import _request
     from doxagent.codex_worker.sdk_runtime import OpenAICodexRuntime
     sdk = _AsyncSdkClient()
     monkeypatch.setattr('doxagent.codex_worker.sdk_runtime.AsyncCodex', lambda *a, **kw: sdk)
-    (tmp_path/'manifest.json').write_text(json.dumps({'w3_lean_harness_v1': True}))
+    (tmp_path/'manifest.json').write_text(json.dumps({'w3_lean_harness_v1': True, 'w3_business_guidance_v2': True}))
     request = _request('gpt-6.2-sol', 'lean').model_copy(update={
-        'w3_entry_version': 'w3-entry-v6', 'w3_harness_profile': PROFILE,
+        'w3_entry_version': 'w3-entry-v6', 'w3_harness_profile': profile,
         'task_phase': 'trade_decision', 'web_search_mode': 'live',
     })
     runtime = OpenAICodexRuntime(capability_secret='s'*32, container_isolated=True,
@@ -107,6 +112,7 @@ async def test_sdk_applies_profile_to_fork_and_keeps_web_and_business_identity(t
     assert all(options[key] == value for key, value in CONFIG.items())
     assert options['experimental_inherit_fork_cache_affinity'] is True
     assert options['web_search'] == 'live'
+    assert options['experimental_w3_business_guidance_v2'] is (profile == PROFILE)
     await handle.run()
 
 

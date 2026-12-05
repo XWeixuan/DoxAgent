@@ -30,6 +30,7 @@ from doxagent.codex_worker.schema import WorkerRunRequest, WorkerTurnTelemetry
 from doxagent.codex_worker.telemetry import project_turn_telemetry
 from doxagent.codex_worker.time_awareness import W3TimeControl, configured_codex
 from doxagent.codex_worker.turn_usage import read_turn_usage, rollout_path
+from doxagent.codex_worker.w3_harness import PROFILE, PROFILES
 from doxagent.mcp.data_names import GUIDE_TOOL_NAME, READ_TOOL_NAME
 from doxagent.settings import DoxAgentSettings
 from doxagent.w3_timing import measured
@@ -200,7 +201,7 @@ class _SdkTurnHandle:
                 payload = notification.payload
                 if (os.environ.get("DOXAGENT_W3_CACHE_DIAGNOSTICS") == "1"
                         and self._probe_request is not None
-                        and getattr(self._probe_request, "w3_harness_profile", None) == "w3-lean-v1"
+                        and getattr(self._probe_request, "w3_harness_profile", None) in PROFILES
                         and self._probe_request.task_phase == "trade_decision"
                         and getattr(notification, "method", None) == "rawResponse/completed"
                         and len(cache_response_ids) < 2):
@@ -761,12 +762,13 @@ class OpenAICodexRuntime:
             for tool in (["catalog", "search", "read"] + (["market_view"] if self._settings.w3_market_enabled else [])):
                 sdk_config[f"mcp_servers.w3_research.tools.{tool}.approval_mode"] = "approve"
                 sdk_config[f"mcp_servers.w3_research.tools.{tool}.output_token_limit"] = 8192
-        if request.w3_harness_profile == "w3-lean-v1":
+        if request.w3_harness_profile in PROFILES:
             from .w3_harness import CONFIG, require_native
             if request.node != CodexPersistentRuntimeNode.W3:
                 raise ValueError("W3 harness profile is restricted to W3")
-            require_native(self._config.codex_bin)
+            require_native(self._config.codex_bin, request.w3_harness_profile)
             sdk_config.update(CONFIG)
+            sdk_config["experimental_w3_business_guidance_v2"] = request.w3_harness_profile == PROFILE
         shared_w3_turn = request.w3_entry_version == "w3-entry-v6" and execution_model in {"gpt-6-luna", "gpt-6.2-sol"}
         scope = (
             str(cwd),

@@ -20,6 +20,8 @@ COPY persistent-fork-cache-0.172.0.patch /tmp/persistent-fork-cache-0.172.0.patc
 RUN git -C /source apply --check /tmp/persistent-fork-cache-0.172.0.patch && git -C /source apply /tmp/persistent-fork-cache-0.172.0.patch
 COPY w3-lean-harness-0.172.0.patch /tmp/w3-lean-harness-0.172.0.patch
 RUN git -C /source apply --check /tmp/w3-lean-harness-0.172.0.patch && git -C /source apply /tmp/w3-lean-harness-0.172.0.patch
+COPY w3-business-guidance-v2-0.172.0.patch /tmp/w3-business-guidance-v2-0.172.0.patch
+RUN git -C /source apply --check /tmp/w3-business-guidance-v2-0.172.0.patch && git -C /source apply /tmp/w3-business-guidance-v2-0.172.0.patch
 # The pinned Codex fork enables V8 pointer-compression+sandbox. Deno's default
 # release URL does not publish this pair. Use the same assets and SHA256s as
 # MODULE.bazel at 3d86e43b075adeba2193ec5c22ac92f55afd82e6.

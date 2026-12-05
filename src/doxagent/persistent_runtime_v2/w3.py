@@ -28,6 +28,7 @@ from doxagent.codex_runtime.schema import (
     ResearchLane,
 )
 from doxagent.codex_worker.schema import WorkerJob, WorkerRunRequest
+from doxagent.codex_worker.w3_harness import PROFILES
 from doxagent.control_io import read_io, write_io
 from doxagent.event_library.provider import PublishedEventLibraryReader
 from doxagent.w3_timing import measured, observed, span
@@ -1296,7 +1297,7 @@ class CodexW3AgentRunner:
 
         assets = case.frozen_inputs["w3_assets"]
         new_entry = self.entry_enabled(case)
-        lean_harness = case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile") == "w3-lean-v1"
+        lean_harness = case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile") in PROFILES
         if is_pin_watch_contract(case.w3_contract_version) and not new_entry:
             raise W3Error('w3_v6_worker_required', 'v6 requires the scoped research entry')
         run_id = record["workspace"]
@@ -1595,7 +1596,10 @@ class CodexW3AgentRunner:
                     f'初始化 {business_files} 与 backtest.md；不处理消息或开展研究。'
                     '返回 {"ready": true}。'
                 )
-            if phase not in ("w3_template", OPERATIONS_PHASE) and lean_harness:
+            if (phase not in ("w3_template", OPERATIONS_PHASE)
+                    and case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile") == "w3-lean-v1"):
+                # Retain the old frozen layout only for bound v1 Cases. V2 uses
+                # the original trade_input ordering, including optional fields.
                 current = task.get("input", {})
                 stable = ("ticker", "pins", "recent_trade", "contexts")
                 task["input"] = {**{key: current[key] for key in stable if key in current},
@@ -1826,7 +1830,7 @@ class CodexW3AgentRunner:
         try:
             if phase == "w3_template":
                 from doxagent.codex_worker.w3_harness import TEMPLATE_RESULT
-                expected = (TEMPLATE_RESULT if case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile") == "w3-lean-v1" else {"ready": True})
+                expected = (TEMPLATE_RESULT if case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile") in PROFILES else {"ready": True})
                 if json.loads(job.final_response) != expected:
                     raise ValueError("template initialization returned an invalid acknowledgement")
                 result = {"ready": True}
@@ -1842,7 +1846,7 @@ class CodexW3AgentRunner:
                 result = parse_w3_trade_decision(
                     job.final_response, version=case.w3_contract_version or W3_LEGACY_CONTRACT
                 )
-                if (case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile") == "w3-lean-v1"
+                if (case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile") in PROFILES
                         and result.reason == "W3_TEMPLATE_READY"):
                     raise ValueError("template acknowledgement cannot be submitted as a Trade decision")
             if context is not None and phase != "w3_template" and not is_pin_watch_contract(case.w3_contract_version):

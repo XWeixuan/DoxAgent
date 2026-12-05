@@ -4,15 +4,19 @@ import json
 from pathlib import Path
 
 
-def require_native(binary):
+def require_native(binary, profile="w3-lean-v2"):
     """Unknown Native config keys are ignored upstream; fail before silently using old tools."""
     if not binary:
         raise RuntimeError("W3 lean harness requires the paired custom Native artifact")
     manifest = Path(binary).with_name("manifest.json")
-    if not json.loads(manifest.read_text(encoding="utf-8")).get("w3_lean_harness_v1"):
+    capabilities = json.loads(manifest.read_text(encoding="utf-8"))
+    if profile == "w3-lean-v2" and not capabilities.get("w3_business_guidance_v2"):
+        raise RuntimeError("Configured Native does not support W3 business guidance v2")
+    if not capabilities.get("w3_lean_harness_v1"):
         raise RuntimeError("Configured Native does not support W3 lean harness v1")
 
-PROFILE = "w3-lean-v1"
+PROFILE = "w3-lean-v2"
+PROFILES = ("w3-lean-v1", PROFILE)
 TEMPLATE_RESULT = {
     "decision": "NO_TRADE", "reason": "W3_TEMPLATE_READY",
     "prior_expectation": None, "expectation_delta": None,
