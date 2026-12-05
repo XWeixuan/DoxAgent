@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-05T23:04:54.006379+00:00",
+  "roles": {
+    "v2-api": {
+      "running": true,
+      "health": "healthy",
+      "restarts": 0,
+      "started_at": "2026-12-05T22:50:41.853913502Z",
+      "image": "sha256:29b74bd472e39e284395916af0aadf87c157e4c56d886bb6417b26f1ecc05fc1",
+      "commit": "9003648edff234c79edf570825c7bf4f4a5c09af",
+      "image_matches_owner": true
+    },
+    "v2-message-collector": {
+      "running": true,
+      "health": "healthy",
+      "restarts": 0,
+      "started_at": "2026-12-05T23:00:05.599308391Z",
+      "image": "sha256:c96b9f28e72a44649f82dce0d5d990429daf29c8ae66595a95bba3b101264018",
+      "commit": "7331b59249c81415d86a8eb441734e08ce0b1f5c",
+      "image_matches_owner": true
+    },
+    "v2-message-bus": {
+      "running": true,
+      "health": "no_healthcheck",
+      "restarts": 0,
+      "started_at": "2026-12-05T22:51:31.861712518Z",
+      "image": "sha256:77bb162c4453819b13230c1aba27a208ebcc7294538be3a0b3e9193956181000",
+      "commit": "9003648edff234c79edf570825c7bf4f4a5c09af",
+      "image_matches_owner": true
+    },
+    "v2-content-enrichment": {
+      "running": true,
+      "health": "no_healthcheck",
+      "restarts": 0,
+      "started_at": "2026-12-05T22:51:47.921226801Z",
+      "image": "sha256:6ea428e7d6090482ae6dec902c4d76a74e63d369402cd4ee416041ce2d3283dc",
+      "commit": "9003648edff234c79edf570825c7bf4f4a5c09af",
+      "image_matches_owner": true
+    }
+  }
+}
