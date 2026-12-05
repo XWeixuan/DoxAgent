@@ -1,4 +1,5 @@
 import time
+import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -7,6 +8,30 @@ from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
 
 from doxagent.api_v2.background_queries import DeferredQueries
+
+
+async def test_transient_timeout_can_retry_without_expiring_existing_pollers():
+    service = DeferredQueries()
+    service.runner = SimpleNamespace(start=AsyncMock(), run=AsyncMock(side_effect=[
+        (504, {"content-type": "application/json"}, b'{"error":{"code":"QUERY_TIMEOUT"}}'),
+        (200, {"content-type": "application/json"}, b'{"data":"complete"}'),
+    ]))
+    job = dict(kind="http", method="GET", headers={},
+               principal=SimpleNamespace(user_id="audit", tier="DEVELOPER"),
+               url="/api/doxagent/v2/message-bus/source-catalog")
+    await service.submit(job)
+    failed = service.jobs[service.key(job)]
+    await failed['task']
+    assert service.poll(job['principal'], failed['id']).status_code == 504
+    assert service.existing(job) is None
+    await service.submit(job)
+    retry = service.jobs[service.key(job)]
+    assert retry['id'] != failed['id']
+    await retry['task']
+    assert service.poll(job['principal'], failed['id']).status_code == 504
+    assert service.poll(job['principal'], retry['id']).status_code == 200
+    assert service.existing(job).status_code == 200
+    assert service.runner.run.await_count == 2
 
 
 @pytest.mark.parametrize("catalog", [True, False])
@@ -20,6 +45,8 @@ async def test_live_directory_has_no_view_pin_but_scoped_reads_keep_it(catalog):
         ),
     )
     service.runner = runner
+    await asyncio.gather(service.start(), service.start())
+    assert runner.start.await_count == 1
     job = dict(
         kind="http",
         method="GET",
@@ -35,6 +62,7 @@ async def test_live_directory_has_no_view_pin_but_scoped_reads_keep_it(catalog):
     await entry["task"]
     assert entry["state"] == "SUCCEEDED"
     kinds = [c.args[0]["kind"] for c in runner.run.await_args_list]
+    assert runner.run.await_args_list[-1].kwargs['timeout'] == (35 if catalog else 30)
     assert kinds == (["http"] if catalog else ["query_pin", "http"])
     assert service.poll(job["principal"], entry["id"]).status_code == 200
     assert service.existing(job).status_code == 200

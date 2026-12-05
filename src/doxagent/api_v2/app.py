@@ -113,6 +113,9 @@ def create_app(
                 await app.state.stream_runner.start()
                 app.state.control_runner = QueryRunner(workers=1, queue_limit=8, name="control", queue_seconds=limits.queue_seconds, cancel_grace=limits.cancel_grace_seconds)
                 await app.state.control_runner.start()
+                # Warm the existing aggregate reader before admitting requests;
+                # first-use process/calendar startup must not consume the MCP deadline.
+                await app.state.deferred_queries.start()
             yield
         finally:
             if app.state.query_runner is not None:

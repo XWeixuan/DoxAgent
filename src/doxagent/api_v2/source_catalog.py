@@ -14,7 +14,7 @@ from doxagent.message_bus_v2.collection_plane.observability import (
     states_from_heads,
     store_from_environment,
 )
-from doxagent.message_bus_v2.collection_plane.source_rounds import recent_rounds_many
+from .catalog_rounds import catalog_rounds
 from doxagent.semantic_clock import semantic_day
 from doxagent.v2_control.bindings import embedded_secret
 from doxagent.v2_read.calendar import PageCalendar
@@ -236,7 +236,7 @@ def catalog_data(store, calendar, now=None, *, journal=None):
                         continue
                     shared.add(sid)
                 round_bindings.append(binding)
-            rounds = recent_rounds_many(acq, round_bindings, now, units=units, db=db)
+            rounds = catalog_rounds(acq, round_bindings, now, units=units, db=db)
     by_source = defaultdict(list)
     for binding in bindings:
         by_source[binding["source_id"]].append(binding)

@@ -16,6 +16,12 @@ class DeferredQueries:
         self.started = False
         self.jobs = {}
 
+    async def start(self):
+        async with self.start_lock:
+            if not self.started:
+                await self.runner.start()
+                self.started = True
+
     def key(self, job):
         principal = job["principal"]
         return hashlib.sha256((principal.user_id+":"+principal.tier+":"+job["url"]).encode()).hexdigest()
@@ -33,6 +39,11 @@ class DeferredQueries:
         now = time.time()
         self.jobs = {key:entry for key,entry in self.jobs.items() if entry["expires"]>now or not entry["task"].done()}
         entry = self.jobs.get(self.key(job))
+        if entry and entry["result"] is not None and entry["result"][0] >= 500:
+            # A transient failure must not poison every retry for the 5-minute
+            # successful-result TTL. Preserve the old ID for existing pollers.
+            self.jobs[entry["id"]] = self.jobs.pop(self.key(job))
+            entry = None
         return self.response(entry) if entry else None
 
     async def submit(self, job):
@@ -49,17 +60,15 @@ class DeferredQueries:
         self.jobs[self.key(job)] = entry
         async def execute():
             try:
-                async with self.start_lock:
-                    if not self.started:
-                        await self.runner.start()
-                        self.started = True
+                await self.start()
                 # The live global directory has no view_id/MVCC token. Existing
                 # view-scoped aggregates still pin their exact view as before.
                 if job['url'].split('?',1)[0] != '/api/doxagent/v2/message-bus/source-catalog':
                     entry["pin"] = await self.runner.run({**job,"kind":"query_pin","query_id":entry["id"]},timeout=2)
                     entry["expires"] = min(entry["expires"],int(entry["pin"].rsplit(".",1)[1]))
                 entry["state"] = "RUNNING"
-                entry["result"] = await self.runner.run(job,timeout=30)
+                catalog = job['url'].split('?', 1)[0] == '/api/doxagent/v2/message-bus/source-catalog'
+                entry["result"] = await self.runner.run(job,timeout=35 if catalog else 30)
                 entry["state"] = "SUCCEEDED" if entry["result"][0] < 400 else "FAILED"
             except ApiFailure as exc:
                 entry["state"] = "FAILED"
