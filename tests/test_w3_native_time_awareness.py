@@ -433,7 +433,7 @@ for line in sys.stdin:
  print(json.dumps({'jsonrpc':'2.0','id':r['id'],'result':out}),flush=True)
 """, encoding='utf8')
     override='mcp_servers.native_smoke={command='+json.dumps(sys.executable)+',args='+json.dumps([str(script)])+'}'
-    config=replace(native.config,config_overrides=(*native.config.config_overrides,override,'experimental_w3_lean_harness=true'))
+    config=replace(native.config,config_overrides=(*native.config.config_overrides,override,'experimental_w3_lean_harness=true','features.view_image=false'))
     native.actions.extend(['code_mode_image','final'])
     with Codex(config) as client:
         thread=client.thread_start(cwd=str(script.parent),model='gpt-6-luna',sandbox=Sandbox.full_access,

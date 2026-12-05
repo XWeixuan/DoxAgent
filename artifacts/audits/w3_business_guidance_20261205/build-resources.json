@@ -1,0 +1,1 @@
+{"peak_bytes": 8534786048, "events": {"low": 0, "high": 0, "max": 0, "oom": 0, "oom_kill": 0, "oom_group_kill": 0, "sock_throttled": 0}, "limits": {"Memory": 10737418240, "MemorySwap": 10737418240, "NanoCpus": 2000000000, "CpuShares": 128}}
