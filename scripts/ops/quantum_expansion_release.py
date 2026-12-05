@@ -21,6 +21,8 @@ if __name__ == "__main__":
             "polling_cadence.py",
             "service.py",
             "source_catalog.json",
+            "collection_plane/worker.py",
+            "corporate_ir/coordinator.py",
             "corporate_ir/catalog.py",
             "corporate_ir/schema.py",
             "corporate_ir/parsers.py",

@@ -835,7 +835,7 @@ class Collector:
 
     async def ir(self, adapter, spec, binding, checkpoint, *, recovery=False):
         from ..corporate_ir.schema import IrEndpointState
-        from ..corporate_ir.parsers import parse_listing
+        from ..corporate_ir.parsers import parse_listing, listing_fingerprint
 
         if checkpoint.get('retry_at') and datetime.fromisoformat(checkpoint['retry_at']) > utc_now():
             return PollResult(site_access_deferred=True, site_access_deferred_reason='ir_provider_backoff',
@@ -902,11 +902,7 @@ class Collector:
             previous = cp.get("items", {})
             recent = {}
             for m in rows:
-                digest = sha256_text(
-                    canonical_json(
-                        {"title": m.title, "published": m.published_at, "raw": m.raw_payload}
-                    )
-                )
+                digest = listing_fingerprint(m)
                 recent[m.url] = digest
                 if previous.get(m.url) != digest:
                     messages.append(m)

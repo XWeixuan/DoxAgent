@@ -1,6 +1,9 @@
 import importlib.util
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -23,6 +26,58 @@ RECIPES = {**HTTP_RECIPES, "quantum_insider": RACE_RECIPES["quantum_insider"]}
 
 FIX = Path(__file__).parent / "fixtures/quantum"
 NOW = datetime(2026, 12, 5, 23, tzinfo=UTC)
+
+
+@pytest.mark.asyncio
+async def test_qci_dynamic_html_does_not_repeat_old_articles_but_real_updates_do():
+    from lxml import html
+
+    from doxagent.message_bus_v2.collection_plane.worker import Collector
+    from doxagent.message_bus_v2.corporate_ir.http import Capture
+    from doxagent.message_bus_v2.fintech_extract import rsc_data, walk
+
+    spec = next(s for s in initial_endpoints() if s.endpoint_id == "qubt.press")
+    raw = (FIX / "qubt-year.html").read_text(encoding="utf8")
+    first = next(
+        r
+        for r in walk(rsc_data(html.fromstring(raw)))
+        if isinstance(r.get("updatedAt"), int) and "/2026/" in r.get("url", "")
+    )
+    changed = raw.replace(str(first["updatedAt"]), str(first["updatedAt"] + 60000))
+    captures = [
+        Capture(200, spec.entry_url, body, {}, len(body))
+        for body in [raw, raw + "\n<!-- dynamic shell -->", changed]
+    ]
+
+    @asynccontextmanager
+    async def lock(*args):
+        yield
+
+    adapter = SimpleNamespace(
+        endpoint_lock=lock, http=SimpleNamespace(fetch=AsyncMock(side_effect=captures))
+    )
+    collector = object.__new__(Collector)
+    binding = SimpleNamespace(binding_id="QUBT:corporate_ir_press_releases")
+    first = await collector.ir(adapter, spec, binding, {})
+    second = await collector.ir(adapter, spec, binding, first.next_checkpoint)
+    third = await collector.ir(adapter, spec, binding, second.next_checkpoint)
+    assert len(first.messages) == 28
+    assert not second.messages
+    assert len(third.messages) == 1
+    assert third.messages[0].publication_time_basis == "UNKNOWN_FIRST_SEEN"
+    assert third.messages[0].raw_payload["updated_at"]
+
+
+def test_ir_fingerprint_preserves_existing_dated_release_contract():
+    from doxagent.message_bus_v2.corporate_ir.parsers import listing_fingerprint
+    from doxagent.message_bus_v2.schema import canonical_json, sha256_text
+
+    spec = next(s for s in initial_endpoints() if s.endpoint_id == "laes.press")
+    rows, _ = parse_ir(spec, (FIX / "laes.html").read_text(encoding="utf8"))
+    m = rows[0]
+    assert listing_fingerprint(m) == sha256_text(
+        canonical_json({"title": m.title, "published": m.published_at, "raw": m.raw_payload})
+    )
 
 
 @pytest.mark.parametrize(

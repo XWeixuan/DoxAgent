@@ -10,12 +10,23 @@ from zoneinfo import ZoneInfo
 
 from lxml import html
 
-from ..schema import RawMessageInput
+from ..schema import RawMessageInput, canonical_json, sha256_text
 from .schema import IrEndpointSpec
 
 
 class IrContractError(ValueError):
     pass
+
+
+def listing_fingerprint(message):
+    # Discovery clocks are not publisher content revisions. Keep the exact old
+    # fingerprint for dated releases; only unknown first-seen clocks are omitted.
+    return sha256_text(canonical_json({
+        "title": message.title,
+        "published": (None if message.publication_time_basis == "UNKNOWN_FIRST_SEEN"
+                      else message.published_at),
+        "raw": message.raw_payload,
+    }))
 
 
 def text(node):
@@ -218,7 +229,8 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
         link = urljoin(url, link or "")
         if not title or urlsplit(link).hostname not in spec.allowed_article_hosts:
             raise IrContractError("IR article identity/host missing")
-        stamp, basis = publication(date, spec.date_timezone, exact=exact) if date else (None, "UNKNOWN_FIRST_SEEN")
+        stamp, basis = ((None, "UNKNOWN_FIRST_SEEN") if date is None and spec.parser_ref == "quantum"
+                        else publication(date, spec.date_timezone, exact=exact))
         messages[link] = RawMessageInput(
             external_id=link,
             title=title,
@@ -227,7 +239,8 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
             publication_time_basis=basis,
             source=spec.owner_ticker,
             publisher_name=spec.owner_ticker,
-            raw_payload={"guid": guid, "article_url": link, "feed_html": content},
+            raw_payload={**(guid if isinstance(guid, dict) else {"guid": guid}),
+                         "article_url": link, "feed_html": content},
             metadata={
                 "provider": "corporate_ir",
                 "ir_endpoint_id": spec.endpoint_id,

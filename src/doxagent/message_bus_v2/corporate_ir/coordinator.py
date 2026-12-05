@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from ..schema import PollResult, PollStatus, canonical_json, new_id, sha256_text, utc_now
 from . import SOURCE_ID
-from .parsers import parse_listing
+from .parsers import parse_listing, listing_fingerprint
 from .repository import aggregate, get_state, save_state
 from .schema import endpoints
 
@@ -308,15 +308,7 @@ class IrCoordinator:
                 previous = checkpoint.get("items", {})
                 recent = {}
                 for message in rows:
-                    digest = sha256_text(
-                        canonical_json(
-                            {
-                                "title": message.title,
-                                "published": message.published_at,
-                                "raw": message.raw_payload,
-                            }
-                        )
-                    )
+                    digest = listing_fingerprint(message)
                     recent[message.url] = digest
                     if previous.get(message.url) != digest:
                         messages.append(message)

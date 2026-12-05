@@ -1,6 +1,7 @@
 """Official SEALSQ and QCI release lists, without deriving publication from updatedAt."""
 
 import re
+from datetime import UTC, datetime
 
 from lxml import html
 
@@ -46,7 +47,18 @@ def rows(spec, raw):
                     bool(published),
                     "",
                     "",
-                    row["url"],
+                    {
+                        "guid": row["url"],
+                        **(
+                            {
+                                "updated_at": datetime.fromtimestamp(
+                                    row["updatedAt"] / 1000, UTC
+                                ).isoformat()
+                            }
+                            if isinstance(row.get("updatedAt"), (int, float))
+                            else {}
+                        ),
+                    },
                 )
     if not out:
         raise ValueError("quantum_ir_listing_empty_or_changed")
