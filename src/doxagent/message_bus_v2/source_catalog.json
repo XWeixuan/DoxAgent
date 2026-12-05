@@ -399,7 +399,7 @@
       ]
     },
     "corporate_ir_press_releases": {
-      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。",
+      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。",
       "entry_points": [
         "https://www.coinbase.com/blog/landing",
         "https://investor.coinbase.com/news/default.aspx",
@@ -411,7 +411,9 @@
         "https://live.euronext.com/en/listview/company-press-release/222127",
         "https://ir.structuretx.com/press-releases",
         "https://investors.absci.com/news-and-events/news-releases",
-        "https://ir.kodiak.com/news-releases"
+        "https://ir.kodiak.com/news-releases",
+        "https://www.sealsq.com/investors/news-releases",
+        "https://qci-us.com/news/press-releases"
       ],
       "listing": {
         "primary": [
@@ -1112,10 +1114,11 @@
       "short_name": "NBIS 生态 / 官方发布"
     },
     "nist_news": {
-      "description": "IONQ、USAR 专用。NIST 官方 News 与 CHIPS News & Releases，保留原有 News 并增加 CHIPS 渠道；两入口独立 HTTP POST 轮询，By Ticker，按原生日期保留日精度。",
+      "description": "NIST 官方 News、CHIPS 与 CSRC Post-Quantum Cryptography 三个独立 HTTP 入口；面向 IONQ、USAR、LAES、QUBT，By Ticker，保留原生日期精度。",
       "entry_points": [
         "https://www.nist.gov/news-events/news",
-        "https://www.nist.gov/chips/chips-news-releases"
+        "https://www.nist.gov/chips/chips-news-releases",
+        "https://csrc.nist.gov/projects/post-quantum-cryptography/news"
       ],
       "listing": {
         "primary": [
@@ -1365,7 +1368,7 @@
       ]
     },
     "quantum_insider": {
-      "description": "The Quantum Insider 是量子产业媒体；合并监测 Business、National 与 Capital Markets 栏目。",
+      "description": "The Quantum Insider 量子行业媒体；Business、National、Capital Markets、Quantum Security 四个独立栏目任务，全部沿用已有 HTTP/RSS 并行采集，使用原生 WordPress API，统一去重与正文补全。",
       "entry_points": [
         "https://thequantuminsider.com/category/daily/business/",
         "https://thequantuminsider.com/wp-json/wp/v2/posts?categories=21&per_page=30&_fields=id,link,title,date_gmt,modified_gmt,excerpt",
@@ -1373,12 +1376,14 @@
         "https://thequantuminsider.com/wp-json/wp/v2/posts?categories=9288&per_page=30&_fields=id,link,title,date_gmt,modified_gmt,excerpt",
         "https://thequantuminsider.com/category/daily/business/feed/",
         "https://thequantuminsider.com/category/daily/national/feed/",
-        "https://thequantuminsider.com/category/capital-markets/feed/"
+        "https://thequantuminsider.com/category/capital-markets/feed/",
+        "https://thequantuminsider.com/category/quantum-security/",
+        "https://thequantuminsider.com/category/quantum-security/feed/"
       ],
       "listing": {
         "primary": [
-          "RSS",
-          "HTTP"
+          "HTTP",
+          "RSS"
         ],
         "fallback": []
       },
@@ -2735,7 +2740,7 @@
       ]
     },
     "whitehouse_presidential_actions": {
-      "description": "白宫 Presidential Actions 官方栏目，包括行政命令、总统备忘录、公告和提名；面向 USAR、UAMY、ALM，按统一监测词分发。",
+      "description": "白宫 Presidential Actions，包括行政命令、总统备忘录、公告和提名；适用于战略资源及软件、云、网络安全与前沿计算，按统一监测词分发。",
       "entry_points": [
         "https://www.whitehouse.gov/presidential-actions/"
       ],
@@ -2753,7 +2758,8 @@
       },
       "applicability": "INDUSTRY",
       "sector_ids": [
-        "L1-10"
+        "L1-10",
+        "L1-02"
       ]
     },
     "exim_news": {
@@ -2922,6 +2928,187 @@
       },
       "applicability": "GLOBAL",
       "sector_ids": []
+    },
+    "nsa_press_releases": {
+      "description": "美国 NSA 官方 Press Releases & Statements；覆盖后量子安全与国家安全技术公告，By Ticker。HTTP 列表与正文。",
+      "entry_points": [
+        "https://www.nsa.gov/Press-Room/Press-Releases-Statements/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-02"
+      ]
+    },
+    "doe_genesis_news": {
+      "description": "DOE Office of Science 的 Genesis Mission News；只读 POST 读取指定栏目，保留官方日期精度。",
+      "entry_points": [
+        "https://www.energy.gov/undersecretaryforscience/genesis-mission/listings/genesis-mission-news?page=0"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-02"
+      ]
+    },
+    "frontier_ai_labs": {
+      "description": "统一监测 Anthropic All News（含 Research）、OpenAI News、Google Article 与 Short Post；三个独立 HTTP 任务，Google 使用页面原生 latest API，按监测词分发。",
+      "entry_points": [
+        "https://www.anthropic.com/news",
+        "https://openai.com/news/",
+        "https://blog.google/feed/",
+        "https://blog.google/api/v2/latest/?category=short-post%2Carticle&site_id=2&cursor=1&paginate=30"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-02"
+      ]
+    },
+    "cyberscoop_news": {
+      "description": "CyberScoop 全站网络安全新闻；WordPress 原生文章接口优先，独立 HTTP 正文补全。",
+      "entry_points": [
+        "https://cyberscoop.com/feed/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-02"
+      ]
+    },
+    "sett_actualidad": {
+      "description": "LAES 专用。西班牙 SETT 官方 Actualidad，原生 WordPress HTTP 文章列表；内容为西班牙语，需要 es 监测词。",
+      "entry_points": [
+        "https://sett.gob.es/actualidad/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-02"
+      ]
+    },
+    "wisekey_press_releases": {
+      "description": "LAES 专用。WISeKey / WISeQey 官方 Press 新闻稿，HTTP 列表与正文，By Ticker。",
+      "entry_points": [
+        "https://www.wisekey.com/press/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-02"
+      ]
+    },
+    "photonics_news": {
+      "description": "QUBT 专用。Photonics Spectra 行业新闻；HTTP 新闻列表触发挑战，采用已验证的官方 RSS.aspx 发现，正文仍按 HTTP 质量检查，访问失败如实记录。",
+      "entry_points": [
+        "https://www.photonics.com/p2/Photonics-News",
+        "https://www.photonics.com/RSS.aspx"
+      ],
+      "listing": {
+        "primary": [
+          "RSS"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-02"
+      ]
+    },
+    "poet_ciena_press_releases": {
+      "description": "QUBT 专用。POET 官方新闻稿与 Ciena（含 Blue Planet）Press Releases；一个外部源、两个独立 HTTP 轮询任务，统一去重与分发。",
+      "entry_points": [
+        "https://www.poet-technologies.com/news-media",
+        "https://www.ciena.com/about/newsroom/press-releases"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-02"
+      ]
     }
   }
 }

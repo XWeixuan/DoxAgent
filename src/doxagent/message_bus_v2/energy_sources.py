@@ -6,7 +6,7 @@ import asyncio
 import re
 import time
 from datetime import UTC, datetime
-from urllib.parse import urlencode, urljoin
+from urllib.parse import urlencode, urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
 from dateutil.parser import parse as parse_date
@@ -285,12 +285,16 @@ class EnergyHttp:
         return result
 
     async def _fetch(self, url, spec, *, headers=None):
+        csrc = urlsplit(url).hostname == "csrc.nist.gov"
+        if csrc:
+            from dataclasses import replace
+            spec = replace(spec, route="us-standard-5")
         # Public egress occasionally returns a TLS/socket failure or an empty 200.
         # Retry the same cheap route once; HTTP refusals and challenge pages back off.
         for attempt in range(2):
             try:
                 result = await self.http.fetch(url, spec, headers=headers,
-                    **({'method':'POST'} if spec.parser=='materials_nist' and url in spec.urls else {}))
+                    **({'method':'POST'} if spec.parser=='materials_nist' and url in spec.urls and not csrc else {}))
             except Exception as exc:
                 if attempt or not (
                     getattr(exc, "code", None) in {7, 28, 35}

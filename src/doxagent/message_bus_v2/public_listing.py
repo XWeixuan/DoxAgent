@@ -268,6 +268,9 @@ RECIPES.update(_securities_recipes())
 from .materials_sources import listing_recipes as _materials_recipes
 RECIPES.update(_materials_recipes())
 MATERIALS_IDS=frozenset(_materials_recipes())
+from .quantum_sources import listing_recipes as _quantum_recipes
+RECIPES.update(_quantum_recipes())
+QUANTUM_IDS=frozenset(_quantum_recipes())
 
 
 def enabled(source):
@@ -362,6 +365,9 @@ def text(node):
 
 
 def parse_listing(recipe, spec, raw, now):
+    if recipe.parser.startswith("quantum_"):
+        from .quantum_parsers import parse_listing as parse_quantum
+        return parse_quantum(recipe, spec, raw, now)
     if recipe.parser.startswith('materials_'):
         from .materials_parsers import parse_listing as parse_materials
         return parse_materials(recipe,raw,now)
@@ -795,7 +801,7 @@ class ListingAdapter:
         from .biopharma_sources import SOURCES as biopharma_sources
         from .securities_sources import SOURCES as securities_sources
         if not enabled(context.source) or (context.window_cutoff is not None
-                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS)):
+                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS)):
             return await self.delegate.poll(context)
         return await self._poll(context, shared=False)
 
@@ -804,7 +810,7 @@ class ListingAdapter:
         from .biopharma_sources import SOURCES as biopharma_sources
         from .securities_sources import SOURCES as securities_sources
         if not enabled(context.source) or (context.window_cutoff is not None
-                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS)):
+                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS)):
             return await self.delegate.poll_shared(context)
         return await self._poll(context, shared=True)
 

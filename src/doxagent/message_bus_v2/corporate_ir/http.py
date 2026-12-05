@@ -197,6 +197,9 @@ class PublicHttp:
             return Capture(status, final, body, {}, len(body.encode()))
         url = url or spec.entry_url
         listing = url == spec.entry_url
+        if listing and spec.endpoint_id == "qubt.press":
+            from ..schema import utc_now
+            url = url.rstrip("/") + "/" + str(utc_now().year)
         if listing and spec.parser_ref=='coinbase_blog' and urlsplit(url).hostname=='contentful.coinbase.com':
             from urllib.parse import urlencode
             from ..schema import utc_now

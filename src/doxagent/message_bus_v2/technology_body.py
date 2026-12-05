@@ -50,6 +50,9 @@ class TechnologyBodyReader:
 
             return await TheFlyBodyReader(self.http).extract(job, record)
         spec = self.sources[job.source.source_id]
+        from .quantum_sources import SOURCES as quantum_sources, body_spec
+        if spec.source_id in quantum_sources:
+            spec = body_spec(spec, record.url)
         if spec.source_id == 'enterprise_apps_official_rss' and urlsplit(record.url).hostname == 'newsroom.workday.com':
             from dataclasses import replace
             spec = replace(spec, route='sg-standard-1')
@@ -64,7 +67,7 @@ class TechnologyBodyReader:
         if spec.source_id=='occ_newsroom' and urlsplit(record.url).path.lower().endswith('.pdf'):
             from .fintech_body import document_body
             return await document_body(self.http,spec,record)
-        if (spec.source_id in {'sbcamericas_prediction_markets','unchained_crypto'}
+        if (spec.source_id in {'sbcamericas_prediction_markets','unchained_crypto','frontier_ai_labs'}
             and job.message.raw_payload.get('native_article_url') == record.url
             and job.message.raw_payload.get('native_html')):
             from html import escape
@@ -73,8 +76,10 @@ class TechnologyBodyReader:
             candidate,outcome,_=choose_candidate(info,job.message.title)
             if candidate and outcome in {'FULL','SHORT_FULL'}:
                 return MediaExtractionResult(record=record,content=candidate.text,final_url=record.url,
-                    extraction_method='fintech_native_rss',diagnostics={'outcome':outcome,
-                    'body_source':'publisher_content_encoded','candidate_summary':[candidate.summary()]})
+                    extraction_method='publisher_native_http' if spec.source_id=='frontier_ai_labs' else 'fintech_native_rss',
+                    diagnostics={'outcome':outcome,
+                    'body_source':'google_latest_api' if spec.source_id=='frontier_ai_labs' else 'publisher_content_encoded',
+                    'candidate_summary':[candidate.summary()]})
         capture = await self.http.fetch(record.url, spec, headers=conditional_headers(record.url))
         if spec.source_id=='spglobal_metals_mining' and capture.status in {401,403}:
             from dataclasses import replace

@@ -1,0 +1,26 @@
+<rss version="2.0">
+<channel>
+    <title>Photonics Spectra</title>
+    <description>This is the syndication feed for Photonics Spectra.</description>
+    <link>https://www.photonics.com/</link>
+    <lastBuildDate>Sat, 05 Dec 2026 17:32:38 GMT</lastBuildDate>
+    <pubDate>Fri, 04 Dec 2026 07:00:00 GMT</pubDate>
+    <ttl>1800</ttl>
+    <item>
+        <title>LLNL, Interia Enterprise Team Up on Next-Gen Fusion Laser</title>
+        <description>&lt;img src="https://www.photonics.com/images/Web/Articles/2026/12/3/thumbnail_72818.jpg" width="700" height="393" alt="LLNL, Interia Enterprise Team Up on Next-Gen Fusion Laser" style="width: auto; max-height: 500px;" /&gt;&lt;br /&gt;Lawrence Livermore National Laboratory (LLNL) is partnering with fusion startup Inertia Enterprises Inc to develop Thunderwall, a high-energy laser beamline demonstrator intended to validate technology for future inertial fusion energy (IFE) power plants. The effort is supported by the U.S. Department of Energy&amp;rsquo;s (DOE) Office of Fusion Energy Sciences (FES) and builds on a laser design developed by LLNL in partnership with Inertia. &lt;br /&gt; &lt;br /&gt; The research aims to build a diode-pumped solid-state laser configuration capable of delivering 10 kJ of UV laser energy at a wavelength of 351 nm, operating at 10 Hz, with a target wall-plug efficiency of 10%. Led and primarily funded by Livermore-based fusion energy company Inertia Enterprises,...</description>
+        <link>https://www.photonics.com/Articles/LLNL-Interia-Enterprise-Team-Up-on-Next-Gen/p5/a72818</link>
+        <guid isPermaLink="false">A72818</guid>
+        <pubDate>Fri, 04 Dec 2026 07:00:00 GMT</pubDate>
+    </item>
+
+    <item>
+        <title>Kepler Communications Receives $430M in Funding: Week in Brief: 12/4/26</title>
+        <description>&lt;img src="https://www.photonics.com/images/Web/Articles/2026/12/3/thumbnail_72821.4.26_kepler_web.jpg" width="400" height="266" alt="Kepler Communications Receives $430M in Funding: Week in Brief: 12/4/26" style="width: auto; max-height: 500px;" /&gt;&lt;br /&gt;Satellite telecom company Kepler Communications secured $430 million in Series D financing to support continued investment in sensors, on-orbit compute, and software. It will also expand commercial and government go-to-market activities and provide general working capital as Kepler converts its growing contracted backlog and pipeline. Kepler is continuing its expansion into allied international markets as demand continues to grow for real-time space infrastructure, it said, and is also hiring across engineering, manufacturing, software, mission operations, and commercial teams as it scales satellite infrastructure, expands production, and serves a growing global customer base. &lt;br /&gt; &lt;br /&gt; (From left) Margaret Wu, partner at Georgian; Mina Mitry,...</description>
+        <link>https://www.photonics.com/Articles/Kepler-Communications-Receives-430M-in-Funding/p5/a72821</link>
+        <guid isPermaLink="false">A72821</guid>
+        <pubDate>Fri, 04 Dec 2026 07:00:00 GMT</pubDate>
+    </item>
+
+    </channel>
+</rss>

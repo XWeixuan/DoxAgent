@@ -44,7 +44,10 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
     url = url or spec.entry_url
     rows = []
     next_url = None
-    if spec.parser_ref == 'biopharma':
+    if spec.parser_ref == 'quantum':
+        from .quantum import rows as quantum_rows
+        rows = quantum_rows(spec, raw)
+    elif spec.parser_ref == 'biopharma':
         from .biopharma import rows as biopharma_rows
         rows = biopharma_rows(spec, raw)
     elif spec.parser_ref == 'materials':
@@ -215,7 +218,7 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
         link = urljoin(url, link or "")
         if not title or urlsplit(link).hostname not in spec.allowed_article_hosts:
             raise IrContractError("IR article identity/host missing")
-        stamp, basis = publication(date, spec.date_timezone, exact=exact)
+        stamp, basis = publication(date, spec.date_timezone, exact=exact) if date else (None, "UNKNOWN_FIRST_SEEN")
         messages[link] = RawMessageInput(
             external_id=link,
             title=title,
@@ -234,7 +237,7 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
                 "feed_url": url,
                 "time_origin": date,
                 "publication_time_precision": ("minute" if spec.endpoint_id == "iva.euronext"
-                                               else "exact" if basis == "EXACT" else "day"),
+                                               else "exact" if basis == "EXACT" else "day" if date else "unknown"),
                 "ir_body_field": field,
             },
         )

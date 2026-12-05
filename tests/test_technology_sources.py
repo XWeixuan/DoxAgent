@@ -81,7 +81,7 @@ def test_catalog_shares_publisher_schedule_and_has_no_browser_or_global_subscrip
         assert (
             len({s.scheduler_group for s in sources if SOURCES[s.source_id].domain == domain}) == 1
         )
-    assert sum(len(spec.urls) for spec in CATALOG) == 30
+    assert sum(len(spec.urls) for spec in CATALOG) == 31
     assert len(SOURCES["siliconangle_software"].urls) == 3
     assert len(SOURCES["siliconangle_ai"].urls) == 1
     assert all(s.distribution_policy.require_complete_body for s in sources)

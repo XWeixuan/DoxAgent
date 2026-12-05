@@ -28,6 +28,16 @@ def smm_url(identity, title):
 
 def parse_nist(spec, raw, url, now):
     rows = []
+    if "csrc.nist.gov" in url:
+        for card in html.fromstring(raw).xpath('//div[contains(@class,"news-list-item")]'):
+            links = card.xpath('.//strong/a[@href]')
+            dates = card.xpath('.//*[starts-with(@id,"news-date-")]')
+            if links and dates:
+                m = article(spec, urljoin(url,links[0].get("href")), text(links[0]),
+                            parse_date(text(dates[0])).date().isoformat(), now)
+                if m: rows.append(m)
+        if not rows: raise ValueError("nist_pqc_listing_changed")
+        return rows
     for card in html.fromstring(raw).xpath('//article[contains(@class,"nist-teaser")]'):
         links = card.xpath(".//h3/a[@href]")
         dates = card.xpath(".//time/@datetime")

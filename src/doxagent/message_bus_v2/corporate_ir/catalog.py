@@ -141,6 +141,10 @@ def initial_endpoints():
         ('uamy.press','UAMY','US Antimony / Investor Press Releases','https://usantimony.com/investors/','html','materials',['usantimony.com']),
         ('alm.press','ALM','Almonty / Market Announcements','https://almonty.com/wp-json/wp/v2/posts?per_page=40&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,categories','json','materials',['almonty.com','www.almonty.com']),
     ])
+    rows.extend([
+        ("laes.press", "LAES", "SEALSQ press releases", "https://www.sealsq.com/investors/news-releases", "html", "quantum", ["www.sealsq.com", "sealsq.com"]),
+        ("qubt.press", "QUBT", "Quantum Computing Inc. press releases", "https://qci-us.com/news/press-releases", "html", "quantum", ["qci-us.com", "www.qci-us.com"]),
+    ])
     specs = [
         IrEndpointSpec(
             endpoint_id=k,
@@ -198,6 +202,7 @@ def initial_endpoints():
         else s
         for s in specs
     ]
+    specs = [s.model_copy(update={"target_interval_seconds":5}) if s.owner_ticker in {"LAES","QUBT"} else s for s in specs]
     specs = [s.model_copy(update={'revision': 3}) if s.endpoint_id == 'snow.press' else s for s in specs]
     specs = [s.model_copy(update={'target_interval_seconds':20,'parser_parameters':{
         **s.parser_parameters,'http_route':'us-standard-5' if s.owner_ticker=='SMMT' else 'direct',

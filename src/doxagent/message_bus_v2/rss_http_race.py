@@ -106,12 +106,14 @@ RECIPES = {
             + "&per_page=30&_fields=id,link,title,date_gmt,modified_gmt,excerpt",
             "wp_rest",
             "us-standard-5",
-            fresh_query=True,
+            fresh_query=key != "25004",
+            cache_diagnostic_only=key == "25004",
         )
         for category, key in (
             ("daily/business", "21"),
             ("daily/national", "9291"),
             ("capital-markets", "9288"),
+            ("quantum-security", "25004"),
         )
     ),
     "power_magazine_energy": tuple(

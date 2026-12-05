@@ -83,9 +83,10 @@ CATALOG = (
     ),
     EnergySource(
         "nist_news",
-        "NIST / News & CHIPS (IONQ, USAR)",
+        "NIST / News, CHIPS & Post-Quantum Cryptography",
         "nist.gov",
-        ("https://www.nist.gov/news-events/news", "https://www.nist.gov/chips/chips-news-releases"),
+        ("https://www.nist.gov/news-events/news", "https://www.nist.gov/chips/chips-news-releases",
+         "https://csrc.nist.gov/projects/post-quantum-cryptography/news"),
         ("IONQ", "USAR"),
         parser="materials_nist",
         route="sg-standard-1",

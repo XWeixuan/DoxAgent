@@ -3734,3 +3734,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-02 人工提前退出限价参数：group-exit/EARLY_EXIT 支持组级 MIDPOINT 与 0..0.005 OFFSET；保守 tick 取整、缺失双边报价等待、不回退激进定价。沿用主仓后对冲、撤单对账、真实成交费用收益入账及 FAILED EXIT 保护；其他交易组和默认定价不变。发布仅覆盖执行器四个模块，未包含主仓/对冲预算v3。
 
 2026-12-06 主干轻量收敛：完整合入W3 Lean Harness/cache affinity/UTC guidance v2历史及87fed91af手动退出限价；定向收录与当前生产逐字核对的API Catalog四文件及针对性测试，不混入其它本地未完成工作。复用已生效0.172 Native，不重编译Rust；生产按实际角色差异沿既有owner发布，最终结果记于仓库外本轮同步回执。
+
+2026-12-06 量子第二轮消息源：新增 NSA、DOE Genesis、前沿AI实验室（Anthropic/OpenAI/Google独立HTTP任务）、CyberScoop、SETT（西语LAES专用）、WISeKey/WISeQey（LAES专用）、Photonics Spectra（QUBT专用，官方RSS发现、原文Challenge如实失败）、POET/Ciena（QUBT专用）八个外部源；沿用现有20秒调度、去重及BODY链路，不新增浏览器或服务。NIST增加PQC独立HTTP入口，Quantum Insider保留原HTTP/RSS并行并增加Quantum Security，白宫扩展软件/前沿计算分类。企业IR聚合追加LAES/QUBT独立5秒HTTP任务，QCI读取当年完整列表且不把updatedAt伪装成发布时间。配置脚本保留现有词表、ticker生命周期与其他IR间隔，预配置LAES/QUBT准确订阅、补齐IONQ指定六类订阅；词表依赖源待用户提供监测词后启用。

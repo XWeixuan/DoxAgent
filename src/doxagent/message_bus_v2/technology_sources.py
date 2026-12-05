@@ -73,11 +73,11 @@ FAMILIES = (
     ),
     TechnologySource(
         "quantum_insider",
-        "The Quantum Insider / Business, National & Capital Markets",
+        "The Quantum Insider / Business, National, Capital Markets & Quantum Security",
         "thequantuminsider.com",
         tuple(
             "https://thequantuminsider.com/category/" + path + "/feed/"
-            for path in ("daily/business", "daily/national", "capital-markets")
+            for path in ("daily/business", "daily/national", "capital-markets", "quantum-security")
         ),
         ("IONQ",),
         route="us-standard-5",
@@ -231,7 +231,7 @@ LEGACY_CATALOG = tuple(
     )
     for spec in FAMILIES
     for url, (identity, label) in zip(
-        spec.urls if spec.source_id in _COLUMNS else spec.urls[:1],
+        spec.urls[:len(_COLUMNS[spec.source_id])] if spec.source_id in _COLUMNS else spec.urls[:1],
         _COLUMNS.get(spec.source_id, ((spec.source_id, spec.name.split(" / ")[-1]),)),
         strict=True,
     )
@@ -250,7 +250,8 @@ def source_specs():
     from .biopharma_sources import SOURCES as biopharma_sources
     from .securities_sources import SOURCES as securities_sources
     from .materials_sources import SOURCES as materials_sources
-    return {**SOURCES, **fintech_sources, **biopharma_sources, **securities_sources, **materials_sources}
+    from .quantum_sources import SOURCES as quantum_sources
+    return {**SOURCES, **fintech_sources, **biopharma_sources, **securities_sources, **materials_sources, **quantum_sources}
 
 
 def initial_sources():
@@ -271,10 +272,10 @@ def initial_sources():
             default_polling_config=PollingConfig(target_interval_seconds=60, active_windows=[]),
             distribution_policy=DistributionPolicy(jev_enabled=True, require_complete_body=True),
             parameter_schema={"type": "object", "additionalProperties": False, "properties": {
-                **({"discovery_mode": {"type": "string", "enum": ["http_listing", "rss"]}}
-                   if spec.source_id == "quantum_zeitgeist" else {}),
+                **({"discovery_mode": {"type": "string", "enum": ["http_rss_race", "rss"] if spec.source_id == "quantum_insider" else ["http_listing", "rss"]}}
+                   if spec.source_id in {"quantum_zeitgeist", "quantum_insider"} else {}),
             }},
-            default_parameters={"discovery_mode": "http_listing"} if spec.source_id == "quantum_zeitgeist" else {},
+            default_parameters={"discovery_mode": "http_rss_race" if spec.source_id == "quantum_insider" else "http_listing"} if spec.source_id in {"quantum_zeitgeist", "quantum_insider"} else {},
         )
         for spec in CATALOG
     ]
