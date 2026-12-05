@@ -246,6 +246,7 @@ class W3ReadySlots:
                 "ticker": "GLOBAL",
                 "data_mcp_enabled": "false",
                 "research_assets_mcp_enabled": "true",
+                **({"w3_harness_profile": config["w3_harness_profile"]} if config.get("w3_harness_profile") else {}),
                 "w3_entry_version": config.get("w3_entry_version",ENTRY),
                 "web_search_mode": config.get("web_search_mode", "live"),
             }
@@ -336,6 +337,7 @@ class W3ReadySlots:
                             read_only=True,
                             data_mcp_enabled=False,
                             research_assets_mcp_enabled=True,
+                            w3_harness_profile=profile.get("w3_harness_profile"),
                             w3_entry_version=profile["w3_entry_version"],
                             web_search_mode=profile["web_search_mode"],
                         ),

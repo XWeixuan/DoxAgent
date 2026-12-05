@@ -1,0 +1,14 @@
+{
+  "root_count": 1,
+  "case_count": 5,
+  "stages_committed": 10,
+  "attempts_all_zero": true,
+  "canonical_attribution_matches": 5,
+  "ready_count": 6,
+  "root_unchanged": true,
+  "diagnostics": {
+    "diagnostics": null,
+    "ready_sol": "6"
+  },
+  "source_native_checks": "W3_LEAN_SOURCE_NATIVE_OK in build/deploy/finish receipts"
+}

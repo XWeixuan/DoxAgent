@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "production_cases": 58,
+  "trade_responses": 75,
+  "first_zero_values": 5,
+  "later_zero_values": 0,
+  "all_prefix_accounts_reconciled": true,
+  "isolated_responses": 12,
+  "no_production_mutations": true
+}

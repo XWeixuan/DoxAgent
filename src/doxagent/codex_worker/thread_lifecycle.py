@@ -596,6 +596,7 @@ class WorkerThreadLifecycle:
                 read_only=True,
                 data_mcp_enabled=profile.get("data_mcp_enabled") == "true",
                 research_assets_mcp_enabled=profile.get("research_assets_mcp_enabled") == "true",
+                w3_harness_profile=profile.get("w3_harness_profile"),
                 w3_entry_version=profile.get("w3_entry_version"),
                 web_search_mode=profile.get("web_search_mode") or "live",
                 timeout_seconds=int(profile.get("timeout_seconds") or "600"),

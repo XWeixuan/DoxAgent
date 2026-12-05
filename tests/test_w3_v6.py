@@ -105,7 +105,8 @@ def test_scoped_research_cannot_recover_legacy_policy(tmp_path):
 
 @pytest.mark.parametrize("hide_w2", [False, True])
 @pytest.mark.parametrize('trade_only', [False, True])
-def test_v6_real_runner_injects_operations_only_at_phase(tmp_path, hide_w2, trade_only):
+@pytest.mark.parametrize('harness_profile', [None, 'w3-lean-v1', 'w3-lean-v2'])
+def test_v6_real_runner_injects_operations_only_at_phase(tmp_path, hide_w2, trade_only, harness_profile):
     from doxagent.persistent_runtime_v2.w3 import CodexW3AgentRunner
     from tests.test_persistent_runtime_w3 import _Context, _Workspace
     from tests.test_runtime_policy_direction_usage import fixture_case
@@ -142,6 +143,8 @@ def test_v6_real_runner_injects_operations_only_at_phase(tmp_path, hide_w2, trad
     if trade_only:
         case.frozen_inputs['w3_assets'].update({'w3/trade.md':'UNIFIED_TRADE', 'w3/operations.md':'OPERATIONS_FROZEN_TEXT'})
     case.frozen_inputs["w3_contracts"] = {"w3_entry_version": "w3-entry-v6"}
+    if harness_profile:
+        case.frozen_inputs["w3_contracts"]["w3_harness_profile"] = harness_profile
     j = RuntimeJournal(tmp_path / "r.db")
     w = Worker()
     runner = CodexW3AgentRunner(
@@ -201,6 +204,14 @@ def test_v6_real_runner_injects_operations_only_at_phase(tmp_path, hide_w2, trad
             if phase == "trade_decision":
                 assert "OPERATIONS_FROZEN_TEXT" not in req.prompt
                 task = json.loads(req.prompt)
+                from doxagent.persistent_runtime_v2.w3_v6 import trade_input
+                expected = trade_input(case, payload, [], hide_w2=hide_w2)
+                assert task['input'] == expected
+                order = list(expected)
+                if harness_profile == 'w3-lean-v1':
+                    stable = ['ticker', 'pins', 'recent_trade', 'contexts']
+                    order = [k for k in stable if k in expected] + [k for k in expected if k not in stable]
+                assert list(task['input']) == order
                 assert not {"case_type", "watch", "trading_context"} & task["input"].keys()
             else:
                 assert req.prompt.startswith("OPERATIONS_FROZEN_TEXT\n\n")

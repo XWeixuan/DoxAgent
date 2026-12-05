@@ -1,0 +1,18 @@
+........................................................................ [ 33%]
+........................................................................ [ 67%]
+.............................................ssssss...................   [100%]
+============================== warnings summary ===============================
+..\Users\WEIXUANXIE\Desktop\DoxAgent\.venv\Lib\site-packages\opentelemetry\util\_importlib_metadata.py:32
+  C:\Users\WEIXUANXIE\Desktop\DoxAgent\.venv\Lib\site-packages\opentelemetry\util\_importlib_metadata.py:32: DeprecationWarning: SelectableGroups dict interface is deprecated. Use select.
+    return EntryPoints(ep for group_eps in eps.values() for ep in group_eps)
+
+tests/test_w3_research_v2.py::test_local_backtest_uses_same_resident_mcp_with_frozen_files_and_no_broker
+  C:\Users\WEIXUANXIE\Desktop\DoxAgent\.venv\Lib\site-packages\websockets\legacy\__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
+    warnings.warn(  # deprecated in 14.0 - 2024-11-09
+
+tests/test_w3_research_v2.py::test_local_backtest_uses_same_resident_mcp_with_frozen_files_and_no_broker
+  C:\Users\WEIXUANXIE\Desktop\DoxAgent\.venv\Lib\site-packages\uvicorn\protocols\websockets\websockets_impl.py:17: DeprecationWarning: websockets.server.WebSocketServerProtocol is deprecated
+    from websockets.server import WebSocketServerProtocol
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+208 passed, 6 skipped, 3 warnings in 76.46s (0:01:16)

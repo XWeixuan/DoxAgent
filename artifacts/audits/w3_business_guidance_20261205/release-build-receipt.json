@@ -1,0 +1,55 @@
+{
+  "commit": "caee03d5c712f4ecf6f70070470401f8b56f8b91",
+  "delta": "caee03d5c712f4ecf6f70070470401f8b56f8b91",
+  "native": {
+    "schema_version": 1,
+    "capability": "w3-time-awareness-v1",
+    "upstream_version": "0.172.0",
+    "upstream_commit": "3d86e43b075adeba2193ec5c22ac92f55afd82e6",
+    "patch_sha256": "4aa7974aabe23cfbaa596dafcbc030932c0150cd00d3bb10cf9caaed11ac6ccd",
+    "storage_log_patch_sha256": "e2cd2feea5dda9bb6df4291016625a90429f34c6220805715b15599af9310c3f",
+    "storage_local_root_exit": true,
+    "w3_persistent_fork_cache_affinity_v1": true,
+    "w3_lean_harness_v1": true,
+    "w3_business_guidance_v2": true,
+    "business_guidance_patch_sha256": "588103e691495928f0dfdadd55a164d92e3f934e42a82c4d1279cbe509921b9d",
+    "lean_harness_patch_sha256": "305d987e773eabee4fef72e9483d289247ddb267bebc4c34e3356ba21caf2521",
+    "cache_affinity_patch_sha256": "a5b9a5564a8ef58472a3e196294c355df3a920bd5ba74ddaa243fd3393520b8a",
+    "cargo_lock_sha256": "0c017d96dae581ea09834ddbda7c572dd48e771cf86e9f87f8b3bcb4ab16f686",
+    "binary_sha256": "c4cb4712f6ea62a100be244148f2ed92add7306d649a236dcccbb3593d39ffbf",
+    "companions": {
+      "codex-code-mode-host": {
+        "sha256": "219eb1265524ec8161c6ee4880f8fb718c84d3234097dfa7b659ddd6f08d141e",
+        "source": "same pinned upstream build"
+      }
+    },
+    "symbols_sha256": null,
+    "packaging": "release debug=0; strip --strip-unneeded; no duplicate debug export",
+    "architecture": "x86_64",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "build_command": "cargo build --locked --release -p codex-cli -p codex-code-mode-host --bin codex --bin codex-code-mode-host",
+    "lock_preparation": "upstream local workspace versions only; third-party pins unchanged"
+  },
+  "roles": {
+    "codex-worker": {
+      "image": "sha256:83d66c716e4cdfbacb18a12656fae30aee6d14393654a8b16ec82cd031ad0536",
+      "base": "sha256:5987089b6be1d369655f8b4146ab2d4e34d000429badb6ee7ad23f1fa9ad72e2",
+      "hashes": {
+        "src/doxagent/codex_worker/schema.py": "d4f0a888d3bf01df037a3188836e9b39f95d7ce001cbb2a6cd0f74f999212087",
+        "src/doxagent/codex_worker/sdk_runtime.py": "6191fa2abd6544c10ec23fb3f715ced69a452f208b6fdfa591a6b81745d84273",
+        "src/doxagent/codex_worker/w3_harness.py": "7c09e5a12c28d3af294c984ba612f36950696f748e5dfb32859ee54cccee0fcd"
+      }
+    },
+    "v2-scheduler": {
+      "image": "sha256:0bbcf207a180dde8806888952db39e837b7f6ee2eab7e2b3dd4ef1f02334521a",
+      "base": "sha256:81a37fe14f5074f93cbe6afc855939628210dd4dda2f3b0aef71e2ffd7c0a774",
+      "hashes": {
+        "src/doxagent/codex_worker/schema.py": "d4f0a888d3bf01df037a3188836e9b39f95d7ce001cbb2a6cd0f74f999212087",
+        "src/doxagent/codex_worker/w3_harness.py": "7c09e5a12c28d3af294c984ba612f36950696f748e5dfb32859ee54cccee0fcd",
+        "src/doxagent/persistent_runtime_v2/execution_bundle.py": "8233478eb69d70fad42c477e15bf5e3db7d5cbb020fd33f02938d3f35f660823",
+        "src/doxagent/persistent_runtime_v2/w3.py": "a6c2d95bf1cc12db6f536f65fc7088e9abdbc1044a974136ccfda5ffa079fc34",
+        "prompts/persistent_runtime_v2/w3/trade.md": "d5b893736ad8b8d9503e0f6e7c2adf0a2bfb56bf8d7e14bf9f5cf8c753788610"
+      }
+    }
+  }
+}

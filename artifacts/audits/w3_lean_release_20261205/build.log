@@ -1,0 +1,133 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.93kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/doxagent-w3-lean:base-5c191f4e9dae
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [ 1/10] FROM docker.io/library/doxagent-w3-lean:base-5c191f4e9dae@sha256:5c191f4e9dae9404ab1798d3e73d7f5f130cf44d4b1e89eee525647506f2d6b0
+#5 resolve docker.io/library/doxagent-w3-lean:base-5c191f4e9dae@sha256:5c191f4e9dae9404ab1798d3e73d7f5f130cf44d4b1e89eee525647506f2d6b0 0.0s done
+#5 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 423.98MB 2.5s done
+#4 DONE 2.6s
+
+#5 [ 1/10] FROM docker.io/library/doxagent-w3-lean:base-5c191f4e9dae@sha256:5c191f4e9dae9404ab1798d3e73d7f5f130cf44d4b1e89eee525647506f2d6b0
+#5 DONE 3.7s
+
+#6 [ 2/10] COPY --chmod=0644 src/doxagent/codex_worker/schema.py /app/src/doxagent/codex_worker/schema.py
+#6 DONE 0.7s
+
+#7 [ 3/10] COPY --chmod=0644 src/doxagent/codex_worker/sdk_runtime.py /app/src/doxagent/codex_worker/sdk_runtime.py
+#7 DONE 0.0s
+
+#8 [ 4/10] COPY --chmod=0644 src/doxagent/codex_worker/thread_lifecycle.py /app/src/doxagent/codex_worker/thread_lifecycle.py
+#8 DONE 0.0s
+
+#9 [ 5/10] COPY --chmod=0644 src/doxagent/codex_worker/w3_harness.py /app/src/doxagent/codex_worker/w3_harness.py
+#9 DONE 0.0s
+
+#10 [ 6/10] COPY --chmod=0644 src/doxagent/codex_worker/w3_ready.py /app/src/doxagent/codex_worker/w3_ready.py
+#10 DONE 0.0s
+
+#11 [ 7/10] COPY native/ /opt/doxagent/codex-runtime/
+#11 DONE 1.5s
+
+#12 [ 8/10] RUN chmod 0755 /opt/doxagent/codex-runtime/codex /opt/doxagent/codex-runtime/codex-code-mode-host
+#12 DONE 1.6s
+
+#13 [ 9/10] RUN python -m compileall -q --invalidation-mode checked-hash /app/src/doxagent/codex_worker/schema.py /app/src/doxagent/codex_worker/sdk_runtime.py /app/src/doxagent/codex_worker/thread_lifecycle.py /app/src/doxagent/codex_worker/w3_harness.py /app/src/doxagent/codex_worker/w3_ready.py
+#13 DONE 0.5s
+
+#14 [10/10] RUN python -c 'import hashlib,json,pathlib,importlib.metadata as m;expected={'"'"'src/doxagent/codex_worker/schema.py'"'"': '"'"'9ae3b81ee2c701fdc9128266c93b64762530919c89777f8ae08c6fb8af7737a6'"'"', '"'"'src/doxagent/codex_worker/sdk_runtime.py'"'"': '"'"'c013dc1ddf390b03004fd378146fd57e0f0bb12b3d7b55e0f79f3943beaafe2e'"'"', '"'"'src/doxagent/codex_worker/thread_lifecycle.py'"'"': '"'"'1f00de82e081c883eed6dc5058cdaa73df239aba12980ed63e09479975946479'"'"', '"'"'src/doxagent/codex_worker/w3_harness.py'"'"': '"'"'dc972cf4f03b00a47a126823da12e49a764dc2faa5de5ecc2a6ff20c9dfdf9f7'"'"', '"'"'src/doxagent/codex_worker/w3_ready.py'"'"': '"'"'09cb99a08997a64880f80335e42e6c1c37afe79f76424de794155602eb48cf48'"'"'};assert all(hashlib.sha256(open("/app/"+p,"rb").read()).hexdigest()==h for p,h in expected.items());assert m.version("openai-codex")==m.version("openai-codex-cli-bin")=="0.172.0";r=pathlib.Path("/opt/doxagent/codex-runtime");v=json.loads((r/"manifest.json").read_bytes());assert v["w3_persistent_fork_cache_affinity_v1"] is True;assert v["storage_local_root_exit"] is True;assert v["w3_lean_harness_v1"] is True;from doxagent.codex_worker.w3_harness import PROFILE,require_native;assert PROFILE=="w3-lean-v1";require_native(r/"codex");assert v["binary_sha256"]=='"'"'5987f661c6806334b46e828670ad25c8a58665b6918f8ad2e1062a64806524b4'"'"';assert v["companions"]["codex-code-mode-host"]["sha256"]=='"'"'219eb1265524ec8161c6ee4880f8fb718c84d3234097dfa7b659ddd6f08d141e'"'"';assert hashlib.file_digest((r/"codex").open("rb"),"sha256").hexdigest()==v["binary_sha256"];assert hashlib.file_digest((r/"codex-code-mode-host").open("rb"),"sha256").hexdigest()==v["companions"]["codex-code-mode-host"]["sha256"];from doxagent.settings import DoxAgentSettings;assert DoxAgentSettings().w3_ready_sol==6;print("W3_LEAN_SOURCE_NATIVE_OK")'
+#14 0.930 W3_LEAN_SOURCE_NATIVE_OK
+#14 DONE 1.0s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 25.1s done
+#15 exporting manifest sha256:f3718008a4c995aa6432193a40e751664f246d6b29a3f9b2226e92756a2e615c done
+#15 exporting config sha256:bd7e58a1a459b61a4f7924d9a92bb85868710c6b49ee595efa4f687ba95f3325 0.0s done
+#15 exporting attestation manifest sha256:05a4e954aa9b8b147d5e2c99c3ee96503a863068e4d84f0cdf38b6310095bd13 0.0s done
+#15 exporting manifest list sha256:5987089b6be1d369655f8b4146ab2d4e34d000429badb6ee7ad23f1fa9ad72e2 done
+#15 naming to docker.io/library/doxagent-w3-lean:b3aa26c5c-codex-worker done
+#15 unpacking to docker.io/library/doxagent-w3-lean:b3aa26c5c-codex-worker
+#15 unpacking to docker.io/library/doxagent-w3-lean:b3aa26c5c-codex-worker 3.0s done
+#15 DONE 28.3s
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 3.02kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/doxagent-w3-lean:base-699e18669461
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [ 1/10] FROM docker.io/library/doxagent-w3-lean:base-699e18669461@sha256:699e18669461f9d464aacbd59f25ee4514ea943a90dc743c2f1b9497858bcc9b
+#5 resolve docker.io/library/doxagent-w3-lean:base-699e18669461@sha256:699e18669461f9d464aacbd59f25ee4514ea943a90dc743c2f1b9497858bcc9b 0.0s done
+#5 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 424.05MB 2.1s done
+#4 DONE 2.1s
+
+#5 [ 1/10] FROM docker.io/library/doxagent-w3-lean:base-699e18669461@sha256:699e18669461f9d464aacbd59f25ee4514ea943a90dc743c2f1b9497858bcc9b
+#5 DONE 6.6s
+
+#6 [ 2/10] COPY --chmod=0644 src/doxagent/codex_worker/schema.py /app/src/doxagent/codex_worker/schema.py
+#6 DONE 1.5s
+
+#7 [ 3/10] COPY --chmod=0644 src/doxagent/codex_worker/w3_harness.py /app/src/doxagent/codex_worker/w3_harness.py
+#7 DONE 0.0s
+
+#8 [ 4/10] COPY --chmod=0644 src/doxagent/persistent_runtime_v2/execution_bundle.py /app/src/doxagent/persistent_runtime_v2/execution_bundle.py
+#8 DONE 0.0s
+
+#9 [ 5/10] COPY --chmod=0644 src/doxagent/persistent_runtime_v2/w3.py /app/src/doxagent/persistent_runtime_v2/w3.py
+#9 DONE 0.0s
+
+#10 [ 6/10] COPY --chmod=0644 src/doxagent/persistent_runtime_v2/w3_execution.py /app/src/doxagent/persistent_runtime_v2/w3_execution.py
+#10 DONE 0.0s
+
+#11 [ 7/10] COPY native/ /opt/doxagent/codex-runtime/
+#11 DONE 1.5s
+
+#12 [ 8/10] RUN chmod 0755 /opt/doxagent/codex-runtime/codex /opt/doxagent/codex-runtime/codex-code-mode-host
+#12 DONE 1.6s
+
+#13 [ 9/10] RUN python -m compileall -q --invalidation-mode checked-hash /app/src/doxagent/codex_worker/schema.py /app/src/doxagent/codex_worker/w3_harness.py /app/src/doxagent/persistent_runtime_v2/execution_bundle.py /app/src/doxagent/persistent_runtime_v2/w3.py /app/src/doxagent/persistent_runtime_v2/w3_execution.py
+#13 DONE 0.5s
+
+#14 [10/10] RUN python -c 'import hashlib,json,pathlib,importlib.metadata as m;expected={'"'"'src/doxagent/codex_worker/schema.py'"'"': '"'"'9ae3b81ee2c701fdc9128266c93b64762530919c89777f8ae08c6fb8af7737a6'"'"', '"'"'src/doxagent/codex_worker/w3_harness.py'"'"': '"'"'dc972cf4f03b00a47a126823da12e49a764dc2faa5de5ecc2a6ff20c9dfdf9f7'"'"', '"'"'src/doxagent/persistent_runtime_v2/execution_bundle.py'"'"': '"'"'c16a342a48b1de54074bc8dea042d884f7b2cafd87fb2ae095ccc8a9d0f9b1ba'"'"', '"'"'src/doxagent/persistent_runtime_v2/w3.py'"'"': '"'"'71300825e731c4978c434a87ccb6388c2b6cee21acaaa8130c085f257b3eae5a'"'"', '"'"'src/doxagent/persistent_runtime_v2/w3_execution.py'"'"': '"'"'a02328608c70ace776ca192489b2447c68282f1b912c3a4c7930b01989217c20'"'"'};assert all(hashlib.sha256(open("/app/"+p,"rb").read()).hexdigest()==h for p,h in expected.items());assert m.version("openai-codex")==m.version("openai-codex-cli-bin")=="0.172.0";r=pathlib.Path("/opt/doxagent/codex-runtime");v=json.loads((r/"manifest.json").read_bytes());assert v["w3_persistent_fork_cache_affinity_v1"] is True;assert v["storage_local_root_exit"] is True;assert v["w3_lean_harness_v1"] is True;from doxagent.codex_worker.w3_harness import PROFILE,require_native;assert PROFILE=="w3-lean-v1";require_native(r/"codex");assert v["binary_sha256"]=='"'"'5987f661c6806334b46e828670ad25c8a58665b6918f8ad2e1062a64806524b4'"'"';assert v["companions"]["codex-code-mode-host"]["sha256"]=='"'"'219eb1265524ec8161c6ee4880f8fb718c84d3234097dfa7b659ddd6f08d141e'"'"';assert hashlib.file_digest((r/"codex").open("rb"),"sha256").hexdigest()==v["binary_sha256"];assert hashlib.file_digest((r/"codex-code-mode-host").open("rb"),"sha256").hexdigest()==v["companions"]["codex-code-mode-host"]["sha256"];from doxagent.settings import DoxAgentSettings;assert DoxAgentSettings().w3_ready_sol==6;print("W3_LEAN_SOURCE_NATIVE_OK")'
+#14 0.950 W3_LEAN_SOURCE_NATIVE_OK
+#14 DONE 1.0s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 25.1s done
+#15 exporting manifest sha256:4d4f96fb2dab114ebf315ff97e747e1be8c9b2dd8480121811a6292705f3dd1f done
+#15 exporting config sha256:cb0c00a9784c35611992c3e358b45679b1034f64424bdb7e4cb1a810bbfda0ff 0.0s done
+#15 exporting attestation manifest sha256:a2e35c4c4c7852c3bf0e73d501a5a956d594365d11a889d0bc342460586f8281 0.0s done
+#15 exporting manifest list sha256:81a37fe14f5074f93cbe6afc855939628210dd4dda2f3b0aef71e2ffd7c0a774 done
+#15 naming to docker.io/library/doxagent-w3-lean:b3aa26c5c-v2-scheduler done
+#15 unpacking to docker.io/library/doxagent-w3-lean:b3aa26c5c-v2-scheduler
+#15 unpacking to docker.io/library/doxagent-w3-lean:b3aa26c5c-v2-scheduler 2.9s done
+#15 DONE 28.3s
+{"commit": "b3aa26c5c", "delta": "50679bfe8", "native": {"schema_version": 1, "capability": "w3-time-awareness-v1", "upstream_version": "0.172.0", "upstream_commit": "3d86e43b075adeba2193ec5c22ac92f55afd82e6", "patch_sha256": "4aa7974aabe23cfbaa596dafcbc030932c0150cd00d3bb10cf9caaed11ac6ccd", "storage_log_patch_sha256": "e2cd2feea5dda9bb6df4291016625a90429f34c6220805715b15599af9310c3f", "storage_local_root_exit": true, "w3_persistent_fork_cache_affinity_v1": true, "w3_lean_harness_v1": true, "lean_harness_patch_sha256": "305d987e773eabee4fef72e9483d289247ddb267bebc4c34e3356ba21caf2521", "cache_affinity_patch_sha256": "a5b9a5564a8ef58472a3e196294c355df3a920bd5ba74ddaa243fd3393520b8a", "cargo_lock_sha256": "0c017d96dae581ea09834ddbda7c572dd48e771cf86e9f87f8b3bcb4ab16f686", "binary_sha256": "5987f661c6806334b46e828670ad25c8a58665b6918f8ad2e1062a64806524b4", "companions": {"codex-code-mode-host": {"sha256": "219eb1265524ec8161c6ee4880f8fb718c84d3234097dfa7b659ddd6f08d141e", "source": "same pinned upstream build"}}, "symbols_sha256": null, "packaging": "release debug=0; strip --strip-unneeded; no duplicate debug export", "architecture": "x86_64", "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)", "build_command": "cargo build --locked --release -p codex-cli -p codex-code-mode-host --bin codex --bin codex-code-mode-host", "lock_preparation": "upstream local workspace versions only; third-party pins unchanged"}, "roles": {"codex-worker": {"image": "sha256:5987089b6be1d369655f8b4146ab2d4e34d000429badb6ee7ad23f1fa9ad72e2", "base": "sha256:5c191f4e9dae9404ab1798d3e73d7f5f130cf44d4b1e89eee525647506f2d6b0", "hashes": {"src/doxagent/codex_worker/schema.py": "9ae3b81ee2c701fdc9128266c93b64762530919c89777f8ae08c6fb8af7737a6", "src/doxagent/codex_worker/sdk_runtime.py": "c013dc1ddf390b03004fd378146fd57e0f0bb12b3d7b55e0f79f3943beaafe2e", "src/doxagent/codex_worker/thread_lifecycle.py": "1f00de82e081c883eed6dc5058cdaa73df239aba12980ed63e09479975946479", "src/doxagent/codex_worker/w3_harness.py": "dc972cf4f03b00a47a126823da12e49a764dc2faa5de5ecc2a6ff20c9dfdf9f7", "src/doxagent/codex_worker/w3_ready.py": "09cb99a08997a64880f80335e42e6c1c37afe79f76424de794155602eb48cf48"}}, "v2-scheduler": {"image": "sha256:81a37fe14f5074f93cbe6afc855939628210dd4dda2f3b0aef71e2ffd7c0a774", "base": "sha256:699e18669461f9d464aacbd59f25ee4514ea943a90dc743c2f1b9497858bcc9b", "hashes": {"src/doxagent/codex_worker/schema.py": "9ae3b81ee2c701fdc9128266c93b64762530919c89777f8ae08c6fb8af7737a6", "src/doxagent/codex_worker/w3_harness.py": "dc972cf4f03b00a47a126823da12e49a764dc2faa5de5ecc2a6ff20c9dfdf9f7", "src/doxagent/persistent_runtime_v2/execution_bundle.py": "c16a342a48b1de54074bc8dea042d884f7b2cafd87fb2ae095ccc8a9d0f9b1ba", "src/doxagent/persistent_runtime_v2/w3.py": "71300825e731c4978c434a87ccb6388c2b6cee21acaaa8130c085f257b3eae5a", "src/doxagent/persistent_runtime_v2/w3_execution.py": "a02328608c70ace776ca192489b2447c68282f1b912c3a4c7930b01989217c20"}}}}

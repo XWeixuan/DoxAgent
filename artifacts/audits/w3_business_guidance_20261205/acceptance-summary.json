@@ -1,0 +1,761 @@
+{
+  "settled_at": "2026-12-05T04:10:10.163003+00:00",
+  "settled_active_jobs": [],
+  "start": "2026-12-05T03:46:34.095128+00:00",
+  "last": "2026-12-05T04:06:35.282352+00:00",
+  "elapsed_seconds": 1203.3275961999898,
+  "snapshots": 11,
+  "cases": {
+    "case_03862f5f94234657ba6c738e4f721a32": {
+      "ticker": "IONQ",
+      "status": {
+        "ticker": "IONQ",
+        "status": "COMPLETED",
+        "technical_status": "OK"
+      },
+      "stages": [
+        {
+          "phase": "post_decision_operations",
+          "status": "COMMITTED",
+          "thread_id": "01a2444d-e79d-7460-b731-c88e5c10fce8",
+          "attempt": 0,
+          "worker_job_id": "a29a832af912f7c92249db5d73ced9128939433e924820b755a5d9e537d9685a",
+          "disposition": null,
+          "error": null
+        },
+        {
+          "phase": "trade_decision",
+          "status": "COMMITTED",
+          "thread_id": "01a2444d-e79d-7460-b731-c88e5c10fce8",
+          "attempt": 0,
+          "worker_job_id": "643f6ac183ffcfa45f356d496b5f8a3c678e9f253312c2adac81d05cd4de40a1",
+          "disposition": "NO_TRADE",
+          "error": null
+        }
+      ]
+    }
+  },
+  "records": [
+    {
+      "case_id": null,
+      "ticker": "ABSI",
+      "phase": "w3_template",
+      "model": "gpt-6.2-sol",
+      "tier": "default",
+      "effort": "high",
+      "scope": "settling",
+      "response_id": "resp_0f9c44e26d618710016b13889f002887d09e80b4d3ecf4b2b1",
+      "first_request": true,
+      "input_tokens": 7071,
+      "cached_input_tokens": 0,
+      "output_tokens": 36,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 7107
+    },
+    {
+      "case_id": "case_03862f5f94234657ba6c738e4f721a32",
+      "ticker": "IONQ",
+      "phase": "trade_decision",
+      "model": "gpt-6.2-sol",
+      "tier": "default",
+      "effort": "high",
+      "scope": "window",
+      "response_id": "resp_0f9c44e26d618710016b138bbd189087d08b9aba16aa0ebd70",
+      "first_request": true,
+      "input_tokens": 10510,
+      "cached_input_tokens": 7040,
+      "output_tokens": 297,
+      "reasoning_output_tokens": 18,
+      "total_tokens": 10807
+    },
+    {
+      "case_id": "case_03862f5f94234657ba6c738e4f721a32",
+      "ticker": "IONQ",
+      "phase": "post_decision_operations",
+      "model": "gpt-6-luna",
+      "tier": "default",
+      "effort": "max",
+      "scope": "window",
+      "response_id": "resp_0f9c44e26d618710016b138bc523c487d0941a5779ce9db613",
+      "first_request": true,
+      "input_tokens": 17341,
+      "cached_input_tokens": 0,
+      "output_tokens": 1498,
+      "reasoning_output_tokens": 1400,
+      "total_tokens": 18839
+    }
+  ],
+  "groups": [
+    {
+      "phase": "w3_template",
+      "model": "gpt-6.2-sol",
+      "tier": "default",
+      "first_request": true,
+      "responses": 1,
+      "input_tokens": 7071,
+      "cached_input_tokens": 0,
+      "output_tokens": 36,
+      "reasoning_output_tokens": 0,
+      "uncached_input_tokens": 7071,
+      "cache_rate": 0.0
+    },
+    {
+      "phase": "trade_decision",
+      "model": "gpt-6.2-sol",
+      "tier": "default",
+      "first_request": true,
+      "responses": 1,
+      "input_tokens": 10510,
+      "cached_input_tokens": 7040,
+      "output_tokens": 297,
+      "reasoning_output_tokens": 18,
+      "uncached_input_tokens": 3470,
+      "cache_rate": 0.6698382492863939
+    },
+    {
+      "phase": "post_decision_operations",
+      "model": "gpt-6-luna",
+      "tier": "default",
+      "first_request": true,
+      "responses": 1,
+      "input_tokens": 17341,
+      "cached_input_tokens": 0,
+      "output_tokens": 1498,
+      "reasoning_output_tokens": 1400,
+      "uncached_input_tokens": 17341,
+      "cache_rate": 0.0
+    }
+  ],
+  "business_attributions": [
+    {
+      "case_id": "case_03862f5f94234657ba6c738e4f721a32",
+      "response_id": "resp_0f9c44e26d618710016b138bbd189087d08b9aba16aa0ebd70",
+      "input_tokens": 4607,
+      "cached_tokens": 4578,
+      "cache_write_tokens": 0,
+      "output_tokens": 0,
+      "content": [
+        {
+          "input_tokens": 4607,
+          "cached_tokens": 4578,
+          "cache_write_tokens": 0,
+          "output_tokens": 0
+        }
+      ]
+    }
+  ],
+  "health": [
+    {
+      "at": "2026-12-05T03:46:35.257039+00:00",
+      "elapsed": 3.4201149999862537,
+      "ready": true,
+      "profiles": {
+        "gpt-6.2-sol": 6
+      },
+      "dispatcher_ready": true,
+      "settlements_pending": 0,
+      "roles": {
+        "codex-worker": {
+          "image": "sha256:83d66c716e4cdfbacb18a12656fae30aee6d14393654a8b16ec82cd031ad0536",
+          "running": true,
+          "health": "healthy",
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:43:31.470432006Z"
+        },
+        "v2-scheduler": {
+          "image": "sha256:0bbcf207a180dde8806888952db39e837b7f6ee2eab7e2b3dd4ef1f02334521a",
+          "running": true,
+          "health": null,
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:44:16.812956137Z"
+        }
+      }
+    },
+    {
+      "at": "2026-12-05T03:48:35.244162+00:00",
+      "elapsed": 123.29969389998587,
+      "ready": true,
+      "profiles": {
+        "gpt-6.2-sol": 6
+      },
+      "dispatcher_ready": true,
+      "settlements_pending": 0,
+      "roles": {
+        "codex-worker": {
+          "image": "sha256:83d66c716e4cdfbacb18a12656fae30aee6d14393654a8b16ec82cd031ad0536",
+          "running": true,
+          "health": "healthy",
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:43:31.470432006Z"
+        },
+        "v2-scheduler": {
+          "image": "sha256:0bbcf207a180dde8806888952db39e837b7f6ee2eab7e2b3dd4ef1f02334521a",
+          "running": true,
+          "health": null,
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:44:16.812956137Z"
+        }
+      }
+    },
+    {
+      "at": "2026-12-05T03:50:35.242233+00:00",
+      "elapsed": 243.29226720001316,
+      "ready": true,
+      "profiles": {
+        "gpt-6.2-sol": 6
+      },
+      "dispatcher_ready": true,
+      "settlements_pending": 0,
+      "roles": {
+        "codex-worker": {
+          "image": "sha256:83d66c716e4cdfbacb18a12656fae30aee6d14393654a8b16ec82cd031ad0536",
+          "running": true,
+          "health": "healthy",
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:43:31.470432006Z"
+        },
+        "v2-scheduler": {
+          "image": "sha256:0bbcf207a180dde8806888952db39e837b7f6ee2eab7e2b3dd4ef1f02334521a",
+          "running": true,
+          "health": null,
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:44:16.812956137Z"
+        }
+      }
+    },
+    {
+      "at": "2026-12-05T03:52:35.168480+00:00",
+      "elapsed": 363.20670360000804,
+      "ready": true,
+      "profiles": {
+        "gpt-6.2-sol": 6
+      },
+      "dispatcher_ready": true,
+      "settlements_pending": 0,
+      "roles": {
+        "codex-worker": {
+          "image": "sha256:83d66c716e4cdfbacb18a12656fae30aee6d14393654a8b16ec82cd031ad0536",
+          "running": true,
+          "health": "healthy",
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:43:31.470432006Z"
+        },
+        "v2-scheduler": {
+          "image": "sha256:0bbcf207a180dde8806888952db39e837b7f6ee2eab7e2b3dd4ef1f02334521a",
+          "running": true,
+          "health": null,
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:44:16.812956137Z"
+        }
+      }
+    },
+    {
+      "at": "2026-12-05T03:54:35.184445+00:00",
+      "elapsed": 483.28615479997825,
+      "ready": true,
+      "profiles": {
+        "gpt-6.2-sol": 6
+      },
+      "dispatcher_ready": true,
+      "settlements_pending": 0,
+      "roles": {
+        "codex-worker": {
+          "image": "sha256:83d66c716e4cdfbacb18a12656fae30aee6d14393654a8b16ec82cd031ad0536",
+          "running": true,
+          "health": "healthy",
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:43:31.470432006Z"
+        },
+        "v2-scheduler": {
+          "image": "sha256:0bbcf207a180dde8806888952db39e837b7f6ee2eab7e2b3dd4ef1f02334521a",
+          "running": true,
+          "health": null,
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:44:16.812956137Z"
+        }
+      }
+    },
+    {
+      "at": "2026-12-05T03:56:35.233730+00:00",
+      "elapsed": 603.2742910999805,
+      "ready": true,
+      "profiles": {
+        "gpt-6.2-sol": 6
+      },
+      "dispatcher_ready": true,
+      "settlements_pending": 0,
+      "roles": {
+        "codex-worker": {
+          "image": "sha256:83d66c716e4cdfbacb18a12656fae30aee6d14393654a8b16ec82cd031ad0536",
+          "running": true,
+          "health": "healthy",
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:43:31.470432006Z"
+        },
+        "v2-scheduler": {
+          "image": "sha256:0bbcf207a180dde8806888952db39e837b7f6ee2eab7e2b3dd4ef1f02334521a",
+          "running": true,
+          "health": null,
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:44:16.812956137Z"
+        }
+      }
+    },
+    {
+      "at": "2026-12-05T03:58:35.199436+00:00",
+      "elapsed": 723.2806785000139,
+      "ready": true,
+      "profiles": {
+        "gpt-6.2-sol": 6
+      },
+      "dispatcher_ready": true,
+      "settlements_pending": 0,
+      "roles": {
+        "codex-worker": {
+          "image": "sha256:83d66c716e4cdfbacb18a12656fae30aee6d14393654a8b16ec82cd031ad0536",
+          "running": true,
+          "health": "healthy",
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:43:31.470432006Z"
+        },
+        "v2-scheduler": {
+          "image": "sha256:0bbcf207a180dde8806888952db39e837b7f6ee2eab7e2b3dd4ef1f02334521a",
+          "running": true,
+          "health": null,
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:44:16.812956137Z"
+        }
+      }
+    },
+    {
+      "at": "2026-12-05T04:00:35.147358+00:00",
+      "elapsed": 843.2279105000198,
+      "ready": true,
+      "profiles": {
+        "gpt-6.2-sol": 6
+      },
+      "dispatcher_ready": true,
+      "settlements_pending": 0,
+      "roles": {
+        "codex-worker": {
+          "image": "sha256:83d66c716e4cdfbacb18a12656fae30aee6d14393654a8b16ec82cd031ad0536",
+          "running": true,
+          "health": "healthy",
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:43:31.470432006Z"
+        },
+        "v2-scheduler": {
+          "image": "sha256:0bbcf207a180dde8806888952db39e837b7f6ee2eab7e2b3dd4ef1f02334521a",
+          "running": true,
+          "health": null,
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:44:16.812956137Z"
+        }
+      }
+    },
+    {
+      "at": "2026-12-05T04:02:35.077878+00:00",
+      "elapsed": 963.1715121000307,
+      "ready": true,
+      "profiles": {
+        "gpt-6.2-sol": 6
+      },
+      "dispatcher_ready": true,
+      "settlements_pending": 0,
+      "roles": {
+        "codex-worker": {
+          "image": "sha256:83d66c716e4cdfbacb18a12656fae30aee6d14393654a8b16ec82cd031ad0536",
+          "running": true,
+          "health": "healthy",
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:43:31.470432006Z"
+        },
+        "v2-scheduler": {
+          "image": "sha256:0bbcf207a180dde8806888952db39e837b7f6ee2eab7e2b3dd4ef1f02334521a",
+          "running": true,
+          "health": null,
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:44:16.812956137Z"
+        }
+      }
+    },
+    {
+      "at": "2026-12-05T04:04:35.156671+00:00",
+      "elapsed": 1083.2541497999919,
+      "ready": true,
+      "profiles": {
+        "gpt-6.2-sol": 6
+      },
+      "dispatcher_ready": true,
+      "settlements_pending": 0,
+      "roles": {
+        "codex-worker": {
+          "image": "sha256:83d66c716e4cdfbacb18a12656fae30aee6d14393654a8b16ec82cd031ad0536",
+          "running": true,
+          "health": "healthy",
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:43:31.470432006Z"
+        },
+        "v2-scheduler": {
+          "image": "sha256:0bbcf207a180dde8806888952db39e837b7f6ee2eab7e2b3dd4ef1f02334521a",
+          "running": true,
+          "health": null,
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:44:16.812956137Z"
+        }
+      }
+    },
+    {
+      "at": "2026-12-05T04:06:35.282352+00:00",
+      "elapsed": 1203.3275961999898,
+      "ready": true,
+      "profiles": {
+        "gpt-6.2-sol": 6
+      },
+      "dispatcher_ready": true,
+      "settlements_pending": 0,
+      "roles": {
+        "codex-worker": {
+          "image": "sha256:83d66c716e4cdfbacb18a12656fae30aee6d14393654a8b16ec82cd031ad0536",
+          "running": true,
+          "health": "healthy",
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:43:31.470432006Z"
+        },
+        "v2-scheduler": {
+          "image": "sha256:0bbcf207a180dde8806888952db39e837b7f6ee2eab7e2b3dd4ef1f02334521a",
+          "running": true,
+          "health": null,
+          "restarts": 0,
+          "oom": false,
+          "started": "2026-12-05T03:44:16.812956137Z"
+        }
+      }
+    }
+  ],
+  "new_failed_jobs": [],
+  "active_jobs": [],
+  "roots": [
+    "01a2444d-9c00-70b1-a96c-41f2e8dc888e"
+  ],
+  "stats": [
+    {
+      "at": "2026-12-05T03:46:35.257039+00:00",
+      "stats": [
+        {
+          "BlockIO": "2.48GB / 17.7MB",
+          "CPUPerc": "1.58%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "ID": "6ea5676ec791",
+          "MemPerc": "5.51%",
+          "MemUsage": "1.102GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "NetIO": "3.71MB / 299kB",
+          "PIDs": "240"
+        },
+        {
+          "BlockIO": "142MB / 7.21MB",
+          "CPUPerc": "163.33%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "ID": "6d1c72212717",
+          "MemPerc": "3.54%",
+          "MemUsage": "290.2MiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "NetIO": "243kB / 1.64MB",
+          "PIDs": "28"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T03:48:35.244162+00:00",
+      "stats": [
+        {
+          "BlockIO": "2.49GB / 24.6MB",
+          "CPUPerc": "36.12%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "ID": "6ea5676ec791",
+          "MemPerc": "5.55%",
+          "MemUsage": "1.11GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "NetIO": "5.49MB / 343kB",
+          "PIDs": "242"
+        },
+        {
+          "BlockIO": "143MB / 12.5MB",
+          "CPUPerc": "129.41%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "ID": "6d1c72212717",
+          "MemPerc": "4.38%",
+          "MemUsage": "359.1MiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "NetIO": "501kB / 3.59MB",
+          "PIDs": "30"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T03:50:35.242233+00:00",
+      "stats": [
+        {
+          "BlockIO": "2.51GB / 36.6MB",
+          "CPUPerc": "1.38%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "ID": "6ea5676ec791",
+          "MemPerc": "5.63%",
+          "MemUsage": "1.127GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "NetIO": "8.8MB / 449kB",
+          "PIDs": "237"
+        },
+        {
+          "BlockIO": "162MB / 18.2MB",
+          "CPUPerc": "153.10%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "ID": "6d1c72212717",
+          "MemPerc": "5.34%",
+          "MemUsage": "437.5MiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "NetIO": "1.04MB / 5.89MB",
+          "PIDs": "37"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T03:52:35.168480+00:00",
+      "stats": [
+        {
+          "BlockIO": "2.51GB / 44.2MB",
+          "CPUPerc": "1.32%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "ID": "6ea5676ec791",
+          "MemPerc": "5.64%",
+          "MemUsage": "1.129GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "NetIO": "10.6MB / 488kB",
+          "PIDs": "237"
+        },
+        {
+          "BlockIO": "162MB / 23.3MB",
+          "CPUPerc": "132.05%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "ID": "6d1c72212717",
+          "MemPerc": "5.88%",
+          "MemUsage": "481.9MiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "NetIO": "1.08MB / 7.65MB",
+          "PIDs": "37"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T03:54:35.184445+00:00",
+      "stats": [
+        {
+          "BlockIO": "2.53GB / 59.8MB",
+          "CPUPerc": "54.39%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "ID": "6ea5676ec791",
+          "MemPerc": "5.75%",
+          "MemUsage": "1.15GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "NetIO": "13.9MB / 632kB",
+          "PIDs": "244"
+        },
+        {
+          "BlockIO": "184MB / 30.1MB",
+          "CPUPerc": "89.89%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "ID": "6d1c72212717",
+          "MemPerc": "6.43%",
+          "MemUsage": "526.9MiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "NetIO": "1.15MB / 9.45MB",
+          "PIDs": "37"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T03:56:35.233730+00:00",
+      "stats": [
+        {
+          "BlockIO": "2.54GB / 72.2MB",
+          "CPUPerc": "17.26%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "ID": "6ea5676ec791",
+          "MemPerc": "5.80%",
+          "MemUsage": "1.159GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "NetIO": "15.7MB / 711kB",
+          "PIDs": "244"
+        },
+        {
+          "BlockIO": "208MB / 36.8MB",
+          "CPUPerc": "130.98%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "ID": "6d1c72212717",
+          "MemPerc": "6.44%",
+          "MemUsage": "527.9MiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "NetIO": "1.23MB / 11.3MB",
+          "PIDs": "37"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T03:58:35.199436+00:00",
+      "stats": [
+        {
+          "BlockIO": "2.56GB / 92.9MB",
+          "CPUPerc": "48.14%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "ID": "6ea5676ec791",
+          "MemPerc": "5.86%",
+          "MemUsage": "1.173GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "NetIO": "19.5MB / 1.01MB",
+          "PIDs": "246"
+        },
+        {
+          "BlockIO": "243MB / 44.2MB",
+          "CPUPerc": "83.34%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "ID": "6d1c72212717",
+          "MemPerc": "6.59%",
+          "MemUsage": "539.7MiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "NetIO": "1.47MB / 13.3MB",
+          "PIDs": "38"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T04:00:35.147358+00:00",
+      "stats": [
+        {
+          "BlockIO": "2.57GB / 105MB",
+          "CPUPerc": "1.51%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "ID": "6ea5676ec791",
+          "MemPerc": "5.86%",
+          "MemUsage": "1.172GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "NetIO": "21.3MB / 1.07MB",
+          "PIDs": "238"
+        },
+        {
+          "BlockIO": "268MB / 50MB",
+          "CPUPerc": "175.45%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "ID": "6d1c72212717",
+          "MemPerc": "6.69%",
+          "MemUsage": "548.1MiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "NetIO": "1.53MB / 15.1MB",
+          "PIDs": "38"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T04:02:35.077878+00:00",
+      "stats": [
+        {
+          "BlockIO": "2.57GB / 114MB",
+          "CPUPerc": "17.95%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "ID": "6ea5676ec791",
+          "MemPerc": "5.89%",
+          "MemUsage": "1.177GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "NetIO": "23.5MB / 1.13MB",
+          "PIDs": "238"
+        },
+        {
+          "BlockIO": "292MB / 55.2MB",
+          "CPUPerc": "213.70%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "ID": "6d1c72212717",
+          "MemPerc": "7.10%",
+          "MemUsage": "581.5MiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "NetIO": "1.57MB / 16.8MB",
+          "PIDs": "38"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T04:04:35.156671+00:00",
+      "stats": [
+        {
+          "BlockIO": "2.58GB / 125MB",
+          "CPUPerc": "2.58%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "ID": "6ea5676ec791",
+          "MemPerc": "5.88%",
+          "MemUsage": "1.176GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "NetIO": "26.4MB / 1.22MB",
+          "PIDs": "227"
+        },
+        {
+          "BlockIO": "316MB / 61.4MB",
+          "CPUPerc": "126.17%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "ID": "6d1c72212717",
+          "MemPerc": "7.57%",
+          "MemUsage": "619.7MiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "NetIO": "1.61MB / 18.5MB",
+          "PIDs": "38"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T04:06:35.282352+00:00",
+      "stats": [
+        {
+          "BlockIO": "2.59GB / 132MB",
+          "CPUPerc": "3.90%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "ID": "6ea5676ec791",
+          "MemPerc": "5.83%",
+          "MemUsage": "1.167GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "NetIO": "28.1MB / 1.26MB",
+          "PIDs": "195"
+        },
+        {
+          "BlockIO": "341MB / 66.9MB",
+          "CPUPerc": "114.66%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "ID": "6d1c72212717",
+          "MemPerc": "7.94%",
+          "MemUsage": "650.3MiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "NetIO": "1.65MB / 20.1MB",
+          "PIDs": "38"
+        }
+      ]
+    }
+  ]
+}

@@ -69,6 +69,7 @@ class ExecutionBundles:
                 w3_entry_version="w3-entry-v6" if v6 else "w3-entry-v5",
                 w3_research_scope="d1-d2.v1" if v6 else "legacy",
                 w3_citation_scope_version="loaded-events.v1",
+                **({"w3_harness_profile": "w3-lean-v2"} if trade_only and v6 else {}),
                 w3_trade_schema=trade_schema,
                 w3_trade_schema_hash=digest(trade_schema),
                 w3_operations_schema=operations_schema,

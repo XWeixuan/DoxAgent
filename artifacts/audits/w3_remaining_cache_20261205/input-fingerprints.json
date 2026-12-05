@@ -1,0 +1,3424 @@
+[
+  {
+    "thread_id": "01a242b2-290f-7bc0-a8c7-8e4841033189",
+    "ticker": "COIN",
+    "at": "2026-12-04T20:15:04.254410Z",
+    "message_id": "msg_01a242b2-34b1-76a0-a591-3aa8f57d92f4",
+    "message_chars": 14333,
+    "message_hash": "ab3f4e7ec53559a89987c7bd21621e0b21515a10f88c356d442daaaa60873002",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "77486c5b5e8e4baa3e030f216ad77494c59c5a58b4e4adcce9034ac111971773",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "8cc5c46bbf651c36068e4c69c6e6a756a5040c10a46516ba1ffb10b1ac7d2c23",
+        "chars": 9762
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "06e7a16d268ce04ed0cf2a674c4a2e1e4f95a2057607c54a603a647bb7874284",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "365d0bbd3c16668cbffe262b39726d91909c2cea125597c04a2115408151643a",
+        "chars": 3767
+      },
+      "w1": {
+        "sha256": "4cffd0812005a42728edb4764e157c2eeea97049f214772b1ac6a479ef1e0785",
+        "chars": 254
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242b2-290f-7bc0-a8c7-8e4841033189",
+      "session_id": "01a242b2-290f-7bc0-a8c7-8e4841033189",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242b2-208d-7543-b167-30cdc7e0172b",
+    "ticker": "INTC",
+    "at": "2026-12-04T20:23:25.430404Z",
+    "message_id": "msg_01a242b9-da07-7c81-be46-249026e59f9c",
+    "message_chars": 6039,
+    "message_hash": "f1c603aa83ef2f947435da621e745bdedde47f814b1f4ad715e275827ab9e953",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "1881a3a2c0fdd2caf6338e3aaf189eefce5ce709e2068031aa19130b89826bc0",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "05f6031effe11663644bf69032fe5eb6605e5a3ebb4824aaf450f59c07d7549b",
+        "chars": 3052
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "88b2df5ee4bc72aea637e2801b6d9a37c249017faa5c8f16686fb1382f8bd9d9",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "7f6167406157a199c6ef182789d11b7fc5f70777d939a98344fc6396a3a83ca2",
+        "chars": 1369
+      },
+      "w1": {
+        "sha256": "33ac6ff52e2b979b90a3ba65764af5a112c6ef0d9816ed164bc351bb39ff52cf",
+        "chars": 1068
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242b2-208d-7543-b167-30cdc7e0172b",
+      "session_id": "01a242b2-208d-7543-b167-30cdc7e0172b",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242b2-16bb-74f0-a19f-975b3ba32513",
+    "ticker": "COIN",
+    "at": "2026-12-04T20:24:27.626286Z",
+    "message_id": "msg_01a242ba-cd04-7d02-aef6-50abb9378c99",
+    "message_chars": 17483,
+    "message_hash": "11ea80b27ed951a9e228e22aeb7b75709a0f199a66bb98326af84bd75d492956",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "77486c5b5e8e4baa3e030f216ad77494c59c5a58b4e4adcce9034ac111971773",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "8cc5c46bbf651c36068e4c69c6e6a756a5040c10a46516ba1ffb10b1ac7d2c23",
+        "chars": 9762
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "7aa6e2e454197126d3c2c9d8b8be510c3165445a7ec5a7e45821dbb46c555d9f",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "2ff21e50f850203788026ba0e64819eae8f1bfe8a1010ffe33562467f113c1c5",
+        "chars": 2816
+      },
+      "w1": {
+        "sha256": "f7df6b338e699d9acf00becc679c93ffd0af98814040fcc304ff7d54539f502c",
+        "chars": 4355
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242b2-16bb-74f0-a19f-975b3ba32513",
+      "session_id": "01a242b2-16bb-74f0-a19f-975b3ba32513",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242ba-d352-7633-8999-c05131736be0",
+    "ticker": "SNOW",
+    "at": "2026-12-04T20:27:46.435884Z",
+    "message_id": "msg_01a242bd-d6ac-7422-8e9b-511b517e380b",
+    "message_chars": 36272,
+    "message_hash": "d179dfc386b9e8487bbb0dba91f9efee91317ad31e34957a9f082b865f9528cc",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "7adc3d7c3b050f44cbc6d984d39385eb88a1ed541561d09d97f4047d80bd7dcd",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "d0f0b2b83081186bf5aec5a162da200a5ac231e5e4834e27ac9ca4dda24046b0",
+        "chars": 13316
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "8e79180a321e86d57f872bda1bab9f403c360e21336acb7390a306639f0a551a",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "33942f11174890328a193bb915f7b2127ab4950978a5e5245c0b0648ad6abbe7",
+        "chars": 9368
+      },
+      "w1": {
+        "sha256": "b046a73a7e61dff2c404595f8a638f4dc0a5a5b25788dbc68b5b454f7f0053d4",
+        "chars": 13038
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242ba-d352-7633-8999-c05131736be0",
+      "session_id": "01a242ba-d352-7633-8999-c05131736be0",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242b2-3523-7462-9476-e956d57a472a",
+    "ticker": "COIN",
+    "at": "2026-12-04T20:35:09.390305Z",
+    "message_id": "msg_01a242c4-97e9-7101-9211-e9137bb04302",
+    "message_chars": 18402,
+    "message_hash": "139aa42f7fb6084d2703bb53362d51014a04fab9f95110b68e3c1d74f560fdcd",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "77486c5b5e8e4baa3e030f216ad77494c59c5a58b4e4adcce9034ac111971773",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "8cc5c46bbf651c36068e4c69c6e6a756a5040c10a46516ba1ffb10b1ac7d2c23",
+        "chars": 9762
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "f058cd389dca7d787ff794fb993876eee18687d3391c301ed34b2154681cbaa8",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "ee86c68ec99ef905c703edc93b3ff91d11b29e69f4a5f972db2558dc488ce497",
+        "chars": 7842
+      },
+      "w1": {
+        "sha256": "b0a342c3d1b02336bdd7f54ac17c963f2118b9a6c3d0d6b8af08ce986e110043",
+        "chars": 248
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242b2-3523-7462-9476-e956d57a472a",
+      "session_id": "01a242b2-3523-7462-9476-e956d57a472a",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242c6-adf6-7f92-abf9-871f0f644758",
+    "ticker": "COIN",
+    "at": "2026-12-04T20:38:20.086847Z",
+    "message_id": "msg_01a242c7-80d0-7850-a87f-5f015da86ce5",
+    "message_chars": 13991,
+    "message_hash": "39bba219e34b1f1c14b1780e17fe638805a2d5e5528a274232e1e4cd3ee18dc0",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "77486c5b5e8e4baa3e030f216ad77494c59c5a58b4e4adcce9034ac111971773",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "8cc5c46bbf651c36068e4c69c6e6a756a5040c10a46516ba1ffb10b1ac7d2c23",
+        "chars": 9762
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "19451988ba06a2e6102649e7c73b43f7276d0ccf97f6ecf473146465d6a5c8ff",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "fd6ca42ec749c9362d2d133c35d0422ae72bf3912a95443c6b92202a532cf39c",
+        "chars": 3361
+      },
+      "w1": {
+        "sha256": "49d081a000cbf6bb8d7f5072394d6edcc1557cb3a3103aadd2826604f084a53a",
+        "chars": 318
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242c6-adf6-7f92-abf9-871f0f644758",
+      "session_id": "01a242c6-adf6-7f92-abf9-871f0f644758",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242c6-8816-7773-8bbf-04acac811996",
+    "ticker": "MU",
+    "at": "2026-12-04T20:41:45.456005Z",
+    "message_id": "msg_01a242ca-a311-76a1-bf71-15f773218fbc",
+    "message_chars": 12400,
+    "message_hash": "79946ae6717df6096780ceba09e54e459c81b9598c67962d36aa6e591fc57afe",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "8ee7f9fda683eae4776674b3020e803dbf8f8409968a4b7d5be67e681b371d8d",
+        "chars": 4
+      },
+      "pins": {
+        "sha256": "b420238564a9ee6e4224d74cea52c4010755def2414937981b280c8ac533273f",
+        "chars": 8723
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "cf072b2c712bdb5789be3c929f44c8ae81f8efeb42bf9895e240f3ca84221281",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "cd480260bbb74b018c6cbab0b62a15afd15b66141d9cf31362a9bd6b2b305367",
+        "chars": 2927
+      },
+      "w1": {
+        "sha256": "5679c040ab49d86982244506894b5c8564ff29e23bea845c1fe6576c4a511357",
+        "chars": 202
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242c6-8816-7773-8bbf-04acac811996",
+      "session_id": "01a242c6-8816-7773-8bbf-04acac811996",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242ca-a88d-7d12-9dbb-fd6891838b9c",
+    "ticker": "RKLB",
+    "at": "2026-12-04T20:42:57.220276Z",
+    "message_id": "msg_01a242cb-bb78-7043-9856-3289473fd027",
+    "message_chars": 14744,
+    "message_hash": "fc3d7d1ffdfab9b37cdb85281ac2a38c73c892d0706f130632508386bb055caf",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "f40f36f93e40b592f6c43e059190a18117fdc83ed88bf7b8972551e144374c0f",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "528873be9a91789d2d7d6ba5ec7cccfcbfa49b336c4c65e4cc2210117f328398",
+        "chars": 7342
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "d7fdbde5d32580781584b2b3fa02819c04bfca01b07899120204065d0839b116",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "cfb6045831e3ac664de1c2142f8e5b8598fa2a69e78b9f0596dc6bc54b3477d6",
+        "chars": 5727
+      },
+      "w1": {
+        "sha256": "32f442e070c33c0a73809c47da69274554c7a37f116f39c986af849962949ec8",
+        "chars": 1125
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242ca-a88d-7d12-9dbb-fd6891838b9c",
+      "session_id": "01a242ca-a88d-7d12-9dbb-fd6891838b9c",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242c6-b79b-7151-b83b-335f4880c1ab",
+    "ticker": "SNOW",
+    "at": "2026-12-04T20:44:45.417135Z",
+    "message_id": "msg_01a242cd-6223-7cc1-87b4-c4740f134c26",
+    "message_chars": 23598,
+    "message_hash": "a5cb7966ff2ae83fea10c3bbf0a0f055135274b50f926e24cbe043f17ab16a98",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "7adc3d7c3b050f44cbc6d984d39385eb88a1ed541561d09d97f4047d80bd7dcd",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "95166f2e14d8e9d67fdcff5aa9d8443ab04d60eb0f62239352651f5bcf457a86",
+        "chars": 22063
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "c9bb2d00772421edd0f709d03260c0c6e042e337df4728c20e61b9280ce86baf",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "7f8c4b680292393346924e57aef54d77268097f21cc6333daa7526842d6e92ab",
+        "chars": 807
+      },
+      "w1": {
+        "sha256": "c53bbff96fc71d4a0e90395d9e75163ecdbad5224acbad110ae2a036b6d0d25b",
+        "chars": 178
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242c6-b79b-7151-b83b-335f4880c1ab",
+      "session_id": "01a242c6-b79b-7151-b83b-335f4880c1ab",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242c6-9b4f-74e3-9925-dbeaf9c5cebd",
+    "ticker": "COIN",
+    "at": "2026-12-04T20:50:40.693201Z",
+    "message_id": "msg_01a242d2-cde9-7151-9142-d1ba15a7df3f",
+    "message_chars": 10895,
+    "message_hash": "8827d303695e3967efd41c1ef3f4d8781cca89594aafdf5a9b3dfb45c7800a81",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "77486c5b5e8e4baa3e030f216ad77494c59c5a58b4e4adcce9034ac111971773",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "8cc5c46bbf651c36068e4c69c6e6a756a5040c10a46516ba1ffb10b1ac7d2c23",
+        "chars": 9762
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "be8096e0fab61741ded858bca68f2c78a74b3e37705a267080ad853875ea5e35",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "d732472b167f255b7e439a593d54ca17d61388981373c2945957eb93c44238ae",
+        "chars": 404
+      },
+      "w1": {
+        "sha256": "fc4f711f2785aa124afbe0535d060a1d2a3ec48e51f8408ff2493f107c455bb7",
+        "chars": 179
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242c6-9b4f-74e3-9925-dbeaf9c5cebd",
+      "session_id": "01a242c6-9b4f-74e3-9925-dbeaf9c5cebd",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242d2-d436-7903-88e0-a52209d01f5f",
+    "ticker": "IONQ",
+    "at": "2026-12-04T20:51:01.061805Z",
+    "message_id": "msg_01a242d3-1d72-7442-9826-d9ac03dbab49",
+    "message_chars": 16333,
+    "message_hash": "397e75653a07f88e017fddfe182df08b993aae9bfffb8f64a4221bf1b0a5e6d3",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "ef67b8168cba34cb3f93ff548a0a0a9a2dcd1766e23292e1129208c0091f6590",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "bbfad6df1d01925226d75c73cefa6295adce76c3eb37ae8a7fed7ccb7727b812",
+        "chars": 12105
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "107c88b4736de807be2bd87f974b2a2c237cba64aa56e321d9b495ff9070e827",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "f033fee508e0483db53075f38d3911695db5bc669f18a74628a1f1e556598aed",
+        "chars": 2100
+      },
+      "w1": {
+        "sha256": "d9009d9c09a0078527f2d47fc961b8616ef498f9ed58f953b63bfd099722b2f0",
+        "chars": 1578
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242d2-d436-7903-88e0-a52209d01f5f",
+      "session_id": "01a242d2-d436-7903-88e0-a52209d01f5f",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242d3-22b0-7943-a0fc-cd58ee035e47",
+    "ticker": "XENE",
+    "at": "2026-12-04T21:01:59.791141Z",
+    "message_id": "msg_01a242dd-2ae7-7340-9c7d-c5e5f75dbf54",
+    "message_chars": 19338,
+    "message_hash": "7e9e048570178b3327b4664a777976e4cef0b031f43a43f504ffcab467d027dc",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "c25367571117ad7c4967be8a47990ed75f1675238962e27ce5eda718ca75c75b",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "ab471ae695afdcf503382349de21b3bfcba5496a7f4727b2b0aa2bbe7870c15f",
+        "chars": 15180
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "92a17c1ef1241d499516f1b381374d9900d3a0d6ed51a5376d49766270582889",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "4aecd06204234f84203f85ae7d0302ed60242fecf2c4a65ca9e0f1fa25ad7b48",
+        "chars": 3446
+      },
+      "w1": {
+        "sha256": "7542ee7706ff6866c22ad2447831e7fec61107a365a85b5ef39015190ad503c3",
+        "chars": 162
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242d3-22b0-7943-a0fc-cd58ee035e47",
+      "session_id": "01a242d3-22b0-7943-a0fc-cd58ee035e47",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242cd-695d-7ed3-9463-b12174f402ea",
+    "ticker": "ABSI",
+    "at": "2026-12-04T21:05:20.593663Z",
+    "message_id": "msg_01a242e0-3ae6-7d02-b42f-6bcc9581fdcc",
+    "message_chars": 5140,
+    "message_hash": "476d8d1378eb4b069f3d9264cf9aee18b2047fe62d2a5f5eaa0fa9daeec392c7",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "19512e78092c7eaf6530888ca79a5ef68edb27296e1015a8ce3e354696a3fb4c",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "f520c55bdb8940625ff615807c3844260add566aef45eeb3f3586f4fc93e97c0",
+        "chars": 36
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "5f156adbe141366c8bbea9d21598cc1a20a3a5e3304e542fc3922fb2428e4130",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "c977339476d0fb50e8ded660d5f5d8178ca90a8ffedd79d6c1190b8c387842dd",
+        "chars": 3448
+      },
+      "w1": {
+        "sha256": "935c0e534554ed4cc87dc5a8303fbe503ea2c2597e1c6e8099c294932677e039",
+        "chars": 1106
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242cd-695d-7ed3-9463-b12174f402ea",
+      "session_id": "01a242cd-695d-7ed3-9463-b12174f402ea",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242c6-90bd-7d91-a08f-fb3bc47c76fa",
+    "ticker": "COIN",
+    "at": "2026-12-04T21:07:19.802666Z",
+    "message_id": "msg_01a242e2-0cbc-7cd0-b03a-8c1c097601b4",
+    "message_chars": 8398,
+    "message_hash": "b486d4ffd14c0d413d1fb1aa7ef83195e2f42510579aeaeb3eee12176509eadc",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "77486c5b5e8e4baa3e030f216ad77494c59c5a58b4e4adcce9034ac111971773",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "05642de74e12ed3847b9d241692cf92bf1d64984e5f71ad75b91ae725746a87e",
+        "chars": 4218
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "a4746fc4bb3d2fd1e672ae5fbd99e5d2604a6310b7b505041e33069cf458b583",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "34230f307c3e6494eaa828007ce3069b7b4d979d31067b27fcc59b95ce5eb3ab",
+        "chars": 3385
+      },
+      "w1": {
+        "sha256": "e0dbb08f579b32e6be82a99d2f085d22cd393aa8812f98dd4b869c5ae0f283aa",
+        "chars": 245
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242c6-90bd-7d91-a08f-fb3bc47c76fa",
+      "session_id": "01a242c6-90bd-7d91-a08f-fb3bc47c76fa",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242e2-129a-7d63-a9af-38746af90969",
+    "ticker": "CEG",
+    "at": "2026-12-04T21:15:47.105203Z",
+    "message_id": "msg_01a242e9-ca41-7c10-9a8b-d479cce178fc",
+    "message_chars": 18923,
+    "message_hash": "0da1bf5680568dfe75e0491ae41247604ff71ddba20ed44c7ee513768bcd04b3",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "b4cdd2e349a3f9e94ccf73926f0925b048ca2f0b91c451e8aed5f16979c2df59",
+        "chars": 5
+      },
+      "pins": {
+        "sha256": "5b5d5ba8e3a2cd800fd99af1ee2b95026742845c793ba0cbd3f9aa275c96df60",
+        "chars": 3584
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "8a806b91cfa827c8e3aa7193cc55649acb367dfa1c05565d84c2766841f599f4",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "48ff9eb73c95a6782a00fb290db3836134a7872222ddaeef51be3cc88d694f5d",
+        "chars": 11968
+      },
+      "w1": {
+        "sha256": "b52039d3bc20898b7679e01b83ced46ad97bf409d99c4ba10006ce4a2ac68536",
+        "chars": 2822
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242e2-129a-7d63-a9af-38746af90969",
+      "session_id": "01a242e2-129a-7d63-a9af-38746af90969",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242c7-862f-79a2-9e6d-f00b176b881b",
+    "ticker": "INTC",
+    "at": "2026-12-04T21:15:47.423665Z",
+    "message_id": "msg_01a242e9-cbf6-7582-a2be-d128e6e4ce25",
+    "message_chars": 16441,
+    "message_hash": "c5be4b59a4de8a6ca2b491810444a34491b3fbb7b9b78f937242099f8ead8b4d",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "1881a3a2c0fdd2caf6338e3aaf189eefce5ce709e2068031aa19130b89826bc0",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "19b002b8b9ce863ec56027248f4b51ba5b4831be2b8e0d39f95b289642e78256",
+        "chars": 3586
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "65ea5543113d92cab2d4e566b6afeafdcf51e58ca24b98e29edd2686a785872e",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "48ff9eb73c95a6782a00fb290db3836134a7872222ddaeef51be3cc88d694f5d",
+        "chars": 11968
+      },
+      "w1": {
+        "sha256": "25d2e894e76b05bab8224a07e963f507967229256714cdbb9802f391a358c485",
+        "chars": 337
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242c7-862f-79a2-9e6d-f00b176b881b",
+      "session_id": "01a242c7-862f-79a2-9e6d-f00b176b881b",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242e0-3f3a-7583-98d5-f092bd19a003",
+    "ticker": "MU",
+    "at": "2026-12-04T21:15:48.635574Z",
+    "message_id": "msg_01a242e9-d077-75b2-9a24-51341cefe915",
+    "message_chars": 21570,
+    "message_hash": "09e07486472a88ff9ac8d1b6169b6a891fe7a4dda4f7fa49feafe115a008260a",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "8ee7f9fda683eae4776674b3020e803dbf8f8409968a4b7d5be67e681b371d8d",
+        "chars": 4
+      },
+      "pins": {
+        "sha256": "b420238564a9ee6e4224d74cea52c4010755def2414937981b280c8ac533273f",
+        "chars": 8723
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "025f04c2f0c434ff6a8c225a4a3a99f86fe5349b4547ddcfd11a6ed20483dd9e",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "48ff9eb73c95a6782a00fb290db3836134a7872222ddaeef51be3cc88d694f5d",
+        "chars": 11968
+      },
+      "w1": {
+        "sha256": "94477273d41bea3a8f02e3dd436fd7579d267610cc8dc14cc8a897a938828c0b",
+        "chars": 331
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242e0-3f3a-7583-98d5-f092bd19a003",
+      "session_id": "01a242e0-3f3a-7583-98d5-f092bd19a003",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242cb-c094-7850-be52-946b9a3994c0",
+    "ticker": "COHR",
+    "at": "2026-12-04T21:15:49.177730Z",
+    "message_id": "msg_01a242e9-d3c3-7510-b2ac-61f3a4f65ee8",
+    "message_chars": 20231,
+    "message_hash": "b97a29d49daaea405a5b0db4a9ab6c34329e5de247f01901ba8814b1e4237886",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "07169346fc9e6f23ec0b64f6fb1ba61b2972b8cb3bb131199304604771ee9e88",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "d60710b6e315536ebd6622890f8ce8292f1a7227a2febd1bedcd1844dd9509d6",
+        "chars": 7492
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "262c7889d65fc204cc25187d739dadc0401c219efd7c48caad49d74e02aafc57",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "48ff9eb73c95a6782a00fb290db3836134a7872222ddaeef51be3cc88d694f5d",
+        "chars": 11968
+      },
+      "w1": {
+        "sha256": "2292423dd87224a0b32991b5a764142b4e5afcfcdcd281496a3c5a6a7f08760c",
+        "chars": 221
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242cb-c094-7850-be52-946b9a3994c0",
+      "session_id": "01a242cb-c094-7850-be52-946b9a3994c0",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242e9-cfd9-7a51-8962-f484eb5ee6ae",
+    "ticker": "BE",
+    "at": "2026-12-04T21:15:50.944453Z",
+    "message_id": "msg_01a242e9-d9c5-70e3-bf7c-843ee7ebf261",
+    "message_chars": 17053,
+    "message_hash": "e5397514c036b9aff2867dbb246b6fa3c29a7342ab61e1343bc19be4e4f8ba8c",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "e8a6cb7c2cee4c1aa6169a3dc9bd923a7c075342b8a6e9acbbc4e8a6a7061ea5",
+        "chars": 4
+      },
+      "pins": {
+        "sha256": "c39a7fcb402704c37e508cf80a25054292afaf7a638d7ab450989ac43cc35c38",
+        "chars": 4212
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "5953fbd54480d25997c899665387b2ceebfa75b479767ebae5b61af9f380c243",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "48ff9eb73c95a6782a00fb290db3836134a7872222ddaeef51be3cc88d694f5d",
+        "chars": 11968
+      },
+      "w1": {
+        "sha256": "77f85e190086356f249e5c303398b5199df235afdb54be1e5ff1ca17c386672d",
+        "chars": 325
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242e9-cfd9-7a51-8962-f484eb5ee6ae",
+      "session_id": "01a242e9-cfd9-7a51-8962-f484eb5ee6ae",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242dd-2ffc-74c1-9dfa-11f347e8a5e4",
+    "ticker": "NBIS",
+    "at": "2026-12-04T21:15:51.332025Z",
+    "message_id": "msg_01a242e9-db49-7c81-81d8-ce8a7f8322e9",
+    "message_chars": 18222,
+    "message_hash": "a1466b6b566dfbb9bbe954ab5772175830f0e0f18464de920a0000d1538c4483",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "94572f0b6edf1c68ddec49b178d529a97f2c855fd537e579535f82aa0de7faa3",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "64010650a3220ee00ab18c18f32dc3643973d5b007f1fa54ae4fd3d35b12ff55",
+        "chars": 3561
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "cc704e510ac9ea3f01dc3224b1b007d2ece7e25bf7672e7936f5bc234e9af80b",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "48ff9eb73c95a6782a00fb290db3836134a7872222ddaeef51be3cc88d694f5d",
+        "chars": 11968
+      },
+      "w1": {
+        "sha256": "7f96c01497dd980cb970b555e1c7d9c5443e3b09e1288205c90617cb26b7908d",
+        "chars": 2143
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242dd-2ffc-74c1-9dfa-11f347e8a5e4",
+      "session_id": "01a242dd-2ffc-74c1-9dfa-11f347e8a5e4",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242e9-edd8-7840-96c9-875b1c48fe6e",
+    "ticker": "NBIS",
+    "at": "2026-12-04T21:20:18.768413Z",
+    "message_id": "msg_01a242ed-ef70-7c03-bca9-efe3cad306d7",
+    "message_chars": 8629,
+    "message_hash": "d62c1b493e95deff2422b27229bf8937d3219553837bb6e0e3289cec035103fa",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "94572f0b6edf1c68ddec49b178d529a97f2c855fd537e579535f82aa0de7faa3",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "64010650a3220ee00ab18c18f32dc3643973d5b007f1fa54ae4fd3d35b12ff55",
+        "chars": 3561
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "084dd47512f04b04865e6a1e97e80c77be9db5a8ab446401814c25d21ff940ef",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "64f3b9da9eb7f8f3bd62fd4d5694a12c53c606293852e7fd43dbafa1ee26f204",
+        "chars": 4282
+      },
+      "w1": {
+        "sha256": "67001ec6992e96cb7d808683751c1207eaf66393d90ce60fb35c3547cd6fffdb",
+        "chars": 236
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242e9-edd8-7840-96c9-875b1c48fe6e",
+      "session_id": "01a242e9-edd8-7840-96c9-875b1c48fe6e",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242e9-e462-7123-aa4f-0a7a76e1015b",
+    "ticker": "USAR",
+    "at": "2026-12-04T21:20:46.307393Z",
+    "message_id": "msg_01a242ee-5b86-7611-ba33-aa994ba49211",
+    "message_chars": 15551,
+    "message_hash": "4ee9c0a0f84f88389f11524af7c48cc2c85a875bcf48726a12bb9478a9a64066",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "19827ca40de5d3c7d56e5b300669a6e8c4f50884dcb0d4fcb0d485f28141ecf8",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "2d3bdee35b3de7525c458ff6a3a6fd1200058b93c8102eba6850b054faed22f7",
+        "chars": 12400
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "ca05a151fefdc7103f6f6dae8114c6403e96dbedc65cfc8659dc551906a252d0",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "1ad1d091c757f9aa13606fd7c45fe2c7b52429232910beafcf1903b9daba6871",
+        "chars": 2447
+      },
+      "w1": {
+        "sha256": "6632c027692b9c5d0f931c89cd8b365e199b30096a1e5023018d2c7ae7a7047f",
+        "chars": 154
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242e9-e462-7123-aa4f-0a7a76e1015b",
+      "session_id": "01a242e9-e462-7123-aa4f-0a7a76e1015b",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242ea-0340-7910-aba1-1de7a3e844f9",
+    "ticker": "SNOW",
+    "at": "2026-12-04T21:21:06.126077Z",
+    "message_id": "msg_01a242ee-a88e-7893-b0e1-10edcf45add4",
+    "message_chars": 33014,
+    "message_hash": "3b1b401255b5748b624df726a333c5bb7e1293094d767b9c85fbc928b0a0070f",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "7adc3d7c3b050f44cbc6d984d39385eb88a1ed541561d09d97f4047d80bd7dcd",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "95166f2e14d8e9d67fdcff5aa9d8443ab04d60eb0f62239352651f5bcf457a86",
+        "chars": 22063
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "d4ac7334d123137a5f60b8ebc7160961a430a2b88e71ab06a7a043a60eda2d4a",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "d45d8e565daf1bf67bb3831caaf0013ee857bfe7f75d0899be9f85fc30385d08",
+        "chars": 10216
+      },
+      "w1": {
+        "sha256": "45eaaa238c6ca78a545a6310db7d0447045a0808d2254f96982822e4766e0543",
+        "chars": 185
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242ea-0340-7910-aba1-1de7a3e844f9",
+      "session_id": "01a242ea-0340-7910-aba1-1de7a3e844f9",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242e9-da8e-7fc0-9f87-fb8836f55858",
+    "ticker": "CEG",
+    "at": "2026-12-04T21:25:02.138650Z",
+    "message_id": "msg_01a242f2-42a2-7841-a270-7ff0fa818b79",
+    "message_chars": 20356,
+    "message_hash": "2d8aeacd02e56b666e447066ac81544d1d58455bedf5cc9fe0afad36ffaac4f1",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "b4cdd2e349a3f9e94ccf73926f0925b048ca2f0b91c451e8aed5f16979c2df59",
+        "chars": 5
+      },
+      "pins": {
+        "sha256": "b77083d70ff7812bae1ad41c013e35548119fd0276dd47242ba5781585aa22a4",
+        "chars": 15628
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "039e5ba033d4b43eba8f375b41f7deae5918c02007df498e4f812d3be7b901e3",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "46b1935a8e8aaf593f8fa3048c590a6c3ae3744c44c93bc5bafa6b62663e551b",
+        "chars": 3995
+      },
+      "w1": {
+        "sha256": "40a752311a0aa1f4a3a74364e4a6be8ebafa73fee7636d36f412f637f124fede",
+        "chars": 184
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242e9-da8e-7fc0-9f87-fb8836f55858",
+      "session_id": "01a242e9-da8e-7fc0-9f87-fb8836f55858",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242f2-4882-71f3-b8cb-a3f28d69094f",
+    "ticker": "SNOW",
+    "at": "2026-12-04T21:25:20.026222Z",
+    "message_id": "msg_01a242f2-883e-77f0-84f1-dcd0dab83cad",
+    "message_chars": 23600,
+    "message_hash": "aa8ce3dae860a5ffa9aaf42ba11e864d221cbfc421538d83cac366dec2e1b217",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "7adc3d7c3b050f44cbc6d984d39385eb88a1ed541561d09d97f4047d80bd7dcd",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "95166f2e14d8e9d67fdcff5aa9d8443ab04d60eb0f62239352651f5bcf457a86",
+        "chars": 22063
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "362d0cc87d7aa91e2f290e0d87eb86cc043d2d2e8b5f17aa92f227ae75bd584c",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "f146dd3ca8a9a78109e39a0e527b83a56c2f97c7e14f22e0a2459f7a7a70e4ee",
+        "chars": 809
+      },
+      "w1": {
+        "sha256": "d073df8231ffe772653028efe2edb4265ad0d7a082254b0253e5b352c9dc04a3",
+        "chars": 178
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242f2-4882-71f3-b8cb-a3f28d69094f",
+      "session_id": "01a242f2-4882-71f3-b8cb-a3f28d69094f",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242f2-8d1c-77d1-9972-f8a867fd3cb3",
+    "ticker": "INTC",
+    "at": "2026-12-04T21:25:37.889848Z",
+    "message_id": "msg_01a242f2-ce45-7be1-addf-7f0b61c777b5",
+    "message_chars": 5896,
+    "message_hash": "e8deb1ecc4d91180b27e70fa927434be7b373178c86d9191ac0a8527b4ea7a2c",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "1881a3a2c0fdd2caf6338e3aaf189eefce5ce709e2068031aa19130b89826bc0",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "19b002b8b9ce863ec56027248f4b51ba5b4831be2b8e0d39f95b289642e78256",
+        "chars": 3586
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "fddc206acf6fbe8c6c85f1aa68051cadee8e8c826e75a534e52621a15a86f110",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "3a9b192b70e05530226e06705ed1d7e8372aa879685f444e5b6d4f14f37a4e57",
+        "chars": 1489
+      },
+      "w1": {
+        "sha256": "85e6eeea9c64f68c823edc50ba09ea781f5a457813fce16d19408773a8da0fd5",
+        "chars": 271
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242f2-8d1c-77d1-9972-f8a867fd3cb3",
+      "session_id": "01a242f2-8d1c-77d1-9972-f8a867fd3cb3",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242ee-ae8e-7511-bb99-001a88ec6fbe",
+    "ticker": "BE",
+    "at": "2026-12-04T21:29:52.333327Z",
+    "message_id": "msg_01a242f6-b038-7281-9e7b-0b9daa6827ef",
+    "message_chars": 15029,
+    "message_hash": "4e3e65b7d22af257e0b5648af42dafe7b3f4662c0fa3a83a578710285992cb28",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "e8a6cb7c2cee4c1aa6169a3dc9bd923a7c075342b8a6e9acbbc4e8a6a7061ea5",
+        "chars": 4
+      },
+      "pins": {
+        "sha256": "c39a7fcb402704c37e508cf80a25054292afaf7a638d7ab450989ac43cc35c38",
+        "chars": 4212
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "286c6bc84b922fbc78f58165bdd6f3d9cb85a1dce22ca188c1486ffb90130d08",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "fcac43c8a5fa294695421a537de7eb7269a971b6e2f6694d5c673f1b17a5d5a4",
+        "chars": 9986
+      },
+      "w1": {
+        "sha256": "a577424d71d74c01a4134b960f88653973be567491be51e3623d0ddd0ab138ec",
+        "chars": 283
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242ee-ae8e-7511-bb99-001a88ec6fbe",
+      "session_id": "01a242ee-ae8e-7511-bb99-001a88ec6fbe",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242f6-b4d2-7df2-a039-c031719172e7",
+    "ticker": "INTC",
+    "at": "2026-12-04T21:33:23.137994Z",
+    "message_id": "msg_01a242f9-e771-7e01-8e96-6b3181830a2d",
+    "message_chars": 5405,
+    "message_hash": "ca2b96ab503f5569090383a8f919f5c0c04d0d1846e12d79834b8c7ead6fb690",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "1881a3a2c0fdd2caf6338e3aaf189eefce5ce709e2068031aa19130b89826bc0",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "19b002b8b9ce863ec56027248f4b51ba5b4831be2b8e0d39f95b289642e78256",
+        "chars": 3586
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "072cc45331dd45e23eacafae9643e2b9b4f7389212103d8ebf5971280862b57d",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "e8488020302e5f2cc61d37015f3490bbd7a3eeb3a5f0300db710094b41f8cb44",
+        "chars": 1035
+      },
+      "w1": {
+        "sha256": "abeee2bd082ce64469fb4995623fa03e333e12c3cecf638cafbf2da025c7d7e7",
+        "chars": 234
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242f6-b4d2-7df2-a039-c031719172e7",
+      "session_id": "01a242f6-b4d2-7df2-a039-c031719172e7",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242f9-ebeb-7b10-86f2-37baa16203d0",
+    "ticker": "INTC",
+    "at": "2026-12-04T21:33:30.637482Z",
+    "message_id": "msg_01a242fa-049d-73b1-b40b-740a44fdf688",
+    "message_chars": 5375,
+    "message_hash": "3f09feddeccbd3caf1f4f7f766565a4face9b510efa3bced4f74ded47ffa73d3",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "1881a3a2c0fdd2caf6338e3aaf189eefce5ce709e2068031aa19130b89826bc0",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "19b002b8b9ce863ec56027248f4b51ba5b4831be2b8e0d39f95b289642e78256",
+        "chars": 3586
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "a5134f503ecd6b8d87926334401b28c5eb0ec5d671d549d140d063e46f17d395",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "72bb314433df1bed180a606e7ceaebbbe8ddefa0f6929f8cdc072e04e234c7c0",
+        "chars": 1011
+      },
+      "w1": {
+        "sha256": "3646c597a160e2673b14f33acbea3e3986edb9e5c4ac499c45c4da0f69d7d984",
+        "chars": 228
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242f9-ebeb-7b10-86f2-37baa16203d0",
+      "session_id": "01a242f9-ebeb-7b10-86f2-37baa16203d0",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242fa-0a24-7333-82b8-afefd69b7730",
+    "ticker": "INTC",
+    "at": "2026-12-04T21:33:35.110552Z",
+    "message_id": "msg_01a242fa-16b3-7212-a5de-c9da05f7d901",
+    "message_chars": 5337,
+    "message_hash": "c59edac8e81ffb34a9e6f1f368c9a602a33c174ba2557fb2c8c12fd4bb67f73e",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "1881a3a2c0fdd2caf6338e3aaf189eefce5ce709e2068031aa19130b89826bc0",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "19b002b8b9ce863ec56027248f4b51ba5b4831be2b8e0d39f95b289642e78256",
+        "chars": 3586
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "7fc309c78f1488393646fbbdb67a46ad0b8e0cd6fd7e803d83cdfa06d7bca945",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "1f3952173168485d30f2c3b7a9dad31bcfec54a18fa7063493dc0ca60a6e4abd",
+        "chars": 960
+      },
+      "w1": {
+        "sha256": "10371c61388a85a30bc6cc1c628cc2e90751932bf075a7b84ff63fb9bc01d2fa",
+        "chars": 241
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242fa-0a24-7333-82b8-afefd69b7730",
+      "session_id": "01a242fa-0a24-7333-82b8-afefd69b7730",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242f2-d320-75f3-bd06-c717bf556c8e",
+    "ticker": "INTC",
+    "at": "2026-12-04T21:34:03.836857Z",
+    "message_id": "msg_01a242fa-869a-7091-886a-684c8e207cd5",
+    "message_chars": 9052,
+    "message_hash": "a66b6030d85ea94b240a5ce8615f6b497646b6c77d53bff1397f0532c26a1758",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "1881a3a2c0fdd2caf6338e3aaf189eefce5ce709e2068031aa19130b89826bc0",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "19b002b8b9ce863ec56027248f4b51ba5b4831be2b8e0d39f95b289642e78256",
+        "chars": 3586
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "2a1b50d858fd0b0983964c7622bd456846d3b5512f31b118c6753880bda5a789",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "615c8a4af44234b78aa805fd1b8584449299d3bf823651d28985540c20f52131",
+        "chars": 4685
+      },
+      "w1": {
+        "sha256": "ace4c9b5239dd401dc510cde166ebc4a346c05b2fc61d635eaf4adfe4c5fb865",
+        "chars": 231
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242f2-d320-75f3-bd06-c717bf556c8e",
+      "session_id": "01a242f2-d320-75f3-bd06-c717bf556c8e",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242ed-f4ae-7a02-b50c-1c9340f420ef",
+    "ticker": "CEG",
+    "at": "2026-12-04T21:35:02.734041Z",
+    "message_id": "msg_01a242fb-6c8c-7e01-b8e5-a2c8dc87c69c",
+    "message_chars": 16718,
+    "message_hash": "00e7166dcec3382596825104ce0052479cd095308907b4591a0d1ba6e16d49d6",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "b4cdd2e349a3f9e94ccf73926f0925b048ca2f0b91c451e8aed5f16979c2df59",
+        "chars": 5
+      },
+      "pins": {
+        "sha256": "b77083d70ff7812bae1ad41c013e35548119fd0276dd47242ba5781585aa22a4",
+        "chars": 15628
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "b5f24bb0263bad23b230d6b00df9aabde836249349171608357d0ce385651ad3",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "4c2ec8c88023b23c084830117f9752358678c4d43664640b6679c142a3c7afc9",
+        "chars": 395
+      },
+      "w1": {
+        "sha256": "0c8c124fc101b85344302aee914db5a56e2f19f1784d0e3d08518844cf661fa6",
+        "chars": 146
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242ed-f4ae-7a02-b50c-1c9340f420ef",
+      "session_id": "01a242ed-f4ae-7a02-b50c-1c9340f420ef",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242fb-71f8-7853-94e0-ff2c3b32b187",
+    "ticker": "CEG",
+    "at": "2026-12-04T21:35:27.203469Z",
+    "message_id": "msg_01a242fb-cc07-79d3-b538-eb556d5b64ab",
+    "message_chars": 18464,
+    "message_hash": "68a373c4aedbd71bac1f1bd9507ec8300a590dfb099f8586596cb278ba6815bd",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "b4cdd2e349a3f9e94ccf73926f0925b048ca2f0b91c451e8aed5f16979c2df59",
+        "chars": 5
+      },
+      "pins": {
+        "sha256": "b77083d70ff7812bae1ad41c013e35548119fd0276dd47242ba5781585aa22a4",
+        "chars": 15628
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "d7928458ca3df811a9187094a45a2c8ba983207c555f1a983810a85a25d10aab",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "67bc6348f6fbb5524b7b67f7db726f9bafb906718997ffaf400e188f7f1c78a7",
+        "chars": 881
+      },
+      "w1": {
+        "sha256": "32ffba280dfc84496100cf8251dbbd0e9695265eebdf25b164526cc7cc57e6c7",
+        "chars": 1406
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242fb-71f8-7853-94e0-ff2c3b32b187",
+      "session_id": "01a242fb-71f8-7853-94e0-ff2c3b32b187",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242fb-d1bb-79d2-b813-19456c50fca3",
+    "ticker": "INTC",
+    "at": "2026-12-04T21:37:16.894233Z",
+    "message_id": "msg_01a242fd-787d-7f52-8b23-0ec40d317398",
+    "message_chars": 7091,
+    "message_hash": "be8513b73dd239bf41fdb1acb5e9d9ad11833f4f24bf2f4ff4f68f4349f90157",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "1881a3a2c0fdd2caf6338e3aaf189eefce5ce709e2068031aa19130b89826bc0",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "19b002b8b9ce863ec56027248f4b51ba5b4831be2b8e0d39f95b289642e78256",
+        "chars": 3586
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "96d9766ced8a6767503a76417d34d7d81c69097b9172a97ec945ce4b3cf46644",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "2dd8fad961b48683d425dd511be3ed1458771b0df50e9910706ef85c8bc04756",
+        "chars": 1107
+      },
+      "w1": {
+        "sha256": "ee48890971e80c4160a3be0a23e346ca546d7e650a116d63e8969c9b3d762e63",
+        "chars": 1848
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242fb-d1bb-79d2-b813-19456c50fca3",
+      "session_id": "01a242fb-d1bb-79d2-b813-19456c50fca3",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242fa-1c18-7562-b4ed-9e5356458bbc",
+    "ticker": "COHR",
+    "at": "2026-12-04T21:37:18.620944Z",
+    "message_id": "msg_01a242fd-7f28-71b2-bc99-e87d50431361",
+    "message_chars": 11242,
+    "message_hash": "9cd2029df0003dbae7b4d4078aafee840b9d57f8bf1ff50df69600d93d5ed1b6",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "07169346fc9e6f23ec0b64f6fb1ba61b2972b8cb3bb131199304604771ee9e88",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "d60710b6e315536ebd6622890f8ce8292f1a7227a2febd1bedcd1844dd9509d6",
+        "chars": 7492
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "c264ecbbc52ed3beb62e5c5937f4c2fdf61f136e13f22b3a553cbba7ee1d06c1",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "2dd8fad961b48683d425dd511be3ed1458771b0df50e9910706ef85c8bc04756",
+        "chars": 1107
+      },
+      "w1": {
+        "sha256": "6ad9e49e2614a42ff464618a7756225ca36cc35e3b62f97ad9f530d340e48728",
+        "chars": 2093
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242fa-1c18-7562-b4ed-9e5356458bbc",
+      "session_id": "01a242fa-1c18-7562-b4ed-9e5356458bbc",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242e9-f947-7240-a87c-ffb533a230fe",
+    "ticker": "NBIS",
+    "at": "2026-12-04T21:37:19.402777Z",
+    "message_id": "msg_01a242fd-82c5-72c0-85ff-8c92f925ecc1",
+    "message_chars": 7978,
+    "message_hash": "7af071cbb51fcefd032c7550cec9e4feaeb52ce86da2c19ce46845353206421c",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "94572f0b6edf1c68ddec49b178d529a97f2c855fd537e579535f82aa0de7faa3",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "64010650a3220ee00ab18c18f32dc3643973d5b007f1fa54ae4fd3d35b12ff55",
+        "chars": 3561
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "c069cbee537a05da476ccbd7f66dacdf8ffb256a72da7d5e93e423a2e1e852ee",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "2dd8fad961b48683d425dd511be3ed1458771b0df50e9910706ef85c8bc04756",
+        "chars": 1107
+      },
+      "w1": {
+        "sha256": "b9a9f7d16d15a8ac5226b27859331626d8ce687702cdbe51b68486a344fbbcbc",
+        "chars": 2760
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242e9-f947-7240-a87c-ffb533a230fe",
+      "session_id": "01a242e9-f947-7240-a87c-ffb533a230fe",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242c6-a50d-7563-9550-75afdcc4c29d",
+    "ticker": "MU",
+    "at": "2026-12-04T21:37:19.744405Z",
+    "message_id": "msg_01a242fd-8407-7830-9789-6bce9c18f6f7",
+    "message_chars": 16861,
+    "message_hash": "981ab5d223abb53e591d1d3c93aebe679350556117cc5d1b2f4f2dc4a9caea18",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "8ee7f9fda683eae4776674b3020e803dbf8f8409968a4b7d5be67e681b371d8d",
+        "chars": 4
+      },
+      "pins": {
+        "sha256": "59bf042179da6af0f9a724c85d454a95fc06589c48f2e0cc9cf0ccc90b1b729a",
+        "chars": 13756
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "32c0b53f4c156c979f9d35bbd6d6fb811178afa07a489ccb622e405c10987c30",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "2dd8fad961b48683d425dd511be3ed1458771b0df50e9910706ef85c8bc04756",
+        "chars": 1107
+      },
+      "w1": {
+        "sha256": "cfc1f3489da844f10b3a659c84ce44b3af76c1f3d8faa9e5e1ca56ddb5f4a522",
+        "chars": 1450
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242c6-a50d-7563-9550-75afdcc4c29d",
+      "session_id": "01a242c6-a50d-7563-9550-75afdcc4c29d",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242fd-7ed6-7392-9597-f1d513f051e4",
+    "ticker": "BE",
+    "at": "2026-12-04T21:37:20.201277Z",
+    "message_id": "msg_01a242fd-887e-7372-94dd-655cb1c5235c",
+    "message_chars": 6067,
+    "message_hash": "34c90efc44d622b15c66b3980d38ee2937550511f7fe5c76639ebce21c4f091a",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "e8a6cb7c2cee4c1aa6169a3dc9bd923a7c075342b8a6e9acbbc4e8a6a7061ea5",
+        "chars": 4
+      },
+      "pins": {
+        "sha256": "c39a7fcb402704c37e508cf80a25054292afaf7a638d7ab450989ac43cc35c38",
+        "chars": 4212
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "852b287482a86f44b77cd73ba21d09d9048ad3eeb0952f6f28f195697efb68e6",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "2dd8fad961b48683d425dd511be3ed1458771b0df50e9910706ef85c8bc04756",
+        "chars": 1107
+      },
+      "w1": {
+        "sha256": "a3f2e9db2bb381d5b9520505fe10af21d817c3e96140483bf65dc31782129aa9",
+        "chars": 200
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242fd-7ed6-7392-9597-f1d513f051e4",
+      "session_id": "01a242fd-7ed6-7392-9597-f1d513f051e4",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242fd-9c9a-7850-a0b8-11e38721c05e",
+    "ticker": "SNOW",
+    "at": "2026-12-04T21:37:31.204234Z",
+    "message_id": "msg_01a242fd-b09f-7a03-b152-fcadd905c5e2",
+    "message_chars": 36313,
+    "message_hash": "2b94c8d83e1a4df9f4bf12abd298fd4ccac91ea5c06f272823192ada1c3f673f",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "7adc3d7c3b050f44cbc6d984d39385eb88a1ed541561d09d97f4047d80bd7dcd",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "95166f2e14d8e9d67fdcff5aa9d8443ab04d60eb0f62239352651f5bcf457a86",
+        "chars": 22063
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "e64b10c960a079ee368f7a5ce0f8df04306208267b41f4eb1ed1376e23022f9e",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "bc2e45088252468ad5401618ae7b9ffab61723e5f9c185fbe976720db6976eb0",
+        "chars": 3011
+      },
+      "w1": {
+        "sha256": "16da45dcfebef010a15ee67efe0d164714b7416a972baa5ab5ce731219e124f9",
+        "chars": 10689
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242fd-9c9a-7850-a0b8-11e38721c05e",
+      "session_id": "01a242fd-9c9a-7850-a0b8-11e38721c05e",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242fd-b68b-7693-acbb-2d32b4dd7eea",
+    "ticker": "ONDS",
+    "at": "2026-12-04T21:39:19.037837Z",
+    "message_id": "msg_01a242ff-55c5-7742-863c-81bafcf7097c",
+    "message_chars": 12985,
+    "message_hash": "bf6cd6f72fd2f72d9c18d47713a339c7d7c5750e9582575321e0580591cba8ff",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "fdba329b545e8fb4cd1bf2435be16c9dc84083566c42063acf3e67b2756a6596",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "9c8cae04332b9bb48f0df8bfcfc9b2fbbf33560dfae3576ed89e637b117a69a2",
+        "chars": 1561
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "42e7cb66f87532802af2e7c5418ca9d603d2dfb9a9e571b31dec158fdaa70554",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "cc758b94350624b76ae002ef2d0fbf6b391f5cfb9e5b434eea479da40d228ca0",
+        "chars": 10661
+      },
+      "w1": {
+        "sha256": "7aac0c7a78c87b63b6e9eb9aa43dfa20ff4a411cd562f4cab85b8217d763dae7",
+        "chars": 213
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242fd-b68b-7693-acbb-2d32b4dd7eea",
+      "session_id": "01a242fd-b68b-7693-acbb-2d32b4dd7eea",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242ff-5b5d-7832-a4e8-e725e63d83a3",
+    "ticker": "BE",
+    "at": "2026-12-04T21:41:06.581716Z",
+    "message_id": "msg_01a24300-fa27-7a03-979d-f6f0d08913ab",
+    "message_chars": 14379,
+    "message_hash": "4ed2fea3e22a5c0d8a60b79f98d6d38dd09b7886a0fddcb112cd222a6be5bfd5",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "e8a6cb7c2cee4c1aa6169a3dc9bd923a7c075342b8a6e9acbbc4e8a6a7061ea5",
+        "chars": 4
+      },
+      "pins": {
+        "sha256": "bffdb4160a01dd39c97d6cffc401f0115be58c8d36d6eb2e0697db1328c294ff",
+        "chars": 5393
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "5878327acd31b43aa2ac0788e98828dd553bfa682a08c6415d0c2b76bc311fd6",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "f1cf17650a5addbf24f44ef238117aa70bcc1a5a8a0ffc43bd66d148ab080852",
+        "chars": 6944
+      },
+      "w1": {
+        "sha256": "7f27a8726167a5876348fe30061a9e815f0ab462f4fa6619d989e37e1a940f59",
+        "chars": 1494
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242ff-5b5d-7832-a4e8-e725e63d83a3",
+      "session_id": "01a242ff-5b5d-7832-a4e8-e725e63d83a3",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a24300-ff0f-7a31-91d5-017c7abc4f25",
+    "ticker": "KOD",
+    "at": "2026-12-04T21:51:51.861980Z",
+    "message_id": "msg_01a2430a-d24e-7171-aef2-fea5a4c50068",
+    "message_chars": 47420,
+    "message_hash": "cd770cda29b47b3ceaf6014a613424a9a31688b8fd48d45f3fbaf8240b805011",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "a7da200844f904081127de74300d481e6387f9ddb9094a4a4f2e079f0ffecffa",
+        "chars": 5
+      },
+      "pins": {
+        "sha256": "a22b3bb86879ab38845070095881742dd2ce2d9f09a1882d21198fa913130a80",
+        "chars": 6210
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "fb463a187a4f21c007f1781e6f6f170e8baf4e48792c487ca250bb600bab2d49",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "fbb62316afc37ea452684830613657b477b91b0c24e254afc8b23b2c3e8c2ffc",
+        "chars": 40437
+      },
+      "w1": {
+        "sha256": "b03ee99f487509f4cf282d564d52c28d81c5932fc086272323fdac648f6dda6e",
+        "chars": 224
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a24300-ff0f-7a31-91d5-017c7abc4f25",
+      "session_id": "01a24300-ff0f-7a31-91d5-017c7abc4f25",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a2430a-d6b8-7eb3-8c77-1a7da3e13124",
+    "ticker": "COIN",
+    "at": "2026-12-04T21:53:22.972836Z",
+    "message_id": "msg_01a2430c-36e8-7eb0-8d1a-e90afc57bab8",
+    "message_chars": 10567,
+    "message_hash": "1178147edf4debb6a2dd01ce42d2cc105484d608c30a00dc4828d6e69cfa5177",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "77486c5b5e8e4baa3e030f216ad77494c59c5a58b4e4adcce9034ac111971773",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "05642de74e12ed3847b9d241692cf92bf1d64984e5f71ad75b91ae725746a87e",
+        "chars": 4218
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "121c3868acedc47de71b1cd503228fa3fb4a3ba21f1533a3f897b880af362f3a",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "b307bc6feaa47581c3aa72e4c28da68d60432dbbc42d790d8d88eb2e1b203559",
+        "chars": 5528
+      },
+      "w1": {
+        "sha256": "d0fb3e57f308ed0587e892fd2307df574fd7b84395b7a04cac7f33b45820a40c",
+        "chars": 271
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a2430a-d6b8-7eb3-8c77-1a7da3e13124",
+      "session_id": "01a2430a-d6b8-7eb3-8c77-1a7da3e13124",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242fd-91f1-7bd2-92df-d768c8715eda",
+    "ticker": "BE",
+    "at": "2026-12-04T21:53:25.046446Z",
+    "message_id": "msg_01a2430c-3ec3-71f2-b1a0-473476dd6e69",
+    "message_chars": 11656,
+    "message_hash": "0d2b73ba22ff4882e5b84be6a882ec0e4d36b23f9d68761ee0fd6b2138844d22",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "e8a6cb7c2cee4c1aa6169a3dc9bd923a7c075342b8a6e9acbbc4e8a6a7061ea5",
+        "chars": 4
+      },
+      "pins": {
+        "sha256": "bffdb4160a01dd39c97d6cffc401f0115be58c8d36d6eb2e0697db1328c294ff",
+        "chars": 5393
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "05d41226ce4f9347ead6ca00667d8aad18072ad96da2c79b79ce9daab1ca490a",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "b307bc6feaa47581c3aa72e4c28da68d60432dbbc42d790d8d88eb2e1b203559",
+        "chars": 5528
+      },
+      "w1": {
+        "sha256": "d91f02687b0a239521310d9e0f9e63321766155786c1e9af0b53012d93091003",
+        "chars": 187
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242fd-91f1-7bd2-92df-d768c8715eda",
+      "session_id": "01a242fd-91f1-7bd2-92df-d768c8715eda",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a2430c-4576-7351-a6ca-6d8c69a78714",
+    "ticker": "COIN",
+    "at": "2026-12-04T21:56:59.094279Z",
+    "message_id": "msg_01a2430f-829f-75a0-adce-b65e1edb608c",
+    "message_chars": 8873,
+    "message_hash": "0841dfcc79b82e65cc21735cf326b3a03e6b287cb99682e7919ae892ced7a8e9",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "77486c5b5e8e4baa3e030f216ad77494c59c5a58b4e4adcce9034ac111971773",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "05642de74e12ed3847b9d241692cf92bf1d64984e5f71ad75b91ae725746a87e",
+        "chars": 4218
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "e46fe1da4f3042bfe41b422b2a8285ca74eb4fc4c6edbfda77d3286446b076dc",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "1038e50e9158d410170dcbbc673de5695a2b6647d5af44a6b16fc8908304e372",
+        "chars": 3908
+      },
+      "w1": {
+        "sha256": "e4f971077ea028fed3f88db019e540b157136e59fc5d6a86a810c0a7a647314c",
+        "chars": 197
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a2430c-4576-7351-a6ca-6d8c69a78714",
+      "session_id": "01a2430c-4576-7351-a6ca-6d8c69a78714",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a2430f-878b-7031-8303-a853d039a0c1",
+    "ticker": "RKLB",
+    "at": "2026-12-04T21:58:55.843411Z",
+    "message_id": "msg_01a24311-4aa6-76d2-8a2f-f9617fb6b7d8",
+    "message_chars": 10709,
+    "message_hash": "da19de219c6e9c4b94d7020e107bf8dec06946f42d499b20c4daa325b7fd6ab3",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "f40f36f93e40b592f6c43e059190a18117fdc83ed88bf7b8972551e144374c0f",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "4c4eccd2ad8cf2acba10ad00ff17874ccb8642db02bf3e1e6411dacb6df29ae6",
+        "chars": 6531
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "ce8c6fd7a22ae945d91b1c4ecc08241f1ef53c38a950e34a882e532ad490ae85",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "69c150fabcf5749037db1bfe92dade0d74a1f1da872d8318f863c8b3be4b7350",
+        "chars": 2261
+      },
+      "w1": {
+        "sha256": "23de67867bf15d633ca074aff6cf33c76b6ea95945bf5ce82f632b649cd0c505",
+        "chars": 1367
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a2430f-878b-7031-8303-a853d039a0c1",
+      "session_id": "01a2430f-878b-7031-8303-a853d039a0c1",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a24311-4f56-71c2-b725-11d2ec4cb273",
+    "ticker": "NBIS",
+    "at": "2026-12-04T22:01:14.251881Z",
+    "message_id": "msg_01a24313-672e-7563-a5cc-36f517aebfae",
+    "message_chars": 10003,
+    "message_hash": "89586e79836af0a386165c67ae56db101e9790f0071a247b00dca4f6be1de50a",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "94572f0b6edf1c68ddec49b178d529a97f2c855fd537e579535f82aa0de7faa3",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "64010650a3220ee00ab18c18f32dc3643973d5b007f1fa54ae4fd3d35b12ff55",
+        "chars": 3561
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "ef35ecb3094f0194559643cbb522f04f29b346e1b5bb3a11918328051c0df17a",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "776d91b1a6d3fac1a6d7e3c1c2236bdea63d366dd2d790a04efdd8e159af325b",
+        "chars": 5638
+      },
+      "w1": {
+        "sha256": "a7fba00a7af571783cb255b4165dd6791a2e36e351ea3d5c733823da52bd357c",
+        "chars": 254
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a24311-4f56-71c2-b725-11d2ec4cb273",
+      "session_id": "01a24311-4f56-71c2-b725-11d2ec4cb273",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a2430c-3bcc-7220-8820-73d6a25b5916",
+    "ticker": "RKLB",
+    "at": "2026-12-04T22:11:27.004459Z",
+    "message_id": "msg_01a2431c-c107-7e91-b8ec-51e36bac4944",
+    "message_chars": 11630,
+    "message_hash": "a25dfd2bb3dbf40b8d1308ed4758afdd490bd5f4d55e4b091a2a2906b3b48675",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "f40f36f93e40b592f6c43e059190a18117fdc83ed88bf7b8972551e144374c0f",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "4c4eccd2ad8cf2acba10ad00ff17874ccb8642db02bf3e1e6411dacb6df29ae6",
+        "chars": 6531
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "a28c8b009786d9c31a48f714f6ce842000c66d55fc2fd27b66b56f8f29fd6101",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "dfd26e20e27c1a3f1d7780bff37e5da23373b32ab49a5202d2c9002a05ee8124",
+        "chars": 4422
+      },
+      "w1": {
+        "sha256": "b49154fe8c96f794678c4bceadc0084b44982d3b8b5b6f7ec394e8703d8d0df6",
+        "chars": 127
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a2430c-3bcc-7220-8820-73d6a25b5916",
+      "session_id": "01a2430c-3bcc-7220-8820-73d6a25b5916",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a2431c-c55e-7f10-88af-267f2a4a53fe",
+    "ticker": "CEG",
+    "at": "2026-12-04T22:11:42.831606Z",
+    "message_id": "msg_01a2431c-fecf-7c33-ac55-e71fd9e9b227",
+    "message_chars": 40195,
+    "message_hash": "d5ba9d282b641451cc2bdab11c9811d39ea5ff0ecf7707e1fc7d55df01d1d273",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "b4cdd2e349a3f9e94ccf73926f0925b048ca2f0b91c451e8aed5f16979c2df59",
+        "chars": 5
+      },
+      "pins": {
+        "sha256": "0a1ec4a1df82ce34de6b387591a034849cf9ae0ddbc902ca98918b1b09971593",
+        "chars": 12078
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "5ee115d9abba4fdff8e5b0ef9ff4dfaabd5ebfcbc6bf079c61227875c9d270cb",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "6cfcaae6fc6d1512c1bf95b1e70c40b3c7c4b6c741bc0c0a896b1279a14205ae",
+        "chars": 27398
+      },
+      "w1": {
+        "sha256": "c4ce257886f116fbe9c878fd2432e4ee71155138bf754bf76b815ac6af9fc2b6",
+        "chars": 170
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a2431c-c55e-7f10-88af-267f2a4a53fe",
+      "session_id": "01a2431c-c55e-7f10-88af-267f2a4a53fe",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a2431d-0386-7682-a796-800d96d1fa62",
+    "ticker": "INTC",
+    "at": "2026-12-04T22:13:24.965894Z",
+    "message_id": "msg_01a2431e-8da0-7110-88f2-e8a40288ebff",
+    "message_chars": 9734,
+    "message_hash": "0ec804fc4d0d790c625deed823b7e3aef9dc489d43a341434a3503cdeb7715f7",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "1881a3a2c0fdd2caf6338e3aaf189eefce5ce709e2068031aa19130b89826bc0",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "19b002b8b9ce863ec56027248f4b51ba5b4831be2b8e0d39f95b289642e78256",
+        "chars": 3586
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "3fbde80fd81edf8681b5565e92af5adeb474649711b084c30cbfe4547c01b954",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "a9f37645f00ac05b9d4011672329646fa61694dd246c00eda22b509004d8e774",
+        "chars": 5391
+      },
+      "w1": {
+        "sha256": "1cef1a5ee1d6d9476c1b3fdf7b32339cd45292390aca5f96d9386c6cc2903534",
+        "chars": 207
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a2431d-0386-7682-a796-800d96d1fa62",
+      "session_id": "01a2431d-0386-7682-a796-800d96d1fa62",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a24313-6c62-7440-a2d0-db22a4f5e2e7",
+    "ticker": "SECZ",
+    "at": "2026-12-04T22:13:53.950275Z",
+    "message_id": "msg_01a2431e-ff62-7842-8059-a0f705e46a74",
+    "message_chars": 40278,
+    "message_hash": "52e52ee85c23e99a3b0765bb27117e5c60db30979873e120a197720ecd906917",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "dd60726d6a881f75c21eb549abd04082e545e7401686f1b326336f412b1d72ad",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "36ce9c263de18a1108a92265fa0a1e81fe5bfe75439788acfe617dbb3aa22ba1",
+        "chars": 37388
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "2ab32bcffc7c791b5fe66cc65c8d0009ca65e65ba2d6ce985312aec59aa3f1dd",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "45b22081b760d0e0290ba504356b845295d8163db43e58b93e79eecfe96dcf4d",
+        "chars": 2148
+      },
+      "w1": {
+        "sha256": "aa3ef56350d5aa8f436eff085813e1ec7a0a790f3788246091b8542c4b0ca632",
+        "chars": 192
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a24313-6c62-7440-a2d0-db22a4f5e2e7",
+      "session_id": "01a24313-6c62-7440-a2d0-db22a4f5e2e7",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a2431f-0506-7020-bdfe-799d70f623ab",
+    "ticker": "COIN",
+    "at": "2026-12-04T22:14:01.336487Z",
+    "message_id": "msg_01a2431f-1bca-7303-944d-827069d9cd92",
+    "message_chars": 7115,
+    "message_hash": "1a3376c24f8d44f47b66c769a1507b6b2a42b48683633d9483cedc1705de5f23",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "77486c5b5e8e4baa3e030f216ad77494c59c5a58b4e4adcce9034ac111971773",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "05642de74e12ed3847b9d241692cf92bf1d64984e5f71ad75b91ae725746a87e",
+        "chars": 4218
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "e721822131c586f367d9c3afe9c38ef51bd728049897e9357e9bccf5e61a7a27",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "45b22081b760d0e0290ba504356b845295d8163db43e58b93e79eecfe96dcf4d",
+        "chars": 2148
+      },
+      "w1": {
+        "sha256": "7e69ec1a64b181bf35f29e86bb5cc73db6ef99621114eb3bc79b549204a55068",
+        "chars": 199
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a2431f-0506-7020-bdfe-799d70f623ab",
+      "session_id": "01a2431f-0506-7020-bdfe-799d70f623ab",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a2431f-211f-7a91-9fb8-5c856efbf305",
+    "ticker": "COIN",
+    "at": "2026-12-04T22:16:41.717961Z",
+    "message_id": "msg_01a24321-8ea3-7cb2-bfe7-4e7ad7f394f1",
+    "message_chars": 5272,
+    "message_hash": "ee156f97346014a0727214148ae65d39e4c7b1db7d53ad75ab0883387f7df5ce",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "77486c5b5e8e4baa3e030f216ad77494c59c5a58b4e4adcce9034ac111971773",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "05642de74e12ed3847b9d241692cf92bf1d64984e5f71ad75b91ae725746a87e",
+        "chars": 4218
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "b38ee0b6c33d09af0dc32cb031d64e5be6125717ae215a54cc05d4753f142b0e",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "9051b4279b4fec007aced97a382c71514541875adf1a67bdd96fec5c1eefe965",
+        "chars": 341
+      },
+      "w1": {
+        "sha256": "507c1acff3c7e315bad061a5c4d38304fc2b8af7fa5df0bf20997803a37d22f5",
+        "chars": 163
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a2431f-211f-7a91-9fb8-5c856efbf305",
+      "session_id": "01a2431f-211f-7a91-9fb8-5c856efbf305",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a24321-93f7-7ab2-8880-03fc3e496042",
+    "ticker": "COIN",
+    "at": "2026-12-04T22:19:01.029048Z",
+    "message_id": "msg_01a24323-ae5a-7690-ba6b-4a6bd93f86c9",
+    "message_chars": 9418,
+    "message_hash": "5fca2c66d4578c3ad5e07dfa3281483ba8b00922f5e570045cbcc02b433413e8",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "77486c5b5e8e4baa3e030f216ad77494c59c5a58b4e4adcce9034ac111971773",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "05642de74e12ed3847b9d241692cf92bf1d64984e5f71ad75b91ae725746a87e",
+        "chars": 4218
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "994739e43bcc082a18e8b1403bf8cc54e3ff8e17091d1ecab1443f257c3bf977",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "b5ecb030c720aa80de2d3349361127341c736e1822bb418955b1631c46d1bb21",
+        "chars": 4441
+      },
+      "w1": {
+        "sha256": "02da7c73b04426af11d4259684cdc7639b724e9ff54c9fd3c0f3f53e24634d7e",
+        "chars": 209
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a24321-93f7-7ab2-8880-03fc3e496042",
+      "session_id": "01a24321-93f7-7ab2-8880-03fc3e496042",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a24323-b3d1-7fc3-aaa5-bc0303a26d9b",
+    "ticker": "IONQ",
+    "at": "2026-12-04T22:21:22.239107Z",
+    "message_id": "msg_01a24325-d611-7292-865c-7b3a315cd96e",
+    "message_chars": 21430,
+    "message_hash": "0ec85c8b1ab6dc7e7d7524dca45b438fa599009deabbd6b358e0dac52fc6183c",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "ef67b8168cba34cb3f93ff548a0a0a9a2dcd1766e23292e1129208c0091f6590",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "bbfad6df1d01925226d75c73cefa6295adce76c3eb37ae8a7fed7ccb7727b812",
+        "chars": 12105
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "5c397396d7ce1dfbf7dd9052d4eae9d2211c875551dca88d380f191219ebaa3c",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "44bf9fe1be3cf961439e195b9310d2836337839a9c09d24613f1e9a4902d7d29",
+        "chars": 8573
+      },
+      "w1": {
+        "sha256": "35ae1f2cb38f665efada2d3c8d20d384117d5068359b037049117660e8f88a2d",
+        "chars": 202
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a24323-b3d1-7fc3-aaa5-bc0303a26d9b",
+      "session_id": "01a24323-b3d1-7fc3-aaa5-bc0303a26d9b",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a24325-da9d-7530-a8b9-dbac5e778254",
+    "ticker": "COIN",
+    "at": "2026-12-04T22:23:05.262929Z",
+    "message_id": "msg_01a24327-687a-74d1-9cdf-d93e5c7057d9",
+    "message_chars": 14559,
+    "message_hash": "10496a7a10436154f374ec7064d2b395ca62f07ae210f1b4e80029bc131b2467",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "77486c5b5e8e4baa3e030f216ad77494c59c5a58b4e4adcce9034ac111971773",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "bd374a52ab62078a3a449a768f83639c521e3bf34067ed650f7f67bb497b95b2",
+        "chars": 8241
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "c7bbbc895d8a743ace18e0384490c06ab1fe5fcfcb0a89d3a0ffa2d1029fbf78",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "2a02730d6832f18b08e24f964140cddf4071cbf3125666e4bfca849e6f95191a",
+        "chars": 5263
+      },
+      "w1": {
+        "sha256": "975587e1862a8f15d3c57a89aec8766539d25add094df40853e6f8c5ab631713",
+        "chars": 505
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a24325-da9d-7530-a8b9-dbac5e778254",
+      "session_id": "01a24325-da9d-7530-a8b9-dbac5e778254",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a24327-6ea9-77e3-9f67-7b19abdeb0ab",
+    "ticker": "BE",
+    "at": "2026-12-04T22:29:01.382566Z",
+    "message_id": "msg_01a2432c-d7f5-7592-a4cb-bbb873c36acc",
+    "message_chars": 9612,
+    "message_hash": "0586a92ac67556a00c31b8e668bfe0d669d654294016336587fe2cab418e2754",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "e8a6cb7c2cee4c1aa6169a3dc9bd923a7c075342b8a6e9acbbc4e8a6a7061ea5",
+        "chars": 4
+      },
+      "pins": {
+        "sha256": "bffdb4160a01dd39c97d6cffc401f0115be58c8d36d6eb2e0697db1328c294ff",
+        "chars": 5393
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "bbed6c93b7c8704185ebe0d919a40992f70230ea881880c2e6da8a3193a0767d",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "feb2c7b9df9319fd21917b5e940cee87ca04cacd853f54612e03e8d7f191b170",
+        "chars": 3041
+      },
+      "w1": {
+        "sha256": "8277bb81592b02e264d27f7c0a017d38f53846420cf583b9795d0ed30d453423",
+        "chars": 630
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a24327-6ea9-77e3-9f67-7b19abdeb0ab",
+      "session_id": "01a24327-6ea9-77e3-9f67-7b19abdeb0ab",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  },
+  {
+    "thread_id": "01a242fd-a77a-71e2-916f-647f96de3059",
+    "ticker": "INTC",
+    "at": "2026-12-04T22:29:08.495972Z",
+    "message_id": "msg_01a2432c-f328-73d0-9c3d-a40c26a648a0",
+    "message_chars": 7747,
+    "message_hash": "fbce1b0fea441901336b4f90123582d057bdf937c7f6dacbae0053dfd9709d11",
+    "field_order": [
+      "ticker",
+      "pins",
+      "recent_trade",
+      "contexts",
+      "cutoff_at",
+      "message",
+      "w1",
+      "additional_tags"
+    ],
+    "fields": {
+      "ticker": {
+        "sha256": "1881a3a2c0fdd2caf6338e3aaf189eefce5ce709e2068031aa19130b89826bc0",
+        "chars": 6
+      },
+      "pins": {
+        "sha256": "19b002b8b9ce863ec56027248f4b51ba5b4831be2b8e0d39f95b289642e78256",
+        "chars": 3586
+      },
+      "recent_trade": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      },
+      "contexts": {
+        "sha256": "249ab469360375809686f30e5a348dd18584691d7628a96f684edbe591d4e98c",
+        "chars": 35
+      },
+      "cutoff_at": {
+        "sha256": "9bf8788e70a8c986a8d3811333fc902ae856b6432f88d58581e078b406310b83",
+        "chars": 34
+      },
+      "message": {
+        "sha256": "feb2c7b9df9319fd21917b5e940cee87ca04cacd853f54612e03e8d7f191b170",
+        "chars": 3041
+      },
+      "w1": {
+        "sha256": "7ec30c715c11e10a8ed23922fcbd96289b7cc516017767ddacbda65fcf0cb3ae",
+        "chars": 570
+      },
+      "additional_tags": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "chars": 2
+      }
+    },
+    "meta": {
+      "id": "01a242fd-a77a-71e2-916f-647f96de3059",
+      "session_id": "01a242fd-a77a-71e2-916f-647f96de3059",
+      "forked_from_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "cache_affinity_session_id": "01a242b1-fc75-7771-ab70-768f5bce53ba",
+      "history_mode": "paginated"
+    }
+  }
+]

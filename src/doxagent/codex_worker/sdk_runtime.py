@@ -30,6 +30,7 @@ from doxagent.codex_worker.schema import WorkerRunRequest, WorkerTurnTelemetry
 from doxagent.codex_worker.telemetry import project_turn_telemetry
 from doxagent.codex_worker.time_awareness import W3TimeControl, configured_codex
 from doxagent.codex_worker.turn_usage import read_turn_usage, rollout_path
+from doxagent.codex_worker.w3_harness import PROFILE, PROFILES
 from doxagent.mcp.data_names import GUIDE_TOOL_NAME, READ_TOOL_NAME
 from doxagent.settings import DoxAgentSettings
 from doxagent.w3_timing import measured
@@ -91,7 +92,7 @@ class _SdkTurnHandle:
                         read_turn_usage, path, self._thread_id, turn_id,
                         self._audit_path.with_name('response_usage.json')
                         if self._audit_path is not None and self._probe_request is not None
-                        and self._probe_request.w3_entry_version == 'w3-entry-v6' else None,
+                        and getattr(self._probe_request, 'w3_entry_version', None) == 'w3-entry-v6' else None,
                     )
                     if usage is not None:
                         telemetry.usage = type(telemetry.usage)(**usage)
@@ -193,10 +194,26 @@ class _SdkTurnHandle:
         sequence = 0
         summary_ids = set()
         summary_chars = 0
+        cache_response_ids = set()
         # Tool telemetry stays separate from the bounded public summary sidecar.
         with self._audit_path.open("a", encoding="utf-8") as audit:
             async for notification in self._handle.stream():
                 payload = notification.payload
+                if (os.environ.get("DOXAGENT_W3_CACHE_DIAGNOSTICS") == "1"
+                        and self._probe_request is not None
+                        and getattr(self._probe_request, "w3_harness_profile", None) in PROFILES
+                        and self._probe_request.task_phase == "trade_decision"
+                        and getattr(notification, "method", None) == "rawResponse/completed"
+                        and len(cache_response_ids) < 2):
+                    try:
+                        from .w3_harness import cache_attribution_record
+                        record = cache_attribution_record(getattr(payload, "params", None))
+                        if record and record["response_id"] not in cache_response_ids:
+                            cache_response_ids.add(record["response_id"])
+                            with self._audit_path.with_name("cache_attribution.jsonl").open("a", encoding="utf-8") as cache:
+                                cache.write(json.dumps(record, ensure_ascii=False) + "\n")
+                    except (OSError, ValueError, TypeError, AttributeError):
+                        pass  # Diagnostic availability must never retry/fail a business turn.
                 if self._turn_probe is not None:
                     try:
                         self._turn_probe.observe(payload)
@@ -209,7 +226,7 @@ class _SdkTurnHandle:
                     item = payload.item.root
                     if (isinstance(item, ReasoningThreadItem) and item.id not in summary_ids
                             and len(summary_ids) < 128 and self._probe_request is not None
-                            and self._probe_request.w3_entry_version == 'w3-entry-v6'):
+                            and getattr(self._probe_request, 'w3_entry_version', None) == 'w3-entry-v6'):
                         # Only the public SDK summary, never reasoning content/encrypted data.
                         text = '\n\n'.join(item.summary or [])
                         visible = text[:max(0, 65536 - summary_chars)]
@@ -745,6 +762,13 @@ class OpenAICodexRuntime:
             for tool in (["catalog", "search", "read"] + (["market_view"] if self._settings.w3_market_enabled else [])):
                 sdk_config[f"mcp_servers.w3_research.tools.{tool}.approval_mode"] = "approve"
                 sdk_config[f"mcp_servers.w3_research.tools.{tool}.output_token_limit"] = 8192
+        if request.w3_harness_profile in PROFILES:
+            from .w3_harness import CONFIG, require_native
+            if request.node != CodexPersistentRuntimeNode.W3:
+                raise ValueError("W3 harness profile is restricted to W3")
+            require_native(self._config.codex_bin, request.w3_harness_profile)
+            sdk_config.update(CONFIG)
+            sdk_config["experimental_w3_business_guidance_v2"] = request.w3_harness_profile == PROFILE
         shared_w3_turn = request.w3_entry_version == "w3-entry-v6" and execution_model in {"gpt-6-luna", "gpt-6.2-sol"}
         scope = (
             str(cwd),
@@ -757,6 +781,7 @@ class OpenAICodexRuntime:
             request.web_search_mode,
             request.research_assets_mcp_enabled,
             request.w3_entry_version,
+            request.w3_harness_profile,
             request.read_only,
             str(sandbox),
             json.dumps(sdk_config, sort_keys=True),
