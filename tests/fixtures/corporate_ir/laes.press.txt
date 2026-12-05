@@ -1,81 +1,81 @@
 <html><div class="hs-blog-post-listing__post-content hs-blog-post-listing__post-content--single-column ">
-    
-  
+
+
     <h2 class="hs-blog-post-listing__post-title"><a class="hs-blog-post-listing__post-title-link" href="https://www.sealsq.com/investors/news-releases/sealsq-provides-update-regarding-its-loi-to-acquire-quintessencelabs">SEALSQ Provides Update regarding its LOI to Acquire QuintessenceLabs</a></h2>
-  
 
-    
-  
 
-    
-  
 
-    
-  
+
+
+
+
+
+
+
     <time class="hs-blog-post-listing__post-timestamp" datetime="2026-12-04 08:27:49">
       Dec 4, 2026, 9:27:49 AM
     </time>
-  
 
-    
-  
+
+
+
     <p class="hs-blog-post-listing__post-description">Proposed acquisition would combine post-quantum secure semiconductors with quantum random number...</p>
-  
 
-    
-  
+
+
+
     <div class="hs-blog-post-listing__post-button-wrapper">
       <a class="hs-blog-post-listing__post-button" href="https://www.sealsq.com/investors/news-releases/sealsq-provides-update-regarding-its-loi-to-acquire-quintessencelabs" aria-label=" SEALSQ Provides Update regarding its LOI to Acquire QuintessenceLabs">
         Read more <svg class="svg-picto ms-1" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewbox="0 0 45.53 11.46"><path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" class="cls-1" d="m34.1,5.73H.5"></path><path fill="currentColor" d="m45.24,5.22L37.01.28c-1.28-.77-2.91.15-2.91,1.65v7.62c0,1.49,1.63,2.41,2.91,1.65l8.23-4.94c.39-.23.39-.8,0-1.03Z"></path></svg>
       </a>
     </div>
-  
+
 
   </div>
 
 
-      
 
-      
+
+
 
     <div class="hs-blog-post-listing__post-content hs-blog-post-listing__post-content--single-column ">
-    
-  
+
+
     <h2 class="hs-blog-post-listing__post-title"><a class="hs-blog-post-listing__post-title-link" href="https://www.sealsq.com/investors/news-releases/sealsq-to-provide-qs7001-post-quantum-evaluation-kits-to-partners-as-u.s.-industry-urges-faster-migration">SEALSQ to Provide QS7001 Post-Quantum Evaluation Kits to Partners as U.S. Industry Urges Faster Migration</a></h2>
-  
 
-    
-  
 
-    
-  
 
-    
-  
+
+
+
+
+
+
+
     <time class="hs-blog-post-listing__post-timestamp" datetime="2026-12-03 13:28:00">
       Dec 3, 2026, 2:28:00 PM
     </time>
-  
 
-    
-  
+
+
+
     <p class="hs-blog-post-listing__post-description">Commercial development and evaluation kits help device manufacturers and system integrators test...</p>
-  
 
-    
-  
+
+
+
     <div class="hs-blog-post-listing__post-button-wrapper">
       <a class="hs-blog-post-listing__post-button" href="https://www.sealsq.com/investors/news-releases/sealsq-to-provide-qs7001-post-quantum-evaluation-kits-to-partners-as-u.s.-industry-urges-faster-migration" aria-label=" SEALSQ to Provide QS7001 Post-Quantum Evaluation Kits to Partners as U.S. Industry Urges Faster Migration">
         Read more <svg class="svg-picto ms-1" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewbox="0 0 45.53 11.46"><path stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" class="cls-1" d="m34.1,5.73H.5"></path><path fill="currentColor" d="m45.24,5.22L37.01.28c-1.28-.77-2.91.15-2.91,1.65v7.62c0,1.49,1.63,2.41,2.91,1.65l8.23-4.94c.39-.23.39-.8,0-1.03Z"></path></svg>
       </a>
     </div>
-  
+
 
   </div>
 
 
-      
 
-      
+
+
 
     </html>
