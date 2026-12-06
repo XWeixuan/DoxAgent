@@ -28,11 +28,12 @@
 
 ## 验证证据
 
+- 最新目标 Bus 合并候选：351 passed / 3 skipped，425秒；`release-candidate.xml`。发布 Owner 回归38 passed；schema2/3 Collector发布前置SQL隔离验证均通过。前端最新生产构建/typecheck、78项单测及8项浏览器回归均通过。
 - 前一完整独立组合：205 passed（Runtime执行/恢复、O2、轻量、交易及组恢复、采集、后端视图），JUnit：`artifacts/audits/sweep235_development_20261207/independent-regression.xml`。
-- 后续交易/恢复/视图组合105 passed；生命周期、冻结高水位、历史准入及正式提前收市最新定向36 passed。最终新增修改还会进入发布前定向检查，不能把累计数量当独立用例数相加。
+- 后续交易/恢复/视图组合105 passed；生命周期、冻结高水位、历史准入及正式提前收市最新定向36 passed。不把各轮累计数量当独立用例数相加。
 - 前端生产构建、typecheck、17文件78项单测通过；1262/1559浏览器8项通过，实际检查了截图。新增状态和休市顺序边可用，实时并行图与W4详情回归通过。
 - 扩大后端扫描发现的9个失败，已用未修改基线源码f3ab31f1f复现；涉及旧TransactionRepository、简化触发器测试桩、旧account_mode和projector假数据库路径等。证据：`baseline-existing-failures.xml/.txt`；不把这些基线债务伪报本轮通过，也不混入无关重构。
-- 生产受影响文件逐角色基线核对：Scheduler、Worker、Collector、Bus、API、Projector均与f3ab31f1f相符；发布采用各角色当前镜像增量覆盖已核对文件，保留其他实际生产改动。
+- 早期生产受影响文件逐角色基线核对：Scheduler、Worker、Collector、Bus、API、Projector均与f3ab31f1f相符；发布采用各角色当前镜像增量覆盖已核对文件，保留其他实际生产改动。
 - 发布前只读状态曾确认：活动交易job=0，未结本地attempt=0（NOT_SENT29、SETTLED138），Runtime RUNNING=0，待投递READY=0。发布时重新核对；这不替代重新登录后的真实账户恢复核对。
 
 ## 外部依赖与不回退范围
@@ -58,3 +59,18 @@
 `read_stream(headers_only)`、批量 `stream_positions`、`latest_stream_offset`、原消费 ACK 和 AdmissionContext 接口一致，不新增二次积压/ACK层。原始 observed_at 和历史 owner/window 仍用于准入；SOURCE_SWEEP、BODY/JEV和已冻结分发任务由原Owner完成，不批量终结。新 Bus 发布补充的旧 success spool 不得重开已 READY/MERGED 工作的修复已纳入组合快照。
 
 为保证候选分支可直接测试，私有合并提交包含已完成 Bus 的必要源码/测试快照；它不是 Bus 生产部署或独立重新开发，不包含无关 W3 回测改动。后续实际发布只覆盖本轮差异文件，按角色当前镜像及源指纹核对，保留 Bus 发布后的全部其他文件。
+
+
+## 实际新 Bus 发布交接核验
+
+2026-12-06 21:56 UTC只读核验：Collector `981a1c53881e`、Bus `2985cfa6a995`、Projector `1e447714ec28` 中的三处重叠文件均与私有目标快照指纹一致，见 `production-bus-compatibility.json`。当时各现役后端的 Python ibapi 实际为10.49.2、protobuf5.29.5；运行 Gateway 为旧10.50，独立新安装为10.53。三者分别核验，不把Gateway版本当Python包版本。
+
+服务器正式 Owner 整体比候选分支旧，并非已完成所有新发布合同升级。不会从服务器旧文件整份覆盖候选；也未把本地 Owner 安装到服务器。候选保留已存在的协作排空/Worker写者保护、新 Codex 依赖恢复和本轮1053.1/7.36.2检查；Collector前置SQL识别schema3后不触及退休cycles索引。实际执行发布前须按当前Owner锁登记这些候选，并核对镜像基底仍相同。
+
+## 候选镜像与启用顺序
+
+`prepare_sweep235_candidate.py` 仅构建并登记候选，没有部署入口：保留各角色实际基底，只覆盖本轮相对Bus快照的38个源码文件；所有旧文件先核验属于已审查基线，额外生产漂移必须先合并。相同实际镜像和文件集合复用构建。官方SDK注入后执行依赖一致性、编译、入口导入和文件指纹检查；web使用本轮已验收dist。镜像回执随后追加，不以代码提交冒充完成构建。
+
+收到用户发布通知后：复核当前角色基底/支付任务与交易attempt；协作排空Scheduler及Worker，Bus持续采集并保留原offset；先到齐Worker、读端、delivery和执行器兼容能力，再在同一短切换内启用Collector/Bus新边界和Scheduler新生产者；Gateway实际进程单独切换10.53，恢复登录后执行只读证券能力、报价、WhatIf与新闻/历史验证。只动本轮角色，不停无关采集、初始化或策略服务；不发真实测试订单。
+
+新字段/周期已经写入后，使用兼容版本恢复原身份，不能退回旧producer重放。现有原始成功回执、租约、消费游标和Fact activation/consume仍为恢复依据，不新造第二层交付账本。

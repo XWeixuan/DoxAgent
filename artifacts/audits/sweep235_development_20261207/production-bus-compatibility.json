@@ -1,0 +1,64 @@
+{
+  "at": "2026-12-06T21:56:06.695229+00:00",
+  "roles": {
+    "v2-message-collector": {
+      "image": "sha256:981a1c53881e737a863c9aeccdb5197f083d6180c0d742b63c9cf2564da02abd",
+      "ibapi": "10.49.2",
+      "protobuf": "5.29.5",
+      "hashes": {
+        "src/doxagent/message_bus_v2/collection_plane/config.py": "81b299dd19556fee3373cacb288db14b933e8d5b79c1116b5b39faff33c590c8"
+      },
+      "matches_reviewed_bus_snapshot": {
+        "src/doxagent/message_bus_v2/collection_plane/config.py": true
+      }
+    },
+    "v2-message-bus": {
+      "image": "sha256:2985cfa6a995d63f75b229ee8d4df8ee71b7cdaf727c951ccc8b55dd0fd07208",
+      "ibapi": "10.49.2",
+      "protobuf": "5.29.5",
+      "hashes": {
+        "src/doxagent/persistent_runtime_v2/bus_orchestration.py": "a1a35328929d62ae961140bf802ba1445c9305ccd707ed931877570cd51ad1a4"
+      },
+      "matches_reviewed_bus_snapshot": {
+        "src/doxagent/persistent_runtime_v2/bus_orchestration.py": true
+      }
+    },
+    "v2-projector": {
+      "image": "sha256:1e447714ec2810891f1ddf7ef8bcc963383f914a8c22e23d99c952cb7b665846",
+      "ibapi": "10.49.2",
+      "protobuf": "5.29.5",
+      "hashes": {
+        "src/doxagent/v2_read/projectors.py": "020606dac0857b7874e41566ebfe2188b70460b12a70e30e315f4a3cdaa59246"
+      },
+      "matches_reviewed_bus_snapshot": {
+        "src/doxagent/v2_read/projectors.py": true
+      }
+    },
+    "v2-executor": {
+      "image": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+      "ibapi": "10.49.2",
+      "protobuf": "5.29.5",
+      "hashes": {
+        "src/doxagent/trade_execution/executor.py": "67e8b7371135956d8c12a244e266d2c96871314fbf8ef7ac50f4cf6e3f6c5b02"
+      },
+      "matches_reviewed_bus_snapshot": {
+        "src/doxagent/trade_execution/executor.py": true
+      }
+    },
+    "codex-worker": {
+      "image": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+      "ibapi": "10.49.2",
+      "protobuf": "5.29.5",
+      "hashes": {
+        "src/doxagent/codex_worker/schema.py": "d4f0a888d3bf01df037a3188836e9b39f95d7ce001cbb2a6cd0f74f999212087"
+      },
+      "matches_reviewed_bus_snapshot": {
+        "src/doxagent/codex_worker/schema.py": true
+      }
+    }
+  },
+  "owner": {
+    "old_collector_cycles_ddl": false,
+    "legacy_protobuf_assert": true
+  }
+}

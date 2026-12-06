@@ -3763,3 +3763,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 — 补齐23h交易边界验收：新语义意图禁交易日贯穿所有提交路径；仅已确认EARLY不可用的固定等待区间从300秒队列预算扣除，主/对冲共享且不随重启或连接故障延期。加入正式提前收市晚盘17:00、六小时冻结Stream高水位、历史补扫不得转换为新实时交易、同一Selection execution冻结及共享Sol High/default profile；前端新增下次接收时点与候选截止处置。复用依赖发布镜像也显式对齐官方1053.1/protobuf7.36.2。
 
 2026-12-07 — 与已完成 Message Bus 目标实现对齐：采集配置保留schema 3采集所有权、只读缓存与源窗口，移除市场休眠；保留真实冻结分发任务唤醒/legacy_run_id恢复和退役负投影ACK。补充实际8消息调度并发/逐Case路由验证、修正两处与当前生产契约不符的测试桩及SDK依赖检查。按用户指示仅形成可发布候选，实际应用和Gateway切换等待通知。
+
+2026-12-07 — 发布候选验收：新Bus组合351通过/3跳过、发布Owner38通过，前端78单测及8浏览器回归通过；Collector发布前置SQL兼容schema3、跳过退休cycles索引。新增仅构建候选的薄脚本，核验各角色实际源码基底并复用相同镜像，按用户指示不部署、不重启、不切Gateway。
