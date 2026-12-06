@@ -8,7 +8,9 @@ from doxagent.trade_execution.recovery import ENTRY_QUEUE_EXPIRED, entry_queue_a
 from tests.test_closed_runtime_235 import now
 from tests.test_trade_groups_capital import open_trade
 from tests.test_trade_execution_shared_equity import setup_shared
-from tests.test_trade_execution import setup as setup_fixture, admit, run_job
+from tests.test_trade_execution import setup as _setup_fixture, admit, run_job
+
+setup_fixture = _setup_fixture
 
 
 def test_main_early_deadline_survives_restart_without_changing_hedge_budget(tmp_path):
