@@ -3751,3 +3751,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-06 本地 MARGIN v3 配仓收敛：新组默认主仓上限1500美元、对冲硬上限2250美元，保留已有组冻结参数；同实际账户/原始ticker原子准入唯一活跃组，预留及发单前复核，旧MAIN任务不能绕过。复用活动组判断覆盖残留lot、归属缺口、未明委托及历史v1/v2，避免仅凭CLOSED释放占用；删除v3跨Case主仓余额分摊、对冲余额抢占及重复重算，保留实际MAIN金额定对冲、整数股、费用、保证金、原退出和FAILED保护。补充并发、重启、共享TQQQ相反lot、部分成交和受控恢复等定向回归，保留主干人工退出保守限价能力。本轮仅本地开发验收，未发布、未连接生产或提交真实订单。
 
 2026-12-06 v3 本地最终验收：基于origin/main 7cbb91bdf与业务提交881d16881，隔离使用已缓存IBKR SDK10.49.2完成24文件组合回归336项全通过、0跳过；专项含30项。Ruff定向/致命错误与diff检查通过。发布候选及生产核对边界见docs/main-hedge-v3-adjustment-local-acceptance-20261206.md；未推送或发布、未提交真实订单。
+
+2026-12-06 ACHR 航空国防行业源：新增 FAA、AIN FutureFlight、ACHR 五家指定企业新闻室集合、eVTOL Insights News、The War Zone Air 五个外部源，全部采用现有 HTTP/原生接口与20秒独立FEED调度，不新增浏览器。Aviation Week保留原ID并按RKLB/ACHR隔离专题；Breaking Defense扩展Space/Air两个HTTP单元；原企业IR聚合追加ACHR官方Q4 JSON端点、5秒目标周期，保留其他IR配置。Anduril使用官网实际公开搜索接口并读取原生完整文章；Stellantis按AEM正文范围合并并排除公司模板，已验证完整短稿可用现有complete标记保留URL结尾；不把付费预览当正文。Archer原生时钟互相矛盾时保留日精度并记录修订版本。同步目录简介和ACHR精确订阅预配置，保留词表/初始化状态与RKLB绑定。

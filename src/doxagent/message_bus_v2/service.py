@@ -618,6 +618,9 @@ class MessageBusV2Service:
         if normalized in {"LAES", "QUBT"}:
             from .quantum_sources import subscription_ids as quantum_subscriptions
             approved = quantum_subscriptions(self.repository.list_sources(), normalized)
+        if normalized == "ACHR":
+            from .aviation_sources import subscription_ids as aviation_subscriptions
+            approved = aviation_subscriptions(self.repository.list_sources(), normalized)
         for entry in profile.entries:
             if approved is not None and entry.source_id not in approved:
                 continue

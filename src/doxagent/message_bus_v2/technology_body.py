@@ -50,6 +50,12 @@ class TechnologyBodyReader:
 
             return await TheFlyBodyReader(self.http).extract(job, record)
         spec = self.sources[job.source.source_id]
+        from .aviation_sources import SOURCES as aviation_sources, body_spec as aviation_body_spec
+        if spec.source_id in aviation_sources:
+            spec = aviation_body_spec(spec, record.url)
+            if urlsplit(record.url).hostname == "www.anduril.com":
+                from .aviation_body import anduril_body
+                return await anduril_body(self.http, spec, job, record)
         from .quantum_sources import SOURCES as quantum_sources, body_spec
         if spec.source_id in quantum_sources:
             spec = body_spec(spec, record.url)
@@ -127,6 +133,9 @@ class TechnologyBodyReader:
                 diagnostics={"outcome": "UNAVAILABLE", "body_source": "technology_http"},
             )
         inspector=inspect_html
+        if urlsplit(record.url).hostname in {"www.stellantis.com","stellantis.com"} and spec.source_id=='achr_related_newsrooms':
+            from .aviation_body import inspect_stellantis
+            inspector=inspect_stellantis
         if spec.source_id=='ash_cullinan':
             from .biopharma_body import inspect_ash
             inspector=inspect_ash
@@ -188,6 +197,14 @@ class TechnologyBodyReader:
                 info.page_kind = "article"
                 info.publisher_published_at = stamp.isoformat()
         candidate, outcome, reason = choose_candidate(info, job.message.title)
+        # Wisk serializes a civil release date as midnight UTC in JSON-LD.
+        # It does not establish an actual publication instant.
+        if (
+            spec.source_id == "achr_related_newsrooms"
+            and spec.domain == "wisk.aero"
+            and job.message.publication_time_basis == "DATE"
+        ):
+            info.publisher_published_at = None
         return MediaExtractionResult(
             record=record,
             content=candidate.text if candidate else None,

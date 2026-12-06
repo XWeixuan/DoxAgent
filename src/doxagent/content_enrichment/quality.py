@@ -690,7 +690,7 @@ def choose_candidate(
         elif (
             candidate.structured
             and len(body) >= 120
-            and re.search(r'[.!?。！？]["\u201d\u2019)]?$', body)
+            and (candidate.complete or re.search(r'[.!?。！？]["\u201d\u2019)]?$', body))
         ):
             if not info.expansion_required and (not info.subscription_article or candidate.complete):
                 accepted.append(candidate)

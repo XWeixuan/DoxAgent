@@ -5,6 +5,7 @@ from .snowflake import LISTING_URL as SNOW_LISTING_URL, HOST as SNOW_API_HOST
 from .coinbase import Q4_URL as COIN_Q4_URL, CMS_URL as COIN_CMS_URL
 from ..securities_sources import SECZ_IR
 from .biopharma import INVENTIVA_API, EURONEXT_PAGE
+from ..aviation_sources import ARCHER_API
 
 
 def initial_endpoints():
@@ -145,6 +146,7 @@ def initial_endpoints():
         ("laes.press", "LAES", "SEALSQ press releases", "https://www.sealsq.com/investors/news-releases", "html", "quantum", ["www.sealsq.com", "sealsq.com"]),
         ("qubt.press", "QUBT", "Quantum Computing Inc. press releases", "https://qci-us.com/news/press-releases", "html", "quantum", ["qci-us.com", "www.qci-us.com"]),
     ])
+    rows.append(("achr.press","ACHR","Archer IR press releases",ARCHER_API,"json","q4",["investors.archer.com"]))
     specs = [
         IrEndpointSpec(
             endpoint_id=k,
@@ -202,7 +204,9 @@ def initial_endpoints():
         else s
         for s in specs
     ]
-    specs = [s.model_copy(update={"target_interval_seconds":5}) if s.owner_ticker in {"LAES","QUBT"} else s for s in specs]
+    specs = [s.model_copy(update={"target_interval_seconds":5}) if s.owner_ticker in {"LAES","QUBT","ACHR"} else s for s in specs]
+    specs = [s.model_copy(update={"parser_parameters":{**s.parser_parameters,"http_route":"us-standard-5",
+                "publication_date_only":True,"include_revision":True}}) if s.owner_ticker=="ACHR" else s for s in specs]
     specs = [s.model_copy(update={'revision': 4}) if s.endpoint_id == 'snow.press' else s for s in specs]
     specs = [s.model_copy(update={'target_interval_seconds':20,'parser_parameters':{
         **s.parser_parameters,'http_route':'us-standard-5' if s.owner_ticker=='SMMT' else 'direct',

@@ -54,7 +54,7 @@ class Endpoint:
 CATALOG = (
     Endpoint(
         "aviationweek_rocketlab",
-        "Aviation Week / Rocket Lab",
+        "Aviation Week / Ticker-specific",
         ("https://aviationweek.com/term/rocket-lab",),
         ("RKLB",),
         "aviation",
@@ -70,7 +70,7 @@ CATALOG = (
     ),
     Endpoint(
         "breakingdefense_space",
-        "Breaking Defense / Space",
+        "Breaking Defense / Space & Air Warfare",
         ("https://breakingdefense.com/category/space/feed/",),
         ("RKLB",),
         route="de-standard-1",
@@ -207,7 +207,7 @@ def initial_sources():
             source_id=e.source_id,
             display_name=e.publisher,
             adapter_ref="builtin:defense_public@1",
-            kind=SourceKind.API if e.parser in {"rss", "nasa"} else SourceKind.CRAWLER,
+            kind=SourceKind.CRAWLER if e.source_id in {"aviationweek_rocketlab","breakingdefense_space"} else SourceKind.API if e.parser in {"rss", "nasa"} else SourceKind.CRAWLER,
             acquisition_mode=e.mode,
             entry_url=e.urls[0],
             content_language=e.language,
@@ -222,7 +222,9 @@ def initial_sources():
             search_policy=SearchPolicy(mode="separate")
             if e.mode == AcquisitionMode.BY_SEARCH
             else None,
-            parameter_schema={"type": "object", "additionalProperties": False, "properties": {}},
+            default_parameters={"discovery_mode":"http_listing"} if e.source_id in {"aviationweek_rocketlab","breakingdefense_space"} else {},
+            parameter_schema={"type": "object", "additionalProperties": False, "properties":
+                              {"discovery_mode":{"const":"http_listing"}} if e.source_id in {"aviationweek_rocketlab","breakingdefense_space"} else {}},
         )
         for e in CATALOG
     ]

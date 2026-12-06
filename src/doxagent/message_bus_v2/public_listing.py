@@ -271,6 +271,9 @@ MATERIALS_IDS=frozenset(_materials_recipes())
 from .quantum_sources import listing_recipes as _quantum_recipes
 RECIPES.update(_quantum_recipes())
 QUANTUM_IDS=frozenset(_quantum_recipes())
+from .aviation_sources import listing_recipes as _aviation_recipes
+RECIPES.update(_aviation_recipes())
+AVIATION_IDS=frozenset(_aviation_recipes())
 
 
 def enabled(source):
@@ -294,6 +297,9 @@ def endpoint_units(source, binding=None):
         feeds = binding.source_parameters.get("rss_urls", source.default_parameters.get("rss_urls"))
         if feeds is not None:
             recipes = tuple(r for r in recipes if r.feed in feeds)
+    if source.source_id in AVIATION_IDS:
+        from .aviation_sources import select_recipes
+        recipes = select_recipes(source.source_id, recipes, binding)
     counts = Counter(r.feed for r in recipes)
     return {
         "FEED:" + sha256_text(r.feed if counts[r.feed] == 1 else r.feed + "|" + r.url)[:24]: r
@@ -365,6 +371,9 @@ def text(node):
 
 
 def parse_listing(recipe, spec, raw, now):
+    if recipe.parser.startswith("aviation_"):
+        from .aviation_parsers import parse_listing as parse_aviation
+        return parse_aviation(recipe, raw, now)
     if recipe.parser.startswith("quantum_"):
         from .quantum_parsers import parse_listing as parse_quantum
         return parse_quantum(recipe, spec, raw, now)
@@ -801,7 +810,7 @@ class ListingAdapter:
         from .biopharma_sources import SOURCES as biopharma_sources
         from .securities_sources import SOURCES as securities_sources
         if not enabled(context.source) or (context.window_cutoff is not None
-                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS)):
+                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS)):
             return await self.delegate.poll(context)
         return await self._poll(context, shared=False)
 
@@ -810,7 +819,7 @@ class ListingAdapter:
         from .biopharma_sources import SOURCES as biopharma_sources
         from .securities_sources import SOURCES as securities_sources
         if not enabled(context.source) or (context.window_cutoff is not None
-                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS)):
+                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS)):
             return await self.delegate.poll_shared(context)
         return await self._poll(context, shared=True)
 
@@ -822,7 +831,9 @@ class ListingAdapter:
         recipes = endpoint_units(context.source, getattr(context, "binding", None))
         selected = recipes.get(context.acquisition_unit)
         if selected is None:
-            if context.acquisition_unit not in {"ALL", "HEAD", "SHARED"}:
+            historical_sweep = (context.acquisition_unit == "TAIL:SWEEP" and context.window_cutoff is not None
+                                and context.source.source_id in AVIATION_IDS)
+            if context.acquisition_unit not in {"ALL", "HEAD", "SHARED"} and not historical_sweep:
                 raise ValueError("unknown_public_listing_unit")
             selected = list(recipes.values())
         else:
@@ -970,7 +981,11 @@ class ListingAdapter:
                         + "_dox_poll="
                         + str(fresh_query_bucket(context))
                     )
-                if recipe.parser.startswith('materials_'):
+                if recipe.parser.startswith('aviation_'):
+                    from .aviation_http import fetch_listing
+                    capture = await fetch_listing(self,recipe,spec,headers,context)
+                    captures.append(capture)
+                elif recipe.parser.startswith('materials_'):
                     from .materials_http import fetch_listing
                     capture = await fetch_listing(self,recipe,spec,headers,context)
                     captures.append(capture)

@@ -38,6 +38,8 @@ def inspect_article(raw, url, title):
 
 
 def exact_publication(raw, endpoint):
+    if endpoint.parser_parameters.get("publication_date_only"):
+        return None
     # Date-only publisher templates must not gain synthetic midnight precision.
     if endpoint.endpoint_id in {"nbis.press", "rklb.updates", "snow.press", "coin.blog", "coin.deribit"}:
         return None

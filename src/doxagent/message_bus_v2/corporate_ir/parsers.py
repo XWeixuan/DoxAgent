@@ -70,7 +70,11 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
     elif spec.parser_ref == 'q4':
         for row in json.loads(raw)['GetPressReleaseListResult']:
             date=datetime.strptime(row['PressReleaseDate'],'%m/%d/%Y %H:%M:%S').replace(tzinfo=ZoneInfo(spec.date_timezone))
-            rows.append((row['Headline'],urljoin(url,row['LinkToDetailPage']),date.isoformat(),True,'','',str(row['PressReleaseId'])))
+            day_only = spec.parser_parameters.get("publication_date_only", False)
+            guid = ({"guid": str(row["PressReleaseId"]), "provider_version": str(row.get("RevisionNumber", ""))}
+                    if spec.parser_parameters.get("include_revision") else str(row["PressReleaseId"]))
+            rows.append((row['Headline'],urljoin(url,row['LinkToDetailPage']),
+                         date.date().isoformat() if day_only else date.isoformat(),not day_only,'','',guid))
     elif spec.parser_ref == "rss":
         root = ET.fromstring(raw)
         if root.tag != "rss" or root.find("channel") is None:
