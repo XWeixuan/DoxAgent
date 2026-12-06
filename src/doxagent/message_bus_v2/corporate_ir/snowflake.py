@@ -1,13 +1,32 @@
 """Public AEM endpoints advertised by Snowflake's own press-release frontend."""
 from html import escape
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 HOST = 'publish-p57963-e462109.adobeaemcloud.com'
 ORIGIN = 'https://' + HOST
 CONTENT = '/content/snowflake-site/global'
+LISTING_MODEL_URL = ORIGIN + CONTENT + '/en/news/press-releases.model.json'
 LISTING_URL = (ORIGIN + CONTENT + '/en/news/press-releases/_jcr_content/root/responsivegrid/'
-               'container/container/flexible_column_cont/flexible_column_content_container_1/'
+               'container_copy_30927/flexible_column_cont/flexible_column_content_container_1/'
                'filterable_resources.filter.json?offset=0&pageSize=12&orderBy=customPublicationDate&sortOrder=desc')
+
+
+def approved_listing_url(url):
+    parsed = urlsplit(url)
+    return (parsed.scheme == 'https' and parsed.hostname == HOST
+            and not parsed.username and not parsed.password and parsed.port in (None, 443)
+            and parsed.path.startswith(CONTENT + '/en/news/press-releases/_jcr_content/')
+            and parsed.path.endswith('/filterable_resources.filter.json') and not parsed.fragment)
+
+
+def listing_url_from_model(model, original_url):
+    # Only the advertised search API; featured cards have different coverage.
+    urls = {node.get('searchConfig', {}).get('searchApiPath') for node in components(model)
+            if isinstance(node.get('searchConfig'), dict)} - {None}
+    if len(urls) != 1 or not approved_listing_url(next(iter(urls))):
+        raise ValueError('Snowflake model has no unique approved listing API')
+    parsed = urlsplit(next(iter(urls)))
+    return urlunsplit(parsed._replace(query=urlsplit(original_url).query))
 
 
 def article_url(link):

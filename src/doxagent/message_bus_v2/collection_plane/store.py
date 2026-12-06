@@ -266,7 +266,10 @@ class AcquisitionStore:
                     "last_attempt_at": state.get("last_attempt_at"),
                     "next_due_at": state.get("next_dispatch_at"),
                     "latency_ms": state.get("last_latency_ms") or 0,
-                    "last_error_message": state.get("last_error_code"),
+                    "last_error_code": state.get("last_error_code"),
+                    "last_error_message": state.get("last_error_message"),
+                    "http_status": state.get("ir_http_status", ir.get("http_status")),
+                    "consecutive_failures": state.get("ir_consecutive_failures", ir.get("consecutive_failures", 0)),
                 }
                 head["ir_endpoint"].pop("checkpoint", None)
         checkpoint=None
@@ -433,7 +436,13 @@ class AcquisitionStore:
                     current['checkpoint']=json.loads(cp[0]) if cp else {}
                 current.pop('wire_observation', None)
                 current.pop('http_timing', None)
-                current.update(operational_state)
+                # A failed IR attempt must not restore an older in-memory
+                # success clock over the last durably validated receipt.
+                updates = operational_state
+                if unit.startswith('IR:') and not target_proof['list_validated']:
+                    updates = {k: v for k, v in updates.items()
+                               if k not in {'last_success_at', 'last_capture_at'}}
+                current.update(updates)
                 if target_proof["list_validated"]:
                     current.update(
                         last_capture_at=target_proof["listing_received_at"], last_success_at=now

@@ -15,7 +15,7 @@ from .schema import IrEndpointSpec
 
 
 class IrContractError(ValueError):
-    pass
+    reason_code = "IR_CONTRACT_ERROR"
 
 
 def listing_fingerprint(message):

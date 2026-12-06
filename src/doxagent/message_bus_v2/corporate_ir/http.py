@@ -19,6 +19,14 @@ HEADERS = {
 }
 
 
+class IrHttpError(ValueError):
+    def __init__(self, status, detail="", *, retry_at=None):
+        self.reason_code = "IR_HTTP_" + str(status)
+        self.http_status = status
+        self.retry_at = retry_at
+        super().__init__(self.reason_code + (": " + detail if detail else ""))
+
+
 @dataclass
 class Capture:
     status: int

@@ -3738,3 +3738,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-06 量子第二轮消息源：新增 NSA、DOE Genesis、前沿AI实验室（Anthropic/OpenAI/Google独立HTTP任务）、CyberScoop、SETT（西语LAES专用）、WISeKey/WISeQey（LAES专用）、Photonics Spectra（QUBT专用，官方RSS发现、原文Challenge如实失败）、POET/Ciena（QUBT专用）八个外部源；沿用现有20秒调度、去重及BODY链路，不新增浏览器或服务。NIST增加PQC独立HTTP入口，Quantum Insider保留原HTTP/RSS并行并增加Quantum Security，白宫扩展软件/前沿计算分类。企业IR聚合追加LAES/QUBT独立5秒HTTP任务，QCI读取当年完整列表且不把updatedAt伪装成发布时间。配置脚本保留现有词表、ticker生命周期与其他IR间隔，预配置LAES/QUBT准确订阅、补齐IONQ指定六类订阅；词表依赖源待用户提供监测词后启用。
 
 2026-12-06 QUBT 去重验收补充：IR 在新旧采集入口统一沿用原已知发布时间指纹，仅对 UNKNOWN_FIRST_SEEN 排除临时发现时钟，避免动态 HTML 导致旧稿重复进入处理；QCI 原生 updatedAt 独立保留为更新线索，不升级为发布时间。既有 RSS 缺失日期校验保持，新增连续三轮同页/更新时间变更回归。
+
+2026-12-06 企业IR稳定性A批：当前必需入口失败按ticker准确报failed，保留HTTP码、错误详情与实际连续失败次数，避免失败覆盖最后持久成功时钟；正常取消不替代源站结果。SNOW更新官网公布的AEM列表路径，仅404时有限重读官方模型并复用已验证地址，不改2秒目标、文章键和覆盖范围。增加精准回归、窄组件发布与版本保护配置工具；不涉及D批前端刷新。

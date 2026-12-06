@@ -203,7 +203,7 @@ def initial_endpoints():
         for s in specs
     ]
     specs = [s.model_copy(update={"target_interval_seconds":5}) if s.owner_ticker in {"LAES","QUBT"} else s for s in specs]
-    specs = [s.model_copy(update={'revision': 3}) if s.endpoint_id == 'snow.press' else s for s in specs]
+    specs = [s.model_copy(update={'revision': 4}) if s.endpoint_id == 'snow.press' else s for s in specs]
     specs = [s.model_copy(update={'target_interval_seconds':20,'parser_parameters':{
         **s.parser_parameters,'http_route':'us-standard-5' if s.owner_ticker=='SMMT' else 'direct',
         **({'http_method':'POST'} if s.parser_ref=='nir' else {}),

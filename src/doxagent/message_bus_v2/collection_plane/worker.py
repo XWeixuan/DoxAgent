@@ -693,6 +693,8 @@ class Collector:
             raise
         except Exception as exc:
             reason = getattr(exc, 'reason_code', None) or type(exc).__name__
+            if 'ir_spec' in options and getattr(exc, 'retry_at', None):
+                state['retry_not_before'] = exc.retry_at.isoformat()
             if reason in {'TimeoutError', 'site_queue_timeout', 'identity_queue_timeout'}:
                 from ..publisher_http import capacity_snapshot
                 http_timings['capacity_snapshot'] = capacity_snapshot()
@@ -720,6 +722,17 @@ class Collector:
             ))
             if not valid and not reason:
                 reason = "UNPROVEN_LISTING"
+            if 'ir_spec' in options and not options.get('recovery'):
+                attempts = [e for e in events if e.get('role', 'listing') == 'listing'
+                            and e.get('proof_basis') == 'TRANSPORT_SEND']
+                responses = [e for e in attempts if e.get('status_code') is not None]
+                if responses:
+                    state['ir_http_status'] = responses[-1]['status_code']
+                failures = old.get('ir_consecutive_failures',
+                    old.get('checkpoint', {}).get('ir_state', {}).get('consecutive_failures', 0))
+                state['ir_consecutive_failures'] = 0 if valid else failures + int(bool(attempts) and reason != 'CANCELLED')
+                if valid:
+                    state['last_error_message'] = None
             next_due = epoch + timedelta(
                 seconds=(max(0, int((finished - epoch).total_seconds() // period)) + 1) * period
             )
@@ -738,6 +751,11 @@ class Collector:
                     else "partial" if page_committed else "failed"
                 ),
             )
+            if 'ir_spec' in options and reason == 'CANCELLED':
+                # Keep cancellation in cycle history without replacing the last
+                # actual publisher outcome during a normal collector cutover.
+                for name in ('status', 'last_error_code', 'last_error_message'):
+                    state[name] = old.get(name)
             # A failed persistence attempt must not leave the network clock due
             # and refetch the same unit every 100ms. Only scheduling moves here;
             # checkpoints/freshness advance after the durable commit below.
@@ -834,11 +852,13 @@ class Collector:
             pages.append((part,part_key,observed))
 
     async def ir(self, adapter, spec, binding, checkpoint, *, recovery=False):
+        import json
         from ..corporate_ir.schema import IrEndpointState
-        from ..corporate_ir.parsers import parse_listing, listing_fingerprint
+        from ..corporate_ir.parsers import IrContractError, parse_listing, listing_fingerprint
+        from ..corporate_ir.http import IrHttpError
 
         if checkpoint.get('retry_at') and datetime.fromisoformat(checkpoint['retry_at']) > utc_now():
-            return PollResult(site_access_deferred=True, site_access_deferred_reason='ir_provider_backoff',
+            return PollResult(site_access_deferred=True, site_access_deferred_reason=checkpoint.get('error', 'IR_PROVIDER_BACKOFF'),
                               site_access_retry_not_before=datetime.fromisoformat(checkpoint['retry_at']),
                               next_checkpoint=checkpoint, window_done=False)
         state = IrEndpointState.model_validate(
@@ -847,7 +867,8 @@ class Collector:
         )
         if state.config_revision and state.config_revision != spec.fingerprint and not recovery:
             state = state.model_copy(
-                update={"etag": None, "last_modified": None, "representation_hash": None}
+                update={"etag": None, "last_modified": None, "representation_hash": None,
+                        "checkpoint": {k: v for k, v in state.checkpoint.items() if k != 'listing_url'}}
             )
         if recovery:
             cp = dict(state.checkpoint)
@@ -881,20 +902,45 @@ class Collector:
                 headers["If-None-Match"] = state.etag
             if state.last_modified:
                 headers["If-Modified-Since"] = state.last_modified
+        listing_spec = spec
+        discovered_url = state.checkpoint.get('listing_url')
+        if spec.endpoint_id == 'snow.press' and discovered_url:
+            from ..corporate_ir.snowflake import approved_listing_url
+            if approved_listing_url(discovered_url):
+                listing_spec = spec.model_copy(update={'entry_url': discovered_url})
         async with adapter.endpoint_lock(binding.binding_id, spec.endpoint_id):
-            capture = await adapter.http.fetch(spec, headers=headers)
+            capture = await adapter.http.fetch(listing_spec, headers=headers)
+            if spec.endpoint_id == 'snow.press' and capture.status == 404:
+                from ..corporate_ir.snowflake import LISTING_MODEL_URL, listing_url_from_model
+                from ..poll_trace import REQUEST_ROLE
+                role = REQUEST_ROLE.set('metadata')
+                try:
+                    model = await adapter.http.fetch(spec.model_copy(update={'entry_url': LISTING_MODEL_URL}))
+                    if model.status != 200:
+                        raise ValueError('listing model HTTP ' + str(model.status))
+                    discovered_url = listing_url_from_model(json.loads(model.body), spec.entry_url)
+                except Exception as exc:
+                    raise IrHttpError(404, 'listing discovery: ' + str(exc)[:180],
+                                      retry_at=utc_now()+timedelta(seconds=30)) from exc
+                finally:
+                    REQUEST_ROLE.reset(role)
+                listing_spec = spec.model_copy(update={'entry_url': discovered_url})
+                state = state.model_copy(update={'etag': None, 'last_modified': None, 'representation_hash': None})
+                capture = await adapter.http.fetch(listing_spec)
         if capture.status == 429:
             from doxagent.content_enrichment.transport import retry_after
             retry_at = utc_now() + timedelta(seconds=retry_after(capture.headers.get('retry-after')) or 60)
-            return PollResult(site_access_deferred=True, site_access_deferred_reason='ir_http_429',
+            return PollResult(site_access_deferred=True, site_access_deferred_reason='IR_HTTP_429',
                               site_access_retry_not_before=retry_at, window_done=False,
-                              next_checkpoint={**checkpoint, 'retry_at': retry_at.isoformat()})
+                              next_checkpoint={**checkpoint, 'retry_at': retry_at.isoformat(), 'error': 'IR_HTTP_429'})
         if capture.status not in {200, 304}:
-            raise ValueError("IR_HTTP_" + str(capture.status))
+            raise IrHttpError(capture.status)
         if capture.status == 304 and not state.representation_hash:
-            raise ValueError("IR_304_WITHOUT_BASELINE")
+            raise IrContractError("IR_304_WITHOUT_BASELINE")
         messages = []
         cp = dict(state.checkpoint)
+        if discovered_url:
+            cp['listing_url'] = discovered_url
         if capture.status == 200 and capture.digest != state.representation_hash:
             rows, following = await asyncio.to_thread(
                 parse_listing, spec, capture.body, capture.url

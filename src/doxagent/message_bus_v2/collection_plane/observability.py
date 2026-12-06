@@ -56,6 +56,8 @@ def states_from_heads(rows, observed):
         states = active or [s for _,s in heads if not disabled or s.get('disabled_at') == disabled]
         captures = [s.get("last_capture_at") for s in states]
         healthy = all(s.get("status") == "succeeded" for s in states)
+        ir_binding = any(s.get("ir_endpoint") for s in states)
+        ir_failed = ir_binding and any(s.get("status") in {"failed", "partial", "deferred"} for s in states)
         control_stop = any((s.get("last_error_code") or "").startswith("COLLECTION_") for s in states)
         errors = [s.get("last_error_code") for s in states if s.get("last_error_code")
                   and not s["last_error_code"].startswith("COLLECTION_")] if active else []
@@ -64,7 +66,7 @@ def states_from_heads(rows, observed):
             'collection_active': bool(active),
             "collection_observed_at": observed,
             "status": (
-                "disabled" if not active or control_stop else "failed" if fallback_failed else "succeeded" if healthy
+                "disabled" if not active or control_stop else "failed" if fallback_failed or ir_failed else "succeeded" if healthy
                 else "partial" if any(captures) else "failed"
             ),
             "last_capture_at": min(captures) if all(captures) else None,
@@ -78,7 +80,7 @@ def states_from_heads(rows, observed):
             "last_error_code": errors[0] if errors else None,
             "last_error_message": next(
                 (s.get("last_error_message") for s in states
-                 if s.get("last_error_code") in {"HTTP_LISTING_FAILED_RSS_FALLBACK", "HTTP_LISTING_FAILED", "HTTP_RSS_BOTH_FAILED"}), None
+                 if s.get("last_error_code") and (ir_binding or s.get("last_error_code") in {"HTTP_LISTING_FAILED_RSS_FALLBACK", "HTTP_LISTING_FAILED", "HTTP_RSS_BOTH_FAILED"})), None
             ),
             "target_due_at": min((s.get("next_dispatch_at") for s in states if s.get('next_dispatch_at')),default=None) if active else None,
             "next_dispatch_at": min((s.get("next_dispatch_at") for s in states if s.get('next_dispatch_at')),default=None) if active else None,

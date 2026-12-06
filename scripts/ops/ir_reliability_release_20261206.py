@@ -1,0 +1,17 @@
+"""Narrow IR collector/API overlay, using the canonical component owner."""
+import dynamic_ownership_release as release
+
+release.FILES_BY_ROLE = {
+    'v2-message-collector': [
+        'src/doxagent/message_bus_v2/' + path for path in [
+            'collection_plane/worker.py', 'collection_plane/store.py',
+            'collection_plane/observability.py', 'corporate_ir/http.py',
+            'corporate_ir/parsers.py', 'corporate_ir/snowflake.py', 'corporate_ir/catalog.py',
+        ]
+    ],
+    'v2-api': ['src/doxagent/message_bus_v2/collection_plane/observability.py'],
+}
+release.ROLES = list(release.FILES_BY_ROLE)
+
+if __name__ == '__main__':
+    release.main()
