@@ -39,7 +39,7 @@ def inspect(path, sources):
             # are rebuilt by the unchanged planner from these logical HEAD states.
             identity = (
                 source.source_id
-                if source.acquisition_mode.shared_distribution
+                if source.acquisition_mode.shared_distribution and row["required"] >= 0
                 else row["binding_id"]
             )
             work = canonical_json([identity, row["unit"]])

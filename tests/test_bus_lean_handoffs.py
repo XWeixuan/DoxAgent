@@ -107,6 +107,24 @@ def test_collector_migration_keeps_shared_cursor_member_bootstrap_and_all_unacke
     new.close()
 
 
+def test_retired_shared_members_keep_individual_recovery_seeds(tmp_path):
+    from doxagent.message_bus_v2.collection_plane.lean_migration import migrate
+    from doxagent.message_bus_v2.collection_plane.lean_store import AcquisitionStore
+
+    old, source, _ = old_plane(tmp_path)
+    with old.connect(write=True) as db:
+        db.execute("UPDATE units SET required=-1")
+        db.execute("INSERT INTO physical_checkpoints VALUES('other', '{\"cursor\":\"other\"}')")
+        db.execute("UPDATE units SET generation='retired-other',state=json_set(state,'$.checkpoint_ref','other') WHERE ticker='B'")
+    assert migrate(old.path, {'shared': source}, writers_stopped=True)['physical_work'] == 2
+    new = AcquisitionStore(old.path)
+    states = new.states()
+    assert states[('A:shared', 'HEAD')]['state']['checkpoint']['cursor'] == 'opaque'
+    assert states[('B:shared', 'HEAD')]['state']['checkpoint']['cursor'] == 'other'
+    assert all(row['required'] == -1 for row in states.values())
+    new.close()
+
+
 def test_missing_shared_checkpoint_never_silently_resets_cursor(tmp_path):
     from doxagent.message_bus_v2.collection_plane.lean_migration import migrate
 

@@ -3757,3 +3757,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-06 ACHR 生产交付复核：四个相关服务发布f3d7d0ffc，34个绑定同步到现有初始化候选；缺词的21个绑定等待后续词表，未启动ticker。补齐Investing与InvestorsHub的ACHR页面定位；Wisk不把日期零点升级为精确时刻。14个入口生产列表及复查均有效，首篇正文11个FULL/SHORT_FULL、3个订阅受限，真实新稿端到端延迟尚无样本验收；详见docs/achr-aviation-source-expansion-and-release-20261206.md。
 
 2026-12-07 消息总线与消息源全局精益开发交付（codex/message-bus-lean，未发布）：按审定方案完成 Collector schema 3 物理状态/原子页交接/直接统计和显式迁移、变化控制加载与批量 Bus 心跳、按需 Site 库存、首次 BODY B90/T180 与历史 cap/recheck 退役、共享文本与混合紧凑目标、临时 Chrome 现场硬期限/准确混合实例强退恢复、独立 SQLite 停写紧凑维护及中断恢复。迁移保留未ACK输入、游标、活动正常BODY、成功Spool及冻结/JEV义务；新直接入口走统一core，旧Writer有限退出，不改变Runtime材料、源级门禁或消息身份。最终跨批回归按身份去重422通过/1平台跳过，相关89文件Ruff F/编译、CLI及diff检查通过；隔离92目标20次无变化轮询提交40降1，库1,818,624降90,112字节，不等同生产收益。用户补充允许R4必要短暂中断后恢复X原配置。开发交接、真实生产验收条件及证据见docs/message-bus-source-lean-development-handoff-20261207.md；未实施生产发布、迁移或交易，保留工作区既有W3和历史文件变动。
+
+2026-12-07 发布预检：退役共享成员保留逐成员原恢复种子，避免以活动共享游标规则误阻迁移；19项交接回归通过，生产只读预检1455 Work/0未ACK。未改变活动Work合并和游标冲突保护。
