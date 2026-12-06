@@ -292,7 +292,7 @@ def test_six_hour_release_and_maintenance_are_independent(tmp_path):
 
 
 @pytest.mark.parametrize("unsupported", ["MU", "OTHER"])
-def test_main_and_hedge_wait_for_common_session(tmp_path, unsupported):
+def test_unsupported_early_main_or_hedge_discards_main_intent(tmp_path, unsupported):
     from doxagent.trade_execution.planning import TradingConfig
     from tests.test_trade_execution_shared_equity import setup_shared
     from tests.test_trade_groups_capital import open_trade
@@ -311,7 +311,11 @@ def test_main_and_hedge_wait_for_common_session(tmp_path, unsupported):
         repo, revision, "MU", "group", TradingConfig(hedge_enabled=True, margin_index_etf="OTHER")
     )
     asyncio.run(executor.step("group:entry"))
-    assert not broker.sent and repo.require("jobs", "group:entry")["state"] == "WAIT_SESSION"
+    assert not broker.sent and repo.require("jobs", "group:entry")["state"] == "DONE"
+    assert repo.require('executions', 'group')['entry_reason'] == 'EARLY_ENTRY_UNAVAILABLE'
+    timer.value = now('2026-12-06T21:00')
+    asyncio.run(executor.step('group:entry'))
+    assert not broker.sent
 
 
 def test_legacy_w1_receipt_is_adopted_without_refreezing_or_new_case(tmp_path):
@@ -374,7 +378,7 @@ def test_legacy_light_sweep_finishes_only_coverage_without_wave_or_o2(tmp_path, 
         service.close()
 
 
-def test_confirmed_early_wait_is_shared_bounded_and_does_not_reset_queue_age(tmp_path):
+def test_early_has_no_wait_exemption_and_cannot_carry_into_smart(tmp_path):
     from doxagent.trade_execution.recovery import entry_queue_age, entry_queue_expired
     from doxagent.trade_execution.planning import TradingConfig
     from tests.test_trade_execution_shared_equity import setup_shared
@@ -400,17 +404,17 @@ def test_confirmed_early_wait_is_shared_bounded_and_does_not_reset_queue_age(tmp
     timer.value += timedelta(seconds=5)  # Real intake lag remains charged.
     asyncio.run(executor.step("group:entry"))
     execution = repo.require("executions", "group")
-    assert execution["venue_wait_until"] == now("2026-12-06T21:00").isoformat()
+    assert 'venue_wait_until' not in execution
+    assert execution['entry_reason'] == 'EARLY_ENTRY_UNAVAILABLE'
     timer.value = now("2026-12-06T20:59")
-    assert entry_queue_age(execution, timer()) == 5
-    assert not executor.abandon_entry(repo.require("jobs", "group:entry"))
-    assert not executor.abandon_entry(repo.require("jobs", "group:hedge:entry"))
-    timer.value = now("2026-12-06T21:04:54")
-    assert not entry_queue_expired(execution, timer())
-    timer.value += timedelta(seconds=1)
-    assert entry_queue_expired(execution, timer())  # A login outage cannot extend past SMART+300s.
-    legacy = {**execution, "intent": {**execution["intent"], "time_semantics_version": 2}}
-    assert entry_queue_expired(legacy, now("2026-12-06T18:06"))
+    assert entry_queue_age(execution, timer()) == 178 * 60
+    assert entry_queue_expired(execution, timer())
+    old_exemption = {**execution, 'venue_wait_started_at': execution['created_at'],
+                     'venue_wait_until': now('2026-12-06T21:00').isoformat()}
+    assert entry_queue_age(old_exemption, timer()) == 178 * 60
+    timer.value = now('2026-12-06T21:00')
+    asyncio.run(executor.step('group:entry'))
+    assert not broker.sent
 
 
 def test_new_intent_banned_day_is_its_market_day_across_0200(tmp_path):

@@ -346,18 +346,12 @@ class ExecutionRepository:
             )
             return [json.loads(row[0]) for row in rows]
 
-    def wait_session(self, job, *, until=None):
+    def wait_session(self, job):
         now = self.journal.clock()
         with self.transaction() as db:
             current = json.loads(db.execute('SELECT payload FROM te_jobs WHERE id=?', (job['id'],)).fetchone()[0])
             if current['state'] in {'DONE', 'FAILED'}:
                 return current
-            if until:
-                db.execute("UPDATE te_executions SET payload=json_set(payload,"
-                           "'$.venue_wait_started_at',coalesce(json_extract(payload,'$.venue_wait_started_at'),?),"
-                           "'$.venue_wait_until',coalesce(json_extract(payload,'$.venue_wait_until'),?)) "
-                           "WHERE id=? AND coalesce(json_extract(payload,'$.intent.time_semantics_version'),2)>=3",
-                           (now.isoformat(), until.isoformat(), job['execution_id']))
             current.update(state='WAIT_SESSION', due_at=(now + timedelta(seconds=30)).isoformat())
             from .groups import save_job
             save_job(db, current)
@@ -933,6 +927,8 @@ class ExecutionRepository:
                     return None  # A new account failure raced the pre-submit checks.
                 if (
                     job.get("entry_abandoned_at")
+                    or (job.get('role', 'MAIN') == 'MAIN' and job.get('entry_session_end')
+                        and self.journal.clock() >= datetime.fromisoformat(job['entry_session_end']))
                     or max(job.get("entry_failures", 0), job.get("failures", 0))
                     >= ENTRY_FAILURE_LIMIT
                 ):

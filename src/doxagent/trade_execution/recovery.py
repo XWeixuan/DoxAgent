@@ -14,14 +14,7 @@ def entry_queue_age(execution, now):
     # Release time includes intake/delivery lag. Legacy records fall back to admission.
     stamp = execution["intent"].get("released_at") or execution["created_at"]
     started = datetime.fromisoformat(stamp)
-    age = (now - started).total_seconds()
-    if execution['intent'].get('time_semantics_version', 2) >= 3 and execution.get('venue_wait_until'):
-        # Only a confirmed, bounded venue closure is exempt. Disconnection
-        # after SMART opens still spends the ordinary queue budget.
-        wait_start = max(started, datetime.fromisoformat(execution['venue_wait_started_at']))
-        wait_end = min(now, datetime.fromisoformat(execution['venue_wait_until']))
-        age -= max(0, (wait_end - wait_start).total_seconds())
-    return max(0, age)
+    return max(0, (now - started).total_seconds())
 
 
 def entry_queue_expired(execution, now):

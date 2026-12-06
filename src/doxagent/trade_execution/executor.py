@@ -113,13 +113,13 @@ class Executor:
         return False
 
     def _wait_session(self, job, now):
-        until = None
-        if job['leg'] == 'ENTRY' and self.sessions.market.venue(now) == 'EARLY':
-            from datetime import timedelta
-            from doxagent.semantic_clock import boundary
-            day = self.sessions.market.trading_date(now)
-            until = boundary(day - timedelta(days=1), hour=21)
-        return self.repository.wait_session(job, until=until)
+        if (job['leg'] == 'ENTRY' and job.get('role', 'MAIN') == 'MAIN'
+                and self.sessions.market.venue(now) == 'EARLY'):
+            job = self.repository.update_job(job, entry_abandoned_at=now.isoformat(),
+                entry_abandon_reason='EARLY_ENTRY_UNAVAILABLE')
+            self.abandon_entry(job)
+            return self.repository.require('jobs', job['id'])
+        return self.repository.wait_session(job)
 
     def broker(self, revision: Any) -> Any:
         profile = self.repository.profile(revision)
@@ -234,13 +234,27 @@ class Executor:
             current.get("entry_failures", 0),
             current.get("failures", 0),
         )
+        execution = repo.require('executions', current['execution_id'])
+        # Only the original MAIN entry is session-bound. Existing ownership,
+        # required hedges, exits and sent-order reconciliation keep their duties.
+        if current.get('role', 'MAIN') == 'MAIN' and not current.get('entry_session_end'):
+            origin = datetime.fromisoformat(execution['intent'].get('released_at') or execution['created_at'])
+            if self.sessions.market.venue(origin) == 'EARLY':
+                from datetime import timedelta
+                from doxagent.semantic_clock import boundary
+                day = self.sessions.market.trading_date(origin)
+                current = repo.update_job(current, entry_session_end=boundary(day-timedelta(days=1), hour=21).isoformat())
+        session_ended = (current.get('role', 'MAIN') == 'MAIN'
+                         and current.get('entry_session_end')
+                         and self.journal.clock() >= datetime.fromisoformat(current['entry_session_end']))
         stale = entry_queue_expired(
-            repo.require("executions", current["execution_id"]), self.journal.clock()
+            execution, self.journal.clock()
         )
-        if failures < ENTRY_FAILURE_LIMIT and not stale and not current.get("entry_abandoned_at"):
+        if failures < ENTRY_FAILURE_LIMIT and not stale and not session_ended and not current.get("entry_abandoned_at"):
             return False
         reason = current.get("entry_abandon_reason") or (
-            ENTRY_ABANDONED if failures >= ENTRY_FAILURE_LIMIT else ENTRY_QUEUE_EXPIRED
+            ENTRY_ABANDONED if failures >= ENTRY_FAILURE_LIMIT else
+            'EARLY_ENTRY_WINDOW_CLOSED' if session_ended else ENTRY_QUEUE_EXPIRED
         )
         if not current.get("entry_abandoned_at"):
             current = repo.update_job(
