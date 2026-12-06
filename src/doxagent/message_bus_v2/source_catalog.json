@@ -168,10 +168,9 @@
       ]
     },
     "aviationweek_rocketlab": {
-      "description": "Aviation Week 的 Ticker 专属栏目集合，保留原 source_id 与历史：RKLB 仅监测 Rocket Lab 专题；ACHR 仅监测 Advanced Air Mobility。列表使用已验证的只读 HTTP POST，沿用既有 HTTP 正文与付费内容质量判定。 当前抽样文章存在订阅墙，未配置授权全文能力时保留 PARTIAL/UNAVAILABLE，不把预览标记为全文。",
+      "description": "Aviation Week 是航空航天专业媒体；监测 Rocket Lab 专题中的发射业务、订单与公司新闻。",
       "entry_points": [
-        "https://aviationweek.com/term/rocket-lab",
-        "https://aviationweek.com/taxonomy/term/431"
+        "https://aviationweek.com/term/rocket-lab"
       ],
       "listing": {
         "primary": [
@@ -188,8 +187,7 @@
       "applicability": "INDUSTRY",
       "sector_ids": [
         "L1-05"
-      ],
-      "short_name": "Aviation Week / Ticker-specific"
+      ]
     },
     "aviationweek_rss": {
       "description": "Aviation Week 覆盖航空航天产业；采集已配置的航天栏目，跟踪发射、卫星及产业项目。",
@@ -310,14 +308,13 @@
       "sector_ids": []
     },
     "breakingdefense_space": {
-      "description": "Breaking Defense 的 Space 与 Air Warfare 栏目合并监测；两个独立 HTTP 列表单元，统一源身份、去重及正文补全。列表没有可靠时钟时保留首次发现精度，正文核实后补齐。",
+      "description": "Breaking Defense 是国防产业媒体；采集 Space 栏目的军用航天、卫星及采购新闻。",
       "entry_points": [
-        "https://breakingdefense.com/category/space/",
-        "https://breakingdefense.com/category/air/"
+        "https://breakingdefense.com/category/space/feed/"
       ],
       "listing": {
         "primary": [
-          "HTTP"
+          "RSS"
         ],
         "fallback": []
       },
@@ -330,8 +327,7 @@
       "applicability": "INDUSTRY",
       "sector_ids": [
         "L1-05"
-      ],
-      "short_name": "Breaking Defense"
+      ]
     },
     "businesswire_massive": {
       "description": "Business Wire 是企业公告与新闻稿发布平台；监测公开新闻列表，供共享全量分发。",
@@ -403,7 +399,7 @@
       ]
     },
     "corporate_ir_press_releases": {
-      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。 新增 ACHR / Archer 官方 IR 独立 HTTP 渠道，仅绑定 ACHR。",
+      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。",
       "entry_points": [
         "https://www.coinbase.com/blog/landing",
         "https://investor.coinbase.com/news/default.aspx",
@@ -417,8 +413,7 @@
         "https://investors.absci.com/news-and-events/news-releases",
         "https://ir.kodiak.com/news-releases",
         "https://www.sealsq.com/investors/news-releases",
-        "https://qci-us.com/news/press-releases",
-        "https://investors.archer.com/news/"
+        "https://qci-us.com/news/press-releases"
       ],
       "listing": {
         "primary": [
@@ -3113,121 +3108,6 @@
       "applicability": "INDUSTRY",
       "sector_ids": [
         "L1-02"
-      ]
-    },
-    "faa_press_releases": {
-      "description": "美国 FAA 官方 Press Releases，监测航空安全、监管、认证与空域政策新闻稿；HTTP 列表与正文，By Distribution。",
-      "entry_points": [
-        "https://www.faa.gov/newsroom/press_releases"
-      ],
-      "listing": {
-        "primary": [
-          "HTTP"
-        ],
-        "fallback": []
-      },
-      "body": {
-        "primary": [
-          "HTTP"
-        ],
-        "fallback": []
-      },
-      "applicability": "INDUSTRY",
-      "sector_ids": [
-        "L1-05"
-      ]
-    },
-    "ain_futureflight": {
-      "description": "Aviation International News 的 FutureFlight 栏目；使用官网前端实际 /api/futureflight POST 接口，限定 subject area 84，不以缓存页面壳作为主列表。 当前抽样文章存在订阅墙，未配置授权全文能力时保留 PARTIAL/UNAVAILABLE，不把预览标记为全文。",
-      "entry_points": [
-        "https://www.ainonline.com/section/future-flight?page=0",
-        "https://www.ainonline.com/api/futureflight"
-      ],
-      "listing": {
-        "primary": [
-          "HTTP"
-        ],
-        "fallback": []
-      },
-      "body": {
-        "primary": [
-          "HTTP"
-        ],
-        "fallback": []
-      },
-      "applicability": "INDUSTRY",
-      "sector_ids": [
-        "L1-05"
-      ]
-    },
-    "achr_related_newsrooms": {
-      "description": "ACHR 专用。Insitu、Wisk、SkyGrid、Anduril、Stellantis 五家指定企业新闻室合并为一个 By Ticker 源；五个独立 HTTP 单元，按原站范围抓取，正文沿用完整性校验。",
-      "entry_points": [
-        "https://www.insitu.com/news",
-        "https://wisk.aero/newsroom",
-        "https://www.skygrid.com/category/press-release/",
-        "https://www.anduril.com/news",
-        "https://www.stellantis.com/en/news/press-releases"
-      ],
-      "listing": {
-        "primary": [
-          "HTTP"
-        ],
-        "fallback": []
-      },
-      "body": {
-        "primary": [
-          "HTTP"
-        ],
-        "fallback": []
-      },
-      "applicability": "INDUSTRY",
-      "sector_ids": [
-        "L1-05"
-      ]
-    },
-    "evtol_insights_news": {
-      "description": "ACHR 专用。eVTOL Insights 的 News 栏目，使用已核实的 WordPress News 分类接口，HTTP 发现及正文补全。",
-      "entry_points": [
-        "https://evtolinsights.com/category/news/"
-      ],
-      "listing": {
-        "primary": [
-          "HTTP"
-        ],
-        "fallback": []
-      },
-      "body": {
-        "primary": [
-          "HTTP"
-        ],
-        "fallback": []
-      },
-      "applicability": "INDUSTRY",
-      "sector_ids": [
-        "L1-05"
-      ]
-    },
-    "war_zone_air": {
-      "description": "ACHR 专用。The War Zone 的 Air 栏目，使用已核实的 WordPress Air 分类接口，HTTP 发现及正文补全。",
-      "entry_points": [
-        "https://www.twz.com/category/air"
-      ],
-      "listing": {
-        "primary": [
-          "HTTP"
-        ],
-        "fallback": []
-      },
-      "body": {
-        "primary": [
-          "HTTP"
-        ],
-        "fallback": []
-      },
-      "applicability": "INDUSTRY",
-      "sector_ids": [
-        "L1-05"
       ]
     }
   }

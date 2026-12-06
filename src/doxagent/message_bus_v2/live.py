@@ -15,7 +15,7 @@ from doxagent.content_enrichment.bloomberg import verified_subscription_result
 from .body_results import ArticleBodyResults
 from .live_repository import LiveRepository
 from .monitoring_terms import MonitoringTermsService
-from .relevance import regex_relevant
+from .relevance import PreparedText, regex_relevant
 from .test_delivery import resolve_binding
 from .schema import AcquisitionMode, RawMessageInput, utc_now
 
@@ -42,28 +42,26 @@ class LiveQueue:
         self._claim_round = 0
         self._spool_replay_at = 0
         self._maintenance_at = 0
-        self.bus.repository.live_queue = self
+    def enqueue_compatibility_input(self, job):
+        """Current direct Binding ingress uses the same article/target core.
 
-    def enqueue_frozen(self, job):
-        """Compatibility producers enter the same live article queue directly."""
-        targets = []
-        if job.binding:
-            targets = [(job.binding.binding_id, job.binding.ticker, 0)]
-        elif job.article_id:
-            from .distribution_repository import DistributionRepository
-            with self.bus.repository._connect() as db:
-                rows = db.execute("SELECT binding_json,terms_revision FROM distribution_deliveries "
-                                  "WHERE article_id=?", (job.article_id,)).fetchall()
-                targets = [(binding["binding_id"], binding["ticker"], row[1])
-                           for row in rows
-                           for binding in [json.loads(DistributionRepository._expand(db, row[0]))]]
-        prepared = self.repository.prepare_input(job.source, targets, [job.message],
-            observed_at=job.created_at.isoformat(), unit="compatibility", bootstrap=job.bootstrap,
+        Frozen distribution rows continue through their original finite commit
+        contract, rather than being translated into current target configuration.
+        """
+        if job.binding is None:
+            raise ValueError('Direct ingress requires its existing Binding')
+        prepared=self.repository.prepare_input(job.source,
+            [(job.binding.binding_id,job.binding.ticker,0)],[job.message],
+            observed_at=job.created_at.isoformat(),unit='compatibility',bootstrap=job.bootstrap,
             admission=job.message.admission_context)
-        keys = self.repository.accept(prepared)
-        key = keys[0].removeprefix("live:") if keys else job.job_id
-        return job.model_copy(update={"job_id": "live:" + key, "article_id": key,
-            "owner_kind": "live_article", "result": {"continuation_id": "live:" + key}}), bool(keys)
+        keys=self.repository.accept(prepared)
+        if not keys:
+            return None,False
+        key=keys[0].removeprefix('live:')
+        current=self.repository.get(key)
+        task_at=datetime.fromisoformat(current.get('first_task_at') or current.get('ready_since') or (job.first_task_at or job.created_at).isoformat())
+        return job.model_copy(update={'job_id':'live:'+key,'article_id':key,'owner_kind':'live_article','first_task_at':task_at,'deadline_at':task_at+timedelta(seconds=180),'fetch_budget_seconds':90,
+            'result':{'continuation_id':'live:'+key}}),True
 
     def source(self, identity):
         with self.bus.repository._connect() as db:
@@ -80,7 +78,7 @@ class LiveQueue:
         return source
 
     async def _claim(self, *, limit, background=False):
-        candidates = await self.bus.storage.read(self.repository.claim_candidates, limit=limit, background=background)
+        candidates = await self.bus.storage.read(self.bus.repository.bus_read_only, self.repository.claim_candidates, limit=limit, background=background)
         if not candidates:
             return []
         return await self.bus.storage.call(self.repository.claim, limit=limit, background=background, candidates=candidates)
@@ -90,7 +88,7 @@ class LiveQueue:
             self._spool_replay_at = time.monotonic()
             pending = await self.bus.storage.prepare(self.repository.pending_spool, None)
             for value in pending:
-                current = await self.bus.storage.read(self.repository.get, value["key"])
+                current = await self.bus.storage.read(self.bus.repository.bus_read_only, self.repository.get, value["key"])
                 if (
                     not current
                     or str(current["input_revision"]) != str(value["input_revision"])
@@ -102,21 +100,14 @@ class LiveQueue:
                         self.repository.commit_result, value, _lane_priority=0
                     )
                     await asyncio.to_thread(Path(value["spool_path"]).unlink, missing_ok=True)
-        self._claim_round += 1
-        claims = []
-        if allow_background and self._claim_round % 8 == 0:
-            claims = await self._claim(limit=1, background=True)
-        if len(claims) < limit:
-            claims += await self._claim(limit=limit - len(claims))
-        if allow_background and len(claims) < limit:
-            claims += await self._claim(limit=limit - len(claims), background=True)
+        claims = await self._claim(limit=limit)
         jobs = []
         for key, revision, token in claims:
             # Prefer a previously successful download to any new HTTP work.
             resumed = False
             pending = await self.bus.storage.prepare(self.repository.pending_spool, key)
             for value in pending:
-                current = await self.bus.storage.read(self.repository.get, key)
+                current = await self.bus.storage.read(self.bus.repository.bus_read_only, self.repository.get, key)
                 if current.get("last_result_id") == value["result_id"]:
                     await asyncio.to_thread(Path(value["spool_path"]).unlink, missing_ok=True)
                     continue
@@ -165,18 +156,13 @@ class LiveQueue:
             metadata = {**message.metadata}
             metadata.pop("canonical_resolution", None)
             message = message.model_copy(update={"url": row["url"], "metadata": metadata})
+        from .dispatch_store import DispatchStore
         with self.bus.repository._connect() as db:
-            first = db.execute(
-                "SELECT binding_id FROM live_deliveries WHERE article_key=? LIMIT 1", (key,)
-            ).fetchone()
-        binding = resolve_binding(self.bus.repository, first[0]) if first else None
-        budget = (
-            180 if source.adapter_ref in {"builtin:sec_edgar@1", "builtin:defense_public@1"}
-            else 35 if source.source_id == "bloomberg_massive" else 20
-        )
+            first = next(iter(DispatchStore.article(db, key).values()), None)
+        binding = resolve_binding(self.bus.repository, first['binding_id']) if first else None
+        budget = 90
         started = datetime.fromisoformat(row["first_fetch_at"])
         attempts = json.loads(row["attempts_json"])
-        spent = row['execution_spent_ms'] / 1000
         cached = None
         revalidation = None
         if row["result_ref"] and row["body_digest"]:
@@ -255,8 +241,9 @@ class LiveQueue:
             message=message,
             provider_raw_hash=str(revision),
             created_at=datetime.fromisoformat(row["first_seen_at"]),
-            deadline_at=utc_now() + timedelta(seconds=max(0.001, budget - spent)),
+            deadline_at=datetime.fromisoformat(row.get("first_task_at") or row["ready_since"] or row["first_fetch_at"]) + timedelta(seconds=180),
             fetch_budget_seconds=budget,
+            first_task_at=datetime.fromisoformat(row.get("first_task_at") or row["ready_since"] or row["first_fetch_at"]),
             first_fetch_at=started,
             ready_since=datetime.fromisoformat(row["ready_since"] or row["first_fetch_at"]),
             budget_started_at=started,
@@ -313,131 +300,12 @@ class LiveQueue:
         await self.bus.storage.call(self.repository.commit_result, prepared, _lane_priority=0)
         await asyncio.to_thread(Path(prepared["spool_path"]).unlink, missing_ok=True)
 
-    async def checks(self):
+    async def maintain(self):
         from .test_delivery import maintain
-        if time.monotonic()-self._maintenance_at >= 60:
+        if time.monotonic() - self._maintenance_at >= 60:
             await self.bus.storage.call(maintain, self.repository, _lane_priority=2)
             await self.bus.storage.call(self.repository.retire_acceptances, _lane_priority=2)
             self._maintenance_at = time.monotonic()
-        candidates = await self.bus.storage.read(self.repository.check_candidates)
-        if not any(candidates):
-            return 0
-        return await self.bus.storage.call(self.repository.enqueue_checks, candidates=candidates, _lane_priority=2)
-
-    async def adopt(self, job):
-        """One-time transfer of a frozen old work item, not a second BODY lane."""
-
-        def prepare():
-            targets = []
-            if job.binding:
-                targets = [(job.binding.binding_id, job.binding.ticker, 0)]
-            elif job.article_id:
-                from .distribution_repository import DistributionRepository
-
-                with self.bus.repository._connect() as db:
-                    rows = db.execute(
-                        "SELECT binding_json,terms_revision FROM distribution_deliveries WHERE article_id=?",
-                        (job.article_id,),
-                    ).fetchall()
-                    targets = list(
-                        {
-                            (binding["binding_id"], binding["ticker"], row[1])
-                            for row in rows
-                            for binding in [json.loads(DistributionRepository._expand(db, row[0]))]
-                        }
-                    )
-            prepared = self.repository.prepare_input(
-                job.source,
-                targets,
-                [job.message],
-                observed_at=job.created_at.isoformat(),
-                unit="LEGACY_CONTINUATION",
-                bootstrap=job.bootstrap and job.work_kind != "recheck",
-                admission=job.message.admission_context,
-                recheck=job.work_kind == "recheck",
-            )
-            if job.work_kind == "recheck":
-                previous = (
-                    ArticleBodyResults(self.bus.repository).get(job.body_result_key)
-                    if job.body_result_key
-                    else None
-                )
-                for item in prepared:
-                    item["recheck"] = True
-                    item["kind"] = "recheck"
-                    if previous and previous.get("first_observed_at"):
-                        item["first_seen"] = previous["first_observed_at"]
-                        item["legacy_body_key"] = job.body_result_key
-            return prepared
-
-        prepared = await self.bus.storage.prepare(prepare)
-
-        def commit():
-            with self.bus.repository.atomic_intake() as db:
-                self.bus.repository._assert_enrichment_claim(db, job.job_id, job.claim_token)
-                keys = self.repository.accept(prepared)
-                if not keys:
-                    db.execute(
-                        "UPDATE content_enrichment_jobs SET status='completed',lease_expires_at=NULL,"
-                        "data_json=json_set(data_json,'$.status','completed','$.claim_token',NULL,'$.lease_expires_at',NULL,"
-                        "'$.result',json(?)) WHERE job_id=?",
-                        (canonical_json({"outcome": "ADMISSION_REJECTED"}), job.job_id),
-                    )
-                    if job.owner_kind == "distribution_article":
-                        db.execute(
-                            "UPDATE distribution_deliveries SET state='ADMISSION_REJECTED',claim_token=NULL,lease_until=NULL "
-                            "WHERE article_id=? AND state IN ('WAIT_BODY','PENDING','L2_WAIT')",
-                            (job.article_id,),
-                        )
-                    return []
-                key = keys[0].removeprefix("live:")
-                db.execute("UPDATE live_articles SET due_at=max(due_at,?) WHERE article_key=? "
-                           "AND state='FETCH_DUE'", (job.not_before.isoformat(), key))
-                if job.work_kind == "recheck":
-                    db.execute(
-                        "UPDATE live_articles SET state='FETCH_DUE',work_kind='recheck',due_at=?,attempt=0,fetch_round=0,execution_spent_ms=0,"
-                        "first_fetch_at=NULL,attempts_json='[]' WHERE article_key=? AND state IN ('READY','FETCH_DUE') "
-                        "AND (checked_at IS NULL OR checked_at<?)",
-                        (utc_now().isoformat(), key, job.created_at.isoformat()),
-                    )
-                pointer = canonical_json(
-                    {
-                        "continuation_id": "live:"
-                        + key
-                        + (":" + job.binding.ticker if job.binding else "")
-                    }
-                )
-                db.execute(
-                    "UPDATE content_enrichment_jobs SET status='completed',lease_expires_at=NULL,"
-                    "data_json=json_set(data_json,'$.status','completed','$.lease_expires_at',NULL,'$.claim_token',NULL,"
-                    "'$.result',json(?)) WHERE job_id=?",
-                    (pointer, job.job_id),
-                )
-                if job.owner_kind == "distribution_article":
-                    db.execute(
-                        "UPDATE distribution_deliveries SET state='DEDUPLICATED',claim_token=NULL,lease_until=NULL,"
-                        "result_json=json_object('continuation_id',?||':'||ticker) WHERE article_id=? AND state IN ('WAIT_BODY','PENDING','L2_WAIT')",
-                        ("live:" + key, job.article_id),
-                    )
-
-        from .schema import canonical_json
-
-        await self.bus.storage.call(commit, _lane_priority=1)
-
-    def background_active(self):
-        with self.bus.repository._connect() as db:
-            return bool(
-                db.execute(
-                    "SELECT 1 FROM live_articles WHERE state='FETCHING' AND work_kind IN ('recheck','capability_resume') "
-                    "AND lease_until>? LIMIT 1",
-                    (utc_now().isoformat(),),
-                ).fetchone()
-                or db.execute(
-                    "SELECT 1 FROM content_enrichment_jobs WHERE status='running' AND lease_expires_at>? "
-                    "AND json_extract(data_json,'$.work_kind')='recheck' LIMIT 1",
-                    (utc_now().isoformat(),),
-                ).fetchone()
-            )
 
 
 class LiveDeliveryWorker:
@@ -478,15 +346,21 @@ class LiveDeliveryWorker:
         terms = {} if terms is None else terms
         ref=row['result_ref']
         if ref not in messages:
-            messages[ref]=RawMessageInput.model_validate(self.repository.load(ref, shared=True))
-        from doxagent.content_enrichment.publisher_cleanup import clean_message
-        message=clean_message(messages[ref])
+            from doxagent.content_enrichment.publisher_cleanup import clean_message
+            messages[ref] = clean_message(RawMessageInput.model_validate(self.repository.load(ref, shared=True)))
+        message = messages[ref]
         if row['source_id'] not in sources:
             sources[row['source_id']]=self.queue.source(row['source_id']) or self.bus.repository.get_source(row['source_id'])
         source=sources[row['source_id']]
         if source:
             source=source.model_copy(update={"delivery_mode":row.get("delivery_mode","production")})
-        binding = resolve_binding(self.bus.repository, row["binding_id"])
+        bindings = getattr(self, '_batch_bindings', None)
+        if bindings is None:
+            binding = resolve_binding(self.bus.repository, row['binding_id'])
+        else:
+            if row['binding_id'] not in bindings:
+                bindings[row['binding_id']] = resolve_binding(self.bus.repository, row['binding_id'])
+            binding = bindings[row['binding_id']]
         if (binding and not row.get("raw_id") and row.get("delivery_mode") != "test"
                 and not (source and source.acquisition_mode is AcquisitionMode.MASSIVE_DISTRIBUTION)):
             # Massive must classify even an existing publication. Negative and
@@ -510,11 +384,21 @@ class LiveDeliveryWorker:
             return self._prepare_batch_scoped(rows)
 
     def _prepare_batch_scoped(self, rows):
-        messages, sources, terms = {}, {}, {}
+        revision = self._configuration_revision()
+        if getattr(self, '_prepared_revision', None) != revision:
+            self._prepared_revision = revision
+            self._batch_sources, self._batch_terms, self._batch_bindings = {}, {}, {}
+            self._batch_extra_rules = {}
+        messages, sources, terms = {}, self._batch_sources, self._batch_terms
         prepared=[]
+        text_views = {}
+        extra_views = {}
         for row in rows:
             try:
-                prepared.append((row,*self._prepare(row,messages=messages,sources=sources,terms=terms)))
+                item = self._prepare(row, messages=messages, sources=sources, terms=terms)
+                row['_prepared_text'] = text_views.setdefault(row['result_ref'], PreparedText(item[0]))
+                row['_extra_text_cache'] = extra_views.setdefault(row['result_ref'], {})
+                prepared.append((row, *item))
             except Exception as exc:
                 row['_prepare_error']=exc
                 prepared.append((row,None,None,None,None))
@@ -523,7 +407,7 @@ class LiveDeliveryWorker:
     async def publish(self, row, source, binding, message):
         from .extra_relevance import extra_allows
 
-        if source.acquisition_mode is AcquisitionMode.BY_DISTRIBUTION and not extra_allows(binding, message):
+        if source.acquisition_mode is AcquisitionMode.BY_DISTRIBUTION and not extra_allows(binding, message,prepared=row.get("_extra_text_cache"),rules_cache=getattr(self,"_batch_extra_rules",None)):
             await self._decision(
                 None, row, "IRRELEVANT",
                 regex=bool(row.get("_positive_regex") or row.get("regex_result")),
@@ -601,7 +485,8 @@ class LiveDeliveryWorker:
         ):
             await self.publish(row, source, binding, message)
             return
-        if (massive_relevant(definition, language, message) if massive else regex_relevant(definition, language, message)):
+        if (massive_relevant(definition, language, row.get('_prepared_text') or PreparedText(message)) if massive
+                else regex_relevant(definition, language, row.get('_prepared_text') or PreparedText(message))):
             row["_positive_regex"] = True
             await self.publish(row, source, binding, message)
         elif model_expired:
@@ -734,7 +619,7 @@ class LiveDeliveryWorker:
                 self.decisions.remove(task)
                 if not task.cancelled() and task.exception():
                     log.error("live L2 continuation failed: %s", type(task.exception()).__name__)
-        rows = await self.bus.storage.read(self.repository.deliveries)
+        rows = await self.bus.storage.read(self.bus.repository.bus_read_only, self.repository.deliveries)
         self.delivery_round += 1
         foreground = [r for r in rows if r["foreground"]]
         background = [r for r in rows if not r["foreground"]]
@@ -747,9 +632,9 @@ class LiveDeliveryWorker:
         # article behind 32 full preparations. Keep one old item progressing.
         # Put the reserved oldest item BEFORE the bounded batch: at its tail
         # the 0.25s deadline can prevent it from ever executing under steady load.
-        selected = {(r['article_key'],r['ticker'],r['binding_id']) for r in fair}
+        selected = {(r['article_key'],r['ticker']) for r in fair}
         rows = fair + [r for r in foreground + background[:1]
-                       if (r['article_key'],r['ticker'],r['binding_id']) not in selected]
+                       if (r['article_key'],r['ticker']) not in selected]
         rows = rows[:32]
         processed = 0
         groups = defaultdict(list)
@@ -788,7 +673,7 @@ class LiveDeliveryWorker:
             if max_seconds is not None and time.monotonic()-started>=max_seconds:
                 break
         if len(self.decisions) < 2:
-            pending = await self.bus.storage.read(self.repository.deliveries, "L2_DUE")
+            pending = await self.bus.storage.read(self.bus.repository.bus_read_only, self.repository.deliveries, "L2_DUE")
             groups = defaultdict(list)
             for row in pending:
                 if row["article_key"] not in self.active_articles:

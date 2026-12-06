@@ -94,7 +94,7 @@ class RetentionWorker:
                 "updated_at",
                 7,
                 "state in ('CLOSED','LOST') and not exists (select 1 from challenge_tasks t "
-                "where t.state<>'RESOLVED' and t.superseded_by is null "
+                "where t.state not in ('RESOLVED','TARGET_LOST') and t.superseded_by is null "
                 "and json_extract(t.data_json,'$.allocation_id')=owned_browser_targets.allocation_id) "
                 "and not exists (select 1 from maintenance_sessions s where s.state<>'CLOSED' "
                 "and json_extract(s.data_json,'$.allocation_id')=owned_browser_targets.allocation_id) "
@@ -110,7 +110,7 @@ class RetentionWorker:
                 7,
                 "state in ('DONE','FAILED','CANCELLED','INTERRUPTED')",
             ),
-            ("challenge_tasks", "updated_at", 30, "state='RESOLVED' or superseded_by is not null"),
+            ("challenge_tasks", "updated_at", 30, "state in ('RESOLVED','TARGET_LOST') or superseded_by is not null"),
             ("maintenance_sessions", "updated_at", 7, "state='CLOSED'"),
             ("body_outcomes", "completed_at", 90, "1=1"),
         ]

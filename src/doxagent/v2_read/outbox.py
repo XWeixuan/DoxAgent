@@ -245,6 +245,11 @@ class SourceOutbox:
                 if self.source=='runtime' and table=='runtime_tasks':
                     # Serving consumes task progress only. Process inputs remain at their owner.
                     columns=[r for r in columns if r[1] not in {'inputs','receipt'}]
+                if table == 'live_articles':
+                    useful = {'article_key','source_id','url','first_seen_at','outcome','state','title',
+                        'checked_at','acquired_at','last_error','fetch_total','full_total','cache_total',
+                        'initial_request_at','initial_result_at','initial_outcome','delivery_mode'}
+                    columns = [r for r in columns if r[1] in useful]
                 if table == 'poll_captures':
                     columns = [r for r in columns if r[1] not in {
                         'payload_json','receipt_json','claim_token','lease_until','queue_at','not_before'}]
@@ -342,12 +347,9 @@ class SourceOutbox:
                             )
                         if table == "content_enrichment_jobs":
                             changed = "OLD.status IS NOT NEW.status"
-                        if table=="live_articles":
-                            changed=" OR ".join(f"OLD.{field} IS NOT NEW.{field}" for field in (
-                                "material_hint","outcome","body_digest","checked_at","last_error",
-                                "initial_request_at","initial_result_at","initial_outcome"))
-                            pending="state IN ('FETCH_DUE','FETCHING','COMMIT_DUE')"
-                            changed+=f" OR (OLD.{pending}) IS NOT (NEW.{pending})"
+                        if table == 'live_articles':
+                            changed = ' OR '.join(f'OLD.{field} IS NOT NEW.{field}' for field in (
+                                'outcome', 'initial_request_at', 'initial_result_at', 'initial_outcome'))
                         if table=="live_deliveries":
                             changed=" OR ".join(f"OLD.{field} IS NOT NEW.{field}" for field in (
                                 "state","terms_revision","decision_digest","raw_id","standard_id","consumable_at",
@@ -365,6 +367,9 @@ class SourceOutbox:
                                 "(CASE NEW.status WHEN 'RUNNING' THEN 'PENDING' ELSE NEW.status END)"
                             )
                         condition += (" AND " if condition else "WHEN ") + f"({changed})"
+                    if table == 'live_deliveries':
+                        formal = f"({alias}.raw_id IS NOT NULL OR {alias}.standard_id IS NOT NULL)"
+                        condition += (' AND ' if condition else 'WHEN ') + formal
                     db.execute(
                         "CREATE TRIGGER IF NOT EXISTS "
                         f"{quoted('v2_capture_' + table + '_' + operation)} "
@@ -666,6 +671,8 @@ class SourceOutbox:
                     for key in ('payload_json','receipt_json','claim_token','lease_until','queue_at','not_before'):
                         value.pop(key,None)
                 position = value.pop("_v2_rowid")
+                if table == 'live_deliveries' and not (value.get('raw_id') or value.get('standard_id')):
+                    continue
                 if table == "runtime_values" and value["namespace"] not in {
                     "trade_intents",
                     "trade_receipts",

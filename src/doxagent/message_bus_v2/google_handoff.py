@@ -51,9 +51,8 @@ def prepare(live, job, url):
     if not source or not source.enabled:
         return None
     with repo._connect() as db:
-        deliveries = db.execute(
-            "SELECT ticker,binding_id FROM live_deliveries WHERE article_key=?", (job.article_id,)
-        ).fetchall()
+        from .dispatch_store import DispatchStore
+        deliveries = [(r['ticker'], r['binding_id']) for r in DispatchStore.article(db, job.article_id).values()]
     targets = []
     for ticker, _old_binding in deliveries:
         binding = repo.get_binding(binding_id_for(ticker, source_id))
@@ -146,12 +145,12 @@ def commit(live, job, prepared):
                 prepared["message"],
                 join_failure=True,
             )
-        for binding_id, ticker, _ in prepared["rows"][0]["targets"]:
-            db.execute(
-                "UPDATE live_deliveries SET source_id=?,binding_id=? "
-                "WHERE article_key=? AND ticker=? AND raw_id IS NULL",
-                (prepared["source"].source_id, binding_id, target, ticker),
-            )
+        from .dispatch_store import DispatchStore
+        logical = DispatchStore.article(db, target)
+        for binding_id, ticker, _ in prepared['rows'][0]['targets']:
+            if ticker in logical and logical[ticker].get('raw_id') is None:
+                logical[ticker].update(source_id=prepared['source'].source_id, binding_id=binding_id)
+        DispatchStore.save(db, target, logical)
         repo.save_audit(
             AuditRecord(
                 entity_type="article",

@@ -738,6 +738,7 @@ class SiteStrategyService:
         self._cache_bytes = 0
         self._cache_lock = asyncio.Lock()
         self._shared_inflight = {}
+        self._flight_waiters = {}
         self.budgets.joint.identity_interval = self._identity_navigation_interval
         self.runtime.navigation_pacer = self.budgets.joint
         self._maintenance_task: asyncio.Task[None] | None = None
@@ -1024,6 +1025,8 @@ class SiteStrategyService:
                             task.identity_id if task else profile.challenge_identity_id or "")
                         if identity:
                             await self.profile_use.release_recovered(identity)
+                from .target_expiry import expire_targets
+                await expire_targets(self)
                 await self.runtime.browser_runtimes.close_idle()
                 # Real browser demand creates the runtime; periodic maintenance
                 # must not cold-start otherwise unused source identities.
@@ -1503,8 +1506,9 @@ class SiteStrategyService:
             if not egress or not egress.enabled or egress.status in {"UNAVAILABLE","CONFIG_MISSING"}:continue
             remaining=max(.001,(ACCESS_DEADLINE.get() or started+15)-time.monotonic())
             try:
-                response=await self.runtime.execute(request.model_copy(update={"remaining_budget_ms":int(remaining*1000)}),
-                    resolved,combination,None,egress)
+                async with asyncio.timeout(remaining):
+                    response=await self.runtime.execute(request.model_copy(update={"remaining_budget_ms":int(remaining*1000)}),
+                        resolved,combination,None,egress)
                 # HTTP owns transport/status, not a second full body extraction.
                 category,reason=classify_response(RuntimeResponse(response.status_code,response.final_url,
                     response.headers,reason=response.reason))
@@ -1529,7 +1533,9 @@ class SiteStrategyService:
                 disposition=disposition,status_code=response.status_code,final_url=response.final_url,
                 headers=response.headers,body=response.body,redirect_url=response.redirect_url,
                 combination_id=combination.combination_id,egress_id=egress.egress_id,
-                reason_code=reason,failure_category=category,network_ms=timings["total_elapsed_ms"],stage_timings=timings,
+                reason_code=reason,failure_category=category,
+                queue_wait_ms=timings.get("http_admission_ms",0),
+                network_ms=max(0,timings["total_elapsed_ms"]-timings.get("http_admission_ms",0)),stage_timings=timings,
                 retry_not_before=retry if category is FailureCategory.ACCESS_RATE_LIMIT else None)
             if category is None:
                 preferred[key]=combination.combination_id
@@ -1573,12 +1579,15 @@ class SiteStrategyService:
                 if task is None:
                     task = asyncio.create_task(self._acquire_shared_capture(request))
                     self._shared_inflight[key] = task
-                    task.add_done_callback(lambda t, k=key: self._shared_inflight.pop(k, None))
+                    def forget(done, key=key):
+                        if self._shared_inflight.get(key) is done:
+                            self._shared_inflight.pop(key, None)
+                    task.add_done_callback(forget)
                 else:
                     shared = True
                 result = None
         if result is None:
-            result = await asyncio.shield(task)
+            result = await self._await_access(task)
         if shared:
             (await self._append_diagnostic(
                 AccessEvent(
@@ -1651,7 +1660,7 @@ class SiteStrategyService:
                 )
                 created = True
         try:
-            result = await asyncio.shield(task)
+            result = await self._await_access(task)
         except sqlite3.Error as exc:
             if not storage_failure(exc):
                 raise
@@ -1767,6 +1776,23 @@ class SiteStrategyService:
             retry_not_before=utc_now() + timedelta(seconds=60),
             started=time.monotonic(),
         )
+
+    async def _await_access(self, task):
+        self._flight_waiters[task] = self._flight_waiters.get(task, 0) + 1
+        try:
+            return await asyncio.shield(task)
+        finally:
+            count = self._flight_waiters[task] - 1
+            if count:
+                self._flight_waiters[task] = count
+            else:
+                self._flight_waiters.pop(task, None)
+                if not task.done():
+                    task.cancel()
+                    # Runtime/Worker cancellation owns actual Page/permit cleanup.
+                    done, _ = await asyncio.wait({task}, timeout=5)
+                    if done and not task.cancelled():
+                        task.exception()
 
     def _forget_access_task(self, key: str, task: asyncio.Task[AccessResult]) -> None:
         if self._inflight.get(key) is task:
@@ -2147,7 +2173,8 @@ class SiteStrategyService:
                     retry_not_before=utc_now() + timedelta(seconds=5),
                     started=started,
                 )
-            if remaining <= 0.003:
+            if remaining <= 0.003 or (request.execution_budget_ms is not None and attempts
+                    and sum(a.network_ms for a in attempts) >= request.execution_budget_ms):
                 return self._result(
                     request,
                     resolved,
@@ -2293,7 +2320,8 @@ class SiteStrategyService:
                         async with asyncio.timeout(remaining):
                             response, category, reason, network_ms = await self._attempt(
                                 request.model_copy(
-                                    update={"remaining_budget_ms": int(remaining * 1000)}
+                                    update={"remaining_budget_ms": int(remaining * 1000),
+                                        "execution_budget_ms": max(1,request.execution_budget_ms-sum(a.network_ms for a in attempts)) if request.execution_budget_ms is not None else None}
                                 ),
                                 resolved,
                                 combination,
@@ -2310,6 +2338,9 @@ class SiteStrategyService:
                                 article_url=request.url,
                                 target_id=response.challenge_target_id,
                             )
+                    extra_wait = response.stage_timings.get("owner_queue_ms",sum(response.stage_timings.get(k,0) for k in ("global_wait_ms","worker_wait_ms","worker_command_wait_ms")))
+                    queue_wait_ms += extra_wait
+                    network_ms = max(0,network_ms-extra_wait)
                     attempt = AccessAttempt(
                         combination_id=combination.combination_id,
                         generation=current.generation,
@@ -2733,11 +2764,16 @@ class SiteStrategyService:
     ) -> tuple[RuntimeResponse, FailureCategory | None, str, int]:
         last: tuple[RuntimeResponse, FailureCategory | None, str, int] | None = None
         total_started = time.monotonic()
+        spent_ms = 0
+        queued_ms = 0
         for retry in range(2):
+            if request.execution_budget_ms is not None and spent_ms >= request.execution_budget_ms and last:
+                return last
+            attempt_request = request.model_copy(update={"execution_budget_ms":max(1,request.execution_budget_ms-spent_ms)}) if request.execution_budget_ms is not None else request
             started = time.monotonic()
             try:
                 response = await self.runtime.execute(
-                    request, resolved, combination, profile, egress
+                    attempt_request, resolved, combination, profile, egress
                 )
                 category, reason = classify_response(response)
                 scope_id = resolved.match_evidence.get("scope_id")
@@ -2825,6 +2861,10 @@ class SiteStrategyService:
                         if identity and identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
                             self._schedule_native_drain(identity)
             elapsed = int((time.monotonic() - started) * 1000)
+            attempt_queue = sum(response.stage_timings.get(k,0) for k in ("global_wait_ms","worker_wait_ms","worker_command_wait_ms"))
+            queued_ms += attempt_queue
+            spent_ms += max(0,elapsed-attempt_queue)
+            response.stage_timings["owner_queue_ms"] = queued_ms
             response.stage_timings["attempt_ms"] = elapsed
             response.stage_timings["prior_retry_ms"] = max(0,int((time.monotonic()-total_started)*1000)-elapsed)
             if category in {
@@ -4260,7 +4300,7 @@ def classify_response(response: RuntimeResponse) -> tuple[FailureCategory | None
     if status == 451:
         return FailureCategory.REGION_RESTRICTED, "http_451"
     if status in {401, 403, 412}:
-        inspection = inspect_html(response.body, response.final_url, "")
+        inspection = inspect_html(response.body, response.final_url, "", generic_extraction=False)
         if inspection.access_reason == "challenge_required":
             return FailureCategory.ACCESS_CHALLENGE, "challenge_required"
         if inspection.access_reason == "login_required":
@@ -4274,7 +4314,7 @@ def classify_response(response: RuntimeResponse) -> tuple[FailureCategory | None
         return FailureCategory.TRANSIENT_TRANSPORT, f"http_{status}"
     if status and not (200 <= status < 300) and not (300 <= status < 400):
         return FailureCategory.UNKNOWN, f"http_{status}"
-    body_inspection = inspect_html(response.body, response.final_url, "") if response.body else None
+    body_inspection = inspect_html(response.body, response.final_url, "", generic_extraction=False) if response.body else None
     if body_inspection is not None:
         if body_inspection.access_reason == "challenge_required":
             return FailureCategory.ACCESS_CHALLENGE, "challenge_required"

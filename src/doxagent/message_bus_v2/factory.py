@@ -63,7 +63,7 @@ def build_message_bus_v2_runtime(settings: DoxAgentSettings) -> MessageBusV2Runt
     scheduler.distribution_worker = DistributionWorker(
         scheduler.distribution, service, scheduler.terms, jev=jev,
     )
-    if scheduler.collection_plane_enabled:
+    if service.live_queue is not None:
         from .live import LiveDeliveryWorker
         scheduler.live_worker = LiveDeliveryWorker(service, jev=jev)
     if settings.ticker_initialization_control_path:
@@ -131,7 +131,7 @@ def build_message_bus_v2_service(
     )
     if repository.initialize or not settings.message_bus_v2_collection_plane_enabled:
         service.bootstrap()
-    if settings.message_bus_v2_collection_plane_enabled:
+    if settings.message_bus_v2_collection_plane_enabled or service.enrichment_queue_enabled:
         from .live import LiveQueue
         service.live_queue = LiveQueue(service)
     return repository, service

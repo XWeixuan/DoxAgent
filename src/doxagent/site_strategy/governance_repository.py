@@ -46,6 +46,8 @@ def migrate_governance(connection):
         create unique index if not exists owned_target_instance
             on owned_browser_targets(browser_instance_id, target_id) where target_id is not null;
         create index if not exists owned_target_cleanup on owned_browser_targets(state,updated_at);
+        create index if not exists owned_temporary_deadline on owned_browser_targets(
+            json_extract(data_json,'$.temporary_deadline_at')) where owner_kind<>'BUSINESS' and state<>'LOST';
         create index if not exists owned_target_active_instance
             on owned_browser_targets(identity_id,browser_instance_id) where state not in ('CLOSED','LOST');
         create table if not exists maintenance_sessions (
@@ -318,8 +320,16 @@ class GovernanceRepository:
 
     @staticmethod
     def _write_target(connection, target):
+        old = connection.execute('SELECT data_json FROM owned_browser_targets WHERE allocation_id=?', (target.allocation_id,)).fetchone()
+        prior = json.loads(old[0]) if old else {}
+        deadline = prior.get('temporary_deadline_at')
+        if deadline:
+            from datetime import datetime
+            target = target.model_copy(update={'temporary_deadline_at': datetime.fromisoformat(deadline)})
+        elif target.owner_kind != 'BUSINESS' and target.temporary_deadline_at is None:
+            target = target.model_copy(update={'temporary_deadline_at': target.created_at + timedelta(hours=24)})
         connection.execute(
-            "insert into owned_browser_targets values(?,?,?,?,?,?,?,?) "
+            "insert into owned_browser_targets(allocation_id,identity_id,browser_instance_id,target_id,owner_kind,state,data_json,updated_at) values(?,?,?,?,?,?,?,?) "
             "on conflict(allocation_id) do update set target_id=excluded.target_id,"
             "owner_kind=excluded.owner_kind,state=excluded.state,data_json=excluded.data_json,"
             "updated_at=excluded.updated_at",
@@ -373,7 +383,7 @@ class GovernanceRepository:
         """Commit the login reference before acknowledging a newly visible human page."""
         with self.repository.transaction() as connection:
             target = self.get_target(allocation_id)
-            if not target or target.owner_kind == "CHALLENGE":
+            if not target or target.state != "LIVE" or target.owner_kind == "CHALLENGE":
                 raise ValueError("login target ownership mismatch")
             session = next((s for s in self.list_sessions() if s.control_token == token), None)
             if not session:
@@ -400,6 +410,7 @@ class GovernanceRepository:
                     update={
                         "owner_kind": "LOGIN",
                         "owner_ref": session.session_id,
+                        "temporary_deadline_at": target.temporary_deadline_at or session.created_at + timedelta(hours=24),
                     }
                 ),
             )
@@ -454,6 +465,7 @@ class GovernanceRepository:
                     update={
                         "owner_kind": "CHALLENGE",
                         "owner_ref": stored.task_id,
+                        "temporary_deadline_at": target.temporary_deadline_at or stored.opened_at + timedelta(hours=24),
                         "updated_at": utc_now(),
                     }
                 ),
@@ -1424,6 +1436,7 @@ class GovernanceRepository:
                         update={
                             "owner_kind": "RECOVERY",
                             "owner_ref": value.recovery_id,
+                            "temporary_deadline_at": target.temporary_deadline_at or max(value.opened_at, target.created_at) + timedelta(hours=24),
                             "updated_at": utc_now(),
                         }
                     ),

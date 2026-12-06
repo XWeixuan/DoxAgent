@@ -106,6 +106,7 @@ class OwnedBrowserTarget(SiteModel):
     target_id: str | None = None
     owner_kind: Literal["BUSINESS", "CHALLENGE", "LOGIN", "RECOVERY"] = "BUSINESS"
     owner_ref: str | None = None
+    temporary_deadline_at: datetime | None = None
     state: Literal["ALLOCATING", "LIVE", "CLOSE_PENDING", "CLOSED", "LOST"] = "ALLOCATING"
     created_at: datetime = Field(default_factory=utc_now)
     updated_at: datetime = Field(default_factory=utc_now)

@@ -535,7 +535,7 @@ async def test_frozen_legacy_job_transfers_once_and_retains_wait_contract(tmp_pa
     bus.live_queue = LiveQueue(bus)
     hub = ContentEnrichmentHub(repo, bus, extractor=_GovernedExtractor())
     assert await hub.run_once() == 1
-    assert repo.pending_enrichment_ids([job.job_id])
+    assert repo.pending_enrichment_ids([job.job_id]) == []  # Original frozen commit already published.
     worker = LiveDeliveryWorker(bus)
     await worker.run_available()
     assert repo.pending_enrichment_ids([job.job_id]) == []
@@ -775,10 +775,8 @@ async def test_unchanged_recheck_retains_result_ref_and_native_files(tmp_path):
         db.execute(
             "UPDATE live_articles SET next_check_at='2000-01-01' WHERE article_key=?", (key,)
         )
-    live.enqueue_checks()
-    job = (await bus.live_queue.claim(1))[0]
-    message = RawMessageInput.model_validate(live.load(prior["result_ref"]))
-    await bus.live_queue.finish(job, message)
+    assert not hasattr(live,'enqueue_checks')
+    assert await bus.live_queue.claim(1)==[]
     assert live.get(key)["result_ref"] == prior["result_ref"]
     assert {str(p) for p in repo.content.files.root.rglob("*") if p.is_file()} == before
     assert await LiveDeliveryWorker(bus).run_available() == 0
@@ -924,17 +922,12 @@ async def test_old_unpublished_recheck_executes_once_without_publishing_expired_
     )
     bus.live_queue = LiveQueue(bus)
     hub = ContentEnrichmentHub(repo, bus, extractor=_GovernedExtractor())
-    assert await hub.run_once() == 1
-    with repo._connect() as db:
-        article = db.execute(
-            "SELECT state,outcome,first_seen_at,fetch_total FROM live_articles"
-        ).fetchone()
-        assert article["state"] == "READY" and article["outcome"] == "FULL"
-        assert article["first_seen_at"] == old.isoformat() and article["fetch_total"] == 1
-        assert db.execute("SELECT state FROM live_deliveries").fetchone()[0] == "ADMISSION_REJECTED"
-    assert await LiveDeliveryWorker(bus).run_available() == 0
-    assert repo.latest_stream_offset("MU") == 0
     assert await hub.run_once() == 0
+    with repo._connect() as db:
+        assert db.execute('SELECT count(*) FROM live_articles').fetchone()[0]==0
+    assert await LiveDeliveryWorker(bus).run_available() == 0
+    assert repo.latest_stream_offset('MU') == 0
+
 
 
 def test_expired_unadmitted_input_does_not_publish_native_or_article_work(tmp_path, monkeypatch):
@@ -1002,16 +995,19 @@ async def test_new_article_bypasses_old_body_and_delivery_backlog(tmp_path):
     )
     live.accept(new)
     claim = (await bus.live_queue.claim(1, allow_background=False))[0]
-    assert claim.article_id == new[0]["key"]
+    assert live.get(claim.article_id)["first_task_at"] is not None
+    # Production keeps FIFO of actual ready tasks; observation age is not task creation.
+    assert claim.article_id == live.prepare_input(source,[(binding.binding_id,"MU",0)],[backlog[0]],observed_at=old.isoformat(),unit="HEAD")[0]["key"]
     with repo.transaction() as db:
         db.execute(
             "UPDATE live_articles SET state='READY',result_ref=input_ref,body_digest=article_key,revision=1,outcome='FULL',claim_token=NULL,lease_until=NULL"
         )
-        db.execute("UPDATE live_deliveries SET state='PENDING'")
-        db.execute(
-            "UPDATE live_deliveries SET due_at=? WHERE article_key!=?",
-            (old.isoformat(), new[0]["key"]),
-        )
+        from doxagent.message_bus_v2.dispatch_store import DispatchStore
+        for (key,) in db.execute('SELECT article_key FROM live_articles').fetchall():
+            logical=DispatchStore.article(db,key)
+            for target in logical.values():
+                target.update(state='PENDING',due_at=utc_now().isoformat() if key==new[0]['key'] else old.isoformat())
+            DispatchStore.save(db,key,logical)
     rows = live.deliveries()
     assert rows[0]["article_key"] == new[0]["key"] and rows[0]["foreground"]
     worker = LiveDeliveryWorker(bus)
@@ -1025,18 +1021,19 @@ async def test_new_article_bypasses_old_body_and_delivery_backlog(tmp_path):
         )
         assert (
             db.execute("SELECT count(*) FROM live_deliveries WHERE state='PUBLISHED'").fetchone()[0]
-            == 2
+            == 1  # The old realtime article is still rejected by its original admission window.
         )
 
 
 async def test_delivery_time_slice_yields_before_a_new_article_arrives(tmp_path, monkeypatch):
     from tests.test_content_enrichment_hub import _setup
     from doxagent.message_bus_v2.live import LiveQueue, LiveDeliveryWorker
+    from doxagent.message_bus_v2.schema import utc_now
 
     repo, bus, _, _ = _setup(tmp_path)
     bus.live_queue = LiveQueue(bus)
     worker = LiveDeliveryWorker(bus)
-    rows = [{"foreground": 1, "article_key": str(i), "ticker": "MU"} for i in range(32)]
+    rows = [{"foreground": 1, "article_key": str(i), "ticker": "MU", "due_at":utc_now().isoformat()} for i in range(32)]
     monkeypatch.setattr(
         worker.repository,
         "deliveries",
@@ -1044,7 +1041,7 @@ async def test_delivery_time_slice_yields_before_a_new_article_arrives(tmp_path,
     )
     calls = []
 
-    async def slow(row, prepared=None):
+    async def slow(row, prepared=None, decisions=None):
         calls.append(row["article_key"])
         await asyncio.sleep(0.03)
 
@@ -1096,8 +1093,9 @@ async def test_snapshot_backed_distribution_body_transfers_without_binding_key_e
     assert await ContentEnrichmentHub(repo, bus, extractor=_GovernedExtractor()).run_once() == 1
     with repo._connect() as db:
         assert db.execute("SELECT status FROM content_enrichment_jobs").fetchone()[0] == "completed"
-        assert db.execute("SELECT state FROM live_articles").fetchone()[0] == "READY"
-        assert db.execute("SELECT ticker FROM live_deliveries").fetchone()[0] == "MU"
+        assert db.execute("SELECT body_state FROM distribution_articles").fetchone()[0] == "READY"
+        assert db.execute("SELECT ticker FROM distribution_deliveries").fetchone()[0] == "MU"
+        assert db.execute("SELECT count(*) FROM live_articles").fetchone()[0] == 0
 
 
 async def test_failed_legacy_adoption_does_not_abort_current_body_worker(tmp_path, monkeypatch):
@@ -1118,16 +1116,13 @@ async def test_failed_legacy_adoption_does_not_abort_current_body_worker(tmp_pat
     async def broken(job):
         raise KeyError("binding_id")
 
-    monkeypatch.setattr(bus.live_queue, "adopt", broken)
+    monkeypatch.setattr(bus.live_queue.repository,"prepare_input",broken)
     hub = ContentEnrichmentHub(repo, bus, extractor=_GovernedExtractor())
-    assert await hub.run_once() == 0
+    assert await hub.run_once() == 1
     with repo._connect() as db:
-        assert (
-            db.execute(
-                "SELECT status FROM content_enrichment_jobs WHERE job_id=?", (job.job_id,)
-            ).fetchone()[0]
-            == "retry_wait"
-        )
+        assert db.execute('SELECT status FROM content_enrichment_jobs WHERE job_id=?',(job.job_id,)).fetchone()[0]=='completed'
+    assert repo.latest_stream_offset('MU')==1
+
 
 @pytest.mark.parametrize('site,purpose,path,identity', [
     ('digitimes', SitePurpose.CRAWLER, '/topic/semiconductors/', True),

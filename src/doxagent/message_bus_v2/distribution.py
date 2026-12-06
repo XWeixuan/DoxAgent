@@ -19,7 +19,7 @@ from .distribution_repository import (
 )
 from .jev import JevClient
 from .monitoring_terms import MonitoringTermsService, TickerMonitoringTerms
-from .relevance import regex_relevant
+from .relevance import PreparedText, regex_relevant
 from .schema import (
     AcquisitionMode,
     RawMessageInput,
@@ -52,20 +52,36 @@ class DistributionWorker:
         self._active: set[asyncio.Task] = set()
         self._active_decisions: set[asyncio.Task] = set()
         self._pump_task = None
+        self._wake = asyncio.Event()
 
     def start(self):
         if self._pump_task is None or self._pump_task.done():
             self._pump_task = asyncio.create_task(self._pump())
+        self._wake.set()
 
     async def _pump(self):
+        from datetime import datetime
         while True:
+            self._wake.clear()
             try:
                 await self.run_available()
+                active = self._active | self._active_decisions
+                if active:
+                    await asyncio.wait(active, timeout=.25, return_when=asyncio.FIRST_COMPLETED)
+                    continue
+                due = await self._read(self.repository.next_work_at)
+                if due is None:
+                    return  # The finite legacy drain is dormant, not a permanent pump.
+                delay = max(.25, (datetime.fromisoformat(due)-utc_now()).total_seconds())
+                try:
+                    await asyncio.wait_for(self._wake.wait(), delay)
+                except TimeoutError:
+                    pass
             except asyncio.CancelledError:
                 raise
             except Exception:
-                logger.exception('distribution pump deferred; durable claims remain recoverable')
-            await asyncio.sleep(.25)
+                logger.exception('legacy distribution awaiting actual work recovery')
+                await asyncio.sleep(1)
 
     async def _read(self, operation, *args):
         return await self.bus.storage.read(self.bus.repository.read_only, operation, *args)
@@ -176,6 +192,7 @@ class DistributionWorker:
         language = source.content_language or "en"
         definitions: dict[str, TickerMonitoringTerms] = {}
         relevant: dict[str, bool] = {}
+        prepared_text = PreparedText(message)
         for row in eligible_rows:
             found = await self._read(
                 self.terms.get, row["ticker"], int(row["terms_revision"])
@@ -199,7 +216,7 @@ class DistributionWorker:
                     definitions.pop(row["ticker"], None)
                     await self.bus.storage.call(self.repository.finish_delivery, row["delivery_id"], row["claim_token"], "CONFIG_INCOMPLETE", {"reason": "MASSIVE_TERMS_MISSING"})
                     continue
-            relevant[row["ticker"]] = massive_relevant(found[1], language, message) if massive else regex_relevant(found[1], language, message)
+            relevant[row["ticker"]] = massive_relevant(found[1], language, prepared_text) if massive else regex_relevant(found[1], language, prepared_text)
 
         # Only undecided tickers need the business classifier. L1 comparisons
         # are optional offline evaluation, not recurring production work.

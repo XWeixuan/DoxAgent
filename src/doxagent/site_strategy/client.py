@@ -135,6 +135,31 @@ class SiteAccessClient:
         return ResolvedSite.model_validate(response.json())
 
     async def execute(self, request: AccessRequest) -> AccessResult:
+        from doxagent.content_enrichment.budget import CURRENT, STAGE_CAP
+        from doxagent.content_enrichment.transport import wall_remaining
+        budget = CURRENT.get() if request.purpose is SitePurpose.BODY else None
+        if budget is None:
+            return await self._execute(request)
+        import time
+        execution = min(budget.remaining, STAGE_CAP.get() or request.remaining_budget_ms / 1000)
+        if execution <= 0:
+            raise TimeoutError('deadline_exceeded')
+        request = request.model_copy(update={
+            'remaining_budget_ms': max(1, int(wall_remaining(180) * 1000)),
+            'execution_budget_ms': max(1, int(execution * 1000))})
+        started = time.monotonic()
+        result = None
+        with budget.waiting():
+            try:
+                result = await self._execute(request)
+                return result
+            finally:
+                elapsed = time.monotonic() - started
+                # Unknown transport loss is not free execution; only proven queue
+                # waits are deducted. Site independently caps execution after permit.
+                budget.charge(max(0., elapsed - (result.queue_wait_ms / 1000 if result else 0)))
+
+    async def _execute(self, request: AccessRequest) -> AccessResult:
         from doxagent.message_bus_v2.collection_override import check_request_allowed
         from doxagent.message_bus_v2.poll_trace import DEMAND
 

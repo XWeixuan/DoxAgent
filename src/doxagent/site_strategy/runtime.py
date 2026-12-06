@@ -726,6 +726,22 @@ class PersistentBrowserPool:
             profile_lock.acquire()
             context: Any | None = None
             try:
+                # Finish a previously fenced native shutdown before Profile reuse.
+                # Login/cookies and identity configuration stay in the same directory.
+                manifest_path = directory/'doxagent-profile-manifest.json'
+                if os.name == 'posix' and manifest_path.is_file():
+                    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+                    if manifest.get('stopping'):
+                        from .supervisor_state import process_record, finish_owned_children
+                        root = manifest.get('chrome_process')
+                        live = process_record(root['pid']) if root else None
+                        if live and live['start_time'] == root['start_time']:
+                            raise RuntimeError('previous_managed_instance_still_exiting')
+                        if not await finish_owned_children(manifest.get('pending_children',[]),force=True):
+                            raise RuntimeError('previous_managed_children_still_exiting')
+                        from doxagent.v2_read.maintenance import atomic_json
+                        manifest.update(stopping=False,pending_children=[],chrome_process=None,clean_shutdown=True)
+                        atomic_json(manifest_path,manifest)
                 clear_profile_runtime_links(directory)
                 context = await self._playwright.chromium.launch_persistent_context(
                     str(directory),
@@ -881,18 +897,9 @@ async def _close_owned_page(page: Any, cdp: _RawBrowserCDP, *, timeout_seconds: 
         if not claim["claimed"]:
             return  # A completed handoff wins over this old connection's finally.
     if target_id:
-        # CDP does not wait for Playwright's unbounded abort acknowledgement.
-        if confirm_native:
-            from .targets import close_native_target
-
-            await close_native_target(cdp, target_id)
-        else:
-            try:
-                await cdp.send("Target.closeTarget", {"targetId": target_id})
-            except Exception:
-                observed = await cdp.send("Target.getTargets")
-                if any(str(t["targetId"]) == target_id for t in observed["targetInfos"]):
-                    raise
+        # Physical absence, including a lost ACK, is the completion criterion.
+        from .targets import close_native_target
+        await close_native_target(cdp, target_id)
         getattr(cdp, "_owned_targets", set()).discard(target_id)
         if owner and allocation_id:
             await owner.event("state", {"allocation_id": allocation_id, "state": "CLOSED"})
@@ -1294,6 +1301,9 @@ class SiteAccessRuntime:
                 oversized=True;return 0
             data.extend(chunk);return len(chunk)
         kwargs["content_callback"]=receive
+        from doxagent.message_bus_v2.scheduler import POLL_TIMINGS
+        http_timings = {}
+        timing_token = POLL_TIMINGS.set(http_timings)
         try:
             injected=self._http_sessions.get((resolved.runtime_key,egress.egress_id))
             if injected is not None:
@@ -1301,10 +1311,12 @@ class SiteAccessRuntime:
             else:
                 response=await clients.request(key,request.method,request.url,
                     role="site_body" if request.purpose is SitePurpose.BODY else "site_crawler",
-                    timeout=min(8,request.remaining_budget_ms/1000),**kwargs)
+                    timeout=min(8,request.remaining_budget_ms/1000,(request.execution_budget_ms or request.remaining_budget_ms)/1000),**kwargs)
         except Exception:
             if oversized:return RuntimeResponse(0,request.url,{},reason="response_too_large")
             raise
+        finally:
+            POLL_TIMINGS.reset(timing_token)
         raw=bytes(data) if data else bytes(response.content)
         if oversized or len(raw)>request.max_response_bytes:
             return RuntimeResponse(0,request.url,{},reason="response_too_large")
@@ -1325,7 +1337,7 @@ class SiteAccessRuntime:
             raw.decode(response.encoding or "utf-8", errors="replace"),
             redirect_url=redirect,
             retry_after_seconds=_retry_after(headers.get("retry-after")),
-            stage_timings={**({"request_started_epoch_ms": requested_epoch_ms} if requested_epoch_ms else {}),
+            stage_timings={**http_timings, **({"request_started_epoch_ms": requested_epoch_ms} if requested_epoch_ms else {}),
                            "headers_received_epoch_ms": int(time.time() * 1000),
                            "capture_acquired_epoch_ms": int(time.time() * 1000)},
         )
@@ -1333,11 +1345,14 @@ class SiteAccessRuntime:
     async def _browser(
         self, request, resolved, identity, egress,
     ) -> RuntimeResponse:
+        if request.execution_budget_ms is not None:
+            request = request.model_copy(update={"remaining_budget_ms":min(request.remaining_budget_ms,request.execution_budget_ms)})
         timings = {}
         token = _BROWSER_TIMINGS.set(timings)
         started = time.monotonic()
         try:
-            result = await self._browser_impl(request, resolved, identity, egress)
+            async with asyncio.timeout(request.remaining_budget_ms/1000 if request.execution_budget_ms is not None else None):
+                result = await self._browser_impl(request, resolved, identity, egress)
             result.stage_timings.update(timings)
             result.stage_timings["browser_runtime_ms"] = int((time.monotonic()-started)*1000)
             return result

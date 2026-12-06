@@ -24,7 +24,6 @@ from doxagent.content_enrichment.transport import (
     WORK_AGE,
     WORK_CLASS,
 )
-from doxagent.message_bus_v2.pressure import background_allowed
 from doxagent.message_bus_v2.repository import MessageBusV2Repository
 from doxagent.message_bus_v2.schema import ContentEnrichmentMode, RawMessageInput, utc_now
 from doxagent.message_bus_v2.service import MessageBusV2Service
@@ -74,7 +73,6 @@ class ContentEnrichmentHub:
         self._last_outbox_flush = 0.0
         self._outcome_task = None
         self._outbox_pruned_at = 0.0
-        self._last_recheck_pump = 0.0
         self.ir_body_reader = None
         self.defense_body_reader = None
         self.sec_body_reader = None
@@ -83,48 +81,41 @@ class ContentEnrichmentHub:
         self._google_slots = asyncio.Semaphore(4)
         self._google_client = None
         self._google_flights = {}
-        self._capability_waits = {}
+        self._google_waiters = {}
+        self._stranded = {}
         from doxagent.message_bus_v2.distribution_repository import DistributionRepository
 
         self.distribution = DistributionRepository(repository)
         self.live = getattr(bus, "live_queue", None)
         self._legacy_claim_round = 0
         self._legacy_migrated = None
+        self._legacy_marker_check_at = 0.
 
     async def _claim_jobs(self, *, limit, now):
         if self.live is None:
             return await self.bus.storage.call(self.repository.claim_enrichment_jobs,
-                limit=limit,now=now,lease_seconds=60,allow_rechecks=True)
-        if self._legacy_migrated is None:
+                limit=limit,now=now,lease_seconds=60,allow_rechecks=False)
+        if self._legacy_migrated is None or (not self._legacy_migrated and time.monotonic() >= self._legacy_marker_check_at):
             def completed():
                 with self.repository._connect() as db:
                     exists = db.execute("SELECT 1 FROM sqlite_master WHERE name='live_migrations'").fetchone()
                     return bool(exists and db.execute("SELECT 1 FROM live_migrations WHERE name='legacy-body-complete'").fetchone())
             self._legacy_migrated = await self.bus.storage.read(completed)
+            self._legacy_marker_check_at = time.monotonic() + 60
         if self._legacy_migrated:
             return await self.live.claim(limit)
         self._legacy_claim_round += 1
-        background=not await self.bus.storage.read(self.live.background_active)
-        jobs=[]
+        # Frozen legacy jobs use the same BODY executor and their original
+        # commit contract. Moving them to current target configuration would
+        # silently alter frozen terms/admission/source semantics.
+        jobs = []
         if self._legacy_claim_round % 8 == 0:
-            legacy=await self._legacy_claim(limit=1,now=now,allow_rechecks=background)
-            await self._adopt_legacy(legacy)
-        if len(jobs)<limit:
-            jobs+=await self.live.claim(limit-len(jobs),allow_background=background)
-            if any(j.work_kind in {'recheck','capability_resume'} for j in jobs):background=False
-        if len(jobs)<limit:
-            legacy=await self._legacy_claim(limit=limit-len(jobs),now=now,allow_rechecks=background)
-            await self._adopt_legacy(legacy)
-            jobs+=await self.live.claim(limit-len(jobs),allow_background=background)
+            jobs += await self._legacy_claim(limit=1, now=now, allow_rechecks=False)
+        if len(jobs) < limit:
+            jobs += await self.live.claim(limit-len(jobs))
+        if len(jobs) < limit:
+            jobs += await self._legacy_claim(limit=limit-len(jobs), now=now, allow_rechecks=False)
         return jobs
-
-    async def _adopt_legacy(self,jobs):
-        for job in jobs:
-            try:
-                await self.live.adopt(job)
-            except Exception as exc:
-                logger.warning('legacy BODY transfer deferred job_id=%s reason=%s',job.job_id,type(exc).__name__)
-                await self.bus.storage.call(self.repository.defer_legacy_transfer,job,type(exc).__name__)
 
     async def _legacy_claim(self,**kwargs):
         packets=await self.bus.storage.call(self.repository.claim_enrichment_jobs,**kwargs,packets_only=True)
@@ -145,14 +136,35 @@ class ContentEnrichmentHub:
         return len(jobs)
 
     async def _process_guarded(self, job: EnrichmentJob, now: datetime) -> None:
+        task_at = job.first_task_at or job.ready_since or job.created_at
+        job = job.model_copy(update={'first_task_at': task_at, 'deadline_at': task_at + timedelta(seconds=180),
+                                     'fetch_budget_seconds': 90})
         work_token = WORK_CLASS.set("recheck" if job.work_kind in {"recheck", "capability_resume"} else "backfill" if job.bootstrap else "foreground")
         age_token = WORK_AGE.set(max(0, (utc_now() - job.created_at).total_seconds()))
         demand_token = BODY_DEMAND.set({"key": f"{job.article_id or job.job_id}:{job.provider_raw_hash or 0}:{job.work_kind}",
             "ready_since": (job.ready_since or job.first_fetch_at or now).isoformat()})
         from doxagent.message_bus_v2.publisher_http import HTTP_CONTEXT
         http_token=HTTP_CONTEXT.set('body')
-        heartbeat = asyncio.create_task(self._renew(job))
-        processing = asyncio.create_task(self._process(job,now))
+        from .budget import CURRENT, ExecutionBudget
+        budget_token = CURRENT.set(ExecutionBudget(job.execution_spent_ms))
+        budget = CURRENT.get()
+        heartbeat = asyncio.create_task(self._renew(job, budget))
+        async def bounded():
+            seconds = max(0., (job.deadline_at - utc_now()).total_seconds())
+            try:
+                async with asyncio.timeout(None) as timer:
+                    budget.attach(timer, time.monotonic() + seconds)
+                    await self._process(job, now)
+            except TimeoutError:
+                budget.finish_network()
+                ended = job.model_copy(update={'execution_spent_ms': budget.spent_ms})
+                message = job.message.model_copy(update={'metadata': {**job.message.metadata,
+                    'media_enrichment': {'succeeded': False, 'reason': 'deadline_exceeded', 'outcome': 'UNAVAILABLE',
+                        'budget_limit': 'B' if budget.remaining <= .01 and utc_now() < job.deadline_at else 'TMAX'},
+                    'v2_body_completion': {'network_attempted': budget.spent_ms > job.execution_spent_ms,
+                        'execution_id': job.execution_id, 'completed_at': utc_now().isoformat()}}})
+                await self._finalize(ended, message)
+        processing = asyncio.create_task(bounded())
         try:
             await asyncio.wait({processing,heartbeat},return_when=asyncio.FIRST_COMPLETED)
             if heartbeat.done() and not heartbeat.cancelled() and heartbeat.exception():
@@ -177,10 +189,21 @@ class ContentEnrichmentHub:
             HTTP_CONTEXT.reset(http_token)
             WORK_AGE.reset(age_token)
             BODY_DEMAND.reset(demand_token)
-            heartbeat.cancel()
             processing.cancel()
-            await asyncio.gather(heartbeat,processing,return_exceptions=True)
-            if job.body_result_key:
+            done, pending = await asyncio.wait({processing}, timeout=5)
+            if pending:
+                logger.error('body cancellation incomplete; slot and owner retained job_id=%s', job.job_id)
+                self._stranded[processing] = (job, heartbeat)
+            else:
+                heartbeat.cancel()
+                await asyncio.wait({heartbeat}, timeout=2)
+                if heartbeat.done() and not heartbeat.cancelled():
+                    heartbeat.exception()
+            for task in done:
+                if not task.cancelled():
+                    task.exception()
+            CURRENT.reset(budget_token)
+            if job.body_result_key and not pending:
                 from doxagent.message_bus_v2.body_results import ArticleBodyResults
 
                 try:
@@ -191,17 +214,17 @@ class ContentEnrichmentHub:
                         raise
                     logger.warning('body result release deferred job_id=%s',job.job_id)
 
-    async def _renew(self, job: EnrichmentJob) -> None:
+    async def _renew(self, job: EnrichmentJob, budget=None) -> None:
         while job.claim_token:
             await asyncio.sleep(20)
             for attempt in range(3):
                 try:
                     if job.owner_kind == "live_article":
                         await self.bus.storage.call(self.live.repository.renew,
-                            job.article_id,job.claim_token,_lane_priority=0)
+                            job.article_id,job.claim_token,execution_spent_ms=budget.spent_ms if budget else None,budget_checkpoint=budget.stage_checkpoint if budget else None,_lane_priority=0)
                     else:
                         await self.bus.storage.call(self.repository.renew_enrichment_claim,
-                            job.job_id,job.claim_token, _lane_priority=0)
+                            job.job_id,job.claim_token,execution_spent_ms=budget.spent_ms if budget else None,budget_checkpoint=budget.stage_checkpoint if budget else None, _lane_priority=0)
                     break
                 except TimeoutError as exc:
                     raise RuntimeError('enrichment_lease_lost') from exc
@@ -218,16 +241,6 @@ class ContentEnrichmentHub:
         active: set[asyncio.Task[None]] = set()
         try:
             while not stop.is_set():
-                if time.monotonic()-self._last_recheck_pump>10 and background_allowed():
-                    from .rechecks import enqueue_due
-                    try:
-                        if self.live:
-                            await self.live.checks()
-                        else:
-                            await self.bus.storage.call(enqueue_due,self.repository,_lane_priority=2)
-                    except (sqlite3.OperationalError,WriteAdmissionBusy) as exc:
-                        if not _storage_busy(exc):raise
-                    self._last_recheck_pump=time.monotonic()
                 if self._outcome_task is None or self._outcome_task.done():
                     if self._outcome_task is not None:
                         self._outcome_task.result()
@@ -245,10 +258,19 @@ class ContentEnrichmentHub:
                     except Exception:
                         logger.exception("isolated body task failed; other article work continues")
                 active -= finished
-                if len(active) < self.concurrency:
+                for task in tuple(self._stranded):
+                    if task.done():
+                        if not task.cancelled():
+                            task.exception()
+                        _, pulse = self._stranded.pop(task)
+                        pulse.cancel()
+                        await asyncio.wait({pulse}, timeout=2)
+                        if pulse.done() and not pulse.cancelled():
+                            pulse.exception()
+                if len(active) + len(self._stranded) < self.concurrency:
                     now = utc_now()
                     try:
-                        jobs = await self._claim_jobs(limit=self.concurrency-len(active),now=now)
+                        jobs = await self._claim_jobs(limit=self.concurrency-len(active)-len(self._stranded),now=now)
                     except (sqlite3.OperationalError, WriteAdmissionBusy) as exc:
                         if not _storage_busy(exc):
                             raise
@@ -289,50 +311,91 @@ class ContentEnrichmentHub:
         if close is not None:
             await close()
 
+        await self.bus.storage.close()
+
     async def _google_url(self, wrapper):
-        """Resolve only accepted candidates; a shared durable mapping survives restarts."""
+        """Shared resolution; each waiter owns B/T, only the last can cancel IO."""
+        from .budget import CURRENT
         cached = await self.bus.storage.read(self.repository.polling.google_url, wrapper)
         if cached:
             return cached
         task = self._google_flights.get(wrapper)
         if task is None:
+            span = {'started_event':asyncio.Event(),'ended_event':asyncio.Event()}
 
-            async def resolve():
+            async def resolve_shared():
                 import httpx
                 from doxagent.message_bus_v2.google_news import resolve_google_news_urls
-
-                # Other callers may have read the old cache before a completed
-                # flight was removed. Recheck before starting a new HTTP flight.
-                existing = await self.bus.storage.read(self.repository.polling.google_url, wrapper)
+                existing=await self.bus.storage.read(self.repository.polling.google_url,wrapper)
                 if existing:
                     return existing
                 if self._google_client is None:
                     from doxagent.message_bus_v2.http_routes import HTTP_EGRESSES
-
-                    # Direct is rate-limited and the European exit serves consent
-                    # instead of the signature document. Only wrapper decoding
-                    # uses this verified HTTP route; publisher BODY keeps its plan.
-                    self._google_client = httpx.AsyncClient(
-                        timeout=8, proxy=HTTP_EGRESSES["sg-standard-1"], trust_env=False
-                    )
-
+                    self._google_client=httpx.AsyncClient(timeout=8,proxy=HTTP_EGRESSES['sg-standard-1'],trust_env=False)
                 @asynccontextmanager
                 async def permit():
                     yield
+                async with self._google_slots,asyncio.timeout(20):
+                    span['started']=time.monotonic()
+                    span['started_event'].set()
+                    try:
+                        values=await resolve_google_news_urls(self._google_client,[wrapper],permit)
+                    finally:
+                        span['ended']=time.monotonic()
+                        span['ended_event'].set()
+                target=values.get(wrapper)
+                if not target or target==wrapper:
+                    raise ValueError('google_url_resolution_failed')
+                return await self.bus.storage.call(self.repository.polling.google_url,wrapper,target)
 
-                async with self._google_slots, asyncio.timeout(20):
-                    values = await resolve_google_news_urls(self._google_client, [wrapper], permit)
-                target = values.get(wrapper)
-                if not target or target == wrapper:
-                    raise ValueError("google_url_resolution_failed")
-                return await self.bus.storage.call(
-                    self.repository.polling.google_url, wrapper, target
-                )
+            async def resolve():
+                # The shared flight must not inherit the first waiter's budget.
+                token=CURRENT.set(None)
+                try:
+                    return await resolve_shared()
+                finally:
+                    CURRENT.reset(token)
+            task=asyncio.create_task(resolve())
+            task.body_execution_span=span
+            self._google_flights[wrapper]=task
+            def remove(done):
+                if self._google_flights.get(wrapper) is done:
+                    self._google_flights.pop(wrapper,None)
+                if not done.cancelled():
+                    done.exception()
+            task.add_done_callback(remove)
+        self._google_waiters[task]=self._google_waiters.get(task,0)+1
+        budget=CURRENT.get()
+        entered=time.monotonic()
+        span=task.body_execution_span
 
-            task = asyncio.create_task(resolve())
-            self._google_flights[wrapper] = task
-            task.add_done_callback(lambda t: self._google_flights.pop(wrapper, None))
-        return await asyncio.shield(task)
+        async def phase(event):
+            waiting=asyncio.create_task(event.wait())
+            try:
+                await asyncio.wait({task,waiting},return_when=asyncio.FIRST_COMPLETED)
+            finally:
+                waiting.cancel()
+                await asyncio.gather(waiting,return_exceptions=True)
+        try:
+            if budget is None:
+                return await asyncio.shield(task)
+            with budget.waiting():
+                await phase(span['started_event'])
+                if 'started' in span:
+                    budget.charge(max(0.,min(span.get('ended',time.monotonic()),time.monotonic())-max(entered,span['started'])))
+            if 'started' in span and not span['ended_event'].is_set():
+                with budget.executing(max(0.,20-(time.monotonic()-span['started'])),'resolver'):
+                    await phase(span['ended_event'])  # B timer runs only during actual resolution.
+            with budget.waiting():
+                return await asyncio.shield(task)  # Cache commit waits count only toward Tmax.
+        finally:
+            count=self._google_waiters[task]-1
+            if count:
+                self._google_waiters[task]=count
+            else:
+                self._google_waiters.pop(task,None)
+                if not task.done():
+                    task.cancel()
 
     @source_routed
     async def _process(self, job: EnrichmentJob, now: datetime) -> None:
@@ -461,22 +524,20 @@ class ContentEnrichmentHub:
                 if job.work_kind == 'new_article' and await self.bus.storage.call(
                     self.live.repository.reserve_resolved, job, message, _lane_priority=0):
                     return
-                extended = any(host == site or host.endswith('.' + site) for site in ('gurufocus.com', 'futunn.com', 'benzinga.com'))
-                budget = max(job.fetch_budget_seconds, 30 if extended else 20)
-                job = job.model_copy(update={'message': message, 'fetch_budget_seconds': budget,
-                    'deadline_at': utc_now() + timedelta(seconds=max(.001, budget - job.execution_spent_ms/1000))})
                 record = replace(record, url=target, raw_url=message.raw_url)
                 if not reused:
                     alias = await self.bus.storage.read(self.live.resolved_reuse, message, job.source.source_id, target)
                     if alias:
                         cached, reused = alias, True
             seconds = (job.deadline_at - max(now, utc_now())).total_seconds()
+            if job.execution_spent_ms >= 90000:
+                seconds = 0
             # Queue lateness is an SLO breach, not evidence the article cannot
             # be downloaded. Its original publication/admission proof survives.
             queue_expired = False
             if not reused and job.claim_token and not queue_expired and job.owner_kind != "live_article":
                 job = await self.bus.storage.call(self.repository.start_enrichment_fetch,job)
-                seconds = (job.deadline_at-utc_now()).total_seconds()
+                seconds = min((job.deadline_at-utc_now()).total_seconds(), max(0, 90-job.execution_spent_ms/1000))
             if queue_expired:
                 seconds = 0
             if not reused and not native and job.owner_kind=='live_article':
@@ -497,21 +558,21 @@ class ContentEnrichmentHub:
 
                 if self.ir_body_reader is None:
                     self.ir_body_reader = IrBodyReader()
-                async with asyncio.timeout(seconds):
+                async with asyncio.timeout(max(.001, (job.deadline_at-utc_now()).total_seconds())):
                     result = await self.ir_body_reader.extract(job,record)
             elif job.source.adapter_ref == "builtin:defense_public@1" and seconds > 0:
                 from doxagent.message_bus_v2.defense_body import DefenseBodyReader
 
                 if self.defense_body_reader is None:
                     self.defense_body_reader = DefenseBodyReader()
-                async with asyncio.timeout(seconds):
+                async with asyncio.timeout(max(.001, (job.deadline_at-utc_now()).total_seconds())):
                     result = await self.defense_body_reader.extract(job, record)
             elif job.source.adapter_ref == "builtin:sec_edgar@1" and seconds > 0:
                 from doxagent.message_bus_v2.sec_edgar.body import SecBodyReader
 
                 if self.sec_body_reader is None:
                     self.sec_body_reader = SecBodyReader()
-                async with asyncio.timeout(seconds):
+                async with asyncio.timeout(max(.001, (job.deadline_at-utc_now()).total_seconds())):
                     result = await self.sec_body_reader.extract(job, record)
             elif job.source.adapter_ref == "builtin:energy_public@1" and seconds > 0:
                 from doxagent.message_bus_v2.energy_body import EnergyBodyReader
@@ -521,14 +582,14 @@ class ContentEnrichmentHub:
                     self.technology_body_reader = TechnologyBodyReader()
                 if self.energy_body_reader is None:
                     self.energy_body_reader = EnergyBodyReader(self.technology_body_reader.http)
-                async with asyncio.timeout(seconds):
+                async with asyncio.timeout(max(.001, (job.deadline_at-utc_now()).total_seconds())):
                     result = await self.energy_body_reader.extract(job, record)
             elif job.source.adapter_ref in {"builtin:technology_public@1", "builtin:thefly_public@1"} and seconds > 0:
                 from doxagent.message_bus_v2.technology_body import TechnologyBodyReader
 
                 if self.technology_body_reader is None:
                     self.technology_body_reader = TechnologyBodyReader()
-                async with asyncio.timeout(seconds):
+                async with asyncio.timeout(max(.001, (job.deadline_at-utc_now()).total_seconds())):
                     result = await self.technology_body_reader.extract(job, record)
             elif native:
                 result = MediaExtractionResult(
@@ -555,9 +616,9 @@ class ContentEnrichmentHub:
                     },
                 )
             else:
-                token = DEADLINE.set(time.monotonic() + seconds)
+                token = DEADLINE.set(time.monotonic() + max(0., (job.deadline_at-utc_now()).total_seconds()))
                 try:
-                    async with asyncio.timeout(seconds):
+                    async with asyncio.timeout(max(.001, (job.deadline_at-utc_now()).total_seconds())):
                         if job.message.metadata.get("canonical_resolution") == "pending_body":
                             target = await self._google_url(job.message.url)
                             domains = job.message.metadata.get("allowed_publisher_domains", [])
@@ -583,11 +644,6 @@ class ContentEnrichmentHub:
                                 diagnostics={**alias_body.get('diagnostics', {}), 'site_access_trace': [],
                                     'reused_from_execution_id': alias_body.get('execution_id'),
                                     'body_acquired_at': alias_body.get('acquired_at')})
-                        elif (blocked := self._capability_waits.get((job.source.source_id, urlsplit(record.url or '').hostname))) and blocked > utc_now():
-                            result = MediaExtractionResult(
-                                record=record, reason='site_recovery_pending',
-                                diagnostics={'outcome': 'UNAVAILABLE', 'capability_retry_at': blocked.isoformat()},
-                            )
                         elif isinstance(self.extractor, SharedContentExtractor):
                             result = await self.extractor.extract_version(
                                 record, job.pipeline_version
@@ -627,22 +683,15 @@ class ContentEnrichmentHub:
             REVALIDATION.reset(revalidation_token)
             RESUME_STAGE.reset(continuation_token)
 
+        from .budget import CURRENT
+        if CURRENT.get():
+            CURRENT.get().finish_network()
         finished_at = utc_now()
-        spent = sum(int(a.latency_ms or 0) for a in result.attempts
-                    if a.reason not in {'site_budget_deferred', 'site_recovery_pending', 'storage_unavailable', 'domain_cooldown'})
-        job = job.model_copy(update={'execution_spent_ms': job.execution_spent_ms + spent})
-        capability_wait = job.owner_kind == 'live_article' and result.reason in {'site_recovery_pending', 'domain_cooldown'}
-        if capability_wait:
-            retry_at = result.diagnostics.get('capability_retry_at')
-            if not retry_at:
-                delay = max((a.retry_after_seconds for a in result.attempts if a.retry_after_seconds), default=60)
-                retry_at = (finished_at + timedelta(seconds=max(5, delay))).isoformat()
-                result.diagnostics['capability_retry_at'] = retry_at
-            host = urlsplit(record.url or '').hostname
-            if result.reason == 'site_recovery_pending' and host:
-                self._capability_waits[(job.source.source_id, host)] = datetime.fromisoformat(retry_at)
-            # This attempt has an honest failed result. Its durable continuation
-            # is scheduled below by commit_result, not a five-second WAIT_BODY loop.
+        from .budget import CURRENT
+        budget = CURRENT.get()
+        spent = (budget.spent_ms if budget else job.execution_spent_ms + sum(int(a.latency_ms or 0) for a in result.attempts))
+        job = job.model_copy(update={'execution_spent_ms': spent})
+        capability_wait = False
         if job.owner_kind != "live_article":
             await self.bus.storage.call(self.repository.record_enrichment_execution,
                 job, result, started_at=now, reused=reused)
@@ -651,7 +700,7 @@ class ContentEnrichmentHub:
             delay = max((item.retry_after_seconds for item in result.attempts
                          if item.retry_after_seconds and item.retry_after_seconds > 0), default=5)
             not_before = finished_at + timedelta(seconds=max(.05,delay) if result.reason == "site_budget_deferred" else max(5,delay))
-            if job.owner_kind == 'live_article' or not_before < job.deadline_at:
+            if not_before < job.deadline_at and job.execution_spent_ms < 90000:
                 await self._requeue(
                     job.model_copy(
                         update={
@@ -675,7 +724,7 @@ class ContentEnrichmentHub:
         ):
             retry_after = self._retry_after(result.attempts)
             not_before = finished_at + timedelta(seconds=retry_after)
-            if job.owner_kind == 'live_article' or not_before < job.deadline_at:
+            if not_before < job.deadline_at and job.execution_spent_ms < 90000:
                 requeued = job.model_copy(
                     update={
                         "status": EnrichmentJobStatus.RETRY_WAIT,
@@ -694,6 +743,8 @@ class ContentEnrichmentHub:
             )
             if result.succeeded and stored_result and stored_result.get("acquired_at"):
                 result.diagnostics["body_acquired_at"] = stored_result["acquired_at"]
+        if not result.succeeded and (result.reason == 'deadline_exceeded' or job.execution_spent_ms >= 90000 or finished_at >= job.deadline_at):
+            result.diagnostics['budget_limit'] = 'B' if job.execution_spent_ms >= 89990 and finished_at < job.deadline_at else 'TMAX'
         metadata = media_enrichment_metadata(job.message.metadata, result)
         enrichment = dict(metadata.get("media_enrichment", {}))
         enrichment["attempts"] = attempts
@@ -774,6 +825,9 @@ class ContentEnrichmentHub:
         await self._finalize(job, message)
 
     async def _finalize(self, job: EnrichmentJob, message: RawMessageInput) -> None:
+        from .budget import CURRENT
+        if CURRENT.get():
+            CURRENT.get().finish_network()
         if job.owner_kind == "live_article":
             await self.live.finish(job, message,self._outcome_payload(job,message))
             return
@@ -876,6 +930,8 @@ class ContentEnrichmentHub:
         }
 
     async def _flush_outcomes(self, *, force: bool = False) -> None:
+        if self.live:
+            await self.live.maintain()
         try:
             await self._deliver_outcomes(force=force)
         except (sqlite3.OperationalError, WriteAdmissionBusy) as exc:

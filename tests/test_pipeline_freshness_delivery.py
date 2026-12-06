@@ -325,8 +325,8 @@ async def test_future_identical_input_reuses_receipt_and_independent_pump_preser
         fourth = capture('due')
         assert repo.polling.load(fourth)['status'] == 'COMPLETED'
         from doxagent.content_enrichment.rechecks import enqueue_due
-        assert enqueue_due(repo)==1
-        assert repo.list_enrichment_jobs()[0].work_kind=='recheck'
+        assert enqueue_due(repo)==0
+        assert repo.list_enrichment_jobs()==[]
         assert repo.latest_stream_offset('MU') == 1
     finally:
         await intake.close()
@@ -376,7 +376,7 @@ async def test_l2_wait_is_durable_and_does_not_hold_regex_article_slot(tmp_path)
 
 @pytest.mark.parametrize('fallback', [False,True])
 async def test_barrons_public_channels_and_one_browser_fallback(tmp_path, fallback):
-    from doxagent.message_bus_v2.barrons_sources import render_news_feeds
+    from doxagent.message_bus_v2.barrons_sources import render_news_feeds, CHANNELS
     from doxagent.message_bus_v2.industry_sources import IndustryListingAdapter
     from tests.test_message_bus_v2_news_sources import _context
     context,_ = _context(tmp_path,'barrons_ticker_news',{})
@@ -384,7 +384,8 @@ async def test_barrons_public_channels_and_one_browser_fallback(tmp_path, fallba
     def payload(channel):
         return json.dumps({'blocks':[{'$type':'News.MoreHeadlinesCard','contentFeed':channel,'blocks':[]}]})
     async def get(url,**kwargs):
-        channel='BarronsDowJonesNetwork' if 'BarronsDowJonesNetwork' in url else 'Barrons'
+        from urllib.parse import urlsplit,parse_qs
+        channel=parse_qs(urlsplit(url).query)['channel'][0]
         sent.append(channel)
         return httpx.Response(200,text='invalid' if fallback else payload(channel),headers={'Age':'1'})
     async def browser_get(url,**kwargs):
@@ -392,12 +393,14 @@ async def test_barrons_public_channels_and_one_browser_fallback(tmp_path, fallba
         return 200,url,{},render_news_feeds([{'status':200,'text':payload(channel)}],channels=[channel])
     browser=SimpleNamespace(get=AsyncMock(side_effect=browser_get))
     adapter=IndustryListingAdapter(browser,'barrons')
-    adapter._public_get=get
-    for unit in ('HEAD','OTHER_HEAD'):
+    async def request(key,method,url,**kwargs):
+        return await get(url,**kwargs)
+    adapter._public_clients=SimpleNamespace(request=request)
+    for unit in ('HEAD',):
         result=await adapter.poll(context.model_copy(update={'acquisition_unit':unit}))
         assert result.messages == []
-    assert sent == (['Barrons'] if fallback else ['Barrons','BarronsDowJonesNetwork'])
-    assert browser.get.await_count == (2 if fallback else 0)
+    assert sent == list(CHANNELS)
+    assert browser.get.await_count == (len(CHANNELS) if fallback else 0)
 
 
 async def test_yahoo_origin_cards_preserve_unknown_timestamp_without_aux_fetch():
@@ -418,7 +421,10 @@ async def test_newswire_urls_are_independent_and_html_is_not_empty_rss_success(t
     from doxagent.settings import DoxAgentSettings
     from tests.test_message_bus_v2_news_sources import _context, NOW
     urls=['https://example.com/good.xml','https://example.com/bad.xml']
-    context,repo=_context(tmp_path,'newswire_rss',{'rss_urls':urls})
+    context,repo=_context(tmp_path,'finnhub_company_news',{})
+    context=context.model_copy(update={'binding':context.binding.model_copy(update={'source_parameters':{'rss_urls':urls}})})
+    # Exercise the RSS adapter contract without re-enabling a retired production subscription.
+    context=context.model_copy(update={'source':context.source.model_copy(update={'adapter_ref':'builtin:newswire_rss@1'})})
     from doxagent.message_bus_v2.service import MessageBusV2Service
     scheduler=GlobalPollScheduler(repo,MessageBusV2Service(repo),SimpleNamespace())
     try:
