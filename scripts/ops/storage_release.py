@@ -660,7 +660,7 @@ def guard_lean_backend_image(component, image):
     if component not in roles:
         return
     containers = inspect_containers()
-    container = next((c for c in containers if c.get('Config', {}).get('Labels', {}).get('com.docker.compose.service') == component), None)
+    container = next((c for c in containers if c.get('Name') == '/doxagent-v2-'+component+'-1'), None)
     if not container:
         return
     site = component in {'v2-site-access','v2-chrome-supervisor'}
