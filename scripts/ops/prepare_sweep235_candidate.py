@@ -74,6 +74,8 @@ def main():
                     files = [shlex.quote('/app/' + p) for p in paths if p.endswith('.py')]
                     recipe += ['RUN python -m compileall -q --invalidation-mode checked-hash ' + ' '.join(files)]
                     check = 'import hashlib,importlib.metadata as m;from ibapi.order import Order;import doxagent.persistent_runtime_v2.selection;import doxagent.trade_execution.executor;assert hasattr(Order(),"includeEarly");assert m.version("ibapi")=="1053.1";assert m.version("protobuf")=="7.36.2";expected=' + repr(hashes) + ';assert all(hashlib.sha256(open("/app/"+p,"rb").read()).hexdigest()==sha for p,sha in expected.items())'
+                    if role in {'codex-worker', 'v2-scheduler'}:
+                        check += ';from doxagent.codex_worker.w3_harness import require_native;require_native("/opt/doxagent/codex-runtime/codex")'
                     recipe += ['RUN python -c ' + shlex.quote(check)]
                 else:
                     shutil.copytree(source / 'web', context / 'web', dirs_exist_ok=True)

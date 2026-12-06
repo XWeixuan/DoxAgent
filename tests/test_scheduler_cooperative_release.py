@@ -97,6 +97,29 @@ def test_unsupported_old_image_is_never_sent_default_terminating_usr1():
     assert not any('kill' in a for a in calls)
 
 
+@pytest.mark.parametrize('completed_exit', [True, False])
+def test_cooperative_exit_between_inspect_and_signal(completed_exit):
+    calls, running = [], [True]
+
+    def call(args, **kw):
+        calls.append(args)
+        if args[:2] == ['docker', 'inspect']:
+            return json.dumps([dict(Id='original', State=dict(Running=running[0]),
+                                    HostConfig=dict(RestartPolicy=dict(Name='unless-stopped')))])
+        if '--signal=USR1' in args:
+            running[0] = not completed_exit
+            raise subprocess.CalledProcessError(1, args)
+        return ''
+
+    if completed_exit:
+        assert helper().stop_idle_scheduler(call=call)['container'] == 'original'
+        assert not any(args[:2] == ['docker', 'start'] for args in calls)
+    else:
+        with pytest.raises(subprocess.CalledProcessError):
+            helper().stop_idle_scheduler(call=call)
+        assert ['docker', 'start', 'original'] in calls
+
+
 @pytest.mark.parametrize('race', [False, True])
 def test_worker_race_aborts_before_stop_and_restores_scheduler(tmp_path, race):
     jobs = tmp_path / 'workspaces/worker-jobs.sqlite3'

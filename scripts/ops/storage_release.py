@@ -588,7 +588,15 @@ def stop_idle_scheduler(container='doxagent-v2-v2-scheduler-1', *, seconds=30,
                 raise RuntimeError('Scheduler changed during release; review current owner')
             if not current['State']['Running']:
                 return dict(receipt, stopped_at=datetime.now().astimezone().isoformat())
-            call(['docker', 'kill', '--signal=USR1', original['Id']], text=True)
+            try:
+                call(['docker', 'kill', '--signal=USR1', original['Id']], text=True)
+            except subprocess.CalledProcessError:
+                # The preceding cooperative request may finish between inspect
+                # and signal. Accept only that same owner's completed exit.
+                current = inspect()
+                if current['Id'] == original['Id'] and not current['State']['Running']:
+                    return dict(receipt, stopped_at=datetime.now().astimezone().isoformat())
+                raise
             sleep(min(1, max(0, deadline-clock())))
         current = inspect()
         if current['Id'] != original['Id']:

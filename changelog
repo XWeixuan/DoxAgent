@@ -3781,3 +3781,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 — 与正式Bus发布分支a1f310bcd合并，保留不可逆schema3/compact-targets旧镜像防护和最新目录，避免私有早期快照回退ACHR源目录。EARLY及共享恢复/Owner/Bus交接定向120通过。Gateway10.53已实际启动并更新开机入口，等待用户重登；切换窗口与Bus数据库紧凑复制协调。
 
 2026-12-07 — 实时切换前补齐接收门默认时钟：统一使用已规范化current_time，避免未显式传now的调度入口把None传给市场时钟；Stream原文/ACK及Runtime开启回归7项通过。
+
+2026-12-07 — 生产发布验收发现旧镜像Native能力漂移：候选构建新增Worker/Scheduler的W3 v2能力检查，恢复此前已验收Native配对，保持应用与提示词不变；Owner接受同容器在inspect与SIGUSR1间已正常退出的竞争，其他信号失败仍恢复原角色，33项发布定向回归通过。
