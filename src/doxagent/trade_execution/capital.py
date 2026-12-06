@@ -332,30 +332,24 @@ class CapitalLedger:
     @staticmethod
     def groups(db, account, exclude=None):
         values = []
-        for (payload,) in db.execute(
-            "SELECT payload FROM te_executions WHERE account=?", (account,)
-        ):
-            value = json.loads(payload)
-            if value["id"] == exclude:
-                continue
-            if value.get("ownership_version") == 2:
-                if value.get("budget_usd") and value.get("group_state") != "CLOSED":
-                    values.append(value)
-            else:
+        from .groups import active_executions
+
+        for value in active_executions(db, account, exclude=exclude or ""):
+            if value.get("budget_usd"):
+                values.append(value)
+            elif value.get("ownership_version") != 2:
                 row = db.execute(
                     "SELECT payload FROM te_lots WHERE id=?", (value["id"],)
                 ).fetchone()
                 lot = json.loads(row[0]) if row else None
-                if lot and lot["remaining_qty"]:
-                    values.append(
-                        {
-                            **value,
-                            "budget_usd": str(
-                                decimal(lot["remaining_qty"])
-                                * CapitalLedger._lot_cost(db, lot["id"])
-                            ),
-                        }
-                    )
+                # A legacy unknown order still occupies its ticker, even before a lot exists.
+                values.append({
+                    **value,
+                    "budget_usd": str(
+                        decimal(lot["remaining_qty"]) * CapitalLedger._lot_cost(db, lot["id"])
+                        if lot and lot["remaining_qty"] else ZERO
+                    ),
+                })
         return values
 
     def capacity(self, db, execution, profile, equity, snapshot):

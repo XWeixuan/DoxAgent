@@ -31,6 +31,8 @@ def test_stale_zero_attempt_entry_is_terminal_after_restart_and_duplicate_intake
 def test_age_includes_delivery_delay_not_just_admission(setup):
     clock, repo, revision, executor, broker = setup
     intent = admit(repo, revision)
+    # Finish the unused fixture Case before admitting the independent delayed Case.
+    repo.finish(repo.require("jobs", "trade:A:entry"), "FIXTURE_UNUSED_INTENT")
     intent["intent_id"] = "trade:delayed"
     intent["released_at"] = (clock() - timedelta(seconds=301)).isoformat()
     repo.admit(intent)

@@ -12,6 +12,39 @@ from .strategy import decimal
 TERMINAL = {"DONE", "FAILED"}
 
 
+def active_executions(db, account, *, ticker=None, exclude=""):
+    """Use durable group/order/lot state, including legacy and ambiguous orders.
+
+    No broker calls: a CLOSED label alone cannot release an unresolved group.
+    Ordinary WAIT EXIT jobs without lots do not keep a fully closed group busy.
+    """
+    scope = " AND e.ticker=?" if ticker is not None else ""
+    params = (account, exclude, ticker) if ticker is not None else (account, exclude)
+    rows = db.execute(
+        "SELECT e.payload FROM te_executions e WHERE e.account=? AND e.id!=?" + scope + " AND ("
+        "COALESCE(json_extract(e.payload,'$.group_state'),'CLOSED')!='CLOSED' OR "
+        "EXISTS(SELECT 1 FROM te_jobs j WHERE j.execution_id=e.id AND "
+        "((j.leg='ENTRY' AND j.state NOT IN ('DONE','FAILED')) "
+        "OR j.state='RECONCILE_REQUIRED')) OR "
+        "EXISTS(SELECT 1 FROM te_jobs j JOIN te_attempts a ON a.job_id=j.id "
+        "WHERE j.execution_id=e.id AND a.state NOT IN ('SETTLED','NOT_SENT')) OR "
+        "EXISTS(SELECT 1 FROM te_lots l WHERE l.id IN (e.id,e.id||':hedge') AND "
+        "(CAST(json_extract(l.payload,'$.remaining_qty') AS REAL)!=0 OR "
+        "CAST(json_extract(l.payload,'$.unattributed_qty') AS REAL)!=0)))"
+        + (" LIMIT 1" if ticker is not None else ""),
+        params,
+    )
+    return [json.loads(r[0]) for r in rows]
+
+
+def ticker_blocker(db, execution):
+    return next(
+        iter(active_executions(
+            db, execution["account"], ticker=execution["ticker"], exclude=execution["id"]
+        )), None,
+    )
+
+
 def initialize_execution(value, profile):
     config = TradingConfig.model_validate(
         value["intent"].get("trading_config", {"environment": profile.environment})
@@ -134,8 +167,12 @@ def advance(repo, identity, *, db=None):
             nominal = decimal(plan["main_cap"])
             excess = max(decimal(0), spent["MAIN"] - nominal)
             execution['main_notional_excess_usd'] = str(excess)
-            execution['hedge_notional_excess_usd'] = str(max(decimal(0), spent['HEDGE'] - decimal(execution.get('hedge_grant_usd',0))))
-            execution["actual_hedge_ratio"] = str(spent["HEDGE"]/spent["MAIN"]) if spent["MAIN"] else None
+            execution["hedge_notional_excess_usd"] = str(max(
+                decimal(0), spent["HEDGE"] - decimal(execution.get("hedge_grant_usd", 0))
+            ))
+            execution["actual_hedge_ratio"] = (
+                str(spent["HEDGE"] / spent["MAIN"]) if spent["MAIN"] else None
+            )
         elif execution.get("allocation_policy_version", 1) >= 2:
             nominal = decimal(execution["nominal_budget_usd"])
             excess = max(decimal(0), sum(spent.values(), decimal(0)) - nominal)

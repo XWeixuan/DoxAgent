@@ -14,8 +14,8 @@ from doxagent.semantic_clock import semantic_day
 
 from . import groups
 from .ibkr_session import IbkrSession
-from .portfolio import account_funds, margin_after
 from .ownership import PositionReconcilePending
+from .portfolio import account_funds, margin_after
 from .recovery import (
     ENTRY_ABANDONED,
     ENTRY_FAILURE_LIMIT,
@@ -29,8 +29,12 @@ from .recovery import (
 from .repository import TERMINAL_ORDERS, ExecutionRepository
 from .sessions import Sessions
 from .strategy import (
-    decimal, entry_book_ready, manual_exit_parameters, order_type,
-    price_and_quantity, valid_quote_side,
+    decimal,
+    entry_book_ready,
+    manual_exit_parameters,
+    order_type,
+    price_and_quantity,
+    valid_quote_side,
 )
 
 
@@ -750,7 +754,10 @@ class Executor:
         remaining = decimal(cycle["equity"]) if entry and cycle else None
         independent = execution.get("allocation_policy_version") == 3
         if entry and independent:
-            remaining = decimal(execution["hedge_hard_cap_usd"] if job.get("role") == "HEDGE" else execution["main_limit_usd"])
+            remaining = decimal(
+                execution["hedge_hard_cap_usd"] if job.get("role") == "HEDGE"
+                else execution["main_limit_usd"]
+            )
         if not entry and execution.get("manual_exit_pricing") is not None:
             override = manual_exit_parameters(
                 execution["manual_exit_pricing"], quote, side, rules,
@@ -774,7 +781,9 @@ class Executor:
                 remaining_qty=lot["remaining_qty"] if lot else 0,
             )
         if entry and independent and side == "SELL":
-            parameters["sizing_price"] = str(max(decimal(parameters["sizing_price"]), decimal(quote["bid"])))
+            parameters["sizing_price"] = str(
+                max(decimal(parameters["sizing_price"]), decimal(quote["bid"]))
+            )
         if parameters["quantity"] <= 0:
             repo.finish(job, "BELOW_ONE_SHARE", complete=bool(fills))
             return
@@ -822,7 +831,9 @@ class Executor:
                         remaining_notional=decimal(cycle["equity"]),
                     )
                     if independent and hedge["side"] == "SELL":
-                        planned["sizing_price"] = str(max(decimal(planned["sizing_price"]), reference))
+                        planned["sizing_price"] = str(
+                            max(decimal(planned["sizing_price"]), reference)
+                        )
                     data["hedge_plan"] = dict(
                         contract=hedge_contract,
                         sizing_price=planned["sizing_price"],
@@ -862,6 +873,7 @@ class Executor:
                 if attempt is None:
                     if reason in {
                         "PORTFOLIO_CAPACITY_EXHAUSTED",
+                        "TICKER_ACTIVE_GROUP",
                         "NO_VALID_INTEGER_COMBINATION",
                         "HEDGE_UNREPRESENTABLE_AFTER_PARTIAL",
                         "HEDGE_ABOVE_RATIO_LIMIT",
@@ -1111,8 +1123,15 @@ class Executor:
                     from .independent_budget import goal
                     cap = decimal(execution["hedge_grant_usd"])
                     g = goal(main, decimal(execution["trading_config"]["hedge_ratio"]), cap)
-                    if spent > 0 and ((g["capped"] and (status == "Filled" or filled == attempt["quantity"])) or spent >= cap or (not g["capped"] and spent >= g["lower"])):
-                        repo.finish(job, "HEDGE_CAP_COMPLETED" if g["capped"] else "HEDGE_TARGET_SATISFIED", complete=True)
+                    if spent > 0 and (
+                        (g["capped"] and (status == "Filled" or filled == attempt["quantity"]))
+                        or spent >= cap
+                        or (not g["capped"] and spent >= g["lower"])
+                    ):
+                        repo.finish(
+                            job, "HEDGE_CAP_COMPLETED" if g["capped"] else "HEDGE_TARGET_SATISFIED",
+                            complete=True,
+                        )
                     elif expired or status in {"Inactive", "Rejected"}:
                         repo.finish(job, expired_reason if expired else "BROKER_REJECTED")
                     else:

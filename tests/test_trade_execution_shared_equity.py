@@ -272,7 +272,7 @@ def test_same_origin_reverse_cannot_borrow_full_grant_or_net_old_group(tmp_path)
     assert repo.require("lots", "trade:MU")["remaining_qty"] == 99
     assert (
         repo.require("executions", "trade:MU:reverse")["entry_reason"]
-        == "PORTFOLIO_CAPACITY_EXHAUSTED"
+        == "TICKER_ACTIVE_GROUP"
     )
 
 

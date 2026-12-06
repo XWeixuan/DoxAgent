@@ -76,58 +76,27 @@ def spent(repo, db, group, fills=None):
     return result
 
 
-def usage(repo, db, group, fills=None):
-    actual = spent(repo, db, group, fills)
-    main = max(decimal(group.get("plan", {}).get("main_cap", group["budget_usd"])), actual["MAIN"])
-    main += decimal(group.get("fee_reserve_usd", 0))
-    hedge_job = db.execute(
-        "SELECT state FROM te_jobs WHERE id=?", (group["id"] + ":hedge:entry",)
-    ).fetchone()
-    busy = db.execute(
-        "SELECT 1 FROM te_attempts WHERE job_id=? AND state NOT IN ('SETTLED','NOT_SENT') LIMIT 1",
-        (group["id"] + ":hedge:entry",),
-    ).fetchone()
-    hedge = actual["HEDGE"]
-    if hedge_job and (hedge_job[0] not in {"DONE", "FAILED"} or busy):
-        reserve = group.get("hedge_grant_usd")
-        if reserve is None:
-            reserve = group.get("nominal_budget_usd", group["budget_usd"])
-        hedge = max(hedge, decimal(reserve))
-    return main, hedge
-
-
-def hedge_room(repo, db, execution):
-    from .capital import CapitalLedger
-
-    fills = repo._effective_fills(db, execution["account"])
-    used = sum(
-        (
-            usage(repo, db, g, fills)[1]
-            for g in CapitalLedger.groups(db, execution["account"], execution["id"])
-            if g["ticker"] == execution["ticker"]
-        ),
-        ZERO,
-    )
-    return max(ZERO, decimal(execution["hedge_hard_cap_usd"]) - used)
+def main_commitment(repo, db, group, fills):
+    # Historical combined grants remain frozen and conservatively occupied.
+    if group.get("allocation_policy_version") != 3:
+        return decimal(group["budget_usd"])
+    actual = spent(repo, db, group, fills)["MAIN"]
+    fee = decimal(group.get("fee_reserve_usd", 0))
+    return max(decimal(group["budget_usd"]), actual + fee)
 
 
 def capacity(ledger, db, execution, equity):
     groups = ledger.groups(db, execution["account"], execution["id"])
-    if execution["ticker"] not in {g["ticker"] for g in groups} and len(
-        {g["ticker"] for g in groups}
-    ) >= ledger.ticker_limit(db, execution):
+    if any(g["ticker"] == execution["ticker"] for g in groups):
         return ZERO
-    locked = own = ZERO
+    if len({g["ticker"] for g in groups}) >= ledger.ticker_limit(db, execution):
+        return ZERO
     fills = ledger.repo._effective_fills(db, execution["account"])
-    for g in groups:
-        main, _ = usage(ledger.repo, db, g, fills)
-        locked += main
-        if g["ticker"] == execution["ticker"]:
-            own += max(ZERO, main - decimal(g.get("fee_reserve_usd", 0)))
+    locked = sum((main_commitment(ledger.repo, db, g, fills) for g in groups), ZERO)
     equity = min(equity, ledger.equity(execution["account"], "MARGIN", db=db))
     limit = decimal(execution["main_limit_usd"])
     fee = decimal(execution.get("fee_reserve_usd", 0))
-    return max(ZERO, min(limit - own, equity - locked - fee))
+    return max(ZERO, min(limit, equity - locked - fee))
 
 
 def prepare(repo, db, execution, job, data, cycle):
@@ -146,7 +115,7 @@ def prepare(repo, db, execution, job, data, cycle):
         execution["fee_reserve_usd"] = str(fee)
         main_cap = capacity(CapitalLedger(repo), db, execution, decimal(cycle["equity"]))
         hc = (
-            min(hedge_room(repo, db, execution), (ratio + D(".10")) * main_cap)
+            min(decimal(execution["hedge_hard_cap_usd"]), (ratio + D(".10")) * main_cap)
             if has_hedge
             else ZERO
         )
@@ -192,7 +161,7 @@ def prepare(repo, db, execution, job, data, cycle):
         )
     else:
         main = actual["MAIN"]
-        cap = min(hedge_room(repo, db, execution), (ratio + D(".10")) * main)
+        cap = min(decimal(execution["hedge_hard_cap_usd"]), (ratio + D(".10")) * main)
         execution.update(
             hedge_grant_usd=str(cap),
             nominal_budget_usd=str(decimal(execution["plan"]["main_cap"]) + cap),
@@ -250,7 +219,5 @@ def submit_allowed(repo, db, execution, job, attempt):
         if not g["capped"] and actual["HEDGE"] > 0 and actual["HEDGE"] >= g["lower"]:
             return False
         if not g["capped"] and actual["HEDGE"] + amount > g["upper"]:
-            return False
-        if amount > hedge_room(repo, db, execution) - actual["HEDGE"]:
             return False
     return True

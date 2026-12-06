@@ -47,8 +47,8 @@ def test_live_one_ticker_includes_both_legs_and_keeps_slot_until_hedge_exit(
         asyncio.run(run_job(executor, repo, clock, "live:A" + suffix))
     assert [a["side"] for a in broker.sent] == sides
     assert len(broker.previews) == 2
-    assert D(repo.require("executions", "live:A")["budget_usd"]) == 2000
-    assert repo.require("executions", "live:A")["allocation_policy_version"] == 2
+    assert D(repo.require("executions", "live:A")["budget_usd"]) == 1503
+    assert repo.require("executions", "live:A")["allocation_policy_version"] == 3
     assert all(a["account"] == "U_TEST" for a in broker.sent)
     open_trade(repo, revision, "BE", "live:B", TradingConfig(environment="LIVE"))
     asyncio.run(run_job(executor, repo, clock, "live:B:entry"))
@@ -72,17 +72,20 @@ def test_live_one_ticker_includes_both_legs_and_keeps_slot_until_hedge_exit(
     ]
 
 
-def test_live_limit_two_preserves_full_ticker_budget_and_margin_gross_cap(tmp_path):
+def test_live_limit_two_preserves_fixed_main_cap_and_independent_pool(tmp_path):
     clock, repo, revision, executor, broker = live_setup(tmp_path, 2)
+    CapitalLedger(repo).allocate("U_TEST", "4000", "fund-4000", "two-slot v3 budget")
     for ticker in ["MU", "BE", "ONDS"]:
         open_trade(repo, revision, ticker, "live:" + ticker, TradingConfig(environment="LIVE"))
         asyncio.run(run_job(executor, repo, clock, "live:" + ticker + ":entry"))
     first = D(repo.require("executions", "live:MU")["budget_usd"])
     second = D(repo.require("executions", "live:BE")["budget_usd"])
-    assert first == 2000  # Count limit must not divide the per-ticker budget by two.
-    assert second == 1000 and first + second == D("1.5") * 2000
+    assert first == second == D("1501.5")  # U=1500 plus fees; spare equity is not reassigned.
+    assert first + second <= 4000
+    assert D(repo.require("executions", "live:MU")["plan"]["main_cap"]) == 1500
+    assert D(repo.require("executions", "live:BE")["plan"]["main_cap"]) == 1500
     assert len(broker.sent) == 2 and not repo.attempts("live:ONDS:entry")
-    CapitalLedger(repo).allocate("U_TEST", "3000", "increase-capital", "explicit increase")
+    CapitalLedger(repo).allocate("U_TEST", "5000", "increase-capital", "explicit increase")
     cycle = repo.cycle_for_entry(
         "U_TEST",
         "LIVE",
@@ -91,7 +94,7 @@ def test_live_limit_two_preserves_full_ticker_budget_and_margin_gross_cap(tmp_pa
         D(".25"),
         profile_revision=revision,
     )
-    assert D(cycle["equity"]) == 3000
+    assert D(cycle["equity"]) == 4998  # Principal less the two actual entry commissions.
     with repo.transaction() as db:
         ledger = CapitalLedger(repo)
         assert (
@@ -107,12 +110,12 @@ def test_live_limit_two_preserves_full_ticker_budget_and_margin_gross_cap(tmp_pa
         assert (
             ledger.capacity(
                 db,
-                {"id": "new", "account": "U_TEST", "ticker": "MU"},
+                {**repo.require("executions", "live:MU"), "id": "new"},
                 repo.profile(revision),
                 D(cycle["equity"]),
                 broker.sync(),
             )
-            == 1000
+            == 0
         )
 
 

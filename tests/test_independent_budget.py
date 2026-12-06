@@ -1,12 +1,11 @@
 import asyncio
-import json
 from decimal import Decimal as D
 
 import pytest
 
 from doxagent.trade_execution import groups
 from doxagent.trade_execution.capital import CapitalLedger
-from doxagent.trade_execution.independent_budget import hedge_room, increment, pair
+from doxagent.trade_execution.independent_budget import increment, pair
 from doxagent.trade_execution.planning import TradingConfig
 from tests.test_trade_execution import run_job
 from tests.test_trade_execution_shared_equity import setup_shared
@@ -25,10 +24,10 @@ def test_real_executor_independent_main_and_cap(tmp_path, ratio, direction):
         asyncio.run(run_job(ex, repo, clock, "v3" + suffix))
     g = repo.require("executions", "v3")
     assert g["allocation_policy_version"] == 3
-    assert D(g["plan"]["main_cap"]) == 2000
+    assert D(g["plan"]["main_cap"]) == 1500
     assert len(b.sent) == 2
-    assert b.sent[0]["quantity"] in (9, 10)
-    assert D(b.sent[1]["quantity"]) * D(b.sent[1]["sizing_price"]) <= 3000
+    assert b.sent[0]["quantity"] == 7
+    assert D(b.sent[1]["quantity"]) * D(b.sent[1]["sizing_price"]) <= 2250
     assert repo.require("jobs", "v3:hedge:entry")["state"] == "DONE"
     with repo.transaction() as db:
         groups.request_exit(db, "v3", clock().isoformat(), "TEST")
@@ -62,10 +61,10 @@ def test_integer_reference():
 
 
 def test_actual_main_not_ratio_clamp_and_partial_remaining():
-    assert increment(D(1000), D(2), D(3000), D(50)) == 40
-    assert increment(D(1000), D(4), D(3000), D(70)) == 42
-    assert increment(D(2000), D(2), D(3000), D(70), D(700)) == 32
-    assert increment(D(2000), D(2), D(3000), D(70), D(2990)) == 0
+    assert increment(D(1000), D(2), D(2250), D(50)) == 40
+    assert increment(D(1000), D(4), D(2250), D(70)) == 32
+    assert increment(D(1500), D(2), D(2250), D(70), D(700)) == 22
+    assert increment(D(1500), D(2), D(2250), D(70), D(2240)) == 0
 
 
 def test_limit_pin_and_setter_merge(tmp_path):
@@ -89,46 +88,42 @@ def test_main_limit_management_validation_and_merge(tmp_path):
             ledger.set_main_limit("DU_TEST", amount, "invalid")
 
 
-def test_same_ticker_hedge_reservation_and_legacy_pin(tmp_path):
-    clock, repo, rev, ex, b = setup_shared(tmp_path)
-    cfg = TradingConfig(hedge_enabled=True, hedge_ratio=D(2), margin_index_etf="BE")
-    open_trade(repo, rev, "MU", "first", cfg)
-    asyncio.run(run_job(ex, repo, clock, "first:entry"))
-    g = repo.require("executions", "first")
-    with repo.transaction(write=False) as db:
-        assert hedge_room(repo, db, {**g, "id": "another"}) == 0
-    # Old version is a durable pin: new admissions do not rewrite existing groups.
-    with repo.transaction() as db:
-        g["allocation_policy_version"] = 2
-        db.execute("UPDATE te_executions SET payload=? WHERE id=?", (json.dumps(g), "first"))
+def test_existing_limit_and_policy_are_frozen(tmp_path):
+    _, repo, rev, _, _ = setup_shared(tmp_path)
+    CapitalLedger(repo).set_main_limit("DU_TEST", "2000", "old explicit setting")
+    open_trade(repo, rev, "MU", "old")
+    CapitalLedger(repo).set_main_limit("DU_TEST", "1500", "new setting")
     open_trade(repo, rev, "ONDS", "new")
-    assert repo.require("executions", "first")["allocation_policy_version"] == 2
+    assert repo.require("executions", "old")["main_limit_usd"] == "2000"
+    assert repo.require("executions", "old")["hedge_hard_cap_usd"] == "3000.0"
+    assert repo.require("executions", "new")["main_limit_usd"] == "1500"
+    assert repo.require("executions", "new")["hedge_hard_cap_usd"] == "2250.0"
 
 
-def test_two_cases_share_ticker_cap_without_blocking_other_slot(tmp_path):
+def test_second_case_cannot_use_unspent_ticker_capacity_and_next_after_close(tmp_path):
     clock, repo, rev, ex, b = setup_shared(tmp_path)
-    ledger = CapitalLedger(repo)
-    ledger.allocate("DU_TEST", "1005", "small", "test")
-    cfg = TradingConfig(hedge_enabled=True, hedge_ratio=D(2), margin_index_etf="BE")
-    for identity in ["a", "b"]:
-        open_trade(repo, rev, "MU", identity, cfg)
-        for suffix in [":entry", ":hedge:entry"]:
-            asyncio.run(run_job(ex, repo, clock, identity + suffix))
-        if identity == "a":
-            ledger.allocate("DU_TEST", "4000", "increase", "test")
-    with repo.transaction(write=False) as db:
-        from doxagent.trade_execution.independent_budget import spent
-
-        values = [spent(repo, db, repo.require("executions", i)) for i in ["a", "b"]]
-    assert sum(v["MAIN"] for v in values) <= 2000
-    assert sum(v["HEDGE"] for v in values) <= 3000
-    assert len(b.sent) == 4
+    CapitalLedger(repo).allocate("DU_TEST", "1005", "small", "test")
+    open_trade(repo, rev, "MU", "a")
+    asyncio.run(run_job(ex, repo, clock, "a:entry"))
+    CapitalLedger(repo).allocate("DU_TEST", "4000", "increase", "test")
+    open_trade(repo, rev, "MU", "b")
+    asyncio.run(ex.step("b:entry"))
+    assert len(b.sent) == 1
+    assert repo.require("executions", "b")["entry_reason"] == "TICKER_ACTIVE_GROUP"
+    with repo.transaction() as db:
+        groups.request_exit(db, "a", clock().isoformat(), "TEST")
+    asyncio.run(run_job(ex, repo, clock, "a:exit"))
+    open_trade(repo, rev, "MU", "c")
+    asyncio.run(run_job(ex, repo, clock, "c:entry"))
+    assert len(b.sent) == 3
+    assert repo.require("executions", "c")["entry_result"] == "FILLED"
+    assert repo.require("executions", "b")["entry_result"] == "FAILED"
 
 
 def test_hedge_one_share_can_exceed_strategy_equity(tmp_path):
     clock, repo, rev, ex, b = setup_shared(tmp_path)
-    CapitalLedger(repo).allocate("DU_TEST", "2005", "fund", "test")
-    b.prices.update(MU=D(100), BE=D(2500))
+    CapitalLedger(repo).allocate("DU_TEST", "1505", "fund", "test")
+    b.prices.update(MU=D(100), BE=D(2000))
     cfg = TradingConfig(hedge_enabled=True, hedge_ratio=D(4), margin_index_etf="BE")
     open_trade(repo, rev, "MU", "bigETF", cfg, direction="SHORT")
     for suffix in [":entry", ":hedge:entry"]:
@@ -160,7 +155,7 @@ def test_sell_budget_uses_bid_not_aggressive_limit(tmp_path):
     b.prices["MU"] = D("100.50")
     open_trade(repo, rev, "MU", "sell", direction="SHORT")
     asyncio.run(run_job(ex, repo, clock, "sell:entry"))
-    assert b.sent[0]["quantity"] == 19
+    assert b.sent[0]["quantity"] == 14
     assert b.sent[0]["sizing_price"] == "100.50"
     assert D(b.sent[0]["limit_price"]) < D("100.50")
 
@@ -205,9 +200,9 @@ def test_capped_partial_cancel_retries_only_remaining_and_stops(tmp_path):
     clock.advance()
     asyncio.run(run_job(ex, repo, clock, "partial:hedge:entry"))
     assert len(b.sent) == 3
-    assert b.sent[-1]["quantity"] == 32
+    assert b.sent[-1]["quantity"] == 22
     fills = repo.fills("partial:hedge:entry")
-    assert sum(D(f["quantity"]) * D(f["price"]) for f in fills) <= 3000
+    assert sum(D(f["quantity"]) * D(f["price"]) for f in fills) <= 2250
     assert repo.require("jobs", "partial:hedge:entry")["state"] == "DONE"
     sent = len(b.sent)
     b.prices["BE"] = D(20)

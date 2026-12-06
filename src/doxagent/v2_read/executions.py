@@ -23,9 +23,9 @@ def allocation_detail(execution):
             f"主仓上限 ${Decimal(execution['main_limit_usd']):.2f}",
             f"主仓授权 ${Decimal(execution['plan']['main_cap']):.2f}",
         ]
-        if execution.get("hedge_grant_usd"):
+        if any(leg["role"] == "HEDGE" for leg in execution.get("legs", [])):
             parts += [
-                f"同ticker对冲上限 ${Decimal(execution['hedge_hard_cap_usd']):.2f}",
+                f"对冲上限 ${Decimal(execution['hedge_hard_cap_usd']):.2f}",
                 f"本组对冲授权 ${Decimal(execution['hedge_grant_usd']):.2f}",
                 f"原目标倍率 {execution['trading_config']['hedge_ratio']}",
             ]

@@ -191,7 +191,7 @@ def test_budget_changes_preserve_existing_group_and_pin_new_limit(tmp_path):
     assert len(broker.sent) == 2
 
 
-def test_margin_two_legs_share_slot_budget_with_integer_hedge(tmp_path):
+def test_margin_independent_main_cap_with_integer_hedge(tmp_path):
     from doxagent.trade_execution.planning import TradingConfig
     from tests.test_trade_groups_capital import open_trade
 
@@ -205,7 +205,7 @@ def test_margin_two_legs_share_slot_budget_with_integer_hedge(tmp_path):
     for suffix in (":entry", ":hedge:entry"):
         asyncio.run(run_job(executor, repo, clock, "trade:pair" + suffix))
     group = repo.require("executions", "trade:pair")
-    assert Decimal(group["plan"]["main_cap"]) == 2000
+    assert Decimal(group["plan"]["main_cap"]) == 1500
     main, hedge = broker.sent
     assert main["quantity"] >= 1 and hedge["quantity"] >= 1
     main_value = Decimal(main["quantity"]) * broker.prices["MU"]
@@ -213,7 +213,7 @@ def test_margin_two_legs_share_slot_budget_with_integer_hedge(tmp_path):
     assert main_value + hedge_value <= Decimal(group["nominal_budget_usd"])
     assert Decimal(".25") <= hedge_value / main_value <= Decimal(".45")
     assert main["side"] == "SELL" and hedge["side"] == "BUY"
-    assert Decimal(group["fee_reserve_usd"]) == Decimal("2.7")
+    assert Decimal(group["fee_reserve_usd"]) == Decimal("2.025")
 
 
 def test_stale_cycle_cannot_override_reduced_capital_at_atomic_grant(tmp_path):

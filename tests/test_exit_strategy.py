@@ -18,7 +18,7 @@ from tests.test_trade_execution import run_job
 from tests.test_trade_execution import setup as execution_setup
 
 
-def admit(repo, revision, identity="trade:A", side="LONG"):
+def admit(repo, revision, identity="trade:A", side="LONG", ticker=None):
     from doxagent.exit_strategy.repository import policy_pin
 
     with repo.transaction(write=False) as db:
@@ -28,7 +28,7 @@ def admit(repo, revision, identity="trade:A", side="LONG"):
         revision,
         identity,
         side,
-        ticker="INTC" if identity in {"trade:B", "trade:C", "trade:opposite"} else "MU",
+        ticker=ticker or ("INTC" if identity in {"trade:B", "trade:C", "trade:opposite"} else "MU"),
         config={"environment": "PAPER", "trailing_profit_enabled": enabled},
     )
 
@@ -183,7 +183,7 @@ def opened(setup, identity="trade:A", side="LONG"):
 
 def test_pin_first_actual_fill_not_admission_and_legacy_is_unchanged(setup):
     clock, repo, revision, executor, broker = setup
-    admit(repo, revision, identity="trade:legacy")
+    admit(repo, revision, identity="trade:legacy", ticker="ONDS")
     store, policy = enable(repo)
     admit(repo, revision)
     assert store.positions() == []

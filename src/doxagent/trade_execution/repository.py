@@ -37,6 +37,8 @@ class ExecutionRepository:
                 CREATE TABLE IF NOT EXISTS te_jobs (
                     id TEXT PRIMARY KEY, execution_id TEXT, account TEXT, ticker TEXT, leg TEXT,
                     state TEXT, due_at TEXT, payload TEXT NOT NULL);
+                CREATE INDEX IF NOT EXISTS te_executions_scope ON te_executions(account,ticker);
+                CREATE INDEX IF NOT EXISTS te_jobs_execution ON te_jobs(execution_id);
                 CREATE INDEX IF NOT EXISTS te_jobs_due ON te_jobs(state,due_at);
                 CREATE INDEX IF NOT EXISTS te_jobs_scope ON te_jobs(account,ticker,state);
                 CREATE TABLE IF NOT EXISTS te_attempts (
@@ -231,15 +233,28 @@ class ExecutionRepository:
                 (identity, account, intent["ticker"], encode(value)),
             )
             if not old:
+                value["single_ticker_group"] = True
+                blocker = groups.ticker_blocker(db, value)
+                if blocker and value.get("legs"):
+                    value.update(
+                        group_state="CLOSED", entry_result="FAILED",
+                        entry_reason="TICKER_ACTIVE_GROUP", blocked_by_group=blocker["id"],
+                    )
                 value["budget_ticker_limit"] = CapitalLedger.ticker_limit(db, value)
                 if profile.account_type == "MARGIN":
                     from .capital import get
-                    limit = get(db, "execution_account_limits", account, {}).get("margin_main_limit_usd", "2000")
+                    limit = get(db, "execution_account_limits", account, {}).get(
+                        "margin_main_limit_usd", "1500"
+                    )
                     if decimal(limit) <= 0:
                         raise ValueError("INVALID_MAIN_LIMIT")
-                    value.update(allocation_policy_version=3, main_limit_usd=str(decimal(limit)),
-                                 hedge_hard_cap_usd=str(decimal(limit)*Decimal("1.5")))
-                db.execute("UPDATE te_executions SET payload=? WHERE id=?", (encode(value), identity))
+                    value.update(
+                        allocation_policy_version=3, main_limit_usd=str(decimal(limit)),
+                        hedge_hard_cap_usd=str(decimal(limit) * Decimal("1.5")),
+                    )
+                db.execute(
+                    "UPDATE te_executions SET payload=? WHERE id=?", (encode(value), identity)
+                )
                 for leg in value.get("legs", []):
                     self._put_job(
                         db,
@@ -253,7 +268,12 @@ class ExecutionRepository:
                             "account": account,
                             "ticker": intent["ticker"],
                             "leg": "ENTRY",
-                            "state": "READY" if leg["role"] == "MAIN" else "WAIT_MAIN",
+                            "state": (
+                                "DONE" if blocker else "READY"
+                                if leg["role"] == "MAIN" else "WAIT_MAIN"
+                            ),
+                            **({"result": "FAILED", "reason": "TICKER_ACTIVE_GROUP"}
+                               if blocker else {}),
                             "due_at": self.journal.clock().isoformat(),
                             "generation": 0,
                             "failures": 0,
@@ -500,6 +520,10 @@ class ExecutionRepository:
                 active["configuration"] if active else None,
             ):
                 return None, "POSITION_EXIT_REQUESTED"
+            if (
+                current.get("role", "MAIN") == "MAIN" or execution.get("single_ticker_group")
+            ) and groups.ticker_blocker(db, execution):
+                return None, "TICKER_ACTIVE_GROUP"
             sizing = decimal(data["sizing_price"])
             fills = [
                 f
@@ -545,7 +569,9 @@ class ExecutionRepository:
                     return None, str(exc)
                 if prepared is None:
                     return None, reason
-                return self._prepare_attempt_in(db, current, prepared, broker_next_id, client_id), None
+                return (
+                    self._prepare_attempt_in(db, current, prepared, broker_next_id, client_id), None
+                )
 
             if not execution.get("budget_usd"):
                 slot_equity = decimal(cycle["equity"]) / CapitalLedger.ticker_limit(db, execution)
@@ -835,6 +861,10 @@ class ExecutionRepository:
                         "SELECT payload FROM te_executions WHERE id=?", (job["execution_id"],)
                     ).fetchone()[0]
                 )
+                if (
+                    job.get("role", "MAIN") == "MAIN" or execution.get("single_ticker_group")
+                ) and groups.ticker_blocker(db, execution):
+                    return None
                 if job.get("role") == "HEDGE":
                     main = db.execute(
                         "SELECT state FROM te_jobs WHERE id=?", (job["execution_id"] + ":entry",)
