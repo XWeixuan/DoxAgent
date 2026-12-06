@@ -3783,3 +3783,6 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 — 实时切换前补齐接收门默认时钟：统一使用已规范化current_time，避免未显式传now的调度入口把None传给市场时钟；Stream原文/ACK及Runtime开启回归7项通过。
 
 2026-12-07 — 生产发布验收发现旧镜像Native能力漂移：候选构建新增Worker/Scheduler的W3 v2能力检查，恢复此前已验收Native配对，保持应用与提示词不变；Owner接受同容器在inspect与SIGUSR1间已正常退出的竞争，其他信号失败仍恢复原角色，33项发布定向回归通过。
+2026-12-07 物理维护复验：新SQLite文件显式保留原journal_mode，避免VACUUM INTO/活表复制默认DELETE改变并发模型；Acq现场已在停写窗口恢复WAL，Bus原库保持WAL。维护回执记录实际copy/abort耗时。7项日志模式/中断/交接回归通过。Bus300秒尝试在quick_check超窗，未激活副本且已恢复全部服务，待并行发布稳定后协调回收窗口。
+
+2026-12-07 Owner兼容性元数据只定位精确生产容器名，避免其他Compose项目同service标签误匹配；不改变业务运行或增加后台校验。

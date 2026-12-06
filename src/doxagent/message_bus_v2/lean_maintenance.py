@@ -149,6 +149,8 @@ def compact(path, *, seconds, reserve_bytes, writers_stopped=False):
             pages = db.execute("PRAGMA page_count").fetchone()[0]
             free = db.execute("PRAGMA freelist_count").fetchone()[0]
             page_size = db.execute("PRAGMA page_size").fetchone()[0]
+            journal_mode = db.execute('PRAGMA journal_mode').fetchone()[0]
+            state['journal_mode'] = journal_mode
             acquisition = db.execute("SELECT 1 FROM sqlite_master WHERE name='collector_work'").fetchone()
             if acquisition:
                 schema = db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
@@ -177,6 +179,8 @@ def compact(path, *, seconds, reserve_bytes, writers_stopped=False):
                 state['copy_policy'] = 'FROZEN_SCHEMA3_LIVE_TABLES'
             else:
                 db.execute("VACUUM INTO ?", (str(target),))
+            state['copy_seconds'] = time.monotonic() - started
+            state['target_bytes'] = target.stat().st_size
             db.set_progress_handler(None, 0)
             source_schema = db.execute(
                 "SELECT type,name,tbl_name,sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY type,name"
@@ -184,6 +188,10 @@ def compact(path, *, seconds, reserve_bytes, writers_stopped=False):
             source_version = db.execute("PRAGMA user_version").fetchone()[0]
             with closing(sqlite3.connect(target)) as copied:
                 copied.set_progress_handler(stop, 10000)
+                if journal_mode not in {'wal','delete','truncate','persist','memory','off'}:
+                    raise RuntimeError('Unsupported source journal mode')
+                if copied.execute('PRAGMA journal_mode='+journal_mode).fetchone()[0] != journal_mode:
+                    raise RuntimeError('Target journal mode changed')
                 if copied.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                     raise RuntimeError("Target quick_check failed")
                 if not acquisition and (
@@ -230,10 +238,12 @@ def compact(path, *, seconds, reserve_bytes, writers_stopped=False):
         )
         _receipt(receipt, state)
         return state
-    except BaseException:
+    except BaseException as exc:
         if state["stage"] == "COPYING":
             target.unlink(missing_ok=True)
             state["stage"] = "ABORTED"
+            state['elapsed_seconds'] = time.monotonic() - started
+            state['error'] = str(exc)
             _receipt(receipt, state)
         raise
 

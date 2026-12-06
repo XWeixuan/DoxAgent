@@ -148,9 +148,24 @@ def test_acquisition_compact_copies_all_live_facts_and_exits_raw_proof(tmp_path,
         assert db.execute("SELECT rowid,observed_at FROM first_seen WHERE identity='negative-rowid'").fetchone() == (-5, 'original-clock')
         assert db.execute('SELECT capture_id FROM capture_inbox').fetchone()[0] == 'pending'
         assert db.execute('SELECT input_key FROM input_seen').fetchone()[0] == 'exact-input'
+        assert db.execute('PRAGMA journal_mode').fetchone()[0] == 'wal'
     current = AcquisitionStore(old.path)
     assert len(current.states()) == 2
     current.close()
+
+
+@pytest.mark.parametrize('journal', ['wal', 'delete'])
+def test_compact_preserves_persistent_journal_mode(tmp_path, journal):
+    from doxagent.message_bus_v2.lean_maintenance import compact
+    path = tmp_path / 'journal.sqlite3'
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute('PRAGMA journal_mode='+journal)
+        db.execute('CREATE TABLE actual(k TEXT PRIMARY KEY)')
+        db.execute("INSERT INTO actual VALUES('retained')")
+    compact(path, seconds=10, reserve_bytes=0, writers_stopped=True)
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute('PRAGMA journal_mode').fetchone()[0] == journal
+        assert db.execute('SELECT k FROM actual').fetchone()[0] == 'retained'
 
 
 def test_missing_shared_checkpoint_never_silently_resets_cursor(tmp_path):
