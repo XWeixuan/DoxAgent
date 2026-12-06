@@ -49,7 +49,8 @@ class MarketClock:
             return None
         previous = day - timedelta(days=1)
         start = boundary(previous, hour=20 if self.calendar.is_session(previous) else 18)
-        close = boundary(day, hour=20)
+        extended = getattr(self.calendar, 'extended_close', None)
+        close = extended(day) if extended else boundary(day, hour=20)
         # Overrides are the authority for exceptional extended-session closures;
         # an early RTH close alone does not close every executable venue.
         journal = getattr(self.calendar, 'journal', None)

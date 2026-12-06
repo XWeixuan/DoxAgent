@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "source_sha256": "eabb90ca9e31feab18098ea79760a8d82889bdc2099c68c3951100237e067237",
+  "source_sha256": "2cd775d7b886e1b5ffd40ab57376b8e2875cf2ccdb777d4e2d7f5831a0ab75de",
   "$defs": {
     "Id": {
       "type": "string"
@@ -669,28 +669,65 @@
           "$ref": "#/$defs/Day"
         },
         "timezone": {
+          "type": "string",
           "const": "America/New_York"
         },
         "boundary_local_time": {
+          "type": "string",
           "const": "02:00:00"
         },
         "is_trading_day": {
-          "$ref": "#/$defs/Value__8840cdd488e7"
+          "$ref": "#/$defs/Value%3Cboolean%3E"
         },
         "previous_trading_day": {
-          "$ref": "#/$defs/Value__11ee9c62aab6"
+          "$ref": "#/$defs/Value%3CDay%3E"
         },
         "calendar_version": {
           "type": "string"
         },
+        "market_trade_date": {
+          "type": "string"
+        },
+        "closed_cycle_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtime_release_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Instant"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selection_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Instant"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maintenance_start_at": {
+          "$ref": "#/$defs/Instant"
+        },
+        "maintenance_end_at": {
+          "$ref": "#/$defs/Instant"
+        },
         "session": {
-          "$ref": "#/$defs/Value__4a5898c53ea6"
+          "$ref": "#/$defs/Value%3C(%22EARLY%22%7C%22CLOSED_ACCUMULATING%22%7C%22CLOSED_MONITORING%22%7C%22PRE_MARKET%22%7C%22REGULAR%22%7C%22POST_MARKET%22%7C%22OVERNIGHT%22%7C%22CLOSED_MAINTENANCE%22%7C%22CLOSED_SLEEP%22)%3E"
         },
         "session_start_at": {
-          "$ref": "#/$defs/Value__dad5025586c8"
+          "$ref": "#/$defs/Value%3CInstant%3E"
         },
         "session_end_at": {
-          "$ref": "#/$defs/Value__dad5025586c8"
+          "$ref": "#/$defs/Value%3CInstant%3E"
         },
         "next_minute_at": {
           "$ref": "#/$defs/Instant"
@@ -31155,6 +31192,123 @@
         "limit"
       ],
       "additionalProperties": false
+    },
+    "Value<Day>": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "const": "AVAILABLE"
+            },
+            "value": {
+              "$ref": "#/$defs/Day"
+            },
+            "reason": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "NOT_PRODUCED",
+                "NOT_RECORDED",
+                "UNAVAILABLE",
+                "NOT_APPLICABLE",
+                "FORBIDDEN",
+                "ERROR"
+              ]
+            },
+            "value": {
+              "type": "null"
+            },
+            "reason": {
+              "$ref": "#/$defs/Reason"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Value<(\"EARLY\"|\"CLOSED_ACCUMULATING\"|\"CLOSED_MONITORING\"|\"PRE_MARKET\"|\"REGULAR\"|\"POST_MARKET\"|\"OVERNIGHT\"|\"CLOSED_MAINTENANCE\"|\"CLOSED_SLEEP\")>": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "const": "AVAILABLE"
+            },
+            "value": {
+              "type": "string",
+              "enum": [
+                "EARLY",
+                "CLOSED_ACCUMULATING",
+                "CLOSED_MONITORING",
+                "PRE_MARKET",
+                "REGULAR",
+                "POST_MARKET",
+                "OVERNIGHT",
+                "CLOSED_MAINTENANCE",
+                "CLOSED_SLEEP"
+              ]
+            },
+            "reason": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "NOT_PRODUCED",
+                "NOT_RECORDED",
+                "UNAVAILABLE",
+                "NOT_APPLICABLE",
+                "FORBIDDEN",
+                "ERROR"
+              ]
+            },
+            "value": {
+              "type": "null"
+            },
+            "reason": {
+              "$ref": "#/$defs/Reason"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

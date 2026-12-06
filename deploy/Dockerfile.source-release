@@ -4,8 +4,15 @@ ARG SITE_BASE
 ARG SUPERVISOR_BASE
 ARG GUARDIAN_BASE
 ARG REPAIR_AGENT_BASE
+ARG IBKR_SDK_SOURCE_IMAGE=doxagent-ibapi:1053.01-900d44ca
+FROM ${IBKR_SDK_SOURCE_IMAGE} AS approved_ibapi
 FROM ${BACKEND_BASE} AS backend
 USER root
+RUN uv pip uninstall --python /app/.venv/bin/python ibapi
+COPY --from=approved_ibapi /app/.venv/lib/python3.11/site-packages/ibapi /app/.venv/lib/python3.11/site-packages/ibapi
+COPY --from=approved_ibapi /app/.venv/lib/python3.11/site-packages/ibapi-1053.1.dist-info /app/.venv/lib/python3.11/site-packages/ibapi-1053.1.dist-info
+RUN uv pip install --python /app/.venv/bin/python protobuf==7.36.2 \
+    && uv pip check --python /app/.venv/bin/python
 ARG CODEX_SDK_VERSION=0.172.0
 ARG DOXAGENT_BUILD_COMMIT
 ARG DOXAGENT_SOURCE_SHA256

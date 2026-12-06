@@ -26,11 +26,17 @@ def active_in(db, ticker):
     return get(db, "execution_config_active", ticker)
 
 
-def banned_in(db, ticker, now):
+def intent_trade_day(intent, now):
+    from doxagent.semantic_clock import semantic_day
+
+    return intent.get('market_trade_date') or semantic_day(now).isoformat()
+
+
+def banned_in(db, ticker, now, *, trade_day=None):
     from doxagent.semantic_clock import semantic_day
 
     active = active_in(db, ticker)
-    day = semantic_day(now).isoformat()
+    day = trade_day or semantic_day(now).isoformat()
     if active and day in active["configuration"].get("banned_semantic_dates", []):
         return dict(
             suppressed_semantic_date=day, suppression_policy_revision=active["applied_revision"]

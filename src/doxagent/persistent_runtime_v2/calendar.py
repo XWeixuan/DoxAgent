@@ -104,6 +104,19 @@ class MarketCalendar:
                 raise
             return datetime.fromisoformat(cached["open"]), datetime.fromisoformat(cached["close"])
 
+    def extended_close(self, day: date) -> datetime:
+        """NYSE late sessions end at 17:00 on scheduled early-close days.
+
+        https://www.nyse.com/trade/hours-calendars
+        Explicit venue overrides remain authoritative in MarketClock.window.
+        """
+        from doxagent.semantic_clock import EASTERN, boundary
+        bounds = self.session_bounds(day)
+        if bounds is None:
+            raise ValueError('not a trading date')
+        hour = 17 if bounds[1].astimezone(EASTERN).hour < 16 else 20
+        return boundary(day, hour=hour)
+
     def closed_cycle(self, day: date) -> str | None:
         if self.is_session(day):
             return None

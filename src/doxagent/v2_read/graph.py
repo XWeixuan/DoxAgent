@@ -83,10 +83,11 @@ def project(
     if native.get("w4_status"):
         nodes.add("W4")
     edges = set()
+    closed235 = native.get('frozen_inputs', {}).get('closed235', False)
     if "W4" in nodes:
         edges.add(("SOURCE", "W4"))
     if "W1" in nodes:
-        edges.add(("SOURCE", "W1"))
+        edges.add(("W4" if closed235 and 'W4' in nodes else "SOURCE", "W1"))
     if "W2" in nodes:
         edges.add(
             (
@@ -101,7 +102,7 @@ def project(
         if "W3" in nodes:
             edges.add((tag, "W3"))
     if "W3" in nodes and not tag_nodes:
-        edges.update((node, "W3") for node in ("W1", "W2", "W4") if node in nodes)
+        edges.update((node, "W3") for node in (("W1",) if closed235 else ("W1", "W2", "W4")) if node in nodes)
     for result in summary["results"]:
         if result not in NODES:
             continue

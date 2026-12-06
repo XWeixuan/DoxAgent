@@ -158,6 +158,11 @@ class RuntimeJournal:
                         julianday(json_extract(payload,'$.recorded_at')),key)
                     WHERE namespace='analysis_trade_decisions';
             """)
+            columns = {r[1] for r in db.execute("PRAGMA table_info(runtime_tasks)")}
+            if 'phase' not in columns:
+                db.execute("ALTER TABLE runtime_tasks ADD COLUMN phase TEXT")
+            db.execute("CREATE INDEX IF NOT EXISTS runtime_tasks_phase ON "
+                       "runtime_tasks(ticker,phase,status,lease_until)")
             from .owner_exit import migrate
             migrate(db)
             row = db.execute("SELECT value FROM orchestration_meta WHERE key='version'").fetchone()
@@ -292,6 +297,7 @@ class RuntimeJournal:
         *,
         due_at: datetime | None = None,
         max_failures: int = 2,
+        phase: str | None = None,
     ) -> dict[str, Any]:
         now = self.clock().isoformat()
         prepared_inputs = self.content.encode(inputs)
@@ -322,6 +328,8 @@ class RuntimeJournal:
                     now,
                 ),
             )
+            if phase:
+                db.execute("UPDATE runtime_tasks SET phase=? WHERE id=?", (phase, identity))
             return self._task(
                 db.execute("SELECT * FROM runtime_tasks WHERE id=?", (identity,)).fetchone()
             )
@@ -399,6 +407,9 @@ class RuntimeJournal:
                            "due_at,updated_at) VALUES(?,?,'CASE','PENDING',"
                            "json_set(?,'$.admitted_at',?),'{}',1,?,?)",
                            (identity, ticker, candidate['inputs'], at, at, at))
+                if candidate.get('phase'):
+                    db.execute('UPDATE runtime_tasks SET phase=? WHERE id=?',
+                               (candidate['phase'], identity))
             for identity, payload in skipped:
                 db.execute("INSERT INTO runtime_values VALUES('message_admission_skips',?,?) "
                            "ON CONFLICT(namespace,key) DO UPDATE SET payload=excluded.payload "
@@ -496,7 +507,7 @@ class RuntimeJournal:
         """Dispatch candidates without dereferencing frozen bodies or receipts."""
         with self.transaction(write=False, expand=False, operation="task.controls") as db:
             rows = db.execute(
-                "SELECT id,ticker,kind,status,due_at,lease_until,"
+                "SELECT id,ticker,kind,status,due_at,lease_until,phase,"
                 "json_extract(inputs,'$.mode') AS mode,json_extract(inputs,'$.sweep_id') AS sweep_id,"
                 "json_extract(receipt,'$.infrastructure_recovery') IS NOT NULL AS recovering "
                 "FROM runtime_tasks WHERE ticker=? AND status IN ('PENDING','RUNNING') ORDER BY due_at,id",
@@ -516,7 +527,7 @@ class RuntimeJournal:
             return []
         with self.transaction(write=False, expand=False, operation="task.targeted") as db:
             rows = db.execute(
-                "SELECT id,ticker,kind,status,due_at,json_extract(inputs,'$.mode') mode "
+                "SELECT id,ticker,kind,status,due_at,phase,json_extract(inputs,'$.mode') mode "
                 "FROM runtime_tasks WHERE id IN (" + ','.join('?' for _ in identities) + ')',
                 identities).fetchall()
         by_id = {r['id']: {**dict(r), 'inputs': {'mode': r['mode']}} for r in rows}
@@ -551,6 +562,11 @@ class RuntimeJournal:
             if row["due_at"] > now.isoformat():
                 return None
             if row["status"] == "RUNNING" and row["lease_until"] > now.isoformat():
+                return None
+            if row['kind'] == 'CASE' and row['phase'] == 'W1' and db.execute(
+                "SELECT 1 FROM runtime_tasks WHERE ticker=? AND phase='W1' AND status='RUNNING' "
+                "AND lease_until>? AND id<>? LIMIT 1", (row['ticker'], now.isoformat(), identity)
+            ).fetchone():
                 return None
             cap = {
                 "SWEEP": 1,
@@ -641,6 +657,14 @@ class RuntimeJournal:
         ):
             raise LeaseLost(task["id"])
         return cast(sqlite3.Row, row)
+
+    def advance_case(self, task, phase):
+        with self.transaction(operation='case.advance') as db:
+            self.fence(db, task)
+            db.execute("UPDATE runtime_tasks SET phase=?,status='PENDING',due_at=?,"
+                       "owner=NULL,lease_until=NULL WHERE id=?",
+                       (phase, self.clock().isoformat(), task['id']))
+        task['phase'] = phase
 
     def renew(self, task: dict[str, Any], seconds: float = 120) -> None:
         with self.transaction(operation="task.renew", expand=False, timeout=0.1) as db:

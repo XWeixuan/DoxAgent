@@ -363,7 +363,7 @@ def verify_dependency_image(tag, kind, manifests):
           "assert m.version('openai-codex')==pin;"
           "assert m.version('openai-codex-cli-bin')==pin;"
           "assert m.version('playwright')=='1.63.0';"
-          "assert m.version('protobuf')=='5.29.5';import ibapi;"
+          "assert m.version('protobuf')=='7.36.2';assert m.version('ibapi')=='1053.1';"
           "print(json.dumps({n:hashlib.sha256((root/n).read_bytes()).hexdigest() "
           "for n in ('pyproject.toml','uv.lock')}))")
     observed=json.loads(run(['docker','run','--rm','--network','none','--entrypoint','python',tag,'-c',code]))
@@ -380,7 +380,7 @@ def native_sdk_version(context, native):
     return version
 
 
-def build(repo, commit, root, kinds, *, sdk='doxagent-ibapi:approved-7d361219',
+def build(repo, commit, root, kinds, *, sdk='doxagent-ibapi:1053.01-900d44ca',
           chrome='doxagent-chrome:approved-cc38be0a', resume_dependencies=False, reuse_dependencies=False):
     commit = run(['git','-C',str(repo),'rev-parse',commit+'^{commit}'])
     state = json.loads((root/'state.json').read_text()) if (root/'state.json').exists() else {}
@@ -752,8 +752,8 @@ def prepare_inputs(root, state):
     """Reduce approved donors to their exact consumed trees, preserving bytes/modes."""
     import tarfile
     receipt=[]
-    inputs=(('ibapi','doxagent-ibapi:approved-7d361219',
-             ['/app/.venv/lib/python3.11/site-packages/ibapi','/app/.venv/lib/python3.11/site-packages/ibapi-10.49.2.dist-info']),
+    inputs=(('ibapi','doxagent-ibapi:1053.01-900d44ca',
+             ['/app/.venv/lib/python3.11/site-packages/ibapi','/app/.venv/lib/python3.11/site-packages/ibapi-1053.1.dist-info']),
             ('chrome','doxagent-chrome:approved-cc38be0a',['/opt/google/chrome']))
     def manifest(container,path):
         process=subprocess.Popen(['docker','cp',container+':'+path,'-'],stdout=subprocess.PIPE)

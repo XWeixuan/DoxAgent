@@ -588,6 +588,14 @@ class InMemoryPersistentRuntimeV2Repository:
 
 
 class SQLitePersistentRuntimeV2Repository:
+    def pending_provisional(self, ticker):
+        return self._read_models(
+            ProvisionalFactDetail,
+            "SELECT payload_json FROM runtime_v2_candidates c WHERE ticker=? AND daily_status='PENDING' "
+            "AND NOT EXISTS (SELECT 1 FROM runtime_v2_admission_exclusions e "
+            "WHERE e.source_message_id=c.source_message_id) ORDER BY created_at,candidate_identity",
+            (ticker.upper(),))
+
     def visible_provisional(self, ticker: str, trading_date: date) -> list[ProvisionalFactDetail]:
         items = self._read_models(
             ProvisionalFactDetail,
@@ -832,6 +840,10 @@ class SQLitePersistentRuntimeV2Repository:
             connection.execute("CREATE TABLE IF NOT EXISTS runtime_values("
                                "namespace TEXT NOT NULL,key TEXT NOT NULL,payload TEXT NOT NULL,"
                                "PRIMARY KEY(namespace,key))")
+            columns = {r[1] for r in connection.execute('PRAGMA table_info(runtime_v2_candidates)')}
+            for field in ('maintenance_period_id', 'maintenance_end'):
+                if field not in columns:
+                    connection.execute(f'ALTER TABLE runtime_v2_candidates ADD COLUMN {field} TEXT')
             connection.execute("CREATE INDEX IF NOT EXISTS runtime_v2_candidates_pending_order "
                                "ON runtime_v2_candidates(ticker,created_at,candidate_identity) "
                                "WHERE daily_status='PENDING'")
@@ -1407,6 +1419,10 @@ class SQLitePersistentRuntimeV2Repository:
         published_max_event_numeric_id, case_id=None, originating_node=None,
         already_published=False,
     ):
+        from .fact_periods import warm, period
+        warm(utc_now().year)  # Calendar construction stays outside the fenced writer.
+        with self._connect() as db:
+            maintenance_period = period(db, utc_now())
         value = ProvisionalFactDetail(
             provisional_event_id="E1", snapshot_version=1, ticker=ticker.upper(),
             trading_date=trading_date, source_message_id=source_message_id,
@@ -1415,6 +1431,7 @@ class SQLitePersistentRuntimeV2Repository:
             originating_node=originating_node,
         )
         return dict(
+            maintenance_period=maintenance_period,
             maximum=published_max_event_numeric_id,
             identity=_candidate_identity(source_message_id, candidate_index),
             daily_status="PROCESSED" if already_published else "PENDING",
@@ -1433,6 +1450,11 @@ class SQLitePersistentRuntimeV2Repository:
             return json.loads(existing[0])
         from .normal_o2 import provisional_day
         inserted_at = utc_now()
+        from .fact_periods import period
+        start, end = prepared.get('maintenance_period') or period(connection, inserted_at)
+        if not start <= inserted_at < end:
+            start, end = period(connection, inserted_at)
+        payload.update(maintenance_period_id=start.isoformat(), maintenance_end=end.isoformat())
         day, boundary_ref = provisional_day(connection, payload, prepared, inserted_at)
         if boundary_ref:
             payload.update(origin_trading_date=payload['trading_date'], boundary_ref=boundary_ref,
@@ -1459,16 +1481,18 @@ class SQLitePersistentRuntimeV2Repository:
         connection.execute(
             "INSERT INTO runtime_v2_candidates "
             "(candidate_identity,provisional_event_id,ticker,trading_date,source_message_id,"
-            "candidate_index,runtime_signature,daily_status,payload_json,created_at) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?)",
+            "candidate_index,runtime_signature,daily_status,payload_json,created_at,"
+            "maintenance_period_id,maintenance_end) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
             (identity, payload['provisional_event_id'], key, day, payload['source_message_id'],
              payload['candidate_index'], payload['runtime_signature'], prepared['daily_status'],
-             json.dumps(payload,ensure_ascii=False,separators=(',',':'),sort_keys=True), payload['created_at']),
+             json.dumps(payload,ensure_ascii=False,separators=(',',':'),sort_keys=True), payload['created_at'],
+             payload['maintenance_period_id'], payload['maintenance_end']),
         )
         return payload
 
     @retry_sqlite_write
     def daily_known_index(self, ticker, day, candidate=None):
+        day_key = day.isoformat() if hasattr(day, 'isoformat') else str(day)
         # Compile and encode before the short insert-if-absent transaction.
         payload = self.content.encode(candidate) if candidate is not None else None
         with self._connect() as db:
@@ -1476,10 +1500,10 @@ class SQLitePersistentRuntimeV2Repository:
             if payload is not None:
                 db.execute("INSERT OR IGNORE INTO runtime_v2_w1_daily_indexes "
                            "(ticker,semantic_day,payload_json) VALUES(?,?,?)",
-                           (ticker.upper(), day.isoformat(), payload))
+                           (ticker.upper(), day_key, payload))
             row = db.execute("SELECT payload_json FROM runtime_v2_w1_daily_indexes "
                              "WHERE ticker=? AND semantic_day=?",
-                             (ticker.upper(), day.isoformat())).fetchone()
+                             (ticker.upper(), day_key)).fetchone()
         return json.loads(self.content.text(row[0])) if row else None
 
     def provisional_snapshot_version(self, ticker: str, trading_date: date) -> int:

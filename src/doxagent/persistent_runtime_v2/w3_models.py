@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 
+def lightweight_profile(provider=None):
+    return dict(model='gpt-6.2-sol', effort='high', provider=provider, service_tier='default')
+
+
 def freeze_case_profile(case, *, provider=None, fast_source_ids=()):
     saved = case.frozen_inputs.get("w3_execution_profile")
     if saved is None:
@@ -15,7 +19,7 @@ def freeze_case_profile(case, *, provider=None, fast_source_ids=()):
             saved["service_tier"] = "fast"
             case.frozen_inputs["w3_model_route"] = dict(route="source_fast", source_id=case.source.source_id)
         elif light_sol:
-            saved["service_tier"] = "default"
+            saved = lightweight_profile(provider)
             case.frozen_inputs["w3_model_route"] = dict(route="lightweight_sol")
         case.frozen_inputs["w3_execution_profile"] = saved
     return dict(saved)

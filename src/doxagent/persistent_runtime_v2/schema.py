@@ -479,6 +479,8 @@ class FirstRoundTag(StrEnum):
 
 
 class ProvisionalFactDetail(RuntimeV2Model):
+    maintenance_period_id: str | None = None
+    maintenance_end: datetime | None = None
     origin_trading_date: date | None = None
     boundary_ref: str | None = None
     case_id: str | None = None

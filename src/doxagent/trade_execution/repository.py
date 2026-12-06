@@ -201,7 +201,8 @@ class ExecutionRepository:
             old = db.execute("SELECT payload FROM te_executions WHERE id=?", (identity,)).fetchone()
             from .configuration import banned_in
 
-            banned = banned_in(db, intent["ticker"], self.journal.clock())
+            banned = banned_in(db, intent["ticker"], self.journal.clock(),
+                               trade_day=intent.get('market_trade_date'))
             if not old and banned:
                 return dict(intent_id=identity, status="BANNED_TRADE_DAY", **banned)
 
@@ -344,6 +345,23 @@ class ExecutionRepository:
                 "SELECT payload FROM te_attempts WHERE job_id=? ORDER BY id", (job_id,)
             )
             return [json.loads(row[0]) for row in rows]
+
+    def wait_session(self, job, *, until=None):
+        now = self.journal.clock()
+        with self.transaction() as db:
+            current = json.loads(db.execute('SELECT payload FROM te_jobs WHERE id=?', (job['id'],)).fetchone()[0])
+            if current['state'] in {'DONE', 'FAILED'}:
+                return current
+            if until:
+                db.execute("UPDATE te_executions SET payload=json_set(payload,"
+                           "'$.venue_wait_started_at',coalesce(json_extract(payload,'$.venue_wait_started_at'),?),"
+                           "'$.venue_wait_until',coalesce(json_extract(payload,'$.venue_wait_until'),?)) "
+                           "WHERE id=? AND coalesce(json_extract(payload,'$.intent.time_semantics_version'),2)>=3",
+                           (now.isoformat(), until.isoformat(), job['execution_id']))
+            current.update(state='WAIT_SESSION', due_at=(now + timedelta(seconds=30)).isoformat())
+            from .groups import save_job
+            save_job(db, current)
+        return current
 
     def prepare_attempt(
         self, job: Any, data: dict[str, Any], broker_next_id: int, client_id: int
@@ -884,9 +902,9 @@ class ExecutionRepository:
                 from .configuration import active_in
 
                 active = active_in(db, job["ticker"])
-                from doxagent.semantic_clock import semantic_day
+                from .configuration import intent_trade_day
 
-                if active and semantic_day(self.journal.clock()).isoformat() in active[
+                if active and intent_trade_day(execution.get('intent', {}), self.journal.clock()) in active[
                     "configuration"
                 ].get("banned_semantic_dates", []):
                     job.update(

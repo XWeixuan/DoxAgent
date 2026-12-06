@@ -3757,3 +3757,9 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-06 ACHR 生产交付复核：四个相关服务发布f3d7d0ffc，34个绑定同步到现有初始化候选；缺词的21个绑定等待后续词表，未启动ticker。补齐Investing与InvestorsHub的ACHR页面定位；Wisk不把日期零点升级为精确时刻。14个入口生产列表及复查均有效，首篇正文11个FULL/SHORT_FULL、3个订阅受限，真实新稿端到端延迟尚无样本验收；详见docs/achr-aviation-source-expansion-and-release-20261206.md。
 
 2026-12-07 — 23h/Sweep 开发第一批（尚未发布）：新增独立市场时钟与动态长休市/DST/维护边界计算；新轻量实时 Case 使用市场交易日决定意图期限，保留历史/FULL 与 ET02 统计；新增 EARLY/SMART 路由和 WhatIf/实单共享会话参数；Selection 明确 Sol High/Web Search、两提示词各一次，并支持固定 freeze+600s 绝对 deadline，拒绝超时结果。独立分支 codex/sweep-235；六小时接收、阶段化休市 Case、周期事实可见性与开市放行仍待后续集成，未启用半套新周期。
+
+2026-12-07 — 23h/Sweep 持续开发：轻量休市 Case 采用持久化 W4/W1 阶段租约，W4 有界并行、同 ticker W1 串行并逐 Case 路由 W3，实时并行链路保留；新增长休市释放水位与独立 Maintain/Selection producer，存量轻量 Sweep 退为覆盖收尾，保留 FULL 冻结恢复。Fact 在写入时分配维护周期，新 W1 采用活动 Reference 与跨日期未固化事实并在 activation 交接时重取；Selection 按周期和截止事务冻结候选、Reference/Provisional/实时输出，提前结果持久化等待开市，截止后候选丢弃，交易提交再核验600秒绝对截止。采集去市场休眠但保留源时段和控制权限，前端同步 EARLY/休市接收状态及顺序边。IBKR 主/对冲组共同会话预检、未支持 EARLY 等待 SMART，恢复回调保留路由字段；官方1053.1/protobuf7.36.2依赖镜像与10.53 Gateway独立安装完成，真实官方wire离线验证含WhatIf、撤单、部分成交回调、历史行情及新闻；尚未切换实际Gateway进程或发真实订单。
+
+2026-12-07 — 补齐23h交易边界验收：新语义意图禁交易日贯穿所有提交路径；仅已确认EARLY不可用的固定等待区间从300秒队列预算扣除，主/对冲共享且不随重启或连接故障延期。加入正式提前收市晚盘17:00、六小时冻结Stream高水位、历史补扫不得转换为新实时交易、同一Selection execution冻结及共享Sol High/default profile；前端新增下次接收时点与候选截止处置。复用依赖发布镜像也显式对齐官方1053.1/protobuf7.36.2。
+
+2026-12-07 — 与已完成 Message Bus 目标实现对齐：采集配置保留schema 3采集所有权、只读缓存与源窗口，移除市场休眠；保留真实冻结分发任务唤醒/legacy_run_id恢复和退役负投影ACK。补充实际8消息调度并发/逐Case路由验证、修正两处与当前生产契约不符的测试桩及SDK依赖检查。按用户指示仅形成可发布候选，实际应用和Gateway切换等待通知。

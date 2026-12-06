@@ -154,6 +154,8 @@ class IbkrSession:
         if not request["event"].wait(self.profile.strategy.request_timeout_seconds):
             raise TimeoutError("IBKR_REQUEST_TIMEOUT")
         if request["error"]:
+            if request.get('error_code') == 200:
+                raise ValueError('CONTRACT_NOT_AVAILABLE')
             raise RuntimeError(request["error"])
         return list(request["rows"])
 
@@ -664,6 +666,7 @@ class IbkrSession:
                 request = session.requests.get(reqId)
                 if request:
                     request["error"] = f"IBKR_{errorCode}: {errorString}"
+                    request['error_code'] = errorCode
                     request["event"].set()
                 with session.quote_lock:
                     key = session.quote_ids.get(reqId)
@@ -782,6 +785,10 @@ class IbkrSession:
                     "client_id": order.clientId,
                     "perm_id": order.permId,
                     "status": orderState.status,
+                    "exchange": contract.exchange,
+                    "tif": order.tif,
+                    "outside_rth": order.outsideRth,
+                    "include_early": getattr(order, 'includeEarly', False),
                 }
                 session.orders[orderId] = value
                 session.next_id = max(session.next_id, orderId + 1)

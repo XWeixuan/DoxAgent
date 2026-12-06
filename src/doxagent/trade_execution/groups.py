@@ -294,8 +294,8 @@ def entry_block_reason(execution, job, now, configuration=None):
     if execution.get("exit_requested_at"):
         return "POSITION_EXIT_REQUESTED"
     config = configuration if configuration is not None else execution.get("trading_config") or {}
-    from doxagent.semantic_clock import semantic_day
+    from .configuration import intent_trade_day
 
-    if semantic_day(now).isoformat() in config.get("banned_semantic_dates", []):
+    if intent_trade_day(execution.get('intent', {}), now) in config.get("banned_semantic_dates", []):
         return "BANNED_TRADE_DAY"
     return None

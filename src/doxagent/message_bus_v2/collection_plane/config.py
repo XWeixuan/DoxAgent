@@ -3,15 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from contextlib import closing
 from pathlib import Path
-from types import SimpleNamespace
 
-from ..collection_override import CollectionControl, matches
+from ..collection_override import CollectionControl
 from ..monitoring_terms import MonitoringTermsService
 from ..repository import MessageBusV2Repository
 from ..schema import utc_now
-from doxagent.semantic_clock import semantic_day
 
 
 def install_revision(repo):
@@ -32,48 +29,78 @@ def install_revision(repo):
 
 
 class ConfigurationLoader:
+    """One Collector-owned reader; errors never invalidate a good snapshot."""
     def __init__(self):
-        self.current=None
-        self.key=None
+        self.current = self.key = self.current_control = None
+        self._connections = {}
+        self._reconcile_at = 0.0
+
+    def _connection(self, path):
+        import sqlite3
+        path = Path(path).resolve()
+        db = self._connections.get(path)
+        if db is None:
+            db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=.2)
+            self._connections[path] = db
+        return db
+
+    def close(self):
+        for db in self._connections.values():
+            db.close()
+        self._connections.clear()
 
     @staticmethod
     def control(settings):
-        """Small revocation facts, independent of plan compilation and maintenance."""
-        import sqlite3, json
-        path=Path(settings.message_bus_v2_sqlite_path).resolve()
-        with closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True,timeout=.2)) as db:
-            db.execute('BEGIN')
-            sources={r[0]:(r[1],bool(r[2])) for r in db.execute('SELECT source_id,version,enabled FROM source_definitions')}
-            bindings={r[0]:(r[1],bool(r[2]) and r[3] is None) for r in db.execute('SELECT binding_id,version,enabled,tombstoned_at FROM ticker_source_bindings')}
-            row=db.execute('SELECT data_json FROM bus_collection_control ORDER BY revision DESC LIMIT 1').fetchone()
-            override=json.loads(row[0]) if row else {'revision':0,'enabled':False}
-            running={r[0] for r in db.execute("SELECT ticker FROM ticker_monitoring_states WHERE status='running'")}
-        runtime=Path(settings.persistent_runtime_v2_sqlite_path).resolve()
-        pauses={}
-        if runtime.is_file():
-            with closing(sqlite3.connect(runtime.as_uri()+'?mode=ro',uri=True,timeout=.2)) as db:
-                pauses={r[0]:json.loads(r[1]) for r in db.execute("SELECT key,payload FROM runtime_values WHERE namespace='pause'")}
-        return dict(sources=sources,bindings=bindings,override=override,pauses=pauses,running=running)
+        # Explicit read-only compatibility entry for diagnostic callers.
+        owner = ConfigurationLoader()
+        try:
+            return owner._control(settings)
+        finally:
+            owner.close()
 
-    def __call__(self,settings,*,seeds=False):
-        import sqlite3
-        path=Path(settings.message_bus_v2_sqlite_path).resolve()
-        with closing(sqlite3.connect(path.as_uri()+"?mode=ro",uri=True,timeout=.2)) as db:
-            revision=db.execute("SELECT revision FROM bus_configuration WHERE id=1").fetchone()[0]
-        runtime=Path(settings.persistent_runtime_v2_sqlite_path).resolve()
-        external=[]
+    def _control(self, settings):
+        import json
+        db = self._connection(settings.message_bus_v2_sqlite_path)
+        try:
+            db.execute('BEGIN')
+            sources = {r[0]: (r[1], bool(r[2])) for r in db.execute(
+                'SELECT source_id,version,enabled FROM source_definitions')}
+            bindings = {r[0]: (r[1], bool(r[2]) and r[3] is None) for r in db.execute(
+                'SELECT binding_id,version,enabled,tombstoned_at FROM ticker_source_bindings')}
+            row = db.execute('SELECT data_json FROM bus_collection_control ORDER BY revision DESC LIMIT 1').fetchone()
+            override = json.loads(row[0]) if row else {'revision': 0, 'enabled': False}
+            running = {r[0] for r in db.execute("SELECT ticker FROM ticker_monitoring_states WHERE status='running'")}
+        finally:
+            db.rollback()
+        runtime = Path(settings.persistent_runtime_v2_sqlite_path)
+        pauses = {}
         if runtime.is_file():
-            with closing(sqlite3.connect(runtime.as_uri()+"?mode=ro",uri=True,timeout=.2)) as db:
-                external=db.execute("SELECT namespace,key,payload FROM runtime_values "
-                    "WHERE namespace IN ('pause','calendar_overrides') ORDER BY namespace,key").fetchall()
-        now=utc_now();day=semantic_day(now)
-        # The one-minute first-open transition is independent of config writes.
-        from doxagent.semantic_clock import boundary
-        key=(revision,day,now>=boundary(day,minute=1),tuple(external))
-        if seeds or self.current is None or key!=self.key:
-            self.current=load(settings,seeds=seeds)
-            self.key=key
-        self.current.at=now.isoformat()
+            pauses = {r[0]: json.loads(r[1]) for r in self._connection(runtime).execute(
+                "SELECT key,payload FROM runtime_values WHERE namespace='pause'")}
+        return dict(sources=sources, bindings=bindings, override=override, pauses=pauses, running=running)
+
+    def __call__(self, settings, *, seeds=False):
+        import time
+        db = self._connection(settings.message_bus_v2_sqlite_path)
+        revision = db.execute('SELECT revision FROM bus_configuration WHERE id=1').fetchone()[0]
+        runtime = Path(settings.persistent_runtime_v2_sqlite_path)
+        external = []
+        if runtime.is_file():
+            external = self._connection(runtime).execute(
+                "SELECT namespace,key,payload FROM runtime_values "
+                "WHERE namespace='pause' ORDER BY key").fetchall()
+        now = utc_now()
+        key = (revision, tuple(external))
+        changed = key != self.key
+        if changed or self.current is None or time.monotonic() >= self._reconcile_at:
+            # Publish explicit revocation facts even if full plan loading fails.
+            self.current_control = self._control(settings)
+            candidate = load(settings, seeds=seeds)
+            self.current, self.key = candidate, key
+            self._reconcile_at = time.monotonic() + 60
+        elif seeds:
+            self.current = load(settings, seeds=True)
+        self.current.at = now.isoformat()
         return self.current
 
 
@@ -111,25 +138,12 @@ class Configuration:
                 and control['bindings'].get(binding.binding_id)==(binding.version, True)
                 and binding.ticker in control['running']))
             and (control['pauses'] if control else self.pauses).get(binding.ticker) != "all"
-            and (
-                source.source_id in {"corporate_ir_press_releases", "sec_edgar", "x_official_posts"}
-                or source.activation_window is not None
-                or (
-                    self.realtime
-                    and (
-                        not self.calendar_day or self.calendar_day == semantic_day(now).isoformat()
-                    )
-                )
-                or matches(control['override'] if control else self.override, binding.ticker, binding.source_id, now)
-            )
+
         )
 
 
 def load(settings, *, seeds=False):
-    from doxagent.persistent_runtime_v2.calendar import MarketCalendar
     from doxagent.persistent_runtime_v2.journal import RuntimeJournal
-    from doxagent.semantic_clock import semantic_day, boundary
-    from datetime import timedelta
     from ..corporate_ir.repository import get_state
     from ..corporate_ir.schema import endpoints
 
@@ -141,8 +155,9 @@ def load(settings, *, seeds=False):
         from .store import path_for
         acquisition=path_for(repo.path)
         if acquisition.is_file():
-            with sqlite3.connect(acquisition.resolve().as_uri()+'?mode=ro',uri=True,timeout=.2) as acquisition_db:
-                existing={r[0] for r in acquisition_db.execute('SELECT DISTINCT binding_id FROM units')}
+            from contextlib import closing
+            with closing(sqlite3.connect(acquisition.resolve().as_uri()+'?mode=ro',uri=True,timeout=.2)) as acquisition_db:
+                existing={r[0] for r in acquisition_db.execute("SELECT DISTINCT j.key FROM collector_work w JOIN collector_plan p USING(plan_id), json_each(p.members_json) j")}
     # WAL read snapshot, never an initialization or heartbeat write.
     with repo.connection_scope() as db:
         db.execute("PRAGMA query_only=ON")
@@ -177,16 +192,8 @@ def load(settings, *, seeds=False):
         journal = RuntimeJournal(
             settings.persistent_runtime_v2_sqlite_path, initialize=False, busy_timeout_seconds=0.5
         )
-        calendar = MarketCalendar(SimpleNamespace(get=journal.get, set=lambda *args: None))
-        day = semantic_day(utc_now())
-        result.calendar_day = day.isoformat()
-        result.realtime = calendar.is_session(day)
-        if not calendar.is_session(day - timedelta(days=1)) and utc_now() < boundary(day, minute=1):
-            result.realtime = False
+        result.realtime = True  # Market closure gates Runtime admission, never collection.
         result.pauses = {t: journal.get("pause", t) for t in running}
     else:
-        # Test/development without Runtime still uses the real exchange calendar.
-        import exchange_calendars
-
-        result.realtime = exchange_calendars.get_calendar("XNYS").is_session(utc_now().date())
+        result.realtime = True
     return result

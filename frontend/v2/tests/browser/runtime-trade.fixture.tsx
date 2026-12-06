@@ -87,6 +87,10 @@ if (lightweight)
     ["W4", "ARCHIVE"],
     ["W1", "ARCHIVE"],
   );
+if (new URLSearchParams(location.search).has("closed235")) {
+  edges.splice(0, edges.length, ["SOURCE", "W4"], ["W4", "W1"],
+    ["W1", "W3"], ["W4", "ARCHIVE"], ["W3", "TRADE_INTENT"]);
+}
 const graph = {
   graph_revision: 1,
   stream_cursor: "cursor",

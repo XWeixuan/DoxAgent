@@ -107,7 +107,13 @@ export interface ClockContext {
   is_trading_day: Value<boolean>;
   previous_trading_day: Value<Day>;
   calendar_version: string;
-  session: Value<"PRE_MARKET" | "REGULAR" | "POST_MARKET" | "OVERNIGHT" | "CLOSED_MAINTENANCE" | "CLOSED_SLEEP">;
+  market_trade_date?: string;
+  closed_cycle_id?: string | null;
+  runtime_release_at?: Instant | null;
+  selection_at?: Instant | null;
+  maintenance_start_at?: Instant;
+  maintenance_end_at?: Instant;
+  session: Value<"EARLY" | "CLOSED_ACCUMULATING" | "CLOSED_MONITORING" | "PRE_MARKET" | "REGULAR" | "POST_MARKET" | "OVERNIGHT" | "CLOSED_MAINTENANCE" | "CLOSED_SLEEP">;
   session_start_at: Value<Instant>;
   session_end_at: Value<Instant>;
   next_minute_at: Instant;

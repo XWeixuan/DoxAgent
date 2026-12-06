@@ -211,6 +211,8 @@ class DomainProjectors:
             identity=value["origin_key"]
             ticker=""
         if table=="live_deliveries":
+            if not (value.get("raw_id") or value.get("standard_id")):
+                return [], []  # Advance source ACK without projecting retired negative work.
             identity=value["article_key"]+":"+value["ticker"]
         if table in {"message_observations", "content_enrichment_jobs"}:
             identity = event["entity_id"]
@@ -599,7 +601,9 @@ class DomainProjectors:
             prior = self.store.get("case", ticker, value["case_id"])
             if prior:
                 disposition = value.get("trade_disposition") or (
-                    "CANDIDATE"
+                    ("CANDIDATE" if value.get('status') == 'PENDING' else
+                     prior.get('trade_disposition', 'READY') if value.get('status') == 'RELEASED'
+                     else value.get('status', 'CANDIDATE'))
                     if row["namespace"] == "candidates"
                     else value.get("status", "NOT_EVALUATED")
                 )

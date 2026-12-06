@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from doxagent.api_v2.dto import available, coverage, missing
 from doxagent.persistent_runtime_v2.calendar import MarketCalendar
@@ -40,36 +39,42 @@ class PageCalendar:
 
     def clock(self, now: datetime, *, maintenance_pending: bool | None = None) -> dict[str, Any]:
         day = semantic_day(now)
-        bounds = self.calendar.session_bounds(day)
-        if bounds:
-            open_at, close_at = bounds
-            if now < boundary(day, hour=4):
-                session, start, end = "OVERNIGHT", boundary(day), boundary(day, hour=4)
-            elif now < open_at:
-                session, start, end = "PRE_MARKET", boundary(day, hour=4), open_at
-            elif now < close_at:
-                session, start, end = "REGULAR", open_at, close_at
-            elif now.astimezone(ZoneInfo("America/New_York")).hour < 20:
-                session, start, end = "POST_MARKET", close_at, boundary(day, hour=20)
-            else:
-                session, start, end = (
-                    "OVERNIGHT",
-                    boundary(day, hour=20),
-                    boundary(day + timedelta(days=1)),
-                )
+        from doxagent.market_clock import MarketClock
+        market = MarketClock(self.calendar)
+        trade_day = market.trading_date(now)
+        bounds = self.calendar.session_bounds(trade_day)
+        cycle = market.closed_cycle(now)
+        venue = market.venue(now)
+        if cycle:
+            session = 'CLOSED_ACCUMULATING' if now < cycle.continuous_at else 'CLOSED_MONITORING'
+            start, end = cycle.start, cycle.reopen
+        elif venue == 'EARLY':
+            session = 'EARLY'
+            start = market.window(trade_day)[0]
+            end = boundary(trade_day - timedelta(days=1), hour=21)
         else:
-            session = (
-                None
-                if maintenance_pending is None
-                else ("CLOSED_MAINTENANCE" if maintenance_pending else "CLOSED_SLEEP")
-            )
-            start = end = None
+            open_at, close_at = bounds
+            if now < boundary(trade_day, hour=4):
+                session, start, end = 'OVERNIGHT', boundary(trade_day - timedelta(days=1), hour=21), boundary(trade_day, hour=4)
+            elif now < open_at:
+                session, start, end = 'PRE_MARKET', boundary(trade_day, hour=4), open_at
+            elif now < close_at:
+                session, start, end = 'REGULAR', open_at, close_at
+            else:
+                session, start, end = 'POST_MARKET', close_at, market.window(trade_day)[1]
+        maintain_start, maintain_end = market.maintenance_period(now)
         return {
             "semantic_day": str(day),
             "timezone": "America/New_York",
             "boundary_local_time": "02:00:00",
-            "is_trading_day": available(bool(bounds)),
-            "previous_trading_day": available(str(self.previous(day)[0])),
+            "is_trading_day": available(cycle is None),
+            "market_trade_date": str(trade_day),
+            "closed_cycle_id": cycle.identity if cycle else None,
+            "runtime_release_at": instant(min(cycle.release_at(now) + timedelta(hours=6), cycle.continuous_at)) if cycle and now < cycle.continuous_at else None,
+            "selection_at": instant(cycle.selection_at) if cycle else None,
+            "maintenance_start_at": instant(maintain_start),
+            "maintenance_end_at": instant(maintain_end),
+            "previous_trading_day": available(str(self.previous(trade_day)[0])),
             "calendar_version": self.calendar.calendar_version,
             "session": available(session) if session else missing(),
             "session_start_at": available(instant(start)) if start else missing(),
@@ -97,6 +102,10 @@ class PageCalendar:
         self, selected: str, now: datetime, *, first_at: datetime | None = None, semantic: bool = False
     ) -> dict[str, Any]:
         day = semantic_day(now)
+        if not semantic:
+            from doxagent.market_clock import MarketClock
+            market = MarketClock(self.calendar)
+            day = market.trading_date(now)
         if selected == "ALL":
             first = first_at or now
             start_day = semantic_day(first)
@@ -122,7 +131,7 @@ class PageCalendar:
         if selected == "PREVIOUS_TRADING_DAY":
             current = self.previous(day)
         elif selected == "CURRENT_TRADING_DAY":
-            if not semantic and not self.calendar.is_session(day):
+            if not semantic and (market.closed_cycle(now) is not None or not self.calendar.is_session(day)):
                 raise ValueError("NON_TRADING_DAY")
             current = [day]
         elif selected in {"TRADING_DAYS_7", "TRADING_DAYS_30"}:

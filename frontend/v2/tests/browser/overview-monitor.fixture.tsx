@@ -12,6 +12,10 @@ import "../../src/refinement.css";
 const runtime = createRuntime(createTestAuth());
 const items = wire.rows();
 const lightFixture = new URLSearchParams(location.search).has("lightweight");
+const marketSession = new URLSearchParams(location.search).get("marketSession");
+if (marketSession === "EARLY" || marketSession === "CLOSED_ACCUMULATING" || marketSession === "CLOSED_MONITORING") {
+  wire.clock.session = wire.value(marketSession);
+}
 if (lightFixture) items[0].running_mode = "LIGHTWEIGHT";
 items[0].metrics.api_token_cost.current_coverage.state = "UNKNOWN";
 items[0].metrics.policy_hits.current_coverage.state = "UNKNOWN";

@@ -23,7 +23,7 @@ from doxagent.running_mode import RunningMode
 from .schema import RuntimeVersionPin, TradeRecord, strict_json_schema
 from .trade_output import TradeOutputService
 from .worker_receipts import ReceiptWorker
-from .selection_clock import deadline as selection_deadline, expired as selection_expired
+from .selection_clock import SelectionDeferred, deadline as selection_deadline, expired as selection_expired
 
 
 class SelectionResult(BaseModel):
@@ -45,7 +45,7 @@ class WeekendSelection:
             return [json.loads(row[0]) for row in db.execute(
                 "SELECT payload FROM runtime_values INDEXED BY runtime_values_output_cohort "
                 "WHERE namespace='trade_intents' AND json_extract(payload,'$.ticker')=? "
-                "AND json_extract(payload,'$.release_semantic_day')=? ORDER BY key",(ticker,day))]
+                "AND COALESCE(json_extract(payload,'$.market_trade_date'),json_extract(payload,'$.release_semantic_day'))=? ORDER BY key",(ticker,day))]
 
     async def __call__(self, task: dict[str, Any]) -> dict[str, Any]:
         snapshot = self.journal.get("selection_snapshot", task["id"])
@@ -82,6 +82,14 @@ class WeekendSelection:
             if payload is None:
                 loader = self.runtime.input_snapshot_loader
                 active = loader(task["ticker"])
+                if snapshot.get('active'):
+                    from doxagent.event_library.provider import KnownEventIndexSnapshot
+                    from .providers import RuntimeInputSnapshot
+                    from doxagent.workflows.codex_document3.consumer_contracts import parse_runtime_projection
+                    data = dict(snapshot['active'])
+                    data['index'] = KnownEventIndexSnapshot.model_validate(data['index'])
+                    data['projection'] = parse_runtime_projection(data['projection']) if data.get('projection') else None
+                    active = RuntimeInputSnapshot(**data)
                 if active is None or active.index is None or (active.running_mode is RunningMode.FULL and active.projection is None):
                     raise ValueError("no usable bundle for final selection")
                 case = self.runtime.repository.get_case(candidates[0]["case_id"])
@@ -110,7 +118,8 @@ class WeekendSelection:
                         "policy_set": prepared.policy_set.model_dump(mode="json") if prepared.policy_set else None,
                         "reference_view": prepared.reference_view,
                     }
-                maintenance = self.journal.get_task(f"maintain:{task['inputs']['sweep_id']}")
+                sweep_id = task['inputs'].get('sweep_id')
+                maintenance = self.journal.get_task(f"maintain:{sweep_id}") if sweep_id else None
                 payload = {
                     "selection_id": task["id"],
                     "candidates": [{**c, "trade": {k: v for k, v in c["trade"].items() if k != "running_mode"}} for c in candidates],
@@ -120,9 +129,10 @@ class WeekendSelection:
                     "fallback": not maintenance or maintenance["status"] != "SUCCEEDED",
                     "realtime_outputs": [
                         {**item, "trade": {k: v for k, v in item["trade"].items() if k != "running_mode"}}
-                        for item in self._realtime_outputs(task['ticker'],day.isoformat())
+                        for item in (snapshot['realtime_outputs'] if 'realtime_outputs' in snapshot
+                                     else self._realtime_outputs(task['ticker'],day.isoformat()))
                         if item["ticker"] == task["ticker"]
-                        and item["release_semantic_day"] == day.isoformat()
+                        and item.get('market_trade_date', item["release_semantic_day"]) == day.isoformat()
                         and item["status"]
                         not in {
                             "EXPIRED_SEMANTIC_DAY",
@@ -139,7 +149,12 @@ class WeekendSelection:
                 }
                 if active.running_mode is RunningMode.LIGHTWEIGHT:
                     payload.pop("projection", None)
-                    payload["context"] = {"document1": prepared.document1, "reference_view": self.runtime._known_for_case(current_case).reader.reference_view(task["ticker"], version=active.index.version).reference_view} if not self.judge else {}
+                    payload["context"] = {"document1": prepared.document1,
+                                          "reference_view": prepared.reference_view} if not self.judge else {}
+                    if task['inputs'].get('closed235'):
+                        payload.pop('fallback', None)
+                    if snapshot.get('provisional'):
+                        payload['context']['provisional_facts'] = snapshot['provisional']
                     payload["candidates"] = [{k: v for k, v in c.items() if k != "trade"} | {"trade": {k: v for k, v in c["trade"].items() if k in {"decision", "source", "w1_result", "w3_trade_decision", "created_at"}}} for c in candidates]
                 self.journal.checkpoint(task, judgment_inputs=payload)
             if self.judge:
@@ -173,6 +188,9 @@ class WeekendSelection:
                     (encode(candidate), candidate["candidate_id"]),
                 )
         if not expired and parsed.candidate_id:
+            release_at = task['inputs'].get('release_at')
+            if release_at and self.journal.clock() < datetime.fromisoformat(release_at):
+                raise SelectionDeferred(datetime.fromisoformat(release_at))
             candidate = next(
                 item for item in candidates if item["candidate_id"] == parsed.candidate_id
             )
@@ -218,9 +236,14 @@ class WeekendSelection:
     async def _judge(self, task: dict[str, Any], payload: dict[str, Any]) -> SelectionResult:
         run_id = "weekend-selection-" + digest(task["id"])[:24]
         prompt = task["receipt"].get("skill")
+        trade_prompt = task['receipt'].get('trade_prompt')
+        assets = {}
+        if prompt is None or trade_prompt is None:
+            snapshot = self.journal.get('selection_snapshot', task['id'], {})
+            execution = task['receipt'].get('selection_execution') or snapshot.get('execution') or self.journal.get('execution', 'active')
+            self.journal.checkpoint(task, selection_execution=execution)
+            assets = self.runtime.execution_bundles.get(execution)['assets'] if execution else {}
         if prompt is None:
-            execution = self.journal.get("execution", "active")
-            assets = self.runtime.execution_bundles.get(execution)["assets"] if execution else {}
             prompt = assets.get('w3/weekend_sweep.md', assets.get("w3/skills/weekend_sweep.md"))
             if prompt is None:
                 prompt = (
@@ -228,10 +251,7 @@ class WeekendSelection:
                     / ('weekend_sweep.md' if (Path(self.settings.persistent_runtime_v2_w3_prompt_root) / 'trade.md').is_file() else "skills/weekend_sweep.md")
                 ).read_text(encoding="utf-8")
             self.journal.checkpoint(task, skill=prompt)
-        trade_prompt = task["receipt"].get("trade_prompt")
         if trade_prompt is None:
-            execution = self.journal.get("execution", "active")
-            assets = self.runtime.execution_bundles.get(execution)["assets"] if execution else {}
             trade_prompt = assets.get("w3/trade.md")
             if not trade_prompt:
                 raise ValueError("Selection requires frozen production trade.md")
@@ -241,6 +261,8 @@ class WeekendSelection:
             self.settings.codex_worker_bearer_token,
             capability_secret=self.settings.codex_capability_secret,
         )
+        from .w3_models import lightweight_profile
+        profile = lightweight_profile(self.settings.codex_model_provider)
         try:
             await worker.write_text(run_id, "AGENTS.md", "")
             await worker.write_text(run_id, "context/selection.json", encode(payload))
@@ -255,16 +277,17 @@ class WeekendSelection:
                     node=CodexPersistentRuntimeNode.W3,
                     agent_role=CodexPersistentRuntimeAgentRole.W3,
                     attempt_id="selection",
-                    cutoff_at=datetime.fromisoformat(task["due_at"]),
+                    cutoff_at=datetime.fromisoformat(task['inputs'].get('freeze_at', task["due_at"])),
                     prompt=(f"{prompt}\n\n{trade_prompt}\n\n"
                             "Selection phase: evaluate only the supplied frozen candidates. "
                             "Return the SelectionResult schema, not a new trade decision. "
                             "Do not invent a candidate or change a direction. "
                             f"Frozen input: {encode(payload)}"),
                     output_schema=strict_json_schema(SelectionResult.model_json_schema()),
-                    model="gpt-6.2-sol",
-                    model_provider=self.settings.codex_model_provider,
-                    effort="high",
+                    model=profile['model'],
+                    model_provider=profile['provider'],
+                    effort=profile['effort'],
+                    w3_service_tier=profile['service_tier'],
                     task_phase="selection",
                     w3_harness_profile="w3-lean-v2",
                     web_search_mode="live",

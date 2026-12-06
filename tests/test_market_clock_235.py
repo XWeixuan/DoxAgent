@@ -94,6 +94,21 @@ def test_light_trade_crosses_0200_without_expiry(tmp_path):
         service.close()
 
 
+def test_official_early_close_uses_late_session_1700_not_rth_1300(tmp_path):
+    from doxagent.persistent_runtime_v2.calendar import MarketCalendar
+    from doxagent.persistent_runtime_v2.journal import RuntimeJournal
+    journal = RuntimeJournal(tmp_path / 'calendar.db')
+    market = MarketClock(MarketCalendar(journal))
+    assert market.venue(at('2026-11-27T16:59')) == 'SMART'
+    cycle = market.closed_cycle(at('2026-11-27T17:00'))
+    assert cycle.start == at('2026-11-27T17:00')
+    assert cycle.reopen == at('2026-11-29T18:00')
+    assert market.maintenance_period(at('2026-11-27T13:00'))[1] == cycle.start
+    journal.set('calendar_overrides', 'XNYS:2026-11-27', dict(is_session=True,
+        extended_close_at=at('2026-11-27T18:00').isoformat()))
+    assert MarketClock(MarketCalendar(journal)).window(date(2026, 11, 27))[1] == at('2026-11-27T18:00')
+
+
 def test_selection_worker_uses_one_prompt_copy_and_absolute_deadline(monkeypatch):
     import asyncio
     import json
