@@ -20,10 +20,11 @@ HEADERS = {
 
 
 class IrHttpError(ValueError):
-    def __init__(self, status, detail="", *, retry_at=None):
+    def __init__(self, status, detail="", *, retry_at=None, provider_retry=False):
         self.reason_code = "IR_HTTP_" + str(status)
         self.http_status = status
         self.retry_at = retry_at
+        self.provider_retry = provider_retry
         super().__init__(self.reason_code + (": " + detail if detail else ""))
 
 
@@ -219,7 +220,8 @@ class PublicHttp:
             bucket = int(time.time() / spec.parser_parameters['fresh_poll_seconds'])
             url += ('&' if '?' in url else '?') + '_ir_poll=' + str(bucket)
             headers = {**(headers or {}), 'Cache-Control': 'no-cache'}
-        route = spec.parser_parameters.get('http_route') or (spec.parser_parameters.get("body_http_route") if not listing else None)
+        route = (spec.parser_parameters.get('http_route') if listing else
+                 spec.parser_parameters.get('body_http_route') or spec.parser_parameters.get('http_route'))
         request_method=spec.parser_parameters.get('http_method','GET') if listing else 'GET'
         if route or request_method != 'GET':
             # Q4's feed works directly while its article pages require the

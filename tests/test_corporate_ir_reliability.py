@@ -1,5 +1,6 @@
 import copy
 import json
+from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -97,6 +98,10 @@ async def test_current_ir_http_error_and_recovery_preserve_business_checkpoint(t
         endpoint=json.loads(db.execute('select head_json from units where binding_id=? and unit=?',key).fetchone()[0])['ir_endpoint']
     assert endpoint['status']=='failed' and endpoint['http_status']==403
     assert endpoint['consecutive_failures']==2 and 'IR_HTTP_403' in endpoint['last_error_message']
+    # An explicitly invoked waiting cycle makes no network request or new failure.
+    await worker.acquire(*args)
+    assert len(http.calls)==3 and store.states()[key]['state']['ir_consecutive_failures']==2
+    worker.states[key]['state']['retry_not_before']=(utc_now()-timedelta(seconds=1)).isoformat()
     await worker.acquire(*args)
     state=store.states()[key]['state']
     assert state['status']=='succeeded' and state['last_error_code'] is None
@@ -142,3 +147,75 @@ async def test_bad_snow_model_cools_without_advancing_cursor_or_hiding_404(tmp_p
     assert 'listing discovery' in state['last_error_message']
     assert state.get('checkpoint',{})=={}
     assert state['retry_not_before']>utc_now().isoformat()
+
+
+async def test_ir_429_honors_retry_after_with_no_requests_during_wait(tmp_path):
+    http=Http([(429,'limited',{'retry-after':'120'})])
+    worker,store,args=await plane(tmp_path,'COHR',http)
+    await worker.acquire(*args)
+    key=(args[1][0].binding_id,args[2]);state=store.states()[key]['state']
+    assert state['last_error_code']=='IR_HTTP_429' and state['ir_http_status']==429
+    assert state['retry_not_before']>(utc_now()+timedelta(seconds=115)).isoformat()
+    await worker.acquire(*args)
+    assert len(http.calls)==1 and store.states()[key]['state']['ir_consecutive_failures']==1
+
+
+async def test_explicit_403_retry_after_survives_configured_route_change(tmp_path):
+    http=Http([(403,'limited',{'retry-after':'120'})])
+    worker,store,args=await plane(tmp_path,'COHR',http)
+    await worker.acquire(*args)
+    key=(args[1][0].binding_id,args[2]);options=dict(args[3]);spec=options['ir_spec']
+    options['ir_spec']=spec.model_copy(update={'parser_parameters':{**spec.parser_parameters,'http_route':'sg-standard-1'}})
+    await worker.acquire(*args[:3],options)
+    assert len(http.calls)==1
+    assert store.states()[key]['state']['retry_not_before']>(utc_now()+timedelta(seconds=115)).isoformat()
+
+
+async def test_route_change_releases_only_old_403_cooldown(tmp_path):
+    raw=(Path(__file__).parent/'fixtures/corporate_ir/cohr.corporate.txt').read_text(encoding='utf-8')
+    http=Http([(403,'denied',{}),(403,'denied',{}),(200,raw,{})])
+    worker,store,args=await plane(tmp_path,'COHR',http)
+    await worker.acquire(*args);await worker.acquire(*args)
+    key=(args[1][0].binding_id,args[2]);options=dict(args[3]);spec=options['ir_spec']
+    options['ir_spec']=spec.model_copy(update={'parser_parameters':{**spec.parser_parameters,'http_route':'sg-standard-1'}})
+    await worker.acquire(*args[:3],options)
+    assert len(http.calls)==3 and store.states()[key]['state']['status']=='succeeded'
+
+
+async def test_body_route_precedence_does_not_change_listing_route():
+    from unittest.mock import AsyncMock
+    from doxagent.message_bus_v2.corporate_ir.catalog import initial_endpoints
+    from doxagent.message_bus_v2.corporate_ir.http import PublicHttp
+    from doxagent.message_bus_v2.technology_sources import Capture as RoutedCapture
+    spec=next(x for x in initial_endpoints() if x.endpoint_id=='cohr.corporate')
+    spec=spec.model_copy(update={'parser_parameters':{'http_route':'sg-standard-1','body_http_route':'us-standard-5'}})
+    fetch=AsyncMock(return_value=RoutedCapture(200,spec.entry_url,'ok',{}))
+    http=PublicHttp();http.routed_http=SimpleNamespace(fetch=fetch,close=AsyncMock())
+    try:
+        await http.fetch(spec)
+        assert fetch.call_args.args[1].route=='sg-standard-1'
+        await http.fetch(spec,url='https://ir.coherent.com/news-events/press-release/example')
+        assert fetch.call_args.args[1].route=='us-standard-5'
+    finally:await http.close()
+
+
+async def test_ir_race_keeps_lane_retry_after_without_slowing_healthy_lane():
+    from tests.test_rss_http_race import context,response
+    from doxagent.message_bus_v2.rss_http_race import execute
+    from doxagent.message_bus_v2.schema import PollResult
+    from unittest.mock import AsyncMock
+    ctx=context();ctx.source=ctx.source.model_copy(update={'source_id':'corporate_ir_press_releases'})
+    retry=utc_now()+timedelta(seconds=120)
+    http=AsyncMock(return_value=PollResult(site_access_deferred=True,
+        site_access_deferred_reason='IR_HTTP_429',site_access_retry_not_before=retry))
+    async def rss(cp):return response('rss')
+    first=await execute(ctx,{'http':http,'rss':rss})
+    assert not first.failures and first.site_access_retry_not_before is None
+    assert first.next_checkpoint['race_lanes']['http']['retry_at']==retry.isoformat()
+    ctx.checkpoint=first.next_checkpoint
+    second=await execute(ctx,{'http':http,'rss':rss})
+    assert not second.failures and http.await_count==1
+    # Both lanes blocked must retain the publisher's explicit wait in scheduler state.
+    ctx.checkpoint={}
+    blocked=await execute(ctx,{'http':http,'rss':http})
+    assert blocked.failures and blocked.site_access_retry_not_before==retry

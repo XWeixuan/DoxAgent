@@ -574,11 +574,22 @@ class Collector:
                         source.adapter_ref, source_version=source.version
                     )
                     if "ir_spec" in options:
+                        route = options['ir_spec'].parser_parameters.get('http_route') or 'direct'
+                        if (old.get('ir_retry_route') and old['ir_retry_route'] != route
+                                and old.get('ir_http_status') in {403, 404} and not old.get('ir_provider_retry')):
+                            state['retry_not_before'] = None
+                            state['ir_consecutive_failures'] = 0
                         if options.get("recovery"):
                             checkpoint = self.states[
                                 (b.binding_id, "IR:" + options["ir_spec"].endpoint_id)
                             ]["state"].get("checkpoint", {})
-                        if options["ir_spec"].parser_parameters.get("http_rss_race") and not options.get("recovery"):
+                        retry = state.get('retry_not_before')
+                        if retry and datetime.fromisoformat(retry) > now and not options.get('recovery'):
+                            result = PollResult(site_access_deferred=True,
+                                site_access_deferred_reason=old.get('last_error_code') or 'IR_PROVIDER_BACKOFF',
+                                site_access_retry_not_before=datetime.fromisoformat(retry),
+                                next_checkpoint=checkpoint, window_done=False)
+                        elif options["ir_spec"].parser_parameters.get("http_rss_race") and not options.get("recovery"):
                             from ..rss_http_race import poll_ir
                             result = await poll_ir(self, adapter, options["ir_spec"], PollContext(
                                 poll_run_id=run_id, ticker=b.ticker, source=source, binding=b,
@@ -633,6 +644,10 @@ class Collector:
                     state["last_error_message"] = (
                         result.failures[0].error_message if result.failures else None
                     )
+                    if 'ir_spec' in options and result.site_access_deferred:
+                        state['last_error_message'] = old.get('last_error_message') or reason
+                    if 'ir_spec' in options and result.acquisition_metadata.get('ir_provider_retry'):
+                        state['ir_provider_retry'] = True
                     state['window_coverage'] = result.window_coverage
                     if result.acquisition_metadata.get('discovery_method') == 'rss_fallback':
                         state['rss_fallback_available'] = any(
@@ -695,6 +710,7 @@ class Collector:
             reason = getattr(exc, 'reason_code', None) or type(exc).__name__
             if 'ir_spec' in options and getattr(exc, 'retry_at', None):
                 state['retry_not_before'] = exc.retry_at.isoformat()
+                state['ir_provider_retry'] = getattr(exc, 'provider_retry', False)
             if reason in {'TimeoutError', 'site_queue_timeout', 'identity_queue_timeout'}:
                 from ..publisher_http import capacity_snapshot
                 http_timings['capacity_snapshot'] = capacity_snapshot()
@@ -728,11 +744,21 @@ class Collector:
                 responses = [e for e in attempts if e.get('status_code') is not None]
                 if responses:
                     state['ir_http_status'] = responses[-1]['status_code']
-                failures = old.get('ir_consecutive_failures',
+                failures = state.get('ir_consecutive_failures',
                     old.get('checkpoint', {}).get('ir_state', {}).get('consecutive_failures', 0))
                 state['ir_consecutive_failures'] = 0 if valid else failures + int(bool(attempts) and reason != 'CANCELLED')
                 if valid:
                     state['last_error_message'] = None
+                    state['retry_not_before'] = None
+                    state.pop('ir_retry_route', None)
+                    state.pop('ir_provider_retry', None)
+                elif (responses and reason != 'CANCELLED' and state['ir_http_status'] in {403, 404}
+                      and state['ir_consecutive_failures'] >= 2):
+                    retry = finished + timedelta(seconds=30 if state['ir_consecutive_failures'] == 2 else 60)
+                    if state.get('retry_not_before'):
+                        retry = max(retry, datetime.fromisoformat(state['retry_not_before']))
+                    state['retry_not_before'] = retry.isoformat()
+                    state['ir_retry_route'] = options['ir_spec'].parser_parameters.get('http_route') or 'direct'
             next_due = epoch + timedelta(
                 seconds=(max(0, int((finished - epoch).total_seconds() // period)) + 1) * period
             )
@@ -934,7 +960,10 @@ class Collector:
                               site_access_retry_not_before=retry_at, window_done=False,
                               next_checkpoint={**checkpoint, 'retry_at': retry_at.isoformat(), 'error': 'IR_HTTP_429'})
         if capture.status not in {200, 304}:
-            raise IrHttpError(capture.status)
+            from doxagent.content_enrichment.transport import retry_after
+            delay = retry_after(capture.headers.get('retry-after'))
+            raise IrHttpError(capture.status, retry_at=utc_now()+timedelta(seconds=delay) if delay else None,
+                              provider_retry=bool(delay))
         if capture.status == 304 and not state.representation_hash:
             raise IrContractError("IR_304_WITHOUT_BASELINE")
         messages = []
