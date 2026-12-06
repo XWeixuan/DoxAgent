@@ -89,6 +89,7 @@ def main():
                 owner.atomic(args.root / 'state.json', state)
             candidate = copy.deepcopy(config['services'][role])
             candidate['image'] = images[key]
+            candidate.setdefault('environment', {})['DOXAGENT_BUILD_COMMIT'] = plan['commit']
             manifest['components'][role] = candidate
             receipt['roles'][role] = dict(image=images[key], baseline=baseline, hashes=hashes)
             owner.atomic(directory / 'build.json', receipt)

@@ -74,3 +74,17 @@
 收到用户发布通知后：复核当前角色基底/支付任务与交易attempt；协作排空Scheduler及Worker，Bus持续采集并保留原offset；先到齐Worker、读端、delivery和执行器兼容能力，再在同一短切换内启用Collector/Bus新边界和Scheduler新生产者；Gateway实际进程单独切换10.53，恢复登录后执行只读证券能力、报价、WhatIf与新闻/历史验证。只动本轮角色，不停无关采集、初始化或策略服务；不发真实测试订单。
 
 新字段/周期已经写入后，使用兼容版本恢复原身份，不能退回旧producer重放。现有原始成功回执、租约、消费游标和Fact activation/consume仍为恢复依据，不新造第二层交付账本。
+
+
+## 最终候选回执：READY_AWAITING_USER_RELEASE
+
+应用源码镜像标识 `cb314232fbc7462e64be649b01ce27e9e71e01f9`；后续仅补充准备脚本的manifest版本字段和本记录，38个应用源码文件保持相同指纹。
+
+- 9个角色、6个实际镜像已构建并登记，服务器目录 `/var/lib/doxagent/releases/sweep235-candidate-cb314232fbc7`。Worker/Scheduler/Executor/Delivery共享原相同基底的新镜像；Collector/Bus/API/Projector分别保留各自已发布Bus基底，web保留原nginx基底。
+- 所有后端候选执行100包依赖一致性、38文件指纹、编译和Selection/Executor入口导入检查；官方ibapi1053.1/protobuf7.36.2安装完成。
+- 最终执行器候选镜像在 `--network none` 下再次通过8条真实官方wire编码及订单/成交/error回调，包含EARLY、SMART+includeEarly、WhatIf、cancel、open/completed、Decimal部分成交、历史行情/新闻/provider列表；没有连接Gateway或发送订单。
+- 2026-12-06 22:07 UTC逐角色复核：9个当前组件镜像仍等于构建前基底，全部未接管。正式Owner、Compose当前配置、Runtime业务库及Gateway进程未由本轮候选准备切换。
+- 镜像与基底完整SHA、SDK回执见 `artifacts/audits/sweep235_development_20261207/candidate-images.json`。服务器private manifest保留实际Compose参数；不将其中环境配置拷入仓库。
+- 后续若Bus继续发布导致角色基底前进，先把新差异合入并重新生成对应薄镜像；不能直接覆盖较新的Bus镜像。当前候选已完成开发与可开展验证；真实券商在线验证及自然周期生产验收在获准发布后补充。
+
+本轮没有需要追加的重要业务决策。按最新指示等待用户通知，尚未发布或启用新周期。
