@@ -81,7 +81,7 @@ def main():
                 recipe += ['USER ' + (info['Config'].get('User') or 'root')]
                 (context / 'Dockerfile').write_text('\n'.join(recipe) + '\n')
                 tag = 'doxagent-sweep235:' + plan['commit'][:12] + '-' + role
-                owner.guarded_build(['docker', 'build', '-t', tag, str(context)])
+                owner.guarded_build(['docker', 'build', '-t', tag, str(context)], cwd=context)
                 image = owner.run(['docker', 'image', 'inspect', '--format', '{{.Id}}', tag])
                 images[key] = image
                 state.setdefault('owned_images', []).append(image)
