@@ -73,9 +73,9 @@ class CollectionControl:
         }
         import os
         if include_applied and os.getenv('DOXAGENT_MESSAGE_BUS_V2_COLLECTION_PLANE_ENABLED','').lower() in {'true','1'}:
-            from .collection_plane.store import AcquisitionStore,path_for
+            from .collection_plane.store import consumer_store,path_for
             path=path_for(self.repository.path)
-            applied=AcquisitionStore(path).get_meta('configuration',{}) if path.is_file() else {}
+            applied=consumer_store(path).get_meta('configuration',{}) if path.is_file() else {}
             result.update(applied_revision=applied.get('override_revision'),applied_at=applied.get('at'),
                           apply_state='APPLIED' if applied.get('override_revision')==state['revision'] else 'PENDING')
         return result

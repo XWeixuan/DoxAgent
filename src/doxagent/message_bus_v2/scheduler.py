@@ -225,13 +225,15 @@ class GlobalPollScheduler:
         if getattr(self, "collection_plane_enabled", False):
             # One low-frequency restart-recovery sweep for persisted legacy work.
             # Explicit compatibility producers still wake it immediately.
-            if self.intake.task is None or self.intake.task.done():
-                self.intake.start()
+            if not getattr(self, '_legacy_intake_started', False):
+                self.intake.start()  # One indexed recovery; exits when no actual obligation remains.
+                self._legacy_intake_started = True
             self.capture_bridge.start()
             if getattr(self, "live_worker", None) is not None:
                 self.live_worker.start()
-            if self.distribution_worker is not None:
+            if self.distribution_worker is not None and not getattr(self, '_legacy_distribution_started', False):
                 self.distribution_worker.start()
+                self._legacy_distribution_started = True
         from doxagent.ticker_initialization.consumers import bus_revision_usable, consumer_heartbeat
 
         if not getattr(self, "_activation_heartbeat", None):
@@ -239,6 +241,8 @@ class GlobalPollScheduler:
                 getattr(self, "initialization_control", None),
                 "bus",
                 lambda revision: bus_revision_usable(self.service, revision),
+                interval=5,
+                pulse_batch=lambda: getattr(self.service, '_bus_admission', None) and self.service._bus_admission.pulse(),
             )
             await asyncio.to_thread(heartbeat.__enter__)
             self._activation_heartbeat = heartbeat
@@ -268,7 +272,7 @@ class GlobalPollScheduler:
         return await self._run_admitted_once()
 
     async def _run_admitted_once(self) -> list[PollExecutionResult]:
-        if not getattr(self, "collection_plane_enabled", False):
+        if self.service.live_queue is None and not getattr(self, 'collection_plane_enabled', False):
             self.intake.start()
         if getattr(self, "collection_plane_enabled", False):
             if self.runtime_orchestration is not None:
@@ -356,7 +360,7 @@ class GlobalPollScheduler:
                 else:
                     tasks.append(task)
         results = await asyncio.gather(*tasks) if tasks else []
-        if self.distribution_worker is not None and (
+        if self.service.live_queue is None and self.distribution_worker is not None and (
             self._distribution_task is None or self._distribution_task.done()
         ):
             if self._distribution_task is not None:
@@ -428,6 +432,11 @@ class GlobalPollScheduler:
             await asyncio.gather(self._distribution_task, return_exceptions=True)
         if self.distribution_worker is not None:
             await self.distribution_worker.close()
+
+        owner = getattr(self.service, '_bus_admission', None)
+        if owner:
+            await asyncio.to_thread(owner.close)
+        await self.service.storage.close()
 
     def _eligible_bindings(
         self, now: datetime, *, include_inactive_hours: bool = False, mark_disabled: bool = True
@@ -952,33 +961,34 @@ class GlobalPollScheduler:
         result = None
         error = None
         try:
-            states = await self.read_call(
-                lambda: [
-                    self._distribution_state(binding, kwargs.get("acquisition_unit", "SHARED"))
-                    for binding in bindings
-                ]
-            )
-            ids = [new_id("poll") for _ in bindings]
+            if self.service.live_queue is None or kwargs.get('legacy_run_id'):
+                states = await self.read_call(
+                    lambda: [
+                        self._distribution_state(binding, kwargs.get("acquisition_unit", "SHARED"))
+                        for binding in bindings
+                    ]
+                )
+                ids = [new_id("poll") for _ in bindings]
 
-            def start_runs():
-                with self.repository.atomic_intake():
-                    for run_id, binding, state in zip(ids, bindings, states, strict=True):
-                        self.repository.polling.start(
-                            run_id,
-                            source,
-                            binding,
-                            self._current_due(
-                                state.target_due_at,
+                def start_runs():
+                    with self.repository.atomic_intake():
+                        for run_id, binding, state in zip(ids, bindings, states, strict=True):
+                            self.repository.polling.start(
+                                run_id,
+                                source,
+                                binding,
+                                self._current_due(
+                                    state.target_due_at,
+                                    attempted_at,
+                                    binding.polling.target_interval_seconds,
+                                ),
                                 attempted_at,
-                                binding.polling.target_interval_seconds,
-                            ),
-                            attempted_at,
-                            "TAIL:SHARED"
-                            if kwargs.get("window_cutoff")
-                            else kwargs.get("acquisition_unit", "SHARED"),
-                        )
+                                "TAIL:SHARED"
+                                if kwargs.get("window_cutoff")
+                                else kwargs.get("acquisition_unit", "SHARED"),
+                            )
 
-            await self.service.storage.call(start_runs, _lane_priority=0)
+                await self.service.storage.call(start_runs, _lane_priority=0)
             result = await self._poll_distribution_impl(source, bindings, attempted_at, **kwargs)
             return result
         except CollectionStopped:
@@ -1034,18 +1044,32 @@ class GlobalPollScheduler:
         admission_context: AdmissionContext | None = None,
         acquisition_unit: str = "SHARED",
         checkpoint: dict | None = None,
+        legacy_run_id: str | None = None,
     ) -> PollExecutionResult:
+        from .schema import PollResult
         if not bindings:
             return PollExecutionResult(binding_id=f"shared:{source.source_id}")
-        if self.service.live_queue is not None:
-            adapter=self.adapters.resolve(source.adapter_ref,source_version=source.version)
-            result=await adapter.poll_shared(SharedPollContext(
-                run_id=new_id('live-sweep'),source=source,acquisition_unit=acquisition_unit,
-                checkpoint=checkpoint or {},
-                requested_at=attempted_at,window_start=window_start,window_cutoff=window_cutoff,
-                request_permit=self._limiter(source,acquisition_unit).permit))
-            return await self.service.accept_live_result(source=source,bindings=bindings,result=result,
-                attempted_at=attempted_at,admission_context=admission_context,unit=acquisition_unit)
+        if self.service.live_queue is not None and not legacy_run_id:
+            adapter = self.adapters.resolve(source.adapter_ref, source_version=source.version)
+            receipts, seen = [], set()
+            async def on_page(messages, *, checkpoint=None, observed_at=None, **evidence):
+                receipt = await self.service.accept_live_result(source=source, bindings=bindings,
+                    result=PollResult(messages=messages), attempted_at=observed_at or utc_now(),
+                    admission_context=admission_context, unit=acquisition_unit,
+                    bootstrap=bool(evidence.get('bootstrap', False)))
+                receipts.append(receipt)
+                seen.update((m.external_id, m.url) for m in messages)
+            result = await adapter.poll_shared(SharedPollContext(run_id=new_id('live-sweep'), source=source,
+                acquisition_unit=acquisition_unit, checkpoint=checkpoint or {}, requested_at=attempted_at,
+                window_start=window_start, window_cutoff=window_cutoff,
+                request_permit=self._limiter(source, acquisition_unit).permit, on_page=on_page))
+            result = result.model_copy(update={'messages': [m for m in result.messages if (m.external_id,m.url) not in seen]})
+            final = await self.service.accept_live_result(source=source, bindings=bindings, result=result,
+                attempted_at=attempted_at, admission_context=admission_context, unit=acquisition_unit)
+            return final.model_copy(update={
+                'collected_count': final.collected_count + sum(r.collected_count for r in receipts),
+                'queued_count': final.queued_count + sum(r.queued_count for r in receipts),
+                'enrichment_job_ids': list(dict.fromkeys([*(key for r in receipts for key in r.enrichment_job_ids), *final.enrichment_job_ids]))})
         mode = "CLOSED_SWEEP" if window_cutoff else "REALTIME"
         if mode == "REALTIME":
             interval = min(b.polling.target_interval_seconds for b in bindings)
@@ -1072,16 +1096,21 @@ class GlobalPollScheduler:
             return PollExecutionResult(
                 binding_id=f"shared:{source.source_id}", error_code="CONFIG_INCOMPLETE"
             )
-        run = await self.service.storage.call(
-            self._prepare_distribution_run,
-            work_key=work_key,
-            source=source,
-            mode=mode,
-            window_start=window_start,
-            cutoff=window_cutoff,
-            roster=roster,
-            _lane_priority=0,
-        )
+        if legacy_run_id:
+            run = await self.read_call(self.distribution.run, legacy_run_id)
+            if run is None:
+                raise ValueError('Frozen distribution run is missing')
+        else:
+            run = await self.service.storage.call(
+                self._prepare_distribution_run,
+                work_key=work_key,
+                source=source,
+                mode=mode,
+                window_start=window_start,
+                cutoff=window_cutoff,
+                roster=roster,
+                _lane_priority=0,
+            )
         if run["status"] == "DONE" or await self.read_call(
             self.repository.polling.pending, run["run_id"]
         ):
@@ -1565,16 +1594,17 @@ class GlobalPollScheduler:
         started_at = self._clock()
         limiter = self._limiter(source, acquisition_unit)
         poll_run_id = poll_run_id or new_id("poll")
-        await self.service.storage.call(
-            self.repository.polling.start,
-            poll_run_id,
-            source,
-            binding,
-            state.target_due_at or attempted_at,
-            attempted_at,
-            acquisition_unit,
-            _lane_priority=0,
-        )
+        if self.service.live_queue is None:
+            await self.service.storage.call(
+                self.repository.polling.start,
+                poll_run_id,
+                source,
+                binding,
+                state.target_due_at or attempted_at,
+                attempted_at,
+                acquisition_unit,
+                _lane_priority=0,
+            )
         try:
             query_plan = (
                 query_plan_override

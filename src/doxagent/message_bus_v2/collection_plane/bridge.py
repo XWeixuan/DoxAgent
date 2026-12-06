@@ -8,7 +8,7 @@ import logging
 
 from ..admission import AdmissionContext
 from ..schema import RawMessageInput
-from .store import AcquisitionStore, path_for
+from .store import consumer_store, path_for
 
 log = logging.getLogger(__name__)
 
@@ -17,7 +17,7 @@ class CaptureBridge:
     def __init__(self, bus, *, store=None):
         self.bus, self.repo = bus, bus.repository
         self._owns_store = store is None
-        self.store = store or AcquisitionStore(path_for(self.repo.path), keep_wal=True)
+        self.store = store or consumer_store(path_for(self.repo.path))
         self.task = None
         self.stopping = False
 

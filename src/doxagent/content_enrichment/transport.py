@@ -59,11 +59,20 @@ def browser_session_factory(proxy_url: str | None = None) -> Any:
     return factory
 
 
-def remaining(cap: float = 12) -> float:
+def wall_remaining(cap: float = 180) -> float:
     deadline = DEADLINE.get()
     value = min(cap, deadline - time.monotonic()) if deadline is not None else cap
     if value <= 0:
         raise TimeoutError("deadline_exceeded")
+    return value
+
+
+def remaining(cap: float = 12) -> float:
+    from .budget import CURRENT
+    budget = CURRENT.get()
+    value = min(wall_remaining(cap), budget.remaining) if budget else wall_remaining(cap)
+    if value <= 0:
+        raise TimeoutError('deadline_exceeded')
     return value
 
 

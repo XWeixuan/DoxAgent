@@ -47,24 +47,16 @@ class TargetOwner:
             with self.store.repository.transaction() as connection:
                 target = self.store.get_target(payload["allocation_id"])
                 expected_ref = payload.get("owner_ref")
-                if not target or target.state == "LOST" or (
+                if not target or (
                     target.owner_kind != "BUSINESS" and target.owner_ref != expected_ref
                 ):
                     return {"claimed": False}
-                if target.state == "CLOSED":
+                if target.state in {"CLOSED", "LOST"}:
                     # Reconcile a proven native survivor, never reclaim an
                     # unknown target or a human/recovery original.
-                    recovery = self.store.get_recovery(target.identity_id)
-                    task = self.store.current_challenge(target.identity_id)
-                    protected = (recovery and recovery.phase != "RESOLVED"
-                                 and recovery.original_allocation_id == target.allocation_id)
-                    if (target.owner_kind != "BUSINESS"
-                            or payload.get("native_target_id") != target.target_id
-                            or payload.get("native_instance_id") != target.browser_instance_id
-                            or protected or task and task.allocation_id == target.allocation_id
-                            or any(s.state == "OPEN" and s.allocation_id == target.allocation_id
-                                   for s in self.store.list_sessions())):
-                        return {"claimed": False}
+                    if (payload.get('native_target_id') != target.target_id
+                            or payload.get('native_instance_id') != target.browser_instance_id):
+                        return {'claimed': False}
                 self.store._write_target(connection, target.model_copy(update={"state": "CLOSE_PENDING"}))
                 return {"claimed": True}
         if action == "state":
@@ -144,7 +136,7 @@ class TargetOwner:
                 rows += repo._connection.execute(
                     "select data_json from owned_browser_targets where browser_instance_id=? "
                     "and target_id in (" + ",".join("?" for _ in live_target_ids) + ") "
-                    "and identity_id=? and owner_kind='BUSINESS' and state='CLOSED'",
+                    "and identity_id=? and state in ('CLOSED','LOST')",
                     (instance_id, *live_target_ids, identity_id),
                 ).fetchall()
         values = [OwnedBrowserTarget.model_validate_json(row[0]) for row in rows]
@@ -177,9 +169,9 @@ class TargetOwner:
                 task = (await registry_io(self.store.current_challenge, identity_id))
                 if task and task.allocation_id == target.allocation_id:
                     (await registry_io(self.store.save_challenge, task.model_copy(update={"state": "TARGET_LOST"})))
-            elif target.owner_kind == "BUSINESS" or target.state == "CLOSE_PENDING":
+            elif target.owner_kind == "BUSINESS" or target.state in {"CLOSED", "LOST", "CLOSE_PENDING"}:
                 claimed = await self.event("close_claim", {"allocation_id": target.allocation_id,
-                    "owner_ref": target.owner_ref if target.state == "CLOSE_PENDING" else None,
+                    "owner_ref": target.owner_ref if target.owner_kind != "BUSINESS" or target.state == "CLOSE_PENDING" else None,
                     "native_target_id": target.target_id, "native_instance_id": instance_id})
                 if not claimed["claimed"]:
                     continue

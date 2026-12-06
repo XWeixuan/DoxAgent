@@ -65,6 +65,8 @@ def prepare(repo, bus, row, source, binding, message):
 def commit(repo, prepared):
     row=prepared['row'];stamp=utc_now().isoformat()
     with repo.bus.transaction() as db:
+        from .dispatch_store import DispatchStore
+        DispatchStore.promote(db, row['article_key'], row['ticker'])
         current=db.execute('SELECT revision,result_ref,delivery_mode FROM live_articles WHERE article_key=?',
                            (row['article_key'],)).fetchone()
         if not current or current[0]!=row['revision'] or current[1]!=row['result_ref']:
@@ -109,7 +111,7 @@ def maintain(repo):
             publications=[r[0] for r in db.execute('SELECT publication_id FROM test_publications WHERE article_key=?',(key,))]
             db.executemany("DELETE FROM artifact_ref WHERE owner_type='test_publications' AND owner_id=?",[(i,) for i in publications])
             db.execute("DELETE FROM artifact_ref WHERE owner_type IN ('live_articles_input','live_articles_result') AND owner_id=?",(key,))
-            for table in ('test_publications','live_deliveries','live_origins','live_articles'):
+            for table in ('test_publications','live_deliveries','live_dispatch_batches','live_negative_facts','live_origins','live_articles'):
                 db.execute('DELETE FROM '+table+' WHERE article_key=?',(key,))
     return len(keys)
 

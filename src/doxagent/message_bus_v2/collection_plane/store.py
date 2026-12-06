@@ -60,9 +60,16 @@ def durable_write(function):
     return run
 
 
-class AcquisitionStore:
+class LegacyAcquisitionStore:
     def __init__(self, path, *, initialize=False, keep_wal=False):
         self.path = Path(path)
+        if self.path.is_file():
+            with closing(sqlite3.connect(self.path.resolve().as_uri()+'?mode=ro',uri=True)) as db:
+                if db.execute("SELECT 1 FROM sqlite_master WHERE name='meta'").fetchone():
+                    marker=db.execute("SELECT 1 FROM meta WHERE key='lean_writer_activated'").fetchone()
+                    schema=db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
+                    if marker or (schema and json.loads(schema[0]).get('version') == 3):
+                        raise RuntimeError('Legacy Collector writer cannot reopen an activated schema-3 backend')
         self._writer = threading.RLock()
         self._local = threading.local()
         self._anchor = None
@@ -124,6 +131,16 @@ class AcquisitionStore:
             # every short writer becoming the WAL's last-close checkpointer.
             self._anchor = sqlite3.connect(self.path, isolation_level=None, check_same_thread=False)
             self._anchor.execute('SELECT name FROM sqlite_master LIMIT 1').fetchall()
+
+    def head_rows(self, *, tickers=None):
+        with self.connect() as db:
+            return [dict(row) for row in db.execute('SELECT binding_id,unit,required,head_json FROM units')
+                if not tickers or row['binding_id'].split(':',1)[0] in tickers]
+
+    def hour_summary(self, bindings, now):
+        return {b['binding_id']:dict(expected=None,succeeded=None,ratio=None,refresh_seconds=None,
+            from_at=None,until_at=now.isoformat(),samples=0,partial=True,metric_version=2,
+            basis='SCHEMA_2_HANDOFF_PENDING') for b in bindings}
 
     def close(self):
         if self._anchor is not None:
@@ -712,3 +729,22 @@ class AcquisitionStore:
                 "UPDATE captures SET not_before=?,last_error=? WHERE capture_id=?",
                 ((utc_now() + timedelta(seconds=2)).isoformat(), type(exc).__name__, capture_id),
             )
+
+
+# Active execution uses schema 3. Schema 2 is read only by the explicit migration.
+from .lean_store import AcquisitionStore  # noqa: E402,F401
+
+
+def consumer_store(path):
+    """Finite release bridge: the Collector Writer still requires schema 3.
+
+    Bridge/API can be released first against the unchanged schema-2 owner. Only
+    its original pending/ACK contract is used; no parallel capture producer.
+    """
+    path=Path(path)
+    with closing(sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True)) as db:
+        row=db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
+        modern=bool(row and json.loads(row[0]).get('version')==3)
+        if not modern and db.execute("SELECT 1 FROM meta WHERE key='lean_pending_copy'").fetchone():
+            raise RuntimeError("Collector handoff is staged; finish or abort it before consumer startup")
+    return AcquisitionStore(path) if modern else LegacyAcquisitionStore(path)

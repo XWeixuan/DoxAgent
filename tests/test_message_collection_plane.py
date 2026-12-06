@@ -92,8 +92,8 @@ async def test_restart_retires_obsolete_required_queries_but_keeps_their_checkpo
     assert any(r['required']==1 for r in store.states().values())
     await worker.refresh()
     with store.connect() as db:
-        states = db.execute("SELECT reason FROM cycles WHERE unit='QUERY:obsolete' ORDER BY dispatch_at").fetchall()
-    assert [r[0] for r in states] == ['ENABLED','DISABLED']
+        assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='cycles'").fetchone()
+    assert store.states()[(binding.binding_id,'QUERY:obsolete')]['required']==-1
 
 
 async def test_physical_units_have_distinct_stable_phases_without_losing_checkpoints(tmp_path):
@@ -146,9 +146,10 @@ async def test_acquisition_does_not_wait_for_business_writer_and_repeated_lists_
     assert adapter.calls == 2
     assert len(store.pending()) == 1
     with store.connect() as db:
-        cycles = db.execute("SELECT * FROM cycles WHERE status!='SCHEDULE'").fetchall()
-        assert len(cycles) == 2
-        assert all(r["status"] == "CAPTURED" for r in cycles)
+        assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='cycles'").fetchone()
+    store.flush()
+    with store.connect() as db:
+        assert db.execute("SELECT sum(seq) FROM collector_hour").fetchone()[0] == 2
 
 
 async def test_bridge_crash_between_business_commit_and_ack_is_idempotent(tmp_path):
@@ -172,7 +173,9 @@ async def test_bridge_crash_between_business_commit_and_ack_is_idempotent(tmp_pa
             == 0
         )
         assert db.execute("SELECT count(*) FROM live_articles").fetchone()[0] == 1
-        assert db.execute("SELECT count(*) FROM live_deliveries").fetchone()[0] == 1
+        from doxagent.message_bus_v2.dispatch_store import DispatchStore
+        key=db.execute("SELECT article_key FROM live_articles").fetchone()[0]
+        assert len(DispatchStore.article(db,key))==1
 
 
 def test_existing_repository_opens_without_writing_or_ddl_under_writer_lock(tmp_path):
@@ -251,8 +254,8 @@ def test_schema_install_is_explicit_and_idempotent(tmp_path, monkeypatch):
     repo, *_ = setup_plane(tmp_path)
     monkeypatch.setenv("DOXAGENT_MESSAGE_BUS_V2_COLLECTION_PLANE_ENABLED", "true")
     settings = SimpleNamespace(message_bus_v2_sqlite_path=repo.path)
-    assert install(settings)["schema"] == 2
-    assert install(settings)["schema"] == 2
+    assert install(settings)["schema"] == 3
+    assert install(settings)["schema"] == 3
     with repo._connect() as db:
         assert not db.execute(
             "SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='v2_capture_poll_runs_INSERT'"
@@ -293,7 +296,6 @@ async def test_validated_page_survives_later_failure_and_has_live_cadence_proof(
     source,targets,unit,options=args
     state=worker.states[(targets[0].binding_id,unit)]['state']
     state['target_due_at']=epoch.isoformat()
-    with store.connect(write=True) as db:db.execute("DELETE FROM cycles WHERE status='SCHEDULE'")
     store.schedule(source,targets[0],unit,epoch,True,epoch)
     class PartialAdapter:
         async def poll(self,context):
@@ -306,12 +308,14 @@ async def test_validated_page_survives_later_failure_and_has_live_cadence_proof(
     monkeypatch.setenv('DOXAGENT_MESSAGE_BUS_V2_COLLECTION_PLANE_ENABLED','true')
     monkeypatch.setenv('DOXAGENT_MESSAGE_BUS_V2_SQLITE_PATH',str(repo.path))
     result,receipts=window(targets[0].ticker,epoch,utc_now(),targets[0].binding_id)
-    assert result['fresh_cycles']==1
-    assert len(receipts)==1
+    assert result['metric_version']==3 and result['fresh_cycles'] is None
+    assert receipts == []
     assert store.pending()
+    store.flush()
     with store.connect() as db:
-        proof=json.loads(db.execute("SELECT data_json FROM cycles WHERE status='CAPTURED'").fetchone()[0])
-    assert proof['list_validated'] and proof['terminal_error']=='TimeoutError'
+        assert tuple(db.execute('SELECT refreshes,failures FROM collector_hour').fetchone())==(1,1)
+    state=store.states()[(targets[0].binding_id,unit)]['state']
+    assert state['last_capture_at'] and state['last_error_code']=='TimeoutError'
 
 
 async def test_page_first_seen_uses_its_validated_response_not_postparse_or_prior_page_time(tmp_path):
@@ -332,7 +336,7 @@ async def test_page_first_seen_uses_its_validated_response_not_postparse_or_prio
     worker.adapters=SimpleNamespace(resolve=lambda *a,**kw:Pages())
     await worker.acquire(*next(iter(worker.desired.values())))
     with store.connect() as db:
-        times=[r[0] for r in db.execute('SELECT observed_at FROM captures ORDER BY observed_at')]
+        times=[r[0] for r in db.execute('SELECT observed_at FROM capture_inbox ORDER BY observed_at')]
     assert times==[received.isoformat(),sdk_received.isoformat()]
 
 
@@ -373,7 +377,9 @@ async def test_shared_capture_bridge_creates_one_article_and_target_without_run_
     assert repo.list_enrichment_jobs()==[]
     with repo._connect() as db:
         assert db.execute('SELECT count(*) FROM live_articles').fetchone()[0]==1
-        target=db.execute('SELECT ticker,binding_id,state FROM live_deliveries').fetchone()
+        from doxagent.message_bus_v2.dispatch_store import DispatchStore
+        key=db.execute('SELECT article_key FROM live_articles').fetchone()[0]
+        target=next(iter(DispatchStore.article(db,key).values()))
         assert target['ticker']=='MU' and target['state']=='WAIT_BODY'
         assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='distribution_runs'").fetchone()
 
@@ -423,16 +429,16 @@ async def test_small_ledger_writes_serialize_without_losing_cycles_and_restart_f
     await worker.refresh(seeds=True)
     source,targets,unit,options=next(iter(worker.desired.values()))
     await asyncio.gather(*(asyncio.to_thread(store.start,source,targets,unit,'run-'+str(i),utc_now(),utc_now(),60) for i in range(100)))
-    assert store.recover_previous_owner()==100
     assert store.recover_previous_owner()==0
     with store.connect() as db:
-        assert db.execute("SELECT count(*) FROM cycles WHERE status='ABANDONED_GENERATION'").fetchone()[0]==100
+        assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='cycles'").fetchone()
 
 
 def test_restart_recovery_ignores_large_completed_capture_history(tmp_path):
     store = AcquisitionStore(tmp_path / 'acquisition.sqlite3', initialize=True)
     now = utc_now().isoformat()
     with store.connect(write=True) as db:
+        db.execute('CREATE TABLE cycles(run_id TEXT PRIMARY KEY,status TEXT,finished_at TEXT,data_json TEXT)')
         db.executemany('INSERT INTO cycles(run_id,status,finished_at,data_json) VALUES(?,?,?,?)',
                        ((str(i), 'CAPTURED', now, '{"attempt_finished":true}') for i in range(10000)))
         db.execute("INSERT INTO cycles(run_id,status,data_json) VALUES('interrupted','CAPTURED',?)",
@@ -447,12 +453,12 @@ def test_restart_recovery_ignores_large_completed_capture_history(tmp_path):
         with store.connect() as db:
             db.set_progress_handler(budget, 100)
             try:
-                assert store.recover_previous_owner() == 1
+                assert store.recover_previous_owner() == 0
             finally:
                 db.set_progress_handler(None, 0)
     with store.connect() as db:
         assert db.execute("SELECT count(*) FROM cycles WHERE finished_at=?", (now,)).fetchone()[0] == 10000
-        assert db.execute("SELECT reason,json_extract(data_json,'$.attempt_finished') FROM cycles WHERE run_id='interrupted'").fetchone()[:] == ('PREVIOUS_COLLECTOR_EXIT', 1)
+        assert db.execute("SELECT json_extract(data_json,'$.attempt_finished') FROM cycles WHERE run_id='interrupted'").fetchone()[0] == 0
 
 
 async def test_failed_terminal_commit_does_not_turn_the_unit_into_a_100ms_refetch_loop(tmp_path,monkeypatch):

@@ -25,6 +25,7 @@ class _Lane:
     preparation: asyncio.Semaphore = field(default_factory=lambda: asyncio.Semaphore(2))
     waiting: list = field(default_factory=list)
     owner: tuple | None = None
+    read_executor: Any = None
     sequence: int = 0
     urgent_streak: int = 0
 
@@ -74,7 +75,7 @@ class StorageLane:
         return lane
 
     @staticmethod
-    async def _execute(operation, args, kwargs, *, metrics=None, cpu_metric=None):
+    async def _execute(operation, args, kwargs, *, metrics=None, cpu_metric=None, executor=None):
         cpu = [0.0]
         def run():
             started = time.thread_time()
@@ -82,7 +83,11 @@ class StorageLane:
                 return operation(*args, **kwargs)
             finally:
                 cpu[0] = time.thread_time()-started
-        work = asyncio.create_task(asyncio.to_thread(run))
+        if executor is None:
+            work = asyncio.create_task(asyncio.to_thread(run))
+        else:
+            from contextvars import copy_context
+            work = asyncio.ensure_future(asyncio.get_running_loop().run_in_executor(executor, copy_context().run, run))
         try:
             return await asyncio.shield(work)
         except asyncio.CancelledError:
@@ -105,14 +110,27 @@ class StorageLane:
     async def read(self, operation: Callable[..., Any], *args, **kwargs):
         """Caller supplies an operation-scoped read connection; no writer lock."""
         queued = time.monotonic()
-        async with self._lane().readers:
+        lane = self._lane()
+        if lane.read_executor is None:
+            from concurrent.futures import ThreadPoolExecutor
+            lane.read_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix='bus-read')
+        owner = getattr(operation, '__self__', None)
+        if getattr(operation, '__name__', None) == 'read_only' and hasattr(owner, 'bus_read_only'):
+            operation = owner.bus_read_only
+        async with lane.readers:
             started = time.monotonic()
             self.metrics['read_queue_s'] += started - queued
             try:
-                return await self._execute(operation, args, kwargs, metrics=self.metrics, cpu_metric="read_cpu_s")
+                return await self._execute(operation, args, kwargs, metrics=self.metrics, cpu_metric="read_cpu_s", executor=lane.read_executor)
             finally:
                 self.metrics['read_work_s'] += time.monotonic() - started
                 self.metrics['read_calls'] += 1
+
+    async def close(self):
+        lane = self._lanes.get(asyncio.get_running_loop())
+        if lane and lane.read_executor is not None:
+            executor, lane.read_executor = lane.read_executor, None
+            await asyncio.to_thread(executor.shutdown, wait=True)
 
     async def prepare(self, operation: Callable[..., Any], *args, **kwargs):
         queued = time.monotonic()

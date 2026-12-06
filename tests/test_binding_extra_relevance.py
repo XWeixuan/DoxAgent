@@ -318,11 +318,13 @@ async def test_real_live_publication_and_first_layer_model_is_unchanged(pipeline
             await asyncio.gather(*worker.decisions)
         assert len(publications(pipeline)) == (0 if filtered else 1)
         if filtered:
-            row = bus.live_queue.repository.deliveries("IRRELEVANT")[0]
-            assert row["last_error"] == "EXTRA_REGEX_FILTERED"
-            assert row["regex_result"] == (1 if route == "regex" else 0)
-            if route == "model":
-                assert row["jev_result"] == 0.9
+            from doxagent.message_bus_v2.dispatch_store import DispatchStore
+            with repo._connect() as db:
+                key=db.execute('SELECT article_key FROM live_articles').fetchone()[0]
+                row=DispatchStore.article(db,key)['MU']
+            assert row['state']=='IRRELEVANT'
+            # The terminal fact survives; discarded diagnostic history is not a business receipt.
+            assert row['last_error'] is None and row['regex_result'] is None
         assert worker.classifier._jev.await_count == (1 if route == "model" else 0)
     finally:
         await hub.close()

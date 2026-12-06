@@ -541,6 +541,7 @@ class AccessRequest(SiteModel):
     recipe_parameters: JsonObject = Field(default_factory=dict)
     strategy_revision: int | None = Field(default=None, ge=1)
     remaining_budget_ms: int = Field(default=30_000, ge=1, le=180_000)
+    execution_budget_ms: int | None = Field(default=None, ge=1, le=180_000)
     max_response_bytes: int = Field(default=8_000_000, ge=1, le=20_000_000)
     excluded_combinations: list[str] = Field(default_factory=list)
 

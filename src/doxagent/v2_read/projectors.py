@@ -211,6 +211,8 @@ class DomainProjectors:
             identity=value["origin_key"]
             ticker=""
         if table=="live_deliveries":
+            if not (value.get("raw_id") or value.get("standard_id")):
+                return [], []  # Advance source ACK without projecting retired negative work.
             identity=value["article_key"]+":"+value["ticker"]
         if table in {"message_observations", "content_enrichment_jobs"}:
             identity = event["entity_id"]

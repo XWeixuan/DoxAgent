@@ -50,14 +50,19 @@ async def _no_wait():
 
 
 @asynccontextmanager
-async def _stage_budget(cap):
-    deadline = time.monotonic() + remaining(cap)
+async def _stage_budget(cap, *, managed=False):
+    from .budget import STAGE_CAP
+    from .transport import wall_remaining
+    stage_token = STAGE_CAP.set(remaining(cap))
+    deadline = time.monotonic() + wall_remaining(180)
     token = DEADLINE.set(deadline)
     try:
-        async with asyncio.timeout_at(deadline):
+        from doxagent.message_bus_v2.publisher_http import network_timeout
+        async with (asyncio.timeout_at(deadline) if managed else network_timeout(remaining(cap))):
             yield
     finally:
         DEADLINE.reset(token)
+        STAGE_CAP.reset(stage_token)
 
 
 class BrowserReader(Protocol):
@@ -183,9 +188,8 @@ class ArticlePipeline:
             if resume in access_order:
                 access_order = access_order[access_order.index(resume) :]
             for stage in access_order:
-                # Admission/recovery deferrals release the Hub slot; no extra path may race recovery.
-                if reason in {"site_budget_deferred", "site_recovery_pending", "storage_unavailable"}:
-                    break
+                # Only routes already permitted by this policy are considered.
+                # An unavailable route does not discard an independent legal fallback.
                 if stage in {"browser", "browser_fetch"} and self.browser is None:
                     continue
                 if stage == "reader" and (
@@ -216,7 +220,7 @@ class ArticlePipeline:
                 elif google and stage == 'reader':
                     cap = 10
                 try:
-                    async with _stage_budget(cap):
+                    async with _stage_budget(cap, managed=self.site_client is not None):
                         if stage == "http_public":
                             observation = await google.http(url, attempts, self.transport) if google else await self.transport.fetch(url, attempts)
                         elif google and stage in {"reader", "zyte", "zyte_http", "google_browser"}:

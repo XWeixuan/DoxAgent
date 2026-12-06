@@ -34,7 +34,9 @@ async def test_page_cleanup_timeout_closes_only_the_owned_target() -> None:
             await asyncio.Event().wait()
 
     class CDP:
-        async def send(self, method, params):
+        async def send(self, method, params=None):
+            if method == "Target.getTargets":
+                return {"targetInfos": []}
             closed.append((method, params))
             return {"success": True}
 

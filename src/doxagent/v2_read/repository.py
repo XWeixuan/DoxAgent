@@ -111,6 +111,9 @@ class ReadStore:
             if not self.path.is_file():
                 raise ValueError("read alias target is missing")
 
+        from doxagent.sqlite_handoff import assert_ready
+        assert_ready(self.path)
+
     @property
     def content_codec(self):
         from .native_content import NativeContent
