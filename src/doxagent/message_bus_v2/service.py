@@ -621,6 +621,9 @@ class MessageBusV2Service:
         if normalized == "ACHR":
             from .aviation_sources import subscription_ids as aviation_subscriptions
             approved = aviation_subscriptions(self.repository.list_sources(), normalized)
+        if normalized == "ASTS":
+            from .space_sources import subscription_ids as space_subscriptions
+            approved = space_subscriptions(self.repository.list_sources(), normalized)
         for entry in profile.entries:
             if approved is not None and entry.source_id not in approved:
                 continue

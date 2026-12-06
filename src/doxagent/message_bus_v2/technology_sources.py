@@ -252,7 +252,8 @@ def source_specs():
     from .materials_sources import SOURCES as materials_sources
     from .quantum_sources import SOURCES as quantum_sources
     from .aviation_sources import SOURCES as aviation_sources
-    return {**SOURCES, **fintech_sources, **biopharma_sources, **securities_sources, **materials_sources, **quantum_sources, **aviation_sources}
+    from .space_sources import SOURCES as space_sources
+    return {**SOURCES, **fintech_sources, **biopharma_sources, **securities_sources, **materials_sources, **quantum_sources, **aviation_sources, **space_sources}
 
 
 def initial_sources():
@@ -433,6 +434,10 @@ def parse_listing(spec, raw, url, now):
         if doc.tag.rsplit("}", 1)[-1] not in {"rss", "feed", "RDF"}:
             raise ValueError("technology_not_a_feed")
         for item in [*doc.findall(".//item"), *doc.findall(".//{*}entry")]:
+            if spec.source_id == "eu_council_space" and not any(
+                (node.text or "").strip() == "Space" for node in item.findall("category")
+            ):
+                continue
             link, title = _feed_link(item), _xml_child_text(item, {"title"})
             if not link or not title:
                 continue
@@ -442,7 +447,7 @@ def parse_listing(spec, raw, url, now):
                 spec,
                 link,
                 title,
-                _xml_child_text(item, {"pubDate", "published", "date", "updated"}),
+                None if spec.source_id == "eu_council_space" else _xml_child_text(item, {"pubDate", "published", "date", "updated"}),
                 now,
                 summary=_xml_child_text(item, {"summary", "description"}),
                 payload={
@@ -477,7 +482,7 @@ def parse_listing(spec, raw, url, now):
             )
             if message:
                 rows[message.url] = message
-    if not rows:
+    if not rows and spec.source_id != "eu_council_space":
         raise ValueError("technology_listing_empty_or_changed")
     return list(rows.values())
 
@@ -492,6 +497,8 @@ class TechnologyAdapter:
         await self.http.close()
 
     async def poll(self, context):
+        if context.source.source_id == "eu_council_space":
+            return await self.poll_shared(context)
         raise ValueError("technology_source_requires_shared_poll")
 
     async def poll_shared(self, context):

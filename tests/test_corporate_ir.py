@@ -26,7 +26,7 @@ def test_actual_listing_contracts(spec):
         Path(__file__).parent / "fixtures" / "corporate_ir" / ("snow.model.txt" if spec.parser_ref == 'snowflake_json' else spec.endpoint_id + ".txt")
     ).read_text(encoding="utf-8")
     rows, _ = parse_listing(spec, raw)
-    assert len(rows) == 2
+    assert len(rows) == (1 if spec.endpoint_id == "asts.custom" else 2)
     assert all(m.title and m.external_id == m.url for m in rows)
     assert all(m.publication_time_basis in ({"UNKNOWN_FIRST_SEEN"} if spec.endpoint_id=="qubt.press" else {"EXACT", "DATE"}) for m in rows)
     assert all(m.metadata["ir_endpoint_spec"]["owner_ticker"] == spec.owner_ticker for m in rows)

@@ -102,6 +102,9 @@ class IrBodyReader:
             raise ValueError("IR frozen body endpoint owner mismatch")
         if urlsplit(record.url).hostname not in spec.allowed_article_hosts:
             raise ValueError("IR body host not approved")
+        if spec.parser_ref == "astspacemobile":
+            from .astspacemobile import body
+            return await body(self, spec, job, record)
         if spec.endpoint_id == 'iva.press':
             from .biopharma import inventiva_body
             return await inventiva_body(self, spec, job, record)

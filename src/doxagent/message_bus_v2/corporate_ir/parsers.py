@@ -67,6 +67,9 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
     elif spec.parser_ref in {'coinbase_q4','coinbase_blog','deribit'}:
         from .coinbase import rows as coinbase_rows
         rows=coinbase_rows(spec.parser_ref,raw)
+    elif spec.parser_ref == 'astspacemobile':
+        from .astspacemobile import rows as asts_rows
+        rows = asts_rows(raw, custom=spec.endpoint_id == "asts.custom")
     elif spec.parser_ref == 'q4':
         for row in json.loads(raw)['GetPressReleaseListResult']:
             date=datetime.strptime(row['PressReleaseDate'],'%m/%d/%Y %H:%M:%S').replace(tzinfo=ZoneInfo(spec.date_timezone))

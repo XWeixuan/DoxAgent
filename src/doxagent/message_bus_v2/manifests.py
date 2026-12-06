@@ -99,6 +99,7 @@ def initial_sources() -> list[SourceDefinition]:
     from .materials_sources import initial_sources as materials_sources
     from .quantum_sources import initial_sources as quantum_sources
     from .aviation_sources import initial_sources as aviation_sources
+    from .space_sources import initial_sources as space_sources
     from .thefly_source import initial_source as initial_fly_source
     from .newswire_sources import initial_sources as massive_sources
     from .premium_publishers import initial_sources as premium_sources
@@ -123,6 +124,7 @@ def initial_sources() -> list[SourceDefinition]:
         *materials_sources(),
         *quantum_sources(),
         *aviation_sources(),
+        *space_sources(),
         initial_fly_source(),
         initial_ir_source(),
         _source(

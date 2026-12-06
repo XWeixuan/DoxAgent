@@ -206,6 +206,9 @@ class PublicHttp:
             return Capture(status, final, body, {}, len(body.encode()))
         url = url or spec.entry_url
         listing = url == spec.entry_url
+        if spec.parser_ref == "astspacemobile":
+            from .astspacemobile import ORIGIN
+            headers = {**(headers or {}), **ORIGIN}
         if listing and spec.endpoint_id == "qubt.press":
             from ..schema import utc_now
             url = url.rstrip("/") + "/" + str(utc_now().year)

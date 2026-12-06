@@ -50,6 +50,15 @@ class TechnologyBodyReader:
 
             return await TheFlyBodyReader(self.http).extract(job, record)
         spec = self.sources[job.source.source_id]
+        from .space_sources import SOURCES as space_sources, body_spec as space_body_spec
+        if spec.source_id in space_sources:
+            spec = space_body_spec(spec, record.url)
+            if spec.source_id == "fcc_space_filings":
+                from .space_body import fcc_body
+                return await fcc_body(self.http, spec, job, record)
+            if spec.domain == "satelliteconnecteurope.com":
+                from .space_body import sce_body
+                return await sce_body(self.http,spec,job,record)
         from .aviation_sources import SOURCES as aviation_sources, body_spec as aviation_body_spec
         if spec.source_id in aviation_sources:
             spec = aviation_body_spec(spec, record.url)
@@ -86,7 +95,11 @@ class TechnologyBodyReader:
                     diagnostics={'outcome':outcome,
                     'body_source':'google_latest_api' if spec.source_id=='frontier_ai_labs' else 'publisher_content_encoded',
                     'candidate_summary':[candidate.summary()]})
-        capture = await self.http.fetch(record.url, spec, headers=conditional_headers(record.url))
+        native_headers = conditional_headers(record.url)
+        if spec.source_id == "fierce_network_d2d":
+            from .space_http import fierce_headers
+            native_headers = {**native_headers, **await fierce_headers(self.http, spec)}
+        capture = await self.http.fetch(record.url, spec, headers=native_headers)
         if spec.source_id=='spglobal_metals_mining' and capture.status in {401,403}:
             from dataclasses import replace
             capture=await self.http.fetch(record.url,replace(spec,transport='browser'))
@@ -133,6 +146,9 @@ class TechnologyBodyReader:
                 diagnostics={"outcome": "UNAVAILABLE", "body_source": "technology_http"},
             )
         inspector=inspect_html
+        if spec.source_id == "lightreading_satellite":
+            from .space_inspection import inspect_lightreading
+            inspector = inspect_lightreading
         if urlsplit(record.url).hostname in {"www.stellantis.com","stellantis.com"} and spec.source_id=='achr_related_newsrooms':
             from .aviation_body import inspect_stellantis
             inspector=inspect_stellantis

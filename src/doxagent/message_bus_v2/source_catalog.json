@@ -168,10 +168,11 @@
       ]
     },
     "aviationweek_rocketlab": {
-      "description": "Aviation Week 的 Ticker 专属栏目集合，保留原 source_id 与历史：RKLB 仅监测 Rocket Lab 专题；ACHR 仅监测 Advanced Air Mobility。列表使用已验证的只读 HTTP POST，沿用既有 HTTP 正文与付费内容质量判定。 当前抽样文章存在订阅墙，未配置授权全文能力时保留 PARTIAL/UNAVAILABLE，不把预览标记为全文。",
+      "description": "Aviation Week 的 Ticker 专属栏目集合，保留原 source_id 与历史：RKLB 仅监测 Rocket Lab 专题；ACHR 仅监测 Advanced Air Mobility。列表使用已验证的只读 HTTP POST，沿用既有 HTTP 正文与付费内容质量判定。 当前抽样文章存在订阅墙，未配置授权全文能力时保留 PARTIAL/UNAVAILABLE，不把预览标记为全文。 ASTS 仅监测 AST SpaceMobile 专题，与 RKLB、ACHR 隔离。",
       "entry_points": [
         "https://aviationweek.com/term/rocket-lab",
-        "https://aviationweek.com/taxonomy/term/431"
+        "https://aviationweek.com/taxonomy/term/431",
+        "https://aviationweek.com/term/ast-spacemobile"
       ],
       "listing": {
         "primary": [
@@ -403,7 +404,7 @@
       ]
     },
     "corporate_ir_press_releases": {
-      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。 新增 ACHR / Archer 官方 IR 独立 HTTP 渠道，仅绑定 ACHR。",
+      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。 新增 ACHR / Archer 官方 IR 独立 HTTP 渠道，仅绑定 ACHR。 ASTS 增加官方Issuer Direct/QuoteMedia公司公告及官方自定义公告两个HTTP子渠道，沿用同一个IR聚合源。",
       "entry_points": [
         "https://www.coinbase.com/blog/landing",
         "https://investor.coinbase.com/news/default.aspx",
@@ -418,7 +419,9 @@
         "https://ir.kodiak.com/news-releases",
         "https://www.sealsq.com/investors/news-releases",
         "https://qci-us.com/news/press-releases",
-        "https://investors.archer.com/news/"
+        "https://investors.archer.com/news/",
+        "https://investors.ast-science.com/press-releases",
+        "https://feeds.issuerdirect.com/data/custom_pr_feed.json"
       ],
       "listing": {
         "primary": [
@@ -3212,6 +3215,281 @@
       "description": "ACHR 专用。The War Zone 的 Air 栏目，使用已核实的 WordPress Air 分类接口，HTTP 发现及正文补全。",
       "entry_points": [
         "https://www.twz.com/category/air"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "fcc_space_filings": {
+      "description": "ASTS、RKLB 专属查询集合；EDOCS、ECFS、ICFS 各入口最多2个查询，按查询独立调度。ECFS 使用官网原生API；ICFS 使用官方访客高级检索和状态清单，先建状态基线，实质状态变化后输出。EDOCS 当前HTTP拒绝/超时，保留失败，不冒充空列表成功。",
+      "entry_points": [
+        "https://www.fcc.gov/edocs",
+        "https://www.fcc.gov/ecfs",
+        "https://www.fcc.gov/icfs"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "sda_news_releases": {
+      "description": "SDA 官方 News Releases 分类（114），使用原生 WP REST，区别于旧的 News 分类。ASTS、RKLB 订阅。",
+      "entry_points": [
+        "https://www.sda.mil/home/news/news-releases/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "lightreading_satellite": {
+      "description": "Light Reading Satellite 栏目；使用前端 React Router 原生数据接口，只解析栏目内容，不混入导航与推荐。正文使用真实 ArticleBase 正文区域，避免将独立摘要误标为短全文。",
+      "entry_points": [
+        "https://www.lightreading.com/wireless/satellite"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "via_satellite": {
+      "description": "Via Satellite 的 Connectivity、Launch、Government/Military 三栏目合并为一个外部源，三个独立原生 WP REST HTTP 单元。ASTS、RKLB 订阅。",
+      "entry_points": [
+        "https://www.satellitetoday.com/archives/connectivity/",
+        "https://www.satellitetoday.com/archives/launch/",
+        "https://www.satellitetoday.com/archives/government-military/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "att_news": {
+      "description": "ASTS 专用。AT&T 全部新闻列表，使用官网当前HTML发布卡片；旧搜索API实测存在列表差异，不作为主发现。排除具有AEM写入语义的POST入口，仅使用GET。",
+      "entry_points": [
+        "https://about.att.com/aboutus/newsarticle-search.html"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "blueorigin_news": {
+      "description": "ASTS 专用。Blue Origin 官方 News 全部新闻卡片，轻量HTTP获取并保持真实时间精度。缓存头只作诊断，新文章实际时效仍需自然样本确认。",
+      "entry_points": [
+        "https://www.blueorigin.com/news"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "asts_commercial_newsrooms": {
+      "description": "ASTS 专用。Satellite Connect Europe、Vodafone Group、Rakuten Mobile、Firefly Aerospace、Verizon 五个新闻室合并为一个外部源；独立HTTP单元，使用各站实际前端列表/API。转发简介不充当全文。",
+      "entry_points": [
+        "https://satelliteconnecteurope.com/news",
+        "https://www.vodafone.com/news/newsroom",
+        "https://corp.mobile.rakuten.co.jp/english/news/press/",
+        "https://fireflyspace.com/news/",
+        "https://www.verizon.com/about/news/press-releases"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "eu_council_space": {
+      "description": "ASTS 专用。欧盟理事会 Space 专题。HTTP GET当前受验证拦截；POST实测忽略专题，已排除。官方RSS仅接收明确Space分类的项目作为兜底，主HTTP失败状态保留。RSS updated不冒充精确发布时间。",
+      "entry_points": [
+        "https://www.consilium.europa.eu/en/press/press-releases/?topic=130653",
+        "https://www.consilium.europa.eu/en/rss/pressreleases.ashx"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": [
+          "RSS"
+        ]
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "fierce_network_d2d": {
+      "description": "ASTS 专用。Fierce Network Direct-to-Device (D2D) 专题；原生JSON:API按已验证关键词UUID检索，使用官网公开客户端请求配置，不依赖Chrome。",
+      "entry_points": [
+        "https://www.fierce-network.com/keyword/direct-divice-d2d"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "advancedtv_asts": {
+      "description": "ASTS 专用。Advanced Television 的 AST SpaceMobile 标签；WP REST按标签5899采集，正文使用HTTP完整性校验。",
+      "entry_points": [
+        "https://www.advanced-television.com/tag/ast-spacemobile/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "telecoms_satellite": {
+      "description": "ASTS 专用。Telecoms.com Satellite 栏目。HTTP/.data与临时Chrome均遇访问拒绝，暂未通过发现验收；全站RSS缺乏足够分类证据，不以全站新闻替代该栏目。",
+      "entry_points": [
+        "https://www.telecoms.com/telecoms-infrastructure/satellite"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "spaceflightnow_asts": {
+      "description": "ASTS 专用。Spaceflight Now 的 AST SpaceMobile 标签；HTTP解析实际archive-item卡片，保留明确发布时间，不混入导航或其他栏目。",
+      "entry_points": [
+        "https://spaceflightnow.com/tag/ast-spacemobile/"
       ],
       "listing": {
         "primary": [

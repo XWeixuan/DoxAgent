@@ -274,6 +274,9 @@ QUANTUM_IDS=frozenset(_quantum_recipes())
 from .aviation_sources import listing_recipes as _aviation_recipes
 RECIPES.update(_aviation_recipes())
 AVIATION_IDS=frozenset(_aviation_recipes())
+from .space_sources import listing_recipes as _space_recipes
+RECIPES.update(_space_recipes())
+SPACE_IDS=frozenset(_space_recipes())
 
 
 def enabled(source):
@@ -300,6 +303,9 @@ def endpoint_units(source, binding=None):
     if source.source_id in AVIATION_IDS:
         from .aviation_sources import select_recipes
         recipes = select_recipes(source.source_id, recipes, binding)
+    if source.source_id == "fcc_space_filings":
+        from .space_sources import endpoint_recipes
+        recipes = endpoint_recipes(source, binding)
     counts = Counter(r.feed for r in recipes)
     return {
         "FEED:" + sha256_text(r.feed if counts[r.feed] == 1 else r.feed + "|" + r.url)[:24]: r
@@ -371,6 +377,9 @@ def text(node):
 
 
 def parse_listing(recipe, spec, raw, now):
+    if recipe.parser.startswith("space_"):
+        from .space_parsers import parse_listing as parse_space
+        return parse_space(recipe, spec, raw, now)
     if recipe.parser.startswith("aviation_"):
         from .aviation_parsers import parse_listing as parse_aviation
         return parse_aviation(recipe, raw, now)
@@ -810,7 +819,7 @@ class ListingAdapter:
         from .biopharma_sources import SOURCES as biopharma_sources
         from .securities_sources import SOURCES as securities_sources
         if not enabled(context.source) or (context.window_cutoff is not None
-                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS)):
+                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS | SPACE_IDS)):
             return await self.delegate.poll(context)
         return await self._poll(context, shared=False)
 
@@ -819,7 +828,7 @@ class ListingAdapter:
         from .biopharma_sources import SOURCES as biopharma_sources
         from .securities_sources import SOURCES as securities_sources
         if not enabled(context.source) or (context.window_cutoff is not None
-                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS)):
+                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS | SPACE_IDS)):
             return await self.delegate.poll_shared(context)
         return await self._poll(context, shared=True)
 
@@ -832,7 +841,7 @@ class ListingAdapter:
         selected = recipes.get(context.acquisition_unit)
         if selected is None:
             historical_sweep = (context.acquisition_unit == "TAIL:SWEEP" and context.window_cutoff is not None
-                                and context.source.source_id in AVIATION_IDS)
+                                and context.source.source_id in (AVIATION_IDS | SPACE_IDS))
             if context.acquisition_unit not in {"ALL", "HEAD", "SHARED"} and not historical_sweep:
                 raise ValueError("unknown_public_listing_unit")
             selected = list(recipes.values())
@@ -981,7 +990,11 @@ class ListingAdapter:
                         + "_dox_poll="
                         + str(fresh_query_bucket(context))
                     )
-                if recipe.parser.startswith('aviation_'):
+                if recipe.parser.startswith('space_'):
+                    from .space_http import fetch_listing
+                    capture = await fetch_listing(self,recipe,spec,headers,context)
+                    captures.extend(getattr(capture,"listing_captures",[capture]))
+                elif recipe.parser.startswith('aviation_'):
                     from .aviation_http import fetch_listing
                     capture = await fetch_listing(self,recipe,spec,headers,context)
                     captures.append(capture)
@@ -1051,14 +1064,14 @@ class ListingAdapter:
                         error_message='Public listing HTTP 429', raw_hash=sha256_text(recipe.url),
                         original_payload={'listing_url':recipe.url,'http_status':429,'retry_after_seconds':delay})],
                     acquisition_metadata={'http_status':429,'retry_after_seconds':delay})
-            caches = [{"url": c.url, **cache_evidence(c, recipe)} for c in captures]
+            caches = [{"url": c.url,"request_method":getattr(c,"request_method",recipe.method), **cache_evidence(c, recipe)} for c in captures]
             for event in (events or [])[offset:]:
-                method = "POST" if recipe.parser == "frontier_api" else recipe.method
+                method = getattr(capture,"request_method", "POST" if recipe.parser == "frontier_api" else recipe.method)
                 evidence = next(
                     (
                         c
                         for c in caches
-                        if sha256_text(method + ":" + c["url"]) == event.get("request_key")
+                        if sha256_text(c.get("request_method",method) + ":" + c["url"]) == event.get("request_key")
                     ),
                     None,
                 )
@@ -1066,7 +1079,7 @@ class ListingAdapter:
                     event["listing_cache"] = evidence
             if capture.status == 304 and previous.get("baseline"):
                 messages = []
-            elif capture.status == 200:
+            elif capture.status == 200 or (recipe.parser == "space_fcc_icfs" and capture.status == 201):
                 messages = await asyncio.to_thread(
                     parse_listing, recipe, spec, capture.text, context.requested_at
                 )
@@ -1088,13 +1101,13 @@ class ListingAdapter:
                             message.raw_payload.get("updated_at"),
                         ]
                         + ([message.raw_payload.get("content_hash")]
-                           if source.source_id=='cftc_trading_rules' else [])
+                           if source.source_id in {'cftc_trading_rules','fcc_space_filings'} else [])
                     )
                 )
                 if seen.get(message.url) != signature or getattr(context, "force_refresh", False):
                     changed.append(message)
                 seen[message.url] = signature
-            capture_keys = {sha256_text(("POST" if recipe.parser == "frontier_api" else recipe.method)
+            capture_keys = {sha256_text(getattr(c,"request_method", "POST" if recipe.parser == "frontier_api" else recipe.method)
                                        + ":" + c.url) for c in captures}
             parsed_ids = [
                 e["physical_request_id"]
@@ -1102,10 +1115,14 @@ class ListingAdapter:
                 if e.get("role", "listing") == "listing"
                 and e.get("request_key") in capture_keys
                 and e.get("response_received_at")
-                and e.get("status_code") in {200, 304}
+                and (e.get("status_code") in {200, 304}
+                     or recipe.parser == "space_fcc_icfs" and e.get("status_code") == 201)
                 and not e.get("error_type")
             ]
             proven = validate_listing(events or [], parsed_ids, since=offset)
+            status_baseline = recipe.parser == "space_fcc_icfs" and not previous.get("baseline")
+            if status_baseline:
+                changed = []  # Existing license states are a baseline, not newly published news.
             return PollResult(
                 messages=changed,
                 window_done=True,
@@ -1124,6 +1141,7 @@ class ListingAdapter:
                     "method": "http_listing",
                     "status": capture.status,
                     "items": len(messages),
+                    **({"status_baseline_only": True} if status_baseline else {}),
                     **({"listing_total":capture.listing_total} if hasattr(capture,'listing_total') else {}),
                     "cache": caches,
                     "validated_request_ids": [e["physical_request_id"] for e in proven],

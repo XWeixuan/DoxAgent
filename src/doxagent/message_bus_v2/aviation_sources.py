@@ -16,6 +16,7 @@ from .technology_sources import TechnologySource
 AW_ENTRIES = {
     "RKLB": "https://aviationweek.com/term/rocket-lab",
     "ACHR": "https://aviationweek.com/taxonomy/term/431",
+    "ASTS": "https://aviationweek.com/term/ast-spacemobile",
 }
 ARCHER_API = (
     "https://investors.archer.com/feed/PressRelease.svc/GetPressReleaseList"
@@ -100,7 +101,7 @@ UPGRADES = (
         "Aviation Week / Ticker-specific",
         "aviationweek.com",
         tuple(AW_ENTRIES.values()),
-        ("RKLB", "ACHR"),
+        ("RKLB", "ACHR", "ASTS"),
         route="us-standard-5",
         parser="aviation_week",
         mode=AcquisitionMode.BY_TICKER,
