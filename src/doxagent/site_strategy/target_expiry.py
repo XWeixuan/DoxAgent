@@ -40,7 +40,7 @@ def candidates(store, *, limit=16, now=None):
             "OR json_extract(data_json,'$.temporary_deadline_at')<=? OR state IN ('CLOSED','CLOSE_PENDING') "
             "OR (owner_kind='CHALLENGE' AND NOT EXISTS(SELECT 1 FROM challenge_tasks c WHERE c.task_id=json_extract(owned_browser_targets.data_json,'$.owner_ref') AND c.state IN ('WAITING_HUMAN','VERIFYING'))) "
             "OR (owner_kind='LOGIN' AND NOT EXISTS(SELECT 1 FROM maintenance_sessions s WHERE s.session_id=json_extract(owned_browser_targets.data_json,'$.owner_ref') AND s.state<>'CLOSED')) "
-            "OR (owner_kind='RECOVERY' AND NOT EXISTS(SELECT 1 FROM browser_recoveries r WHERE r.recovery_id=json_extract(owned_browser_targets.data_json,'$.owner_ref') AND r.phase<>'RESOLVED'))) "
+            "OR (owner_kind='RECOVERY' AND NOT EXISTS(SELECT 1 FROM browser_recoveries r WHERE r.identity_id=json_extract(owned_browser_targets.data_json,'$.identity_id') AND json_extract(r.data_json,'$.recovery_id')=json_extract(owned_browser_targets.data_json,'$.owner_ref') AND r.phase<>'RESOLVED'))) "
             "ORDER BY json_extract(data_json,'$.temporary_deadline_at'),updated_at LIMIT ?",
             (now.isoformat(), limit),
         ).fetchall()
@@ -50,13 +50,16 @@ def candidates(store, *, limit=16, now=None):
             table, key = {
                 "CHALLENGE": ("challenge_tasks", "task_id"),
                 "LOGIN": ("maintenance_sessions", "session_id"),
-                "RECOVERY": ("browser_recoveries", "recovery_id"),
+                "RECOVERY": ("browser_recoveries", "identity_id"),
             }[raw["owner_kind"]]
             owner_row = db.execute(
-                "SELECT data_json FROM " + table + " WHERE " + key + "=?", (raw.get("owner_ref"),)
+                "SELECT data_json FROM " + table + " WHERE " + key + "=?",
+                (raw.get("identity_id") if raw['owner_kind']=='RECOVERY' else raw.get("owner_ref"),)
             ).fetchone()
             if owner_row:
                 owner = json.loads(owner_row[0])
+                if raw['owner_kind']=='RECOVERY' and owner.get('recovery_id')!=raw.get('owner_ref'):
+                    owner = None
             deadline = scene_deadline(raw, owner)
             target = OwnedBrowserTarget.model_validate(raw).model_copy(
                 update={"temporary_deadline_at": deadline}

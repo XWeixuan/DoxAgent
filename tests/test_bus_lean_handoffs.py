@@ -170,6 +170,28 @@ def test_compaction_recovers_each_durable_rename_boundary(tmp_path, monkeypatch,
         )
 
 
+def test_temporary_candidates_use_real_recovery_identity_schema(tmp_path):
+    from doxagent.site_strategy.repository import SiteStrategyRepository
+    from doxagent.site_strategy.governance_repository import GovernanceRepository
+    from doxagent.site_strategy.governance_models import OwnedBrowserTarget
+    from doxagent.site_strategy.target_expiry import candidates
+
+    repo = SiteStrategyRepository(tmp_path / 'site.sqlite3')
+    store = GovernanceRepository(repo)
+    assert candidates(store) == []  # Prepare all owner-kind predicates on real DDL.
+    target = OwnedBrowserTarget(identity_id='identity', browser_instance_id='instance',
+        worker_epoch=1, owner_kind='RECOVERY', owner_ref='recovery', state='LIVE')
+    with repo.transaction() as db:
+        store._write_target(db, target)
+        db.execute('INSERT INTO browser_recoveries VALUES(?,?,?,?,?,?,?)',
+            ('identity','scope','BACKOFF',None,1,json.dumps({'recovery_id':'recovery'}),utc_now().isoformat()))
+    assert candidates(store) == []
+    with repo.transaction() as db:
+        db.execute("UPDATE browser_recoveries SET data_json=?", (json.dumps({'recovery_id':'replacement'}),))
+    assert [t.allocation_id for t in candidates(store)] == [target.allocation_id]
+    repo.close()
+
+
 def test_temporary_deadline_uses_original_scene_and_never_slides():
     from doxagent.site_strategy.target_expiry import scene_deadline
 
