@@ -386,6 +386,28 @@ async def test_success_spool_survives_expired_download_budget_during_handoff(tmp
     await bus.storage.close()
 
 
+async def test_settled_article_does_not_reopen_from_an_older_failed_spool(tmp_path):
+    from tests.test_content_enrichment_hub import _setup, _message
+    from doxagent.message_bus_v2.live import LiveQueue
+    from doxagent.message_bus_v2.lean_migration import migrate_body
+
+    repo, bus, source, binding = _setup(tmp_path)
+    bus.live_queue = LiveQueue(bus)
+    live = bus.live_queue.repository
+    live.accept(live.prepare_input(source, [(binding.binding_id,binding.ticker,0)],
+        [_message(2234)], observed_at=utc_now().isoformat(), unit='HEAD'))
+    job = (await bus.live_queue.claim(1))[0]
+    packet = live.prepare_result(job, job.message, outcome=None)
+    with repo.transaction() as db:
+        db.execute("UPDATE live_articles SET state='READY',claim_token=NULL,last_result_id='later-authoritative',outcome='FULL' WHERE article_key=?", (job.article_id,))
+    report = migrate_body(repo, writers_stopped=True)
+    current = live.get(job.article_id)
+    assert report['retired_spools'] == 1 and report['successful_spools'] == 0
+    assert current['last_result_id'] == 'later-authoritative' and current['outcome'] == 'FULL'
+    assert not Path(packet['spool_path']).exists()
+    await bus.storage.close()
+
+
 async def test_schema2_capture_bridge_can_ship_before_collector_backend(tmp_path):
     from tests.test_content_enrichment_hub import _setup,_message
     from doxagent.message_bus_v2.collection_plane.store import LegacyAcquisitionStore

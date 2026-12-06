@@ -3761,3 +3761,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 发布预检：退役共享成员保留逐成员原恢复种子，避免以活动共享游标规则误阻迁移；19项交接回归通过，生产只读预检1455 Work/0未ACK。未改变活动Work合并和游标冲突保护。
 
 2026-12-07 存量转换执行保护：生产EXPLAIN确认state索引后全分组；改为原文章主键有界推进，每批已提交后保存单一游标，避免反复扫描。保留活动claim/正式refs，新Writer统一adapter后启用；20项交接回归通过。
+
+2026-12-07 生产交接修正：已由后续结果落定的READY/MERGED文章退出旧Spool，不以遗留失败包覆盖或重开；仍在途成功包优先耐久提交。兼容安装补齐变化控制revision DDL。交接回归21项通过；生产完成4259项cap退役、2个旧包退出、schema3交接及原冻结L2_WAIT续接。

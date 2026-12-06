@@ -66,6 +66,12 @@ def migrate_body(repo, *, writers_stopped=False, t0_overrides=None):
             if current.get("last_result_id") == packet["result_id"]:
                 Path(packet["spool_path"]).unlink(missing_ok=True)
                 continue
+            if current['state'] in {'READY', 'MERGED'}:
+                # A later authoritative result already settled this obligation.
+                # A stranded older packet must not reopen it or publish again.
+                Path(packet['spool_path']).unlink(missing_ok=True)
+                retired_spools += 1
+                continue
             if str(current["input_revision"]) != str(packet["input_revision"]):
                 # Existing supersession rule; never attach an old download to new material.
                 Path(packet["spool_path"]).unlink(missing_ok=True)
@@ -318,6 +324,8 @@ def main():
         result = inspect(repo)
     elif args.command == "install-compat":
         from doxagent.v2_read.outbox import SourceOutbox
+        from .collection_plane.config import install_revision
+        install_revision(repo)
         LiveRepository(repo).install()
         SourceOutbox(repo.path,'bus').migrate()
         result={'installed_read_compatibility':True,'compact_backend_activated':False}
