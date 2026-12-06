@@ -20,9 +20,13 @@ def main():
     from doxagent.message_bus_v2.collection_plane.observability import states_from_heads
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--minutes',type=float,default=10)
+    parser.add_argument('--until',help='Optional fixed ISO-8601 window end, never in the future')
     args=parser.parse_args()
     if not 0 < args.minutes <= 35:raise ValueError('Use a window within 35 minutes')
-    end=dt.datetime.now(dt.timezone.utc);start=end-dt.timedelta(minutes=args.minutes)
+    observed=dt.datetime.now(dt.timezone.utc)
+    end=dt.datetime.fromisoformat(args.until.replace('Z','+00:00')) if args.until else observed
+    if end.tzinfo is None or end>observed:raise ValueError('Window end must be timezone-aware and not in the future')
+    start=end-dt.timedelta(minutes=args.minutes)
     base=Path(DoxAgentSettings().message_bus_v2_sqlite_path)
     db=sqlite3.connect((base.parent/'acquisition.sqlite3').as_uri()+'?mode=ro',uri=True)
     db.row_factory=sqlite3.Row;db.execute('pragma query_only=on')
@@ -56,7 +60,7 @@ def main():
         out['listing_wire_statuses']=dict(status);out['listing_wire_count']=sent;rows.append(out)
     bus=sqlite3.connect(base.as_uri()+'?mode=ro',uri=True);bus.execute('pragma query_only=on')
     version=bus.execute("select version from source_definitions where source_id='corporate_ir_press_releases'").fetchone()[0]
-    result={'at':end.isoformat(),'start':start.isoformat(),'source_version':version,
+    result={'at':end.isoformat(),'observed_at':observed.isoformat(),'start':start.isoformat(),'source_version':version,
             'active':sum(r['required']==1 for r in rows),
             'healthy':sum(r['required']==1 and r['status']=='succeeded' for r in rows),
             'failed':sum(r['required']==1 and r['status']=='failed' for r in rows),
