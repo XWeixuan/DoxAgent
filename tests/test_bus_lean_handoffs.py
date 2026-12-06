@@ -436,6 +436,30 @@ def test_existing_bus_compact_activation_is_explicit_and_does_not_emit_negative_
     with repo._connect() as db:
         assert db.execute('SELECT count(*) FROM live_deliveries').fetchone()[0]==0
         assert db.execute('SELECT count(*) FROM live_dispatch_batches').fetchone()[0]==1
+    assert compact_targets(repo)['done']
+    repo.close()
+
+
+def test_target_migration_keyset_advances_past_retained_hot_rows(tmp_path):
+    from tests.test_content_enrichment_hub import _setup, _message
+    from doxagent.message_bus_v2.live import LiveQueue
+    from doxagent.message_bus_v2.lean_migration import compact_targets
+
+    repo, bus, source, binding = _setup(tmp_path)
+    live = LiveQueue(bus).repository
+    with repo.transaction() as db:
+        db.execute("DELETE FROM live_migrations WHERE name='compact-targets-active'")
+    for index in [6678, 6679]:
+        live.accept(live.prepare_input(source, [(binding.binding_id,binding.ticker,0)],
+            [_message(index)], observed_at=utc_now().isoformat(), unit='HEAD'))
+    with repo.transaction() as db:
+        db.execute("UPDATE live_deliveries SET claim_token='still-owned',state='RUNNING'")
+    first = compact_targets(repo, limit=1, writers_stopped=True)
+    second = compact_targets(repo, limit=1)
+    assert second['cursor'] > first['cursor']
+    assert compact_targets(repo, limit=1)['done']
+    with repo._connect() as db:
+        assert db.execute('SELECT count(*) FROM live_deliveries').fetchone()[0] == 2
     repo.close()
 
 

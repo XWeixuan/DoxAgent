@@ -191,14 +191,14 @@ def migrate_body(repo, *, writers_stopped=False, t0_overrides=None):
 def compact_targets(repo, *, limit=32, writers_stopped=False):
     """One article transaction at a time; no stale positive row can be compressed."""
     with repo._connect() as db:
+        marker = db.execute("SELECT completed_at FROM live_migrations WHERE name='compact-targets-cursor'").fetchone()
+        cursor = marker[0] if marker else ''
         keys = [
             r[0]
             for r in db.execute(
-                "SELECT article_key FROM live_deliveries WHERE "
-                "state IN ('WAIT_BODY','PENDING','IRRELEVANT','NO_PUBLIC_BODY','DEDUPLICATED') "
-                "AND raw_id IS NULL AND standard_id IS NULL AND claim_token IS NULL AND lease_until IS NULL "
-                "GROUP BY article_key LIMIT ?",
-                (limit,),
+                "SELECT DISTINCT article_key FROM live_deliveries WHERE article_key>? "
+                "ORDER BY article_key LIMIT ?",
+                (cursor, limit),
             )
         ]
     with repo.transaction() as db:
@@ -226,7 +226,13 @@ def compact_targets(repo, *, limit=32, writers_stopped=False):
                 "SELECT count(*) FROM live_deliveries WHERE article_key=?", (key,)
             ).fetchone()[0]
             converted += before - after
-    return dict(articles=len(keys), compacted_targets=converted)
+    # Old direct writers exited before activation; new writes already use the
+    # adapter. Advance only after committing every original key in this batch.
+    if keys:
+        with repo.transaction() as db:
+            db.execute("INSERT OR REPLACE INTO live_migrations VALUES('compact-targets-cursor',?)", (keys[-1],))
+    return dict(articles=len(keys), compacted_targets=converted, done=not keys,
+                cursor=keys[-1] if keys else cursor)
 
 
 def resume_legacy_decisions(repo, *, writers_stopped=False, limit=32):
