@@ -3765,3 +3765,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 生产交接修正：已由后续结果落定的READY/MERGED文章退出旧Spool，不以遗留失败包覆盖或重开；仍在途成功包优先耐久提交。兼容安装补齐变化控制revision DDL。交接回归21项通过；生产完成4259项cap退役、2个旧包退出、schema3交接及原冻结L2_WAIT续接。
 
 2026-12-07 Site生产验收修正：临时Recovery清退按identity_id主键读取、JSON recovery_id核对所有权，修复维护循环错误引用不存在列；真实Registry DDL、替换现场隔离与既有恢复/生命周期63项回归通过。
+
+2026-12-07 Acquisition物理退出按批准方案10.2补齐：冻结全部实际句柄，仅复制schema3必要活表，保留全部rowid/输入/游标/缓存/first_seen/统计并逐表摘要核对；复用既有中断回执与文件交接，旧证明不复制。Bus/Read仍默认VACUUM INTO；交接及存储65项通过，取消不丢原库，未新增在线追踪基础设施。

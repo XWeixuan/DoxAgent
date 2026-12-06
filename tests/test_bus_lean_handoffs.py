@@ -125,6 +125,34 @@ def test_retired_shared_members_keep_individual_recovery_seeds(tmp_path):
     new.close()
 
 
+def test_acquisition_compact_copies_all_live_facts_and_exits_raw_proof(tmp_path, monkeypatch):
+    from doxagent.message_bus_v2.collection_plane.lean_migration import migrate
+    from doxagent.message_bus_v2.collection_plane.lean_store import AcquisitionStore
+    from doxagent.message_bus_v2 import lean_maintenance as maintenance
+
+    old, source, _ = old_plane(tmp_path)
+    migrate(old.path, {'shared': source}, writers_stopped=True)
+    with closing(sqlite3.connect(old.path)) as db, db:
+        db.execute("INSERT INTO first_seen(rowid,identity,observed_at) VALUES(-5,'negative-rowid','original-clock')")
+    original = maintenance._copy_acquisition_live
+    monkeypatch.setattr(maintenance, '_copy_acquisition_live', lambda *args: (_ for _ in ()).throw(TimeoutError('interrupted copy')))
+    with pytest.raises(TimeoutError, match='interrupted copy'):
+        maintenance.compact(old.path, seconds=30, reserve_bytes=0, writers_stopped=True)
+    with closing(sqlite3.connect(old.path)) as db:
+        assert db.execute('SELECT 1 FROM units LIMIT 1').fetchone()
+    monkeypatch.setattr(maintenance, '_copy_acquisition_live', original)
+    result = maintenance.compact(old.path, seconds=30, reserve_bytes=0, writers_stopped=True)
+    assert result['copy_policy'] == 'FROZEN_SCHEMA3_LIVE_TABLES'
+    with closing(sqlite3.connect(old.path)) as db:
+        assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='cycles'").fetchone()
+        assert db.execute("SELECT rowid,observed_at FROM first_seen WHERE identity='negative-rowid'").fetchone() == (-5, 'original-clock')
+        assert db.execute('SELECT capture_id FROM capture_inbox').fetchone()[0] == 'pending'
+        assert db.execute('SELECT input_key FROM input_seen').fetchone()[0] == 'exact-input'
+    current = AcquisitionStore(old.path)
+    assert len(current.states()) == 2
+    current.close()
+
+
 def test_missing_shared_checkpoint_never_silently_resets_cursor(tmp_path):
     from doxagent.message_bus_v2.collection_plane.lean_migration import migrate
 
