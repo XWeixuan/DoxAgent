@@ -61,6 +61,47 @@ def verify_vacuum_rowids():
     return sqlite3.sqlite_version
 
 
+def _copy_acquisition_live(source, target, stop):
+    """Frozen schema-3 authority only; skip obsolete proof, not retained facts."""
+    import hashlib
+    from .collection_plane.lean_store import SCHEMA
+
+    with closing(sqlite3.connect(target)) as copied:
+        copied.executescript(SCHEMA)
+        copied.set_progress_handler(stop, 10000)
+        tables = [r[0] for r in copied.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
+        for table in tables:
+            # Names come exclusively from the installed schema, never user input.
+            columns = [r[1] for r in copied.execute('PRAGMA table_info("'+table+'")')]
+            source_columns = [r[1] for r in source.execute('PRAGMA table_info("'+table+'")')]
+            if columns != source_columns:
+                raise ValueError('Acquisition live schema mismatch: '+table)
+            projection = 'rowid,' + ','.join('"'+c+'"' for c in columns)
+            expected = hashlib.sha256()
+            cursor = None
+            while True:
+                if stop():
+                    raise TimeoutError('Acquisition copy window or space exhausted')
+                where = ' WHERE rowid>?' if cursor is not None else ''
+                rows = source.execute('SELECT '+projection+' FROM "'+table+'"'+where+' ORDER BY rowid LIMIT 128', (cursor,) if cursor is not None else ()).fetchall()
+                if not rows:
+                    break
+                for row in rows:
+                    expected.update(repr(tuple(row)).encode('utf-8'))
+                copied.executemany('INSERT INTO "'+table+'"('+projection+') VALUES('+','.join('?' for _ in rows[0])+')', rows)
+                cursor = rows[-1][0]
+            actual = hashlib.sha256()
+            for row in copied.execute('SELECT '+projection+' FROM "'+table+'" ORDER BY rowid'):
+                actual.update(repr(tuple(row)).encode('utf-8'))
+            if actual.digest() != expected.digest():
+                raise RuntimeError('Acquisition retained row/rowid mismatch: '+table)
+            copied.commit()  # The disposable target needs no per-page fsync ledger.
+        version = source.execute('PRAGMA user_version').fetchone()[0]
+        copied.execute('PRAGMA user_version='+str(version))
+        copied.commit()
+
+
 def compact(path, *, seconds, reserve_bytes, writers_stopped=False):
     """All writers/Read token writers remain stopped until return, including swap.
 
@@ -108,7 +149,12 @@ def compact(path, *, seconds, reserve_bytes, writers_stopped=False):
             pages = db.execute("PRAGMA page_count").fetchone()[0]
             free = db.execute("PRAGMA freelist_count").fetchone()[0]
             page_size = db.execute("PRAGMA page_size").fetchone()[0]
-            estimate = (pages - free) * page_size
+            acquisition = db.execute("SELECT 1 FROM sqlite_master WHERE name='collector_work'").fetchone()
+            if acquisition:
+                schema = db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
+                acquisition = bool(schema and json.loads(schema[0]).get('version') == 3 and
+                    db.execute("SELECT 1 FROM meta WHERE key='lean_writer_activated'").fetchone())
+            estimate = 0 if acquisition else (pages - free) * page_size
             if shutil.disk_usage(path.parent).free < estimate + reserve_bytes:
                 raise RuntimeError(
                     "Insufficient authority-volume space for live pages plus reserve"
@@ -126,7 +172,11 @@ def compact(path, *, seconds, reserve_bytes, writers_stopped=False):
                 return 0
 
             db.set_progress_handler(stop, 10000)
-            db.execute("VACUUM INTO ?", (str(target),))
+            if acquisition:
+                _copy_acquisition_live(db, target, stop)
+                state['copy_policy'] = 'FROZEN_SCHEMA3_LIVE_TABLES'
+            else:
+                db.execute("VACUUM INTO ?", (str(target),))
             db.set_progress_handler(None, 0)
             source_schema = db.execute(
                 "SELECT type,name,tbl_name,sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY type,name"
@@ -136,7 +186,7 @@ def compact(path, *, seconds, reserve_bytes, writers_stopped=False):
                 copied.set_progress_handler(stop, 10000)
                 if copied.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                     raise RuntimeError("Target quick_check failed")
-                if (
+                if not acquisition and (
                     copied.execute(
                         "SELECT type,name,tbl_name,sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY type,name"
                     ).fetchall()

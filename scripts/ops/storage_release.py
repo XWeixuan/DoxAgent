@@ -652,6 +652,48 @@ def stop_idle_worker(database, runtime_database, worker_id):
             db.rollback()
 
 
+def guard_lean_backend_image(component, image):
+    """Release-only check: irreversible data handoff forbids legacy binaries."""
+    roles = {'v2-message-collector','v2-message-bus','v2-content-enrichment',
+             'v2-scheduler','v2-api','v2-projector','v2-initialization','v2-control',
+             'v2-site-access','v2-chrome-supervisor'}
+    if component not in roles:
+        return
+    containers = inspect_containers()
+    container = next((c for c in containers if c.get('Config', {}).get('Labels', {}).get('com.docker.compose.service') == component), None)
+    if not container:
+        return
+    site = component in {'v2-site-access','v2-chrome-supervisor'}
+    destination = '/site-data' if site else '/data'
+    mount = next((Path(m['Source']) for m in container.get('Mounts', []) if m.get('Destination') == destination), None)
+    if mount is None:
+        return
+    required = []
+    registry = mount / 'registry/site_strategy.sqlite3'
+    if site and registry.is_file():
+        with contextlib.closing(sqlite3.connect(registry.resolve().as_uri()+'?mode=ro',uri=True,timeout=.2)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='owned_temporary_deadline'").fetchone():
+                if component == 'v2-site-access':
+                    required.append("from doxagent.site_strategy.governance_models import OwnedBrowserTarget; assert 'temporary_deadline_at' in OwnedBrowserTarget.model_fields")
+                else:
+                    required.append("import inspect; from doxagent.site_strategy.chrome_supervisor import ChromeSupervisor; assert {'force','expected_instance_id'} <= inspect.signature(ChromeSupervisor.stop).parameters.keys()")
+    acquisition = mount / 'bus/acquisition.sqlite3'
+    if acquisition.is_file():
+        with contextlib.closing(sqlite3.connect(acquisition.resolve().as_uri()+'?mode=ro',uri=True,timeout=.2)) as db:
+            table = db.execute("SELECT 1 FROM sqlite_master WHERE name='meta'").fetchone()
+            row = db.execute("SELECT value FROM meta WHERE key='schema'").fetchone() if table else None
+            if row and json.loads(row[0]).get('version') == 3:
+                required.append("from doxagent.message_bus_v2.collection_plane.store import consumer_store; from doxagent.message_bus_v2.collection_plane.lean_store import AcquisitionStore; assert AcquisitionStore.schema_version == 3")
+    bus = mount / 'bus/bus.sqlite3'
+    if bus.is_file():
+        with contextlib.closing(sqlite3.connect(bus.resolve().as_uri()+'?mode=ro',uri=True,timeout=.2)) as db:
+            table = db.execute("SELECT 1 FROM sqlite_master WHERE name='live_migrations'").fetchone()
+            if table and db.execute("SELECT 1 FROM live_migrations WHERE name='compact-targets-active'").fetchone():
+                required.append("from doxagent.message_bus_v2.dispatch_store import DispatchStore; from doxagent.content_enrichment.schema import EnrichmentJob; assert 'first_task_at' in EnrichmentJob.model_fields")
+    if required:
+        subprocess.run(['docker','run','--rm','--network','none','--entrypoint','python',image,'-c','; '.join(required)],check=True)
+
+
 def deploy(root, state, manifest):
     """Manifest supplies the actual Compose command, per-service candidate and checks."""
     base_command=manifest['compose_command'];commit=manifest['commit']
@@ -668,6 +710,7 @@ def deploy(root, state, manifest):
     try:
         for component, candidate in components:
             identity=run(['docker','image','inspect','--format','{{.Id}}',candidate['image']])
+            guard_lean_backend_image(component, identity)
             state.setdefault('candidates',[]).append(dict(image=identity,expires=time.time()+48*3600))
             atomic(root/'state.json',state)
             previous=configuration['services'].get(component)
@@ -690,14 +733,13 @@ def deploy(root, state, manifest):
                     # Acquisition-only index migration. Bus/BODY/Runtime keep
                     # serving; never put its table scan into collector startup.
                     subprocess.run([*command,'stop',component],check=True)
-                    migration=("import json,sqlite3;from doxagent.settings import DoxAgentSettings;"
+                    migration=("import sqlite3;from doxagent.settings import DoxAgentSettings;"
                         "from doxagent.message_bus_v2.collection_plane.store import path_for;"
                         "p=path_for(DoxAgentSettings().message_bus_v2_sqlite_path);"
                         "d=sqlite3.connect(p,timeout=1);"
-                        "schema=d.execute(\"SELECT value FROM meta WHERE key='schema'\").fetchone();"
-                        "modern=bool(schema and json.loads(schema[0]).get('version')==3);"
-                        "d.execute(\"CREATE INDEX IF NOT EXISTS cycles_success_exit ON cycles(dispatch_at,run_id) WHERE status='CAPTURED'\") if not modern else None;"
-                        "d.commit();d.close();print('Acquisition release preflight ready')")
+                        "d.execute(\"CREATE INDEX IF NOT EXISTS cycles_success_exit ON cycles(dispatch_at,run_id) WHERE status='CAPTURED'\") "
+                        "if d.execute(\"SELECT 1 FROM sqlite_master WHERE name='cycles'\").fetchone() else None;"
+                        "d.commit();d.close();print('Acquisition expiry schema checked')")
                     subprocess.run([*command,'run','--rm','--no-deps','--entrypoint','python',component,'-c',migration],check=True)
                 if component in {'v2-api','v2-projector','v2-maintenance'}:
                     # Production CLI skips startup mutation; install compatible DDL before readers.
@@ -721,6 +763,7 @@ def deploy(root, state, manifest):
                 for check in candidate.get('checks',[]):subprocess.run(check,check=True)
             except BaseException:
                 if previous is not None:
+                    guard_lean_backend_image(component, previous['image'])
                     configuration['services'][component]=previous;atomic(override,configuration)
                     subprocess.run([*command,'up','-d','--no-deps','--no-build',component],check=True)
                     if component == 'v2-scheduler' and previous != new:

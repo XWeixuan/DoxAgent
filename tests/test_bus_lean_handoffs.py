@@ -125,6 +125,34 @@ def test_retired_shared_members_keep_individual_recovery_seeds(tmp_path):
     new.close()
 
 
+def test_acquisition_compact_copies_all_live_facts_and_exits_raw_proof(tmp_path, monkeypatch):
+    from doxagent.message_bus_v2.collection_plane.lean_migration import migrate
+    from doxagent.message_bus_v2.collection_plane.lean_store import AcquisitionStore
+    from doxagent.message_bus_v2 import lean_maintenance as maintenance
+
+    old, source, _ = old_plane(tmp_path)
+    migrate(old.path, {'shared': source}, writers_stopped=True)
+    with closing(sqlite3.connect(old.path)) as db, db:
+        db.execute("INSERT INTO first_seen(rowid,identity,observed_at) VALUES(-5,'negative-rowid','original-clock')")
+    original = maintenance._copy_acquisition_live
+    monkeypatch.setattr(maintenance, '_copy_acquisition_live', lambda *args: (_ for _ in ()).throw(TimeoutError('interrupted copy')))
+    with pytest.raises(TimeoutError, match='interrupted copy'):
+        maintenance.compact(old.path, seconds=30, reserve_bytes=0, writers_stopped=True)
+    with closing(sqlite3.connect(old.path)) as db:
+        assert db.execute('SELECT 1 FROM units LIMIT 1').fetchone()
+    monkeypatch.setattr(maintenance, '_copy_acquisition_live', original)
+    result = maintenance.compact(old.path, seconds=30, reserve_bytes=0, writers_stopped=True)
+    assert result['copy_policy'] == 'FROZEN_SCHEMA3_LIVE_TABLES'
+    with closing(sqlite3.connect(old.path)) as db:
+        assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='cycles'").fetchone()
+        assert db.execute("SELECT rowid,observed_at FROM first_seen WHERE identity='negative-rowid'").fetchone() == (-5, 'original-clock')
+        assert db.execute('SELECT capture_id FROM capture_inbox').fetchone()[0] == 'pending'
+        assert db.execute('SELECT input_key FROM input_seen').fetchone()[0] == 'exact-input'
+    current = AcquisitionStore(old.path)
+    assert len(current.states()) == 2
+    current.close()
+
+
 def test_missing_shared_checkpoint_never_silently_resets_cursor(tmp_path):
     from doxagent.message_bus_v2.collection_plane.lean_migration import migrate
 
@@ -168,6 +196,28 @@ def test_compaction_recovers_each_durable_rename_boundary(tmp_path, monkeypatch,
         assert (
             db.execute("SELECT seq FROM sqlite_sequence WHERE name='messages'").fetchone()[0] == 3
         )
+
+
+def test_temporary_candidates_use_real_recovery_identity_schema(tmp_path):
+    from doxagent.site_strategy.repository import SiteStrategyRepository
+    from doxagent.site_strategy.governance_repository import GovernanceRepository
+    from doxagent.site_strategy.governance_models import OwnedBrowserTarget
+    from doxagent.site_strategy.target_expiry import candidates
+
+    repo = SiteStrategyRepository(tmp_path / 'site.sqlite3')
+    store = GovernanceRepository(repo)
+    assert candidates(store) == []  # Prepare all owner-kind predicates on real DDL.
+    target = OwnedBrowserTarget(identity_id='identity', browser_instance_id='instance',
+        worker_epoch=1, owner_kind='RECOVERY', owner_ref='recovery', state='LIVE')
+    with repo.transaction() as db:
+        store._write_target(db, target)
+        db.execute('INSERT INTO browser_recoveries VALUES(?,?,?,?,?,?,?)',
+            ('identity','scope','BACKOFF',None,1,json.dumps({'recovery_id':'recovery'}),utc_now().isoformat()))
+    assert candidates(store) == []
+    with repo.transaction() as db:
+        db.execute("UPDATE browser_recoveries SET data_json=?", (json.dumps({'recovery_id':'replacement'}),))
+    assert [t.allocation_id for t in candidates(store)] == [target.allocation_id]
+    repo.close()
 
 
 def test_temporary_deadline_uses_original_scene_and_never_slides():
@@ -459,6 +509,21 @@ def test_existing_bus_compact_activation_is_explicit_and_does_not_emit_negative_
         assert db.execute('SELECT count(*) FROM live_deliveries').fetchone()[0]==0
         assert db.execute('SELECT count(*) FROM live_dispatch_batches').fetchone()[0]==1
     assert compact_targets(repo)['done']
+    repo.close()
+
+
+def test_compatibility_cli_installs_revision_and_reports_actual_backend(tmp_path, monkeypatch, capsys):
+    from tests.test_content_enrichment_hub import _setup
+    from doxagent.message_bus_v2 import lean_migration
+
+    repo, _, _, _ = _setup(tmp_path)
+    with repo.transaction() as db:
+        db.execute('DROP TABLE bus_configuration')
+    monkeypatch.setattr('sys.argv', ['lean_migration', 'install-compat', str(repo.path)])
+    lean_migration.main()
+    assert json.loads(capsys.readouterr().out)['compact_backend_activated'] is True
+    with repo._connect() as db:
+        assert db.execute('SELECT revision FROM bus_configuration WHERE id=1').fetchone()
     repo.close()
 
 
