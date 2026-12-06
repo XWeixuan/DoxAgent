@@ -359,4 +359,3 @@ https://publish-p57963-e462109.adobeaemcloud.com/content/snowflake-site/global/e
 - [probes.jsonl](../artifacts/audits/ir-polling-audit-20261206/probes.jsonl)、[controls.jsonl](../artifacts/audits/ir-polling-audit-20261206/controls.jsonl)：有限原方法出口对照及官网模型证据。`probes`中`direct-httpx`是早期诊断标签；实际POST由原PublicHttp选择curl，不能把该标签当全部请求的传输证明。
 - [post-release-articles.jsonl](../artifacts/audits/ir-polling-audit-20261206/post-release-articles.jsonl)、[body-controls.jsonl](../artifacts/audits/ir-polling-audit-20261206/body-controls.jsonl)：优化后文章工作/交付状态，以及两条缺正文稿的冻结recipe与当前recipe只读对照。
 - `history.py`、`recent.py`、`timeline.py`、`probe.py`、`controls.py`、`body_controls.py`：有限只读取证脚本；未配置定时执行。完整源配置与未裁剪生产DTO留在隔离审计工作树，交付证据摘要不包含凭据。
-
