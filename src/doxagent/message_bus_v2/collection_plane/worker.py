@@ -744,6 +744,8 @@ class Collector:
                 responses = [e for e in attempts if e.get('status_code') is not None]
                 if responses:
                     state['ir_http_status'] = responses[-1]['status_code']
+                elif attempts:
+                    state['ir_http_status'] = None
                 failures = state.get('ir_consecutive_failures',
                     old.get('checkpoint', {}).get('ir_state', {}).get('consecutive_failures', 0))
                 state['ir_consecutive_failures'] = 0 if valid else failures + int(bool(attempts) and reason != 'CANCELLED')

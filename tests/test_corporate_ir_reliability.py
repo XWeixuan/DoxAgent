@@ -64,8 +64,11 @@ class Http:
 
     async def fetch(self,spec,**kwargs):
         self.calls.append((spec,kwargs))
-        status,body,headers=next(self.responses)
+        value=next(self.responses)
         event=request_started('GET',spec.entry_url,admitted=True)
+        if isinstance(value,Exception):
+            raise value
+        status,body,headers=value
         event.update(status_code=status,response_received_at=utc_now().isoformat())
         return Capture(status,spec.entry_url,body,headers,len(body.encode()))
 
@@ -180,6 +183,14 @@ async def test_route_change_releases_only_old_403_cooldown(tmp_path):
     options['ir_spec']=spec.model_copy(update={'parser_parameters':{**spec.parser_parameters,'http_route':'sg-standard-1'}})
     await worker.acquire(*args[:3],options)
     assert len(http.calls)==3 and store.states()[key]['state']['status']=='succeeded'
+
+
+async def test_no_http_response_does_not_reuse_previous_attempts_status_code(tmp_path):
+    http=Http([(403,'denied',{}),TimeoutError('read timed out')])
+    worker,store,args=await plane(tmp_path,'COHR',http)
+    await worker.acquire(*args);await worker.acquire(*args)
+    state=store.states()[(args[1][0].binding_id,args[2])]['state']
+    assert state['last_error_code']=='TimeoutError' and state['ir_http_status'] is None
 
 
 async def test_body_route_precedence_does_not_change_listing_route():
