@@ -1,0 +1,441 @@
+[
+  {
+    "source": "faa_press_releases",
+    "entry": 0,
+    "at": "2026-12-06T14:01:15.148350+00:00",
+    "count": 10,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.faa.gov/newsroom/press_releases",
+      "method": "http_listing",
+      "status": 200,
+      "items": 10,
+      "cache": [
+        {
+          "url": "https://www.faa.gov/newsroom/press_releases",
+          "observed_age_seconds": 0.806,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 14:01:16 GMT",
+            "cache-control": "max-age=0, no-cache, no-store",
+            "last-modified": "Sat, 05 Dec 2026 21:46:00 GMT",
+            "etag": "\"1796507160-gzip\"",
+            "x-cache-hits": "8",
+            "x-drupal-dynamic-cache": "MISS"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "33f679846d914bc0839905cf2cf07681"
+      ]
+    },
+    "seconds": 1.679
+  },
+  {
+    "source": "ain_futureflight",
+    "entry": 0,
+    "at": "2026-12-06T14:01:16.608301+00:00",
+    "count": 20,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.ainonline.com/api/futureflight",
+      "method": "http_listing",
+      "status": 200,
+      "items": 20,
+      "cache": [
+        {
+          "url": "https://www.ainonline.com/api/futureflight",
+          "observed_age_seconds": 0.196,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 14:01:18 GMT",
+            "cache-control": "public, s-maxage=1200, stale-while-revalidate=2400",
+            "cdn-cache-control": "max-age=3600",
+            "etag": "W/\"ovlzwygb8j21bg\"",
+            "cf-cache-status": "DYNAMIC"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "d2587e60e5ad4d9f8e63bea67e28e540"
+      ]
+    },
+    "seconds": 1.598
+  },
+  {
+    "source": "achr_related_newsrooms",
+    "entry": 1,
+    "at": "2026-12-06T14:01:18.206416+00:00",
+    "count": 6,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://wisk.aero/newsroom",
+      "method": "http_listing",
+      "status": 200,
+      "items": 6,
+      "cache": [
+        {
+          "url": "https://wisk.aero/newsroom",
+          "observed_age_seconds": 1.434,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 14:01:17 GMT",
+            "cache-control": "public, max-age=0, must-revalidate",
+            "last-modified": "Wed, 02 Dec 2026 13:37:22 GMT",
+            "etag": "\"b8f8b91fce3553a8203d3616a85b4ca2\""
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "29b1446cff024b11badcfd41b831aa1a"
+      ]
+    },
+    "seconds": 0.243
+  },
+  {
+    "source": "achr_related_newsrooms",
+    "entry": 0,
+    "at": "2026-12-06T14:01:16.827884+00:00",
+    "count": 30,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.insitu.com/wp-json/wp/v2/news?per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+      "method": "http_listing",
+      "status": 200,
+      "items": 30,
+      "cache": [
+        {
+          "url": "https://www.insitu.com/wp-json/wp/v2/news?per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+          "observed_age_seconds": 0.344,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 14:01:21 GMT",
+            "cache-control": "no-store",
+            "x-cache": "Miss from cloudfront"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "c98b82fdd21e42b89d516390c8e8ed06"
+      ]
+    },
+    "seconds": 4.523
+  },
+  {
+    "source": "achr_related_newsrooms",
+    "entry": 3,
+    "at": "2026-12-06T14:01:21.351566+00:00",
+    "count": 30,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.anduril.com/news",
+      "method": "http_listing",
+      "status": 200,
+      "items": 30,
+      "cache": [
+        {
+          "url": "https://ekyoz1varx-dsn.algolia.net/1/indexes/content/query",
+          "observed_age_seconds": 0.571,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 14:01:22 GMT",
+            "cache-control": "no-store"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "b7cb607c0d3d4beaa370b6982d3710a7"
+      ]
+    },
+    "seconds": 1.228
+  },
+  {
+    "source": "achr_related_newsrooms",
+    "entry": 4,
+    "at": "2026-12-06T14:01:22.579646+00:00",
+    "count": 444,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.stellantis.com/en/news/press-releases",
+      "method": "http_listing",
+      "status": 200,
+      "items": 444,
+      "cache": [
+        {
+          "url": "https://www.stellantis.com/en/news/press-releases",
+          "observed_age_seconds": 0.615,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 14:01:22 GMT",
+            "cache-control": "max-age=600",
+            "last-modified": "Fri, 04 Dec 2026 14:23:58 GMT",
+            "etag": "\"14f1af-661cfa07863c1-gzip\""
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "4621963b15b043cf885d44ea96f54955"
+      ]
+    },
+    "seconds": 0.173
+  },
+  {
+    "source": "achr_related_newsrooms",
+    "entry": 2,
+    "at": "2026-12-06T14:01:18.449825+00:00",
+    "count": 21,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.skygrid.com/wp-json/wp/v2/posts?categories=8&per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+      "method": "http_listing",
+      "status": 200,
+      "items": 21,
+      "cache": [
+        {
+          "url": "https://www.skygrid.com/wp-json/wp/v2/posts?categories=8&per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+          "observed_age_seconds": 0.578,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 14:01:23 GMT",
+            "cf-cache-status": "DYNAMIC"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "b2f599625a0f4dddabee458abc232ba0"
+      ]
+    },
+    "seconds": 5.134
+  },
+  {
+    "source": "war_zone_air",
+    "entry": 0,
+    "at": "2026-12-06T14:01:23.584226+00:00",
+    "count": 30,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.twz.com/wp-json/wp/v2/posts?categories=236307&per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+      "method": "http_listing",
+      "status": 200,
+      "items": 30,
+      "cache": [
+        {
+          "url": "https://www.twz.com/wp-json/wp/v2/posts?categories=236307&per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+          "observed_age_seconds": 0.14,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 14:01:24 GMT",
+            "cache-control": "max-age=60",
+            "x-cache": "MISS"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "3a7516cd60a24c1e96074ef942735470"
+      ]
+    },
+    "seconds": 0.562
+  },
+  {
+    "source": "evtol_insights_news",
+    "entry": 0,
+    "at": "2026-12-06T14:01:22.752972+00:00",
+    "count": 30,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://evtolinsights.com/wp-json/wp/v2/posts?categories=2&per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+      "method": "http_listing",
+      "status": 200,
+      "items": 30,
+      "cache": [
+        {
+          "url": "https://evtolinsights.com/wp-json/wp/v2/posts?categories=2&per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+          "observed_age_seconds": 0.507,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 14:01:25 GMT"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "5d4a42cb179d4d97b29ef5ab868fd098"
+      ]
+    },
+    "seconds": 2.759
+  },
+  {
+    "source": "aviationweek_rocketlab",
+    "entry": 0,
+    "at": "2026-12-06T14:01:24.146630+00:00",
+    "count": 25,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://aviationweek.com/term/rocket-lab",
+      "method": "http_listing",
+      "status": 200,
+      "items": 25,
+      "cache": [
+        {
+          "url": "https://aviationweek.com/term/rocket-lab",
+          "observed_age_seconds": 0.595,
+          "age_basis": "age_and_date",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "age": "0",
+            "date": "Sun, 06 Dec 2026 14:01:25 GMT",
+            "cache-control": "must-revalidate, no-cache, private",
+            "x-cache": "MISS",
+            "cf-cache-status": "DYNAMIC"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "b3a9e291d31c44f68491f40c37f1a268"
+      ]
+    },
+    "seconds": 1.458
+  },
+  {
+    "source": "aviationweek_rocketlab",
+    "entry": 1,
+    "at": "2026-12-06T14:01:25.512662+00:00",
+    "count": 25,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://aviationweek.com/taxonomy/term/431",
+      "method": "http_listing",
+      "status": 200,
+      "items": 25,
+      "cache": [
+        {
+          "url": "https://aviationweek.com/taxonomy/term/431",
+          "observed_age_seconds": 0.426,
+          "age_basis": "age_and_date",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "age": "0",
+            "date": "Sun, 06 Dec 2026 14:01:26 GMT",
+            "cache-control": "must-revalidate, no-cache, private",
+            "x-cache": "MISS",
+            "cf-cache-status": "DYNAMIC"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "5fb34eca39464376aeb9e463aac03419"
+      ]
+    },
+    "seconds": 0.924
+  },
+  {
+    "source": "breakingdefense_space",
+    "entry": 0,
+    "at": "2026-12-06T14:01:25.604346+00:00",
+    "count": 13,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://breakingdefense.com/category/space/",
+      "method": "http_listing",
+      "status": 200,
+      "items": 13,
+      "cache": [
+        {
+          "url": "https://breakingdefense.com/category/space/",
+          "observed_age_seconds": 0.864,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 14:01:27 GMT",
+            "cache-control": "no-cache, must-revalidate, max-age=0, no-store, private",
+            "last-modified": "Sun, 06 Dec 2026 14:01:27 GMT",
+            "x-cache": "MISS",
+            "cf-cache-status": "EXPIRED"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "3c51f5f3033d4632ab9e0f34575b51d7"
+      ]
+    },
+    "seconds": 2.267
+  },
+  {
+    "source": "breakingdefense_space",
+    "entry": 1,
+    "at": "2026-12-06T14:01:26.436765+00:00",
+    "count": 12,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://breakingdefense.com/category/air/",
+      "method": "http_listing",
+      "status": 200,
+      "items": 12,
+      "cache": [
+        {
+          "url": "https://breakingdefense.com/category/air/",
+          "observed_age_seconds": 0.179,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 14:01:28 GMT",
+            "cache-control": "no-cache, must-revalidate, max-age=0, no-store, private",
+            "last-modified": "Sun, 06 Dec 2026 14:01:28 GMT",
+            "x-cache": "MISS",
+            "cf-cache-status": "EXPIRED"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "6f15fe5d314845a297f6c707d64dcf80"
+      ]
+    },
+    "seconds": 1.749
+  },
+  {
+    "source": "corporate_ir_press_releases",
+    "endpoint": "achr.press",
+    "at": "2026-12-06T14:01:27.872106+00:00",
+    "status": 200,
+    "headers": {
+      "age": null,
+      "cache-control": "public,max-age=10, stale-if-error=86400, stale-while-revalidate=86400",
+      "date": "Sun, 06 Dec 2026 14:01:28 GMT"
+    },
+    "count": 30
+  }
+]

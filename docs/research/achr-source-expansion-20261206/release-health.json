@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-06T13:59:18.994034+00:00",
+  "roles": {
+    "v2-api": {
+      "running": true,
+      "health": "healthy",
+      "restarts": 0,
+      "commit": "f3d7d0ffc0c01ef321a55bc4f5c4841f4c326d5e",
+      "accepted_image_matches": true,
+      "hash_mismatches": []
+    },
+    "v2-message-collector": {
+      "running": true,
+      "health": "healthy",
+      "restarts": 0,
+      "commit": "f3d7d0ffc0c01ef321a55bc4f5c4841f4c326d5e",
+      "accepted_image_matches": true,
+      "hash_mismatches": []
+    },
+    "v2-message-bus": {
+      "running": true,
+      "health": null,
+      "restarts": 0,
+      "commit": "f3d7d0ffc0c01ef321a55bc4f5c4841f4c326d5e",
+      "accepted_image_matches": true,
+      "hash_mismatches": []
+    },
+    "v2-content-enrichment": {
+      "running": true,
+      "health": null,
+      "restarts": 0,
+      "commit": "f3d7d0ffc0c01ef321a55bc4f5c4841f4c326d5e",
+      "accepted_image_matches": true,
+      "hash_mismatches": []
+    }
+  }
+}

@@ -18,6 +18,15 @@ from doxagent.settings import DoxAgentSettings
 
 TICKERS = ("ACHR",)
 IR = "corporate_ir_press_releases"
+BINDING_PARAMETERS = {
+    "investing_ticker_news": {
+        "listing_url": "https://www.investing.com/equities/archer-aviation-news"
+    },
+    "investorshub_ticker_news": {
+        "listing_url": "https://investorshub.advfn.com/stock-market/NYSE/archer-aviation-ACHR/news",
+        "exchange": "NYSE",
+    },
+}
 REASON = (
     "User-approved ACHR aviation sources and exact subscriptions; preserve RKLB topic ownership"
 )
@@ -81,7 +90,7 @@ def configure(bus, tickers=TICKERS):
                 parameters = (
                     {"endpoint_ids": [s.endpoint_id for s in new if s.owner_ticker == ticker]}
                     if sid == IR
-                    else None
+                    else BINDING_PARAMETERS.get(sid)
                 )
                 ready = bool(terms[ticker])
                 if source.acquisition_mode.value == "massive_distribution":
@@ -96,6 +105,8 @@ def configure(bus, tickers=TICKERS):
                 if not enabled:
                     deferred.append(sid)
                 current = repo.get_binding(ticker + ":" + sid)
+                if current is not None and parameters is not None:
+                    parameters = {**current.source_parameters, **parameters}
                 if current is None:
                     bus.configure_binding(
                         ticker=ticker,

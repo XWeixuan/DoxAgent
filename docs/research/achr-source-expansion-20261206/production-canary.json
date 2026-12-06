@@ -1,0 +1,570 @@
+[
+  {
+    "source": "faa_press_releases",
+    "entry": 0,
+    "at": "2026-12-06T13:59:19.808848+00:00",
+    "count": 10,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.faa.gov/newsroom/press_releases",
+      "method": "http_listing",
+      "status": 200,
+      "items": 10,
+      "cache": [
+        {
+          "url": "https://www.faa.gov/newsroom/press_releases",
+          "observed_age_seconds": 0.262,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 13:59:21 GMT",
+            "cache-control": "max-age=0, no-cache, no-store",
+            "last-modified": "Sat, 05 Dec 2026 21:46:00 GMT",
+            "etag": "\"1796507160-gzip\"",
+            "x-cache-hits": "8",
+            "x-drupal-dynamic-cache": "MISS"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "863f316db3df4fbbaf6c39e2055d2bfb"
+      ]
+    },
+    "seconds": 1.482,
+    "title": "THANKSGIVING TRAVEL RECAP: U.S. Department of Transportation & FAA Safely Manage Record Flight Volume, Reduce Delays",
+    "url": "https://www.faa.gov/newsroom/thanksgiving-travel-recap-us-department-transportation-faa-safely-manage-record-flight",
+    "published_at": "2026-11-30T12:00:00+00:00",
+    "basis": "DATE",
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 1644,
+    "body_method": "technology_public_http",
+    "body_published_at": null
+  },
+  {
+    "source": "achr_related_newsrooms",
+    "entry": 0,
+    "at": "2026-12-06T13:59:22.323677+00:00",
+    "count": 30,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.insitu.com/wp-json/wp/v2/news?per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+      "method": "http_listing",
+      "status": 200,
+      "items": 30,
+      "cache": [
+        {
+          "url": "https://www.insitu.com/wp-json/wp/v2/news?per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+          "observed_age_seconds": 0.124,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 13:59:23 GMT",
+            "cache-control": "no-store",
+            "x-cache": "Miss from cloudfront"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "3f7ad5555101415f9197b408adc4a2b6"
+      ]
+    },
+    "seconds": 0.808,
+    "title": "Archer Closes Acquisition of Boeing’s Wisk, Insitu and SkyGrid, Adding Significant Revenue Generating Operations to Its Business",
+    "url": "https://www.insitu.com/news/archer-closes-acquisition-of-boeings-wisk-insitu-and-skygrid-adding-significant-revenue-generating-operations-to-its-business",
+    "published_at": "2026-12-02T13:32:03+00:00",
+    "basis": "EXACT",
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 6351,
+    "body_method": "technology_public_http",
+    "body_published_at": null
+  },
+  {
+    "source": "achr_related_newsrooms",
+    "entry": 1,
+    "at": "2026-12-06T13:59:23.191813+00:00",
+    "count": 6,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://wisk.aero/newsroom",
+      "method": "http_listing",
+      "status": 200,
+      "items": 6,
+      "cache": [
+        {
+          "url": "https://wisk.aero/newsroom",
+          "observed_age_seconds": 1.412,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 13:59:22 GMT",
+            "cache-control": "public, max-age=0, must-revalidate",
+            "last-modified": "Wed, 02 Dec 2026 13:37:22 GMT",
+            "etag": "\"b8f8b91fce3553a8203d3616a85b4ca2\""
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "6cbf500ef80442c88e46a848e8afa815"
+      ]
+    },
+    "seconds": 0.233,
+    "title": "Archer Closes Acquisition of Boeing’s Wisk, Insitu and SkyGrid, Adding Significant Revenue Generating Operations to Its Business",
+    "url": "https://wisk.aero/newsroom/archer-closes-acquisition-of-boeing’s-wisk-insitu-and-skygrid",
+    "published_at": "2026-12-02T12:00:00+00:00",
+    "basis": "DATE",
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 5410,
+    "body_method": "technology_public_http",
+    "body_published_at": null
+  },
+  {
+    "source": "ain_futureflight",
+    "entry": 0,
+    "at": "2026-12-06T13:59:21.112508+00:00",
+    "count": 20,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.ainonline.com/api/futureflight",
+      "method": "http_listing",
+      "status": 200,
+      "items": 20,
+      "cache": [
+        {
+          "url": "https://www.ainonline.com/api/futureflight",
+          "observed_age_seconds": 0.463,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 13:59:22 GMT",
+            "cache-control": "public, s-maxage=1200, stale-while-revalidate=2400",
+            "cdn-cache-control": "max-age=3600",
+            "etag": "W/\"ovlzwygb8j21bg\"",
+            "cf-cache-status": "DYNAMIC"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "44b2d2778e614edfa41dff90b5f30bdc"
+      ]
+    },
+    "seconds": 1.358,
+    "title": "Archer Closes Wisk Deal, Making Boeing Top Shareholder",
+    "url": "https://www.ainonline.com/aviation-news/futureflight/2026-12-03/archer-closes-wisk-deal-making-boeing-top-shareholder",
+    "published_at": "2026-12-03T12:00:00+00:00",
+    "basis": "DATE",
+    "body_outcome": "UNAVAILABLE",
+    "body_reason": "subscription_required",
+    "body_chars": 0,
+    "body_method": "technology_public_http",
+    "body_published_at": "2026-12-03T16:41:13+00:00"
+  },
+  {
+    "source": "achr_related_newsrooms",
+    "entry": 3,
+    "at": "2026-12-06T13:59:24.334919+00:00",
+    "count": 30,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.anduril.com/news",
+      "method": "http_listing",
+      "status": 200,
+      "items": 30,
+      "cache": [
+        {
+          "url": "https://ekyoz1varx-dsn.algolia.net/1/indexes/content/query",
+          "observed_age_seconds": 0.689,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 13:59:25 GMT",
+            "cache-control": "no-store"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "0205d1aa43b943b2a6e558d2c3682a67"
+      ]
+    },
+    "seconds": 1.359,
+    "title": "Anduril to Deliver Mesh Network for Space C2",
+    "url": "https://www.anduril.com/news/anduril-to-deliver-mesh-network-for-space-c2",
+    "published_at": "2026-12-03T12:00:00+00:00",
+    "basis": "DATE",
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 3421,
+    "body_method": "anduril_public_ssg",
+    "body_published_at": null
+  },
+  {
+    "source": "achr_related_newsrooms",
+    "entry": 4,
+    "at": "2026-12-06T13:59:26.038402+00:00",
+    "count": 444,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.stellantis.com/en/news/press-releases",
+      "method": "http_listing",
+      "status": 200,
+      "items": 444,
+      "cache": [
+        {
+          "url": "https://www.stellantis.com/en/news/press-releases",
+          "observed_age_seconds": 0.301,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 13:59:26 GMT",
+            "cache-control": "max-age=600",
+            "last-modified": "Fri, 04 Dec 2026 14:23:58 GMT",
+            "etag": "\"14f1af-661cfa07863c1-gzip\""
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "dea1d0c8f3404bcead48aadc71dca368"
+      ]
+    },
+    "seconds": 0.441,
+    "title": "MEDIA ADVISORY: Maserati to Unveil Strategic Product Plan on December 10",
+    "url": "https://www.stellantis.com/en/news/press-releases/2026/november/maserati-to-unveil-strategic-product-plan-on-december-10",
+    "published_at": "2026-11-25T12:00:00+00:00",
+    "basis": "DATE",
+    "body_outcome": "SHORT_FULL",
+    "body_reason": null,
+    "body_chars": 407,
+    "body_method": "technology_public_http",
+    "body_published_at": null
+  },
+  {
+    "source": "achr_related_newsrooms",
+    "entry": 2,
+    "at": "2026-12-06T13:59:23.537310+00:00",
+    "count": 21,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.skygrid.com/wp-json/wp/v2/posts?categories=8&per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+      "method": "http_listing",
+      "status": 200,
+      "items": 21,
+      "cache": [
+        {
+          "url": "https://www.skygrid.com/wp-json/wp/v2/posts?categories=8&per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+          "observed_age_seconds": 0.852,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 13:59:28 GMT",
+            "cf-cache-status": "DYNAMIC"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "8f5b388b656e45a49295c5b4e115c50c"
+      ]
+    },
+    "seconds": 5.318,
+    "title": "Archer Closes Acquisition of Boeing’s Wisk, Insitu and SkyGrid, Adding Significant Revenue Generating Operations to Its Business",
+    "url": "https://www.skygrid.com/archer-closes-acquisition-of-boeings-wisk-insitu-and-skygrid-adding-significant-revenue-generating-operations-to-its-business/",
+    "published_at": "2026-12-02T07:00:02+00:00",
+    "basis": "EXACT",
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 5389,
+    "body_method": "technology_public_http",
+    "body_published_at": "2026-12-02T07:00:02+00:00"
+  },
+  {
+    "source": "evtol_insights_news",
+    "entry": 0,
+    "at": "2026-12-06T13:59:26.687838+00:00",
+    "count": 30,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://evtolinsights.com/wp-json/wp/v2/posts?categories=2&per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+      "method": "http_listing",
+      "status": 200,
+      "items": 30,
+      "cache": [
+        {
+          "url": "https://evtolinsights.com/wp-json/wp/v2/posts?categories=2&per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+          "observed_age_seconds": 0.887,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 13:59:28 GMT"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "5114159461c9472d817bc0e55560adf0"
+      ]
+    },
+    "seconds": 2.205,
+    "title": "Elroy Air Completes SPAC Merger and Raises $175m to Fund Chaparral Production",
+    "url": "https://evtolinsights.com/elroy-air-completes-spac-merger-and-raises-175m-to-fund-chaparral-production/",
+    "published_at": "2026-12-04T10:43:56+00:00",
+    "basis": "EXACT",
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 2163,
+    "body_method": "technology_public_http",
+    "body_published_at": "2026-12-04T10:43:56+00:00"
+  },
+  {
+    "source": "war_zone_air",
+    "entry": 0,
+    "at": "2026-12-06T13:59:29.483045+00:00",
+    "count": 30,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://www.twz.com/wp-json/wp/v2/posts?categories=236307&per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+      "method": "http_listing",
+      "status": 200,
+      "items": 30,
+      "cache": [
+        {
+          "url": "https://www.twz.com/wp-json/wp/v2/posts?categories=236307&per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,excerpt",
+          "observed_age_seconds": 0.059,
+          "age_basis": "date_only",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "date": "Sun, 06 Dec 2026 13:59:30 GMT",
+            "cache-control": "max-age=60",
+            "x-cache": "EXPIRED"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "ec95bcbb670d490488e30f3774d09085"
+      ]
+    },
+    "seconds": 0.581,
+    "title": "F-16 Pilot Rescued By Drone Boat After Jet Crashes In Strait Of Hormuz (Updated)",
+    "url": "https://www.twz.com/air/f-16-pilot-rescued-by-drone-boat-after-jet-crashes-in-strait-of-hormuz",
+    "published_at": "2026-12-05T07:20:10+00:00",
+    "basis": "EXACT",
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 6053,
+    "body_method": "technology_public_http",
+    "body_published_at": "2026-12-05T02:20:10-05:00"
+  },
+  {
+    "source": "aviationweek_rocketlab",
+    "entry": 1,
+    "at": "2026-12-06T13:59:30.129886+00:00",
+    "count": 25,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://aviationweek.com/taxonomy/term/431",
+      "method": "http_listing",
+      "status": 200,
+      "items": 25,
+      "cache": [
+        {
+          "url": "https://aviationweek.com/taxonomy/term/431",
+          "observed_age_seconds": 0.806,
+          "age_basis": "age_and_date",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "age": "0",
+            "date": "Sun, 06 Dec 2026 13:59:31 GMT",
+            "cache-control": "must-revalidate, no-cache, private",
+            "x-cache": "MISS",
+            "cf-cache-status": "DYNAMIC"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "c75a722e36c046eca5f282d4413bc0c2"
+      ]
+    },
+    "seconds": 1.685,
+    "title": "Archer To Cut 20% Of Workforce Following Boeing Acquisitions",
+    "url": "https://aviationweek.com/aerospace/advanced-air-mobility/archer-cut-20-workforce-following-boeing-acquisitions",
+    "published_at": "2026-12-04T18:25:55+00:00",
+    "basis": "EXACT",
+    "body_outcome": "PARTIAL",
+    "body_reason": "subscription_required",
+    "body_chars": 0,
+    "body_method": "defense_public_http",
+    "body_published_at": "2026-12-04T18:25:55+00:00"
+  },
+  {
+    "source": "breakingdefense_space",
+    "entry": 0,
+    "at": "2026-12-06T13:59:33.473953+00:00",
+    "count": 13,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://breakingdefense.com/category/space/",
+      "method": "http_listing",
+      "status": 200,
+      "items": 13,
+      "cache": [
+        {
+          "url": "https://breakingdefense.com/category/space/",
+          "observed_age_seconds": 251.0,
+          "age_basis": "age_and_date",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [
+            "public_listing_stale_cache_age:251.0"
+          ],
+          "headers": {
+            "age": "251",
+            "date": "Sun, 06 Dec 2026 13:59:34 GMT",
+            "cache-control": "no-cache, must-revalidate, max-age=0, no-store, private",
+            "last-modified": "Sun, 06 Dec 2026 13:55:22 GMT",
+            "x-cache": "MISS",
+            "cf-cache-status": "HIT"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "32c18124e08f4aa1aaf8328ad105193d"
+      ]
+    },
+    "seconds": 0.787,
+    "title": "China tested a space-based interceptor: Report",
+    "url": "https://breakingdefense.com/2026/12/china-tested-a-space-based-interceptor-report/",
+    "published_at": "2026-12-06T13:59:33.473953+00:00",
+    "basis": "UNKNOWN_FIRST_SEEN",
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 4301,
+    "body_method": "defense_public_http",
+    "body_published_at": "2026-12-04T15:06:30-05:00"
+  },
+  {
+    "source": "aviationweek_rocketlab",
+    "entry": 0,
+    "at": "2026-12-06T13:59:29.697874+00:00",
+    "count": 25,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://aviationweek.com/term/rocket-lab",
+      "method": "http_listing",
+      "status": 200,
+      "items": 25,
+      "cache": [
+        {
+          "url": "https://aviationweek.com/term/rocket-lab",
+          "observed_age_seconds": 0.933,
+          "age_basis": "age_and_date",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [],
+          "headers": {
+            "age": "0",
+            "date": "Sun, 06 Dec 2026 13:59:31 GMT",
+            "cache-control": "must-revalidate, no-cache, private",
+            "x-cache": "MISS",
+            "cf-cache-status": "DYNAMIC"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "c4923e69de284fa7a912fecbd873c18f"
+      ]
+    },
+    "seconds": 2.245,
+    "title": "Startup Parallax Space Looks To Offer Turnkey Sat Constellations",
+    "url": "https://aviationweek.com/space/satellites/startup-parallax-space-looks-offer-turnkey-sat-constellations",
+    "published_at": "2026-12-05T02:32:14+00:00",
+    "basis": "EXACT",
+    "body_outcome": "PARTIAL",
+    "body_reason": "subscription_required",
+    "body_chars": 0,
+    "body_method": "defense_public_http",
+    "body_published_at": "2026-12-05T02:32:14+00:00"
+  },
+  {
+    "source": "breakingdefense_space",
+    "entry": 1,
+    "at": "2026-12-06T13:59:35.052864+00:00",
+    "count": 12,
+    "failures": [],
+    "acquisition": {
+      "listing_url": "https://breakingdefense.com/category/air/",
+      "method": "http_listing",
+      "status": 200,
+      "items": 12,
+      "cache": [
+        {
+          "url": "https://breakingdefense.com/category/air/",
+          "observed_age_seconds": 253.0,
+          "age_basis": "age_and_date",
+          "max_age_seconds": 120,
+          "diagnostic_only": true,
+          "diagnostic_warnings": [
+            "public_listing_stale_cache_age:253.0"
+          ],
+          "headers": {
+            "age": "253",
+            "date": "Sun, 06 Dec 2026 13:59:35 GMT",
+            "cache-control": "no-cache, must-revalidate, max-age=0, no-store, private",
+            "last-modified": "Sun, 06 Dec 2026 13:55:21 GMT",
+            "x-cache": "MISS",
+            "cf-cache-status": "HIT"
+          }
+        }
+      ],
+      "validated_request_ids": [
+        "71b1aba0b3e84116a6af44b539f173e2"
+      ]
+    },
+    "seconds": 0.258,
+    "title": "Air Force, DIU pick seven contenders to replace Reaper in MMA program",
+    "url": "https://breakingdefense.com/2026/12/air-force-diu-pick-seven-contenders-to-replace-reaper-in-mma-program/",
+    "published_at": "2026-12-06T13:59:35.052864+00:00",
+    "basis": "UNKNOWN_FIRST_SEEN",
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 3452,
+    "body_method": "defense_public_http",
+    "body_published_at": "2026-12-05T15:20:15-05:00"
+  },
+  {
+    "source": "corporate_ir_press_releases",
+    "endpoint": "achr.press",
+    "at": "2026-12-06T13:59:35.384516+00:00",
+    "status": 200,
+    "headers": {
+      "age": null,
+      "cache-control": "public,max-age=10, stale-if-error=86400, stale-while-revalidate=86400",
+      "date": "Sun, 06 Dec 2026 13:59:36 GMT"
+    },
+    "count": 30,
+    "title": "Archer Closes Acquisition of Boeing’s Wisk, Insitu and SkyGrid, Adding Significant Revenue Generating Operations to Its Business",
+    "url": "https://investors.archer.com/news/news-details/2026/Archer-Closes-Acquisition-of-Boeings-Wisk-Insitu-and-SkyGrid-Adding-Significant-Revenue-Generating-Operations-to-Its-Business/default.aspx",
+    "basis": "DATE",
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 5517
+  }
+]

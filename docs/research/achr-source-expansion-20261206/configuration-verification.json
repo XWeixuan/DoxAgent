@@ -1,0 +1,215 @@
+{
+  "ticker": "ACHR",
+  "state": "NOT_STARTED",
+  "terms_configured": false,
+  "bindings": [
+    {
+      "source": "access_newswire_massive",
+      "enabled": false,
+      "interval": 30
+    },
+    {
+      "source": "achr_related_newsrooms",
+      "enabled": true,
+      "interval": 20
+    },
+    {
+      "source": "ain_futureflight",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "army_news_releases",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "aviationweek_rocketlab",
+      "enabled": true,
+      "interval": 20
+    },
+    {
+      "source": "barrons_ticker_news",
+      "enabled": true,
+      "interval": 20
+    },
+    {
+      "source": "benzinga_news",
+      "enabled": true,
+      "interval": 15
+    },
+    {
+      "source": "bloomberg_massive",
+      "enabled": false,
+      "interval": 30
+    },
+    {
+      "source": "breakingdefense_space",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "businesswire_massive",
+      "enabled": false,
+      "interval": 30
+    },
+    {
+      "source": "corporate_ir_press_releases",
+      "enabled": true,
+      "interval": 20,
+      "endpoint_ids": [
+        "achr.press"
+      ]
+    },
+    {
+      "source": "darpa_news",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "defensescoop_drones",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "dod_contracts",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "dod_releases",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "evtol_insights_news",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "faa_press_releases",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "financial_times_massive",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "finnhub_company_news",
+      "enabled": true,
+      "interval": 30
+    },
+    {
+      "source": "globenewswire_massive",
+      "enabled": false,
+      "interval": 30
+    },
+    {
+      "source": "google_news_search_rss",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "ibkr_news",
+      "enabled": true,
+      "interval": 20
+    },
+    {
+      "source": "investing_ticker_news",
+      "enabled": true,
+      "interval": 30,
+      "listing_url": "https://www.investing.com/equities/archer-aviation-news"
+    },
+    {
+      "source": "investorshub_ticker_news",
+      "enabled": true,
+      "interval": 30,
+      "listing_url": "https://investorshub.advfn.com/stock-market/NYSE/archer-aviation-ACHR/news"
+    },
+    {
+      "source": "prnewswire_massive",
+      "enabled": false,
+      "interval": 30
+    },
+    {
+      "source": "reuters_site_search",
+      "enabled": false,
+      "interval": 60
+    },
+    {
+      "source": "sec_edgar",
+      "enabled": true,
+      "interval": 10
+    },
+    {
+      "source": "shephard_uncrewed",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "the_information_massive",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "thefly_ticker_news",
+      "enabled": true,
+      "interval": 30
+    },
+    {
+      "source": "tmx_newsfile_massive",
+      "enabled": false,
+      "interval": 30
+    },
+    {
+      "source": "war_zone_air",
+      "enabled": false,
+      "interval": 20
+    },
+    {
+      "source": "x_official_posts",
+      "enabled": true,
+      "interval": 60
+    },
+    {
+      "source": "yahoo_finance_news",
+      "enabled": true,
+      "interval": 30
+    }
+  ],
+  "approved_missing": [],
+  "ir_endpoints": [
+    {
+      "endpoint_id": "achr.press",
+      "owner_ticker": "ACHR",
+      "display_name": "Archer IR press releases",
+      "entry_url": "https://investors.archer.com/feed/PressRelease.svc/GetPressReleaseList?LanguageId=1&bodyType=0&pressReleaseDateFilter=1&categoryId=00000000-0000-0000-0000-000000000000&year=-1&pageNumber=0&pageSize=30&includeTags=true",
+      "method": "json",
+      "parser_ref": "q4",
+      "parser_parameters": {
+        "http_route": "us-standard-5",
+        "publication_date_only": true,
+        "include_revision": true
+      },
+      "allowed_article_hosts": [
+        "investors.archer.com"
+      ],
+      "fallback_urls": [],
+      "date_timezone": "America/New_York",
+      "enabled": true,
+      "target_interval_seconds": 5,
+      "revision": 1
+    }
+  ],
+  "aw_units": {
+    "RKLB": [
+      "https://aviationweek.com/term/rocket-lab"
+    ],
+    "ACHR": [
+      "https://aviationweek.com/taxonomy/term/431"
+    ]
+  },
+  "other_ir_endpoints_unchanged": true
+}

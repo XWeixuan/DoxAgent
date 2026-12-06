@@ -1,0 +1,34 @@
+[
+  {
+    "source": "ain_futureflight",
+    "html_items": 20,
+    "native_items": 20,
+    "intersection": 20,
+    "html_only": [],
+    "native_only": []
+  },
+  {
+    "source": "insitu",
+    "native_count": 30,
+    "newest": "https://www.insitu.com/news/archer-closes-acquisition-of-boeings-wisk-insitu-and-skygrid-adding-significant-revenue-generating-operations-to-its-business",
+    "native_newest_present_in_page": true
+  },
+  {
+    "source": "skygrid",
+    "native_count": 23,
+    "newest": "https://www.skygrid.com/archer-closes-acquisition-of-boeings-wisk-insitu-and-skygrid-adding-significant-revenue-generating-operations-to-its-business/",
+    "native_newest_present_in_page": true
+  },
+  {
+    "source": "evtol",
+    "native_count": 30,
+    "newest": "https://evtolinsights.com/elroy-air-completes-spac-merger-and-raises-175m-to-fund-chaparral-production/",
+    "native_newest_present_in_page": true
+  },
+  {
+    "source": "twz",
+    "native_count": 30,
+    "newest": "https://www.twz.com/air/f-16-pilot-rescued-by-drone-boat-after-jet-crashes-in-strait-of-hormuz",
+    "native_newest_present_in_page": true
+  }
+]
