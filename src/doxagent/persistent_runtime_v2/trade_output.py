@@ -189,6 +189,14 @@ class TradeOutputService:
                 )
             return "CANDIDATE"
         day = release_day or case.trading_date
+        market_day = case.market_trade_date if selection_id is None else None
+        market = None
+        if market_day:
+            from doxagent.market_clock import MarketClock
+            from .calendar import MarketCalendar
+            from types import SimpleNamespace
+            calendar_store = SimpleNamespace(get=self.journal.get, set=lambda *args: None)
+            market = MarketClock(MarketCalendar(calendar_store))
         identity = f"trade:{selection_id or case.case_id}"
         with self.journal.transaction() if db is None else nullcontext(db) as db:
             assert_write_lease(db)
@@ -225,9 +233,12 @@ class TradeOutputService:
                     (identity, encode(analysis)),
                 )
                 return reason
-            expired = (case.trade_expired and selection_id is None) or (
-                semantic_day(self.journal.clock()) != day
-            )
+            wrong_day = (
+                market.closed_cycle(prepared_at) is not None
+                or market.trading_date(prepared_at) != market_day
+                or prepared_at >= market.expires_at(market_day)
+            ) if market else semantic_day(prepared_at) != day
+            expired = (case.trade_expired and selection_id is None) or wrong_day
             status = disposition_override or ("EXPIRED_SEMANTIC_DAY" if expired else "READY")
             if (
                 status == "READY"
@@ -344,7 +355,8 @@ class TradeOutputService:
                 "case_id": case.case_id,
                 "selection_id": selection_id,
                 "release_semantic_day": day.isoformat(),
-                "expires_at": expires_at(day).isoformat(),
+                "expires_at": (market.expires_at(market_day) if market else expires_at(day)).isoformat(),
+                **({"market_trade_date": market_day.isoformat(), "time_semantics_version": 3} if market_day else {}),
                 "status": status,
                 "trade": trade.model_dump(mode="json"),
                 "submitted": False,

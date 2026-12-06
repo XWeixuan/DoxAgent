@@ -3755,3 +3755,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-06 ACHR 航空国防行业源：新增 FAA、AIN FutureFlight、ACHR 五家指定企业新闻室集合、eVTOL Insights News、The War Zone Air 五个外部源，全部采用现有 HTTP/原生接口与20秒独立FEED调度，不新增浏览器。Aviation Week保留原ID并按RKLB/ACHR隔离专题；Breaking Defense扩展Space/Air两个HTTP单元；原企业IR聚合追加ACHR官方Q4 JSON端点、5秒目标周期，保留其他IR配置。Anduril使用官网实际公开搜索接口并读取原生完整文章；Stellantis按AEM正文范围合并并排除公司模板，已验证完整短稿可用现有complete标记保留URL结尾；不把付费预览当正文。Archer原生时钟互相矛盾时保留日精度并记录修订版本。同步目录简介和ACHR精确订阅预配置，保留词表/初始化状态与RKLB绑定。
 
 2026-12-06 ACHR 生产交付复核：四个相关服务发布f3d7d0ffc，34个绑定同步到现有初始化候选；缺词的21个绑定等待后续词表，未启动ticker。补齐Investing与InvestorsHub的ACHR页面定位；Wisk不把日期零点升级为精确时刻。14个入口生产列表及复查均有效，首篇正文11个FULL/SHORT_FULL、3个订阅受限，真实新稿端到端延迟尚无样本验收；详见docs/achr-aviation-source-expansion-and-release-20261206.md。
+
+2026-12-07 — 23h/Sweep 开发第一批（尚未发布）：新增独立市场时钟与动态长休市/DST/维护边界计算；新轻量实时 Case 使用市场交易日决定意图期限，保留历史/FULL 与 ET02 统计；新增 EARLY/SMART 路由和 WhatIf/实单共享会话参数；Selection 明确 Sol High/Web Search、两提示词各一次，并支持固定 freeze+600s 绝对 deadline，拒绝超时结果。独立分支 codex/sweep-235；六小时接收、阶段化休市 Case、周期事实可见性与开市放行仍待后续集成，未启用半套新周期。

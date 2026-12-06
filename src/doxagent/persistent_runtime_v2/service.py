@@ -604,8 +604,16 @@ class PersistentRuntimeV2Service:
             source.snapshot.ticker,
             trading_date,
         )
+        market_day = None
+        if light and mode == "REALTIME" and self.journal:
+            from doxagent.market_clock import MarketClock
+            from .calendar import MarketCalendar
+            market = MarketClock(MarketCalendar(self.journal))
+            market_day = market.trading_date(created)
+            trade_expired = market.trading_date(source.message_bus_event_time) < market_day
         case = RuntimeCase(
-            time_semantics_version=2,
+            time_semantics_version=3 if market_day else 2,
+            market_trade_date=market_day,
             runtime_mode=mode,
             sweep_id=sweep_id,
             closed_cycle_id=closed_cycle_id,

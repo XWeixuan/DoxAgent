@@ -597,6 +597,7 @@ class RuntimeCase(RuntimeV2Model):
     first_round_tags: list[FirstRoundTag] = Field(default_factory=list)
     completed_at: datetime | None = None
     time_semantics_version: int = 1
+    market_trade_date: date | None = None
     runtime_mode: Literal["REALTIME", "CLOSED"] = "REALTIME"
     sweep_id: str | None = None
     closed_cycle_id: str | None = None

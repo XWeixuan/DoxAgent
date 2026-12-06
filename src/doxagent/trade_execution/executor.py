@@ -700,7 +700,7 @@ class Executor:
         )
         session = self.sessions.classify(now, contract)
         if session == "CLOSED":
-            alternate = "OVERNIGHT" if venue == "SMART" else "SMART"
+            alternate = "EARLY" if venue == "SMART" else "SMART"
             try:
                 other = await asyncio.to_thread(
                     broker.contract, job.get("traded_ticker", job["ticker"]), alternate

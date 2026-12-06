@@ -23,6 +23,7 @@ from doxagent.running_mode import RunningMode
 from .schema import RuntimeVersionPin, TradeRecord, strict_json_schema
 from .trade_output import TradeOutputService
 from .worker_receipts import ReceiptWorker
+from .selection_clock import deadline as selection_deadline, expired as selection_expired
 
 
 class SelectionResult(BaseModel):
@@ -69,7 +70,8 @@ class WeekendSelection:
             if current and any(c.get("trade", {}).get("running_mode", "FULL") != current.running_mode for c in candidates):
                 raise ValueError("selection running mode changed")
         day = date.fromisoformat(task["inputs"]["day"])
-        expired = semantic_day(self.journal.clock()) != day
+        expired = (selection_expired(task, self.journal.clock()) if selection_deadline(task)
+                   else semantic_day(self.journal.clock()) != day)
         result = task["receipt"].get("selection_result")
         if not result and (expired or not candidates):
             result = SelectionResult(
@@ -144,6 +146,9 @@ class WeekendSelection:
                 result = (await self.judge(payload)).model_dump()
             else:
                 result = (await self._judge(task, payload)).model_dump()
+        if selection_expired(task, self.journal.clock()):
+            expired = True
+            result = SelectionResult(selection_id=task["id"], candidate_id=None, reason="EXPIRED").model_dump()
         parsed = SelectionResult.model_validate(result)
         if parsed.selection_id != task["id"] or (
             parsed.candidate_id is not None
@@ -223,13 +228,21 @@ class WeekendSelection:
                     / ('weekend_sweep.md' if (Path(self.settings.persistent_runtime_v2_w3_prompt_root) / 'trade.md').is_file() else "skills/weekend_sweep.md")
                 ).read_text(encoding="utf-8")
             self.journal.checkpoint(task, skill=prompt)
+        trade_prompt = task["receipt"].get("trade_prompt")
+        if trade_prompt is None:
+            execution = self.journal.get("execution", "active")
+            assets = self.runtime.execution_bundles.get(execution)["assets"] if execution else {}
+            trade_prompt = assets.get("w3/trade.md")
+            if not trade_prompt:
+                raise ValueError("Selection requires frozen production trade.md")
+            self.journal.checkpoint(task, trade_prompt=trade_prompt)
         worker = HttpCodexWorkerClient(
             self.settings.codex_worker_base_url,
             self.settings.codex_worker_bearer_token,
             capability_secret=self.settings.codex_capability_secret,
         )
         try:
-            await worker.write_text(run_id, "AGENTS.md", prompt)
+            await worker.write_text(run_id, "AGENTS.md", "")
             await worker.write_text(run_id, "context/selection.json", encode(payload))
             job = await ReceiptWorker(
                 worker, self.journal, task["id"], control_epoch=task["inputs"].get("control_epoch")
@@ -243,16 +256,24 @@ class WeekendSelection:
                     agent_role=CodexPersistentRuntimeAgentRole.W3,
                     attempt_id="selection",
                     cutoff_at=datetime.fromisoformat(task["due_at"]),
-                    prompt=f"{prompt}\nRead context/selection.json. selection_id={task['id']}",
+                    prompt=(f"{prompt}\n\n{trade_prompt}\n\n"
+                            "Selection phase: evaluate only the supplied frozen candidates. "
+                            "Return the SelectionResult schema, not a new trade decision. "
+                            "Do not invent a candidate or change a direction. "
+                            f"Frozen input: {encode(payload)}"),
                     output_schema=strict_json_schema(SelectionResult.model_json_schema()),
-                    model=self.settings.persistent_runtime_v2_w3_model,
+                    model="gpt-6.2-sol",
                     model_provider=self.settings.codex_model_provider,
-                    effort=self.settings.persistent_runtime_v2_w3_reasoning_effort,
+                    effort="high",
+                    task_phase="selection",
+                    w3_harness_profile="w3-lean-v2",
+                    web_search_mode="live",
                     read_only=True,
                     data_mcp_enabled=False,
                     allow_subagents=False,
                     max_subagents=0,
                     timeout_seconds=self.settings.persistent_runtime_v2_w3_timeout_seconds,
+                    deadline_at=selection_deadline(task),
                 )
             )
             if job.status != "succeeded" or not job.final_response:

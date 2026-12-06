@@ -533,7 +533,9 @@ class IbkrSession:
         order.account, order.orderRef = attempt["account"], attempt["order_ref"]
         order.action, order.orderType = attempt["side"], attempt["order_type"]
         order.totalQuantity = Decimal(attempt["quantity"])
-        order.tif, order.outsideRth, order.transmit = "DAY", attempt["session"] != "RTH", True
+        from .order_session import apply_order_session
+        apply_order_session(order, attempt["session"], attempt["contract"])
+        order.transmit = True
         if attempt["limit_price"] is not None:
             order.lmtPrice = float(attempt["limit_price"])
         self.app.placeOrder(attempt["order_id"], self._contract_object(attempt["contract"]), order)
@@ -574,7 +576,8 @@ class IbkrSession:
         if order_type == "LMT":
             order.lmtPrice = float(price)
         order.totalQuantity, order.whatIf = Decimal(quantity), True
-        order.tif, order.outsideRth = "DAY", session != "RTH"
+        from .order_session import apply_order_session
+        apply_order_session(order, session, contract)
         request = {"event": threading.Event(), "rows": [], "error": None}
         self.requests[order_id] = request
         self.preview_ids.add(order_id)
