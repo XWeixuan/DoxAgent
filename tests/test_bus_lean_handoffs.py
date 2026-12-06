@@ -512,6 +512,21 @@ def test_existing_bus_compact_activation_is_explicit_and_does_not_emit_negative_
     repo.close()
 
 
+def test_compatibility_cli_installs_revision_and_reports_actual_backend(tmp_path, monkeypatch, capsys):
+    from tests.test_content_enrichment_hub import _setup
+    from doxagent.message_bus_v2 import lean_migration
+
+    repo, _, _, _ = _setup(tmp_path)
+    with repo.transaction() as db:
+        db.execute('DROP TABLE bus_configuration')
+    monkeypatch.setattr('sys.argv', ['lean_migration', 'install-compat', str(repo.path)])
+    lean_migration.main()
+    assert json.loads(capsys.readouterr().out)['compact_backend_activated'] is True
+    with repo._connect() as db:
+        assert db.execute('SELECT revision FROM bus_configuration WHERE id=1').fetchone()
+    repo.close()
+
+
 def test_target_migration_keyset_advances_past_retained_hot_rows(tmp_path):
     from tests.test_content_enrichment_hub import _setup, _message
     from doxagent.message_bus_v2.live import LiveQueue

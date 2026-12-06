@@ -328,7 +328,9 @@ def main():
         install_revision(repo)
         LiveRepository(repo).install()
         SourceOutbox(repo.path,'bus').migrate()
-        result={'installed_read_compatibility':True,'compact_backend_activated':False}
+        with repo._connect() as db:
+            active = bool(db.execute("SELECT 1 FROM live_migrations WHERE name='compact-targets-active'").fetchone())
+        result={'installed_read_compatibility':True,'compact_backend_activated':active}
     elif args.command == "body":
         result = migrate_body(
             repo,
