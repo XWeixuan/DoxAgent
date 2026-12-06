@@ -240,18 +240,11 @@ async def test_startup_migrates_valid_outage_work_and_retires_only_old_rechecks(
         apply=True,
         reason="test",
     )
-    result = await cleanup.run()
-    assert result["migrate_valid_continuation"] == 1
-    assert result["retire_legacy_recheck"] == result["retire_expired_legacy"] == 1
+    with pytest.raises(ValueError, match='Bulk startup retirement removed'):
+        await cleanup.run()
     with repo._connect() as db:
-        row = db.execute("SELECT first_seen_at,due_at FROM live_articles").fetchone()
-        assert row[0] == captured.isoformat() and row[1] > utc_now().isoformat()
-        assert not db.execute(
-            "SELECT 1 FROM content_enrichment_jobs WHERE status IN ('queued','running','retry_wait')"
-        ).fetchone()
-        assert db.execute(
-            "SELECT 1 FROM live_migrations WHERE name='legacy-body-complete'"
-        ).fetchone()
+        assert db.execute("SELECT count(*) FROM content_enrichment_jobs WHERE status='queued'").fetchone()[0] == 3
+    cleanup.repo.close()
 
 
 def test_live_immutable_load_reuses_files_but_does_not_share_mutable_metadata(
@@ -344,7 +337,7 @@ async def test_startup_accepts_persisted_delta_once_without_fetching(tmp_path):
     from doxagent.message_bus_v2.lean_startup import StartupCleanup
     from tests.test_message_collection_plane import setup_plane
 
-    repo, _, collector, adapter, store = setup_plane(tmp_path)
+    repo, bus, collector, adapter, store = setup_plane(tmp_path)
     await collector.refresh(seeds=True)
     await collector.acquire(*next(iter(collector.desired.values())))
     assert len(store.pending()) == 1
@@ -357,14 +350,15 @@ async def test_startup_accepts_persisted_delta_once_without_fetching(tmp_path):
         apply=True,
         reason="test",
     )
-    result = await cleanup.run()
-    assert result["accept_valid_persisted_delta"] == 1 and adapter.calls == 1
-    assert not store.pending()
-    with repo._connect() as db:
-        assert db.execute("SELECT count(*) FROM live_articles").fetchone()[0] == 1
-    await cleanup.run()
-    with repo._connect() as db:
-        assert db.execute("SELECT count(*) FROM live_articles").fetchone()[0] == 1
+    # Normal Bridge is the single input owner; the obsolete cleanup cannot race it.
+    with pytest.raises(ValueError, match='Bulk startup retirement removed'):
+        await cleanup.run()
+    from doxagent.message_bus_v2.collection_plane.bridge import CaptureBridge
+    bridge = CaptureBridge(bus, store=store)
+    # Use the original test Bus, preserving its admission and source setup.
+    assert await bridge.once() == 1 and adapter.calls == 1
+    assert await bridge.once() == 0
+    cleanup.repo.close()
 
 
 async def test_budget_exhaustion_does_not_launch_cold_browser_failover(recovery_setup, monkeypatch):

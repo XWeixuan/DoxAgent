@@ -346,7 +346,7 @@ class Worker:
                         for r in records
                         if r["allocation_id"] == command.get("allocation_id")
                         and r["target_id"] == command["target_id"]
-                        and r["owner_kind"] in {"CHALLENGE", "LOGIN"}
+                        and r["owner_kind"] in {"CHALLENGE", "LOGIN", "RECOVERY"}
                     ),
                     None,
                 )
@@ -355,7 +355,8 @@ class Worker:
                 await self.event(
                     "state", {"allocation_id": owned["allocation_id"], "state": "CLOSE_PENDING"}
                 )
-                await entry.cdp.send("Target.closeTarget", {"targetId": command["target_id"]})
+                from .targets import close_native_target
+                await close_native_target(entry.cdp, command["target_id"])
                 await self.event(
                     "state", {"allocation_id": owned["allocation_id"], "state": "CLOSED"}
                 )
@@ -425,6 +426,8 @@ class Worker:
                 limit=(command.get("snapshot", {}).get("identity", {}).get("access", {}).get("max_concurrency", configured_limit)),
             ):
                 waited_ms = int((time.monotonic()-queued_at)*1000)
+                if command["action"] == "execute" and command.get("request",{}).get("execution_budget_ms") is not None:
+                    command = {**command,"request":{**command["request"],"remaining_budget_ms":max(1,command["request"]["remaining_budget_ms"]-waited_ms)}}
                 result = await self.dispatch(command)
                 if command["action"] == "execute" and isinstance(result, dict) and "status_code" in result:
                     result.setdefault("stage_timings", {})["worker_command_wait_ms"] = waited_ms

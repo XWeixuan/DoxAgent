@@ -59,6 +59,8 @@ class IdentityWorkerManager:
         self.workers = {}
         self.epochs = {}
         self._locks = {}
+        self.restarting = set()
+        self.normal_pages = {}
         self.owner = TargetOwner(repository)
         self._snapshot_cache = {}
         self._fingerprints = {}
@@ -127,6 +129,8 @@ class IdentityWorkerManager:
         return result
 
     async def ensure(self, identity, egress):
+        if identity.identity_id in self.restarting:
+            raise IdentityOperationError('RUNTIME_UNAVAILABLE', 'identity_instance_restarting')
         # All controller commands, including LOGIN/recovery, pass this point.
         # A cold Profile needs an active slot before it may open Chrome.
         if identity.owner_scope_id == 'source:investing_ticker_news':
@@ -139,6 +143,8 @@ class IdentityWorkerManager:
             raise IdentityOperationError("RUNTIME_UNAVAILABLE","identity_configuration_changed_requires_drain")
         lock = self._locks.setdefault(identity.identity_id, asyncio.Lock())
         async with lock:
+            if identity.identity_id in self.restarting:
+                raise IdentityOperationError('RUNTIME_UNAVAILABLE', 'identity_instance_restarting')
             key = (identity.revision, egress.egress_id, egress.generation)
             cached = self._fingerprints.get(identity.identity_id)
             if cached is None or cached[0] != key:
@@ -435,10 +441,17 @@ class IdentityWorkerManager:
                         wait_ms = int((time.monotonic()-waited_at)*1000)
                         from .storage import registry_io
                         snapshot=await registry_io(self.snapshot,identity,egress)
+                        if action == "execute" and payload.get("request",{}).get("execution_budget_ms") is not None:
+                            payload = {**payload,"request":{**payload["request"],"remaining_budget_ms":max(1,min(payload["request"]["remaining_budget_ms"],int((deadline-time.monotonic())*1000)))}}
                         value = await self._roundtrip(handle,action,
                             {**payload, **({'snapshot':snapshot} if snapshot is not handle.snapshot else {})},
                             timeout=deadline-time.monotonic())
                         handle.snapshot = snapshot
+                        if (action == 'execute' and payload.get('request', {}).get('purpose') == 'CRAWLER'
+                                and isinstance(value, dict) and value.get('status_code', 0) in range(200, 400)
+                                and not value.get('reason') and not value.get('recovery_id')):
+                            # One last normal page recipe per identity, only in memory.
+                            self.normal_pages[identity.identity_id] = payload
                         if action == "execute" and isinstance(value,dict) and "status_code" in value:
                             value.setdefault("stage_timings",{})["worker_wait_ms"] = wait_ms
                         return value
@@ -477,8 +490,8 @@ class IdentityWorkerManager:
             except (OSError, StopIteration):
                 continue
 
-    async def graceful_drain_managed(self, identity, *, timeout=10, allow_maintenance=False):
-        stopped = await self._drain_managed(identity, timeout=timeout, allow_maintenance=allow_maintenance)
+    async def graceful_drain_managed(self, identity, *, timeout=10, allow_maintenance=False, force=False):
+        stopped = await self._drain_managed(identity, timeout=timeout, allow_maintenance=allow_maintenance, force=force)
         if stopped:
             self.clear_pending(identity.identity_id)
         return stopped
@@ -488,11 +501,11 @@ class IdentityWorkerManager:
             if owner == identity_id:
                 self.pending_targets.pop(allocation, None)
 
-    async def _drain_managed(self, identity, *, timeout=10, allow_maintenance=False):
+    async def _drain_managed(self, identity, *, timeout=10, allow_maintenance=False, force=False):
         """Only a recorded app-owned native PID may receive graceful SIGTERM."""
         from .recovery_policy import public_identity
         if os.name != "posix" or (
-            self.owner.store.current_challenge(identity.identity_id) and not public_identity(identity)
+            not force and self.owner.store.current_challenge(identity.identity_id) and not public_identity(identity)
         ):
             return False
         profile = self.repository.get_profile(identity.profile_id)
@@ -510,20 +523,41 @@ class IdentityWorkerManager:
                 # A never-started cold profile is already stopped. A live but
                 # unrecorded writer remains unknown and must not be signalled.
                 return not profile_browser_processes(directory)
-            live = process_record(recorded["pid"])
-            if not live:
-                return True
+            from .supervisor_state import finish_owned_children
+            live = process_record(recorded['pid'])
+            if not live or live['start_time'] != recorded['start_time']:
+                return await finish_owned_children(manifest.get('pending_children',[]),force=force)
             if (
                 live["start_time"] != recorded["start_time"]
                 or f"--user-data-dir={directory}" not in live["arguments"]
             ):
                 return False
+            from .supervisor_state import owned_process_tree, finish_owned_children
+            children = { (r['pid'],r['start_time']):r for r in (*manifest.get('pending_children',[]),*owned_process_tree(live['pid'])) }
+            children = list(children.values())
+            from doxagent.v2_read.maintenance import atomic_json
+            manifest.update(stopping=True,pending_children=children)
+            atomic_json(directory/'doxagent-profile-manifest.json',manifest)
             os.kill(live["pid"], signal.SIGTERM)
             deadline = time.monotonic() + timeout
             while time.monotonic() < deadline:
-                if not process_record(live["pid"]):
-                    return True
+                current = process_record(live['pid'])
+                if not current or current['start_time'] != live['start_time']:
+                    return await finish_owned_children(children, force=force)
                 await asyncio.sleep(0.1)
+            if force:
+                current = process_record(live['pid'])
+                if current and (current['start_time'] != live['start_time']
+                        or f'--user-data-dir={directory}' not in current['arguments']):
+                    return False
+                if current:
+                    os.kill(live['pid'], signal.SIGKILL)
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline:
+                    current = process_record(live['pid'])
+                    if not current or current['start_time'] != live['start_time']:
+                        return await finish_owned_children(children, force=True)
+                    await asyncio.sleep(.1)
         except FileNotFoundError:
             from .runtime import profile_browser_processes
 
@@ -553,9 +587,12 @@ class IdentityWorkerManager:
                 handle.process.terminate()  # Python controller only, not native Chrome.
                 done, _ = await asyncio.wait({waited}, timeout=2)
                 if not done:
-                    handle.quarantined = True
-                    handle.stage = "QUARANTINED"
-                    raise RuntimeError("identity_controller_shutdown_unconfirmed")
+                    handle.process.kill()
+                    done, _ = await asyncio.wait({waited}, timeout=2)
+                    if not done:
+                        handle.quarantined = True
+                        handle.stage = 'QUARANTINED'
+                        raise RuntimeError('identity_controller_shutdown_unconfirmed')
         if handle.reader_task:
             handle.reader_task.cancel()
         if handle.node_pid and handle.node_start_time and os.name == "posix":
@@ -574,9 +611,19 @@ class IdentityWorkerManager:
                     break
                 await asyncio.sleep(0.05)
             else:
-                handle.quarantined = True
-                handle.stage = "QUARANTINED"
-                raise RuntimeError("identity_node_shutdown_unconfirmed")
+                current = process_record(handle.node_pid)
+                if current and current['start_time'] == handle.node_start_time:
+                    os.kill(handle.node_pid, signal.SIGKILL)
+                deadline = time.monotonic() + 2
+                while time.monotonic() < deadline:
+                    current = process_record(handle.node_pid)
+                    if not current or current['start_time'] != handle.node_start_time:
+                        break
+                    await asyncio.sleep(.05)
+                else:
+                    handle.quarantined = True
+                    handle.stage = 'QUARANTINED'
+                    raise RuntimeError('identity_node_shutdown_unconfirmed')
         if self.workers.get(identity_id) is handle:
             self.workers.pop(identity_id, None)
 

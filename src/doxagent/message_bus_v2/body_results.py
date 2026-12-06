@@ -81,7 +81,7 @@ class ArticleBodyResults:
             if (self.compatible(value, message, source_id) and value.get('language', '') == language
                     and value.get('outcome') in {'FULL', 'SHORT_FULL'} and value.get('content')
                     and (new_discovery or (hint in value.get('verified_hints', {}).values()
-                    and value.get('next_check_at', '') > utc_now().isoformat()))):
+                    and hint in value.get('verified_hints', {}).values()))):
                 return value
         return None
 
@@ -172,7 +172,7 @@ class ArticleBodyResults:
                 "eligible": not message.metadata.get("body_not_applicable", False),
                 "pending_hint": hint,
                 "check_seq": 0,
-                "next_check_at": now.isoformat(),
+                "next_check_at": None,
             }
             if known_article:
                 result["first_observed_at"] = min(result["first_observed_at"], known_article.first_seen_at.isoformat())
@@ -237,7 +237,7 @@ class ArticleBodyResults:
                     checked_at=now.isoformat(),
                     first_observed_at=min(first, result["first_observed_at"]),
                     legacy_result=True,
-                    next_check_at=(now + timedelta(minutes=30)).isoformat(),
+                    next_check_at=None,
                     check_pending=False,
                     final_url=old["url"],
                     diagnostics={"outcome": completion.get("outcome") or "FULL"},
@@ -273,8 +273,7 @@ class ArticleBodyResults:
             and result.get("content")
             and not short_subscription_preview(result['content'])
             and verified_hint == update_hint(message)
-            and (not self.repository.body_recheck_enabled
-                 or result.get("next_check_at", "") > (now or utc_now()).isoformat())
+
         )
 
     def schedule(self, message, source_id: str, *, now=None, known_article=None) -> tuple[dict, str]:
@@ -298,11 +297,10 @@ class ArticleBodyResults:
             )
             if self.reusable(result, comparable, now):
                 return result, "reuse"
-            due = result.get("next_check_at", "") <= now.isoformat()
-            if result.get("scheduled_hint") != hint or (due and not result.get("check_pending")):
+            if result.get('scheduled_hint') != hint:
                 result["check_seq"] += 1
                 result["scheduled_hint"] = hint
-                result["check_pending"] = True
+                result["check_pending"] = False
                 self._save(db, result)
             return result, (
                 "recheck"
@@ -405,9 +403,7 @@ class ArticleBodyResults:
                 fetch_owner=None,
                 lease_until=None,
                 check_pending=False,
-                next_check_at=(
-                    now + timedelta(seconds=1800 if extracted.succeeded else min(1800,60*2**min(5,max(0,result.get('check_seq',1)-1))))
-                ).isoformat(),
+                next_check_at=None,
             )
             self._save(db, result)
             return result
@@ -432,7 +428,7 @@ class ArticleBodyResults:
                 result["fetch_key"],
                 result["first_observed_at"],
                 result["status"],
-                result["next_check_at"],
+                result.get("next_check_at") or "",
                 self.repository.content.encode(result),
             ),
         )

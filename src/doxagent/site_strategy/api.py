@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -405,10 +405,30 @@ def create_app(
     )
     async def execute(
         request: AccessRequest,
+        http_request: Request,
         x_site_access_protocol: Annotated[str | None, Header()] = None,
         x_site_access_capture_metadata: Annotated[str | None, Header()] = None,
     ):
-        result = await service.execute(request)
+        processing = asyncio.create_task(service.execute(request))
+        async def disconnected():
+            while (await http_request.receive())['type'] != 'http.disconnect':
+                pass
+        watcher = asyncio.create_task(disconnected())
+        try:
+            done, _ = await asyncio.wait({processing, watcher}, return_when=asyncio.FIRST_COMPLETED)
+            if processing not in done:
+                processing.cancel()
+                await asyncio.wait({processing}, timeout=5)
+                raise asyncio.CancelledError()
+            result = processing.result()
+        finally:
+            watcher.cancel()
+            await asyncio.gather(watcher, return_exceptions=True)
+            if not processing.done():
+                processing.cancel()
+                await asyncio.wait({processing}, timeout=5)
+            if processing.done() and not processing.cancelled():
+                processing.exception()
         excluded = (
             set()
             if x_site_access_protocol in {"2", "3"}
@@ -435,7 +455,7 @@ def create_app(
 
     @app.get("/v1/maintenance/inventory", dependencies=[Depends(admin)])
     async def maintenance_inventory():
-        return maintenance.snapshot
+        return await maintenance.inventory()
 
     @app.post("/v1/maintenance/operations", status_code=202, dependencies=[Depends(admin)])
     async def maintenance_submit(command: MaintenanceCommand):

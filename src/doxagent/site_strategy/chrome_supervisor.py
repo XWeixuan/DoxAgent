@@ -18,7 +18,7 @@ import signal
 import socket
 import time
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, cast
 from uuid import uuid4
@@ -49,6 +49,8 @@ class ChromeInstance:
     websocket_url: str
     controller_id: str
     controller_epoch: int = 0
+    stopping: bool = False
+    pending_children: list = field(default_factory=list)
 
 
 class ChromeSupervisor:
@@ -124,6 +126,8 @@ class ChromeSupervisor:
             "controller_id": instance.controller_id,
             "controller_epoch": instance.controller_epoch,
             "chrome": process_record(instance.chrome.pid),
+            "stopping": instance.stopping,
+            "pending_children": instance.pending_children,
             "xvfb": process_record(instance.xvfb.pid),
             "vnc": process_record(instance.vnc.pid),
         }
@@ -162,6 +166,31 @@ class ChromeSupervisor:
                 port = int(data["port"])
                 if not self.port_start <= port <= self.port_end:
                     raise RuntimeError("instance_manifest_port_mismatch")
+                if data.get('stopping'):
+                    from .supervisor_state import finish_owned_children
+                    profile_lock = OwnerFileLock(self.profile_root / '.profile-locks' / f'{identity.profile_id}.lock')
+                    profile_lock.acquire()
+                    original = data.get('chrome')
+                    current = process_record(original['pid']) if original else None
+                    if current and current['start_time'] == original['start_time']:
+                        chrome = validated_process(original, required_arguments=[f'--user-data-dir={directory}',
+                            f'--remote-debugging-port={port}', f'--proxy-server={egress.endpoint}'])
+                        chrome.send_signal(signal.SIGKILL)
+                        await asyncio.wait_for(chrome.wait(), timeout=5)
+                    if not await finish_owned_children(data.get('pending_children', []), force=True):
+                        raise RuntimeError('chrome_native_children_shutdown_unconfirmed')
+                    for key, arguments in (('xvfb', [f":{data['display_number']}"]), ('vnc', [str(data['vnc_port'])])):
+                        recorded = data.get(key)
+                        current = process_record(recorded['pid']) if recorded else None
+                        if current and current['start_time'] == recorded['start_time']:
+                            process = validated_process(recorded, required_arguments=arguments)
+                            process.send_signal(signal.SIGKILL)
+                            await asyncio.wait_for(process.wait(), timeout=3)
+                    self._clear_runtime_singletons(directory)
+                    profile_lock.release()
+                    profile_lock = None
+                    path.unlink()
+                    continue
                 chrome = validated_process(
                     data["chrome"],
                     required_arguments=[
@@ -191,7 +220,14 @@ class ChromeSupervisor:
                     vnc = (
                         MissingProcess()
                     )  # A dead Viewer must not invalidate live Chrome ownership.
-                websocket_url = await self._wait_for_cdp(port, chrome)
+                try:
+                    websocket_url = await self._wait_for_cdp(port, chrome)
+                except RuntimeError as exc:
+                    if str(exc) != 'chrome_cdp_start_timeout':
+                        raise
+                    # Process/Profile ownership is already proved. Keep the native
+                    # instance addressable for accurate stop even with dead CDP.
+                    websocket_url = data['websocket_url']
                 if websocket_url != data["websocket_url"]:
                     raise RuntimeError("instance_manifest_cdp_mismatch")
                 profile_lock = OwnerFileLock(
@@ -309,7 +345,8 @@ class ChromeSupervisor:
                 raise RuntimeError("controller_owner_mismatch")
             return {
                 "stopped": await self.stop(
-                    identity_id, reason=str(request.get("reason") or "admin")
+                    identity_id, reason=str(request.get("reason") or "admin"),
+                    expected_instance_id=request.get("expected_instance_id"), force=bool(request.get("force", False))
                 )
             }
         if command == "release_controller":
@@ -556,21 +593,45 @@ class ChromeSupervisor:
             self._persist_instance(instance)
             return instance
 
-    async def stop(self, identity_id: str, *, reason: str) -> bool:
+    async def stop(self, identity_id: str, *, reason: str, expected_instance_id=None, force=False) -> bool:
         lock = self._locks.setdefault(identity_id, asyncio.Lock())
         async with lock:
-            instance = self._instances.pop(identity_id, None)
+            instance = self._instances.get(identity_id)
             if instance is None:
                 return False
+            if expected_instance_id and instance.instance_id != expected_instance_id:
+                return False
+            self._instances.pop(identity_id)
+            from .supervisor_state import owned_process_tree, finish_owned_children
+            children = instance.pending_children or (owned_process_tree(instance.chrome.pid) if instance.chrome.pid else [])
+            instance.pending_children = children
+            instance.stopping = True
+            self._persist_instance(instance)
             if instance.chrome.returncode is None:
                 instance.chrome.send_signal(signal.SIGTERM)
                 try:
                     await asyncio.wait_for(instance.chrome.wait(), timeout=20)
                 except TimeoutError as exc:
-                    # Do not unlock an uncertain writer. Operator recovery is explicit.
-                    self._instances[identity_id] = instance
-                    raise RuntimeError("chrome_unclean_shutdown") from exc
-            await self._finalize(instance)
+                    if not force:
+                        self._instances[identity_id] = instance
+                        raise RuntimeError('chrome_unclean_shutdown') from exc
+                    # The process object/manifest owns this root. Never signal a PID
+                    # selected only by profile name or broad process group.
+                    current = process_record(instance.chrome.pid)
+                    profile = (self.profile_root / instance.identity.profile_id).resolve()
+                    if current and f'--user-data-dir={profile}' not in current['arguments']:
+                        self._instances[identity_id] = instance
+                        raise RuntimeError('chrome_process_profile_mismatch')
+                    instance.chrome.send_signal(signal.SIGKILL)
+                    try:
+                        await asyncio.wait_for(instance.chrome.wait(), timeout=5)
+                    except BaseException:
+                        self._instances[identity_id] = instance
+                        raise
+            if not await finish_owned_children(children, force=force):
+                self._instances[identity_id] = instance
+                raise RuntimeError('chrome_native_children_shutdown_unconfirmed')
+            await self._finalize(instance, maintain_cache=not force)
             self._record_exit(instance, reason)
             (self.manifest_root / f"{identity_id}.json").unlink(missing_ok=True)
             return True
@@ -596,19 +657,20 @@ class ChromeSupervisor:
                 old.unlink(missing_ok=True)
         logging.getLogger(__name__).info("CHROME_STOPPED %s", json.dumps(record))
 
-    async def _finalize(self, instance: ChromeInstance) -> None:
-        if instance.vnc.returncode is None:
-            instance.vnc.terminate()
-            with contextlib.suppress(Exception):
-                await asyncio.wait_for(instance.vnc.wait(), timeout=5)
-        if instance.xvfb.returncode is None:
-            instance.xvfb.terminate()
-            with contextlib.suppress(Exception):
-                await asyncio.wait_for(instance.xvfb.wait(), timeout=5)
+    async def _finalize(self, instance: ChromeInstance, *, maintain_cache=True) -> None:
+        for process in (instance.vnc, instance.xvfb):
+            if process.returncode is None:
+                process.terminate()
+                try:
+                    await asyncio.wait_for(process.wait(), timeout=5)
+                except TimeoutError:
+                    process.send_signal(signal.SIGKILL)
+                    await asyncio.wait_for(process.wait(), timeout=3)
         self._clear_runtime_singletons(self.profile_root / instance.identity.profile_id)
         instance.profile_lock.release()
         from .resource_gc import maintain_profile
-
+        if not maintain_cache:
+            return
         self.resource_metrics[instance.identity.identity_id] = await asyncio.to_thread(
             maintain_profile, self.profile_root, instance.identity.profile_id, allow_cache=True
         )

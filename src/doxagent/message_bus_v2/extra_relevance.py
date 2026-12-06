@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 from .monitoring_terms import L2Language, validate_rule_map
-from .relevance import _match, _normalize
+from .relevance import PreparedText, _match, _normalize
 
 if TYPE_CHECKING:
     from .schema import JsonObject, RawMessageInput, TickerSourceBinding
@@ -26,7 +26,7 @@ def validate_extra(value: JsonObject) -> JsonObject:
     return rules.model_dump(mode="json")
 
 
-def extra_allows(binding: TickerSourceBinding, message: RawMessageInput) -> bool:
+def extra_allows(binding: TickerSourceBinding, message: RawMessageInput, *, prepared=None, rules_cache=None) -> bool:
     if binding.extra_relevance is None:
         return True
     endings = {
@@ -35,15 +35,24 @@ def extra_allows(binding: TickerSourceBinding, message: RawMessageInput) -> bool
         "tomshardware_rss": r"If you.re looking for more[^.]{0,40}savings|Download the Tom.s Hardware app|Follow Tom.s Hardware on Google News",
         "quantum_zeitgeist": r"See today.s quantum computing news on Quantum Zeitgeist",
     }
-    ending = endings.get(binding.source_id)
-    if ending:
-        # Clean only this optional gate's view, once. Keep original publication
-        # content and first-layer regex/model inputs unchanged.
-        message = SimpleNamespace(title=message.title, **{
-            field: re.split(ending, _normalize(getattr(message, field)), maxsplit=1, flags=re.I)[0]
-            for field in ("summary", "body")
-        })
-    rules = L2Language.model_validate(binding.extra_relevance)
+    view = prepared.get(binding.source_id) if prepared is not None else None
+    if view is None:
+        ending = endings.get(binding.source_id)
+        if ending:
+            # This cropped view is exclusive to the optional second gate.
+            message = SimpleNamespace(title=message.title, **{
+                field: re.split(ending, _normalize(getattr(message, field)), maxsplit=1, flags=re.I)[0]
+                for field in ('summary','body')})
+        view = PreparedText(message)
+        if prepared is not None:
+            prepared[binding.source_id] = view
+    message = view
+    key=(binding.binding_id,binding.version)
+    rules = rules_cache.get(key) if rules_cache is not None else None
+    if rules is None:
+        rules = L2Language.model_validate(binding.extra_relevance)
+        if rules_cache is not None:
+            rules_cache[key] = rules
     # A timeout must never turn a negative condition into a successful exclusion check.
     # Propagate it to the existing delivery retry path; do not publish or call a model here.
     for group in rules.groups:

@@ -30,7 +30,7 @@ class BusOrchestration:
     async def run_once(self, scheduler: Any, *, collect=True) -> list[Any]:
         now = self.journal.clock()
         worker = getattr(scheduler, 'distribution_worker', None)
-        if worker is not None and hasattr(worker, 'start'):
+        if worker is not None and getattr(scheduler.service, 'live_queue', None) is None and hasattr(worker, 'start'):
             worker.start()
         if not collect:
             sweeps=await self._journal_call(self.journal.tasks,kind='SWEEP',active_only=True)
@@ -528,6 +528,8 @@ class BusOrchestration:
         if (getattr(scheduler.service,'live_queue',None) is not None
                 and not task['receipt'].get('distribution_run_id')):
             return await self._live_distribution_source(scheduler,task,source,binding,context,start,cutoff)
+        if scheduler.distribution_worker is not None:
+            scheduler.distribution_worker.start()  # Only a real frozen legacy entry wakes it.
         receipt = task["receipt"]
         if not receipt.get("poll_done"):
             result = await asyncio.wait_for(
@@ -538,6 +540,7 @@ class BusOrchestration:
                     window_start=start,
                     window_cutoff=cutoff,
                     admission_context=context,
+                    legacy_run_id=task["receipt"].get("distribution_run_id"),
                 ),
                 timeout=600,
             )

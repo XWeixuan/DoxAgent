@@ -116,33 +116,13 @@ async def close_original_document(client, identity, session, target):
         parsed = urlsplit(endpoint)
         if parsed.scheme != "ws" or parsed.hostname != "127.0.0.1":
             raise RuntimeError("untrusted_original_document_endpoint")
-        from websockets.asyncio.client import connect
-
-        async with connect(endpoint, max_size=2 * 1024 * 1024, close_timeout=1) as ws:
-            await ws.send(json.dumps({"id": 1, "method": "Target.getTargets"}))
-            while True:
-                result = json.loads(await ws.recv())
-                if result.get("id") == 1:
-                    break
-            if result.get("error"):
-                raise RuntimeError("original_document_unavailable")
-            if not any(t["targetId"] == session.target_id for t in result["result"]["targetInfos"]):
-                return
-            await ws.send(
-                json.dumps(
-                    {
-                        "id": 2,
-                        "method": "Target.closeTarget",
-                        "params": {"targetId": session.target_id},
-                    }
-                )
-            )
-            while True:
-                result = json.loads(await ws.recv())
-                if result.get("id") == 2:
-                    break
-            if result.get("error") or not result.get("result", {}).get("success"):
-                raise RuntimeError("original_document_close_pending")
+        from .runtime import _RawBrowserCDP
+        from .targets import close_native_target
+        cdp = _RawBrowserCDP(endpoint)
+        try:
+            await close_native_target(cdp, session.target_id)
+        finally:
+            await cdp.close()
 
 
 async def present_original_document(client, identity, session, target):

@@ -95,7 +95,7 @@ def test_closed_batch_queue_wait_does_not_spend_first_fetch_budget(tmp_path):
     job = EnrichmentJob(job_id="closed-budget", intake_key="closed-budget", poll_run_id="test", source=source, binding=binding, message=message, created_at=created, not_before=created, deadline_at=created + timedelta(seconds=180))
     repository.enqueue_enrichment_job(job)
     claimed = repository.claim_enrichment_jobs(limit=1, now=now)[0]
-    assert claimed.deadline_at == now + timedelta(seconds=180)
+    assert claimed.deadline_at == created + timedelta(seconds=180)
     assert claimed.created_at == created
     assert claimed.message.admission_context == message.admission_context
     repository.requeue_enrichment_job(claimed.model_copy(update={"status": EnrichmentJobStatus.RETRY_WAIT, "not_before": now}))
@@ -451,7 +451,7 @@ async def test_storage_deferral_preserves_content_retry_budget_and_deadline(tmp_
     queued = repository.list_enrichment_jobs()[0]
     assert queued.attempt_count == 0
     assert queued.budget_started_at is not None
-    assert queued.deadline_at == queued.budget_started_at + timedelta(seconds=180)
+    assert queued.deadline_at == initial.first_task_at + timedelta(seconds=180)
     assert queued.created_at == initial.created_at
     assert queued.not_before > initial.not_before
     assert repository.list_raw(ticker="MU") == []
@@ -587,12 +587,11 @@ async def test_independent_recheck_updates_original_without_republication(tmp_pa
     key=repo.list_enrichment_jobs(include_terminal=True)[0].body_result_key
     value=results.get(key);value['next_check_at']=(utc_now()-timedelta(seconds=1)).isoformat()
     with repo.transaction() as db:results._save(db,value)
-    assert enqueue_due(repo)==1
     assert enqueue_due(repo)==0
     await hub.run_once()
-    assert extractor.calls==2
+    assert extractor.calls==1
     assert repo.latest_stream_offset('MU')==offset
-    assert repo.get_raw(raw.raw_message_id).body.startswith('Updated complete article')
+    assert repo.get_raw(raw.raw_message_id).body.startswith('Initial complete article')
 
 
 @pytest.mark.parametrize('delay',[None,0,75])
@@ -656,7 +655,7 @@ def test_failed_input_receipt_only_skips_inside_existing_retry_window(tmp_path):
     repo.requeue_enrichment_job(job.model_copy(update={'status':EnrichmentJobStatus.FAILED}))
     policy=f'{bus.enrichment_pipeline_version}:{source.version}:{binding.version}'
     assert repo.reuse_unchanged_observation(message,binding,policy,now+timedelta(seconds=1))
-    assert not repo.reuse_unchanged_observation(message,binding,policy,now+timedelta(hours=1))
+    assert repo.reuse_unchanged_observation(message,binding,policy,now+timedelta(hours=1))
     sweep=message.model_copy(update={'admission_context':AdmissionContext(mode='CLOSED_SWEEP',sweep_id='s',source_task_id='t',window_start=now-timedelta(days=1),cutoff=now)})
     assert not repo.reuse_unchanged_observation(sweep,binding,policy,now+timedelta(seconds=1))
     assert repo.latest_stream_offset(binding.ticker) == 0
@@ -679,4 +678,4 @@ def test_foreground_body_claim_skips_recheck_backlog_through_partial_index(tmp_p
     assert repo.claim_enrichment_jobs(limit=8,now=now+timedelta(seconds=1),allow_rechecks=False)==[]
     monkeypatch.setattr(repo,'transaction',original)
     claimed=repo.claim_enrichment_jobs(limit=8,now=now+timedelta(seconds=1),allow_rechecks=True)
-    assert len(claimed)==1 and claimed[0].job_id==job.job_id
+    assert claimed == []  # No compatibility switch can re-enable historical rechecks.

@@ -475,6 +475,7 @@ class DistributionRepository:
                             self.bus.observe_input(message,ticker=target["binding"]["ticker"],
                                 source_id=source.source_id,identity_key=identity_key_for(source.source_id,message),now=utc_now())
                     intake_key = sha256_text(canonical_json(["distribution", article_id]))
+                    task_at=utc_now()
                     job = EnrichmentJob(
                         job_id="enrich-" + intake_key,
                         intake_key=intake_key,
@@ -484,8 +485,10 @@ class DistributionRepository:
                         owner_kind="distribution_article",
                         article_id=article_id,
                         message=message,
-                        created_at=utc_now(),
-                        deadline_at=utc_now() + timedelta(seconds=deadline_seconds),
+                        first_task_at=task_at,
+                        created_at=task_at,
+                        deadline_at=task_at + timedelta(seconds=180),
+                        fetch_budget_seconds=90,
                         pipeline_version=pipeline_version,
                         body_result_key=body_result["fetch_key"],
                         work_kind="new_article" if work_kind == "reuse" else work_kind,
@@ -614,6 +617,15 @@ class DistributionRepository:
             decisions = db.execute("SELECT 1 FROM distribution_jev_continuations WHERE state='PENDING' "
                 "OR (state='RUNNING' AND lease_until<=?) LIMIT 1", (now,)).fetchone()
         return bool(deliveries), bool(decisions)
+
+    def next_work_at(self):
+        with self.bus._connect() as db:
+            row = db.execute("SELECT min(at) FROM (SELECT min(coalesce(d.lease_until,?)) at FROM distribution_deliveries d "
+                "JOIN distribution_runs r USING(run_id) WHERE r.status NOT IN ('EXPIRED','ABANDONED') "
+                "AND d.state IN ('PENDING','RUNNING') UNION ALL "
+                "SELECT min(CASE WHEN state='PENDING' THEN ? ELSE lease_until END) FROM distribution_jev_continuations "
+                "WHERE state IN ('PENDING','RUNNING'))", (utc_now().isoformat(), utc_now().isoformat())).fetchone()
+        return row[0] if row else None
 
     def finish_decisions(self, identity, token):
         with self.bus.transaction() as db:

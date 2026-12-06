@@ -64,7 +64,7 @@ def test_terms_revision_language_and_search_plans(tmp_path) -> None:
     reuters = repository.get_source("reuters_site_search")
     google = repository.get_source("google_news_search_rss")
     assert reuters is not None and google is not None
-    assert len(build_query_plan(reuters, found[1], found[0]).queries) == 3
+    assert len(build_query_plan(reuters, found[1], found[0]).queries) == 1
     assert len(build_query_plan(google, found[1], found[0]).queries) == 1
 
 

@@ -17,13 +17,22 @@ def _normalize(value: str | None) -> str:
     return " ".join(unicodedata.normalize("NFC", value or "").split())
 
 
-def _match(term: L2Term, message: RawMessageInput, *, strict: bool = False) -> bool:
-    parts = {
-        "title": _normalize(message.title),
-        "summary": _normalize(message.summary),
-        "body": _normalize(message.body),
-    }
-    text = parts[term.field] if term.field != "all" else "\n".join(parts.values())
+class PreparedText:
+    """Lazy field normalization for one unchanged matching view."""
+    def __init__(self, message):
+        self.message = message
+        self.fields = {}
+
+    def text(self, field):
+        if field not in self.fields:
+            self.fields[field] = ("\n".join(self.text(f) for f in ('title', 'summary', 'body'))
+                                  if field == 'all' else _normalize(getattr(self.message, field)))
+        return self.fields[field]
+
+
+def _match(term: L2Term, message: RawMessageInput | PreparedText, *, strict: bool = False) -> bool:
+    prepared = message if isinstance(message, PreparedText) else PreparedText(message)
+    text = prepared.text(term.field)
     pattern = term.regex
     if term.literal is not None:
         pattern = regex.escape(_normalize(term.literal))
@@ -45,6 +54,7 @@ def regex_relevant(terms: TickerMonitoringTerms, language: str, message: RawMess
 
 
 def match_rules(rule_map, language: str, message: RawMessageInput) -> bool:
+    message = message if isinstance(message, PreparedText) else PreparedText(message)
     for current in dict.fromkeys((language, "en")):
         rules = rule_map.get(current)
         if rules is None:

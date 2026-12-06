@@ -103,6 +103,8 @@ class Collector:
         self._owns_store = store is None
         self.store = store or AcquisitionStore(path_for(settings.message_bus_v2_sqlite_path), keep_wal=True)
         self.config_loader = ConfigurationLoader() if config_loader is load else config_loader
+        from concurrent.futures import ThreadPoolExecutor
+        self._configuration_reader = ThreadPoolExecutor(max_workers=1, thread_name_prefix='collector-config')
         self.config = Configuration()
         self.inflight = {}
         self.states = {}
@@ -122,7 +124,13 @@ class Collector:
         p.repository = SimpleNamespace(list_sources=lambda: list(self.config.sources.values()))
 
     async def refresh(self, *, seeds=False):
-        config = await asyncio.to_thread(self.config_loader, self.settings, seeds=seeds)
+        from functools import partial
+        try:
+            config = await asyncio.get_running_loop().run_in_executor(
+                self._configuration_reader, partial(self.config_loader, self.settings, seeds=seeds))
+        finally:
+            if isinstance(self.config_loader, ConfigurationLoader):
+                self._control = self.config_loader.current_control
         scope=tuple(b.binding_id for b in config.bindings.values() if config.allowed(b,utc_now()))
         if (isinstance(self.config_loader,ConfigurationLoader) and config is self.config
                 and not seeds and not self._plan_dirty and scope==getattr(self,"_active_config_scope",None)):
@@ -231,7 +239,8 @@ class Collector:
         for key, (s, targets, unit, options) in desired.items():
             if s.acquisition_mode.shared_distribution:
                 options['roster']=sha256_text(canonical_json(sorted(b.binding_id for b in targets)))
-                prior=self.states.get((targets[0].binding_id,unit),{}).get('state',{})
+                prior=next((self.states[(b.binding_id,unit)]['state'] for b in targets
+                    if (b.binding_id,unit) in self.states), {})
                 options['force_refresh']=prior.get('association_roster')!=options['roster']
             period = (
                 options["ir_spec"].target_interval_seconds
@@ -255,8 +264,6 @@ class Collector:
                 required=options.get('coverage_required',not unit.startswith('TAIL:'))
                 if state and state.get('required',0)>=0 and bool(state['required'])!=required:
                     state['required']=required
-                    await asyncio.to_thread(self.store.save_unit,s,b,unit,state['state'],state['generation'],required=required)
-                    await asyncio.to_thread(self.store.schedule,s,b,unit,now,True,now)
                 if (state and state["generation"] == generation and state.get("required", 0) >= 0
                     and state["state"].get("schedule_interval_seconds")==period
                     and state["state"].get("schedule_phase_version") == 3
@@ -270,6 +277,10 @@ class Collector:
                 )
                 if not state:
                     old.update((seed.units.get(unit, {}) if seed else {}))
+                    if s.acquisition_mode.shared_distribution and prior:
+                        for field in ('checkpoint','association_roster'):
+                            if field in prior:
+                                old[field] = copy.deepcopy(prior[field])
                     if s.source_id == 'yahoo_finance_news' and unit == 'GRAPHQL_HEAD':
                         # Adding a parallel path to an already running ticker is
                         # not a new ticker bootstrap. Exact freshness still gates intake.
@@ -297,6 +308,8 @@ class Collector:
                     next_dispatch_at=epoch.isoformat(),
                     schedule_interval_seconds=period,
                 )
+                if 'ir_spec' in options:
+                    old['_ir_endpoint'] = options['ir_spec'].model_dump(mode='json')
                 state = {
                     "state": old,
                     "generation": generation,
@@ -304,17 +317,8 @@ class Collector:
                     "required": options.get('coverage_required', not unit.startswith("TAIL:")),
                 }
                 self.states[(b.binding_id, unit)] = state
-                clock_binding = b.model_copy(
-                    update={
-                        "polling": b.polling.model_copy(update={"target_interval_seconds": period})
-                    }
-                )
-                await asyncio.to_thread(
-                    self.store.save_unit, s, b, unit, old, generation, required=state["required"]
-                )
-                await asyncio.to_thread(
-                    self.store.schedule, s, clock_binding, unit, epoch, True, now
-                )
+            await asyncio.to_thread(self.store.configure_work, s, targets, unit, generation,
+                                    self.states, physical_key=key)
         # Reconcile persisted units too: after restart self.desired is empty,
         # while old query hashes can still be marked required in the owner DB.
         expected = {(b.binding_id, unit) for _, targets, unit, _ in desired.values() for b in targets}
@@ -402,24 +406,6 @@ class Collector:
         finally:
             executor.shutdown(wait=False, cancel_futures=True)
 
-    async def _control_loop(self):
-        published_revision = None
-        summary_at = 0
-        while not self._stop:
-            try:
-                control=await asyncio.to_thread(ConfigurationLoader.control,self.settings)
-                self._control=control
-                revision=control['override'].get('revision',0)
-                if published_revision!=revision or time.monotonic()-summary_at>=30:
-                    applied=await asyncio.to_thread(self.store.get_meta,'configuration',{})
-                    await asyncio.to_thread(self.store.meta,'configuration',{**applied,
-                        'at':utc_now().isoformat(),'override_revision':revision})
-                    published_revision=revision
-                    summary_at=time.monotonic()
-            except Exception:
-                log.exception('collector control read failed; retaining explicit authorization')
-            await asyncio.sleep(1)
-
     async def run(self, stop):
         await asyncio.to_thread(self.store.recover_previous_owner)
         await self.refresh(seeds=True)
@@ -427,7 +413,7 @@ class Collector:
         maintenance = asyncio.create_task(self._maintenance_loop())
         from ..x_official import OfficialStream
         stream = asyncio.create_task(OfficialStream(self).run(stop))
-        control = asyncio.create_task(self._control_loop()) if isinstance(self.config_loader,ConfigurationLoader) else None
+
         try:
             while not stop.is_set():
                 now = utc_now()
@@ -463,10 +449,12 @@ class Collector:
             refresh.cancel()
             maintenance.cancel()
             stream.cancel()
-            if control:control.cancel()
             for t in self.inflight.values():
                 t.cancel()
-            await asyncio.gather(refresh, maintenance, stream, *([control] if control else []), *self.inflight.values(), return_exceptions=True)
+            await asyncio.gather(refresh, maintenance, stream, *self.inflight.values(), return_exceptions=True)
+            if isinstance(self.config_loader, ConfigurationLoader):
+                await asyncio.get_running_loop().run_in_executor(self._configuration_reader, self.config_loader.close)
+            self._configuration_reader.shutdown(wait=True)
             if self._owns_store:
                 self.store.close()
 
@@ -513,9 +501,7 @@ class Collector:
         seen = set()
         reason = None
         valid = False
-        registration = asyncio.create_task(
-            asyncio.to_thread(self.store.start, source, targets, unit, run_id, due, now, period)
-        )
+        self.store.start(source, targets, unit, run_id, due, now, period)
         state = dict(old)
         checkpoint = copy.deepcopy(options.get("checkpoint", old.get("checkpoint", {})))
 
@@ -535,7 +521,6 @@ class Collector:
             messages = await asyncio.to_thread(
                 self.store.normalize_unknown, source.source_id, messages, observed
             )
-            await registration
             self.add_payload(
                 pages,
                 source,
@@ -546,7 +531,7 @@ class Collector:
                 run_id,
                 bool(not old.get("bootstrap_complete")),
             )
-            for payload, input_key, captured_at in pages:
+            for index, (payload, input_key, captured_at) in enumerate(pages):
                 payload["generation"] = generation
                 await asyncio.to_thread(
                     self.store.capture_page,
@@ -558,9 +543,15 @@ class Collector:
                     captured_at,
                     run_id,
                     events,
+                    checkpoint=checkpoint if index == len(pages)-1 else None,
+                    generation=generation,
                 )
                 page_committed = True
             if checkpoint is not None:
+                if not pages:
+                    await asyncio.to_thread(self.store.capture_page, source, targets, unit,
+                        {'result': {'messages': []}, 'generation': generation}, None, observed,
+                        run_id, events, checkpoint=checkpoint, generation=generation)
                 committed_checkpoint=copy.deepcopy(checkpoint)
                 state['checkpoint']=committed_checkpoint
             pages.clear()
@@ -794,7 +785,6 @@ class Collector:
                         next_dispatch_at=dispatch.isoformat(), last_attempt_at=now.isoformat()
                     )
             try:
-                await registration
                 await asyncio.to_thread(
                     self.store.finish,
                     source,
@@ -809,6 +799,7 @@ class Collector:
                     valid=valid,
                     reason=reason,
                     capture_payloads=pages,
+                    page_committed=page_committed,
                 )
                 for target in targets:
                     record = self.states.get((target.binding_id, unit))

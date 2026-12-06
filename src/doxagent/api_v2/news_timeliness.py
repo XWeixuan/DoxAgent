@@ -219,6 +219,12 @@ def poll_cadence(store, ticker, seq, since, until, binding_id=None, *, by_bindin
 
 
 def _cadence_summary(result, capture_rows, limited):
+    if result.get('metric_version') == 3:
+        return dict(expected_cycles=None, fresh_cycles=None, pending_cycles=None, settled_cycles=None,
+            pending_intake_candidates=None, failed_intake_candidates=None, missing_cycles=None, coverage=None,
+            max_gap_seconds=None, gap_mean_seconds=None, gap_p95_seconds=None, deferred=None, failed=None,
+            worst_request_p95_seconds=None, units=None, eligibility_unknown=None, sample_limit_reached=False,
+            metric_version=3, basis='HOURLY_CURRENT_V3', unavailable='RAW_CADENCE_RETIRED')
     gaps = [
         u["fresh_gap_seconds"]["max"]
         for u in result["units"]

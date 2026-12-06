@@ -17,6 +17,7 @@ from datetime import UTC, datetime, timedelta
 from .admission import AdmissionContext, evaluate_admission
 from .body_results import article_key, update_hint
 from .schema import canonical_json, new_id, sha256_text, utc_now
+from .dispatch_store import DispatchStore, accept_target
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS live_migrations(name TEXT PRIMARY KEY,completed_at TEXT NOT NULL);
@@ -31,9 +32,7 @@ CREATE TABLE IF NOT EXISTS live_articles(
  fetch_total INTEGER NOT NULL DEFAULT 0,full_total INTEGER NOT NULL DEFAULT 0,cache_total INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS live_article_due ON live_articles(state,due_at,article_key);
 CREATE INDEX IF NOT EXISTS live_article_publisher ON live_articles(state,publisher,due_at);
-CREATE INDEX IF NOT EXISTS live_article_check ON live_articles(next_check_at,article_key);
 CREATE INDEX IF NOT EXISTS live_article_active_due ON live_articles(publisher,due_at) WHERE state='FETCH_DUE' AND work_kind<>'recheck';
-CREATE INDEX IF NOT EXISTS live_article_recovery_check ON live_articles(next_check_at) WHERE state='READY' AND last_error IN ('site_recovery_pending','domain_cooldown');
 CREATE INDEX IF NOT EXISTS live_article_observed ON live_articles(first_seen_at,article_key);
 CREATE TABLE IF NOT EXISTS live_deliveries(
  article_key TEXT NOT NULL,ticker TEXT NOT NULL,source_id TEXT NOT NULL,binding_id TEXT NOT NULL,
@@ -49,6 +48,9 @@ CREATE TABLE IF NOT EXISTS live_origins(
 CREATE INDEX IF NOT EXISTS live_origin_article ON live_origins(article_key);
 CREATE INDEX IF NOT EXISTS collection_acceptance_time ON collection_acceptances(accepted_at);
 """
+from .dispatch_store import SCHEMA as DISPATCH_SCHEMA
+SCHEMA += DISPATCH_SCHEMA
+
 
 
 class LiveRepository:
@@ -90,6 +92,8 @@ class LiveRepository:
                 "initial_result_at": "TEXT",
                 "initial_outcome": "TEXT",
                 "execution_spent_ms": "INTEGER NOT NULL DEFAULT 0",
+                "first_task_at": "TEXT",
+                "budget_checkpoint": "TEXT",
             },
             "live_origins": {"targets_json": "TEXT NOT NULL DEFAULT '[]'"},
             "live_deliveries": {"initial_decision_at": "TEXT", "initial_decision": "TEXT",
@@ -442,7 +446,7 @@ class LiveRepository:
 
                     db.execute(
                         "INSERT INTO live_articles(article_key,source_id,url,publisher,material_hint,"
-                        "first_seen_at,input_ref,state,due_at,title,material_observed_at,work_kind,delivery_mode,ready_since) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        "first_seen_at,input_ref,state,due_at,title,material_observed_at,work_kind,delivery_mode,ready_since,first_task_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                         (
                             key,
                             item["source_id"],
@@ -459,7 +463,7 @@ class LiveRepository:
                             item["observed"],
                             item["kind"],
                             item.get("delivery_mode", "production"),
-                            now,
+                            now, now,
                         ),
                     )
                 elif changed or (
@@ -475,7 +479,7 @@ class LiveRepository:
                         "UPDATE live_articles SET material_hint=?,input_ref=?,input_revision=input_revision+1,"
                         "source_id=?,state='FETCH_DUE',due_at=?,claim_token=NULL,lease_until=NULL," + reset + "title=CASE WHEN ? AND ?='' THEN title ELSE ? END,"
                         "url=CASE WHEN ? THEN ? ELSE url END,"
-                        "work_kind=?,material_observed_at=? WHERE article_key=?",
+                        "work_kind=?,material_observed_at=?,first_task_at=CASE WHEN ? THEN first_task_at ELSE ? END WHERE article_key=?",
                         (
                             item["hint"],
                             item["ref"],
@@ -486,28 +490,9 @@ class LiveRepository:
                             int(item.get('native_upgrade', False)), item['url'],
                             'new_article' if pending_first else 'content_update',
                             item["observed"],
+                            int(pending_first), now,
                             key,
                         ),
-                    )
-                elif (
-                    self.bus.body_recheck_enabled
-                    and old["state"] == "READY"
-                    and old["body_digest"]
-                    and old["checked_at"]
-                    and old["next_check_at"]
-                    and old["next_check_at"] <= item["observed"]
-                    and (
-                        datetime.fromisoformat(item["observed"])
-                        - datetime.fromisoformat(old["checked_at"])
-                        >= timedelta(minutes=30)
-                    )
-                ):
-                    # This is a durable re-entry/TAIL delta, not every unchanged
-                    # poll. Check once in the background; existing FULL stays readable.
-                    db.execute(
-                        "UPDATE live_articles SET state='FETCH_DUE',due_at=?,attempt=0,fetch_round=0,execution_spent_ms=0,first_fetch_at=NULL,ready_since=NULL,"
-                        "work_kind='recheck',attempts_json='[]',next_check_at=NULL WHERE article_key=?",
-                        (now, key),
                     )
                 if (not old or changed) and item["refs"]:
                     self._refs(db, "live_articles_input", key, item["refs"])
@@ -556,6 +541,7 @@ class LiveRepository:
                             "UPDATE live_origins SET targets_json=? WHERE origin_key=?",
                             (targets, item["origin"]),
                         )
+                logical_targets = DispatchStore.article(db, key)
                 if item.get('native_post') and not rejected and not baseline:
                     if not old or changed:
                         db.execute("UPDATE live_articles SET state='READY',outcome='NOT_APPLICABLE',"
@@ -563,103 +549,59 @@ class LiveRepository:
                             "claim_token=NULL,lease_until=NULL,next_check_at=NULL WHERE article_key=?",
                             (item['native_digest'],now,now,key))
                         self._refs(db,'live_articles_result',key,item['refs'])
-                    db.execute("UPDATE live_deliveries SET state='PENDING' WHERE article_key=? "
-                        "AND state IN ('WAIT_BODY','PUBLISHED')",(key,))
-                for target in item["targets"]:
-                    # The payload holds references, not an immutable roster model.
-                    binding_id, ticker, terms_revision = target
-                    db.execute(
-                        "INSERT INTO live_deliveries(article_key,ticker,source_id,binding_id,"
-                        "terms_revision,admission_json,bootstrap,state,due_at,created_at,first_discovered_at,first_poll_due_at) "
-                        "VALUES(?,?,?,?,?,?,?, ?,?,?,?,?) ON CONFLICT(article_key,ticker) DO UPDATE SET "
-                        "source_id=excluded.source_id,binding_id=excluded.binding_id,terms_revision=excluded.terms_revision,"
-                        "first_discovered_at=excluded.first_discovered_at,first_poll_due_at=excluded.first_poll_due_at,"
-                        "state=CASE WHEN state IN ('L2_DUE','CANCELLED','CONFIG_INCOMPLETE','ADMISSION_REJECTED') THEN excluded.state ELSE state END "
-                        "WHERE raw_id IS NULL AND source_id!=excluded.source_id AND (? OR NOT EXISTS("
-                        "SELECT 1 FROM ticker_source_bindings b WHERE b.binding_id=live_deliveries.binding_id "
-                        "AND b.enabled=1 AND b.tombstoned_at IS NULL))",
-                        (
-                            key,
-                            ticker,
-                            item["source_id"],
-                            binding_id,
-                            terms_revision,
-                            item["admission"],
-                            int(item["bootstrap"]),
-                            "ADMISSION_REJECTED"
-                            if rejected
-                            else "SUPPRESSED"
-                            if baseline
-                            else "PENDING"
-                            if item.get("native_post")
-                            else "PENDING"
-                            if old
-                            and old["result_ref"]
-                            and not changed
-                            and not (
-                                old["state"] in {"FETCH_DUE", "FETCHING"}
-                                and old["work_kind"] == "content_update"
-                            )
-                            else "WAIT_BODY",
-                            now,
-                            now,
-                            item['observed'] if not baseline and not rejected else None,
-                            item.get('poll_due') if not baseline and not rejected else None,
-                            int(item["direct"]),
-                        ),
-                    )
+                    for target_row in logical_targets.values():
+                        if target_row['state'] in {'WAIT_BODY', 'PUBLISHED'}:
+                            target_row['state'] = 'PENDING'
+                binding_ids = {r['binding_id'] for r in logical_targets.values()}
+                enabled_bindings = {r[0] for r in db.execute(
+                    "SELECT binding_id FROM ticker_source_bindings WHERE enabled=1 AND tombstoned_at IS NULL "
+                    "AND binding_id IN (SELECT value FROM json_each(?))", (canonical_json(list(binding_ids)),))}
+                for binding_id, ticker, terms_revision in item['targets']:
+                    state = ('ADMISSION_REJECTED' if rejected else 'SUPPRESSED' if baseline else
+                        'PENDING' if item.get('native_post') or (old and old['result_ref'] and not changed and not (
+                            old['state'] in {'FETCH_DUE', 'FETCHING'} and old['work_kind'] == 'content_update')) else 'WAIT_BODY')
+                    incoming = dict(article_key=key, ticker=ticker, source_id=item['source_id'], binding_id=binding_id,
+                        terms_revision=terms_revision, admission_json=item['admission'], bootstrap=int(item['bootstrap']),
+                        state=state, due_at=now, created_at=now,
+                        first_discovered_at=item['observed'] if not baseline and not rejected else None,
+                        first_poll_due_at=item.get('poll_due') if not baseline and not rejected else None)
+                    previous = logical_targets.get(ticker)
+                    logical_targets[ticker] = accept_target(previous, incoming, direct=item['direct'],
+                        old_binding_enabled=bool(previous and previous['binding_id'] in enabled_bindings))
+                DispatchStore.save(db, key, logical_targets)
                 keys.append("live:" + key)
             if capture_id:
                 db.execute("INSERT INTO collection_acceptances VALUES(?,?)", (capture_id, now))
         return keys
 
     def claim_candidates(self, *, limit, background=False):
-        now = utc_now()
-        stamp = now.isoformat()
-        recheck_filter = "" if self.bus.body_recheck_enabled else " AND work_kind<>'recheck' "
-        due_table = "live_articles" + ("" if self.bus.body_recheck_enabled else " INDEXED BY live_article_active_due")
+        if background:
+            return []
+        stamp = utc_now().isoformat()
         with self.bus._connect() as db:
-            if background:
-                limit = min(limit, 1)
-                if db.execute(
-                    "SELECT 1 FROM live_articles WHERE state='FETCHING' AND work_kind IN ('recheck','capability_resume') "
-                    "AND lease_until>? LIMIT 1",
-                    (stamp,),
-                ).fetchone():
-                    return []
-            active = {
-                r[0]: r[1]
-                for r in db.execute(
-                    "SELECT publisher,count(*) FROM live_articles "
-                    "WHERE state='FETCHING' AND lease_until>? GROUP BY publisher",
-                    (stamp,),
-                )
-            }
-            publishers = db.execute(
-                "SELECT publisher,min(due_at) first_due,min(coalesce(ready_since,first_seen_at)) first_ready,max(first_seen_at) newest FROM " + due_table + " "
-                "WHERE state='FETCH_DUE' AND due_at<=? AND (work_kind IN ('recheck','capability_resume'))=? "
-                + recheck_filter + "GROUP BY publisher ORDER BY min(delivery_mode='test'),max(source_id='corporate_ir_press_releases') DESC," + ('first_due,newest DESC' if background else 'first_ready,first_due') + " LIMIT 64",
-                (stamp, int(background)),
-            ).fetchall()
+            active = dict(db.execute("SELECT publisher,count(*) FROM live_articles WHERE state='FETCHING' "
+                "AND lease_until>? GROUP BY publisher", (stamp,)))
+            publishers = db.execute("SELECT publisher,min(due_at) first_due,"
+                "min(coalesce(ready_since,first_seen_at)) first_ready FROM live_articles "
+                "WHERE state='FETCH_DUE' AND due_at<=? AND work_kind IN ('new_article','content_update') "
+                "GROUP BY publisher ORDER BY min(delivery_mode='test'),max(source_id='corporate_ir_press_releases') DESC,"
+                "first_ready,first_due LIMIT 64", (stamp,)).fetchall()
             rows = []
             for publisher in publishers:
-                available = min(limit - len(rows), max(0, 2 - active.get(publisher[0], 0)))
+                available = min(limit-len(rows), max(0, 2-active.get(publisher[0],0)))
                 if available:
-                    rows += db.execute(
-                        "SELECT article_key,input_revision FROM " + due_table + " WHERE state='FETCH_DUE' "
-                        "AND publisher=? AND due_at<=? AND (work_kind IN ('recheck','capability_resume'))=? "
-                        + recheck_filter + "ORDER BY (delivery_mode='test'),(source_id='corporate_ir_press_releases') DESC," + ('due_at,first_seen_at' if background else "coalesce(ready_since,first_seen_at),due_at") + " LIMIT ?",
-                        (publisher[0], stamp, int(background), available),
-                    ).fetchall()
+                    rows += db.execute("SELECT article_key,input_revision FROM live_articles "
+                        "WHERE state='FETCH_DUE' AND publisher=? AND due_at<=? "
+                        "AND work_kind IN ('new_article','content_update') ORDER BY (delivery_mode='test'),"
+                        "(source_id='corporate_ir_press_releases') DESC,coalesce(ready_since,first_seen_at),due_at LIMIT ?",
+                        (publisher[0],stamp,available)).fetchall()
                 if len(rows) >= limit:
                     break
             if len(rows) < limit:
-                rows += db.execute(
-                    "SELECT article_key,input_revision FROM live_articles WHERE state='FETCHING' "
-                    "AND lease_until<=? " + recheck_filter + "ORDER BY lease_until LIMIT ?",
-                    (stamp, limit - len(rows)),
-                ).fetchall()
-        return [(r[0], r[1]) for r in rows]
+                rows += db.execute("SELECT article_key,input_revision FROM live_articles WHERE state='FETCHING' "
+                    "AND lease_until<=? AND work_kind IN ('new_article','content_update') ORDER BY lease_until LIMIT ?",
+                    (stamp,limit-len(rows))).fetchall()
+        return [(r[0],r[1]) for r in rows]
 
     def claim(self, *, limit, background=False, candidates=None):
         now = utc_now()
@@ -672,11 +614,9 @@ class LiveRepository:
             test_active = db.execute("SELECT count(*) FROM live_articles WHERE delivery_mode='test' AND state='FETCHING' AND lease_until>?", (stamp,)).fetchone()[0]
             for row in rows:
                 current = db.execute('SELECT delivery_mode,publisher,work_kind FROM live_articles WHERE article_key=?',(row[0],)).fetchone()
-                if not current or (current[2]=='recheck' and not self.bus.body_recheck_enabled):
+                if not current or current[2] in {'recheck', 'capability_resume'}:
                     continue
                 if db.execute("SELECT count(*) FROM live_articles WHERE state='FETCHING' AND lease_until>? AND publisher=?", (stamp,current[1])).fetchone()[0]>=2:
-                    continue
-                if background and db.execute("SELECT 1 FROM live_articles WHERE state='FETCHING' AND work_kind IN ('recheck','capability_resume') AND lease_until>? LIMIT 1", (stamp,)).fetchone():
                     continue
                 mode = current[0]
                 if mode == 'test' and test_active:
@@ -693,6 +633,11 @@ class LiveRepository:
                         db.execute("UPDATE live_articles SET due_at=?,last_error='test_publisher_cooldown' "
                             "WHERE article_key=? AND state='FETCH_DUE'",(retry,row[0]))
                         continue
+                previous = db.execute('SELECT state,execution_spent_ms,budget_checkpoint FROM live_articles WHERE article_key=?', (row[0],)).fetchone()
+                if previous['state'] == 'FETCHING' and previous['budget_checkpoint']:
+                    from doxagent.content_enrichment.budget import recovery_spent
+                    spent = recovery_spent(previous['execution_spent_ms'],json.loads(previous['budget_checkpoint']))
+                    db.execute('UPDATE live_articles SET execution_spent_ms=?,budget_checkpoint=NULL WHERE article_key=?', (spent,row[0]))
                 token = new_id("live-fetch")
                 updated = db.execute(
                     "UPDATE live_articles SET state='FETCHING',claim_token=?,lease_until=?,"
@@ -718,12 +663,12 @@ class LiveRepository:
                 (observed, key, observed),
             )
 
-    def renew(self, key, token):
+    def renew(self, key, token, *, execution_spent_ms=None, budget_checkpoint=None):
         with self.bus.transaction() as db:
             if not db.execute(
-                "UPDATE live_articles SET lease_until=? WHERE article_key=? "
+                "UPDATE live_articles SET lease_until=?,execution_spent_ms=max(execution_spent_ms,coalesce(?,execution_spent_ms)),budget_checkpoint=? WHERE article_key=? "
                 "AND claim_token=? AND state='FETCHING'",
-                ((utc_now() + timedelta(seconds=60)).isoformat(), key, token),
+                ((utc_now() + timedelta(seconds=60)).isoformat(), execution_spent_ms, canonical_json(budget_checkpoint) if budget_checkpoint else None, key, token),
             ).rowcount:
                 raise RuntimeError("enrichment_lease_lost")
 
@@ -882,21 +827,8 @@ class LiveRepository:
             preserve_owner = False
             if alias and alias[0] != key:
                 target = alias[0]
-                columns = (
-                    "ticker,source_id,binding_id,terms_revision,admission_json,bootstrap,state,due_at,"
-                    "claim_token,lease_until,decision_digest,published_digest,regex_result,jev_result,last_error,"
-                    "raw_id,standard_id,consumable_at,created_at,initial_decision_at,initial_decision,first_discovered_at,first_poll_due_at"
-                )
-                db.execute(
-                    "INSERT OR IGNORE INTO live_deliveries(article_key,"
-                    + columns
-                    + ") SELECT ?,"
-                    + columns
-                    + " FROM live_deliveries WHERE article_key=?",
-                    (target, key),
-                )
-                self._merge_initial(db,key,target)
-                db.execute("DELETE FROM live_deliveries WHERE article_key=?", (key,))
+                DispatchStore.merge(db, key, target)
+                self._merge_initial(db, key, target)
                 db.execute(
                     "UPDATE live_origins SET article_key=? WHERE article_key=?", (target, key)
                 )
@@ -933,16 +865,7 @@ class LiveRepository:
             if usable and not value.get("reuse_ref"):
                 self._refs(db, "live_articles_result", key, value["refs"])
             changed = bool(usable and value["success"] and value["digest"] != current[2])
-            check = (
-                (now + timedelta(minutes=30)).isoformat()
-                if (
-                    now - datetime.fromisoformat(current[4]) < timedelta(hours=24)
-                    and value["outcome"] != "NOT_APPLICABLE"
-                )
-                else None
-            )
-            if value.get('capability_retry_at'):
-                check = value['capability_retry_at']
+            check = None
             initial = bool(value.get('initial', value.get('work_kind') == 'new_article')) and not current['result_ref']
             db.execute(
                 "UPDATE live_articles SET state=CASE WHEN ? THEN state ELSE 'READY' END,"
@@ -992,11 +915,13 @@ class LiveRepository:
             db.execute(
                 "INSERT OR IGNORE INTO live_origins VALUES(?,?,?,?,?,?,?)",
                 ("canonical:" + value["canonical"], key, "resolved", "canonical", "", current[4], "[]"))
-            db.execute(
-                "UPDATE live_deliveries SET state='PENDING',due_at=? WHERE article_key=? "
-                "AND ? AND (state='WAIT_BODY' OR (? AND state IN ('PUBLISHED','TEST_PUBLISHED','TEST_DUPLICATE','IRRELEVANT','NO_PUBLIC_BODY','DEDUPLICATED')))",
-                (stamp, key, int(not preserve_owner or usable), int(changed)),
-            )
+            if not preserve_owner or usable:
+                logical = DispatchStore.article(db, key)
+                for target_row in logical.values():
+                    if target_row['state'] == 'WAIT_BODY' or (changed and target_row['state'] in {
+                            'PUBLISHED', 'TEST_PUBLISHED', 'TEST_DUPLICATE', 'IRRELEVANT', 'NO_PUBLIC_BODY', 'DEDUPLICATED'}):
+                        target_row.update(state='PENDING', due_at=stamp)
+                DispatchStore.save(db, key, logical)
             if value.get("site_outcome"):
                 payload = value["site_outcome"]
                 db.execute(
@@ -1042,49 +967,6 @@ class LiveRepository:
             )
         return len(keys)
 
-    def check_candidates(self, *, limit=4):
-        now = utc_now()
-        stamp = now.isoformat()
-        cutoff = (now - timedelta(hours=24)).isoformat()
-        recheck_filter = "" if self.bus.body_recheck_enabled else (
-            " AND work_kind<>'recheck' AND last_error IN ('site_recovery_pending','domain_cooldown') ")
-        with self.bus._connect() as db:
-            rows = db.execute(
-                "SELECT article_key,last_error FROM live_articles "
-                + ("" if self.bus.body_recheck_enabled else "INDEXED BY live_article_recovery_check ")
-                + "WHERE state='READY' "
-                "AND next_check_at<=? AND (first_seen_at>=? OR last_error IN ('site_recovery_pending','domain_cooldown')) "
-                "AND EXISTS(SELECT 1 FROM source_definitions s WHERE s.source_id=live_articles.source_id) "
-                + recheck_filter + "ORDER BY next_check_at LIMIT ?",
-                (stamp, cutoff, limit),
-            ).fetchall()
-            expired = db.execute(
-                "SELECT article_key FROM live_articles WHERE next_check_at<=? "
-                "AND first_seen_at<? AND coalesce(last_error,'') NOT IN ('site_recovery_pending','domain_cooldown') "
-                "ORDER BY next_check_at LIMIT 128",
-                (stamp, cutoff),
-            ).fetchall()
-        return rows, expired
-
-    def enqueue_checks(self, *, limit=4, candidates=None):
-        now = utc_now()
-        stamp = now.isoformat()
-        rows, expired = self.check_candidates(limit=limit) if candidates is None else candidates
-        if not rows and not expired:
-            return 0
-        with self.bus.transaction() as db:
-            db.executemany(
-                "UPDATE live_articles SET next_check_at=NULL WHERE article_key=?",
-                [(r[0],) for r in expired],
-            )
-            for row in rows:
-                db.execute(
-                    "UPDATE live_articles SET state='FETCH_DUE',due_at=?,attempt=0,fetch_round=0,execution_spent_ms=0,"
-                    "first_fetch_at=NULL,ready_since=NULL,work_kind=?,attempts_json='[]',next_check_at=NULL WHERE article_key=? AND state='READY'",
-                    (stamp, 'capability_resume' if row[1] in {'site_recovery_pending','domain_cooldown'} else 'recheck', row[0]),
-                )
-        return len(rows)
-
     def deliveries(self, state="PENDING", *, limit=32, old_only=False):
         now = utc_now()
         recent = (now - timedelta(minutes=30)).isoformat()
@@ -1101,7 +983,31 @@ class LiveRepository:
                 ),
                 (recent, state, now.isoformat(), limit),
             ).fetchall()
-        return [dict(r) for r in rows]
+        result = [dict(r) for r in rows]
+        if state == 'PENDING':
+            with self.bus._connect() as db:
+                batches = db.execute('SELECT b.article_key FROM live_dispatch_batches b '
+                    'JOIN live_articles a USING(article_key) WHERE b.ready_at IS NOT NULL AND b.ready_at<=? '
+                    + ('ORDER BY b.ready_at,b.article_key LIMIT ?' if old_only else
+                       "ORDER BY (a.delivery_mode='test'),(a.first_seen_at>=? OR a.work_kind='content_update') DESC,b.ready_at,b.article_key LIMIT ?"),
+                    (now.isoformat(),limit) if old_only else (now.isoformat(),recent,limit)).fetchall()
+                for batch in batches:
+                    article = db.execute('SELECT * FROM live_articles WHERE article_key=?', (batch[0],)).fetchone()
+                    if not article or not article['result_ref']:
+                        continue
+                    for target in DispatchStore.pending(db, batch[0]).values():
+                        if target['state'] != state or target['due_at'] > now.isoformat():
+                            continue
+                        result.append(dict(target, result_ref=article['result_ref'], input_ref=article['input_ref'],
+                            body_digest=article['body_digest'], revision=article['revision'], first_seen_at=article['first_seen_at'],
+                            delivery_mode=article['delivery_mode'], foreground=int(article['first_seen_at'] >= recent or article['work_kind'] == 'content_update')))
+                    if len(result) >= limit * 2:
+                        break
+        if old_only:
+            result.sort(key=lambda r: (r['due_at'], r['article_key'], r['ticker']))
+        else:
+            result.sort(key=lambda r: (r['delivery_mode'] == 'test', -r['foreground'], r['due_at'], r['article_key'], r['ticker']))
+        return result[:limit]
 
     def refresh_decisions(self, *, restarted=False):
         """Configuration repair resumes local decisions, never BODY downloads."""
@@ -1118,43 +1024,45 @@ class LiveRepository:
             ).rowcount
 
     def decisions(self, values):
-        # One short transaction; individual CAS and per-ticker receipts survive.
-        with self.bus.atomic_intake():
-            return [self.decision(dict(row), state, **kwargs) for row, state, kwargs in values]
-
-    def decision(self, row, state, *, regex=None, score=None, error=None, retry=False):
+        grouped, results = {}, []
         with self.bus.transaction() as db:
-            changed = db.execute(
-                "UPDATE live_deliveries SET state=?,regex_result=?,jev_result=?,last_error=?,"
-                "decision_digest=?,due_at=?,terms_revision=?,"
-                "initial_decision_at=CASE WHEN ? THEN coalesce(initial_decision_at,?) ELSE initial_decision_at END,"
-                "initial_decision=CASE WHEN ? THEN coalesce(initial_decision,?) ELSE initial_decision END "
-                "WHERE article_key=? AND ticker=? AND binding_id=? "
-                "AND EXISTS(SELECT 1 FROM live_articles a WHERE a.article_key=live_deliveries.article_key "
-                "AND a.revision=? AND a.result_ref=?) AND state IN ('PENDING','WAIT_BODY','L2_DUE') "
-                "AND NOT EXISTS(SELECT 1 FROM ticker_monitoring_terms t WHERE t.ticker=live_deliveries.ticker "
-                "AND t.current_revision!=?)",
-                (
-                    state,
-                    regex,
-                    score,
-                    error,
-                    row["body_digest"],
-                    (utc_now() + timedelta(seconds=5 if retry else 0)).isoformat(),
-                    row["terms_revision"],
-                    state not in {'PENDING','L2_DUE'} and not retry,utc_now().isoformat(),
-                    state not in {'PENDING','L2_DUE'} and not retry,state,
-                    row["article_key"],
-                    row["ticker"],
-                    row["binding_id"],
-                    row["revision"],
-                    row["result_ref"],
-                    row["terms_revision"],
-                ),
-            ).rowcount
-        if changed:
-            row.update(regex_result=regex, jev_result=score, decision_digest=row["body_digest"])
-        return bool(changed)
+            for row, state, kwargs in values:
+                key = row['article_key']
+                hot = db.execute('SELECT * FROM live_deliveries WHERE article_key=? AND ticker=?', (key, row['ticker'])).fetchone()
+                hot_only = bool(hot and state not in {'IRRELEVANT', 'NO_PUBLIC_BODY', 'DEDUPLICATED'})
+                if hot_only:
+                    current = dict(hot)
+                else:
+                    if key not in grouped:
+                        grouped[key] = DispatchStore.article(db, key)
+                    current = grouped[key].get(row['ticker'])
+                article = db.execute('SELECT revision,result_ref FROM live_articles WHERE article_key=?', (key,)).fetchone()
+                term = db.execute('SELECT current_revision FROM ticker_monitoring_terms WHERE ticker=?', (row['ticker'],)).fetchone()
+                valid = bool(current and current['binding_id'] == row['binding_id']
+                    and current['state'] in {'PENDING', 'WAIT_BODY', 'L2_DUE'} and article
+                    and article[0] == row['revision'] and article[1] == row['result_ref']
+                    and (term is None or term[0] == row['terms_revision']))
+                results.append(valid)
+                if not valid:
+                    continue
+                retry = kwargs.get('retry', False)
+                current.update(state=state, regex_result=kwargs.get('regex'), jev_result=kwargs.get('score'),
+                    last_error=kwargs.get('error'), decision_digest=row['body_digest'], terms_revision=row['terms_revision'],
+                    due_at=(utc_now()+timedelta(seconds=5 if retry else 0)).isoformat())
+                if state not in {'PENDING', 'L2_DUE'} and not retry:
+                    current['initial_decision_at'] = current.get('initial_decision_at') or utc_now().isoformat()
+                    current['initial_decision'] = current.get('initial_decision') or state
+                if hot_only:
+                    DispatchStore.hot(db, current)
+                    if key in grouped:
+                        grouped[key][row['ticker']] = current
+                row.update(regex_result=kwargs.get('regex'), jev_result=kwargs.get('score'), decision_digest=row['body_digest'])
+            for key, logical in grouped.items():
+                DispatchStore.save(db, key, logical)
+        return results
+
+    def decision(self, row, state, **kwargs):
+        return self.decisions([(row, state, kwargs)])[0]
 
     def pending_ids(self, ids):
         requests = [
@@ -1187,6 +1095,10 @@ class LiveRepository:
                     (json.dumps(keys),),
                 )
             )
+        with self.bus._connect() as db:
+            for key in keys:
+                deliveries.extend((key, t) for t, value in DispatchStore.article(db, key).items()
+                                  if value['state'] in {'WAIT_BODY', 'PENDING', 'L2_DUE'})
         pending = set(map(tuple, deliveries))
         any_delivery = {r[0] for r in deliveries}
         return [
@@ -1219,6 +1131,10 @@ class LiveRepository:
                     (json.dumps([aliases.get(r[1], r[1]) for r in requests]),),
                 )
             }
+        with self.bus._connect() as db:
+            for key in {aliases.get(r[1], r[1]) for r in requests}:
+                rows.update((key, t) for t, value in DispatchStore.article(db, key).items()
+                            if value['state'] in {'CONFIG_INCOMPLETE', 'NO_PUBLIC_BODY', 'FAILED'})
         return [
             v
             for v, key, ticker in requests
@@ -1260,21 +1176,8 @@ class LiveRepository:
                 # discovery finish its bounded attempt; commit_result joins the
                 # result (including failure) back into the same owner.
                 return False
-            columns = (
-                "ticker,source_id,binding_id,terms_revision,admission_json,bootstrap,state,due_at,"
-                "claim_token,lease_until,decision_digest,published_digest,regex_result,jev_result,last_error,"
-                "raw_id,standard_id,consumable_at,created_at,initial_decision_at,initial_decision,first_discovered_at,first_poll_due_at"
-            )
-            db.execute(
-                "INSERT OR IGNORE INTO live_deliveries(article_key,"
-                + columns
-                + ") SELECT ?,"
-                + columns
-                + " FROM live_deliveries WHERE article_key=?",
-                (target, key),
-            )
-            self._merge_initial(db,key,target)
-            db.execute("DELETE FROM live_deliveries WHERE article_key=?", (key,))
+            DispatchStore.merge(db, key, target)
+            self._merge_initial(db, key, target)
             db.execute("UPDATE live_origins SET article_key=? WHERE article_key=?", (target, key))
             db.execute(
                 "INSERT OR IGNORE INTO live_origins VALUES(?,?,'resolved','canonical','',?,'[]')",
@@ -1294,10 +1197,11 @@ class LiveRepository:
                 (current[1], target),
             )
             if exists[0]:
-                db.execute(
-                    "UPDATE live_deliveries SET state='PENDING',due_at=? WHERE article_key=? AND state='WAIT_BODY'",
-                    (stamp, target),
-                )
+                logical = DispatchStore.article(db, target)
+                for target_row in logical.values():
+                    if target_row['state'] == 'WAIT_BODY':
+                        target_row.update(state='PENDING', due_at=stamp)
+                DispatchStore.save(db, target, logical)
         return True
 
     @staticmethod
@@ -1308,8 +1212,6 @@ class LiveRepository:
                 db.execute('UPDATE live_articles SET initial_request_at=? WHERE article_key=? AND (initial_request_at IS NULL OR initial_request_at>?)',(old[0],target,old[0]))
             if old[1]:
                 db.execute('UPDATE live_articles SET initial_result_at=?,initial_outcome=? WHERE article_key=? AND (initial_result_at IS NULL OR initial_result_at>?)',(old[1],old[2],target,old[1]))
-        for ticker,at,state in db.execute('SELECT ticker,initial_decision_at,initial_decision FROM live_deliveries WHERE article_key=? AND initial_decision_at IS NOT NULL',(source,)).fetchall():
-            db.execute('UPDATE live_deliveries SET initial_decision_at=?,initial_decision=? WHERE article_key=? AND ticker=? AND (initial_decision_at IS NULL OR initial_decision_at>?)',(at,state,target,ticker,at))
 
     def prepare_publication(self, bus, row, source, binding, message):
         """All models, full reads and Native publication happen before BEGIN."""
@@ -1549,6 +1451,7 @@ class LiveRepository:
         key = row["article_key"]
         ticker = row["ticker"]
         with self.bus.transaction() as db:
+            DispatchStore.promote(db, key, ticker)
             current = db.execute(
                 "SELECT published_digest,raw_id,binding_id FROM live_deliveries WHERE article_key=? AND ticker=?",
                 (key, ticker),
