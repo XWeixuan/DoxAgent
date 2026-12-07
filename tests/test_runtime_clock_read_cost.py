@@ -168,3 +168,30 @@ def test_weekend_and_daily_handoffs_do_not_roll_old_fact_visibility(tmp_path, mo
                           ('2026-12-07T02:00', '2026-12-06T18:00')]:
         visible_pending(repository, journal, 'MU', at(moment).astimezone(UTC))
         assert repository.pending_provisional.call_args.kwargs['visible_since'] == at(lower)
+
+
+def test_w3_fallback_uses_the_w1_frozen_facts_after_a_period_switch(tmp_path, monkeypatch):
+    from doxagent.persistent_runtime_v2.schema import RuntimeFactCandidate, W1NoveltyResult
+    from doxagent.persistent_runtime_v2.w3_execution import W3Execution
+    from tests.test_lightweight_runtime import light_runtime
+    from tests.test_persistent_runtime_v2 import _source
+
+    service, journal, _ = light_runtime(tmp_path)
+    try:
+        case = service.execute_message(_source())
+        fact = service.repository.allocate_provisional(
+            ticker='MU', trading_date=case.trading_date, case_id=case.case_id,
+            source_message_id='frozen', candidate_index=0,
+            candidate=RuntimeFactCandidate(proposition='frozen evidence', assertion_state='ACTUAL'),
+            published_max_event_numeric_id=9998)
+        case.frozen_inputs['provisional'] = [fact.model_dump(mode='json')]
+        case.w1_final = W1NoveltyResult(result='NEW', confidence='normal',
+            reference_ids=[fact.provisional_event_id], reason='test')
+        journal.delete('round_inputs', f'{case.case_id}:W1:R2')
+        monkeypatch.setattr(service, '_visible_provisional', lambda _: (_ for _ in ()).throw(AssertionError('fresh facts would change W1 aliases')))
+        execution = object.__new__(W3Execution)
+        execution.service, execution.journal = service, journal
+        values = execution._events(case)
+        assert len(values) == 1 and values[0]['candidate']['proposition'] == 'frozen evidence'
+    finally:
+        service.close()
