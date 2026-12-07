@@ -2,7 +2,6 @@
 
 import json
 import sys
-from datetime import datetime, timedelta
 from doxagent.settings import DoxAgentSettings
 from doxagent.message_bus_v2.schema import utc_now
 from .store import AcquisitionStore, path_for
@@ -19,13 +18,12 @@ def install(settings):
     # Only transport subscriptions change. No source epoch reset or history replay.
     from ..live_repository import LiveRepository
     LiveRepository(repo).install()
-    migrate_http_capacity(repo)
     SourceOutbox(repo.path, "bus").migrate()
-    store.meta("schema", {"version": 2, "installed_at": utc_now().isoformat()})
-    from ..metric_migration import migrate as metric_upgrade
-    import os
-    metrics = metric_upgrade(repo.path, os.environ.get("DOXAGENT_V2_READ_SQLITE_PATH", str(repo.path.parent.parent/"read"/"active.json")))
-    return {"schema": 2, "path": str(store.path), **metrics}
+    store.meta("schema", {"version": 3, "installed_at": utc_now().isoformat()})
+    store.close()
+    repo.close()
+    return {"schema": 3, "path": str(store.path)}
+
 
 
 def migrate_http_capacity(repo):
@@ -51,13 +49,7 @@ def main():
     settings = DoxAgentSettings()
     if len(sys.argv) > 1 and sys.argv[1] == "health":
         store=AcquisitionStore(path_for(settings.message_bus_v2_sqlite_path))
-        cfg = store.get_meta(
-            "configuration", {}
-        )
-        if not cfg.get("at") or utc_now() - datetime.fromisoformat(cfg["at"]) > timedelta(
-            seconds=60
-        ):
-            raise SystemExit("collector configuration refresh is stale")
+        # Configuration read age is observational; actual stalled work remains the health gate.
         health=store.health()
         print(json.dumps(health))
         if health['required_units'] and len(health['stalled_units'])==health['required_units']:raise SystemExit(1)

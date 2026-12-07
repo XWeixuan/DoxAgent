@@ -31,6 +31,9 @@ import { StartForm } from "./start-form";
 import { MonitorRow } from "./monitor-row";
 
 const sessions = {
+  EARLY: "EARLY",
+  CLOSED_ACCUMULATING: "休市积压",
+  CLOSED_MONITORING: "休市研判",
   PRE_MARKET: "盘前",
   REGULAR: "盘中",
   POST_MARKET: "盘后",
@@ -195,6 +198,9 @@ export default function Overview() {
                       {valueText(data.clock.session, (s) => sessions[s])}
                       <span className="session-marker" />
                     </div>
+                    {data.clock.runtime_release_at && (
+                      <div className="text-sm">下次接收 {formatInstant(data.clock.runtime_release_at)}</div>
+                    )}
                   </div>
                 </article>
                 <article className="realtime-card">

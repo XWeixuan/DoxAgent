@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 import json
-from doxagent.running_mode import RunningMode
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -29,6 +28,7 @@ def consumer_heartbeat(
     usable: Callable[[dict[str, Any]], bool],
     *,
     interval: float = 15,
+    pulse_batch=None,
 ) -> Iterator[None]:
     """Keep only already-admitted revisions alive while a poll/case is executing.
 
@@ -45,6 +45,10 @@ def consumer_heartbeat(
         # as recover an expired heartbeat; it must never install configuration.
         while not stop.is_set():
             try:
+                if pulse_batch is not None:
+                    pulse_batch()
+                    stop.wait(interval)
+                    continue
                 for revision in control.active_revisions():
                     if (
                         control.current_revision_admitted(
@@ -98,6 +102,14 @@ def _bus_configuration_head(bus: MessageBusV2Service, ticker: str) -> str | None
 
 
 def admit_bus_revisions(control: InitializationRepository, bus: MessageBusV2Service) -> None:
+    from doxagent.message_bus_v2.repository import MessageBusV2Repository
+    if isinstance(control, InitializationRepository) and isinstance(bus.repository, MessageBusV2Repository):
+        owner = getattr(bus, '_bus_admission', None)
+        if owner is None:
+            from .bus_admission import BusAdmission
+            owner = bus._bus_admission = BusAdmission(control, bus)
+        owner.run(_admit_bus)
+        return
     for revision in control.active_revisions():
         try:
             _admit_bus(control, bus, revision)

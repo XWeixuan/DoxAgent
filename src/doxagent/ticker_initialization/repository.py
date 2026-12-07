@@ -1626,6 +1626,26 @@ class InitializationRepository:
             )
             return True
 
+    def heartbeat_bus_revisions(self, installed: dict[str, str]) -> None:
+        """Renew known installed revisions in one short batch, never admit a pointer."""
+        if not installed:
+            return
+        from contextlib import closing
+        # This auxiliary pulse cannot wait behind long initialization operations.
+        with closing(sqlite3.connect(self.path, timeout=.1, isolation_level=None)) as db:
+            db.execute('PRAGMA synchronous=FULL')
+            db.execute('BEGIN IMMEDIATE')
+            try:
+                db.executemany(
+                    "UPDATE activation_worker_ack SET heartbeat=? WHERE ticker=? AND worker='bus' "
+                    "AND revision_id=? AND EXISTS (SELECT 1 FROM ticker_active_revision r "
+                    "WHERE r.ticker=activation_worker_ack.ticker AND r.revision_id=activation_worker_ack.revision_id)",
+                    [(time.time(), ticker, identity) for ticker, identity in installed.items()])
+                db.commit()
+            except BaseException:
+                db.rollback()
+                raise
+
     def current_revision_admitted(self, ticker: str, revision_id: str, worker: str) -> bool:
         """Latest installed revision only; never a historical Case recovery gate."""
         with self._connection() as db:

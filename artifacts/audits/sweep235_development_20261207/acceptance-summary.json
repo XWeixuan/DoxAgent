@@ -1,0 +1,24 @@
+{
+  "release-candidate.xml": {
+    "tests": 354,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3
+  },
+  "release-owner.xml": {
+    "tests": 38,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "status": "READY_AWAITING_USER_RELEASE",
+  "application_commit": "cb314232fbc7462e64be649b01ce27e9e71e01f9",
+  "frontend": {
+    "unit_passed": 78,
+    "browser_passed": 8,
+    "production_build": "PASS"
+  },
+  "candidate_role_count": 9,
+  "candidate_image_count": 6,
+  "deployed": false
+}

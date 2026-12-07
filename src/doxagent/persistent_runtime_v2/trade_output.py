@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 from contextlib import nullcontext
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any, Protocol
 
 from pydantic import ValidationError
@@ -158,6 +158,13 @@ class TradeOutputService:
         disposition_override: str | None = None,
     ) -> str:
         if case.runtime_mode == "CLOSED" and selection_id is None:
+            candidate_day = None
+            if case.frozen_inputs.get('closed235'):
+                from types import SimpleNamespace
+                from doxagent.market_clock import MarketClock
+                from .calendar import MarketCalendar
+                candidate_day = MarketClock(MarketCalendar(SimpleNamespace(
+                    get=self.journal.get, set=lambda *args: None))).trading_date(self.journal.clock())
             identity = f"candidate:{case.case_id}"
             value = {
                 "candidate_id": identity,
@@ -172,14 +179,18 @@ class TradeOutputService:
             }
             with self.journal.transaction() if db is None else nullcontext(db) as db:
                 assert_write_lease(db)
+                cycle_row = db.execute("SELECT payload FROM runtime_values WHERE namespace='closed_cycles' AND key=?",
+                                       (case.closed_cycle_id,)).fetchone()
+                if cycle_row and self.journal.clock() >= datetime.fromisoformat(json.loads(cycle_row[0])['freeze']):
+                    value['status'] = 'DISCARDED_CUTOFF'
                 value["audit_context"] = self.audit_context(db, case)
                 reason, _ = output_permission(db, case.ticker, case.case_id)
                 from doxagent.trade_execution.configuration import active_in
 
                 active_config = active_in(db, case.ticker)
-                if active_config and semantic_day(
+                if active_config and (candidate_day or semantic_day(
                     self.journal.clock()
-                ).isoformat() in active_config["configuration"].get("banned_semantic_dates", []):
+                )).isoformat() in active_config["configuration"].get("banned_semantic_dates", []):
                     reason = "BANNED_TRADE_DAY"
                 value["origin_trade_eligible"] = reason is None and disposition_override is None
                 value["trade_disposition"] = disposition_override or reason
@@ -189,6 +200,15 @@ class TradeOutputService:
                 )
             return "CANDIDATE"
         day = release_day or case.trading_date
+        market_day = (release_day if selection_id and case.frozen_inputs.get('closed235')
+                      else case.market_trade_date if selection_id is None else None)
+        market = None
+        if market_day:
+            from doxagent.market_clock import MarketClock
+            from .calendar import MarketCalendar
+            from types import SimpleNamespace
+            calendar_store = SimpleNamespace(get=self.journal.get, set=lambda *args: None)
+            market = MarketClock(MarketCalendar(calendar_store))
         identity = f"trade:{selection_id or case.case_id}"
         with self.journal.transaction() if db is None else nullcontext(db) as db:
             assert_write_lease(db)
@@ -225,10 +245,19 @@ class TradeOutputService:
                     (identity, encode(analysis)),
                 )
                 return reason
-            expired = (case.trade_expired and selection_id is None) or (
-                semantic_day(self.journal.clock()) != day
-            )
+            wrong_day = (
+                market.closed_cycle(prepared_at) is not None
+                or market.trading_date(prepared_at) != market_day
+                or prepared_at >= market.expires_at(market_day)
+            ) if market else semantic_day(prepared_at) != day
+            expired = (case.trade_expired and selection_id is None) or wrong_day
             status = disposition_override or ("EXPIRED_SEMANTIC_DAY" if expired else "READY")
+            if selection_id and case.frozen_inputs.get('closed235'):
+                frozen = db.execute("SELECT payload FROM runtime_values WHERE namespace='selection_snapshot' AND key=?",
+                                    (selection_id,)).fetchone()
+                cutoff = json.loads(frozen[0]).get('cutoff') if frozen else None
+                if cutoff and prepared_at >= datetime.fromisoformat(cutoff) + timedelta(seconds=600):
+                    status = 'SELECTION_DEADLINE_EXCEEDED'
             if (
                 status == "READY"
                 and case.runtime_mode == "REALTIME"
@@ -240,7 +269,7 @@ class TradeOutputService:
 
             active_config = active_in(db, case.ticker)
             config = (active_config or {}).get("configuration", {})
-            if semantic_day(prepared_at).isoformat() in config.get("banned_semantic_dates",[]):
+            if (market_day or semantic_day(prepared_at)).isoformat() in config.get("banned_semantic_dates",[]):
                 status = "BANNED_TRADE_DAY"
             if status == "READY" and selection_id:
                 prior = db.execute(
@@ -344,7 +373,8 @@ class TradeOutputService:
                 "case_id": case.case_id,
                 "selection_id": selection_id,
                 "release_semantic_day": day.isoformat(),
-                "expires_at": expires_at(day).isoformat(),
+                "expires_at": (market.expires_at(market_day) if market else expires_at(day)).isoformat(),
+                **({"market_trade_date": market_day.isoformat(), "time_semantics_version": 3} if market_day else {}),
                 "status": status,
                 "trade": trade.model_dump(mode="json"),
                 "submitted": False,
@@ -406,7 +436,8 @@ class TradeOutputService:
                 if receipt["status"] == "NOT_FOUND":
                     from doxagent.trade_execution.configuration import banned_in
                     with self.journal.transaction(write=False) as db:
-                        banned = banned_in(db,intent["ticker"],self.journal.clock())
+                        banned = banned_in(db,intent["ticker"],self.journal.clock(),
+                                           trade_day=intent.get('market_trade_date'))
                     if banned:
                         intent.update(status="BANNED_TRADE_DAY",**banned)
                         self.journal.set("trade_intents",identity,intent)

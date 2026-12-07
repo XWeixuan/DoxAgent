@@ -1,0 +1,12 @@
+[
+  {
+    "schema": 2,
+    "status": "PASS",
+    "legacy_index": true
+  },
+  {
+    "schema": 3,
+    "status": "PASS",
+    "legacy_index": false
+  }
+]

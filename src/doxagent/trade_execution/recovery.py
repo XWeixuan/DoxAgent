@@ -10,10 +10,15 @@ ENTRY_MAX_QUEUE_SECONDS = 300
 ENTRY_QUEUE_EXPIRED = "ENTRY_QUEUE_AGE_EXCEEDED"
 
 
-def entry_queue_expired(execution, now):
+def entry_queue_age(execution, now):
     # Release time includes intake/delivery lag. Legacy records fall back to admission.
     stamp = execution["intent"].get("released_at") or execution["created_at"]
-    return (now - datetime.fromisoformat(stamp)).total_seconds() >= ENTRY_MAX_QUEUE_SECONDS
+    started = datetime.fromisoformat(stamp)
+    return max(0, (now - started).total_seconds())
+
+
+def entry_queue_expired(execution, now):
+    return entry_queue_age(execution, now) >= ENTRY_MAX_QUEUE_SECONDS
 
 
 def storage_busy(exc):

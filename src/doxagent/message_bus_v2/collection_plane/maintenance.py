@@ -2,10 +2,9 @@
 
 import json
 from datetime import datetime, timedelta
-import sqlite3
 import time
 
-from ..schema import utc_now, canonical_json
+from ..schema import canonical_json
 from ..cadence import cadence
 
 
@@ -277,34 +276,7 @@ def _checkpoints(store):
 
 
 def maintain(store, *, budget=2, hours=128):
-    now = utc_now()
-    cutoff = (now-timedelta(hours=2)).replace(minute=0, second=0, microsecond=0).isoformat()
-    failure_cutoff=(now-timedelta(hours=72)).replace(minute=0,second=0,microsecond=0).isoformat()
-    archive_floor = (now-timedelta(days=7)).isoformat()
-    deadline = time.monotonic()+budget
-    report = {'at': now.isoformat(), 'hours': [], 'errors': [], 'stages': {}}
-    deferred = set()
-    try:
-        for _ in range(hours):
-            if time.monotonic() >= deadline:
-                break
-            result = _retire_hour(store, cutoff, archive_floor, deferred,failure_cutoff=failure_cutoff)
-            if result is None:
-                break
-            report['hours'].append(result)
-    except sqlite3.Error as exc:
-        report['errors'].append({'stage': 'hours', 'error': str(exc)})
-    # One expensive/blocked stage never rolls back the already committed exits.
-    for name, function in (
-        ('small', lambda: _small(store, now, cutoff)),
-        ('physical', lambda: _physical(store, cutoff)),
-        ('schedules', lambda: _schedules(store, now)),
-        ('checkpoints', lambda: _checkpoints(store)),
-    ):
-        try:
-            report['stages'][name] = function()
-        except sqlite3.Error as exc:
-            report['errors'].append({'stage': name, 'error': str(exc)})
-    report['elapsed_seconds'] = time.monotonic()-(deadline-budget)
-    store.meta('retention', report)
-    return report
+    """Compatibility CLI now performs only direct schema-3 upkeep."""
+    if getattr(store,'schema_version',None) != 3:
+        raise ValueError('Migrate the old Collector owner before maintenance; raw rollup has retired')
+    return store.maintain()

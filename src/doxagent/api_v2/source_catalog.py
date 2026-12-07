@@ -214,13 +214,7 @@ def catalog_data(store, calendar, now=None, *, journal=None):
     rounds = {}
     if acq is not None and bindings:
         with acq.connect() as db:
-            units = db.execute(
-                "SELECT binding_id,unit,required,head_json,"
-                "json_extract(state,'$.target_due_at') epoch,"
-                "json_extract(state,'$.schedule_interval_seconds') period "
-                "FROM units WHERE binding_id IN (SELECT value FROM json_each(?))",
-                (json.dumps([b["binding_id"] for b in bindings]),),
-            ).fetchall()
+            units = acq.head_rows()
             conf = db.execute("SELECT value FROM meta WHERE key='configuration'").fetchone()
             polls.update(
                 states_from_heads(

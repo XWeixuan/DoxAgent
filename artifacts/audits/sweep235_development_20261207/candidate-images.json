@@ -1,0 +1,89 @@
+{
+  "commit": "cb314232fbc7462e64be649b01ce27e9e71e01f9",
+  "candidate_directory": "/var/lib/doxagent/releases/sweep235-candidate-cb314232fbc7",
+  "deployed": false,
+  "role_count": 9,
+  "unique_images": 6,
+  "roles": {
+    "codex-worker": {
+      "image": "sha256:9f4cd201d31b02180b636c1a7872bde31ceb4798426db7744bc78da39a8b0f61",
+      "baseline": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+      "source_files": 38
+    },
+    "v2-scheduler": {
+      "image": "sha256:9f4cd201d31b02180b636c1a7872bde31ceb4798426db7744bc78da39a8b0f61",
+      "baseline": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+      "source_files": 38
+    },
+    "v2-executor": {
+      "image": "sha256:9f4cd201d31b02180b636c1a7872bde31ceb4798426db7744bc78da39a8b0f61",
+      "baseline": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+      "source_files": 38
+    },
+    "v2-delivery": {
+      "image": "sha256:9f4cd201d31b02180b636c1a7872bde31ceb4798426db7744bc78da39a8b0f61",
+      "baseline": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+      "source_files": 38
+    },
+    "v2-message-collector": {
+      "image": "sha256:96fa278c307034281791cfc963e4449070b797a9396effad164548f2947518b6",
+      "baseline": "sha256:981a1c53881e737a863c9aeccdb5197f083d6180c0d742b63c9cf2564da02abd",
+      "source_files": 38
+    },
+    "v2-message-bus": {
+      "image": "sha256:0e49cac5fc2bd65edf30582f3b09f48649c4c46bdec32aa97af1cc08e77f02c4",
+      "baseline": "sha256:2985cfa6a995d63f75b229ee8d4df8ee71b7cdaf727c951ccc8b55dd0fd07208",
+      "source_files": 38
+    },
+    "v2-api": {
+      "image": "sha256:f7c59359af17907bd82079a987cddb30e0e903f8e7a76ec4477df0120127cbac",
+      "baseline": "sha256:95d1c0dce28c48733586d2b40773341021c60ea49be847524323211ee76c26ee",
+      "source_files": 38
+    },
+    "v2-projector": {
+      "image": "sha256:99b59462135a4591b34b1ac017b7c841ea94bcad58eb23b4ee0db483eb9054cb",
+      "baseline": "sha256:1e447714ec2810891f1ddf7ef8bcc963383f914a8c22e23d99c952cb7b665846",
+      "source_files": 38
+    },
+    "v2-web": {
+      "image": "sha256:db53d0ab010377ffe22100a0be2659d7626466e19a722dd401f4616deef5c558",
+      "baseline": "sha256:36c2e9d624b98a718354fc939055ab07da71356b873142beca14944e9a466039",
+      "source_files": 0
+    }
+  },
+  "wire": {
+    "ibapi": "1053.1",
+    "protobuf": "7.36.2",
+    "offline": true,
+    "wire_messages": 8,
+    "callbacks": [
+      "order",
+      "order",
+      "fill",
+      "error"
+    ],
+    "verified": [
+      "EARLY",
+      "SMART+includeEarly",
+      "WhatIf",
+      "cancel",
+      "open/completed orders",
+      "Decimal partial fill",
+      "historical data",
+      "historical news",
+      "news providers"
+    ]
+  },
+  "running_images_unchanged": {
+    "codex-worker": true,
+    "v2-scheduler": true,
+    "v2-executor": true,
+    "v2-delivery": true,
+    "v2-message-collector": true,
+    "v2-message-bus": true,
+    "v2-api": true,
+    "v2-projector": true,
+    "v2-web": true
+  },
+  "at": "2026-12-06T22:07:34.868373+00:00"
+}

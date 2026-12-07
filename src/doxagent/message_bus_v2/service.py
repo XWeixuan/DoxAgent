@@ -1153,14 +1153,15 @@ class MessageBusV2Service:
             return None, False
         if self.live_queue is not None:
             now = collected_at or utc_now()
+            task_at = utc_now()
             job = EnrichmentJob(job_id=new_id("compat"), intake_key=new_id("compat-input"),
                 poll_run_id=poll_run_id, source=source, binding=binding, message=message,
                 provider_raw_hash=sha256_text(canonical_json(message.raw_payload)),
-                bootstrap=bootstrap, created_at=now, updated_at=now, last_seen_at=now,
-                not_before=now, deadline_at=now + timedelta(seconds=self.enrichment_retry_deadline_seconds),
+                bootstrap=bootstrap, created_at=now, first_task_at=task_at, updated_at=now, last_seen_at=now,
+                not_before=now, deadline_at=task_at + timedelta(seconds=180),
                 pipeline_version=self.enrichment_pipeline_version,
-                fetch_budget_seconds=self.enrichment_retry_deadline_seconds)
-            return self.live_queue.enqueue_frozen(job)
+                fetch_budget_seconds=90)
+            return self.live_queue.enqueue_compatibility_input(job)
         with self.repository.atomic_intake():
             now = collected_at or utc_now()
             if source.source_id == "sec_edgar" and message.published_at >= binding.created_at:
@@ -1201,6 +1202,8 @@ class MessageBusV2Service:
             body_result, work_kind = body_results.schedule(
                 clean, source.source_id, now=utc_now(), known_article=known_article
             )
+            if work_kind == 'recheck' or (work_kind == 'reuse' and known_article):
+                return None, False
             clean = clean.model_copy(update={"metadata": {
                 **clean.metadata, "article_body_result_key": body_result["fetch_key"],
             }})
@@ -1224,6 +1227,7 @@ class MessageBusV2Service:
                 body_result = body_results.adopt_legacy(clean, source.source_id, binding.ticker, now=utc_now())
                 if body_results.reusable(body_result,clean,utc_now()):
                     work_kind = "reuse"
+            task_at = utc_now()
             job = EnrichmentJob(
                 job_id="enrich-" + intake_key,
                 intake_key=intake_key,
@@ -1234,12 +1238,13 @@ class MessageBusV2Service:
                 provider_raw_hash=provider_raw_hash,
                 bootstrap=bootstrap,
                 created_at=now,
+                first_task_at=task_at,
                 updated_at=now,
                 last_seen_at=now,
                 not_before=now,
-                deadline_at=now + timedelta(seconds=self.enrichment_retry_deadline_seconds),
+                deadline_at=task_at + timedelta(seconds=180),
                 pipeline_version=self.enrichment_pipeline_version,
-                fetch_budget_seconds=self.enrichment_retry_deadline_seconds,
+                fetch_budget_seconds=90,
                 body_result_key=body_result["fetch_key"],
                 known_article_raw_id=known_article.raw_message_id if known_article else None,
                 work_kind=("recheck" if known_article else "new_article") if work_kind == "reuse" else work_kind,

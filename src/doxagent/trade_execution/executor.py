@@ -112,6 +112,15 @@ class Executor:
         repo.update_job(repo.require("jobs", job["id"]), state="WAIT_QUOTE", delay=0.2)
         return False
 
+    def _wait_session(self, job, now):
+        if (job['leg'] == 'ENTRY' and job.get('role', 'MAIN') == 'MAIN'
+                and self.sessions.market.venue(now) == 'EARLY'):
+            job = self.repository.update_job(job, entry_abandoned_at=now.isoformat(),
+                entry_abandon_reason='EARLY_ENTRY_UNAVAILABLE')
+            self.abandon_entry(job)
+            return self.repository.require('jobs', job['id'])
+        return self.repository.wait_session(job)
+
     def broker(self, revision: Any) -> Any:
         profile = self.repository.profile(revision)
         endpoint = self.journal.get("execution_endpoints", profile.expected_account_id)
@@ -225,13 +234,27 @@ class Executor:
             current.get("entry_failures", 0),
             current.get("failures", 0),
         )
+        execution = repo.require('executions', current['execution_id'])
+        # Only the original MAIN entry is session-bound. Existing ownership,
+        # required hedges, exits and sent-order reconciliation keep their duties.
+        if current.get('role', 'MAIN') == 'MAIN' and not current.get('entry_session_end'):
+            origin = datetime.fromisoformat(execution['intent'].get('released_at') or execution['created_at'])
+            if self.sessions.market.venue(origin) == 'EARLY':
+                from datetime import timedelta
+                from doxagent.semantic_clock import boundary
+                day = self.sessions.market.trading_date(origin)
+                current = repo.update_job(current, entry_session_end=boundary(day-timedelta(days=1), hour=21).isoformat())
+        session_ended = (current.get('role', 'MAIN') == 'MAIN'
+                         and current.get('entry_session_end')
+                         and self.journal.clock() >= datetime.fromisoformat(current['entry_session_end']))
         stale = entry_queue_expired(
-            repo.require("executions", current["execution_id"]), self.journal.clock()
+            execution, self.journal.clock()
         )
-        if failures < ENTRY_FAILURE_LIMIT and not stale and not current.get("entry_abandoned_at"):
+        if failures < ENTRY_FAILURE_LIMIT and not stale and not session_ended and not current.get("entry_abandoned_at"):
             return False
         reason = current.get("entry_abandon_reason") or (
-            ENTRY_ABANDONED if failures >= ENTRY_FAILURE_LIMIT else ENTRY_QUEUE_EXPIRED
+            ENTRY_ABANDONED if failures >= ENTRY_FAILURE_LIMIT else
+            'EARLY_ENTRY_WINDOW_CLOSED' if session_ended else ENTRY_QUEUE_EXPIRED
         )
         if not current.get("entry_abandoned_at"):
             current = repo.update_job(
@@ -695,12 +718,15 @@ class Executor:
             repo.update_job(job, delay=1)
             return
         venue = self.sessions.venue(now)
-        contract = await asyncio.to_thread(
-            broker.contract, job.get("traded_ticker", job["ticker"]), venue
-        )
-        session = self.sessions.classify(now, contract)
+        try:
+            contract = await asyncio.to_thread(
+                broker.contract, job.get("traded_ticker", job["ticker"]), venue
+            )
+            session = self.sessions.classify(now, contract)
+        except ValueError:
+            contract, session = None, 'CLOSED'
         if session == "CLOSED":
-            alternate = "OVERNIGHT" if venue == "SMART" else "SMART"
+            alternate = "EARLY" if venue == "SMART" else "SMART"
             try:
                 other = await asyncio.to_thread(
                     broker.contract, job.get("traded_ticker", job["ticker"]), alternate
@@ -711,8 +737,24 @@ class Executor:
             except (ValueError, RuntimeError, TimeoutError):
                 pass  # Unsupported alternate venue does not make a closed market tradable.
         if session == "CLOSED":
-            repo.update_job(job, state="WAIT_SESSION", delay=30)
+            self._wait_session(job, now)
             return
+        peer_contracts = {}
+        if entry and job.get('role', 'MAIN') == 'MAIN':
+            # Admission is for a whole main/hedge group. Never open a naked
+            # main leg merely because its ETF cannot trade the EARLY venue.
+            for leg in execution.get('legs', []):
+                if leg['role'] != 'HEDGE':
+                    continue
+                try:
+                    hedge_contract = await asyncio.to_thread(broker.contract, leg['traded_ticker'], venue)
+                    hedge_session = self.sessions.classify(now, hedge_contract)
+                    peer_contracts[leg['traded_ticker']] = hedge_contract
+                except ValueError:
+                    hedge_session = 'CLOSED'
+                if hedge_session == 'CLOSED':
+                    self._wait_session(job, now)
+                    return
         for gap in self.journal.values("execution_event_gaps"):
             if gap["account"] == job["account"] and gap.get("con_id") == contract["con_id"]:
                 raise ValueError("UNRESOLVED_FILL_GAP")
@@ -804,8 +846,10 @@ class Executor:
                 )
                 if hedge:
                     hedge_contract = await asyncio.to_thread(
-                        quote_broker.contract, hedge["traded_ticker"], "SMART"
+                        quote_broker.contract, hedge["traded_ticker"], venue
                     )
+                    if hedge_contract['con_id'] != peer_contracts[hedge['traded_ticker']]['con_id']:
+                        raise ValueError('HEDGE_QUOTE_CONTRACT_MISMATCH')
                     try:
                         hedge_quote = await asyncio.to_thread(
                             quote_broker.quote, hedge_contract, hedge["side"], strategy=strategy
@@ -813,6 +857,10 @@ class Executor:
                         reference = decimal(hedge_quote["ask" if hedge["side"] == "BUY" else "bid"])
                         source = "LIVE_QUOTE"
                     except (ValueError, RuntimeError, TimeoutError):
+                        if session == 'EARLY':
+                            repo.update_job(job, state='WAIT_QUOTE', delay=1,
+                                            error='HEDGE_CURRENT_QUOTE_UNAVAILABLE')
+                            return
                         # Reference sizes the plan; HEDGE execution requires a fresh quote.
                         bars = await asyncio.to_thread(quote_broker.planning_bars, hedge_contract)
                         if not bars:

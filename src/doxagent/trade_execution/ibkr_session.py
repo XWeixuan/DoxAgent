@@ -154,6 +154,8 @@ class IbkrSession:
         if not request["event"].wait(self.profile.strategy.request_timeout_seconds):
             raise TimeoutError("IBKR_REQUEST_TIMEOUT")
         if request["error"]:
+            if request.get('error_code') == 200:
+                raise ValueError('CONTRACT_NOT_AVAILABLE')
             raise RuntimeError(request["error"])
         return list(request["rows"])
 
@@ -533,7 +535,9 @@ class IbkrSession:
         order.account, order.orderRef = attempt["account"], attempt["order_ref"]
         order.action, order.orderType = attempt["side"], attempt["order_type"]
         order.totalQuantity = Decimal(attempt["quantity"])
-        order.tif, order.outsideRth, order.transmit = "DAY", attempt["session"] != "RTH", True
+        from .order_session import apply_order_session
+        apply_order_session(order, attempt["session"], attempt["contract"])
+        order.transmit = True
         if attempt["limit_price"] is not None:
             order.lmtPrice = float(attempt["limit_price"])
         self.app.placeOrder(attempt["order_id"], self._contract_object(attempt["contract"]), order)
@@ -574,7 +578,8 @@ class IbkrSession:
         if order_type == "LMT":
             order.lmtPrice = float(price)
         order.totalQuantity, order.whatIf = Decimal(quantity), True
-        order.tif, order.outsideRth = "DAY", session != "RTH"
+        from .order_session import apply_order_session
+        apply_order_session(order, session, contract)
         request = {"event": threading.Event(), "rows": [], "error": None}
         self.requests[order_id] = request
         self.preview_ids.add(order_id)
@@ -661,6 +666,7 @@ class IbkrSession:
                 request = session.requests.get(reqId)
                 if request:
                     request["error"] = f"IBKR_{errorCode}: {errorString}"
+                    request['error_code'] = errorCode
                     request["event"].set()
                 with session.quote_lock:
                     key = session.quote_ids.get(reqId)
@@ -779,6 +785,10 @@ class IbkrSession:
                     "client_id": order.clientId,
                     "perm_id": order.permId,
                     "status": orderState.status,
+                    "exchange": contract.exchange,
+                    "tif": order.tif,
+                    "outside_rth": order.outsideRth,
+                    "include_early": getattr(order, 'includeEarly', False),
                 }
                 session.orders[orderId] = value
                 session.next_id = max(session.next_id, orderId + 1)

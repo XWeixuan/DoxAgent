@@ -24,7 +24,8 @@ async def test_native_body_and_metadata_survive_restart_scheduler_handoff_and_de
         'publication_mode':'buffered' if buffered else 'immediate',
         'buffer':{'max_items':2,'max_wait_seconds':60,'max_compiled_body_chars':120000}}},actor=UpdateActor.SYSTEM)
     runtime=_AcceptingRuntimeV2();states=InMemoryRuntimeSchedulerRepository()
-    runtime.input_snapshot_loader=lambda ticker:SimpleNamespace(activation_revision_id='revision-1',index=object(),projection=object())
+    from doxagent.running_mode import RunningMode
+    runtime.input_snapshot_loader=lambda ticker:SimpleNamespace(activation_revision_id='revision-1',index=object(),projection=object(),running_mode=RunningMode.FULL)
     scheduler=UnifiedRuntimeSchedulerService(states,runtime_v2_service=runtime,
         message_bus_v2_service=bus,message_bus_v2_enabled=True)
     scheduler.admit_activation('MU','revision-1',now=at)

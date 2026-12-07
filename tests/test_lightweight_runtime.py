@@ -1064,22 +1064,26 @@ def test_frozen_full_selection_never_queries_model_after_mode_change(tmp_path):
         service.close()
 
 
-def test_light_completion_uses_o2_only_supplement_even_when_full_o3_enabled(tmp_path):
-    from doxagent.persistent_runtime_v2.coordinator import RuntimeCoordinator
-
+def test_light_completion_leaves_facts_for_normal_maintenance_without_supplements(tmp_path):
     service, journal, _ = light_runtime(tmp_path)
+    original = service._w3_agent.run_phase
+
+    def run(**kw):
+        result, job = original(**kw)
+        if kw["phase"] == "post_decision_operations":
+            result = W3OperationsResultV6(watch_actions=[], pin_actions=[], delta_candidates=[
+                dict(proposition="Unsettled normal-window fact", assertion_state="ACTUAL",
+                     occurrence_date=None, entities=["MU"])])
+        return result, job
+
+    service._w3_agent.run_phase = run
     try:
         case = service.execute_message(_source())
         service.process_pending_effects()
-        dirty = journal.get("dirty_case", case.case_id)
-        assert dirty["running_mode"] == "LIGHTWEIGHT"
-        coordinator = RuntimeCoordinator.__new__(RuntimeCoordinator)
-        coordinator.runtime = service
-        coordinator.maintain = SimpleNamespace(o3_enabled=True)
-        calls = []
-        coordinator._schedule_o2_supplement = lambda *args: calls.append(args)
-        coordinator._schedule_case_supplement(dirty)
-        assert calls == [(dirty, None)]
+        service.process_pending_effects()
+        assert journal.get("dirty_case", case.case_id) is None
+        assert not any(t["id"].startswith("supplement:") for t in journal.tasks())
+        assert service.repository.list_provisional(case.ticker, case.trading_date)
     finally:
         service.close()
 

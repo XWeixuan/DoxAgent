@@ -563,6 +563,12 @@ class PollJournal:
                 "(status='PENDING' AND not_before<=?) OR "
                 "(status='RUNNING' AND lease_until<=?) LIMIT 1",(now,now)).fetchone() is not None
 
+    def next_ready_at(self):
+        with self.repo._connect() as db:
+            row = db.execute("SELECT min(at) FROM (SELECT min(not_before) at FROM poll_captures WHERE status='PENDING' "
+                "UNION ALL SELECT min(lease_until) FROM poll_captures WHERE status='RUNNING')").fetchone()
+        return row[0] if row else None
+
     def claim(self, capture_id=None):
         if not self.ready():
             return None
@@ -1184,12 +1190,12 @@ class CaptureIntake:
                 if await self.bus.storage.read(self.journal.ready):
                     claim = await self.bus.storage.call(self.journal.claim, _lane_priority=0)
             if not claim:
-                import time
-
-                # History retirement is an independent maintenance job. An
-                # empty intake queue is not evidence the realtime writer is idle.
+                due = await self.bus.storage.read(self.journal.next_ready_at)
+                if due is None:
+                    return  # No idle compatibility pump after the last real receipt.
+                delay = max(.25, (datetime.fromisoformat(due)-utc_now()).total_seconds())
                 try:
-                    await asyncio.wait_for(self.wake.wait(), self.idle_interval)
+                    await asyncio.wait_for(self.wake.wait(), delay)
                 except TimeoutError:
                     pass
                 continue

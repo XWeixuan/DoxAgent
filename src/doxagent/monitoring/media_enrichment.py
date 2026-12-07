@@ -590,9 +590,21 @@ class DomainFetchController:
             host,
             asyncio.Semaphore(max(1, int(profile["concurrency"]))),
         )
-        async with semaphore:
-            await self._pace(host, profile)
+        from doxagent.content_enrichment.budget import CURRENT
+        from contextlib import nullcontext
+        budget = CURRENT.get()
+        from doxagent.message_bus_v2.publisher_http import network_wait
+        with network_wait(), budget.waiting() if budget else nullcontext():
+            await semaphore.acquire()
+            try:
+                await self._pace(host, profile)
+            except BaseException:
+                semaphore.release()
+                raise
+        try:
             yield _profile_label(host, profile, phase=phase)
+        finally:
+            semaphore.release()
 
     async def _pace(self, host: str, profile: Mapping[str, float | int]) -> None:
         lock = self._locks.setdefault(host, asyncio.Lock())

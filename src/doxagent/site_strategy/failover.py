@@ -39,7 +39,7 @@ class FailoverCoordinator:
             and capability.get("instance_id") == runtime.instance_id
         )
 
-    def candidate_status(self, scope, identity_id, purpose):
+    def candidate_status(self, scope, identity_id, purpose, *, sessions=None):
         """Pure common admission explanation; no Chrome start or route writes."""
         repo = self.service.repository
         reasons = []
@@ -55,7 +55,7 @@ class FailoverCoordinator:
             or profile.operational_state.value != "AVAILABLE"
             or any(
                 s.identity_id == identity_id and s.state == "OPEN"
-                for s in self.store.list_sessions()
+                for s in (self.store.list_sessions() if sessions is None else sessions)
             )
         ):
             reasons.append("identity_in_maintenance")

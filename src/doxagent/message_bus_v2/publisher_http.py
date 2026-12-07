@@ -488,8 +488,12 @@ class PublisherClients:
                     if timings is not None:
                         timings['source_http_wait_ms']=timings.get('source_http_wait_ms',0)+int((executing-waiting)*1000)
                 try:
-                    async with asyncio.timeout(timeout):
-                        response = await client.session.request(method, url, timeout=timeout, **kwargs)
+                    from doxagent.content_enrichment.budget import CURRENT
+                    from contextlib import nullcontext
+                    body_budget = CURRENT.get()
+                    with body_budget.executing(timeout, 'http') if body_budget else nullcontext():
+                        async with asyncio.timeout(timeout):
+                            response = await client.session.request(method, url, timeout=timeout, **kwargs)
                     client.pre_send_timeouts = 0
                     return response
                 except (TimeoutError, httpx.TimeoutException) as exc:

@@ -67,7 +67,7 @@ class MaintenanceController:
             )
             self.store.save_operation(interrupted)
             self.operations[interrupted.operation_id] = interrupted
-        self._refresh_task = asyncio.create_task(self._refresh_loop(), name="maintenance-inventory")
+
         from .challenge_inspector import ChallengeInspector
 
         self._inspector_task = asyncio.create_task(
@@ -88,28 +88,28 @@ class MaintenanceController:
         if self.tasks:
             await asyncio.wait(tuple(self.tasks.values()), timeout=3)
 
-    async def _refresh_loop(self):
-        while True:
-            try:
-                self.snapshot = await asyncio.to_thread(self._inventory)
-                # Terminal receipts remain durable in SQLite, not forever in RAM.
-                terminal = [
-                    key
-                    for key, value in self.operations.items()
-                    if value.state not in {"QUEUED", "RUNNING"}
-                ]
-                for key in terminal[:-128]:
-                    self.operations.pop(key, None)
-                    self.tasks.pop(key, None)
-            except Exception:
-                self.snapshot = {
-                    **self.snapshot,
-                    "stale": True,
-                    "reason": "Registry busy; showing the last snapshot.",
-                }
-            await asyncio.sleep(2)
+    async def inventory(self):
+        """Only an actual management request computes inventory; share concurrent reads."""
+        if self._refresh_task is None or self._refresh_task.done():
+            self._refresh_task = asyncio.create_task(asyncio.to_thread(self._inventory))
+        # Await the shared actual read even if one HTTP caller goes away.
+        self.snapshot = await asyncio.shield(self._refresh_task)
+        terminal = [key for key, value in self.operations.items() if value.state not in {'QUEUED', 'RUNNING'}]
+        for key in terminal[:-128]:
+            self.operations.pop(key, None)
+            self.tasks.pop(key, None)
+        return self.snapshot
 
     def _inventory(self):
+        repo = self.service.repository
+        with repo._lock:
+            repo._connection.execute('BEGIN')
+            try:
+                return self._inventory_scoped()
+            finally:
+                repo._connection.rollback()
+
+    def _inventory_scoped(self):
         import json
         from .human_verification import manual_review_reason
 
@@ -132,6 +132,7 @@ class MaintenanceController:
         review_reasons = {identity:manual_review_reason(r, latest_jobs.get(r.recovery_id))
                           for identity,r in recoveries.items()}
         rows = []
+        sessions = self.store.list_sessions()
         entries = [
             (
                 scope.scope_id,
@@ -181,6 +182,8 @@ class MaintenanceController:
                 capabilities = health.capabilities if health else {}
                 cold_scope = next((s for s in scopes if s.scope_id == scope_id), None)
 
+                candidates = {purpose: self.service.failover.candidate_status(cold_scope, member, purpose,
+                    sessions=sessions) for purpose in (SitePurpose.CRAWLER, SitePurpose.BODY)} if cold_scope else {}
                 displays = {}
                 for purpose in (SitePurpose.CRAWLER, SitePurpose.BODY):
                     evidence = capabilities.get(purpose.value, {})
@@ -189,7 +192,7 @@ class MaintenanceController:
                         index
                         and evidence
                         and cold_scope
-                        and not self.service.failover.usable(cold_scope, member, purpose)
+                        and not candidates[purpose]["proof_ready"]
                     ):
                         value = f"{value} (cold-unverified)"
                     displays[purpose] = value
@@ -250,7 +253,7 @@ class MaintenanceController:
                         "original_presence": r.page_status if r else "UNKNOWN",
                         "presence_checked_at": r.page_checked_at if r else None,
                         "candidate_status": {
-                            purpose.value: self.service.failover.candidate_status(cold_scope, member, purpose)
+                            purpose.value: candidates[purpose]
                             for purpose in (SitePurpose.CRAWLER, SitePurpose.BODY)
                         } if cold_scope else {},
                     }
@@ -274,7 +277,7 @@ class MaintenanceController:
             "vnc_ready": True,
             "sessions": [
                 s.model_dump(mode="json", exclude={"control_token"})
-                for s in self.store.list_sessions()
+                for s in sessions
             ],
             "active_operations": [
                 op.model_dump(mode="json")

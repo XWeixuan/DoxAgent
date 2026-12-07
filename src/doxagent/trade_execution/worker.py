@@ -206,8 +206,8 @@ def scheduler_health(executor):
             overdue.append(
                 {"job_id": job["id"], "due_lag_seconds": round(lag), "attempts": attempts}
             )
-        stamp = execution["intent"].get("released_at") or execution["created_at"]
-        age = (now - datetime.fromisoformat(stamp)).total_seconds()
+        from .recovery import entry_queue_age
+        age = entry_queue_age(execution, now)
         if job["leg"] == "ENTRY" and age >= ENTRY_MAX_QUEUE_SECONDS:
             old_entries.append(
                 {"job_id": job["id"], "age_seconds": round(age), "attempts": attempts}

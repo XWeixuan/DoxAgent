@@ -363,7 +363,7 @@ def verify_dependency_image(tag, kind, manifests):
           "assert m.version('openai-codex')==pin;"
           "assert m.version('openai-codex-cli-bin')==pin;"
           "assert m.version('playwright')=='1.63.0';"
-          "assert m.version('protobuf')=='5.29.5';import ibapi;"
+          "assert m.version('protobuf')=='7.36.2';assert m.version('ibapi')=='1053.1';"
           "print(json.dumps({n:hashlib.sha256((root/n).read_bytes()).hexdigest() "
           "for n in ('pyproject.toml','uv.lock')}))")
     observed=json.loads(run(['docker','run','--rm','--network','none','--entrypoint','python',tag,'-c',code]))
@@ -380,7 +380,7 @@ def native_sdk_version(context, native):
     return version
 
 
-def build(repo, commit, root, kinds, *, sdk='doxagent-ibapi:approved-7d361219',
+def build(repo, commit, root, kinds, *, sdk='doxagent-ibapi:1053.01-900d44ca',
           chrome='doxagent-chrome:approved-cc38be0a', resume_dependencies=False, reuse_dependencies=False):
     commit = run(['git','-C',str(repo),'rev-parse',commit+'^{commit}'])
     state = json.loads((root/'state.json').read_text()) if (root/'state.json').exists() else {}
@@ -588,7 +588,15 @@ def stop_idle_scheduler(container='doxagent-v2-v2-scheduler-1', *, seconds=30,
                 raise RuntimeError('Scheduler changed during release; review current owner')
             if not current['State']['Running']:
                 return dict(receipt, stopped_at=datetime.now().astimezone().isoformat())
-            call(['docker', 'kill', '--signal=USR1', original['Id']], text=True)
+            try:
+                call(['docker', 'kill', '--signal=USR1', original['Id']], text=True)
+            except subprocess.CalledProcessError:
+                # The preceding cooperative request may finish between inspect
+                # and signal. Accept only that same owner's completed exit.
+                current = inspect()
+                if current['Id'] == original['Id'] and not current['State']['Running']:
+                    return dict(receipt, stopped_at=datetime.now().astimezone().isoformat())
+                raise
             sleep(min(1, max(0, deadline-clock())))
         current = inspect()
         if current['Id'] != original['Id']:
@@ -652,6 +660,63 @@ def stop_idle_worker(database, runtime_database, worker_id):
             db.rollback()
 
 
+def guard_lean_backend_image(component, image):
+    """Release-only check: irreversible data handoff forbids legacy binaries."""
+    roles = {'v2-message-collector','v2-message-bus','v2-content-enrichment',
+             'v2-scheduler','v2-api','v2-projector','v2-initialization','v2-control',
+             'v2-site-access','v2-chrome-supervisor'}
+    if component not in roles:
+        return
+    containers = inspect_containers()
+    container = next((c for c in containers if c.get('Name') == '/doxagent-v2-'+component+'-1'), None)
+    if not container:
+        return
+    site = component in {'v2-site-access','v2-chrome-supervisor'}
+    destination = '/site-data' if site else '/data'
+    mount = next((Path(m['Source']) for m in container.get('Mounts', []) if m.get('Destination') == destination), None)
+    if mount is None:
+        return
+    required = []
+    registry = mount / 'registry/site_strategy.sqlite3'
+    if site and registry.is_file():
+        with contextlib.closing(sqlite3.connect(registry.resolve().as_uri()+'?mode=ro',uri=True,timeout=.2)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='owned_temporary_deadline'").fetchone():
+                if component == 'v2-site-access':
+                    required.append("from doxagent.site_strategy.governance_models import OwnedBrowserTarget; assert 'temporary_deadline_at' in OwnedBrowserTarget.model_fields")
+                else:
+                    required.append("import inspect; from doxagent.site_strategy.chrome_supervisor import ChromeSupervisor; assert {'force','expected_instance_id'} <= inspect.signature(ChromeSupervisor.stop).parameters.keys()")
+    acquisition = mount / 'bus/acquisition.sqlite3'
+    if acquisition.is_file():
+        with contextlib.closing(sqlite3.connect(acquisition.resolve().as_uri()+'?mode=ro',uri=True,timeout=.2)) as db:
+            table = db.execute("SELECT 1 FROM sqlite_master WHERE name='meta'").fetchone()
+            row = db.execute("SELECT value FROM meta WHERE key='schema'").fetchone() if table else None
+            if row and json.loads(row[0]).get('version') == 3:
+                required.append("from doxagent.message_bus_v2.collection_plane.store import consumer_store; from doxagent.message_bus_v2.collection_plane.lean_store import AcquisitionStore; assert AcquisitionStore.schema_version == 3")
+    bus = mount / 'bus/bus.sqlite3'
+    if bus.is_file():
+        with contextlib.closing(sqlite3.connect(bus.resolve().as_uri()+'?mode=ro',uri=True,timeout=.2)) as db:
+            table = db.execute("SELECT 1 FROM sqlite_master WHERE name='live_migrations'").fetchone()
+            if table and db.execute("SELECT 1 FROM live_migrations WHERE name='compact-targets-active'").fetchone():
+                required.append("from doxagent.message_bus_v2.dispatch_store import DispatchStore; from doxagent.content_enrichment.schema import EnrichmentJob; assert 'first_task_at' in EnrichmentJob.model_fields")
+    if required:
+        subprocess.run(['docker','run','--rm','--network','none','--entrypoint','python',image,'-c','; '.join(required)],check=True)
+
+
+def guard_w3_native_image(component, image):
+    """Release-only capability/integrity check, before stopping a live owner."""
+    if component not in {'codex-worker', 'v2-scheduler'}:
+        return
+    check = ('import hashlib,json,pathlib,importlib.metadata as m;'
+             'from doxagent.codex_worker.w3_harness import require_native;'
+             'r=pathlib.Path("/opt/doxagent/codex-runtime");require_native(r/"codex");'
+             'v=json.loads((r/"manifest.json").read_text());'
+             'assert v["upstream_version"]==m.version("openai-codex")==m.version("openai-codex-cli-bin");'
+             'assert hashlib.sha256((r/"codex").read_bytes()).hexdigest()==v["binary_sha256"];'
+             'assert hashlib.sha256((r/"codex-code-mode-host").read_bytes()).hexdigest()=='
+             'v["companions"]["codex-code-mode-host"]["sha256"]')
+    run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'python', image, '-c', check])
+
+
 def deploy(root, state, manifest):
     """Manifest supplies the actual Compose command, per-service candidate and checks."""
     base_command=manifest['compose_command'];commit=manifest['commit']
@@ -668,6 +733,8 @@ def deploy(root, state, manifest):
     try:
         for component, candidate in components:
             identity=run(['docker','image','inspect','--format','{{.Id}}',candidate['image']])
+            guard_lean_backend_image(component, identity)
+            guard_w3_native_image(component, identity)
             state.setdefault('candidates',[]).append(dict(image=identity,expires=time.time()+48*3600))
             atomic(root/'state.json',state)
             previous=configuration['services'].get(component)
@@ -694,8 +761,9 @@ def deploy(root, state, manifest):
                         "from doxagent.message_bus_v2.collection_plane.store import path_for;"
                         "p=path_for(DoxAgentSettings().message_bus_v2_sqlite_path);"
                         "d=sqlite3.connect(p,timeout=1);"
-                        "d.execute(\"CREATE INDEX IF NOT EXISTS cycles_success_exit ON cycles(dispatch_at,run_id) WHERE status='CAPTURED'\");"
-                        "d.commit();d.close();print('Acquisition success expiry index ready')")
+                        "d.execute(\"CREATE INDEX IF NOT EXISTS cycles_success_exit ON cycles(dispatch_at,run_id) WHERE status='CAPTURED'\") "
+                        "if d.execute(\"SELECT 1 FROM sqlite_master WHERE name='cycles'\").fetchone() else None;"
+                        "d.commit();d.close();print('Acquisition expiry schema checked')")
                     subprocess.run([*command,'run','--rm','--no-deps','--entrypoint','python',component,'-c',migration],check=True)
                 if component in {'v2-api','v2-projector','v2-maintenance'}:
                     # Production CLI skips startup mutation; install compatible DDL before readers.
@@ -719,6 +787,7 @@ def deploy(root, state, manifest):
                 for check in candidate.get('checks',[]):subprocess.run(check,check=True)
             except BaseException:
                 if previous is not None:
+                    guard_lean_backend_image(component, previous['image'])
                     configuration['services'][component]=previous;atomic(override,configuration)
                     subprocess.run([*command,'up','-d','--no-deps','--no-build',component],check=True)
                     if component == 'v2-scheduler' and previous != new:
@@ -752,8 +821,8 @@ def prepare_inputs(root, state):
     """Reduce approved donors to their exact consumed trees, preserving bytes/modes."""
     import tarfile
     receipt=[]
-    inputs=(('ibapi','doxagent-ibapi:approved-7d361219',
-             ['/app/.venv/lib/python3.11/site-packages/ibapi','/app/.venv/lib/python3.11/site-packages/ibapi-10.49.2.dist-info']),
+    inputs=(('ibapi','doxagent-ibapi:1053.01-900d44ca',
+             ['/app/.venv/lib/python3.11/site-packages/ibapi','/app/.venv/lib/python3.11/site-packages/ibapi-1053.1.dist-info']),
             ('chrome','doxagent-chrome:approved-cc38be0a',['/opt/google/chrome']))
     def manifest(container,path):
         process=subprocess.Popen(['docker','cp',container+':'+path,'-'],stdout=subprocess.PIPE)

@@ -16,8 +16,10 @@ from doxagent.content_enrichment.transport import (
     conditional_headers,
     normalize_reason,
     remaining,
+    wall_remaining,
 )
 from doxagent.monitoring.media_enrichment import DomainFetchController, FetchAttempt
+from .budget import STAGE_CAP
 from doxagent.site_strategy.client import SiteAccessClient
 from doxagent.site_strategy.schema import AccessMode, AccessRequest, AccessResult, SitePurpose
 
@@ -66,7 +68,8 @@ class SiteAccessTransport:
                 method=method,
                 parameters={"_body_demand": BODY_DEMAND.get(), **({"publisher_url":publisher_url} if publisher_url else {})},
                 mode=AccessMode.HTTP_PUBLIC,
-                remaining_budget_ms=max(1, int(remaining(180) * 1000)),
+                remaining_budget_ms=max(1, int(wall_remaining(180) * 1000)),
+                execution_budget_ms=max(1, int(remaining(STAGE_CAP.get() or 180) * 1000)),
                 allowed_headers=(
                     {"Accept": "text/markdown,text/plain;q=0.9,*/*;q=0.8"}
                     if phase == "reader"
@@ -134,7 +137,8 @@ class SiteAccessBrowserReader:
                 mode=AccessMode(mode),
                 parameters={"_body_demand": BODY_DEMAND.get()},
                 recipe_parameters={"expand": expand, **(parameters or {})},
-                remaining_budget_ms=max(1, int(remaining(180) * 1000)),
+                remaining_budget_ms=max(1, int(wall_remaining(180) * 1000)),
+                execution_budget_ms=max(1, int(remaining(STAGE_CAP.get() or 180) * 1000)),
             )
         )
         trace = _trace(result, "browser")

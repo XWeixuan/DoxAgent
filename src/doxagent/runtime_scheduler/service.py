@@ -331,6 +331,14 @@ class UnifiedRuntimeSchedulerService:
                                           if head > cursor else [])
                     else:
                         pending_stream = bus.pending_stream(RUNTIME_V2_CONSUMER_ID, normalized, limit=event_limit, **header_options)
+                receiver = getattr(runtime, 'coordinator', None)
+                if receiver is not None and hasattr(receiver, 'filter_stream'):
+                    from doxagent.persistent_runtime_v2.coordinator import RuntimeCoordinator
+                    if isinstance(receiver, RuntimeCoordinator):
+                        release_head = stream_position[1] if stream_position else bus.repository.latest_stream_offset(normalized)
+                        pending_stream = receiver.filter_stream(normalized, pending_stream, current_time, head=release_head)
+                    else:
+                        pending_stream = receiver.filter_stream(normalized, pending_stream, current_time)
                 read_at = datetime.now(UTC).isoformat()
                 pending_count_before_runtime = len(pending_stream)
                 coordinator = getattr(runtime, "coordinator", None)

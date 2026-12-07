@@ -96,12 +96,10 @@ class ControlRepository:
 
     @contextmanager
     def read(self) -> Iterator[sqlite3.Connection]:
-        db = sqlite3.connect(self.journal.path.resolve().as_uri() + "?mode=ro", uri=True, timeout=2)
-        db.row_factory = sqlite3.Row
-        try:
+        # Reuse the journal's thread-local reader; each call begins and closes
+        # its own snapshot, so control changes remain visible immediately.
+        with self.journal.transaction(write=False, expand=False, operation='control.read') as db:
             yield db
-        finally:
-            db.close()
 
     def migrate(self) -> None:
         with self.journal.transaction() as db:

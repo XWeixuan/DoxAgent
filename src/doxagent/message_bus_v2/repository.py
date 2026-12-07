@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 import time
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
@@ -107,7 +108,12 @@ class MessageBusV2Repository:
         self.body_recheck_enabled = body_recheck_enabled
         self._atomic_connection = ContextVar("bus_atomic_connection", default=None)
         self._scope_connection = ContextVar("bus_scope_connection", default=None)
+        self._bus_readers = threading.local()
+        self._bus_reader_handles = []
         self.path = Path(sqlite_path)
+        from doxagent.sqlite_handoff import assert_ready
+        assert_ready(self.path)
+        fresh_backend = not self.path.exists() or self.path.stat().st_size == 0
         self.initialize = initialize if initialize is not None else (
             not self.path.exists() or self.path.stat().st_size == 0)
         from doxagent.v2_read.native_content import NativeContent
@@ -120,6 +126,9 @@ class MessageBusV2Repository:
             with self._connect() as connection:
                 connection.execute("pragma journal_mode = WAL")
             self._initialize()
+            if fresh_backend:
+                with self._connect() as db:
+                    db.execute("INSERT OR IGNORE INTO live_migrations VALUES('compact-targets-active',?)", (utc_now().isoformat(),))
             from .collection_plane.config import install_revision
             install_revision(self)
         from .polling import PollJournal
@@ -181,6 +190,26 @@ class MessageBusV2Repository:
             self._scope_connection.reset(scoped)
             connection.close()
 
+    def bus_read_only(self, operation, *args, **kwargs):
+        """Only StorageLane's fixed Bus readers reuse these owner-thread handles."""
+        connection = getattr(self._bus_readers, 'connection', None)
+        if connection is None:
+            connection = sqlite3.connect(self.path.resolve().as_uri() + '?mode=ro', uri=True,
+                isolation_level=None, timeout=.2, check_same_thread=False, factory=_ClosingConnection)
+            connection.row_factory = self.content.row
+            connection.execute('PRAGMA query_only=ON')
+            self._bus_readers.connection = connection
+            self._bus_reader_handles.append(connection)
+        connection.execute('BEGIN')
+        scoped = self._scope_connection.set(connection)
+        atomic = self._atomic_connection.set(None)
+        try:
+            return operation(*args, **kwargs)
+        finally:
+            self._atomic_connection.reset(atomic)
+            self._scope_connection.reset(scoped)
+            connection.rollback()  # Never retain a WAL snapshot between calls.
+
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
         borrowed = self._atomic_connection.get()
@@ -236,7 +265,11 @@ class MessageBusV2Repository:
                 self._atomic_connection.reset(token)
 
     def close(self) -> None:
-        """Connections are operation-scoped; provided for lifecycle symmetry."""
+        """Call after StorageLane and its actual read threads have stopped."""
+        for connection in self._bus_reader_handles:
+            connection.close()
+        self._bus_reader_handles.clear()
+        self._bus_readers = threading.local()
 
     def record_admission(
         self,
@@ -685,7 +718,6 @@ class MessageBusV2Repository:
                 return False
             hint = update_hint(message)
             complete = (row['status'] == 'READY' and row['outcome'] in {'FULL','SHORT_FULL'}
-                        and row['next_check_at'] > now.isoformat()
                         and json.loads(row['hints'] or '{}').get(binding.source_id) == hint
                         and db.execute("SELECT 1 FROM raw_messages r WHERE r.raw_message_id=? "
                             "AND (json_extract(r.data_json,'$.bootstrap_suppressed')=1 OR EXISTS("
@@ -700,8 +732,7 @@ class MessageBusV2Repository:
                 # this exact input's own durable job is still waiting. Its stored
                 # intake key is the proof; the current global hint is not.
                 if not job or not (job['status'] in {'queued','running','retry_wait'} or (
-                        job['status'] in {'completed','failed'} and not row['check_pending']
-                        and row['next_check_at'] > now.isoformat())):
+                        job['status'] in {'completed','failed'} and not row['check_pending'])):
                     return False
             db.execute("UPDATE message_observations SET last_seen_at=?,seen_count=seen_count+1 "
                        "WHERE ticker=? AND source_id=? AND identity_key=? AND raw_hash=?",
@@ -720,7 +751,7 @@ class MessageBusV2Repository:
     ) -> bool:
         """Preserve provider evidence before enrichment; reuse only recent completed input.
 
-        A 30-minute recheck bounds caching even for sources without update signals.
+        Unchanged observations do not create a new historical BODY obligation.
         Pending/failed publication is deliberately never treated as a receipt.
         """
         from doxagent.message_bus_v2.schema import canonical_json, sha256_text
@@ -1746,8 +1777,6 @@ class MessageBusV2Repository:
 
     def enqueue_enrichment_job(self, job: EnrichmentJob) -> tuple[EnrichmentJob, bool]:
         """Insert one active intake job, or return the already queued equivalent."""
-        if getattr(self, "live_queue", None) is not None:
-            return self.live_queue.enqueue_frozen(job)
         with self.transaction() as connection:
             existing_row = connection.execute(
                 "select data_json from content_enrichment_jobs where intake_key=?",
@@ -1805,25 +1834,18 @@ class MessageBusV2Repository:
     ) -> list[EnrichmentJob]:
         """Drain legacy work with scalar claims; hydrate only claimed packets."""
         current=(now or utc_now()).astimezone(UTC)
-        allow_rechecks = allow_rechecks and self.body_recheck_enabled
-        recheck_filter = "" if self.body_recheck_enabled else " AND coalesce(json_extract(data_json,'$.work_kind'),'new_article')!='recheck' "
+        recheck_filter = " AND coalesce(json_extract(data_json,'$.work_kind'),'new_article') NOT IN ('recheck','capability_resume') "
         stamp=current.isoformat()
         lease=(current+timedelta(seconds=lease_seconds)).isoformat()
         with self._connect() as db:
             rows=list(db.execute("SELECT job_id,data_json AS job_packet FROM content_enrichment_jobs "
                 "WHERE status IN ('queued','retry_wait') AND not_before<=? "
-                "AND coalesce(json_extract(data_json,'$.work_kind'),'new_article')!='recheck' "
+                "AND coalesce(json_extract(data_json,'$.work_kind'),'new_article') NOT IN ('recheck','capability_resume') "
                 "ORDER BY created_at LIMIT ?",(stamp,max(64,limit))))
             # Expired owners must be recovered even when the foreground lookahead is full.
             rows=list(db.execute("SELECT job_id,data_json AS job_packet FROM content_enrichment_jobs "
                 "WHERE status='running' AND lease_expires_at<=? " + recheck_filter + "ORDER BY lease_expires_at LIMIT ?",
                 (stamp,limit)))+rows
-            rechecking=db.execute("SELECT 1 FROM content_enrichment_jobs WHERE status='running' "
-                "AND lease_expires_at>? AND json_extract(data_json,'$.work_kind')='recheck' LIMIT 1",(stamp,)).fetchone()
-            if allow_rechecks and not rechecking and len(rows)<limit:
-                rows+=list(db.execute("SELECT job_id,data_json AS job_packet FROM content_enrichment_jobs "
-                    "WHERE status IN ('queued','retry_wait') AND not_before<=? "
-                    "AND json_extract(data_json,'$.work_kind')='recheck' ORDER BY created_at LIMIT 1",(stamp,)))
         if not rows:return []
         counts={}
         candidates=[(row,urlparse(json.loads(row['job_packet']).get('message',{}).get('url','')).hostname or '') for row in rows]
@@ -1836,20 +1858,20 @@ class MessageBusV2Repository:
         prepared=[]
         for row in rows:
             packet=json.loads(row['job_packet'])
-            deadline=packet['deadline_at']
-            if not packet.get('budget_started_at') and not packet.get('attempt_count',0):
-                span=datetime.fromisoformat(deadline.replace('Z','+00:00'))-datetime.fromisoformat(packet['created_at'].replace('Z','+00:00'))
-                deadline=(current+max(timedelta(seconds=1),span)).isoformat()
-            prepared.append((row['job_id'],new_id('claim'),deadline))
+            deadline=(datetime.fromisoformat((packet.get('first_task_at') or packet.get('ready_since') or packet['created_at']).replace('Z','+00:00')) + timedelta(seconds=180)).isoformat()
+            from doxagent.content_enrichment.budget import recovery_spent
+            previous_spent = int(packet.get('execution_spent_ms',0))
+            spent = recovery_spent(previous_spent,packet.get('result',{}).get('budget_checkpoint')) if packet.get('status') == 'running' else previous_spent
+            prepared.append((row['job_id'],new_id('claim'),deadline,spent))
         packets=[]
         with self.transaction() as db:
-            for identity,token,deadline in prepared:
+            for identity,token,deadline,spent in prepared:
                 changed=db.execute("UPDATE content_enrichment_jobs SET status='running',lease_expires_at=?,"
                     "data_json=json_set(data_json,'$.status','running','$.lease_expires_at',?,'$.claim_token',?,"
-                    "'$.updated_at',?,'$.deadline_at',?,'$.attempt_count',coalesce(json_extract(data_json,'$.attempt_count'),0)+1,"
+                    "'$.updated_at',?,'$.deadline_at',?,'$.execution_spent_ms',max(coalesce(json_extract(data_json,'$.execution_spent_ms'),0),?),'$.result.budget_checkpoint',NULL,'$.fetch_budget_seconds',90,'$.attempt_count',coalesce(json_extract(data_json,'$.attempt_count'),0)+1,"
                     "'$.execution_seq',coalesce(json_extract(data_json,'$.execution_seq'),0)+1) WHERE job_id=? "
                     "AND ((status IN ('queued','retry_wait') AND not_before<=?) OR (status='running' AND lease_expires_at<=?))",
-                    (lease,lease,token,stamp,deadline,identity,stamp,stamp)).rowcount
+                    (lease,lease,token,stamp,deadline,spent,identity,stamp,stamp)).rowcount
                 if changed:
                     packets.append(db.execute("SELECT data_json AS job_packet FROM content_enrichment_jobs WHERE job_id=?",(identity,)).fetchone()[0])
         return packets if packets_only else self.decode_enrichment_packets(packets)
@@ -1880,7 +1902,7 @@ class MessageBusV2Repository:
         if job.budget_started_at is not None:return job
         now=utc_now()
         started=job.model_copy(update={'budget_started_at':now,'first_fetch_at':now,
-            'deadline_at':now+timedelta(seconds=job.fetch_budget_seconds)})
+            'deadline_at':(job.first_task_at or job.ready_since or job.created_at)+timedelta(seconds=180),'fetch_budget_seconds':90})
         with self.transaction() as db:
             self._assert_enrichment_claim(db,job.job_id,job.claim_token)
             db.execute("UPDATE content_enrichment_jobs SET data_json=json_set(data_json,"
@@ -2074,13 +2096,14 @@ class MessageBusV2Repository:
         ):
             raise RuntimeError("enrichment_lease_lost")
 
-    def renew_enrichment_claim(self, job_id: str, claim_token: str) -> None:
+    def renew_enrichment_claim(self, job_id: str, claim_token: str, *, execution_spent_ms=None, budget_checkpoint=None) -> None:
         with self.transaction() as connection:
             changed = connection.execute(
-                "UPDATE content_enrichment_jobs SET lease_expires_at=? "
+                "UPDATE content_enrichment_jobs SET lease_expires_at=?,data_json=json_set(data_json,'$.execution_spent_ms',"
+                "max(coalesce(json_extract(data_json,'$.execution_spent_ms'),0),coalesce(?,0)),'$.result.budget_checkpoint',json(?)) "
                 "WHERE job_id=? AND status='running' AND lease_expires_at IS NOT NULL "
                 "AND json_extract(data_json,'$.claim_token')=?",
-                ((utc_now() + timedelta(seconds=60)).isoformat(), job_id, claim_token),
+                ((utc_now() + timedelta(seconds=60)).isoformat(), execution_spent_ms, canonical_json(budget_checkpoint), job_id, claim_token),
             ).rowcount
             if not changed:
                 raise RuntimeError("enrichment_lease_lost")

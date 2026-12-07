@@ -24,7 +24,7 @@ from doxagent.workflows.codex_document3.consumer_contracts import (
 
 from .calendar import MarketCalendar
 from .fencing import write_scope
-from .journal import LeaseLost, RuntimeJournal, RuntimeStopping, digest, is_sqlite_contention
+from .journal import LeaseLost, RuntimeJournal, RuntimeStopping, digest, encode, is_sqlite_contention
 from .schema import RuntimeCaseStatus, SourceMessageEnvelope
 
 SWEEP_WAVE_SIZE = 20
@@ -76,8 +76,29 @@ class RuntimeCoordinator:
         self._maintenance_recovery_next = {}
         self._maintenance_recovery_cursor = {}
 
+    def uses_235(self, ticker):
+        modes = getattr(self, '_schedule_modes', None)
+        if modes is None:
+            modes = self._schedule_modes = {}
+        cached = modes.get(ticker)
+        if cached and perf_counter() < cached[0]:
+            return cached[1]
+        loader = getattr(self.runtime, 'input_snapshot_loader', None)
+        value = loader(ticker) if loader else None
+        light = value is not None and str(value.running_mode) == 'LIGHTWEIGHT'
+        modes[ticker] = (perf_counter() + 30, light)
+        return light
+
+    def filter_stream(self, ticker, items, at, *, head=None):
+        from .schedule235 import filter_stream
+        return filter_stream(self, ticker, items, at, head=head)
+
     def mode(self, ticker: str, now: datetime | None = None) -> tuple[str, str | None]:
         at = now or self.journal.clock()
+        if self.uses_235(ticker):
+            from doxagent.market_clock import MarketClock
+            cycle = MarketClock(self.calendar).closed_cycle(at)
+            return ('CLOSED', cycle.identity) if cycle else ('REALTIME', None)
         day = semantic_day(at)
         cycle = self.calendar.closed_cycle(day)
         if cycle:
@@ -89,6 +110,16 @@ class RuntimeCoordinator:
 
     def reconcile(self, ticker: str, now: datetime | None = None) -> None:
         at = now or self.journal.clock()
+        if self.uses_235(ticker):
+            from .schedule235 import reconcile
+            from .legacy235 import migrate
+            if ticker not in getattr(self, '_legacy235_done', set()):
+                migrate(self, ticker)
+                if not hasattr(self, '_legacy235_done'):
+                    self._legacy235_done = set()
+                self._legacy235_done.add(ticker)
+            reconcile(self, ticker, at)
+            return
         day = semantic_day(at)
         previous_state = self.journal.get("schedule", ticker)
         state = (
@@ -167,6 +198,10 @@ class RuntimeCoordinator:
         The existing background reconcile still updates mode/calendar changes.
         Every new message computes its own current mode outside the writer.
         """
+        if self.uses_235(ticker):
+            if self.journal.get('schedule235', ticker) is None:
+                self.reconcile(ticker)
+            return
         state = self.journal.get("schedule", ticker)
         if not state or state.get("last_boundary") != semantic_day(self.journal.clock()).isoformat():
             self.reconcile(ticker)
@@ -251,6 +286,7 @@ class RuntimeCoordinator:
                             inputs = self._case_task_inputs(source, offset, prepared_at)
                             candidates.append(dict(id=f"inbox:{ticker}:{source.source_message_id}",
                                                    eligibility_at=source.eligibility_at or source.message_bus_event_time,
+                                                   phase='W4' if inputs.get('closed235') and inputs['mode']=='CLOSED' else None,
                                                    inputs=self.journal.content.encode(inputs)))
             try:
                 with span('ingress.register'):
@@ -295,12 +331,31 @@ class RuntimeCoordinator:
             identity, ticker, source.eligibility_at or source.message_bus_event_time
         )
         at = self.journal.clock()
-        self.journal.put_task(identity, ticker, "CASE",
-                              self._case_task_inputs(source, stream_offset, at), max_failures=1)
+        inputs = self._case_task_inputs(source, stream_offset, at)
+        self.journal.put_task(identity, ticker, "CASE", inputs, max_failures=1,
+                              phase='W4' if inputs.get('closed235') and inputs['mode']=='CLOSED' else None)
         return identity
 
     def _case_task_inputs(self, source, stream_offset, at):
         ticker = source.snapshot.ticker
+        if self.uses_235(ticker):
+            from doxagent.market_clock import MarketClock
+            market = MarketClock(self.calendar)
+            context = source.admission_context
+            origin = (context.observed_at if context else None) or source.message_bus_event_time
+            if context and context.mode == 'CLOSED_SWEEP':
+                origin = source.published_at
+            cycle = market.closed_cycle(origin)
+            if cycle:
+                if self.journal.get('closed_cycles', cycle.identity) is None:
+                    self.journal.set('closed_cycles', cycle.identity,
+                                     dict(id=cycle.identity, start=cycle.start.isoformat(),
+                                          reopen=cycle.reopen.isoformat(), freeze=cycle.selection_at.isoformat()))
+            return dict(source=source.model_dump(mode='json'), stream_offset=stream_offset,
+                        admitted_at=at.isoformat(), mode='CLOSED' if cycle else 'REALTIME',
+                        closed235=bool(cycle), sweep_id=None,
+                        trade_expired=bool(context and context.mode == 'CLOSED_SWEEP' and not cycle),
+                        closed_cycle_id=cycle.identity if cycle else None)
         mode, cycle = self.mode(ticker, at)
         owner = None
         if source.admission_context and source.admission_context.mode == "CLOSED_SWEEP":
@@ -383,7 +438,7 @@ class RuntimeCoordinator:
             finally:
                 with self._tasks_lock:
                     self._claims_inflight -= 1
-        if task['kind'] == 'CASE' and task['inputs'].get('mode') == 'REALTIME' and future is not None:
+        if task['kind'] == 'CASE' and (task['inputs'].get('mode') == 'REALTIME' or task.get('phase')) and future is not None:
             future.add_done_callback(lambda done: self._case_capacity_available(task, done))
         return future is not None
 
@@ -405,12 +460,13 @@ class RuntimeCoordinator:
         dispatched = 0
         tasks = (self.journal.task_controls_by_id(task_ids) if task_ids is not None
                  else self.journal.task_controls(ticker))
+        tasks.sort(key=lambda task: task.get('phase') != 'W1')
         for task in tasks:
             if task['ticker'] != ticker:
                 raise ValueError('task ticker mismatch')
             if limit is not None and task['status'] != 'PENDING':
                 continue
-            if (task['kind']=='CASE' and task['inputs']['mode']=='REALTIME'
+            if (task['kind']=='CASE' and (task['inputs']['mode']=='REALTIME' or task.get('phase'))
                 and task['due_at']<=self.journal.clock().isoformat()):
                 if self._submit_task(task,self._realtime):
                     dispatched += 1
@@ -541,7 +597,12 @@ class RuntimeCoordinator:
             if kind not in {"CASE", "MAINTENANCE", "SWEEP", "SELECTION"}:
                 continue
             closed_recovery = False
-            if kind == "CASE" and task["inputs"]["mode"] == "CLOSED":
+            if kind == "CASE" and task["inputs"]["mode"] == "CLOSED" and not task.get('phase'):
+                if self.uses_235(ticker):
+                    from .legacy235 import migrate
+                    migrate(self, ticker, identity=task['id'])
+                    task = self.journal.get_task(task['id'])
+            if kind == "CASE" and task["inputs"]["mode"] == "CLOSED" and not task.get('phase'):
                 closed_recovery = self._orphan_closed_recovery(task)
                 if not closed_recovery or any(
                     lease["ticker"] == ticker
@@ -554,11 +615,11 @@ class RuntimeCoordinator:
             if kind == "SWEEP" and not self.journal.get("sweep_roster", task["id"]):
                 continue  # Bus has not snapshotted the source roster yet.
             if kind == "MAINTENANCE":
-                if self._waiting_cases(task):
+                if not task['inputs'].get('period235') and self._waiting_cases(task):
                     continue
             if kind == "SELECTION":
                 self._freeze_selection(task)
-                if self._waiting_final_maintenance(task):
+                if not task['inputs'].get('closed235') and self._waiting_final_maintenance(task):
                     continue
             pool = (
                 self._realtime
@@ -600,6 +661,9 @@ class RuntimeCoordinator:
         if task["due_at"] > self.journal.clock().isoformat():
             return
         if self.journal.get("selection_snapshot", task["id"]) is None:
+            if task['inputs'].get('closed235'):
+                self._freeze_selection235(task)
+                return
             # This weekly freeze has no recurring full Context hydration. Keep
             # the existing namespace/key order, filter scalar headers in SQLite
             # and decode only the actual selected candidates. A new index over
@@ -620,6 +684,56 @@ class RuntimeCoordinator:
                     "cutoff": task["due_at"],
                 },
             )
+
+    def _freeze_selection235(self, task):
+        import json
+        from dataclasses import asdict
+
+        active = self.runtime.input_snapshot_loader(task['ticker'])
+        if active is None or active.index is None:
+            raise ValueError('Selection active inputs unavailable')
+        pin = asdict(active)
+        pin['index'] = active.index.model_dump(mode='json')
+        pin['projection'] = active.projection.model_dump(mode='json') if active.projection else None
+        cutoff = task['inputs']['freeze_at']
+        from .daily_index import fact_content, frozen_fact_contents
+        contents = frozen_fact_contents(self.runtime.known_events, task['ticker'],
+                         active.event_library_root, active.index.version)
+        from .fact_periods import visible_pending
+        pending = visible_pending(self.runtime.repository, self.journal, task['ticker'],
+                                  datetime.fromisoformat(cutoff))
+        provisional = [v.model_dump(mode='json') for v in pending
+                       if v.created_at < datetime.fromisoformat(cutoff)
+                       and fact_content(v.candidate) not in contents]
+        # A concurrent O2 activation must be observed with its new Reference.
+        current = self.runtime.input_snapshot_loader(task['ticker'])
+        if current and current.activation_revision_id != active.activation_revision_id:
+            return self._freeze_selection235(task)
+        with self.journal.transaction() as db:
+            old = db.execute("SELECT 1 FROM runtime_values WHERE namespace='selection_snapshot' AND key=?",
+                             (task['id'],)).fetchone()
+            if old:
+                return
+            candidates = [json.loads(row[0]) for row in db.execute(
+                "SELECT payload FROM runtime_values WHERE namespace='candidates' "
+                "AND json_extract(payload,'$.ticker')=? "
+                "AND json_extract(payload,'$.closed_cycle_id')=? "
+                "AND json_extract(payload,'$.status')='PENDING' "
+                "AND json_extract(payload,'$.origin_trade_eligible')=1 "
+                "AND json_extract(payload,'$.created_at')<? ORDER BY key",
+                (task['ticker'], task['inputs']['closed_cycle_id'], cutoff))]
+            realtime = [json.loads(row[0]) for row in db.execute(
+                "SELECT payload FROM runtime_values INDEXED BY runtime_values_output_cohort "
+                "WHERE namespace='trade_intents' AND json_extract(payload,'$.ticker')=? "
+                "AND COALESCE(json_extract(payload,'$.market_trade_date'),json_extract(payload,'$.release_semantic_day'))=? "
+                "AND json_extract(payload,'$.decision_created_at')<? ORDER BY key",
+                (task['ticker'], task['inputs']['day'], cutoff))]
+            execution_row = db.execute("SELECT payload FROM runtime_values WHERE namespace='execution' AND key='active'").fetchone()
+            db.execute("INSERT INTO runtime_values VALUES('selection_snapshot',?,?)",
+                       (task['id'], encode(dict(candidate_ids=[c['candidate_id'] for c in candidates],
+                        hash=digest(candidates), cutoff=cutoff, active=pin,
+                        provisional=provisional, realtime_outputs=realtime,
+                        execution=json.loads(execution_row[0]) if execution_row else None))))
 
     def _waiting_final_maintenance(self, task: dict[str, Any]) -> bool:
         sweep = self.journal.get_task(task["inputs"]["sweep_id"])
@@ -654,7 +768,7 @@ class RuntimeCoordinator:
                 from doxagent.w3_timing import span
                 with span('case.freeze_task_inputs'):
                     self.journal.prepare_claimed(task, self.prepare_case_inputs)
-                self._case(task)
+                self._case(task, phase='W4' if task.get('phase') == 'W4' else 'ALL')
             elif kind == "SWEEP":
                 self._sweep(task)
             else:
@@ -670,6 +784,13 @@ class RuntimeCoordinator:
         except (ControlError, RuntimeStopping):
             ControlRepository(self.journal).defer(task)
         except Exception as exc:
+            from .selection_clock import SelectionDeferred
+            if isinstance(exc, SelectionDeferred):
+                with self.journal.transaction() as db:
+                    self.journal.fence(db, task)
+                    db.execute("UPDATE runtime_tasks SET status='PENDING',due_at=?,owner=NULL,lease_until=NULL WHERE id=?",
+                               (exc.until.isoformat(), task['id']))
+                return
             from .normal_o2 import SupplementalRetired, retire_owned
             if isinstance(exc, SupplementalRetired):
                 retire_owned(self.journal, task)
@@ -742,14 +863,18 @@ class RuntimeCoordinator:
             admitted_at=admitted,
             input_snapshot=snapshot,
             execution_bundle_id=bundle_id,
-            trade_expired=(
+            trade_expired=(inputs.get('trade_expired', False) or (not self.uses_235(task['ticker']) and
                 inputs["mode"] == "REALTIME"
                 and semantic_day(source.message_bus_event_time) < semantic_day(admitted)
-            ),
+            )),
         )
         if result.status in {RuntimeCaseStatus.FAILED, RuntimeCaseStatus.UNAVAILABLE}:
             self.journal.checkpoint(task, case_id=result.case_id)
             raise ValueError(result.error_code or "case failed")
+        if phase == 'W4' and result.status == RuntimeCaseStatus.RUNNING:
+            self.journal.checkpoint(task, case_id=result.case_id)
+            self.journal.advance_case(task, 'W1')
+            return
         if phase == "W1":
             self.journal.checkpoint(task, case_id=result.case_id)
         if phase != "W1":
@@ -766,6 +891,16 @@ class RuntimeCoordinator:
                     "UPDATE runtime_tasks SET status='PENDING',due_at=? WHERE id=?",
                     ((self.journal.clock() + timedelta(seconds=5)).isoformat(), task["id"]),
                 )
+            return
+        frozen = self.journal.get('sweep_bundle', task['id'])
+        if self.uses_235(task['ticker']) and not (
+                frozen and frozen.get('inputs', {}).get('running_mode') == 'FULL'):
+            self.journal.finish(task, coverage_only=True,
+                source_results={item['id']: dict(status=item['status'],
+                    coverage=item['receipt'].get('coverage', 'UNKNOWN')) for item in source_tasks if item},
+                coverage_complete=all(item and item['status']=='SUCCEEDED'
+                                      and item['receipt'].get('coverage')=='COMPLETE'
+                                      for item in source_tasks))
             return
         highwater = max(
             (item["receipt"].get("stream_highwater", 0) for item in source_tasks if item), default=0

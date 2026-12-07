@@ -105,8 +105,9 @@ class ChromeSupervisorClient:
     async def status(self, identity_id: str) -> dict[str, object]:
         return await self._request("status", {"identity_id": identity_id})
 
-    async def stop(self, identity_id: str, *, reason: str) -> bool:
-        response = await self._request("stop", {"identity_id": identity_id, "reason": reason})
+    async def stop(self, identity_id: str, *, reason: str, expected_instance_id=None, force=False) -> bool:
+        response = await self._request('stop', {'identity_id': identity_id, 'reason': reason,
+            'expected_instance_id': expected_instance_id, 'force': force})
         return bool(response.get("stopped"))
 
     async def release_controller(self, identity_id: str) -> None:

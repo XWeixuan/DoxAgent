@@ -89,9 +89,14 @@ class V2Scheduler(UnifiedRuntimeSchedulerService):
             tickers = [
                 r[0]
                 for r in db.execute(
-                    "SELECT DISTINCT ticker FROM runtime_tasks WHERE status IN ('PENDING','RUNNING') "
-                    "UNION SELECT DISTINCT c.ticker FROM runtime_v2_effects e JOIN runtime_v2_cases c "
-                    "ON c.case_id=e.case_id WHERE e.status IN ('PENDING','PENDING_RETRY','RUNNING')"
+                    "SELECT DISTINCT ticker FROM runtime_tasks INDEXED BY runtime_tasks_recovery_active "
+                    "WHERE status IN ('PENDING','RUNNING') "
+                    "UNION SELECT DISTINCT c.ticker FROM runtime_v2_effects e "
+                    "INDEXED BY idx_runtime_v2_effects_pending JOIN runtime_v2_cases c "
+                    "ON c.case_id=e.case_id WHERE e.status IN ('PENDING','PENDING_RETRY') "
+                    "UNION SELECT DISTINCT c.ticker FROM runtime_v2_effects e "
+                    "INDEXED BY idx_runtime_v2_effects_running JOIN runtime_v2_cases c "
+                    "ON c.case_id=e.case_id WHERE e.status='RUNNING'"
                 )
             ]
         admitted = getattr(self, "_admitted_tickers", frozenset())

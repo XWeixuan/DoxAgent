@@ -178,30 +178,70 @@ class WorkerRuntimeFacade:
         )
         return RuntimeProvenance(**value) if value else None
 
-    async def stop_identity(self, identity, *, reason):
-        await self.runtime.workers.retire(identity.identity_id)
-        if identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
-            from .supervisor_client import ChromeSupervisorClient
+    async def stop_identity(self, identity, *, reason, expected_instance_id=None, force=False):
+        manager = self.runtime.workers
+        lock = manager._locks.setdefault(identity.identity_id, asyncio.Lock())
+        async with lock:
+            from .governance_repository import GovernanceRepository
+            store = GovernanceRepository(self.runtime.repository)
+            client = None
+            if identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
+                from .supervisor_client import ChromeSupervisorClient
+                client = ChromeSupervisorClient(self.runtime.supervisor_socket, owner_id=self.runtime.controller_id)
+                status = await client.status(identity.identity_id)
+                if not status.get('running'):
+                    if status.get('known_missing') is False:
+                        return False
+                    if force and expected_instance_id:
+                        current = await registry_io(self.runtime.repository.get_identity_runtime, identity.identity_id)
+                        if current.instance_id == expected_instance_id:
+                            await manager.retire(identity.identity_id)
+                            await registry_io(store.mark_instance_lost, identity.identity_id, expected_instance_id)
+                    return True
+                instance_id = status.get('instance_id')
+            else:
+                current = await registry_io(self.runtime.repository.get_identity_runtime, identity.identity_id)
+                instance_id = current.instance_id
+            if expected_instance_id and instance_id != expected_instance_id:
+                return False
+            manager.restarting.add(identity.identity_id)
+            try:
+                await manager.retire(identity.identity_id)
+                # Fence a native replacement before signalling it.
+                if client:
+                    stopped = await client.stop(identity.identity_id, reason=reason,
+                        expected_instance_id=instance_id, force=force)
+                else:
+                    current = await registry_io(self.runtime.repository.get_identity_runtime, identity.identity_id)
+                    if current.instance_id != instance_id:
+                        return False
+                    stopped = await manager.graceful_drain_managed(identity, force=force,
+                        allow_maintenance=force or reason in {'profile_snapshot', 'profile_restore'})
+                if stopped:
+                    manager.clear_pending(identity.identity_id)
+                    await registry_io(store.mark_instance_lost, identity.identity_id, instance_id)
+                return stopped
+            finally:
+                manager.restarting.discard(identity.identity_id)
 
-            client = ChromeSupervisorClient(
-                self.runtime.supervisor_socket, owner_id=self.runtime.controller_id
-            )
-            status = await client.status(identity.identity_id)
-            if not status.get("running"):
-                return status.get("known_missing") is not False
-            stopped = await client.stop(identity.identity_id, reason=reason)
-            if stopped:
-                self.runtime.workers.clear_pending(identity.identity_id)
-                from .governance_repository import GovernanceRepository
-
-                await registry_io(
-                    GovernanceRepository(self.runtime.repository).mark_instance_lost, identity.identity_id,
-                    status.get("instance_id"),
-                )
-            return stopped
-        return await self.runtime.workers.graceful_drain_managed(
-            identity, allow_maintenance=reason in {"profile_snapshot", "profile_restore"}
-        )
+    async def restore_normal(self, identity):
+        """Recreate the previous normal page immediately through its existing recipe."""
+        from .governance_models import investing_cold_pool
+        store = self.runtime.workers.owner.store
+        scope = await registry_io(store.get_scope, identity.owner_scope_id or '')
+        route = await registry_io(self.runtime.repository.get_runtime, 'scope:' + scope.scope_id) if scope else None
+        if scope and investing_cold_pool(scope) and identity.identity_id not in scope_active_identity_ids(scope, route):
+            return  # Native cleanup never activates a cold backup.
+        page = self.runtime.workers.normal_pages.get(identity.identity_id)
+        normal = page is not None or identity.lifecycle.residency.value == 'always_on'
+        if scope and scope.source_id and scope.enabled:
+            normal = normal or identity.identity_id in scope_active_identity_ids(scope, route)
+        if not normal:
+            return
+        egress = await registry_io(self.runtime.repository.get_egress, identity.egress_id)
+        await self.prewarm(identity, egress)
+        if page:
+            await self.runtime.workers.command(identity, egress, 'execute', page, timeout=30)
 
     async def status(self, identity):
         return self.runtime.workers.status().get(identity.identity_id, {"alive": False})
