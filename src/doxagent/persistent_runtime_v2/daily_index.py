@@ -63,16 +63,18 @@ def visible_library_bridges(values, frozen_contents):
 
 
 @observed('case.daily_index')
-def freeze_index(repository, provider, index, ticker, day, root, at, instructions, *, context_key=None):
+def freeze_index(repository, provider, index, ticker, day, root, at, instructions, *, context_key=None, version=None):
+    version=index.version if index is not None else version
+    if version is None:raise ValueError('Known Event Index version is required')
     key = context_key or day
     frozen = repository.daily_known_index(ticker, key)
     if frozen is None:
         source = event_provider(provider, root)
         build = getattr(source, "filtered_index", None)
         prepared = getattr(repository, 'prepared_known_index', None)
-        identity = sha256(repr((ticker.upper(), str(day), root, index.version)).encode()).hexdigest()
+        identity = sha256(repr((ticker.upper(), str(day), root, version)).encode()).hexdigest()
         raw = prepared(identity) if prepared else None
-        selected = KnownEventIndexSnapshot.model_validate(raw) if raw else (build(ticker, index.version, day) if build else index)
+        selected = KnownEventIndexSnapshot.model_validate(raw) if raw else (build(ticker, version, day) if build else index)
         if selected is None:
             raise ValueError("Daily Known Event Index source version unavailable")
         frozen = repository.daily_known_index(ticker, key, {

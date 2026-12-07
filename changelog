@@ -3820,3 +3820,4 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 概览修复正式验收：Web13f9a881/API0d7bdb22基于当时真实镜像窄覆盖；仅API/Web更换，41静态文件哈希一致，其余采集/投影/交易角色未重启。17:50真实本期645条/W3 PASS233、前期周五1067；同视图BE周日18:24样本可见，ALL天数边界复核通过。前端83单测/11浏览器、后端定向44+W4独立12通过，扩展套件既有失败在报告中独立记录。
 
 2026-12-08 Runtime轻量性能修复：同调度轮复用新鲜日历快照与纯市场边界结果，退出轮次立即释放；uses_235改读既有轻量pin，identity_pin复用同一元数据读取并保持W3 public-template身份不变。轻量Case只固定入站身份，W1启动前一次准备Index/Library/Provisional上下文；休市W4前不加载W1上下文，实时W1/W4并行保留。Selection先持久冻结候选身份，空集最小快照直接结束，非空中断恢复不纳入迟到成员；版本复核走轻量接口。健康min(due_at)等价查询强制使用现有活动任务索引。不修改O2生命周期、Bus、Worker或交易执行器。
+2026-12-08 Runtime发布前收口：W1直接凭轻量版本pin读取/复用过滤索引，避免先构建随后被丢弃的完整Known Event Index；兼容无过滤能力的旧Provider。生产只读对照INTC/MU/COHR三个活动版本的新旧过滤索引完全一致，未调用模型或写业务库。

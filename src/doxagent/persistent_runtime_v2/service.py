@@ -1046,6 +1046,9 @@ class PersistentRuntimeV2Service:
             identity=getattr(loader,'identity_pin',None) or getattr(loader,'public_pin',None)
             while True:
                 pin=identity(case.ticker) if identity else None
+                if pin is not None and pin.activation_revision_id is None:
+                    # Older custom pin readers lack activation identity; keep their full-read check.
+                    identity=None;pin=None
                 if identity and pin is None:
                     raise RuntimeInputUnavailable('event_library_unavailable','Active inputs unavailable')
                 reuse=bool(pin and case.frozen_inputs.get('index') and
@@ -1055,22 +1058,29 @@ class PersistentRuntimeV2Service:
                 if reuse:
                     index=KnownEventIndexSnapshot.model_validate(case.frozen_inputs['index'])
                 else:
-                    active=loader(case.ticker)
-                    if active is None or active.index is None:
-                        raise RuntimeInputUnavailable('event_library_unavailable','Active inputs unavailable')
+                    from .daily_index import freeze_index,event_provider
+                    source=event_provider(self.known_events,pin.event_library_root) if pin else None
+                    if pin and callable(getattr(source,'filtered_index',None)):
+                        incoming=None;version=pin.event_library_version;root=pin.event_library_root
+                        revision=pin.activation_revision_id;d1=pin.document1_run_id
+                    else:
+                        active=loader(case.ticker)
+                        if active is None or active.index is None:
+                            raise RuntimeInputUnavailable('event_library_unavailable','Active inputs unavailable')
+                        incoming=active.index;version=active.index.version;root=active.event_library_root
+                        revision=active.activation_revision_id;d1=active.document1_run_id
                     case.version_pin=case.version_pin.model_copy(update=dict(
-                        activation_revision_id=active.activation_revision_id,document1_run_id=active.document1_run_id,
-                        event_library_root=active.event_library_root,event_library_version=active.index.version))
-                    from .daily_index import freeze_index
-                    index,root,instructions=freeze_index(self.repository,self.known_events,active.index,
-                        case.ticker,case.trading_date,active.event_library_root,case.created_at,
+                        activation_revision_id=revision,document1_run_id=d1,
+                        event_library_root=root,event_library_version=version))
+                    index,root,instructions=freeze_index(self.repository,self.known_events,incoming,
+                        case.ticker,case.trading_date,root,case.created_at,
                         case.frozen_inputs['w1_daily_index']['instructions'],
-                        context_key=f'context235:{active.event_library_root}:{active.index.version}:{case.trading_date}')
+                        context_key=f'context235:{root}:{version}:{case.trading_date}',version=version)
                     case.frozen_inputs['index']=index.model_dump(mode='json')
                     case.frozen_inputs['w1_daily_index']=dict(instructions=instructions,day=str(case.trading_date),
                         event_library_root=root,event_library_version=index.version)
                     case.frozen_inputs['event_id_watermark']=self._known_for_case(case).max_event_numeric_id(
-                        case.ticker,active.index.version)
+                        case.ticker,version)
                 case.frozen_inputs['provisional']=[v.model_dump(mode='json') for v in self._visible_provisional(case)]
                 case.version_pin=case.version_pin.model_copy(update=dict(provisional_snapshot_version=
                     self.repository.provisional_snapshot_version(case.ticker,case.trading_date)))

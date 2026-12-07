@@ -726,6 +726,8 @@ class RuntimeCoordinator:
             provisional=[v.model_dump(mode='json') for v in pending if v.created_at<datetime.fromisoformat(cutoff)
                          and fact_content(v.candidate) not in contents]
             current=identity(task['ticker'])
+            if current and current.activation_revision_id is None:
+                current=loader(task['ticker'])
             if current and current.activation_revision_id==active.activation_revision_id:
                 break
         with self.journal.transaction() as db:

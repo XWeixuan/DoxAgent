@@ -31,6 +31,7 @@ def market_round(owner, at):
     if getattr(owner,'calendar',None) is None:
         yield
         return
+    at = at if at is not None else owner.journal.clock()
     try:
         market=_fresh_market(owner)
     except Exception:

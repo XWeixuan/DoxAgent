@@ -196,3 +196,37 @@ def test_calendar_snapshot_failure_does_not_block_existing_task_loop(tmp_path):
         with market_round(owner,timer[0]):calls.append('existing task dispatch')
         assert calls==['existing task dispatch']
     finally:service.close()
+
+
+def test_w1_filtered_index_from_pin_never_builds_unused_full_index(tmp_path):
+    service,journal,timer=light_runtime(tmp_path);snapshot=service.input_snapshot_loader('MU');loader=pin_loader(service)
+    selected=Mock(side_effect=lambda ticker,version,day:snapshot.index.model_copy(update={'version':version}))
+    service.known_events.filtered_index=selected
+    try:
+        case=service.execute_message(_source(),phase='W1')
+        assert case.w1_final is not None and loader.loads==0
+        selected.assert_called_once()
+        service.execute_message(_source(),phase='W1')
+        assert loader.loads==0 and selected.call_count==1
+    finally:service.close()
+
+
+def test_unspecified_round_time_uses_single_current_journal_time(tmp_path):
+    from doxagent.persistent_runtime_v2.schedule235 import round_time
+    service,journal,timer=light_runtime(tmp_path);owner=RuntimeCoordinator(service,journal)
+    try:
+        expected=timer[0]
+        with market_round(owner,None):
+            timer[0]+=timedelta(seconds=1)
+            assert round_time(owner)==expected
+        assert round_time(owner)==timer[0]
+    finally:owner.close();service.close()
+
+
+def test_legacy_public_pin_without_activation_keeps_full_check_fallback(tmp_path):
+    service,journal,timer=light_runtime(tmp_path);loader=pin_loader(service);read=loader.public_pin
+    loader.public_pin=lambda ticker:read(ticker).model_copy(update={'activation_revision_id':None})
+    try:
+        case=service.execute_message(_source(),phase='W1')
+        assert case.w1_final is not None and case.version_pin.activation_revision_id=='light'
+    finally:service.close()
