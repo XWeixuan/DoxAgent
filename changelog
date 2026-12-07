@@ -3840,3 +3840,4 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 `n2026-12-07：NIST CSRC 原 US 路径复发503/超时，新客户端同样失败；直连4次连续取得200/18条（含20秒节奏对照），仅将CSRC GET及其共用BODY路径固定直连，主站News/CHIPS SG只读POST不变。保留既有预算/恢复，不增加代理轮换或Chrome。修正两个既有测试的CSRC入口总数与UTF-8读取断言，77项通过后复查新增/原失败12项均通过。
 `n2026-12-07：CSRC 直连候选未通过正式负载；实际 EnergyAdapter 长驻/新客户端六次对照为五次503一次超时，不能归因旧连接池。回退该列表/BODY路由尝试至既有US GET，保留NIST公共FEED去重和真实失败提示；不宣称CSRC已恢复，不额外重试或删除入口。定向10项回归通过。
 `n2026-12-07：补齐FCC EDOCS完整调用路径预算：内层20秒曾仍被ListingAdapter外层12秒截止截断，仅此parser的外层同步20秒；其他列表默认预算不变。新增完整adapter超过通用截止仍成功的回归，相关122项通过。此次仅发布Collector public_listing.py，不重启BODY。
+`n2026-12-07：ASTS启用后FCC达12查询，实测健康API网络0.2–1.7秒却排队7–23秒；通过既有配置控制面将FCC源内并发2→3，为两条长搜索连接旁保留健康API执行能力。全局24 HTTP槽、单发布域2连接、轮询/请求总预算不变；版本CAS和私有备份后执行，不新增常驻服务或Chrome。
