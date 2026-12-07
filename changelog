@@ -3796,3 +3796,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 — 紧急纠正本轮跨期Provisional可见性回退：全部历史PENDING错误进入W1导致大上下文和费用，08:28:06已正常暂停Scheduler。恢复非滚动可见性，按新维护边界只读取当前周期及前一周期交接，旧D+2 legacy backlog不得因迟到续命；SQL先过滤后解码，Runtime/Selection统一，全部事实仍保留给O2。补齐Runtime恢复gap.task_id索引，真实启动查询由全扫20,500 gaps改为索引查找，示例159ms；不重放交易。
 
 2026-12-07 — 过期事实模型准入补证：26 ticker真实只读审计，INTC16,673条历史PENDING仅36条有效、MU12,540仅26条有效，全部保留O2。轻量W3 fallback直接使用原W1冻结Provisional，防止跨周期重新加载/别名错配；原W1R2有效冻结优先级保留，未改提示词正文。
+
+2026-12-07 — Runtime恢复控制面剔除逐秒全历史扫描：Task新增仅PENDING/RUNNING的活动ticker索引；Effect恢复复用已有pending/running部分索引拆分查询，活动种类不删减、租约/恢复规则不变。自然首批6样本p50=8.58/p95=9.82秒尚未全部达标，继续修复，不以过滤事实后的小基准冒充端到端验收。

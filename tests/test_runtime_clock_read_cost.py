@@ -195,3 +195,41 @@ def test_w3_fallback_uses_the_w1_frozen_facts_after_a_period_switch(tmp_path, mo
         assert len(values) == 1 and values[0]['candidate']['proposition'] == 'frozen evidence'
     finally:
         service.close()
+
+
+def test_recovery_reads_only_active_indexes_and_keeps_all_active_kinds(tmp_path, monkeypatch):
+    import time
+    from doxagent.persistent_runtime_v2.repository import SQLitePersistentRuntimeV2Repository
+    from doxagent.runtime_scheduler.v2 import V2Scheduler
+    from doxagent.v2_control.repository import ControlRepository
+
+    journal = RuntimeJournal(tmp_path / 'runtime.db')
+    SQLitePersistentRuntimeV2Repository(journal.path)
+    ControlRepository(journal).migrate()
+    # Non-CASE tasks must remain discoverable too.
+    journal.put_task('o2', 'MU', 'MAINTENANCE', {})
+    ticked = []
+    scheduler = object.__new__(V2Scheduler)
+    scheduler.runtime_v2_service = SimpleNamespace(journal=journal, coordinator=SimpleNamespace(
+        tick_existing=ticked.append, tick=lambda ticker: None))
+    scheduler._health_next = time.monotonic() + 100
+    queries, original = [], journal.transaction
+
+    @contextmanager
+    def traced(**kwargs):
+        with original(**kwargs) as db:
+            if kwargs.get('operation') == 'recovery.tickers':
+                db.set_trace_callback(queries.append)
+            yield db
+            db.set_trace_callback(None)
+
+    monkeypatch.setattr(journal, 'transaction', traced)
+    scheduler._recover_existing_once()
+    sql = next(q for q in queries if q.startswith('SELECT DISTINCT ticker'))
+    with original(write=False, expand=False) as db:
+        plan = '\n'.join(r[3] for r in db.execute('EXPLAIN QUERY PLAN ' + sql))
+        assert [r[0] for r in db.execute(sql)] == ['MU']
+    assert 'runtime_tasks_recovery_active' in plan
+    assert 'idx_runtime_v2_effects_pending' in plan
+    assert 'idx_runtime_v2_effects_running' in plan
+    assert 'idx_runtime_v2_effects_case_state' not in plan

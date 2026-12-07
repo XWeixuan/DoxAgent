@@ -126,6 +126,8 @@ class RuntimeJournal:
                 CREATE INDEX IF NOT EXISTS runtime_tasks_due ON runtime_tasks(kind,status,due_at);
                 CREATE INDEX IF NOT EXISTS runtime_tasks_ticker_status
                     ON runtime_tasks(ticker,status,kind);
+                CREATE INDEX IF NOT EXISTS runtime_tasks_recovery_active ON runtime_tasks(ticker)
+                    WHERE status IN ('PENDING','RUNNING');
                 CREATE INDEX IF NOT EXISTS runtime_tasks_sweep
                     ON runtime_tasks(json_extract(inputs,'$.sweep_id'),kind);
                 CREATE INDEX IF NOT EXISTS runtime_tasks_wait_scope
