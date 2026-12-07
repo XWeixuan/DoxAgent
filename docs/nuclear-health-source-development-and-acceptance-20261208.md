@@ -99,3 +99,8 @@ HIMS已激活；发布前FLY/TEM/NTRA初始化未完成、LEU没有初始化记�
 现场同URL GET/空POST对照：GET连续4次均缺通知（Last-Modified17:19:35Z）；POST前3次均有通知，第4次在诊断15秒截止失败。节点shortlink403、_format=json超时，未采用。随后通过正式ListingAdapter和正常12秒网络预算进行3次独立POST测试，均得到125条并包含通知，无失败，请求/解析耗时7.54、4.85、3.55秒。仅将新增CDRH入口切换为已验证的只读POST；其他FDA入口不改，不加随机参数，不把旧GET伪装成健康兜底。POST长期稳定性仍需生产观察，不能将3次成功外推为100%稳定。
 
 这证明该通知在POST比当前GET副本更早可见，无法据此量化从官方原始发布时刻起的秒级延迟（通知仅日期）。后续只补发Collector这一文件的窄覆盖，其余三消息角色与Site Access/Chrome不再重启。
+
+
+## 追加：正式源整体状态中的Fierce旧入口恢复
+
+词表应用后的真实Collector头显示，旧Biotech入口通过SG路由出现TLS失败，原Healthcare Telehealth入口出现45秒多阶段排队超时，新Medtech/Healthcare AI两入口已成功。对同一Biotech Fronts51691实测：direct 200/10条（0.06秒），公开正文JSONAPI200/5630字符；SG相同官方公开请求头复现SSL失败。将Fierce公共源默认路由改为已验证direct；原hims_fierce也与bio/nh一样使用既有publisher operation capacity，避免同一串行节点序列逐个重新排队。没有扩张物理并发或改其他publisher。只更新Collector与BODY实际用到的两个文件，API/Bus保持原验收版本。其他旧HIMS客户Lilly/Ro的403另行如实报告，没有默认为HTTP正常。

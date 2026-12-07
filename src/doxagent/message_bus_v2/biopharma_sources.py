@@ -77,7 +77,7 @@ CATALOG = (
         ("https://www.fiercebiotech.com/biotech", "https://www.fiercehealthcare.com/telehealth",
          "https://www.fiercebiotech.com/medtech", "https://www.fiercehealthcare.com/ai-and-machine-learning"),
         TICKERS,
-        route="sg-standard-1",
+        route="direct",
         parser="bio_fierce",
     ),
     BiopharmaSource(
