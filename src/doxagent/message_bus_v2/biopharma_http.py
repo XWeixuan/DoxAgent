@@ -4,6 +4,7 @@ import base64
 import asyncio
 import json
 import math
+import time
 import re
 from dataclasses import replace
 from datetime import timedelta
@@ -35,6 +36,12 @@ async def fetch_listing(adapter, recipe, spec, headers, context):
 
         async def node(item):
             async with slots:
+                cache = getattr(adapter.http, "_fierce_listing_metadata", {})
+                adapter.http._fierce_listing_metadata = cache
+                key = (spec.domain, item["uuid"], str(item["nid"]))
+                now = time.monotonic()
+                if key in cache and now - cache[key][0] < 60:
+                    return None, cache[key][1]
                 result = await adapter._fetch(
                     "https://" + urlsplit(recipe.url).netloc + "/jsonapi/node/article/" + item["uuid"],
                     spec,
@@ -45,6 +52,16 @@ async def fetch_listing(adapter, recipe, spec, headers, context):
                 value = json.loads(result.text)["data"]
                 if str(value["attributes"]["drupal_internal__nid"]) != str(item["nid"]):
                     raise ValueError("fierce_node_identity_mismatch")
+                # Cache only immutable-id listing metadata, never the list or BODY.
+                # Every poll fetches the front; a newly listed UUID always reads immediately.
+                attrs = value["attributes"]
+                value = {"id": value["id"], "attributes": {k: attrs[k] for k in (
+                    "drupal_internal__nid", "title", "path", "field_date_published", "changed", "status", "is_sponsored"
+                ) if k in attrs}}
+                cache[key] = (now, value)
+                if len(cache) > 256:
+                    for old in sorted(cache, key=lambda k: cache[k][0])[:len(cache)-256]:
+                        del cache[old]
                 return result, value
 
         # Keep one role-wide slot for this short, serial same-publisher sequence.
@@ -52,7 +69,7 @@ async def fetch_listing(adapter, recipe, spec, headers, context):
         # inherit the outer slot and exceed the physical concurrency budget.
         nodes = [await node(item) for item in data["articles"]]
         result = replace(c, text=json.dumps({"data": [v for _, v in nodes]}))
-        result.listing_captures = [c, *[r for r, _ in nodes]]
+        result.listing_captures = [c, *[r for r, _ in nodes if r is not None]]
         return result
     if recipe.parser == "bio_hkex":
         today = context.requested_at.astimezone(ZoneInfo("Asia/Hong_Kong")).date()

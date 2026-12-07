@@ -84,7 +84,7 @@ def test_real_listing_contract_for_every_internal_endpoint(sample):
 
 
 def test_catalog_matches_external_granularity_and_internal_subscriptions():
-    assert len(CATALOG) == 16 and sum(len(spec.urls) for spec in CATALOG) == 33
+    assert len(CATALOG) == 16 and sum(len(spec.urls) for spec in CATALOG) == 35
     assert set(SOURCES["power_magazine_energy"].urls_for("CEG")) == set(POWER_CEG)
     assert set(SOURCES["power_magazine_energy"].urls_for("BE")) == set(POWER_BE)
     assert set(SOURCES["power_engineering_energy"].urls_for("CEG")) == set(POWERENG_CEG)

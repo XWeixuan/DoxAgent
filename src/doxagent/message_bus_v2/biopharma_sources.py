@@ -56,6 +56,8 @@ CATALOG = (
             "https://www.fda.gov/drugs/human-drug-compounding/compounding-risk-alerts",
             "https://www.fda.gov/news-events/fda-newsroom/press-announcements",
             "https://www.fda.gov/drugs/human-drug-compounding/human-drug-compounding-policies-and-rules",
+            "https://www.fda.gov/drugs/cancer-approvals/oncology-cancerhematologic-malignancies-approval-notifications",
+            "https://www.fda.gov/medical-devices/medical-devices-news-and-events/cdrh-new-news-and-updates",
         ),
         TICKERS,
         parser="bio_fda",
@@ -72,7 +74,8 @@ CATALOG = (
         "fiercebiotech_biotech",
         "Fierce Biotech & Healthcare",
         "fiercebiotech.com",
-        ("https://www.fiercebiotech.com/biotech", "https://www.fiercehealthcare.com/telehealth"),
+        ("https://www.fiercebiotech.com/biotech", "https://www.fiercehealthcare.com/telehealth",
+         "https://www.fiercebiotech.com/medtech", "https://www.fiercehealthcare.com/ai-and-machine-learning"),
         TICKERS,
         route="sg-standard-1",
         parser="bio_fierce",
@@ -85,6 +88,7 @@ CATALOG = (
             "https://www.statnews.com/topic/biotech/",
             "https://www.statnews.com/topic/clinical-trials/",
             "https://www.statnews.com/topic/telehealth/",
+            "https://www.statnews.com/category/health-tech/",
         ),
         TICKERS,
         parser="bio_stat",
@@ -204,7 +208,7 @@ def listing_recipes():
             method = "GET"
             url = u
             if s.source_id == "fda_release":
-                parser = ("bio_fda_approvals", "bio_fda_biologics", "bio_fda_calendar", "bio_fda_safety", "hims_fda_risk", "hims_fda_press", "hims_fda_policy")[i]
+                parser = ("bio_fda_approvals", "bio_fda_biologics", "bio_fda_calendar", "bio_fda_safety", "hims_fda_risk", "hims_fda_press", "hims_fda_policy", "nh_fda_oncology", "nh_fda_cdrh")[i]
                 url = FDA_CALENDAR if i == 2 else u
                 # The two public Drupal pages now stall on POST. GET with a
                 # cadence bucket keeps the same entry coverage and fresh checks.
@@ -212,8 +216,11 @@ def listing_recipes():
             elif s.source_id == "fiercebiotech_biotech":
                 if i == 0:
                     url = "https://www.fiercebiotech.com/api/v1/fronts/51691?page=1&noHeroArticles=true"
-                else:
+                elif i == 1:
                     url,parser = "https://www.fiercehealthcare.com/api/v1/fronts/3986?page=1&noHeroArticles=false", "hims_fierce"
+                else:
+                    host,front = ("fiercebiotech.com","51701") if i == 2 else ("fiercehealthcare.com","3991")
+                    url,parser = "https://www."+host+"/api/v1/fronts/"+front+"?page=1&noHeroArticles=false", "nh_fierce"
             elif s.source_id in {
                 "endpoints_biopharma",
                 "stat_biotech_trials",
@@ -228,7 +235,7 @@ def listing_recipes():
                     u,
                     url,
                     parser,
-                    "direct" if parser == "hims_fierce" else s.route,
+                    "direct" if parser in {"hims_fierce", "nh_fierce"} else s.route,
                     s.transport,
                     method=method,
                     fresh_query=s.source_id == 'fda_release' and i in {0,1,3},
@@ -245,6 +252,9 @@ def subscription_ids(sources, ticker):
     import json
     from pathlib import Path
 
+    if ticker in {"LEU","TEM","NTRA"}:
+        from .nuclear_health_sources import subscription_ids as nh_subscriptions
+        return nh_subscriptions(sources,ticker)
     if ticker == "FLY":
         from .fly_sources import subscription_ids as fly_subscriptions
         return fly_subscriptions(sources, ticker)

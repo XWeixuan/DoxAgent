@@ -50,9 +50,23 @@ class TechnologyBodyReader:
 
             return await TheFlyBodyReader(self.http).extract(job, record)
         spec = self.sources[job.source.source_id]
+        if (job.message.raw_payload.get("cdrh_resource_notice")
+                and urlsplit(record.url).path == "/training-and-continuing-education/cdrh-learn"):
+            return MediaExtractionResult(record=record,reason="announcement_links_to_training_directory",
+                diagnostics={"outcome":"UNAVAILABLE","body_source":"fda_cdrh_resource"})
         if spec.source_id=="fda_release" and "/regulatory-information/search-fda-guidance-documents/" in record.url:
             from .hims_body import fda_guidance
             return await fda_guidance(self.http,spec,job,record)
+        from .nuclear_health_sources import SOURCES as nh_sources, body_spec as nh_body_spec
+        if spec.source_id in nh_sources:
+            spec = nh_body_spec(spec, record.url)
+            if job.message.raw_payload.get("qm_story_id"):
+                from .nuclear_health_body import moderna_body
+                return await moderna_body(self.http,spec,job,record)
+            if (spec.source_id in {"acla_news","tem_customer_news"}
+                    and job.message.raw_payload.get("publisher_article_id")):
+                from .nuclear_health_body import wordpress_body
+                return await wordpress_body(self.http,spec,job,record)
         from .fly_sources import SOURCES as fly_sources, body_spec as fly_body_spec
         if spec.source_id in fly_sources:
             spec = fly_body_spec(spec, record.url)
@@ -164,6 +178,10 @@ class TechnologyBodyReader:
                 diagnostics={"outcome": "UNAVAILABLE", "body_source": "technology_http"},
             )
         inspector=inspect_html
+        if spec.source_id in {"genomeweb_news","nucnet_news","interfax_rosatom","cms_medicare_coverage","leu_nuclear_partners","ntra_customer_news"}:
+            from functools import partial
+            from .nuclear_health_body import inspect_nuclear_health
+            inspector = partial(inspect_nuclear_health,spec)
         if spec.source_id == "nasaspaceflight_news":
             from .fly_body import inspect_nsf
             inspector = inspect_nsf
@@ -206,6 +224,11 @@ class TechnologyBodyReader:
         # A public session has no paid entitlement; previews retain their access reason.
         if info.subscription_article:
             info.access_reason = "subscription_required"
+        if spec.source_id == "genomeweb_news" and job.message.raw_payload.get("publisher_access") in {"digital","registration-required","premium"}:
+            info.access_reason="subscription_required"
+            info.subscription_article=True
+        if spec.source_id == "cms_newsroom" and job.message.publication_time_basis == "DATE":
+            info.publisher_published_at=None
         publisher_title = None
         if spec.domain == "siliconangle.com" and not title_match(
             info.headline, job.message.title or ""

@@ -284,6 +284,9 @@ HIMS_IDS=frozenset(_hims_recipes())
 from .fly_sources import listing_recipes as _fly_recipes
 RECIPES.update(_fly_recipes())
 FLY_IDS=frozenset(_fly_recipes())
+from .nuclear_health_sources import listing_recipes as _nh_recipes
+RECIPES.update(_nh_recipes())
+NH_IDS=frozenset(_nh_recipes())
 
 
 def enabled(source):
@@ -384,6 +387,9 @@ def text(node):
 
 
 def parse_listing(recipe, spec, raw, now):
+    if recipe.parser.startswith("nh_"):
+        from .nuclear_health_parsers import parse_listing as parse_nh
+        return parse_nh(recipe, spec, raw, now)
     if recipe.parser.startswith("fly_"):
         from .fly_parsers import parse_listing as parse_fly
         return parse_fly(recipe, raw, now)
@@ -832,7 +838,7 @@ class ListingAdapter:
         from .biopharma_sources import SOURCES as biopharma_sources
         from .securities_sources import SOURCES as securities_sources
         if not enabled(context.source) or (context.window_cutoff is not None
-                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS | SPACE_IDS | HIMS_IDS | FLY_IDS)):
+                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS | SPACE_IDS | HIMS_IDS | FLY_IDS | NH_IDS)):
             return await self.delegate.poll(context)
         return await self._poll(context, shared=False)
 
@@ -841,7 +847,7 @@ class ListingAdapter:
         from .biopharma_sources import SOURCES as biopharma_sources
         from .securities_sources import SOURCES as securities_sources
         if not enabled(context.source) or (context.window_cutoff is not None
-                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS | SPACE_IDS | HIMS_IDS | FLY_IDS)):
+                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS | SPACE_IDS | HIMS_IDS | FLY_IDS | NH_IDS)):
             return await self.delegate.poll_shared(context)
         return await self._poll(context, shared=True)
 
@@ -854,7 +860,7 @@ class ListingAdapter:
         selected = recipes.get(context.acquisition_unit)
         if selected is None:
             historical_sweep = (context.acquisition_unit == "TAIL:SWEEP" and context.window_cutoff is not None
-                                and context.source.source_id in (AVIATION_IDS | SPACE_IDS | HIMS_IDS | FLY_IDS))
+                                and context.source.source_id in (AVIATION_IDS | SPACE_IDS | HIMS_IDS | FLY_IDS | NH_IDS))
             if context.acquisition_unit not in {"ALL", "HEAD", "SHARED"} and not historical_sweep:
                 raise ValueError("unknown_public_listing_unit")
             selected = list(recipes.values())
@@ -992,10 +998,10 @@ class ListingAdapter:
             # by this parent cannot pause for child-task admission waits; each
             # physical request retains its 8/15s limit and the collector its 45s
             # total deadline. Do not charge queued children as network failure.
-            deadline = nullcontext() if recipe.parser == 'bio_fierce' else network_timeout(
+            deadline = nullcontext() if recipe.parser in {'bio_fierce','nh_fierce'} else network_timeout(
                 20 if recipe.parser == 'space_fcc_edocs' else PRIMARY_TIMEOUT_SECONDS)
             from .publisher_http import publisher_operation_capacity
-            capacity = publisher_operation_capacity() if recipe.parser == 'bio_fierce' else nullcontext()
+            capacity = publisher_operation_capacity() if recipe.parser in {'bio_fierce','nh_fierce'} else nullcontext()
             async with source_http_scope(context.request_permit), capacity, deadline:
                 url = recipe.url
                 if recipe.fresh_query:
@@ -1004,7 +1010,12 @@ class ListingAdapter:
                         + "_dox_poll="
                         + str(fresh_query_bucket(context))
                     )
-                if recipe.parser.startswith("fly_"):
+                if recipe.parser.startswith("nh_"):
+                    from .nuclear_health_http import fetch_listing
+                    capture = await fetch_listing(self, replace(recipe, url=url), spec, headers, context)
+                    captures.append(capture)
+                    captures.extend(getattr(capture,"listing_captures",[]))
+                elif recipe.parser.startswith("fly_"):
                     from .fly_http import fetch_listing
                     capture = await fetch_listing(self, replace(recipe, url=url), spec, headers, context)
                     captures.append(capture)

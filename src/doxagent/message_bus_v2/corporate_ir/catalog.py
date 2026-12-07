@@ -238,6 +238,18 @@ def initial_endpoints():
     }, 'revision': max(3, s.revision)}) if s.endpoint_id == 'rklb.updates' else s for s in specs]
     specs = [s.model_copy(update={"parser_parameters": {**s.parser_parameters, "subscriber_tickers": ["FLY"]}})
              if s.endpoint_id in {"asts.press", "asts.custom"} else s for s in specs]
+    from ..nuclear_health_sources import Q4_QUERY
+    specs.extend([
+        IrEndpointSpec(endpoint_id="leu.press",owner_ticker="LEU",display_name="Centrus News Releases",
+            entry_url="https://investors.centrusenergy.com/news-releases",method="html",parser_ref="nir",
+            allowed_article_hosts=["investors.centrusenergy.com"],target_interval_seconds=20,
+            parser_parameters={"http_route":"us-standard-5"}),
+        *[IrEndpointSpec(endpoint_id=t.lower()+".press",owner_ticker=t,display_name=name,
+            entry_url="https://"+host+"/feed/PressRelease.svc/GetPressReleaseList?"+Q4_QUERY,
+            method="json",parser_ref="q4",allowed_article_hosts=[host],target_interval_seconds=20,
+            parser_parameters={"http_route":"us-standard-5","include_revision":True,"midnight_date_only":True})
+          for t,host,name in [("TEM","investors.tempus.com","Tempus Press Releases"),("NTRA","investor.natera.com","Natera News")]]
+    ])
     specs.append(IrEndpointSpec(
         endpoint_id="fly.press", owner_ticker="FLY", display_name="Firefly Investor News",
         entry_url="https://investors.fireflyspace.com/news", method="html", parser_ref="nir",

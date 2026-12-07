@@ -132,6 +132,7 @@ RECIPES = {
             "distributed-generation",
             "energy-storage-2",
             "hydrogen",
+            "fuel",
         )
     ),
 }

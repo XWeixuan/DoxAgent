@@ -61,6 +61,7 @@ POWERENG_CEG = feeds("power-eng.com", ("nuclear", "operations-maintenance", "bus
 POWERENG_BE = feeds("power-eng.com", ("onsite-power", "energy-storage", "renewables", "business"))
 DCD_CEG = "https://www.datacenterdynamics.com/en/news/?company=constellation-energy"
 DCD_BE = "https://www.datacenterdynamics.com/en/news/?company=bloom-energy"
+DOE_NNSA = "https://www.energy.gov/nnsa/listings/nnsa-news"
 DOE_NE = "https://www.energy.gov/ne/listings/ne-press-releases"
 DOE_COMMON = tuple(
     "https://www.energy.gov/" + path
@@ -124,11 +125,11 @@ CATALOG = (
         "power_magazine_energy",
         "POWER Magazine / Energy",
         "powermag.com",
-        tuple(dict.fromkeys((*POWER_CEG, *POWER_BE))),
+        tuple(dict.fromkeys((*POWER_CEG, *POWER_BE, "https://www.powermag.com/category/fuel/feed/"))),
         ENERGY,
         route="us-standard-5",
-        mode=AcquisitionMode.BY_TICKER,
-        sections=(("CEG", POWER_CEG), ("BE", POWER_BE)),
+        mode=AcquisitionMode.BY_DISTRIBUTION,
+        sections=(("CEG", POWER_CEG), ("BE", POWER_BE), ("LEU", (*POWER_CEG, "https://www.powermag.com/category/fuel/feed/"))),
     ),
     EnergySource(
         "power_engineering_energy",
@@ -191,10 +192,10 @@ CATALOG = (
         "doe_energy_news",
         "DOE / Nuclear Energy, EDF & Electricity",
         "energy.gov",
-        (DOE_NE, *DOE_COMMON),
+        (DOE_NE, *DOE_COMMON, DOE_NNSA),
         ENERGY,
         parser="doe",
-        sections=(("CEG", (DOE_NE, *DOE_COMMON)), ("BE", DOE_COMMON)),
+        sections=(("CEG", (DOE_NE, *DOE_COMMON)), ("BE", DOE_COMMON), ("LEU", (DOE_NE, *DOE_COMMON, DOE_NNSA))),
     ),
     EnergySource(
         "dcd_infrastructure_rss",

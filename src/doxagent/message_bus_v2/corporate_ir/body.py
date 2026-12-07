@@ -56,6 +56,8 @@ def exact_publication(raw, endpoint):
                 try:
                     date = datetime.fromisoformat(value["datePublished"].replace("Z", "+00:00"))
                     if date.tzinfo:
+                        if endpoint.parser_parameters.get("midnight_date_only") and date.hour == date.minute == date.second == 0:
+                            return None
                         return date.isoformat()
                 except (ValueError, TypeError):
                     pass

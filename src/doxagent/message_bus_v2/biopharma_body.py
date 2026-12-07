@@ -25,6 +25,9 @@ async def fierce_body(reader, spec, job, record):
     if urlsplit(record.url).hostname == "www.fiercehealthcare.com":
         from dataclasses import replace
         spec=replace(spec,domain="fiercehealthcare.com",route="direct")
+    if job.message.raw_payload.get("fierce_front_id") == "51701":
+        from dataclasses import replace
+        spec = replace(spec, route="direct")
     uid = job.message.raw_payload.get("publisher_article_uuid", "")
     if not re.fullmatch(r"[0-9a-f-]{36}", uid):
         raise ValueError("fierce_article_uuid_missing")

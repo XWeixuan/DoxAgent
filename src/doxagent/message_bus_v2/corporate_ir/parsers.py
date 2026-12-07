@@ -43,7 +43,7 @@ def publication(value, timezone, *, exact=False):
         if date.tzinfo is None:
             raise IrContractError("IR exact publication requires timezone")
         return date, "EXACT"
-    for fmt in ("%B %d, %Y", "%b %d, %Y", "%m/%d/%Y", "%Y-%m-%d"):
+    for fmt in ("%B %d, %Y", "%b %d, %Y", "%m/%d/%Y", "%m/%d/%y", "%Y-%m-%d"):
         try:
             return datetime.strptime(value, fmt).replace(tzinfo=ZoneInfo(timezone)), "DATE"
         except ValueError:
@@ -73,7 +73,7 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
     elif spec.parser_ref == 'q4':
         for row in json.loads(raw)['GetPressReleaseListResult']:
             date=datetime.strptime(row['PressReleaseDate'],'%m/%d/%Y %H:%M:%S').replace(tzinfo=ZoneInfo(spec.date_timezone))
-            day_only = spec.parser_parameters.get("publication_date_only", False)
+            day_only = spec.parser_parameters.get("publication_date_only", False) or (spec.parser_parameters.get("midnight_date_only", False) and date.hour == date.minute == date.second == 0)
             guid = ({"guid": str(row["PressReleaseId"]), "provider_version": str(row.get("RevisionNumber", ""))}
                     if spec.parser_parameters.get("include_revision") else str(row["PressReleaseId"]))
             rows.append((row['Headline'],urljoin(url,row['LinkToDetailPage']),
@@ -146,7 +146,7 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
                 if dates and links and re.fullmatch(r'[A-Z][a-z]+ \d{1,2}, \d{4}', text(dates[0])):
                     rows.append((text(links[0]), links[0].get('href'), text(dates[0]), False, '', '', None))
         elif spec.parser_ref == 'nir':
-            cards=doc.xpath('//article[contains(@class,"node--type-nir-news")]|//div[contains(concat(" ",@class," ")," news-item ")][not(ancestor::article)]')
+            cards=doc.xpath('//article[contains(@class,"node--type-nir-news")]|//div[contains(concat(" ",@class," ")," news-item ")][not(ancestor::article)]|//tr[td[contains(@class,"nir-widget--news--date-time")]]')
             for card in cards:
                 links=card.xpath('.//a[contains(@href,"/news-releases/news-release-details/")]')
                 names=card.xpath('.//*[contains(@class,"nir-widget--news--headline")]')

@@ -1,0 +1,1513 @@
+{
+  "kind": "read_only_preproduction_publisher_probe",
+  "no_bus_intake": true,
+  "results": [
+    {
+      "source": "yonhap_energy_resources",
+      "entry": 0,
+      "ticker": "LEU",
+      "at": "2026-12-07T22:18:06.671634+00:00",
+      "count": 25,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.yna.co.kr/industry/energy-resource",
+        "method": "http_listing",
+        "status": 200,
+        "items": 25,
+        "cache": [
+          {
+            "url": "https://www.yna.co.kr/industry/energy-resource",
+            "request_method": "GET",
+            "observed_age_seconds": 91.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "age": "91",
+              "date": "Mon, 07 Dec 2026 22:18:06 GMT",
+              "etag": "1796681825700",
+              "x-cache": "HIT 1 mcache2"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "f3a6afba4f7845779b4300e24798dba2"
+        ]
+      },
+      "seconds": 0.367,
+      "title": "호남 반도체 하수재이용수, 기업요구 맞춰 30만t 공급 추진(종합)",
+      "url": "https://www.yna.co.kr/view/AKR20261207095051054",
+      "published_at": "2026-12-07T08:27:00+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 1591,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-12-07T17:27:34+09:00"
+    },
+    {
+      "source": "nucnet_news",
+      "entry": 0,
+      "ticker": "LEU",
+      "at": "2026-12-07T22:18:05.398621+00:00",
+      "count": 5,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.nucnet.org/news",
+        "method": "http_listing",
+        "status": 200,
+        "items": 5,
+        "cache": [
+          {
+            "url": "https://www.nucnet.org/news",
+            "request_method": "GET",
+            "observed_age_seconds": 1.135,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:07 GMT",
+              "cache-control": "max-age=0, private, must-revalidate",
+              "cdn-cache-control": "max-age=120",
+              "cf-cache-status": "DYNAMIC"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "0e9f2613e8d14d9c8f0ab9cdcd2db6aa"
+        ]
+      },
+      "seconds": 2.741,
+      "title": "US NRC Withdraws Final Rule On Westinghouse AP1000 Design Certification",
+      "url": "https://www.nucnet.org/news/us-nrc-withdraws-final-rule-on-westinghouse-ap1000-design-certification-12-1-2026",
+      "published_at": "2026-12-07T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "UNAVAILABLE",
+      "body_reason": "subscription_required",
+      "body_chars": 0,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "leu_nuclear_partners",
+      "entry": 0,
+      "ticker": "LEU",
+      "at": "2026-12-07T22:18:07.971515+00:00",
+      "count": 12,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://oklo.com/newsroom",
+        "method": "http_listing",
+        "status": 200,
+        "items": 12,
+        "cache": [
+          {
+            "url": "https://oklo.com/newsroom",
+            "request_method": "GET",
+            "observed_age_seconds": 0.625,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "age": "0",
+              "date": "Mon, 07 Dec 2026 22:18:08 GMT",
+              "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "9ea4aeb063814aed988e87c550a20c73"
+        ]
+      },
+      "seconds": 0.665,
+      "title": "Oklo Signs First Major Isotope Supply Contracts with Zeno Power to Fuel Space Nuclear Batteries",
+      "url": "https://oklo.com/newsroom/oklo-signs-first-major-isotope-supply-contracts-with-zeno-power-to-fuel-space-nuclear-batteries",
+      "published_at": "2026-12-07T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 5431,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-12-07T12:30:00+00:00"
+    },
+    {
+      "source": "leu_nuclear_partners",
+      "entry": 1,
+      "ticker": "LEU",
+      "at": "2026-12-07T22:18:08.546241+00:00",
+      "count": 10,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://investors.x-energy.com/news",
+        "method": "http_listing",
+        "status": 200,
+        "items": 10,
+        "cache": [
+          {
+            "url": "https://investors.x-energy.com/news",
+            "request_method": "GET",
+            "observed_age_seconds": 0.363,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:09 GMT",
+              "cache-control": "public, max-age=0, s-maxage=2592000",
+              "last-modified": "Sat, 05 Dec 2026 04:32:18 GMT",
+              "etag": "\"1796445138\"",
+              "x-cache-hits": "130",
+              "x-drupal-dynamic-cache": "MISS"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "e80e30786aae46daa8bcc8d5f3c6677a"
+        ]
+      },
+      "seconds": 0.822,
+      "title": "Centrica and X-energy First to be Accepted into United Kingdom’s Advanced Nuclear Pipeline",
+      "url": "https://investors.x-energy.com/news-releases/news-release-details/centrica-and-x-energy-first-be-accepted-united-kingdoms-advanced",
+      "published_at": "2026-12-03T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 9152,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-12-03T05:07:40-05:00"
+    },
+    {
+      "source": "leu_nuclear_partners",
+      "entry": 3,
+      "ticker": "LEU",
+      "at": "2026-12-07T22:18:09.717430+00:00",
+      "count": 46,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://antaresindustries.com/updates",
+        "method": "http_listing",
+        "status": 200,
+        "items": 46,
+        "cache": [
+          {
+            "url": "https://antaresindustries.com/updates",
+            "request_method": "GET",
+            "observed_age_seconds": 0.755,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:09 GMT",
+              "cache-control": "public, max-age=0, must-revalidate",
+              "last-modified": "Wed, 02 Dec 2026 14:01:05 GMT",
+              "etag": "\"ee6e7e0449cb4e38706899dffbdb34ea\""
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "c7a2787ed7b04830ae169290ff26f94f"
+        ]
+      },
+      "seconds": 0.077,
+      "title": "Antares Secures Nuclear Fuel Supply Chain From Uranium Procurement Through Fabrication",
+      "url": "https://antaresindustries.com/updates/converdyn-agreement",
+      "published_at": "2026-12-02T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 3926,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "leu_nuclear_partners",
+      "entry": 4,
+      "ticker": "LEU",
+      "at": "2026-12-07T22:18:09.824735+00:00",
+      "count": 10,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://khnp.co.kr/eng/selectBbsNttList.do?bbsNo=84&key=565",
+        "method": "http_listing",
+        "status": 200,
+        "items": 10,
+        "cache": [
+          {
+            "url": "https://khnp.co.kr/eng/selectBbsNttList.do?bbsNo=84&key=565",
+            "request_method": "GET",
+            "observed_age_seconds": 1.387,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:10 GMT"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "b434b9c4ee5a4206bfd65fb41ae1542d"
+        ]
+      },
+      "seconds": 1.568,
+      "title": "KHNP Completes Full-Scale SC Structure Mock-up, Demonstrating 40% Shorter Structure Construction",
+      "url": "https://khnp.co.kr/eng/selectBbsNttView.do?key=565&bbsNo=84&nttNo=78028",
+      "published_at": "2026-11-30T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 1946,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "leu_nuclear_partners",
+      "entry": 2,
+      "ticker": "LEU",
+      "at": "2026-12-07T22:18:09.308020+00:00",
+      "count": 9,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.radiantnuclear.com/news",
+        "method": "http_listing",
+        "status": 200,
+        "items": 9,
+        "cache": [
+          {
+            "url": "https://www.radiantnuclear.com/news",
+            "request_method": "GET",
+            "observed_age_seconds": 1.131,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:10 GMT",
+              "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "ec2dc617f54d4f828892bcbced7deef4"
+        ]
+      },
+      "seconds": 1.83,
+      "title": "Radiant Wins $750M Contract from US Army to Deliver Energy Independence to US Military Bases",
+      "url": "https://www.radiantnuclear.com/news/radiant-wins-750m-janus-army-contract",
+      "published_at": "2026-08-26T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 3700,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-08-26T21:00:00+00:00"
+    },
+    {
+      "source": "cms_newsroom",
+      "entry": 0,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:11.736969+00:00",
+      "count": 10,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.cms.gov/newsroom/articles",
+        "method": "http_listing",
+        "status": 200,
+        "items": 10,
+        "cache": [
+          {
+            "url": "https://www.cms.gov/newsroom/articles",
+            "request_method": "GET",
+            "observed_age_seconds": 0.832,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:11 GMT",
+              "cache-control": "max-age=2764800, public",
+              "last-modified": "Mon, 07 Dec 2026 20:56:39 GMT",
+              "etag": "\"1796676999-gzip\"",
+              "x-cache-hits": "17",
+              "x-drupal-dynamic-cache": "MISS"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "d13e53bf651e487eb3c794a2a313f052"
+        ]
+      },
+      "seconds": 0.099,
+      "title": "CMS Announces Lower Negotiated Prices for 13 High-Cost Drugs",
+      "url": "https://www.cms.gov/newsroom/press-releases/cms-announces-lower-negotiated-prices-13-high-cost-drugs",
+      "published_at": "2026-11-23T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 4083,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "cms_medicare_coverage",
+      "entry": 0,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:11.953374+00:00",
+      "count": 0,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.cms.gov/medicare-coverage-database/json/national-coverage-whats-new-report.ashx?timeframe=30",
+        "method": "http_listing",
+        "status": 200,
+        "items": 0,
+        "cache": [
+          {
+            "url": "https://www.cms.gov/medicare-coverage-database/json/national-coverage-whats-new-report.ashx?timeframe=30",
+            "request_method": "GET",
+            "observed_age_seconds": 0.279,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:12 GMT",
+              "cache-control": "max-age=0, no-cache, no-store"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "808c4183fca34ff1b16512ca95c6a7b6"
+        ]
+      },
+      "seconds": 0.328
+    },
+    {
+      "source": "interfax_rosatom",
+      "entry": 0,
+      "ticker": "LEU",
+      "at": "2026-12-07T22:18:11.714641+00:00",
+      "count": 40,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.interfax.ru/tags/%D0%A0%D0%BE%D1%81%D0%B0%D1%82%D0%BE%D0%BC/",
+        "method": "http_listing",
+        "status": 200,
+        "items": 40,
+        "cache": [
+          {
+            "url": "https://www.interfax.ru/tags/%D0%A0%D0%BE%D1%81%D0%B0%D1%82%D0%BE%D0%BC/",
+            "request_method": "GET",
+            "observed_age_seconds": 0.301,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:12 GMT"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "30ae3993cb804947972d5cc8cc455890"
+        ]
+      },
+      "seconds": 0.596,
+      "title": "Лихачев сообщил об истощении запасов топлива на ЗАЭС",
+      "url": "https://www.interfax.ru/russia/1133680",
+      "published_at": "2026-12-06T11:15:00+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 1115,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-12-06T14:15:00+03:00"
+    },
+    {
+      "source": "medtech_dive_diagnostics",
+      "entry": 0,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:12.649900+00:00",
+      "count": 25,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.medtechdive.com/topic/diagnostics/",
+        "method": "http_listing",
+        "status": 200,
+        "items": 25,
+        "cache": [
+          {
+            "url": "https://www.medtechdive.com/topic/diagnostics/",
+            "request_method": "GET",
+            "observed_age_seconds": 799.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:799.0"
+            ],
+            "headers": {
+              "age": "799",
+              "date": "Mon, 07 Dec 2026 22:18:12 GMT",
+              "cache-control": "public, max-age=14400",
+              "last-modified": "Mon, 07 Dec 2026 22:04:52 GMT",
+              "cf-cache-status": "HIT"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "e49ed96f76e64316b39f949c542935dd"
+        ]
+      },
+      "seconds": 0.385,
+      "title": "Labcorp inks deal to buy select assets of Mako Medical",
+      "url": "https://www.medtechdive.com/news/labcorp-inks-deal-to-buy-select-assets-of-mako-medical/875947/",
+      "published_at": "2026-12-01T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 2075,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "genomeweb_news",
+      "entry": 0,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:12.281098+00:00",
+      "count": 30,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.genomeweb.com/pf/api/v3/content/fetch/story-feed-sections?query=%7B%22excludeSections%22%3A%22%2Fother-media%2C+%2Fvideo%22%2C%22feature%22%3A%22section-results-list%22%2C%22feedOffset%22%3A0%2C%22feedSize%22%3A30%2C%22includeSections%22%3A%22%2Fnews%22%7D&_website=genome-web",
+        "method": "http_listing",
+        "status": 200,
+        "items": 30,
+        "cache": [
+          {
+            "url": "https://www.genomeweb.com/pf/api/v3/content/fetch/story-feed-sections?query=%7B%22excludeSections%22%3A%22%2Fother-media%2C+%2Fvideo%22%2C%22feature%22%3A%22section-results-list%22%2C%22feedOffset%22%3A0%2C%22feedSize%22%3A30%2C%22includeSections%22%3A%22%2Fnews%22%7D&_website=genome-web",
+            "request_method": "GET",
+            "observed_age_seconds": 0.938,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:13 GMT",
+              "cache-control": "max-age=300",
+              "last-modified": "Mon, 07 Dec 2026 22:18:13 GMT",
+              "etag": "W/\"a8ae8-IROEYl8a2/q4xFNK2dQdsrrPvKI\""
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "e1ed671d0b4a452995b9d2a6ca9818c3"
+        ]
+      },
+      "seconds": 1.673,
+      "title": "Light-Hope Diagnostics, Mayo Clinic Collaborate to Develop Liver Cancer Tests",
+      "url": "https://www.genomeweb.com/diagnostics/molecular/liquid-biopsy/gnw-light-hope-diagnostics-mayo-clinic-liver-cancer-20261207/",
+      "published_at": "2026-12-07T19:30:06.359000+00:00",
+      "basis": "EXACT",
+      "body_outcome": "UNAVAILABLE",
+      "body_reason": "subscription_required",
+      "body_chars": 0,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-12-07T19:30:06.359000+00:00"
+    },
+    {
+      "source": "acla_news",
+      "entry": 0,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:14.010117+00:00",
+      "count": 30,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.acla.com/wp-json/wp/v2/posts?per_page=30&_fields=id,link,date_gmt,modified_gmt,title,excerpt,categories",
+        "method": "http_listing",
+        "status": 200,
+        "items": 30,
+        "cache": [
+          {
+            "url": "https://www.acla.com/wp-json/wp/v2/posts?per_page=30&_fields=id,link,date_gmt,modified_gmt,title,excerpt,categories",
+            "request_method": "GET",
+            "observed_age_seconds": 0.454,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:15 GMT"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "7a37a7e2476440df82ed76ac7e36f2d0"
+        ]
+      },
+      "seconds": 1.45,
+      "title": "ACLA Welcomes Erica Stocker as Senior Vice President of Policy and Government Affairs",
+      "url": "https://www.acla.com/acla-welcomes-erica-stocker-as-senior-vice-president-of-policy-and-government-affairs/",
+      "published_at": "2026-12-02T20:34:01+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 1888,
+      "body_method": "publisher_native_http",
+      "body_published_at": null
+    },
+    {
+      "source": "tem_customer_news",
+      "entry": 0,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:14.086978+00:00",
+      "count": 30,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.merck.com/wp-json/wp/v2/news_item?per_page=30&_fields=id,link,date_gmt,modified_gmt,title,excerpt",
+        "method": "http_listing",
+        "status": 200,
+        "items": 30,
+        "cache": [
+          {
+            "url": "https://www.merck.com/wp-json/wp/v2/news_item?per_page=30&_fields=id,link,date_gmt,modified_gmt,title,excerpt",
+            "request_method": "GET",
+            "observed_age_seconds": 0.428,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:16 GMT",
+              "cache-control": "max-age=60",
+              "x-cache": "MISS"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "88640cf8a8664227aa5541e7278dafd5"
+        ]
+      },
+      "seconds": 2.35,
+      "title": "U.S. FDA Accepts Merck’s sBLAs for Review for KEYTRUDA® (pembrolizumab) and KEYTRUDA QLEX™ (pembrolizumab and berahyaluronidase alfa-pmph), Each as Monotherapy, for Certain Patients With dMMR Advanced or Recurrent Endometrial Cancer",
+      "url": "https://www.merck.com/news/u-s-fda-accepts-mercks-sblas-for-review-for-keytruda-pembrolizumab-and-keytruda-qlex-pembrolizumab-and-berahyaluronidase-alfa-pmph-each-as-monotherapy-for-certain-patien/",
+      "published_at": "2026-12-03T11:45:00+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 115689,
+      "body_method": "publisher_native_http",
+      "body_published_at": null
+    },
+    {
+      "source": "ntra_customer_news",
+      "entry": 0,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:17.469160+00:00",
+      "count": 535,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.gene.com/media/press-releases",
+        "method": "http_listing",
+        "status": 200,
+        "items": 535,
+        "cache": [
+          {
+            "url": "https://www.gene.com/media/press-releases",
+            "request_method": "GET",
+            "observed_age_seconds": 0.218,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:18 GMT",
+              "cache-control": "no-cache, private",
+              "cf-cache-status": "BYPASS"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "64c5a9b09f424c029bca49b725cc7d36"
+        ]
+      },
+      "seconds": 0.885,
+      "title": "FDA Approves Genentech’s Gazyva for Systemic Lupus Erythematosus, the Most Common Form of Lupus",
+      "url": "https://www.gene.com/media/press-releases/15146/2026-12-04/fda-approves-genentechs-gazyva-for-syste",
+      "published_at": "2026-12-04T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 15668,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "tem_customer_news",
+      "entry": 1,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:16.060388+00:00",
+      "count": 49,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.accessnewswire.com/qm/data/getHeadlines.json?topics=MRNA&excludeTopics=NONCOMPANY&noSrc=qmr&src=pzo%2Cbayaw%2Cprn%2Cbwi%2CTheNewsWire%2Cnfil%2Cactw%2Cirw%2Cacn%2Ccnw%2Cnwd%2Cglpr%2Cnwmw&limit=50&summary=true&thumbnailurl=false&summLen=300",
+        "method": "http_listing",
+        "status": 200,
+        "items": 49,
+        "cache": [
+          {
+            "url": "https://www.accessnewswire.com/qm/data/getHeadlines.json?topics=MRNA&excludeTopics=NONCOMPANY&noSrc=qmr&src=pzo%2Cbayaw%2Cprn%2Cbwi%2CTheNewsWire%2Cnfil%2Cactw%2Cirw%2Cacn%2Ccnw%2Cnwd%2Cglpr%2Cnwmw&limit=50&summary=true&thumbnailurl=false&summLen=300",
+            "request_method": "GET",
+            "observed_age_seconds": 0.203,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "age": "0",
+              "date": "Mon, 07 Dec 2026 22:18:19 GMT",
+              "x-cache": "MISS",
+              "cf-cache-status": "DYNAMIC"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "48567e4abd284bb3bbabf2cf22b1e0d6"
+        ]
+      },
+      "seconds": 3.153,
+      "title": "Biotech's Next Billion-Dollar Battleground: The Race to Conquer Solid Tumor Cancers",
+      "url": "https://feeds.issuerdirect.com/news-release.html?newsid=6476645313872600&symbol=MRNA",
+      "published_at": "2026-12-01T14:00:00+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 14286,
+      "body_method": "official_issuerdirect_story",
+      "body_published_at": "2026-12-01T09:00:00-05:00"
+    },
+    {
+      "source": "fda_release",
+      "entry": 0,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:19.586297+00:00",
+      "count": 212,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.fda.gov/drugs/cancer-approvals/oncology-cancerhematologic-malignancies-approval-notifications",
+        "method": "http_listing",
+        "status": 200,
+        "items": 212,
+        "cache": [
+          {
+            "url": "https://www.fda.gov/drugs/cancer-approvals/oncology-cancerhematologic-malignancies-approval-notifications",
+            "request_method": "GET",
+            "observed_age_seconds": 0.64,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:19 GMT",
+              "cache-control": "public, max-age=85205",
+              "last-modified": "Mon, 07 Dec 2026 09:31:07 GMT",
+              "etag": "\"1796635867\""
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "9f09a6763ff3451cb7a554d3618d3b7f"
+        ]
+      },
+      "seconds": 0.134,
+      "title": "FDA grants accelerated approval to tirabrutinib for primary central nervous system lymphoma",
+      "url": "https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-tirabrutinib-primary-central-nervous-system-lymphoma",
+      "published_at": "2026-12-03T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 2267,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "fda_release",
+      "entry": 1,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:19.779613+00:00",
+      "count": 125,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.fda.gov/medical-devices/medical-devices-news-and-events/cdrh-new-news-and-updates",
+        "method": "http_listing",
+        "status": 200,
+        "items": 125,
+        "cache": [
+          {
+            "url": "https://www.fda.gov/medical-devices/medical-devices-news-and-events/cdrh-new-news-and-updates",
+            "request_method": "GET",
+            "observed_age_seconds": 0.808,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:19 GMT",
+              "cache-control": "public, max-age=86400",
+              "last-modified": "Mon, 07 Dec 2026 20:03:06 GMT",
+              "etag": "\"1796673786\""
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "0b3fbd232a9a4c5e9abba67cc56a2c34"
+        ]
+      },
+      "seconds": 0.086,
+      "title": "Celebrating 50 Years of Protecting Patients, Advancing Medical Device Innovation",
+      "url": "https://www.fda.gov/about-fda/center-devices-and-radiological-health/celebrating-50-years-protecting-patients-advancing-medical-device-innovation",
+      "published_at": "2026-12-07T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 3189,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "ntra_customer_news",
+      "entry": 1,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:18.892650+00:00",
+      "count": 10,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://api-prod.roche.com/externaldatasources/news?category=media&page=1",
+        "method": "http_listing",
+        "status": 200,
+        "items": 10,
+        "cache": [
+          {
+            "url": "https://api-prod.roche.com/externaldatasources/news?category=media&page=1&year=2026",
+            "request_method": "GET",
+            "observed_age_seconds": 0.702,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:19 GMT",
+              "cache-control": "public, max-age=15",
+              "cf-cache-status": "DYNAMIC"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "0ad8708fd0c144a199a377980a05ccb5"
+        ]
+      },
+      "seconds": 0.816,
+      "title": "FDA approves Roche’s Gazyva/Gazyvaro for systemic lupus erythematosus, the most common form of lupus",
+      "url": "https://www.roche.com/media/releases/med-cor-2026-12-04",
+      "published_at": "2026-12-04T16:45:00+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 12606,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "fiercebiotech_biotech",
+      "entry": 0,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:19.929487+00:00",
+      "count": 10,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.fiercebiotech.com/api/v1/fronts/51701?page=1&noHeroArticles=false",
+        "method": "http_listing",
+        "status": 200,
+        "items": 10,
+        "cache": [
+          {
+            "url": "https://www.fiercebiotech.com/api/v1/fronts/51701?page=1&noHeroArticles=false",
+            "request_method": "GET",
+            "observed_age_seconds": 1403.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:1403.0"
+            ],
+            "headers": {
+              "age": "1403",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 21:54:56 GMT",
+              "etag": "W/\"1796680496\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercebiotech.com/api/v1/fronts/51701?page=1&noHeroArticles=false",
+            "request_method": "GET",
+            "observed_age_seconds": 1403.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:1403.0"
+            ],
+            "headers": {
+              "age": "1403",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 21:54:56 GMT",
+              "etag": "W/\"1796680496\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercebiotech.com/jsonapi/node/article/fe44affe-b7c6-4d7a-b248-9af2bcf60a3b",
+            "request_method": "GET",
+            "observed_age_seconds": 800.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:800.0"
+            ],
+            "headers": {
+              "age": "800",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:04:59 GMT",
+              "etag": "W/\"1796681099\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercebiotech.com/jsonapi/node/article/66859b85-5996-4adb-b9c3-91e3f7b10696",
+            "request_method": "GET",
+            "observed_age_seconds": 799.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:799.0"
+            ],
+            "headers": {
+              "age": "799",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:00 GMT",
+              "etag": "W/\"1796681100\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercebiotech.com/jsonapi/node/article/8a34fc82-cab2-42cb-924e-b693ab6877e6",
+            "request_method": "GET",
+            "observed_age_seconds": 799.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:799.0"
+            ],
+            "headers": {
+              "age": "799",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:01 GMT",
+              "etag": "W/\"1796681101\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercebiotech.com/jsonapi/node/article/abff1fc3-dec0-4774-921a-8f15552cff54",
+            "request_method": "GET",
+            "observed_age_seconds": 343975.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:343975.0"
+            ],
+            "headers": {
+              "age": "343975",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Thu, 03 Dec 2026 22:45:24 GMT",
+              "etag": "W/\"1796337924\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercebiotech.com/jsonapi/node/article/68477fa8-79a8-4323-b6d2-f1d6231a849c",
+            "request_method": "GET",
+            "observed_age_seconds": 798.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:798.0"
+            ],
+            "headers": {
+              "age": "798",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:01 GMT",
+              "etag": "W/\"1796681101\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercebiotech.com/jsonapi/node/article/6b264bc1-33cf-44eb-9097-d552d4b476a4",
+            "request_method": "GET",
+            "observed_age_seconds": 797.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:797.0"
+            ],
+            "headers": {
+              "age": "797",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:02 GMT",
+              "etag": "W/\"1796681102\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercebiotech.com/jsonapi/node/article/5ab79d2b-3679-4a00-888b-b0194e0921e9",
+            "request_method": "GET",
+            "observed_age_seconds": 797.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:797.0"
+            ],
+            "headers": {
+              "age": "797",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:02 GMT",
+              "etag": "W/\"1796681102\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercebiotech.com/jsonapi/node/article/69977dc8-a6a4-4098-9992-2fd88145dcfb",
+            "request_method": "GET",
+            "observed_age_seconds": 797.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:797.0"
+            ],
+            "headers": {
+              "age": "797",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:03 GMT",
+              "etag": "W/\"1796681103\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercebiotech.com/jsonapi/node/article/613f83c9-e87b-4a2d-9813-5d029c493adb",
+            "request_method": "GET",
+            "observed_age_seconds": 796.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:796.0"
+            ],
+            "headers": {
+              "age": "796",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:03 GMT",
+              "etag": "W/\"1796681103\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercebiotech.com/jsonapi/node/article/f7bda3b7-c3a4-4b17-99d9-64204bf4a7c1",
+            "request_method": "GET",
+            "observed_age_seconds": 796.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:796.0"
+            ],
+            "headers": {
+              "age": "796",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:04 GMT",
+              "etag": "W/\"1796681104\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "636a7ce97d154b2c8f5af26f04749d3b",
+          "b3b0ab426b0b47c796e32c8ab607ef07",
+          "c54941e663ca4a5fa0082fedf88d105d",
+          "fca78202b91a4be58e9d1e35291d5271",
+          "02bd4a994f8d40c096ee2a12a7901606",
+          "7f333adcbcb54fba84af92d03f72bddf",
+          "9bab9a0f167b4063a4e89f14109eb148",
+          "fcf527ec0a39408c8bfadb0896607779",
+          "80d6ac2622054b5ea71a0a91bb748f22",
+          "d837549097764984b0e443790ddaff1b",
+          "572793ce78eb4f9f9ad59b0b8cd00dbb"
+        ]
+      },
+      "seconds": 0.748,
+      "title": "New Medicare glucose monitoring coverage proposal spooks Dexcom and Abbott investors",
+      "url": "https://www.fiercebiotech.com/medtech/new-medicare-glucose-monitoring-coverage-proposal-spooks-dexcom-and-abbott-investors",
+      "published_at": "2026-12-06T09:29:51+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 2077,
+      "body_method": "biopharma_native_api_body",
+      "body_published_at": "2026-12-06T04:29:51-05:00"
+    },
+    {
+      "source": "fiercebiotech_biotech",
+      "entry": 1,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:19.948797+00:00",
+      "count": 8,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.fiercehealthcare.com/api/v1/fronts/3991?page=1&noHeroArticles=false",
+        "method": "http_listing",
+        "status": 200,
+        "items": 8,
+        "cache": [
+          {
+            "url": "https://www.fiercehealthcare.com/api/v1/fronts/3991?page=1&noHeroArticles=false",
+            "request_method": "GET",
+            "observed_age_seconds": 1402.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:1402.0"
+            ],
+            "headers": {
+              "age": "1402",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 21:54:57 GMT",
+              "etag": "W/\"1796680497\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercehealthcare.com/api/v1/fronts/3991?page=1&noHeroArticles=false",
+            "request_method": "GET",
+            "observed_age_seconds": 1402.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:1402.0"
+            ],
+            "headers": {
+              "age": "1402",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 21:54:57 GMT",
+              "etag": "W/\"1796680497\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercehealthcare.com/jsonapi/node/article/583098f9-73ad-4c7e-abfd-7bc132e2618d",
+            "request_method": "GET",
+            "observed_age_seconds": 327.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:327.0"
+            ],
+            "headers": {
+              "age": "327",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:12:52 GMT",
+              "etag": "W/\"1796681572\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercehealthcare.com/jsonapi/node/article/29826026-8fd6-4fa1-aba3-e44c99caaa64",
+            "request_method": "GET",
+            "observed_age_seconds": 16912.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:16912.0"
+            ],
+            "headers": {
+              "age": "16912",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 17:36:27 GMT",
+              "etag": "W/\"1796664987\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercehealthcare.com/jsonapi/node/article/0bb5f23b-15a2-4358-89cf-b8c177e2e9ed",
+            "request_method": "GET",
+            "observed_age_seconds": 799.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:799.0"
+            ],
+            "headers": {
+              "age": "799",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:01 GMT",
+              "etag": "W/\"1796681101\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercehealthcare.com/jsonapi/node/article/35c7039f-271b-4c98-849d-89c69781b08b",
+            "request_method": "GET",
+            "observed_age_seconds": 798.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:798.0"
+            ],
+            "headers": {
+              "age": "798",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:01 GMT",
+              "etag": "W/\"1796681101\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercehealthcare.com/jsonapi/node/article/8637b7de-5f92-4aaa-8f97-7c520045f6d0",
+            "request_method": "GET",
+            "observed_age_seconds": 797.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:797.0"
+            ],
+            "headers": {
+              "age": "797",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:02 GMT",
+              "etag": "W/\"1796681102\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercehealthcare.com/jsonapi/node/article/9bad47d6-fa0b-4e2f-ae04-4f04748df960",
+            "request_method": "GET",
+            "observed_age_seconds": 797.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:797.0"
+            ],
+            "headers": {
+              "age": "797",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:02 GMT",
+              "etag": "W/\"1796681102\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercehealthcare.com/jsonapi/node/article/fe88dc2c-0a37-463e-a37b-fd1cfba17a69",
+            "request_method": "GET",
+            "observed_age_seconds": 797.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:797.0"
+            ],
+            "headers": {
+              "age": "797",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:03 GMT",
+              "etag": "W/\"1796681103\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercehealthcare.com/jsonapi/node/article/1c8067d5-b3fb-4a3d-9c33-12deedf002e2",
+            "request_method": "GET",
+            "observed_age_seconds": 796.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:796.0"
+            ],
+            "headers": {
+              "age": "796",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:03 GMT",
+              "etag": "W/\"1796681103\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercehealthcare.com/jsonapi/node/article/082f1af0-c910-48ed-8197-8162bfcd0e4e",
+            "request_method": "GET",
+            "observed_age_seconds": 796.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:796.0"
+            ],
+            "headers": {
+              "age": "796",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 22:05:04 GMT",
+              "etag": "W/\"1796681104\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          },
+          {
+            "url": "https://www.fiercehealthcare.com/jsonapi/node/article/7fa4168e-2f3e-42ea-8c2b-c32dc6322d0f",
+            "request_method": "GET",
+            "observed_age_seconds": 18626.0,
+            "age_basis": "age_and_date",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [
+              "public_listing_stale_cache_age:18626.0"
+            ],
+            "headers": {
+              "age": "18626",
+              "date": "Mon, 07 Dec 2026 22:18:20 GMT",
+              "cache-control": "no-cache",
+              "last-modified": "Mon, 07 Dec 2026 17:07:54 GMT",
+              "etag": "W/\"1796663274\"",
+              "cf-cache-status": "HIT",
+              "x-drupal-dynamic-cache": "UNCACHEABLE (poor cacheability)"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "bcabd5266fab44ea91ae8a8987d4f9aa",
+          "9f3afc53d3964569bb4f83d08edab2d2",
+          "6f0468ae52d446148ce89640a8ebeec7",
+          "fc684a7073cf4538b1392394931b4a05",
+          "6589bb07ac0e42e5980781f9fc3c1fbc",
+          "48c9a36751864a3d986b7b99945eba16",
+          "a6d99b19e8a84cb5ba002cbb35e47e5b",
+          "b808b4821cb84c719f36f759e7fadc0d",
+          "366e6202ec874751b42ab8e588ca954c",
+          "68d2310e1bda4fa18eaf2597ed612109",
+          "c35eadd527694b2688108f1b98d73621"
+        ]
+      },
+      "seconds": 0.799,
+      "title": "Nominations now open for Fierce Healthcare's Fierce 15 of 2027",
+      "url": "https://www.fiercehealthcare.com/special-reports/nominations-now-open-fierce-healthcares-fierce-15-2027",
+      "published_at": "2026-12-07T19:00:00+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 2506,
+      "body_method": "biopharma_native_api_body",
+      "body_published_at": "2026-12-07T14:00:00-05:00"
+    },
+    {
+      "source": "doe_energy_news",
+      "url": "https://www.energy.gov/nnsa/listings/nnsa-news",
+      "at": "2026-12-07T22:18:20.878357+00:00",
+      "historical_sample": false,
+      "status": 200,
+      "count": 10,
+      "title": "NNSA Removes High-Risk Material from Brazil, Strengthening American and Global Security",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 2793
+    },
+    {
+      "source": "stat_biotech_trials",
+      "entry": 0,
+      "ticker": "TEM",
+      "at": "2026-12-07T22:18:20.806412+00:00",
+      "count": 29,
+      "failures": [],
+      "acquisition": {
+        "listing_url": "https://www.statnews.com/category/health-tech/",
+        "method": "http_listing",
+        "status": 200,
+        "items": 29,
+        "cache": [
+          {
+            "url": "https://www.statnews.com/category/health-tech/",
+            "request_method": "POST",
+            "observed_age_seconds": 1.046,
+            "age_basis": "date_only",
+            "max_age_seconds": 120,
+            "diagnostic_only": true,
+            "diagnostic_warnings": [],
+            "headers": {
+              "date": "Mon, 07 Dec 2026 22:18:21 GMT",
+              "x-cache": "MISS, MISS",
+              "x-cache-hits": "0, 0",
+              "cf-cache-status": "DYNAMIC"
+            }
+          }
+        ],
+        "validated_request_ids": [
+          "54643e30a7b64a3db83e26c99be3913d"
+        ]
+      },
+      "seconds": 1.25,
+      "title": "Hospital use of generative AI explodes, data show",
+      "url": "https://www.statnews.com/2026/12/03/hospital-use-of-generative-ai-explosive-growth-health-tech/",
+      "published_at": "2026-12-03T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "UNAVAILABLE",
+      "body_reason": "subscription_required",
+      "body_chars": 0,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-12-03T16:25:47+00:00"
+    },
+    {
+      "source": "cms_medicare_coverage",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=372&ncdver=2",
+      "at": "2026-12-07T22:18:22.194610+00:00",
+      "historical_sample": true,
+      "title": "Next Generation Sequencing (NGS)",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 17859
+    },
+    {
+      "source": "power_magazine_energy",
+      "url": "https://www.powermag.com/category/fuel/",
+      "at": "2026-12-07T22:18:21.609367+00:00",
+      "historical_sample": false,
+      "status": 200,
+      "count": 30,
+      "title": "Landmark NRC Construction Permit Ushers in Next Phase for Dow’s Xe-100 HTGR Nuclear Project",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 31889
+    },
+    {
+      "source": "corporate_ir_press_releases",
+      "endpoint": "leu.press",
+      "at": "2026-12-07T22:18:22.780960+00:00",
+      "status": 200,
+      "headers": {
+        "age": null,
+        "cache-control": "public, max-age=0, s-maxage=2592000",
+        "date": "Mon, 07 Dec 2026 22:18:23 GMT"
+      },
+      "count": 4,
+      "title": "Centrus Accelerates Uranium Enrichment Buildout, Targets Deployment of Cascades 13 Years Ahead of Schedule",
+      "url": "https://investors.centrusenergy.com/news-releases/news-release-details/centrus-accelerates-uranium-enrichment-buildout-targets",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 12102
+    },
+    {
+      "source": "corporate_ir_press_releases",
+      "endpoint": "tem.press",
+      "at": "2026-12-07T22:18:22.937576+00:00",
+      "status": 200,
+      "headers": {
+        "age": null,
+        "cache-control": "public,max-age=10, stale-if-error=86400, stale-while-revalidate=86400",
+        "date": "Mon, 07 Dec 2026 22:18:23 GMT"
+      },
+      "count": 30,
+      "title": "Personalis to Present NeXT Personal® Ultrasensitive ctDNA Research at San Antonio Breast Cancer Symposium 2026",
+      "url": "https://investors.tempus.com/news/news-details/2026/Personalis-to-Present-NeXT-Personal-Ultrasensitive-ctDNA-Research-at-San-Antonio-Breast-Cancer-Symposium-2026/default.aspx",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 7437
+    },
+    {
+      "source": "corporate_ir_press_releases",
+      "endpoint": "ntra.press",
+      "at": "2026-12-07T22:18:24.000217+00:00",
+      "status": 200,
+      "headers": {
+        "age": null,
+        "cache-control": "public,max-age=10, stale-if-error=86400, stale-while-revalidate=86400",
+        "date": "Mon, 07 Dec 2026 22:18:24 GMT"
+      },
+      "count": 30,
+      "title": "Natera to Present 17 Abstracts at the 2026 San Antonio Breast Cancer Symposium",
+      "url": "https://investor.natera.com/news/news-details/2026/Natera-to-Present-17-Abstracts-at-the-2026-San-Antonio-Breast-Cancer-Symposium/default.aspx",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 8870
+    }
+  ]
+}

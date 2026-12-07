@@ -54,7 +54,8 @@ def tokens(text: str) -> set[str]:
         for index in range(max(1, len(run) - 1))
     }
     hebrew = set(re.findall(r"[\u05d0-\u05ea]{2,}", text))
-    return latin | cjk | hebrew
+    cyrillic = set(re.findall(r"[\u0400-\u04ff]{2,}", text.casefold()))
+    return latin | cjk | hebrew | cyrillic
 
 
 def title_match(left: str, right: str) -> bool:

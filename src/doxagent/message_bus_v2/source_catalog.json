@@ -405,7 +405,7 @@
       ]
     },
     "corporate_ir_press_releases": {
-      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。 新增 ACHR / Archer 官方 IR 独立 HTTP 渠道，仅绑定 ACHR。 ASTS 增加官方Issuer Direct/QuoteMedia公司公告及官方自定义公告两个HTTP子渠道，沿用同一个IR聚合源。 新增FLY官方IR；FLY明确接受asts.press/asts.custom，其他ticker授权范围不变。",
+      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。 新增 ACHR / Archer 官方 IR 独立 HTTP 渠道，仅绑定 ACHR。 ASTS 增加官方Issuer Direct/QuoteMedia公司公告及官方自定义公告两个HTTP子渠道，沿用同一个IR聚合源。 新增FLY官方IR；FLY明确接受asts.press/asts.custom，其他ticker授权范围不变。 新增LEU/Centrus、TEM/Tempus、NTRA/Natera专属HTTP渠道，按ticker隔离绑定。",
       "entry_points": [
         "https://www.coinbase.com/blog/landing",
         "https://investor.coinbase.com/news/default.aspx",
@@ -425,7 +425,10 @@
         "https://feeds.issuerdirect.com/data/custom_pr_feed.json",
         "https://investors.hims.com/news/",
         "https://news.hims.com/",
-        "https://investors.fireflyspace.com/news"
+        "https://investors.fireflyspace.com/news",
+        "https://investors.centrusenergy.com/news-releases",
+        "https://investors.tempus.com/news/News/default.aspx",
+        "https://investor.natera.com/news/default.aspx"
       ],
       "listing": {
         "primary": [
@@ -742,12 +745,13 @@
       ]
     },
     "doe_energy_news": {
-      "description": "美国能源部的官方能源信息；监测已配置的核能、电力与电网新闻入口，跟踪项目资助和部署公告。",
+      "description": "美国能源部的官方能源信息；监测已配置的核能、电力与电网新闻入口，跟踪项目资助和部署公告。 增加NNSA News。",
       "entry_points": [
         "https://www.energy.gov/ne/listings/ne-press-releases",
         "https://www.energy.gov/edf/listings/edf-news",
         "https://www.energy.gov/oe/listings/grid-deployment-office-news",
-        "https://www.energy.gov/oe/listings/news-highlights"
+        "https://www.energy.gov/oe/listings/news-highlights",
+        "https://www.energy.gov/nnsa/listings/nnsa-news"
       ],
       "listing": {
         "primary": [
@@ -1297,7 +1301,7 @@
       ]
     },
     "power_magazine_energy": {
-      "description": "POWER 是发电与能源行业媒体；采集核能等配置栏目，并跟踪已绑定能源公司的相关报道。",
+      "description": "POWER 是发电与能源行业媒体；采集核能等配置栏目，并跟踪已绑定能源公司的相关报道。 增加Fuel栏目，By Distribution统一采集、相关性分发；沿用HTTP/RSS并行。",
       "entry_points": [
         "https://www.powermag.com/category/nuclear/",
         "https://www.powermag.com/category/data-centers/",
@@ -1312,7 +1316,9 @@
         "https://www.powermag.com/category/safety/feed/",
         "https://www.powermag.com/category/distributed-generation/feed/",
         "https://www.powermag.com/category/energy-storage-2/feed/",
-        "https://www.powermag.com/category/hydrogen/feed/"
+        "https://www.powermag.com/category/hydrogen/feed/",
+        "https://www.powermag.com/category/fuel/",
+        "https://www.powermag.com/category/fuel/feed/"
       ],
       "listing": {
         "primary": [
@@ -2371,7 +2377,7 @@
       ]
     },
     "fda_release": {
-      "description": "FDA 官方医药监管信息，合并监测药品 Notable Approvals、CBER What’s New 和 Advisory Committee Calendar。会议日期与公告发布时间分别记录。医药、生物科技与医疗创新板块通用。 新增 Drug Safety Communications 药品安全通告，日期精度保留为日；沿用统一HTTP调度和正文补全。 增加配药风险警报、FDA Press Announcements、配药Policies and Rules；正式指引/规则链接保留，日期不冒充精确时钟。",
+      "description": "FDA 官方医药监管信息，合并监测药品 Notable Approvals、CBER What’s New 和 Advisory Committee Calendar。会议日期与公告发布时间分别记录。医药、生物科技与医疗创新板块通用。 新增 Drug Safety Communications 药品安全通告，日期精度保留为日；沿用统一HTTP调度和正文补全。 增加配药风险警报、FDA Press Announcements、配药Policies and Rules；正式指引/规则链接保留，日期不冒充精确时钟。 增加肿瘤批准通知与CDRH News and Updates；目录/培训资源链接不视为独立完整新闻正文。",
       "entry_points": [
         "https://www.fda.gov/drugs/news-events-human-drugs/notable-approvals-drugs",
         "https://www.fda.gov/vaccines-blood-biologics/news-events-biologics/whats-new-biologics",
@@ -2379,7 +2385,9 @@
         "https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications",
         "https://www.fda.gov/drugs/human-drug-compounding/compounding-risk-alerts",
         "https://www.fda.gov/news-events/fda-newsroom/press-announcements",
-        "https://www.fda.gov/drugs/human-drug-compounding/human-drug-compounding-policies-and-rules"
+        "https://www.fda.gov/drugs/human-drug-compounding/human-drug-compounding-policies-and-rules",
+        "https://www.fda.gov/drugs/cancer-approvals/oncology-cancerhematologic-malignancies-approval-notifications",
+        "https://www.fda.gov/medical-devices/medical-devices-news-and-events/cdrh-new-news-and-updates"
       ],
       "listing": {
         "primary": [
@@ -2421,10 +2429,12 @@
       ]
     },
     "fiercebiotech_biotech": {
-      "description": "Fierce Biotech 的 Biotech 栏目，HTTP 采集生物科技研发、临床试验与公司动态，排除其他栏目和赞助内容。医药板块通用。 增加Fierce Healthcare的Telehealth原生Quartz列表及JSON正文，保持Biotech旧入口；不接受付费预览为全文。",
+      "description": "Fierce Biotech 的 Biotech 栏目，HTTP 采集生物科技研发、临床试验与公司动态，排除其他栏目和赞助内容。医药板块通用。 增加Fierce Healthcare的Telehealth原生Quartz列表及JSON正文，保持Biotech旧入口；不接受付费预览为全文。 增加Medtech及Healthcare AI and Machine Learning，复用官方Fronts/JSONAPI。",
       "entry_points": [
         "https://www.fiercebiotech.com/biotech",
-        "https://www.fiercehealthcare.com/telehealth"
+        "https://www.fiercehealthcare.com/telehealth",
+        "https://www.fiercebiotech.com/medtech",
+        "https://www.fiercehealthcare.com/ai-and-machine-learning"
       ],
       "listing": {
         "primary": [
@@ -2444,11 +2454,12 @@
       ]
     },
     "stat_biotech_trials": {
-      "description": "STAT 的 Biotech 与 Clinical Trials 两栏目合并监测，内部独立轮询；STAT Plus 内容保留订阅限制。医药板块通用。 增加Telehealth专题，沿用同一源的独立栏目调度。",
+      "description": "STAT 的 Biotech 与 Clinical Trials 两栏目合并监测，内部独立轮询；STAT Plus 内容保留订阅限制。医药板块通用。 增加Telehealth专题，沿用同一源的独立栏目调度。 增加Health Tech栏目。",
       "entry_points": [
         "https://www.statnews.com/topic/biotech/",
         "https://www.statnews.com/topic/clinical-trials/",
-        "https://www.statnews.com/topic/telehealth/"
+        "https://www.statnews.com/topic/telehealth/",
+        "https://www.statnews.com/category/health-tech/"
       ],
       "listing": {
         "primary": [
@@ -3656,6 +3667,254 @@
       "applicability": "INDUSTRY",
       "sector_ids": [
         "L1-05"
+      ]
+    },
+    "nucnet_news": {
+      "description": "核能行业 NucNet All News，HTTP统一列表发现与正文补全；付费预览保留订阅限制，不标FULL。",
+      "entry_points": [
+        "https://www.nucnet.org/news"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-03"
+      ]
+    },
+    "yonhap_energy_resources": {
+      "description": "韩联社 에너지/자원（能源与资源）栏目，韩语HTTP列表与正文；保留韩国时区发布时间。",
+      "entry_points": [
+        "https://www.yna.co.kr/industry/energy-resource"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-03"
+      ]
+    },
+    "leu_nuclear_partners": {
+      "description": "LEU专用：Oklo、X-energy、Radiant、Antares及KHNP官方客户与竞争者新闻集合，内部入口独立调度。",
+      "entry_points": [
+        "https://oklo.com/newsroom",
+        "https://investors.x-energy.com/news",
+        "https://www.radiantnuclear.com/news",
+        "https://antaresindustries.com/updates",
+        "https://khnp.co.kr/eng/selectBbsNttList.do?bbsNo=84&key=565"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-03"
+      ]
+    },
+    "interfax_rosatom": {
+      "description": "LEU专用：Interfax俄语Росатом主题报道，HTTP列表与正文，莫斯科时区。",
+      "entry_points": [
+        "https://www.interfax.ru/tags/%D0%A0%D0%BE%D1%81%D0%B0%D1%82%D0%BE%D0%BC/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-03"
+      ]
+    },
+    "cms_newsroom": {
+      "description": "CMS Newsroom Articles全部类型，HTTP采集；官方仅给日期时不冒充精确时间。",
+      "entry_points": [
+        "https://www.cms.gov/newsroom/articles"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-06"
+      ]
+    },
+    "cms_medicare_coverage": {
+      "description": "CMS National Coverage What’s New最近30天覆盖文件，原生HTTP接口；保留文件类型、版本、更新日期和正文。无数据与接口异常明确区分。",
+      "entry_points": [
+        "https://www.cms.gov/medicare-coverage-database/reports/national-coverage-whats-new-report.aspx?docType=all&timeframe=30"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-06"
+      ]
+    },
+    "genomeweb_news": {
+      "description": "GenomeWeb Latest News，使用网页原生内容接口发现，保留付费/注册限制，不将预览或未授权数据当全文。",
+      "entry_points": [
+        "https://www.genomeweb.com/news/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-06"
+      ]
+    },
+    "medtech_dive_diagnostics": {
+      "description": "MedTech Dive Diagnostics栏目，轻量HTTP列表与正文。",
+      "entry_points": [
+        "https://www.medtechdive.com/topic/diagnostics/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-06"
+      ]
+    },
+    "acla_news": {
+      "description": "ACLA All News，原生WordPress HTTP列表与公开全文；包括协会新闻、评论和函件。",
+      "entry_points": [
+        "https://www.acla.com/news"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-06"
+      ]
+    },
+    "tem_customer_news": {
+      "description": "TEM专用：Merck与Moderna官方新闻集合；Merck WordPress news_item及Moderna官网IssuerDirect数据接口，统一去重和调度。",
+      "entry_points": [
+        "https://www.merck.com/media/news/",
+        "https://news.modernatx.com/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-06"
+      ]
+    },
+    "ntra_customer_news": {
+      "description": "NTRA专用：Genentech与Roche官方新闻集合，HTTP/原生Media API发现，内部入口独立调度。",
+      "entry_points": [
+        "https://www.gene.com/media/press-releases",
+        "https://www.roche.com/media/releases"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-06"
       ]
     }
   }

@@ -64,8 +64,8 @@ def test_new_source_collection_and_existing_ids_preserved():
         "investing_ticker_news",
     } <= ids
     assert len(RECIPES["hims_related_press_releases"]) == 3
-    assert len(RECIPES["fda_release"]) == 7 and len(RECIPES["stat_biotech_trials"]) == 3
-    assert len(RECIPES["fiercebiotech_biotech"]) == 2
+    assert len(RECIPES["fda_release"]) == 9 and len(RECIPES["stat_biotech_trials"]) == 4
+    assert len(RECIPES["fiercebiotech_biotech"]) == 4
     assert {s.endpoint_id for s in initial_endpoints() if s.owner_ticker == "HIMS"} == {
         "hims.press",
         "hims.newsroom",
