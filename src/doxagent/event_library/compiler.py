@@ -790,7 +790,7 @@ class EventLibraryViewCompiler:
                     json.dumps(
                         {
                             "delta_id": "D4",
-                            "resolution": "KEEP_PENDING",
+                            "resolution": "DROP_INVALID",
                             "target_event_id": None,
                             "target_fact_id": None,
                         }

@@ -51,3 +51,20 @@ def test_rewind_keeps_membership_at_its_inclusive_last_version(tmp_path):
         db.execute("UPDATE library_heads SET published_version=2 WHERE ticker='MU'")
     target=branch_library(source.path,tmp_path/'branch'/'events.db','MU',1)
     assert target.published_events('MU',1)==source.published_events('MU',1)
+
+
+def test_v5_source_pending_delta_can_branch_without_source_migration(tmp_path):
+    from tests.test_event_library_foundation import _snapshot
+    from doxagent.event_library.delta_compiler import DeltaCompiler
+    source=EventLibraryRepository(tmp_path/'source.db');_publish_v1(source,tmp_path/'fixture')
+    snapshot=_snapshot().model_copy(update={'snapshot_id':'new-pending','atomics':[a.model_copy(update={'runtime_atomic_id':a.runtime_atomic_id+'-pending'}) for a in _snapshot().atomics]})
+    batch=DeltaCompiler(source).compile(snapshot)
+    with sqlite3.connect(source.path) as db:
+        db.execute('DROP INDEX idx_delta_runtime_identity')
+        db.execute('ALTER TABLE delta_items DROP COLUMN attempt_no')
+        db.execute('CREATE UNIQUE INDEX idx_delta_runtime_identity ON delta_items(runtime_scope,runtime_atomic_id,runtime_atomic_version,runtime_signature)')
+        db.execute('PRAGMA user_version=5')
+    target=branch_library(source.path,tmp_path/'branch/events.db','MU',1)
+    assert len(target.get_delta_batch(batch.batch_id).items)==len(batch.items)
+    with target._read() as db:assert {r[0] for r in db.execute('SELECT attempt_no FROM delta_items')}=={1}
+    with sqlite3.connect(source.path) as db:assert db.execute('PRAGMA user_version').fetchone()[0]==5

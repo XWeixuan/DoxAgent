@@ -664,7 +664,7 @@ def guard_lean_backend_image(component, image):
     """Release-only check: irreversible data handoff forbids legacy binaries."""
     roles = {'v2-message-collector','v2-message-bus','v2-content-enrichment',
              'v2-scheduler','v2-api','v2-projector','v2-initialization','v2-control',
-             'v2-site-access','v2-chrome-supervisor'}
+             'v2-site-access','v2-chrome-supervisor','v2-transport-maintenance'}
     if component not in roles:
         return
     containers = inspect_containers()
@@ -698,6 +698,12 @@ def guard_lean_backend_image(component, image):
             table = db.execute("SELECT 1 FROM sqlite_master WHERE name='live_migrations'").fetchone()
             if table and db.execute("SELECT 1 FROM live_migrations WHERE name='compact-targets-active'").fetchone():
                 required.append("from doxagent.message_bus_v2.dispatch_store import DispatchStore; from doxagent.content_enrichment.schema import EnrichmentJob; assert 'first_task_at' in EnrichmentJob.model_fields")
+    runtime = mount / 'runtime/runtime.sqlite3'
+    if component in {'v2-scheduler','v2-initialization','v2-transport-maintenance'} and runtime.is_file():
+        with contextlib.closing(sqlite3.connect(runtime.resolve().as_uri()+'?mode=ro',uri=True,timeout=.2)) as db:
+            columns={row[1] for row in db.execute('PRAGMA table_info(runtime_v2_candidates)')}
+        if 'o2_disposition' in columns:
+            required.append("from doxagent.event_library.repository import EVENT_LIBRARY_SCHEMA_VERSION; from doxagent.event_library.contracts import DeltaResolution,DeltaItem; assert EVENT_LIBRARY_SCHEMA_VERSION>=6 and 'KEEP_PENDING' not in DeltaResolution.__members__ and 'attempt_no' in DeltaItem.model_fields")
     if required:
         subprocess.run(['docker','run','--rm','--network','none','--entrypoint','python',image,'-c','; '.join(required)],check=True)
 

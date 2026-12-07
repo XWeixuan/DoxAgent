@@ -57,23 +57,45 @@ def freeze_candidates(repository, journal, task, base):
         task['receipt']['o2_freeze'] = header
     selected = []
     after = ('', '')
+    scopes = [(None, '', [])]
+    if task['inputs'].get('period235'):
+        start=task['inputs']['period_start']
+        scopes=[('runtime_o2_fresh', 'AND c.o2_disposition IS NULL AND c.maintenance_period_id=? ', [start]),
+                ('runtime_o2_retry', "AND c.o2_disposition='RETRY_PENDING' AND c.o2_retry_period_id=? ", [start])]
     while True:
+        candidates=[]
         with repository._connect() as db:
-            rows = db.execute(
-                "SELECT c.created_at,c.candidate_identity,c.payload_json FROM runtime_v2_candidates c "
-                "WHERE c.ticker=? AND c.daily_status='PENDING' AND c.rowid<=? AND c.created_at" +
-                ("<? " if task['inputs'].get('period235') else "<=? ") +
-                "AND (c.created_at,c.candidate_identity)>(?,?) "
-                "AND NOT EXISTS (SELECT 1 FROM runtime_v2_admission_exclusions x "
-                "WHERE x.source_message_id=c.source_message_id) "
-                "AND NOT EXISTS (SELECT 1 FROM runtime_values v WHERE v.namespace='invalid_admissions' "
-                "AND v.key=c.source_message_id AND v.payload!='false') "
-                "ORDER BY c.created_at,c.candidate_identity LIMIT 100",
-                (task['ticker'], header['highwater'], header['at'], *after)).fetchall()
-        if not rows:
-            break
-        selected.extend(json.loads(repository.content.text(row[2])) for row in rows)
-        after = (rows[-1][0], rows[-1][1])
+            for index, selection, params in scopes:
+                rows=db.execute(
+                    "SELECT c.created_at,c.candidate_identity,c.payload_json,c.o2_disposition,c.o2_retry_period_id "
+                    "FROM runtime_v2_candidates c " + ("INDEXED BY " + index + " " if index else "") +
+                    "WHERE c.ticker=? AND c.daily_status='PENDING' AND c.rowid<=? AND c.created_at" +
+                    ("<? " if task['inputs'].get('period235') else "<=? ") + selection +
+                    "AND (c.created_at,c.candidate_identity)>(?,?) "
+                    "AND NOT EXISTS(SELECT 1 FROM runtime_v2_admission_exclusions x WHERE x.source_message_id=c.source_message_id) "
+                    "AND NOT EXISTS(SELECT 1 FROM runtime_values v WHERE v.namespace='invalid_admissions' "
+                    "AND v.key=c.source_message_id AND v.payload!='false') "
+                    "ORDER BY c.created_at,c.candidate_identity LIMIT 100",
+                    (task['ticker'],header['highwater'],header['at'],*params,*after)).fetchall()
+                candidates.extend(rows)
+        rows=sorted(candidates,key=lambda r:(r[0],r[1]))[:100]
+        if not rows:break
+        for row in rows:
+            value=json.loads(repository.content.text(row[2]))
+            value.update(o2_disposition=row[3],o2_retry_period_id=row[4])
+            selected.append(value)
+        after=(rows[-1][0],rows[-1][1])
+    final_ids=legacy_final_ids(task)
+    if final_ids:
+        seen={f"runtime-v2-msg:{v['source_message_id']}:{v['candidate_index']}" for v in selected}
+        with repository._connect() as db:
+            for offset in range(0,len(final_ids),100):
+                batch=[v for v in final_ids[offset:offset+100] if v not in seen]
+                if not batch:continue
+                rows=db.execute("SELECT payload_json FROM runtime_v2_candidates WHERE ticker=? "
+                                "AND daily_status='PENDING' AND candidate_identity IN ("+
+                                ','.join('?' for _ in batch)+")",(task['ticker'],*batch)).fetchall()
+                selected.extend(json.loads(repository.content.text(r[0])) for r in rows)
     return selected
 
 
@@ -90,3 +112,7 @@ def provisional_day(db, payload, prepared, inserted_at):
         if row:
             return str(original + timedelta(days=1)), json.loads(row[0])['task_id']
     return str(original), None
+
+
+def legacy_final_ids(task):
+    return task.get('receipt',{}).get('legacy_final_ids',task['inputs'].get('legacy_final_ids',[]))

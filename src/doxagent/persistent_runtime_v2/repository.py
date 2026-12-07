@@ -852,12 +852,53 @@ class SQLitePersistentRuntimeV2Repository:
                                "namespace TEXT NOT NULL,key TEXT NOT NULL,payload TEXT NOT NULL,"
                                "PRIMARY KEY(namespace,key))")
             columns = {r[1] for r in connection.execute('PRAGMA table_info(runtime_v2_candidates)')}
-            for field in ('maintenance_period_id', 'maintenance_end'):
+            for field in ('maintenance_period_id', 'maintenance_end', 'o2_disposition', 'o2_retry_period_id'):
                 if field not in columns:
                     connection.execute(f'ALTER TABLE runtime_v2_candidates ADD COLUMN {field} TEXT')
             connection.execute("CREATE INDEX IF NOT EXISTS runtime_v2_candidates_pending_order "
                                "ON runtime_v2_candidates(ticker,created_at,candidate_identity) "
                                "WHERE daily_status='PENDING'")
+            connection.execute("CREATE INDEX IF NOT EXISTS runtime_o2_fresh ON runtime_v2_candidates "
+                               "(ticker,maintenance_period_id,created_at,candidate_identity) "
+                               "WHERE daily_status='PENDING' AND o2_disposition IS NULL")
+            connection.execute("CREATE INDEX IF NOT EXISTS runtime_o2_retry ON runtime_v2_candidates "
+                               "(ticker,o2_retry_period_id,created_at,candidate_identity) "
+                               "WHERE daily_status='PENDING' AND o2_disposition='RETRY_PENDING'")
+
+    def o2_bridge_headers(self, ticker, *, limit=100):
+        with self._connect() as db:
+            return [(r[0],r[1]) for r in db.execute(
+                "SELECT candidate_identity,o2_disposition FROM runtime_v2_candidates "
+                "WHERE ticker=? AND daily_status='PENDING' AND o2_disposition IN ('PUBLISHED_FACT','DUPLICATE_FACT') "
+                "ORDER BY created_at,candidate_identity LIMIT ?",(ticker,limit))]
+
+    def expired_o2_candidates(self, ticker, before, *, limit=100):
+        with self._connect() as db:
+            fresh=db.execute("SELECT candidate_identity FROM runtime_v2_candidates INDEXED BY runtime_o2_fresh "
+                             "WHERE ticker=? AND daily_status='PENDING' AND o2_disposition IS NULL "
+                             "AND maintenance_period_id<? LIMIT ?",(ticker,before,limit)).fetchall()
+            legacy=db.execute("SELECT candidate_identity FROM runtime_v2_candidates INDEXED BY runtime_o2_fresh "
+                              "WHERE ticker=? AND daily_status='PENDING' AND o2_disposition IS NULL "
+                              "AND maintenance_period_id IS NULL AND created_at<? LIMIT ?",(ticker,before,limit)).fetchall()
+            retries=db.execute("SELECT candidate_identity FROM runtime_v2_candidates INDEXED BY runtime_o2_retry "
+                               "WHERE ticker=? AND daily_status='PENDING' AND o2_disposition='RETRY_PENDING' "
+                               "AND o2_retry_period_id<? LIMIT ?",(ticker,before,limit)).fetchall()
+        return [r[0] for r in fresh+retries+legacy][:limit]
+
+    def settle_o2_outcomes(self, outcomes, *, retry_period=None, activate=False):
+        """Small scalar batches; published facts remain a bridge until activation."""
+        if not outcomes:return
+        with write_lock(self.path), self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            for identity, disposition in outcomes.items():
+                if disposition not in {'PUBLISHED_FACT','DUPLICATE_FACT','DROP_INVALID','RETRY_PENDING'}:
+                    raise ValueError('invalid O2 disposition')
+                processed = disposition == 'DROP_INVALID' or (activate and disposition != 'RETRY_PENDING')
+                db.execute("UPDATE runtime_v2_candidates SET o2_disposition=?,o2_retry_period_id=?,"
+                           "daily_status=? WHERE candidate_identity=? AND daily_status='PENDING' "
+                           "AND (o2_disposition IS NULL OR o2_disposition='RETRY_PENDING' OR o2_disposition=?)",
+                           (disposition, retry_period if disposition=='RETRY_PENDING' else None,
+                            'PROCESSED' if processed else 'PENDING',identity,disposition))
 
     def save_admitted_case(self, case, control):
         return self.save_case(case, admission=lambda db: control.admit_in_transaction(

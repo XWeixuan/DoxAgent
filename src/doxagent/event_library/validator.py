@@ -213,10 +213,7 @@ class RevisionBundleValidator:
         normalized = self._filter_invalid_duplicate_targets(normalized, issues)
         normalized = self._normalize_reviews_authoritative(normalized, issues, context)
         self._observe_date_selection_differences(normalized, batches, issues)
-        pending_count = sum(
-            item.resolution is DeltaResolution.KEEP_PENDING
-            for item in normalized.residual_delta_resolutions
-        )
+        pending_count = 0
         resolved_count = len(expected_delta_ids) - pending_count
         status = ValidationStatus.PARTIAL if issues else ValidationStatus.PASS
         return BundleValidationOutcome(
@@ -748,7 +745,7 @@ class RevisionBundleValidator:
                 issues.append(
                     self._warning(
                         "CONFLICTING_DELTA_DISPOSITION",
-                        "Conflicting or unknown Delta disposition was normalized to KEEP_PENDING",
+                        "Conflicting or unknown Delta disposition was normalized to DROP_INVALID",
                         delta_id,
                     )
                 )
@@ -765,7 +762,7 @@ class RevisionBundleValidator:
                 issues.append(
                     self._warning(
                         "MISSING_DELTA_DISPOSITION",
-                        "Missing Delta disposition was normalized to KEEP_PENDING",
+                        "Missing Delta disposition was normalized to DROP_INVALID",
                         delta_id,
                     )
                 )
@@ -776,12 +773,29 @@ class RevisionBundleValidator:
                 normalized_residuals.append(
                     ResidualDeltaResolution(
                         delta_id=delta_id,
-                        resolution=DeltaResolution.KEEP_PENDING,
+                        resolution=DeltaResolution.DROP_INVALID,
                     )
                 )
             elif fact_counts[delta_id] == 0 and len(rows) == 1:
                 normalized_residuals.append(rows[0])
-        return bundle.model_copy(update={"residual_delta_resolutions": normalized_residuals})
+        # DROP cannot leave an unattributed newly allocated Fact behind.
+        # Existing Canonical facts remain untouched, including reference-only edits.
+        revisions=[];cancelled=set()
+        for event in bundle.event_revisions:
+            facts=[fact for fact in event.facts if not (
+                bool(expected_set) and fact.fact_id.startswith('TF') and (
+                    not set(fact.consumes_delta_ids) & expected_set or
+                    bool(set(fact.consumes_delta_ids) & conflicts)))]
+            if event.event_id.startswith('T') and not facts:
+                cancelled.add(event.event_id)
+            else:
+                revisions.append(event.model_copy(update={'facts':facts}))
+        return bundle.model_copy(update={
+            'residual_delta_resolutions':normalized_residuals,'event_revisions':revisions,
+            'event_retirements':[v for v in bundle.event_retirements if v.event_id not in cancelled and v.redirect_to_event_id not in cancelled],
+            'reference_review_decisions':[v for v in bundle.reference_review_decisions if v.event_id not in cancelled],
+            'reference_view_decision_ledger':[v for v in bundle.reference_view_decision_ledger if v.event_id not in cancelled]})
+
 
     def _filter_invalid_duplicate_targets(
         self,
@@ -809,14 +823,14 @@ class RevisionBundleValidator:
                 issues.append(
                     self._warning(
                         "INVALID_DUPLICATE_TARGET",
-                        "Invalid duplicate target was normalized to KEEP_PENDING",
+                        "Invalid duplicate target was normalized to DROP_INVALID",
                         item.delta_id,
                     )
                 )
                 residuals.append(
                     ResidualDeltaResolution(
                         delta_id=item.delta_id,
-                        resolution=DeltaResolution.KEEP_PENDING,
+                        resolution=DeltaResolution.DROP_INVALID,
                     )
                 )
         return bundle.model_copy(update={"residual_delta_resolutions": residuals})
@@ -1416,7 +1430,7 @@ class RevisionBundleValidator:
             item for item in bundle.residual_delta_resolutions if item.delta_id not in forced
         ]
         residuals.extend(
-            ResidualDeltaResolution(delta_id=item, resolution=DeltaResolution.KEEP_PENDING)
+            ResidualDeltaResolution(delta_id=item, resolution=DeltaResolution.DROP_INVALID)
             for item in sorted(forced)
         )
         return bundle.model_copy(update={"residual_delta_resolutions": residuals})

@@ -765,6 +765,19 @@ class RuntimeJournal:
                     # cools down instead of requiring a human to reopen the task.
                     status = "PENDING"
                     delay = (60, 300, 900, 3600)[min(failures - 1, 3)]
+            if row['kind']=='MAINTENANCE' and task.get('inputs',{}).get('period235'):
+                # Bounded original-task engineering recovery; no automatic resurrection.
+                until=receipt.get('o2_local_until') or (receipt.get('o2_recovery') or {}).get('until')
+                if not until:
+                    until=(self.clock()+timedelta(seconds=300)).isoformat()
+                receipt['o2_local_until']=until
+                if self.clock() < datetime.fromisoformat(until):
+                    status='PENDING'
+                    delay=min(delay,60)
+                else:
+                    status='FAILED'
+                    receipt['maintenance_retired']=self.clock().isoformat()
+                    receipt['administrative_reason']='O2_RECOVERY_DEADLINE_EXCEEDED'
             prepared = self.content.encode(receipt)
             with self.transaction(expand=False) as db:
                 current = self.fence(db, task)

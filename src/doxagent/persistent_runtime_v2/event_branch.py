@@ -29,7 +29,9 @@ def branch_library(source: Path,target: Path,ticker: str,base: int) -> EventLibr
             head=db.execute('SELECT published_version FROM origin.library_heads WHERE ticker=?',(ticker,)).fetchone()[0]
             def copy(table,where,args=()):
                 columns=','.join(r[1] for r in db.execute('PRAGMA main.table_info('+table+')'))
-                db.execute('INSERT INTO main.'+table+'('+columns+') SELECT '+columns+' FROM origin.'+table+' WHERE '+where,args)
+                source_columns={r[1] for r in db.execute('PRAGMA origin.table_info('+table+')')}
+                projection=','.join('1' if c=='attempt_no' and c not in source_columns else c for c in columns.split(','))
+                db.execute('INSERT INTO main.'+table+'('+columns+') SELECT '+projection+' FROM origin.'+table+' WHERE '+where,args)
             copy('library_versions','ticker=? AND version=?',(ticker,base))
             from doxagent.event_library.admission_evidence import inherit
             inherit(db, ticker, base)
@@ -72,7 +74,7 @@ def branch_library(source: Path,target: Path,ticker: str,base: int) -> EventLibr
             expected=[e.model_dump(mode='json') for e in original.published_events(ticker,base)]
             actual=[helper._event_from_connection(db,ticker,r[0],base).model_dump(mode='json') for r in db.execute("SELECT e.event_no FROM canonical_events e JOIN canonical_event_states s USING(ticker,event_no) WHERE e.ticker=? AND s.status='ACTIVE' ORDER BY e.event_no",(ticker,)).fetchall()]
             if expected!=actual:raise ValueError('selected Event snapshot differs')
-            db.commit();db.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchall()
+            db.commit();db.execute('DETACH DATABASE origin');db.execute('PRAGMA main.wal_checkpoint(TRUNCATE)').fetchall()
         os.replace(staging,target)
         atomic_json(str(target)+'.branch.json',{'source':str(source.resolve()),'base_version':base,'ticker':ticker,'selected_event_count':len(actual),'format':'doxagent.minimal-event-branch.1'})
         return EventLibraryRepository(target)

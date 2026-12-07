@@ -104,10 +104,10 @@ def test_moved_fact_cancels_owner_and_target_but_publishes_healthy_event(tmp_pat
     assert {
         r.delta_id
         for r in result.normalized_bundle.residual_delta_resolutions
-        if r.resolution == DeltaResolution.KEEP_PENDING
+        if r.resolution == DeltaResolution.DROP_INVALID
     } == {"D1", "D3"}
     assert not result.normalized_bundle.event_retirements
-    assert result.pending_delta_count == 2
+    assert result.pending_delta_count == 0
     restored = repo.get_event("MU", owner.event_id, publication.published_library_version)
     assert restored is not None and fact.fact_id in {f.fact_id for f in restored.facts}
     assert restored == repo.get_event("MU", owner.event_id, 1)
@@ -146,7 +146,7 @@ def test_all_local_edits_can_be_noop_but_stale_base_remains_global_failure(tmp_p
         update={"event_revisions": bundle.event_revisions[:2], "residual_delta_resolutions": []}
     )
     publication, result = service.importer.import_and_publish(bundle)
-    assert result.publishable and result.pending_delta_count == 3
+    assert result.publishable and result.pending_delta_count == 0
     assert publication.published_library_version == 1 and repo.published_version("MU") == 1
     assert not service.validator.validate(
         bundle.model_copy(update={"base_library_version": 0, "run_id": "stale-check"})

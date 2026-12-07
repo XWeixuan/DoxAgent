@@ -144,6 +144,7 @@ class RuntimeDeltaBatchAdapter:
             )
         return FrozenRuntimeAtomic(
             runtime_atomic_id=_candidate_key(item),
+            attempt_no=2 if item.o2_disposition == "RETRY_PENDING" else 1,
             version=1,
             proposition=candidate.proposition,
             time=None,

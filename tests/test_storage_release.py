@@ -234,3 +234,17 @@ def test_registered_collection_schema_upgrade_stops_all_three_owners(tmp_path,mo
     assert release.release_components(tmp_path,state,tmp_path,'new',components,collection_migration=True)
     assert any(c[-4:]==['stop','v2-message-collector','v2-message-bus','v2-content-enrichment'] for c in calls)
     assert not any('run' in c for c in calls)
+
+
+def test_finite_schema_guard_is_release_only_and_rejects_old_image(tmp_path,monkeypatch):
+    from doxagent.persistent_runtime_v2.repository import SQLitePersistentRuntimeV2Repository
+    path=tmp_path/'runtime/runtime.sqlite3';path.parent.mkdir()
+    SQLitePersistentRuntimeV2Repository(path)
+    container={'Name':'/doxagent-v2-v2-scheduler-1','Mounts':[{'Destination':'/data','Source':str(tmp_path)}]}
+    monkeypatch.setattr(release,'inspect_containers',lambda:[container])
+    checks=[]
+    def run(args,**kw):checks.append(args)
+    monkeypatch.setattr(release.subprocess,'run',run)
+    release.guard_lean_backend_image('v2-scheduler','new-image')
+    assert len(checks)==1 and 'EVENT_LIBRARY_SCHEMA_VERSION>=6' in checks[0][-1]
+    assert checks[0][2:6]==['--rm','--network','none','--entrypoint']

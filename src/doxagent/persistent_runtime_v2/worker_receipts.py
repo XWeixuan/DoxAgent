@@ -32,8 +32,10 @@ class ReceiptWorker:
         repair_output: bool = False,
         on_recovery=None,
         ready_binding=None,
+        retry_failed: bool = True,
     ) -> None:
         self.worker, self.journal, self.scope = worker, journal, scope
+        self.retry_failed = retry_failed
         self.allow_new_dispatch = True
         self.case_id = case_id
         self.source_case_id = source_case_id
@@ -75,6 +77,7 @@ class ReceiptWorker:
         pending_freeze = None
         rejected = await read_io(self.journal.get, "worker_rejected", identity, False)
         frozen = await read_io(self.journal.get, "worker_requests", identity)
+        was_frozen = frozen is not None
         if frozen is None:
             match = re.fullmatch(r"(.+)-retry-(\d+)", phase)
             if match:
@@ -107,18 +110,25 @@ class ReceiptWorker:
                             await write_io(self.journal.path, self.journal.set_prepared, 'worker_rejected', identity, self.journal.prepare_value('worker_rejected', False), retry=True)
                         )
                     return WorkerJob.model_validate(job)
+        existing_job = None
+        if not self.retry_failed:
+            prior = WorkerJob.model_validate(receipt) if receipt is not None else await self._lookup(WorkerRunRequest.model_validate(frozen)) if was_frozen else None
+            existing_job = prior
+            if prior is not None and str(prior.status) in {'failed','cancelled'}:
+                await write_io(self.journal.path, self.journal.set, 'worker_receipts', identity, prior.model_dump(mode='json'), retry=True)
+                return prior
         if frozen.get("retired_process"):
             raise ValueError("WORKER_REQUEST_RETIRED_REBUILD_FROM_PINNED_ARTIFACTS")
-        existing_job = None
         generation_updates = None
         if request.task_phase is not None:
             if receipt is not None and self._failure_kind(job) == "rate_limit":
                 await read_io(self._rate_wait, job)
-            if receipt is None:
+            if receipt is None and existing_job is None:
                 existing_job = await self._lookup(WorkerRunRequest.model_validate(frozen))
         if not self.allow_new_dispatch:
             from .normal_o2 import SupplementalRetired
-            existing_job = await self._lookup(WorkerRunRequest.model_validate(frozen))
+            if existing_job is None:
+                existing_job = await self._lookup(WorkerRunRequest.model_validate(frozen))
             if existing_job is None or str(existing_job.status) in {'failed', 'cancelled'} or rejected:
                 raise SupplementalRetired(self.scope)
         if rejected or (receipt is not None and str(job.status) in {"failed", "cancelled"}):

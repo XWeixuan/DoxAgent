@@ -3856,3 +3856,6 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-08 HIMS 生物医药源：FDA原源新增配药风险、Press Announcements、配药Policies/Rules；STAT新增Telehealth；Fierce原源扩展Healthcare Telehealth并隔离公开Quartz配置缓存。新增FTC官方Press Releases、HIMS关联公司Novo/Lilly/Ro集合、Hunterbrook三个外部源，沿用20秒共享HTTP与独立FEED调度；原企业IR聚合追加HIMS Q4和官方Newsroom两个20秒端点。FDA指引必须获取正式附件，不将简介当完整正文；Hunterbrook只保留全文、脚注和具体持仓披露，排除团队/推广/通用页脚；Hims Newsroom排除Share modal伪H1并保留日期精度。新增HIMS全局与行业订阅预配置、幂等及candidate同步；未提供词表不启动分发/不更改生命周期。Lilly/Ro访问拒绝、STAT付费墙及自然新稿时效未验收如实记录；不新增Chrome或复杂回退。
 
 2026-12-08 HIMS生产验收：35f105971窄发布API/Collector/Bus/BODY四角色，镜像归属及文件哈希一致、restart_count=0。HIMS配置28源与1份初始化候选，17个依赖词表的绑定等待，生命周期NOT_STARTED保持；原IR端点与间隔逐项保留。正式生产只读12入口验收10个非空列表、9篇抽样FULL、STAT订阅稿不可用、Lilly/Ro明确403；相关166项回归通过，旧组合固定数量失败在未修改主干复现。真实自然新稿→Bus时效及长期正文成功率未验收，详见docs/hims-message-source-development-and-acceptance-20261208.md。
+
+2026-12-07 — O2有限生命周期开发：初始化/历史KEEP输出兼容为DROP，正常输出schema移除KEEP；新增真实Delta尝试号与两周期Runtime标量，周期准入在SQL入口筛选，单页确定模型失败独立收口，保留原有效产物恢复。开发及回归进行中，尚未发布或清理生产。
+2026-12-07 — O2有限生命周期收口：正常增量关闭失败换代、额外付费repair及超时加倍，修正DurableWorker包装层策略透传；工程恢复沿原任务绝对300秒边界，过期未执行成员仅按索引身份DROP。Native发布/激活/ACK复用与桥接恢复、空输入NOOP、历史原hash兼容、v5→v6尝试唯一键及只读源分支兼容完成；分支checkpoint限定main以避免触及只读origin。历史清理默认只读，显式apply复用正式发布锁、每批100条同步，298类旧Delta只交接下一正常Maintain，已终结批次复用原资源Owner退出。未修改提示词正文，尚未发布或清理生产；生产只读dry-run及离线验收见配套报告。
