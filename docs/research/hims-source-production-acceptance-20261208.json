@@ -1,0 +1,371 @@
+{
+  "release_commit": "35f105971ca15db8c7895147d3a4a265561a657e",
+  "mode": "production installed package; read-only list and BODY acceptance; no synthetic Bus intake or decision calls",
+  "health": {
+    "at": "2026-12-07T17:40:30.664413+00:00",
+    "roles": {
+      "v2-api": {
+        "running": true,
+        "health": "healthy",
+        "restarts": 0,
+        "commit": "35f105971ca15db8c7895147d3a4a265561a657e",
+        "owner_matches": true,
+        "hash_mismatches": []
+      },
+      "v2-message-collector": {
+        "running": true,
+        "health": "healthy",
+        "restarts": 0,
+        "commit": "35f105971ca15db8c7895147d3a4a265561a657e",
+        "owner_matches": true,
+        "hash_mismatches": []
+      },
+      "v2-message-bus": {
+        "running": true,
+        "health": null,
+        "restarts": 0,
+        "commit": "35f105971ca15db8c7895147d3a4a265561a657e",
+        "owner_matches": true,
+        "hash_mismatches": []
+      },
+      "v2-content-enrichment": {
+        "running": true,
+        "health": null,
+        "restarts": 0,
+        "commit": "35f105971ca15db8c7895147d3a4a265561a657e",
+        "owner_matches": true,
+        "hash_mismatches": []
+      }
+    }
+  },
+  "configuration": {
+    "HIMS": {
+      "configured_sources": [
+        "access_newswire_massive",
+        "barrons_ticker_news",
+        "benzinga_news",
+        "bloomberg_massive",
+        "businesswire_massive",
+        "corporate_ir_press_releases",
+        "endpoints_biopharma",
+        "fda_release",
+        "fiercebiotech_biotech",
+        "financial_times_massive",
+        "finnhub_company_news",
+        "ftc_press_releases",
+        "globenewswire_massive",
+        "google_news_search_rss",
+        "hims_related_press_releases",
+        "hunterbrook_hims",
+        "ibkr_news",
+        "investing_ticker_news",
+        "investorshub_ticker_news",
+        "prnewswire_massive",
+        "reuters_site_search",
+        "sec_edgar",
+        "stat_biotech_trials",
+        "the_information_massive",
+        "thefly_ticker_news",
+        "tmx_newsfile_massive",
+        "x_official_posts",
+        "yahoo_finance_news"
+      ],
+      "waiting_for_terms": [
+        "access_newswire_massive",
+        "bloomberg_massive",
+        "businesswire_massive",
+        "endpoints_biopharma",
+        "fda_release",
+        "fiercebiotech_biotech",
+        "financial_times_massive",
+        "ftc_press_releases",
+        "globenewswire_massive",
+        "google_news_search_rss",
+        "hims_related_press_releases",
+        "hunterbrook_hims",
+        "prnewswire_massive",
+        "reuters_site_search",
+        "stat_biotech_trials",
+        "the_information_massive",
+        "tmx_newsfile_massive"
+      ],
+      "state": "NOT_STARTED"
+    }
+  },
+  "initialization_candidates_updated": 1,
+  "verification": {
+    "binding_count": 28,
+    "missing": [],
+    "unexpected": [],
+    "terms_present": false,
+    "ticker_state": "NOT_STARTED",
+    "terms_dependent_disabled": [
+      "access_newswire_massive",
+      "bloomberg_massive",
+      "businesswire_massive",
+      "endpoints_biopharma",
+      "fda_release",
+      "fiercebiotech_biotech",
+      "financial_times_massive",
+      "ftc_press_releases",
+      "globenewswire_massive",
+      "google_news_search_rss",
+      "hims_related_press_releases",
+      "hunterbrook_hims",
+      "prnewswire_massive",
+      "reuters_site_search",
+      "stat_biotech_trials",
+      "the_information_massive",
+      "tmx_newsfile_massive"
+    ],
+    "hims_ir_endpoint_ids": [
+      "hims.press",
+      "hims.newsroom"
+    ],
+    "old_ir_endpoints_and_intervals_preserved": true,
+    "hims_ir_intervals": {
+      "hims.press": 20,
+      "hims.newsroom": 20
+    },
+    "shared_entry_counts": {
+      "fda_release": 7,
+      "stat_biotech_trials": 3,
+      "fiercebiotech_biotech": 2
+    },
+    "new_sources": {
+      "ftc_press_releases": {
+        "registered": true,
+        "enabled": true,
+        "target_seconds": 20
+      },
+      "hims_related_press_releases": {
+        "registered": true,
+        "enabled": true,
+        "target_seconds": 20
+      },
+      "hunterbrook_hims": {
+        "registered": true,
+        "enabled": true,
+        "target_seconds": 20
+      }
+    }
+  },
+  "canary": [
+    {
+      "source": "hims_related_press_releases",
+      "entry": 0,
+      "ticker": "HIMS",
+      "at": "2026-12-07T17:39:02.084933+00:00",
+      "count": 48,
+      "failures": [],
+      "seconds": 0.658,
+      "title": "Novo’s Ozempic® pill, the only GLP-1 peptide pill for adults with type 2 diabetes, now FDA-approved in higher 25 mg dose",
+      "url": "https://www.novonordisk-us.com/media/press-releases/fda-approves-ozempic-pill-25mg-tablets.html",
+      "published_at": "2026-12-02T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 7128,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "hims_related_press_releases",
+      "entry": 1,
+      "ticker": "HIMS",
+      "at": "2026-12-07T17:39:04.120387+00:00",
+      "count": 0,
+      "failures": [
+        "ValueError:public_listing_http_403"
+      ],
+      "seconds": 0.043
+    },
+    {
+      "source": "hims_related_press_releases",
+      "entry": 2,
+      "ticker": "HIMS",
+      "at": "2026-12-07T17:39:04.163737+00:00",
+      "count": 0,
+      "failures": [
+        "ValueError:public_listing_http_403"
+      ],
+      "seconds": 0.715
+    },
+    {
+      "source": "hunterbrook_hims",
+      "entry": 0,
+      "ticker": "HIMS",
+      "at": "2026-12-07T17:39:04.878666+00:00",
+      "count": 170,
+      "failures": [],
+      "seconds": 1.006,
+      "title": "Far From Arm’s Length: How SoftBank Props Up Wall Street Darling Arm to Fund Its AI Empire",
+      "url": "https://hntrbrk.com/investigations/arm",
+      "published_at": "2026-12-03T17:04:00+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 58983,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-12-03T17:35:19.374000+00:00"
+    },
+    {
+      "source": "fda_release",
+      "entry": 0,
+      "ticker": "HIMS",
+      "at": "2026-12-07T17:39:07.050288+00:00",
+      "count": 7,
+      "failures": [],
+      "seconds": 0.083,
+      "title": "FDA reminds compounders not to use dietary supplement grade glutathione for injectables",
+      "url": "https://www.fda.gov/drugs/human-drug-compounding/fda-reminds-compounders-not-use-dietary-supplement-grade-glutathione-injectables",
+      "published_at": "2026-08-27T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 3733,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "fda_release",
+      "entry": 1,
+      "ticker": "HIMS",
+      "at": "2026-12-07T17:39:07.187871+00:00",
+      "count": 10,
+      "failures": [],
+      "seconds": 0.038,
+      "title": "FDA Approval Delivers a New Treatment Option for Adults with Rare Brain Cancer",
+      "url": "https://www.fda.gov/news-events/press-announcements/fda-approval-delivers-new-treatment-option-adults-rare-brain-cancer",
+      "published_at": "2026-12-03T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 4229,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "fda_release",
+      "entry": 2,
+      "ticker": "HIMS",
+      "at": "2026-12-07T17:39:07.286306+00:00",
+      "count": 86,
+      "failures": [],
+      "seconds": 0.08,
+      "title": "Temporary Policies for Compounding Certain Starter Parenteral Nutrition Drug Products for Neonates",
+      "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/temporary-policies-compounding-certain-starter-parenteral-nutrition-drug-products-neonates",
+      "published_at": "2026-09-04T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 43961,
+      "body_method": "securities_public_documents",
+      "body_published_at": null
+    },
+    {
+      "source": "ftc_press_releases",
+      "entry": 0,
+      "ticker": "HIMS",
+      "at": "2026-12-07T17:39:00.213488+00:00",
+      "count": 20,
+      "failures": [],
+      "seconds": 9.076,
+      "title": "Spray Foam Genie Settles FTC Charges the Franchisor Violated the Franchise Rule",
+      "url": "https://www.ftc.gov/news-events/news/press-releases/2026/12/spray-foam-genie-settles-ftc-charges-franchisor-violated-franchise-rule",
+      "published_at": "2026-12-03T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 4262,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "stat_biotech_trials",
+      "entry": 0,
+      "ticker": "HIMS",
+      "at": "2026-12-07T17:39:08.867668+00:00",
+      "count": 29,
+      "failures": [],
+      "seconds": 1.592,
+      "title": "Inside Ro and Weight Watchers, race for profits is putting patients at risk, clinicians say",
+      "url": "https://www.statnews.com/2026/12/07/inside-ro-weight-watchers-glp1-profits-vs-patient-care/",
+      "published_at": "2026-12-07T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "UNAVAILABLE",
+      "body_reason": "subscription_required",
+      "body_chars": 0,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-12-07T09:30:00+00:00"
+    },
+    {
+      "source": "fiercebiotech_biotech",
+      "entry": 0,
+      "ticker": "HIMS",
+      "at": "2026-12-07T17:39:09.912441+00:00",
+      "count": 10,
+      "failures": [],
+      "seconds": 1.646,
+      "title": "Weekly Rundown: Zocdoc integrates with Meta's Muse for healthcare bookings; Survey examines PCPs attitudes towards AI",
+      "url": "https://www.fiercehealthcare.com/health-tech/weekly-rundown-elation-health-survey-examines-pcps-attitudes-towards-ai-mayo-clinic",
+      "published_at": "2026-12-04T19:30:00+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 6704,
+      "body_method": "biopharma_native_api_body",
+      "body_published_at": "2026-12-04T14:30:00-05:00"
+    },
+    {
+      "source": "corporate_ir_press_releases",
+      "endpoint": "hims.press",
+      "at": "2026-12-07T17:39:10.750217+00:00",
+      "count": 30,
+      "title": "Hims & Hers Launches Peptides+, a New Clinically-Guided Specialty for Access to Personalized, Proactive Health",
+      "url": "https://investors.hims.com/news/news-details/2026/Hims--Hers-Launches-Peptides-a-New-Clinically-Guided-Specialty-for-Access-to-Personalized-Proactive-Health/default.aspx",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 9689,
+      "status": 200,
+      "headers": {
+        "age": null,
+        "cache-control": "public,max-age=10, stale-if-error=86400, stale-while-revalidate=86400",
+        "date": "Mon, 07 Dec 2026 17:39:11 GMT"
+      }
+    },
+    {
+      "source": "corporate_ir_press_releases",
+      "endpoint": "hims.newsroom",
+      "at": "2026-12-07T17:39:11.919492+00:00",
+      "count": 101,
+      "title": "What the DEA's New Telehealth Prescribing Rule Means for Testosterone Care",
+      "url": "https://news.hims.com/newsroom/what-the-deas-new-telehealth-prescribing-rule-means-for-testosterone-care",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 1301,
+      "status": 200,
+      "headers": {
+        "age": "77655",
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 17:39:12 GMT"
+      }
+    }
+  ],
+  "summary": {
+    "entry_count": 12,
+    "nonempty_lists": 10,
+    "sample_full": 9,
+    "sample_paid_or_unavailable": 1,
+    "blocked_lists": 2
+  },
+  "limitations": [
+    "Lilly and Ro HTTP discovery remains blocked with 403; no proven RSS replacement or added browser identity.",
+    "STAT Telehealth paid sample requires subscription; preview is not FULL.",
+    "FDA guidance PDF was FULL in production canary but earlier download timeouts show long-term attachment stability is unproven.",
+    "No HIMS monitoring terms or activated lifecycle; true natural publish-to-first-discovery-to-Bus latency not accepted.",
+    "Single-article BODY probes do not establish long-term success rates."
+  ]
+}
