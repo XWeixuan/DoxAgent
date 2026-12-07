@@ -6,6 +6,21 @@ from types import SimpleNamespace
 from doxagent.market_clock import MarketClock
 
 
+def visible_pending(repository, journal, ticker, at):
+    """Current period plus its one boundary handoff; older backlog is O2-only.
+
+    Match the original non-rolling Provisional lifetime using maintenance
+    boundaries, rather than granting every historical PENDING fact a new life.
+    """
+    from datetime import timedelta
+    from .calendar import MarketCalendar
+
+    market = MarketClock(MarketCalendar(journal).snapshot())
+    start, _ = market.maintenance_period(at)
+    previous, _ = market.maintenance_period(start - timedelta(microseconds=1))
+    return repository.pending_provisional(ticker, visible_since=previous, visible_at=at)
+
+
 @lru_cache(maxsize=3)
 def warm(year):
     import exchange_calendars

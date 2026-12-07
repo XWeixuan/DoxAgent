@@ -589,16 +589,24 @@ class InMemoryPersistentRuntimeV2Repository:
 
 class SQLitePersistentRuntimeV2Repository:
     @observed('case.pending_fact_read')
-    def pending_provisional(self, ticker):
+    def pending_provisional(self, ticker, *, visible_since=None, visible_at=None):
         # Always query current membership and bytes. Native refs are immutable;
         # only their expensive expansion/model decoding is reused, without TTL.
         ticker = ticker.upper()
+        scope, args = '', [ticker]
+        if visible_since is not None:
+            from doxagent.semantic_clock import semantic_day
+            if visible_at is None:
+                raise ValueError('visible_at required with visible_since')
+            scope = (' AND c.created_at>=? AND c.created_at<=? '
+                     'AND (c.maintenance_period_id IS NOT NULL OR c.trading_date>=?) ')
+            args += [visible_since.isoformat(), visible_at.isoformat(), str(semantic_day(visible_since))]
         with self._connect() as db:
             rows = db.execute(
                 "SELECT candidate_identity,payload_json AS raw_json FROM runtime_v2_candidates c "
-                "WHERE ticker=? AND daily_status='PENDING' AND NOT EXISTS "
+                "WHERE ticker=? AND daily_status='PENDING' " + scope + "AND NOT EXISTS "
                 "(SELECT 1 FROM runtime_v2_admission_exclusions e WHERE e.source_message_id=c.source_message_id) "
-                "ORDER BY created_at,candidate_identity", (ticker,),
+                "ORDER BY created_at,candidate_identity", args,
             ).fetchall()
         cache = getattr(self, '_pending_fact_cache', None)
         if cache is None:

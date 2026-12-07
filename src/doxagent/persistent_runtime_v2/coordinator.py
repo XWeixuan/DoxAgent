@@ -699,7 +699,9 @@ class RuntimeCoordinator:
         from .daily_index import fact_content, frozen_fact_contents
         contents = frozen_fact_contents(self.runtime.known_events, task['ticker'],
                          active.event_library_root, active.index.version)
-        pending = self.runtime.repository.pending_provisional(task['ticker'])
+        from .fact_periods import visible_pending
+        pending = visible_pending(self.runtime.repository, self.journal, task['ticker'],
+                                  datetime.fromisoformat(cutoff))
         provisional = [v.model_dump(mode='json') for v in pending
                        if v.created_at < datetime.fromisoformat(cutoff)
                        and fact_content(v.candidate) not in contents]

@@ -828,7 +828,11 @@ class PersistentRuntimeV2Service:
         reader = getattr(self.repository, "visible_provisional", None)
         pending = (getattr(self.repository, 'pending_provisional', None)
                    if case.frozen_inputs.get('fact_context235') else None)
-        values = pending(case.ticker) if pending else (reader or self.repository.list_provisional)(case.ticker, case.trading_date)
+        if pending and self.journal:
+            from .fact_periods import visible_pending
+            values = visible_pending(self.repository, self.journal, case.ticker, self.journal.clock())
+        else:
+            values = (reader or self.repository.list_provisional)(case.ticker, case.trading_date)
         pin = case.frozen_inputs.get("w1_daily_index", {})
         if case.frozen_inputs.get('fact_context235'):
             from .daily_index import fact_content

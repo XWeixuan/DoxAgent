@@ -105,3 +105,66 @@ def test_light_admission_reads_pending_facts_once_at_w1_boundary(tmp_path, monke
         assert read.call_count == 1
     finally:
         service.close()
+
+
+def test_startup_recovery_joins_gaps_by_task_without_history_scan(tmp_path):
+    journal = RuntimeJournal(tmp_path / 'runtime.db')
+    with journal.transaction(write=False, expand=False) as db:
+        plan = db.execute(
+            "EXPLAIN QUERY PLAN SELECT t.id FROM runtime_tasks t JOIN runtime_gaps g ON g.task_id=t.id "
+            "WHERE t.ticker='MU' AND t.kind='CASE' AND t.status='FAILED' AND g.code='RuntimeError'"
+        ).fetchall()
+    assert any('SEARCH g USING INDEX runtime_gaps_task' in row[3] for row in plan)
+
+
+def test_expired_pending_facts_are_o2_only_and_are_not_decoded_for_models(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    from doxagent.persistent_runtime_v2.repository import SQLitePersistentRuntimeV2Repository
+    from doxagent.persistent_runtime_v2.schema import RuntimeFactCandidate
+    from doxagent.persistent_runtime_v2.fact_periods import visible_pending
+    from tests.test_market_clock_235 import at
+    import doxagent.persistent_runtime_v2.repository as module
+
+    clock = [at('2026-12-03T12:00').astimezone(UTC)]
+    journal = RuntimeJournal(tmp_path / 'runtime.db', clock=lambda: clock[0])
+    repository = SQLitePersistentRuntimeV2Repository(journal.path)
+    monkeypatch.setattr(module, 'utc_now', journal.clock)
+
+    def add(identity, when):
+        clock[0] = at(when).astimezone(UTC)
+        repository.allocate_provisional(
+            ticker='MU', trading_date=date(2026, 12, 3), case_id='original',
+            source_message_id=identity, candidate_index=0,
+            candidate=RuntimeFactCandidate(proposition=identity, assertion_state='ACTUAL'),
+            published_max_event_numeric_id=1)
+
+    add('expired', '2026-12-03T12:00')
+    add('friday', '2026-12-04T19:00')
+    add('weekend', '2026-12-05T12:00')
+    add('reopen', '2026-12-06T18:01')
+    # New insertion is allowed into its true new period, despite old Case date.
+    decode = Mock(wraps=repository.content.text)
+    monkeypatch.setattr(repository.content, 'text', decode)
+    selected = visible_pending(repository, journal, 'MU', at('2026-12-06T18:02').astimezone(UTC))
+    assert {v.candidate.proposition for v in selected} == {'weekend', 'reopen'}
+    assert decode.call_count == 2  # SQL excludes expired backlog before expansion.
+    assert len(repository.pending_provisional('MU')) == 4  # Maintain retains it all.
+    # Legacy D+2 backlog cannot become current just because it arrived late.
+    with repository._connect() as db:
+        db.execute("UPDATE runtime_v2_candidates SET maintenance_period_id=NULL WHERE source_message_id='reopen'")
+    assert {v.candidate.proposition for v in visible_pending(
+        repository, journal, 'MU', at('2026-12-06T18:02').astimezone(UTC))} == {'weekend'}
+
+
+def test_weekend_and_daily_handoffs_do_not_roll_old_fact_visibility(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    from doxagent.persistent_runtime_v2.fact_periods import visible_pending
+    from tests.test_market_clock_235 import at
+
+    journal = RuntimeJournal(tmp_path / 'runtime.db')
+    repository = SimpleNamespace(pending_provisional=Mock(return_value=[]))
+    for moment, lower in [('2026-12-06T17:55', '2026-12-04T02:00'),
+                          ('2026-12-06T18:00', '2026-12-04T20:00'),
+                          ('2026-12-07T02:00', '2026-12-06T18:00')]:
+        visible_pending(repository, journal, 'MU', at(moment).astimezone(UTC))
+        assert repository.pending_provisional.call_args.kwargs['visible_since'] == at(lower)

@@ -134,6 +134,7 @@ class RuntimeJournal:
                 CREATE TABLE IF NOT EXISTS runtime_gaps (
                     id TEXT PRIMARY KEY, task_id TEXT, ticker TEXT, code TEXT, detail TEXT,
                     closed INTEGER DEFAULT 0, created_at TEXT);
+                CREATE INDEX IF NOT EXISTS runtime_gaps_task ON runtime_gaps(task_id);
                 CREATE TABLE IF NOT EXISTS runtime_values (
                     namespace TEXT, key TEXT, payload TEXT NOT NULL,
                     PRIMARY KEY(namespace,key));
