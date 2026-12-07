@@ -672,7 +672,7 @@ def test_proxy_explicit_stale_response_without_age_is_rejected():
 @pytest.mark.parametrize(
     "failure_code", ["HTTP_LISTING_FAILED_RSS_FALLBACK", "HTTP_LISTING_FAILED", "HTTP_RSS_BOTH_FAILED"]
 )
-async def test_fallback_capture_is_failed_in_cycles_unit_and_ui_even_with_old_success(
+async def test_fallback_capture_is_failed_in_hourly_head_and_ui_even_with_old_success(
     tmp_path, monkeypatch, failure_code
 ):
     from doxagent.message_bus_v2.collection_plane import observability
@@ -711,6 +711,7 @@ async def test_fallback_capture_is_failed_in_cycles_unit_and_ui_even_with_old_su
 
     worker.adapters = SimpleNamespace(resolve=lambda *a, **k: Fallback())
     await worker.acquire(*args)
+    store.flush()  # Schema 3 serves the owner's periodically flushed health snapshot.
     monkeypatch.setattr(observability, "store_from_environment", lambda: store)
     projected = observability.binding_states()[targets[0].binding_id]
     assert projected["status"] == "failed"
@@ -718,20 +719,9 @@ async def test_fallback_capture_is_failed_in_cycles_unit_and_ui_even_with_old_su
     state = store.states()[(targets[0].binding_id, unit)]["state"]
     assert state["status"] == "failed" and state["last_error_code"] == failure_code
     with store.connect() as d:
-        proof = json.loads(
-            d.execute(
-                "select data_json from cycles where status!='SCHEDULE' "
-                "order by finished_at desc limit 1"
-            ).fetchone()[0]
-        )
-        assert proof["terminal_error_message"] == "HTTP403; RSS still available"
-        assert (
-            d.execute(
-                "select status from cycles where status!='SCHEDULE' "
-                "order by finished_at desc limit 1"
-            ).fetchone()[0]
-            == "FAILED"
-        )
+        counts=d.execute('SELECT SUM(seq),SUM(failures) FROM collector_hour').fetchone()
+        assert counts[0]==counts[1]==1
+        assert not d.execute("SELECT 1 FROM sqlite_master WHERE name='cycles'").fetchone()
     assert store.pending()  # Failure status never discards fallback news.
 
 

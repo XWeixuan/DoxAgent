@@ -118,6 +118,7 @@ RECIPES = {
             + category
             + "&per_page=40&context=embed",
             "technews_embed",
+            route="sg-standard-1",
             fresh_query=True,
         )
         for p, category in (("semiconductor", "93648"), ("ai", "19819"))

@@ -4,8 +4,8 @@ import dynamic_ownership_release as release
 
 PACKAGES = {
     'barrons': ['barrons_listing.py', 'collection_plane/worker.py'],
-    'industry_routes': ['public_listing.py'],
-    'fcc': ['space_fcc.py', 'public_listing.py'],
+    'industry_routes': ['public_listing.py', 'space_sources.py'],
+    'fcc': ['space_fcc.py', 'space_sources.py'],
 }
 
 if __name__ == '__main__':
@@ -14,4 +14,7 @@ if __name__ == '__main__':
     release.FILES_BY_ROLE = {'v2-message-collector': [
         'src/doxagent/message_bus_v2/'+p for p in PACKAGES[package]
     ]}
+    if package=='industry_routes':
+        release.ROLES=['v2-content-enrichment','v2-message-collector']
+        release.FILES_BY_ROLE['v2-content-enrichment']=['src/doxagent/message_bus_v2/space_sources.py']
     release.main()
