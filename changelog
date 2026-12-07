@@ -3798,3 +3798,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 — 过期事实模型准入补证：26 ticker真实只读审计，INTC16,673条历史PENDING仅36条有效、MU12,540仅26条有效，全部保留O2。轻量W3 fallback直接使用原W1冻结Provisional，防止跨周期重新加载/别名错配；原W1R2有效冻结优先级保留，未改提示词正文。
 
 2026-12-07 — Runtime恢复控制面剔除逐秒全历史扫描：Task新增仅PENDING/RUNNING的活动ticker索引；Effect恢复复用已有pending/running部分索引拆分查询，活动种类不删减、租约/恢复规则不变。自然首批6样本p50=8.58/p95=9.82秒尚未全部达标，继续修复，不以过滤事实后的小基准冒充端到端验收。
+
+2026-12-07 — 最终精益收口：过期集合已在SQL过滤，移除为错误全历史物化引入的Provisional模型缓存，继续复用正常仓储读取；有效期/交接/轻量组合69通过。正式发布Owner对Worker/Scheduler在停机前检查Native v2能力、SDK/CLI版本及两二进制manifest哈希，不扩大其他角色要求；35项发布回归通过，避免未来镜像重复丢失现役W3能力。维护窗口结束后同步最终小增量。
