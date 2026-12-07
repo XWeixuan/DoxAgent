@@ -22,7 +22,7 @@ def main():
                  'last_error_code','last_error_message','last_latency_ms','barrons_observation','http_timing','coverage_plan']}})
     with store.connect() as db:
         totals=[dict(row) for row in db.execute('''
-          SELECT w.source_id,SUM(h.requests) requests,SUM(h.refreshes) refreshes,
+          SELECT w.source_id,SUM(h.seq) cycles,SUM(h.requests) requests,SUM(h.refreshes) refreshes,
             SUM(h.failures) failures,SUM(h.deferred) deferred,SUM(h.latency_ms) latency_ms
           FROM collector_hour h JOIN collector_work w ON h.work_id=w.work_id
           WHERE h.hour >= '2026-12-07' GROUP BY w.source_id
