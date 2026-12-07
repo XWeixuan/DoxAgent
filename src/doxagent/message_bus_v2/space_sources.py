@@ -69,7 +69,7 @@ CATALOG = (
             for p in ("connectivity", "launch", "government-military")
         ),
         ("ASTS", "RKLB"),
-        route="sg-standard-1",
+        route="us-standard-5",
         parser="space_wp",
     ),
     AviationSource(
