@@ -227,7 +227,7 @@ export function useOverview(
       },
     });
   }
-  useViewRenewal(context.data?.data, refresh);
+  useViewRenewal(context.data?.data, refresh, 60_000);
   const contextBlocked = !context.data && context.isError;
   return {
     context,

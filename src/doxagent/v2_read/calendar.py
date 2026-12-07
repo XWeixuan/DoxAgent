@@ -37,6 +37,24 @@ class PageCalendar:
                 return list(reversed(days))
         raise ValueError("CALENDAR_UNAVAILABLE")
 
+    def display_day(self, day: date) -> date:
+        """Sunday's ET02 bucket is part of Monday's read window, not a new trade day.
+
+        Keep the stored semantic day (and Runtime business clock) unchanged.
+        A Monday exchange holiday has no Sunday-night Monday session to join.
+        """
+        monday = day + timedelta(days=1)
+        return monday if day.weekday() == 6 and self.calendar.is_session(monday) else day
+
+    def previous_semantic(self, before: date, count: int) -> list[date]:
+        days = []
+        day = before
+        while len(days) < count:
+            day -= timedelta(days=1)
+            if self.display_day(day) == day:
+                days.append(day)
+        return list(reversed(days))
+
     def clock(self, now: datetime, *, maintenance_pending: bool | None = None) -> dict[str, Any]:
         day = semantic_day(now)
         from doxagent.market_clock import MarketClock
@@ -83,14 +101,21 @@ class PageCalendar:
         }
 
     def window(self, days: list[date], now: datetime, *, semantic: bool = False) -> dict[str, Any]:
-        start, end = boundary(days[0]), boundary(days[-1] + timedelta(days=1))
+        # Consumers select stored ET02 bucket keys. Include Sunday's original key
+        # once, without rewriting facts or replaying any message/Runtime work.
+        buckets = sorted(set(days) | {
+            day - timedelta(days=1) for day in days
+            if day.weekday() == 0 and self.calendar.is_session(day)
+        })
+        start, end = boundary(buckets[0]), boundary(buckets[-1] + timedelta(days=1))
         return {
             "start_at": instant(start),
             "end_at": instant(end),
             "observed_until": instant(min(now, end)),
-            "trading_days": [str(d) for d in days],
+            "trading_days": [str(d) for d in buckets],
+            # Count selected display days; a Sunday alias is not another day.
             "trading_day_count": len(days),
-            "membership": "LISTED_SEMANTIC_DAYS" if semantic else "LISTED_TRADING_DAYS",
+            "membership": "LISTED_SEMANTIC_DAYS" if semantic or buckets != days else "LISTED_TRADING_DAYS",
             "coverage": coverage(
                 complete=now >= end,
                 at=instant(min(now, end)),
@@ -101,7 +126,7 @@ class PageCalendar:
     def period(
         self, selected: str, now: datetime, *, first_at: datetime | None = None, semantic: bool = False
     ) -> dict[str, Any]:
-        day = semantic_day(now)
+        day = self.display_day(semantic_day(now)) if semantic else semantic_day(now)
         if not semantic:
             from doxagent.market_clock import MarketClock
             market = MarketClock(self.calendar)
@@ -136,11 +161,11 @@ class PageCalendar:
             current = [day]
         elif selected in {"TRADING_DAYS_7", "TRADING_DAYS_30"}:
             count = int(selected.rsplit("_", 1)[1])
-            current = ([day - timedelta(days=i) for i in reversed(range(count))] if semantic
+            current = (self.previous_semantic(day + timedelta(days=1), count) if semantic
                        else self.previous(day + timedelta(days=1), count))
         else:
             raise ValueError("INVALID_PERIOD")
-        previous = ([current[0] - timedelta(days=i) for i in reversed(range(1, len(current) + 1))]
+        previous = (self.previous_semantic(current[0], len(current))
                     if semantic and selected != "PREVIOUS_TRADING_DAY" else self.previous(current[0], len(current)))
         complete = now >= boundary(current[-1] + timedelta(days=1))
         return {

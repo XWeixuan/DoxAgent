@@ -15,7 +15,8 @@ vi.mock("@tanstack/react-query", async (original) => ({
   useQuery: () => ({ data: fixture.data }),
 }));
 vi.mock("../src/core/runtime", () => ({ useRuntime: () => fixture.runtime }));
-import { usePageContext } from "../src/core/page-query";
+import { usePageContext, useViewRenewal } from "../src/core/page-query";
+import type { ReadContext } from "@contract";
 
 function setup() {
   const key = ["owner", "MU", "POLICIES", "context", "ALL"];
@@ -44,6 +45,76 @@ function setup() {
 }
 beforeEach(() => { vi.useFakeTimers(); fixture.effects = []; });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+function startRenewal(renew: () => Promise<unknown>, interval?: number) {
+  useViewRenewal({ view_id: "snapshot", expires_at: new Date(Date.now() + 900_000).toISOString() } as ReadContext, renew, interval);
+  return fixture.effects[0]();
+}
+
+it("refreshes a visible overview after one minute without waiting for view expiry", async () => {
+  setup();
+  const renew = vi.fn(async () => {});
+  const cleanup = startRenewal(renew, 60_000);
+  await vi.advanceTimersByTimeAsync(59_999);
+  expect(renew).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(renew).toHaveBeenCalledTimes(1);
+  cleanup?.();
+  await vi.advanceTimersByTimeAsync(900_000);
+  expect(renew).toHaveBeenCalledTimes(1);
+});
+
+it("leaves pages without a freshness interval on the existing expiry schedule", async () => {
+  setup();
+  const renew = vi.fn(async () => {});
+  const cleanup = startRenewal(renew);
+  await vi.advanceTimersByTimeAsync(839_999);
+  expect(renew).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(renew).toHaveBeenCalledTimes(1);
+  cleanup?.();
+});
+
+it("does not poll hidden overviews and refreshes overdue data on return", async () => {
+  const f = setup();
+  const renew = vi.fn(async () => {});
+  const cleanup = startRenewal(renew, 60_000);
+  f.document.visibilityState = "hidden";
+  await vi.advanceTimersByTimeAsync(180_000);
+  expect(renew).not.toHaveBeenCalled();
+  f.document.visibilityState = "visible";
+  f.listeners.get("visibilitychange")!();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(renew).toHaveBeenCalledTimes(1);
+  cleanup?.();
+});
+
+it("does not overlap slow renewals or leave timers after unmount", async () => {
+  const f = setup();
+  let finish!: () => void;
+  const renew = vi.fn(() => new Promise<void>((resolve) => { finish = resolve; }));
+  const cleanup = startRenewal(renew, 60_000);
+  await vi.advanceTimersByTimeAsync(60_000);
+  f.listeners.get("visibilitychange")!();
+  await vi.advanceTimersByTimeAsync(10_000);
+  expect(renew).toHaveBeenCalledTimes(1);
+  cleanup?.();
+  finish();
+  await vi.advanceTimersByTimeAsync(900_000);
+  expect(renew).toHaveBeenCalledTimes(1);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it("retries a failed renewal without waiting another view lifetime", async () => {
+  setup();
+  const renew = vi.fn().mockRejectedValueOnce(new Error("temporary read failure")).mockResolvedValue(undefined);
+  const cleanup = startRenewal(renew, 60_000);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(renew).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(30_000);
+  expect(renew).toHaveBeenCalledTimes(2);
+  cleanup?.();
+});
 
 it("refreshes only the first page under a new view without replaying old cursors", async () => {
   const f = setup();

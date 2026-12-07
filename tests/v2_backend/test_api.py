@@ -81,7 +81,7 @@ def test_semantic_current_day_stays_available_on_weekends(tmp_path):
         "developer", "MESSAGE_BUS", "MU", "CURRENT_TRADING_DAY",
         now=datetime(2026, 9, 27, 17, tzinfo=UTC),
     )
-    assert view["period"]["current"]["trading_days"] == ["2026-09-27"]
+    assert view["period"]["current"]["trading_days"] == ["2026-09-27", "2026-09-28"]
 
 
 def test_api_control_is_durable_and_auth_has_no_open_fallback(tmp_path):

@@ -183,6 +183,7 @@ export const id = encodeURIComponent;
 export function useViewRenewal(
   context: ReadContext | undefined,
   renewView: () => Promise<unknown>,
+  refreshIntervalMs?: number,
 ) {
   const renewing = useRef(false);
   const renewal = useRef(renewView);
@@ -193,19 +194,32 @@ export function useViewRenewal(
     if (!expiry) return;
     let timer: ReturnType<typeof setTimeout>;
     let disposed = false;
+    const refreshAt =
+      refreshIntervalMs === undefined
+        ? Infinity
+        : Date.now() + refreshIntervalMs;
     const renew = async () => {
-      if (disposed || document.visibilityState === "hidden" || renewing.current)
+      if (disposed || document.visibilityState === "hidden") return;
+      if (renewing.current) {
+        clearTimeout(timer);
+        timer = setTimeout(renew, 1000);
         return;
+      }
+      clearTimeout(timer);
       renewing.current = true;
       try {
         await renewal.current();
       } catch {
-        if (!disposed) timer = setTimeout(renew, 30_000);
+        // Keep the last usable view when the refresh fails.
       } finally {
         renewing.current = false;
+        // A replacement view normally disposes this effect. Retry if it did not,
+        // including a refresh discarded by the existing concurrent-view guard.
+        if (!disposed) timer = setTimeout(renew, 30_000);
       }
     };
-    const remaining = () => Date.parse(expiry) - Date.now() - 60_000;
+    const remaining = () =>
+      Math.min(Date.parse(expiry) - 60_000, refreshAt) - Date.now();
     timer = setTimeout(renew, Math.max(1000, remaining()));
     const visible = () => {
       if (remaining() <= 0) void renew();
@@ -216,5 +230,5 @@ export function useViewRenewal(
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [expiry, viewId]);
+  }, [expiry, viewId, refreshIntervalMs]);
 }
