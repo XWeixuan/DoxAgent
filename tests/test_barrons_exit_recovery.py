@@ -49,7 +49,7 @@ async def test_denied_exit_switches_next_poll_without_chrome_or_retry_burst():
     session=adapter._public_session=Session()
     try:
         first=await adapter.poll(context())
-        assert len(session.calls)==3 and len(first.failures)==3
+        assert len(session.calls)==3 and len(first.failures)==1
         assert first.acquisition_metadata['barrons_observation']['browser_attempted']==0
         # The lean bridge must retain cooldown even when every channel failed.
         retained=recovery_checkpoint({},first.next_checkpoint)
@@ -57,19 +57,13 @@ async def test_denied_exit_switches_next_poll_without_chrome_or_retry_burst():
         second=await adapter.poll(context(now=context().requested_at+timedelta(seconds=20),checkpoint=retained))
         assert not second.failures and second.window_done
         assert len(session.calls)==6
-        assert all(proxy==HTTP_EGRESSES[ROUTES[1]] for _,proxy in session.calls[3:])
+        assert all(proxy!=HTTP_EGRESSES[ROUTES[0]] for _,proxy in session.calls[3:])
         session.status=200
         third=await adapter.poll(context(now=context().requested_at+timedelta(seconds=301),checkpoint=second.next_checkpoint))
         assert not third.failures
-        # Expiry permits reuse when needed; it must not abandon a working exit
-        # just to retry a previously flapping primary for every ticker.
-        assert third.acquisition_metadata['barrons_observation']['route']==ROUTES[1]
-        assert third.next_checkpoint['barrons_active_route']==ROUTES[1]
-        cp=third.next_checkpoint
-        cp['barrons_ticker_routes'][ROUTES[1]]={'retry_at':context().requested_at.timestamp()+900}
-        fourth=await adapter.poll(context(now=context().requested_at+timedelta(seconds=321),checkpoint=cp))
-        assert not fourth.failures
-        assert fourth.acquisition_metadata['barrons_observation']['route']==ROUTES[0]
+        # Recovery returns one native channel to this exit, not all three.
+        assert [proxy for _,proxy in session.calls[6:]].count(HTTP_EGRESSES[ROUTES[0]])==1
+        assert len(set(proxy for _,proxy in session.calls[6:]))==3
     finally:
         await adapter.close()
 
@@ -106,13 +100,13 @@ async def test_one_ticker_refusal_does_not_cool_other_tickers_on_same_exit():
         session.status=200
         second=await adapter.poll(context(ticker='SECZ'))
         assert not second.failures
-        assert second.acquisition_metadata['barrons_observation']['route']==ROUTES[0]
+        assert len(set(proxy for _,proxy in session.calls[3:]))==3
         assert len(session.calls)==6
     finally:await adapter.close()
 
 
-def test_current_production_cohort_does_not_concentrate_half_on_one_exit():
+def test_three_channels_balance_current_cohort_without_roster_dependent_assignment():
     from collections import Counter
     tickers='BE CEG COHR INTC MU NBIS ONDS RKLB SNOW IONQ COIN SECZ UAMY USAR ALM GPCR KOD ACHR QUBT'.split()
-    counts=Counter(ordered_routes(t,ROUTES)[0] for t in tickers)
-    assert max(counts.values()) < len(tickers)/2
+    counts=Counter(route for t in tickers for route in ordered_routes(t,ROUTES))
+    assert set(counts.values())=={len(tickers)}

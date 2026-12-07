@@ -39,15 +39,19 @@ async def poll(adapter, context, url):
     # Discard the first rollout's over-broad shared-route checkpoint.
     checkpoint.pop('barrons_route_health', None)
     health={r:(checkpoint.get('barrons_ticker_routes', {}).get(r, {}).get('retry_at') or 0) for r in routes}
-    available=[r for r in routes if health.get(r, 0)<=now]
-    active=checkpoint.get('barrons_active_route')
-    route=active if active in available else next(iter(available), route)
+    initial_available=[r for r in routes if health.get(r, 0)<=now]
+    checkpoint.pop('barrons_active_route', None)
     checkpoint['barrons_ticker_routes']={r:{'retry_at':health.get(r, 0)} for r in routes}
     all_messages, failures, validated = [], [], []
     observation={'route':route,'channels':{},'http_completed':0,'browser_attempted':0,'browser_completed':0,'fallback_budget_exhausted':0}
     deadline=time.monotonic()+42
-    for channel in CHANNELS:
-        detail={'http_status':None,'transport':None}
+    for index,channel in enumerate(CHANNELS):
+        # One native channel per exit: all tickers together still send exactly
+        # 19/20 requests/sec/exit, independent of hash skew in the ticker roster.
+        candidates=routes[index%len(routes):]+routes[:index%len(routes)]
+        available=initial_available if len(routes)==1 else [r for r in candidates if health.get(r, 0)<=now]
+        route=next(iter(available), candidates[0])
+        detail={'http_status':None,'transport':None,'route':route}
         observation['channels'][channel]=detail
         rows, ids = None, []
         try:
@@ -69,7 +73,7 @@ async def poll(adapter, context, url):
             if response.status_code in (403, 429):
                 from doxagent.content_enrichment.transport import retry_after
                 delay=retry_after(getattr(response, 'headers', {}).get('retry-after')) or 0
-                health[route]=max(health.get(route, 0), now+max(300, delay))
+                health[route]=max(health.get(route, 0), now+max(300 if response.status_code==429 else 60, delay))
                 checkpoint['barrons_ticker_routes'][route]={'retry_at':health[route]}
             html=render_news_feeds([{'status':response.status_code,'text':response.text}],channels=[channel])
             rows=parse_barrons_ticker_listing(html,ticker=context.ticker,now=context.requested_at)
@@ -103,10 +107,12 @@ async def poll(adapter, context, url):
                 observation['browser_completed']+=1
             except Exception as exc:
                 detail['browser_error']=(getattr(exc,'reason_code',None)
-                    or getattr(getattr(exc,'result',None),'reason_code',None) or type(exc).__name__)
+                    or getattr(getattr(exc,'result',None),'reason_code',None)
+                    or ('http_'+str(detail['http_status'])+'_exit_cooling' if detail.get('retry_at') else type(exc).__name__))
                 failures.append(AcquisitionFailure(source_id=context.source.source_id,binding_id=context.binding.binding_id,
                     ticker=context.ticker,error_code='BARRONS_CHANNEL_FAILED',error_message=channel+':'+detail['browser_error'],
-                    raw_hash=sha256_text(channel+':'+detail['browser_error']),original_payload={'channel':channel,'route':route}))
+                    raw_hash=sha256_text(channel+':'+detail['browser_error']),original_payload={'channel':channel,'route':route,
+                        'http_status':detail['http_status'],'retry_at':detail.get('retry_at')}))
                 continue
         proposed=copy.deepcopy(checkpoint)
         proposed.setdefault('channels',{})[channel]={'received_at':utc_now().isoformat(),'transport':detail['transport']}
@@ -115,8 +121,8 @@ async def poll(adapter, context, url):
         checkpoint=proposed
         all_messages.extend(rows)
         validated.extend(ids)
-    if not failures:
-        checkpoint['barrons_active_route']=route
+    used={detail['route'] for detail in observation['channels'].values()}
+    observation['route']=next(iter(used)) if len(used)==1 else 'mixed'
     return PollResult(messages=all_messages,failures=failures,next_checkpoint=checkpoint,
         window_done=not failures,window_coverage='PARTIAL' if failures else 'COMPLETE',
         acquisition_metadata={'listing_variant':'barrons','validated_request_ids':validated,'barrons_observation':observation})
