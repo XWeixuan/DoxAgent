@@ -22,6 +22,7 @@ from .schema import (
     ArchiveRecord,
     ArchiveResultBasis,
     BadcaseRecord,
+    ProvisionalFactDetail,
     RuntimeEffect,
     RuntimePrimaryRoute,
     RuntimeRouteDecision,
@@ -207,9 +208,11 @@ class W3Execution:
             events = (
                 [_w1_canonical_event_business_payload(e) for e in loaded.events] if loaded else []
             )
-            events.extend(
-                _w1_provisional_business_payload(p) for p in self.service._visible_provisional(case)
+            provisional = (
+                [ProvisionalFactDetail.model_validate(p) for p in case.frozen_inputs.get('provisional', [])]
+                if case.frozen_inputs.get('fact_context235') else self.service._visible_provisional(case)
             )
+            events.extend(_w1_provisional_business_payload(p) for p in provisional)
         selected = []
         for eid in case.w1_final.reference_ids:
             row = next(

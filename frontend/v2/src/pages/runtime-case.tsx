@@ -24,6 +24,16 @@ import { formatInstant, valueText, decimal } from "@/core/format";
 import { Module, Notice } from "@/components/state";
 import { ContentReader } from "@/components/page-kit";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+const closedDispositionNames: Record<string, string> = {
+  CANDIDATE: "休市候选",
+  SELECTED: "已选择，等待开市释放",
+  NOT_SELECTED: "本轮未选中",
+  DISCARDED_CUTOFF: "超过候选截止时间，已废弃",
+  EXPIRED_CYCLE: "所属休市周期已结束",
+  EXPIRED: "Selection 已过期",
+  SELECTION_DEADLINE_EXCEEDED: "超过 Selection 绝对截止时间",
+};
 export default function CaseDetails({
   ticker,
   caseId,
@@ -54,6 +64,9 @@ export default function CaseDetails({
             <span>交易研判 {d.summary.w3_model_seconds.toFixed(0)}s</span>
           )}
           <div className="case-results">
+            {d.summary.trade_disposition && closedDispositionNames[d.summary.trade_disposition] && (
+              <Badge variant="secondary" className="text-sm">{closedDispositionNames[d.summary.trade_disposition]}</Badge>
+            )}
             {(d.summary.first_round_tags ?? []).map((tag) => (
               <span className="domain-tag" key={tag}>
                 {

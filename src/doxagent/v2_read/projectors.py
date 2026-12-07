@@ -601,7 +601,9 @@ class DomainProjectors:
             prior = self.store.get("case", ticker, value["case_id"])
             if prior:
                 disposition = value.get("trade_disposition") or (
-                    "CANDIDATE"
+                    ("CANDIDATE" if value.get('status') == 'PENDING' else
+                     prior.get('trade_disposition', 'READY') if value.get('status') == 'RELEASED'
+                     else value.get('status', 'CANDIDATE'))
                     if row["namespace"] == "candidates"
                     else value.get("status", "NOT_EVALUATED")
                 )

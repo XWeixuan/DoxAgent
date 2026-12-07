@@ -5,6 +5,8 @@ Calendar loading performs no provider/model or market-data requests.
 """
 
 from datetime import UTC, date, datetime, timedelta
+from copy import copy
+import json
 from importlib.metadata import version
 from typing import Any
 
@@ -20,6 +22,41 @@ class MarketCalendar:
         self._calendar_window: tuple[date, date] | None = None
         self._version: str | None = None
 
+    def snapshot(self):
+        """One fresh read for a clock calculation, never a timed authorization cache."""
+        result = copy(self)
+        with self.journal.transaction(write=False, expand=False, operation='calendar.snapshot') as db:
+            rows = db.execute(
+                "SELECT namespace,key,payload FROM runtime_values "
+                "WHERE namespace IN ('calendar','calendar_bounds','calendar_overrides') "
+                "AND key>=? AND key<?", (self.name + ':', self.name + ';'),
+            ).fetchall()
+        previous = getattr(self, '_decoded_facts', {})
+        decoded = {}
+        for namespace, key, raw in rows:
+            hit = previous.get((namespace, key))
+            value = hit[1] if hit is not None and hit[0] == raw else json.loads(self.journal.content.text(raw))
+            decoded[namespace, key] = (raw, value)
+        self._decoded_facts = decoded
+        result._facts = {key: value for key, (_, value) in decoded.items()}
+        result._source = self
+        return result
+
+    def _get(self, namespace, key, default=None):
+        facts = getattr(self, '_facts', None)
+        if facts is not None:
+            return facts.get((namespace, key), default)
+        return self.journal.get(namespace, key, default)
+
+    def _set(self, namespace, key, value):
+        self.journal.set(namespace, key, value)
+        facts = getattr(self, '_facts', None)
+        if facts is not None:
+            facts[namespace, key] = value
+
+    def override(self, day):
+        return self._get('calendar_overrides', f'{self.name}:{day.isoformat()}', {})
+
     @property
     def calendar_version(self) -> str:
         if self._version is None:
@@ -28,6 +65,9 @@ class MarketCalendar:
 
     @observed('calendar.load')
     def _load_calendar(self, day: date | None = None):
+        source = getattr(self, '_source', None)
+        if source is not None:
+            return source._load_calendar(day)
         # Searches move at most one year. Construct the queried year and its
         # neighbors, keeping the existing supported horizon and single memo.
         start, end = date(2000, 1, 1), date(2040, 12, 31)
@@ -46,15 +86,15 @@ class MarketCalendar:
 
     def is_session(self, day: date) -> bool:
         key = f"{self.name}:{day.isoformat()}"
-        override = self.journal.get("calendar_overrides", key)
+        override = self._get("calendar_overrides", key)
         if override is not None:
             return bool(override["is_session"])
-        cached = self.journal.get("calendar", key)
+        cached = self._get("calendar", key)
         try:
             if cached is not None and cached.get("version") == self.calendar_version:
                 return bool(cached["session"])
             result = bool(self._load_calendar(day).is_session(day.isoformat()))
-            self.journal.set("calendar", key, {"session": result, "version": self.calendar_version})
+            self._set("calendar", key, {"session": result, "version": self.calendar_version})
             return result
         except Exception:
             if cached is None:
@@ -72,13 +112,13 @@ class MarketCalendar:
         if not self.is_session(day):
             return None
         key = f"{self.name}:{day.isoformat()}"
-        override = self.journal.get("calendar_overrides", key, {})
+        override = self._get("calendar_overrides", key, {})
         if override.get("open_at") and override.get("close_at"):
             return (
                 datetime.fromisoformat(override["open_at"]).astimezone(UTC),
                 datetime.fromisoformat(override["close_at"]).astimezone(UTC),
             )
-        cached = self.journal.get("calendar_bounds", key)
+        cached = self._get("calendar_bounds", key)
         try:
             if cached and cached.get("version") == self.calendar_version:
                 return datetime.fromisoformat(cached["open"]), datetime.fromisoformat(
@@ -89,7 +129,7 @@ class MarketCalendar:
                 calendar.session_open(day.isoformat()).to_pydatetime(),
                 calendar.session_close(day.isoformat()).to_pydatetime(),
             )
-            self.journal.set(
+            self._set(
                 "calendar_bounds",
                 key,
                 {
@@ -103,6 +143,19 @@ class MarketCalendar:
             if not cached:
                 raise
             return datetime.fromisoformat(cached["open"]), datetime.fromisoformat(cached["close"])
+
+    def extended_close(self, day: date) -> datetime:
+        """NYSE late sessions end at 17:00 on scheduled early-close days.
+
+        https://www.nyse.com/trade/hours-calendars
+        Explicit venue overrides remain authoritative in MarketClock.window.
+        """
+        from doxagent.semantic_clock import EASTERN, boundary
+        bounds = self.session_bounds(day)
+        if bounds is None:
+            raise ValueError('not a trading date')
+        hour = 17 if bounds[1].astimezone(EASTERN).hour < 16 else 20
+        return boundary(day, hour=hour)
 
     def closed_cycle(self, day: date) -> str | None:
         if self.is_session(day):

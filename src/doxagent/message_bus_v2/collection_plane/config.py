@@ -4,13 +4,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from types import SimpleNamespace
 
-from ..collection_override import CollectionControl, matches
+from ..collection_override import CollectionControl
 from ..monitoring_terms import MonitoringTermsService
 from ..repository import MessageBusV2Repository
 from ..schema import utc_now
-from doxagent.semantic_clock import semantic_day
 
 
 def install_revision(repo):
@@ -90,11 +88,9 @@ class ConfigurationLoader:
         if runtime.is_file():
             external = self._connection(runtime).execute(
                 "SELECT namespace,key,payload FROM runtime_values "
-                "WHERE namespace IN ('pause','calendar_overrides') ORDER BY namespace,key").fetchall()
+                "WHERE namespace='pause' ORDER BY key").fetchall()
         now = utc_now()
-        day = semantic_day(now)
-        from doxagent.semantic_clock import boundary
-        key = (revision, day, now >= boundary(day, minute=1), tuple(external))
+        key = (revision, tuple(external))
         changed = key != self.key
         if changed or self.current is None or time.monotonic() >= self._reconcile_at:
             # Publish explicit revocation facts even if full plan loading fails.
@@ -120,16 +116,8 @@ class Configuration:
     realtime: bool = False
     at: str = ""
     calendar_day: str = ""
-    calendar: object | None = None
 
     def allowed(self, binding, now, *, control=None):
-        if self.calendar is not None:
-            from datetime import timedelta
-            from doxagent.semantic_clock import boundary
-            day = semantic_day(now)
-            self.realtime = self.calendar.is_session(day) and (
-                self.calendar.is_session(day-timedelta(days=1)) or now >= boundary(day, minute=1))
-            self.calendar_day = day.isoformat()
         current = self.bindings.get(binding.binding_id)
         source = self.sources.get(binding.source_id)
         if source and not source.active_at(now):
@@ -150,25 +138,12 @@ class Configuration:
                 and control['bindings'].get(binding.binding_id)==(binding.version, True)
                 and binding.ticker in control['running']))
             and (control['pauses'] if control else self.pauses).get(binding.ticker) != "all"
-            and (
-                source.source_id in {"corporate_ir_press_releases", "sec_edgar", "x_official_posts"}
-                or source.activation_window is not None
-                or (
-                    self.realtime
-                    and (
-                        not self.calendar_day or self.calendar_day == semantic_day(now).isoformat()
-                    )
-                )
-                or matches(control['override'] if control else self.override, binding.ticker, binding.source_id, now)
-            )
+
         )
 
 
 def load(settings, *, seeds=False):
-    from doxagent.persistent_runtime_v2.calendar import MarketCalendar
     from doxagent.persistent_runtime_v2.journal import RuntimeJournal
-    from doxagent.semantic_clock import semantic_day, boundary
-    from datetime import timedelta
     from ..corporate_ir.repository import get_state
     from ..corporate_ir.schema import endpoints
 
@@ -217,25 +192,8 @@ def load(settings, *, seeds=False):
         journal = RuntimeJournal(
             settings.persistent_runtime_v2_sqlite_path, initialize=False, busy_timeout_seconds=0.5
         )
-        calendar = MarketCalendar(SimpleNamespace(get=journal.get, set=lambda *args: None))
-        day = semantic_day(utc_now())
-        result.calendar_day = day.isoformat()
-        result.realtime = calendar.is_session(day)
-        if not calendar.is_session(day - timedelta(days=1)) and utc_now() < boundary(day, minute=1):
-            result.realtime = False
+        result.realtime = True  # Market closure gates Runtime admission, never collection.
         result.pauses = {t: journal.get("pause", t) for t in running}
-        with journal.transaction(write=False, expand=False, operation='collector.calendar_snapshot') as db:
-            import json
-            overrides = {r[0]: json.loads(r[1]) for r in db.execute(
-                "SELECT key,payload FROM runtime_values WHERE namespace='calendar_overrides'")}
-        cache = {}
-        def local_get(namespace, key, default=None):
-            return (overrides if namespace == 'calendar_overrides' else cache).get(key, default)
-        result.calendar = MarketCalendar(SimpleNamespace(get=local_get,
-            set=lambda namespace, key, value: cache.__setitem__(key, value)))
     else:
-        # Test/development without Runtime still uses the real exchange calendar.
-        import exchange_calendars
-
-        result.realtime = exchange_calendars.get_calendar("XNYS").is_session(utc_now().date())
+        result.realtime = True
     return result

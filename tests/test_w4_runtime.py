@@ -86,7 +86,7 @@ def test_light_single_sol_high_reuses_operations(tmp_path):
         assert case.frozen_inputs["w3_trade_mode"] == "single"
         assert execution_profile(case)["model"] == "gpt-6.2-sol"
         assert execution_profile(case)["effort"] == "high"
-        assert preparation_profile(case)["model"] == "gpt-6-luna"
+        assert preparation_profile(case)["model"] == "gpt-6.2-sol"
         assert execution_profile(case, phase="post_decision_operations")["model"] == "gpt-6-luna"
         service.process_pending_effects()
         service.process_pending_effects()

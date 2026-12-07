@@ -479,6 +479,8 @@ class FirstRoundTag(StrEnum):
 
 
 class ProvisionalFactDetail(RuntimeV2Model):
+    maintenance_period_id: str | None = None
+    maintenance_end: datetime | None = None
     origin_trading_date: date | None = None
     boundary_ref: str | None = None
     case_id: str | None = None
@@ -597,6 +599,7 @@ class RuntimeCase(RuntimeV2Model):
     first_round_tags: list[FirstRoundTag] = Field(default_factory=list)
     completed_at: datetime | None = None
     time_semantics_version: int = 1
+    market_trade_date: date | None = None
     runtime_mode: Literal["REALTIME", "CLOSED"] = "REALTIME"
     sweep_id: str | None = None
     closed_cycle_id: str | None = None

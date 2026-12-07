@@ -88,6 +88,7 @@ if (existsSync(backendPath)) {
     "TradingConfiguration",
     "TradingCapital",
     "OverviewStatus",
+    "ClockContext",
     "OverviewMetrics",
     "CostReport",
     "CostReportTotals",

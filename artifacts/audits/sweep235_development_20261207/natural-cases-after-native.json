@@ -1,0 +1,65 @@
+{
+  "cases": [
+    {
+      "ticker": "INTC",
+      "case_id": "case_7e4fdd65ba144333b07eb7e81c1bd5a4",
+      "status": "COMPLETED",
+      "w3_trade_decision": "NO_TRADE",
+      "w3_operations_status": "COMMITTED",
+      "error_code": null,
+      "w3_operations_error": null,
+      "hot_path_latency_ms": 24669,
+      "decision_completed_at": "2026-12-07T00:01:21.248984Z"
+    },
+    {
+      "ticker": "NBIS",
+      "case_id": "case_b7aa72933bd44091a332eca83b12db1e",
+      "status": "COMPLETED",
+      "w3_trade_decision": null,
+      "w3_operations_status": null,
+      "error_code": null,
+      "w3_operations_error": null,
+      "hot_path_latency_ms": 9167,
+      "decision_completed_at": null
+    },
+    {
+      "ticker": "MU",
+      "case_id": "case_749b55f17a714b8db5c59b0dfc47be51",
+      "status": "COMPLETED",
+      "w3_trade_decision": "NO_TRADE",
+      "w3_operations_status": "COMMITTED",
+      "error_code": null,
+      "w3_operations_error": null,
+      "hot_path_latency_ms": 10260,
+      "decision_completed_at": "2026-12-07T00:01:02.791825Z"
+    },
+    {
+      "ticker": "COIN",
+      "case_id": "case_c9e350b55dc94ff5afdfe050bb30425a",
+      "status": "COMPLETED",
+      "w3_trade_decision": null,
+      "w3_operations_status": null,
+      "error_code": null,
+      "w3_operations_error": null,
+      "hot_path_latency_ms": 13080,
+      "decision_completed_at": null
+    }
+  ],
+  "facts": [
+    [
+      "2026-12-06T23:00:00+00:00",
+      "2026-12-07T07:00:00+00:00",
+      "PENDING"
+    ],
+    [
+      "2026-12-06T23:00:00+00:00",
+      "2026-12-07T07:00:00+00:00",
+      "PENDING"
+    ],
+    [
+      "2026-12-06T23:00:00+00:00",
+      "2026-12-07T07:00:00+00:00",
+      "PENDING"
+    ]
+  ]
+}

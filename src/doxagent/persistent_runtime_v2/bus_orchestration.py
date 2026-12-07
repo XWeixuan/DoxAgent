@@ -9,21 +9,17 @@ from typing import Any
 
 from doxagent.message_bus_v2.collection_override import (
     REQUEST_GATE,
-    CollectionControl,
     CollectionLease,
-    matches,
 )
 from doxagent.message_bus_v2.schema import AcquisitionMode, SourceDefinition, TickerSourceBinding
-from doxagent.semantic_clock import boundary, semantic_day
+from doxagent.semantic_clock import semantic_day
 
-from .calendar import MarketCalendar
 from .journal import RuntimeJournal, is_sqlite_contention
 
 
 class BusOrchestration:
     def __init__(self, journal: RuntimeJournal) -> None:
         self.journal = journal
-        self.calendar = MarketCalendar(journal)
         self._inflight: dict[str, asyncio.Task[Any]] = {}
         self._inflight_groups = {}
 
@@ -83,20 +79,6 @@ class BusOrchestration:
             poll_states[pair[1].binding_id].last_success_at or now - timedelta(days=365),
         ))
         shared_realtime: dict[str, tuple[SourceDefinition, list[TickerSourceBinding]]] = {}
-        # All bindings use the same semantic day. Do not perform two synchronous
-        # calendar/SQLite lookups per binding on the network event loop.
-        calendar_error = None
-        try:
-            day = semantic_day(now)
-            realtime_mode = await self._journal_call(self.calendar.is_session, day)
-            if not await self._journal_call(
-                self.calendar.is_session, day - timedelta(days=1)
-            ) and now < boundary(day, minute=1):
-                realtime_mode = False
-        except Exception as exc:
-            realtime_mode = None
-            calendar_error = str(exc)
-        calendar_failed_tickers: set[str] = set()
         sweep_distribution_sources: set[str] = set()
         sweeps = await self._journal_call(self.journal.tasks, kind="SWEEP", active_only=True)
         # Pause is ticker-scoped, not binding-scoped. Read it once per ticker/tick,
@@ -105,78 +87,45 @@ class BusOrchestration:
         pauses = await self._journal_call(
             lambda: {ticker: self.journal.get("pause", ticker) for ticker in tickers}
         )
-        schedules = {}
-        if realtime_mode is None:
-            schedules = await self._journal_call(
-                lambda: {ticker: self.journal.get("schedule", ticker, {}) for ticker in tickers}
-            )
         schedule_entries = []
-        override = await self._journal_call(
-            CollectionControl(scheduler.repository, clock=self.journal.clock).status
-        )
-        temporary_bindings = set()
         live_stream_bindings = set()
         for source, binding in eligible:
             if source.source_id == "corporate_ir_press_releases":
                 continue  # Its independent endpoint coordinator runs 7x24 before this lane.
             if pauses.get(binding.ticker) == "all":
                 continue
-            if realtime_mode is None:
-                if binding.ticker not in calendar_failed_tickers:
-                    await self._journal_call(
-                        self.journal.gap,
-                        f"bus-calendar:{binding.ticker}",
-                        binding.ticker,
-                        "CALENDAR_UNAVAILABLE",
-                        calendar_error or "calendar unavailable",
-                    )
-                    calendar_failed_tickers.add(binding.ticker)
-                realtime = schedules[binding.ticker].get("mode") == "REALTIME"
-            else:
-                realtime = realtime_mode
-            if source.source_id == "sec_edgar":
-                # Filings are disseminated outside the trading session too.
-                # Keep the existing pause/disabled checks, not the market gate.
-                realtime = True
-            temporary = not realtime and realtime_mode is False and matches(
-                override, binding.ticker, source.source_id, now
-            )
-            if temporary:
-                realtime = True
-                temporary_bindings.add(binding.binding_id)
             if hasattr(scheduler, "work_units"):
                 schedule_entries.extend((source,binding,options['acquisition_unit'],
                                          scheduler.schedule_epoch(poll_states[binding.binding_id], options['acquisition_unit'])
                                          if hasattr(scheduler, 'schedule_epoch') else poll_states[binding.binding_id].target_due_at or now,
-                                         "UNKNOWN" if realtime_mode is None else realtime)
+                                         True)
                     for _,options in scheduler.work_units(source,binding,poll_states[binding.binding_id],now,include_all=True))
-            if realtime:
-                if source.source_id == 'ibkr_news':
-                    live_stream_bindings.add(binding.binding_id)
-                from doxagent.source_maintenance.settings import enabled as maintenance_enabled
-                from doxagent.source_maintenance.signals import scheduler as maintenance_scheduler
+            if source.source_id == 'ibkr_news':
+                live_stream_bindings.add(binding.binding_id)
+            from doxagent.source_maintenance.settings import enabled as maintenance_enabled
+            from doxagent.source_maintenance.signals import scheduler as maintenance_scheduler
 
-                if maintenance_enabled():
-                    maintenance_scheduler(
-                        binding,
-                        poll_states[binding.binding_id],
-                        now,
-                        binding.binding_id in self._inflight,
+            if maintenance_enabled():
+                maintenance_scheduler(
+                    binding,
+                    poll_states[binding.binding_id],
+                    now,
+                    binding.binding_id in self._inflight,
+                )
+            if source.acquisition_mode is AcquisitionMode.BY_DISTRIBUTION:
+                shared_realtime.setdefault(source.source_id, (source, []))[1].append(binding)
+                continue
+            state = poll_states[binding.binding_id]
+            units = scheduler.work_units(source, binding, state, now) if hasattr(scheduler, "work_units") else (
+                [(binding.binding_id, {})] if state.next_dispatch_at is None or state.next_dispatch_at <= now else [])
+            for key, options in units:
+                if key not in self._inflight:
+                    self._inflight[key] = asyncio.create_task(
+                        asyncio.wait_for(self._acquire(
+                            scheduler, None, [binding],
+                            scheduler._poll, source, binding, now, **options
+                        ), timeout=600)
                     )
-                if source.acquisition_mode is AcquisitionMode.BY_DISTRIBUTION:
-                    shared_realtime.setdefault(source.source_id, (source, []))[1].append(binding)
-                    continue
-                state = poll_states[binding.binding_id]
-                units = scheduler.work_units(source, binding, state, now) if hasattr(scheduler, "work_units") else (
-                    [(binding.binding_id, {})] if state.next_dispatch_at is None or state.next_dispatch_at <= now else [])
-                for key, options in units:
-                    if key not in self._inflight:
-                        self._inflight[key] = asyncio.create_task(
-                            asyncio.wait_for(self._acquire(
-                                scheduler, override if temporary else None, [binding],
-                                scheduler._poll, source, binding, now, **options
-                            ), timeout=600)
-                        )
         update_streams = getattr(getattr(scheduler, 'adapters', None), 'set_streaming_bindings', None)
         if update_streams is not None:
             update_streams(live_stream_bindings)
@@ -193,7 +142,7 @@ class BusOrchestration:
                 self._inflight[key] = asyncio.create_task(
                     asyncio.wait_for(
                         self._acquire(
-                            scheduler, override if any(b.binding_id in temporary_bindings for b in targets) else None,
+                            scheduler, None,
                             targets, scheduler._poll_distribution, source, targets, now, **options
                         ), timeout=600
                     )
@@ -441,12 +390,12 @@ class BusOrchestration:
             )
             coverage = (
                 "COMPLETE"
-                if all(v == "COMPLETE" for v in receipt["page_coverages"])
+                if receipt['page_coverages'] and all(v == "COMPLETE" for v in receipt["page_coverages"])
                 else "PARTIAL"
                 if "PARTIAL" in receipt["page_coverages"]
                 else "UNKNOWN"
             )
-            if coverage != "PARTIAL":
+            if coverage == "COMPLETE":
                 await self._journal_call(
                     self.journal.set,
                     "source_sweep_cursor",

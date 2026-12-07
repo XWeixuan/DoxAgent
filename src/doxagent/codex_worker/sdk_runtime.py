@@ -853,6 +853,9 @@ class OpenAICodexRuntime:
                             "audit boundaries. "
                         )
                         + (
+                            "Selection: the current turn contains the frozen business instructions "
+                            "and candidate set. Return only the requested SelectionResult schema. "
+                            if request.task_phase == "selection" else
                             "For W3, use the frozen business instructions supplied by the template. "
                             "The current user turn is the authoritative phase input. "
                             "Do not reread contracts/task/schema unless a real version or "

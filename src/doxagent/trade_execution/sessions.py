@@ -1,9 +1,10 @@
 """Calendar and venue hours are separate from the Runtime semantic day."""
 
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from doxagent.market_clock import MarketClock
 from doxagent.persistent_runtime_v2.calendar import MarketCalendar
 
 ET = ZoneInfo("America/New_York")
@@ -32,25 +33,36 @@ def parse_hours(text: str, zone: str) -> list[tuple[datetime, datetime]]:
 class Sessions:
     def __init__(self, journal: Any) -> None:
         self.calendar = MarketCalendar(journal)
+        self.market = MarketClock(self.calendar)
 
     def bounds(self, day: date) -> tuple[datetime, datetime] | None:
         return self.calendar.session_bounds(day)
 
     def classify(self, now: datetime, contract: dict[str, Any]) -> str:
+        venue = self.market.venue(now)
+        if venue == 'CLOSED':
+            return 'CLOSED'
+        if contract['exchange'] == 'EARLY' and venue != 'EARLY':
+            return 'CLOSED'
+        if (contract['exchange'] == 'SMART' and venue == 'EARLY'
+                and not contract.get('include_early')):
+            return 'CLOSED'
         local = now.astimezone(ET)
         bounds = self.bounds(local.date())
         spans = parse_hours(
             contract.get("trading_hours", ""), contract.get("time_zone", "US/Eastern")
         )
         if any(a <= now < b for a, b in spans):
+            if contract["exchange"] == "EARLY":
+                return "EARLY"
             if contract["exchange"] == "OVERNIGHT":
                 return "OVERNIGHT"
             return "RTH" if bounds and bounds[0] <= now < bounds[1] else "EXTENDED"
         return "CLOSED"
 
     def venue(self, now: Any) -> Any:
-        local = now.astimezone(ET)
-        return "OVERNIGHT" if local.time() < time(4) or local.time() >= time(20) else "SMART"
+        venue = self.market.venue(now)
+        return "SMART" if venue == "CLOSED" else venue
 
     def exit_at(self, fill_at: datetime, offset: int = 30) -> datetime:
         day = fill_at.astimezone(ET).date()

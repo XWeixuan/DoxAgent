@@ -594,7 +594,8 @@ class PersistentRuntimeV2Service:
             current_root = str(self.known_events.reader._root) if hasattr(self.known_events, "reader") else None
         index, index_root, index_instructions = freeze_index(self.repository, self.known_events, index,
             source.snapshot.ticker, trading_date, current_root, created,
-            index_prompts.instructions(index_prompts.w1_r1))
+            index_prompts.instructions(index_prompts.w1_r1),
+            context_key=f'context235:{current_root}:{current_index.version}:{trading_date}' if light else None)
         retain_new_library_facts(self.repository, self.known_events,
             source.snapshot.ticker, trading_date, frozen_index=index, frozen_root=index_root,
             current_index=current_index, current_root=current_root, completed=self._w1_bridge_heads,
@@ -604,8 +605,17 @@ class PersistentRuntimeV2Service:
             source.snapshot.ticker,
             trading_date,
         )
+        market_day = None
+        if light and mode == "REALTIME" and self.journal:
+            from doxagent.market_clock import MarketClock
+            from .calendar import MarketCalendar
+            market = MarketClock(MarketCalendar(self.journal))
+            market_day = market.trading_date(created)
+            origin = (source.admission_context.observed_at if source.admission_context else None) or source.message_bus_event_time
+            trade_expired = trade_expired or market.trading_date(origin) < market_day
         case = RuntimeCase(
-            time_semantics_version=2,
+            time_semantics_version=3 if market_day else 2,
+            market_trade_date=market_day,
             runtime_mode=mode,
             sweep_id=sweep_id,
             closed_cycle_id=closed_cycle_id,
@@ -633,9 +643,14 @@ class PersistentRuntimeV2Service:
         w1_daily_pin = {"day": trading_date.isoformat(), "instructions": index_instructions,
                         "event_library_root": index_root, "event_library_version": index.version}
         case.frozen_inputs["w1_daily_index"] = w1_daily_pin
-        provisional = self._visible_provisional(case)
+        case.frozen_inputs['fact_context235'] = light
+        # LIGHTWEIGHT refreshes the active Reference + pending Facts immediately
+        # before W1 below. Do not decode that entire set twice on admission.
+        provisional = [] if light and self.input_snapshot_loader else self._visible_provisional(case)
         case.frozen_inputs = {
             "index": index.model_dump(mode="json"),
+            "fact_context235": light,
+            "closed235": light and phase == 'W4',
             "w1_daily_index": w1_daily_pin,
             "event_id_watermark": self._known_for_case(case).max_event_numeric_id(case.ticker, current_index.version),
             **({"projection": projection.model_dump(mode="json")} if projection else {}),
@@ -809,9 +824,22 @@ class PersistentRuntimeV2Service:
         return self._resume_hot(case, phase=phase)
 
     def _visible_provisional(self, case: RuntimeCase) -> list[ProvisionalFactDetail]:
+        from .daily_index import frozen_fact_contents, visible_library_bridges
         reader = getattr(self.repository, "visible_provisional", None)
-        values = (reader or self.repository.list_provisional)(case.ticker, case.trading_date)
+        pending = (getattr(self.repository, 'pending_provisional', None)
+                   if case.frozen_inputs.get('fact_context235') else None)
+        if pending and self.journal:
+            from .fact_periods import visible_pending
+            values = visible_pending(self.repository, self.journal, case.ticker, self.journal.clock())
+        else:
+            values = (reader or self.repository.list_provisional)(case.ticker, case.trading_date)
         pin = case.frozen_inputs.get("w1_daily_index", {})
+        if case.frozen_inputs.get('fact_context235'):
+            from .daily_index import fact_content
+            contents = frozen_fact_contents(self.known_events, case.ticker,
+                        pin.get('event_library_root'), pin['event_library_version'],
+                        self._w1_frozen_fact_contents)
+            values = [v for v in values if fact_content(v.candidate) not in contents]
         if pin:
             from .daily_index import frozen_fact_contents, visible_library_bridges
             values = visible_library_bridges(values, frozen_fact_contents(
@@ -976,10 +1004,69 @@ class PersistentRuntimeV2Service:
             self._wake_effects()
         return adjudicated
 
+    def _closed_w4(self, case):
+        case.frozen_inputs['closed235'] = True
+        try:
+            if case.frozen_inputs.get('w4_enabled') and case.w4_status != 'SKIPPED_SOURCE':
+                result = self._run_w4_hot(case)
+                if result is not None:
+                    case.w4_result, case.w4_status = result, 'OK'
+        except (ControlError, LeaseLost, CancelledError, RuntimeStopping):
+            raise
+        except Exception as exc:
+            if is_sqlite_contention(exc):
+                raise
+            case.w4_status, case.w4_error = 'FAILED', str(exc)
+        if case.w4_status == 'OK' and case.w4_result.decision == 'DROP':
+            case.route = RuntimeRouteDecision(primary_route=RuntimePrimaryRoute.ARCHIVE,
+                         side_effects=[RuntimeSideEffect.ARCHIVE_MESSAGE], reason='w4=DROP')
+            case.status = RuntimeCaseStatus.ADJUDICATED
+            self._enqueue_route_effects(case, '')
+        else:
+            self.repository.save_case(case)
+        return case
+
+    def _refresh_closed_w1_context(self, case):
+        if case.frozen_inputs.get('w1_context235_ready'):
+            return
+        loader = self.input_snapshot_loader
+        if loader:
+            while True:
+                active = loader(case.ticker)
+                if active is None or active.index is None:
+                    raise RuntimeInputUnavailable('event_library_unavailable', 'Active inputs unavailable')
+                case.version_pin = case.version_pin.model_copy(update=dict(
+                    activation_revision_id=active.activation_revision_id,
+                    document1_run_id=active.document1_run_id,
+                    event_library_root=active.event_library_root,
+                    event_library_version=active.index.version))
+                from .daily_index import freeze_index
+                index, root, instructions = freeze_index(self.repository, self.known_events,
+                    active.index, case.ticker, case.trading_date, active.event_library_root,
+                    case.created_at, case.frozen_inputs['w1_daily_index']['instructions'],
+                    context_key=f'context235:{active.event_library_root}:{active.index.version}:{case.trading_date}')
+                case.frozen_inputs['index'] = index.model_dump(mode='json')
+                case.frozen_inputs['w1_daily_index'] = dict(
+                    instructions=instructions, day=str(case.trading_date),
+                    event_library_root=root, event_library_version=index.version)
+                case.frozen_inputs['provisional'] = [v.model_dump(mode='json')
+                                                     for v in self._visible_provisional(case)]
+                current = loader(case.ticker)
+                if current and current.activation_revision_id == active.activation_revision_id:
+                    break
+        case.frozen_inputs['w1_context235_ready'] = True
+        self.repository.save_case(case)
+
     def _resume_lightweight(self, case, index, *, phase):
+        if phase == 'W4':
+            return self._closed_w4(case)
+        if case.frozen_inputs.get('fact_context235'):
+            self._refresh_closed_w1_context(case)
+            index = KnownEventIndexSnapshot.model_validate(case.frozen_inputs['index'])
         started = perf_counter()
         try:
-            if case.frozen_inputs.get("w4_enabled", False) and case.w4_status != "SKIPPED_SOURCE":
+            if (not case.frozen_inputs.get('closed235')
+                    and case.frozen_inputs.get("w4_enabled", False) and case.w4_status != "SKIPPED_SOURCE"):
                 w1_future, w4_future = self._submit_hot_lanes(case, index)
                 w1, w1_error, w1_finished = w1_future.result()
                 w4, w4_error, w4_finished = w4_future.result()
@@ -2236,6 +2323,10 @@ class PersistentRuntimeV2Service:
                 and self.journal.get_task(sweep_id)
                 and not self.journal.get("w3_batch", sweep_id)
             ):
+                case = self.repository.get_case(effect.case_id)
+                if case and case.running_mode is RunningMode.LIGHTWEIGHT:
+                    sweep_id = None  # Legacy parent owns coverage, never LIGHTWEIGHT W3.
+            if sweep_id and self.journal.get_task(sweep_id) and not self.journal.get('w3_batch', sweep_id):
                 self.repository.save_effect(
                     effect.model_copy(
                         update={

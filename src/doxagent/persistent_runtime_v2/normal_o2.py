@@ -39,18 +39,20 @@ def freeze_candidates(repository, journal, task, base):
             raw = json.loads(row['receipt'])
             header = raw.get('o2_freeze')
             if header is None:
-                at = journal.clock().isoformat()
+                at = task['inputs']['cutoff'] if task['inputs'].get('period235') else journal.clock().isoformat()
                 high = db.execute('SELECT coalesce(max(rowid),0) FROM runtime_v2_candidates').fetchone()[0]
                 # The scheduled cutoff closes the preceding semantic day, even
                 # when Sweep.inputs.day names the following calendar boundary.
                 from datetime import datetime
-                day = semantic_day(datetime.fromisoformat(task['inputs']['cutoff'])) - timedelta(days=1)
+                day = (date.fromisoformat(task['inputs']['day']) if task['inputs'].get('period235')
+                       else semantic_day(datetime.fromisoformat(task['inputs']['cutoff'])) - timedelta(days=1))
                 header = dict(at=at, highwater=high, closing_day=str(day), revision=1,
                               base=base['artifacts']['event_library'])
                 raw['o2_freeze'] = header
                 db.execute('UPDATE runtime_tasks SET receipt=? WHERE id=?',
                            (json.dumps(raw, separators=(',', ':')), task['id']))
-                db.execute("INSERT OR IGNORE INTO runtime_values VALUES('o2_closing_freeze',?,?)",
+                if not task['inputs'].get('period235'):
+                    db.execute("INSERT OR IGNORE INTO runtime_values VALUES('o2_closing_freeze',?,?)",
                            (task['ticker'] + ':' + str(day), json.dumps(dict(task_id=task['id'], at=at))))
         task['receipt']['o2_freeze'] = header
     selected = []
@@ -59,7 +61,8 @@ def freeze_candidates(repository, journal, task, base):
         with repository._connect() as db:
             rows = db.execute(
                 "SELECT c.created_at,c.candidate_identity,c.payload_json FROM runtime_v2_candidates c "
-                "WHERE c.ticker=? AND c.daily_status='PENDING' AND c.rowid<=? AND c.created_at<=? "
+                "WHERE c.ticker=? AND c.daily_status='PENDING' AND c.rowid<=? AND c.created_at" +
+                ("<? " if task['inputs'].get('period235') else "<=? ") +
                 "AND (c.created_at,c.candidate_identity)>(?,?) "
                 "AND NOT EXISTS (SELECT 1 FROM runtime_v2_admission_exclusions x "
                 "WHERE x.source_message_id=c.source_message_id) "

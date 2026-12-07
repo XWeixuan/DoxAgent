@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="10" time="12.310" timestamp="2026-12-07T04:49:44.720341+08:00" hostname="DESKTOP-BQ2H2TD"><testcase classname="tests.v2_backend.test_bindings" name="test_binding_cas_secret_preservation_and_atomic_buffer_delete" time="6.224"><failure message="AttributeError: 'TransactionRepository' object has no attribute 'advanced_dedup'">tests\v2_backend\test_bindings.py:97: in test_binding_cas_secret_preservation_and_atomic_buffer_delete
+    adapter.mutate("MU", binding.binding_id, "DELETE", {}, "alice", "delete-key-1", etag)
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\v2_control\bindings.py:352: in mutate
+    binding = service.delete_binding(
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\message_bus_v2\service.py:797: in delete_binding
+    for _ in self.flush_binding(binding_id, force=True):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\message_bus_v2\service.py:1703: in flush_binding
+    published = [self.repository.publish_buffered(binding.ticker, batch) for batch in grouped]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\message_bus_v2\service.py:1703: in &lt;listcomp&gt;
+    published = [self.repository.publish_buffered(binding.ticker, batch) for batch in grouped]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\message_bus_v2\repository.py:2706: in publish_buffered
+    engine = self.advanced_dedup
+             ^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'TransactionRepository' object has no attribute 'advanced_dedup'</failure></testcase><testcase classname="tests.v2_backend.test_json_subtype_receipts" name="test_json_function_updates_capture_text_columns_as_text[payload]" time="0.061"><failure message="sqlite3.OperationalError: no such column: NEW.payload_json">tests\v2_backend\test_json_subtype_receipts.py:56: in test_json_function_updates_capture_text_columns_as_text
+    db.execute(f"UPDATE runtime_v2_cases SET {column}=json_set({column},'$.value',1)")
+E   sqlite3.OperationalError: no such column: NEW.payload_json</failure></testcase><testcase classname="tests.v2_backend.test_json_subtype_receipts" name="test_json_function_updates_capture_text_columns_as_text[payload_json]" time="0.073" /><testcase classname="tests.v2_backend.test_json_subtype_receipts" name="test_json_function_updates_capture_text_columns_as_text[data_json]" time="0.059"><failure message="sqlite3.OperationalError: no such column: NEW.payload_json">tests\v2_backend\test_json_subtype_receipts.py:56: in test_json_function_updates_capture_text_columns_as_text
+    db.execute(f"UPDATE runtime_v2_cases SET {column}=json_set({column},'$.value',1)")
+E   sqlite3.OperationalError: no such column: NEW.payload_json</failure></testcase><testcase classname="tests.v2_backend.test_json_subtype_receipts" name="test_json_function_updates_capture_text_columns_as_text[inputs]" time="0.066"><failure message="sqlite3.OperationalError: no such column: NEW.payload_json">tests\v2_backend\test_json_subtype_receipts.py:56: in test_json_function_updates_capture_text_columns_as_text
+    db.execute(f"UPDATE runtime_v2_cases SET {column}=json_set({column},'$.value',1)")
+E   sqlite3.OperationalError: no such column: NEW.payload_json</failure></testcase><testcase classname="tests.v2_backend.test_json_subtype_receipts" name="test_json_function_updates_capture_text_columns_as_text[receipt]" time="0.076"><failure message="sqlite3.OperationalError: no such column: NEW.payload_json">tests\v2_backend\test_json_subtype_receipts.py:56: in test_json_function_updates_capture_text_columns_as_text
+    db.execute(f"UPDATE runtime_v2_cases SET {column}=json_set({column},'$.value',1)")
+E   sqlite3.OperationalError: no such column: NEW.payload_json</failure></testcase><testcase classname="tests.v2_backend.test_production_capabilities" name="test_new_ticker_mode_capabilities_use_binding_and_live_workers" time="0.351"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for ExecutionProfile&#10;account_mode&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value='PAPER', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden">tests\v2_backend\test_production_capabilities.py:27: in test_new_ticker_mode_capabilities_use_binding_and_live_workers
+    ExecutionProfile(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ExecutionProfile
+E   account_mode
+E     Extra inputs are not permitted [type=extra_forbidden, input_value='PAPER', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden</failure></testcase><testcase classname="tests.v2_backend.test_projection_freshness" name="test_projector_does_not_sleep_between_productive_ticks" time="0.029"><failure message="sqlite3.OperationalError: unable to open database file">tests\v2_backend\test_projection_freshness.py:144: in test_projector_does_not_sleep_between_productive_ticks
+    cli.main()
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\v2_read\cli.py:310: in main
+    store.ensure_wal()
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\v2_read\repository.py:194: in ensure_wal
+    with closing(sqlite3.connect(self.path.as_uri()+'?mode=rw', uri=True, timeout=2)) as db:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: unable to open database file</failure></testcase><testcase classname="tests.v2_backend.test_projection_freshness" name="test_acknowledgement_noop_is_coalesced_but_progress_and_gaps_are_not" time="0.328"><failure message="assert 0 == (0 + 1)&#10; +  where 0 = len([])">tests\v2_backend\test_projection_freshness.py:198: in test_acknowledgement_noop_is_coalesced_but_progress_and_gaps_are_not
+    assert len(calls)==first+1
+E   assert 0 == (0 + 1)
+E    +  where 0 = len([])</failure></testcase><testcase classname="tests.v2_backend.test_projection_recovery" name="test_full_recovers_in_same_cli_loop" time="0.006"><failure message="sqlite3.OperationalError: unable to open database file">tests\v2_backend\test_projection_recovery.py:54: in test_full_recovers_in_same_cli_loop
+    with pytest.raises(SystemExit):cli.main()
+                                   ^^^^^^^^^^
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\v2_read\cli.py:310: in main
+    store.ensure_wal()
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\v2_read\repository.py:194: in ensure_wal
+    with closing(sqlite3.connect(self.path.as_uri()+'?mode=rw', uri=True, timeout=2)) as db:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: unable to open database file</failure></testcase></testsuite></testsuites>

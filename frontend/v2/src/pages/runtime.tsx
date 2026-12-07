@@ -742,6 +742,12 @@ export function FlowGraph({
     (e) => !hidden.has(e.from) && !hidden.has(e.to),
   );
   const layout = positions;
+  const closed235 = lightweight && graph.edges.some(
+    (edge) => edge.from === "W4" && edge.to === "W1" && edge.case_count > 0,
+  );
+  const mixed235 = closed235 && graph.edges.some(
+    (edge) => edge.from === "SOURCE" && edge.to === "W1" && edge.case_count > 0,
+  );
   const keep = new Set<NodeId>(selected ? [selected] : []);
   const paths = new Map(visiblePathEdges.map((e) => [e.edge_id, e]));
   visiblePathEdges.forEach((e) => {
@@ -794,7 +800,8 @@ export function FlowGraph({
               接收
             </text>
             <text x="234" y="16">
-              {lightweight ? "W1 / W4 并行判定" : "一轮并行判定"}
+              {closed235 ? (mixed235 ? "W1 / W4 消息判定" : "W4 → W1 休市判定")
+                : lightweight ? "W1 / W4 并行判定" : "一轮并行判定"}
             </text>
             <text x="464" y="16">
               二轮研判

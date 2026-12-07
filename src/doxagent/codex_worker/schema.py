@@ -92,7 +92,7 @@ class WorkerRunRequest(WorkerModel):
     w3_time_awareness: W3TimeAwarenessContext | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
-    task_phase: Literal["w3_template", "trade_decision", "post_decision_operations"] | None = None
+    task_phase: Literal["w3_template", "trade_decision", "post_decision_operations", "selection"] | None = None
     web_search_mode: Literal["disabled", "live"] | None = None
     workflow_version: CodexWorkflowVersion = CODEX_D1_WORKFLOW_VERSION
     research_lane: ResearchLane = ResearchLane.LEGACY_DOCUMENT1

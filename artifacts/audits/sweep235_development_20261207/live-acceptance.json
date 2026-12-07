@@ -1,0 +1,299 @@
+{
+  "at": "2026-12-06T23:28:25.513047+00:00",
+  "deployment": {
+    "commit": "d3800056da180ef1652357fbb41156d20202ca69",
+    "images": {
+      "codex-worker": "sha256:db5483ac7d48e054ae41d08d5d0d69cf9795e97fc7e60f378083e10dbadc8eb9",
+      "v2-scheduler": "sha256:597ab9bb53318bd674a577aa5bc5421a2a97eefb136a20a6fd96d445c5dd168b",
+      "v2-executor": "sha256:db5483ac7d48e054ae41d08d5d0d69cf9795e97fc7e60f378083e10dbadc8eb9",
+      "v2-delivery": "sha256:db5483ac7d48e054ae41d08d5d0d69cf9795e97fc7e60f378083e10dbadc8eb9",
+      "v2-message-collector": "sha256:3726131d05e3a30dd2a2ca7871329bedb6004f9242e5bbbf19c9b47ffafb1e73",
+      "v2-message-bus": "sha256:e6d67a4076c50d81e83d118e3df929212df74d25e4a676661d85c1037a752d31",
+      "v2-api": "sha256:98cf1bc6d592bde920c73648daadc61a7bcfb183a3c4bef3e922ab2035fbbdae",
+      "v2-projector": "sha256:dad0fda18a5c761816061661a9854b8c2fc43f750e5da04746d367870ce7c30d",
+      "v2-web": "sha256:1a5aeafdf2e65722b61789feeee9ffd9be8387e8fa243d04909f37497e2da183"
+    },
+    "result": {
+      "deferred": "existing host owner timer handles unrelated cleanup"
+    }
+  },
+  "cleanup": {
+    "retired_tasks": [
+      "inbox:NBIS:std_live_dbd9874908bdc725b63f9f12a369af6e",
+      "inbox:XENE:std_live_9ff9711b556dfd557e077a05f7f78d67",
+      "inbox:RKLB:std_live_df711b46f5c3ac6a9b95f653560d8859",
+      "inbox:COIN:std_live_fa2964ec304e49e504fac4279e51bdc4",
+      "inbox:COIN:std_live_22762185ccd721d5e7d785cbc8bcf0b9",
+      "inbox:COIN:std_live_aad9c8f4f79365525e61a5a95e7a2749",
+      "inbox:COIN:std_live_06e641745747de91f3cfd3079a6890bb",
+      "inbox:COIN:std_live_970eee59ff62d77737fa32d36959ddf3",
+      "inbox:COIN:std_live_41c4f2b53850f1ab6cadfb1694e99dc0",
+      "inbox:INTC:std_live_583dfb61082a8bae70d390d54be44b0b",
+      "inbox:INTC:std_live_cb5e074ca936bae450ab5dcc044bb5f6",
+      "inbox:IONQ:std_live_49d0a415eda23f658fef5f23ff41e5d2",
+      "inbox:IONQ:std_live_2f15dac4f1e9a2cfe6c4b167fde7a259",
+      "inbox:IONQ:std_live_63b05762122b7c4cb5c44ce9fbe80f38",
+      "inbox:IONQ:std_live_cef7a352a78a73b2c1a82c0ff3ad8892",
+      "inbox:IONQ:std_live_bae6a7d8bfc98497265226166450ef94",
+      "inbox:IONQ:std_live_415b6c86621fd6a99ef67362408acd7d",
+      "inbox:IONQ:std_live_fd6c13e68991657d7ba010508b7eb700",
+      "inbox:LAES:std_live_d0f218de69ac9d69e3c8d06c0c84289a",
+      "inbox:MU:std_live_a3ce1bbdee2a5d84494bcb6c396b3c0b",
+      "inbox:NBIS:std_live_26e5268d283c87fee50a49a1107e33ac",
+      "inbox:RKLB:std_live_e9522811af658720e6ea947c9814e337"
+    ],
+    "closed_candidates": 0,
+    "pending_facts_before": 65284,
+    "pending_facts_after": 65284
+  },
+  "cutoff": {
+    "ABSI": {
+      "before": 7,
+      "after": 7,
+      "skipped": 0
+    },
+    "ACHR": {
+      "before": 0,
+      "after": 0,
+      "skipped": 0
+    },
+    "ALM": {
+      "before": 15,
+      "after": 15,
+      "skipped": 0
+    },
+    "BE": {
+      "before": 5662,
+      "after": 5662,
+      "skipped": 0
+    },
+    "CEG": {
+      "before": 2127,
+      "after": 2127,
+      "skipped": 0
+    },
+    "CGEM": {
+      "before": 2,
+      "after": 2,
+      "skipped": 0
+    },
+    "COHR": {
+      "before": 3453,
+      "after": 3453,
+      "skipped": 0
+    },
+    "COIN": {
+      "before": 1348,
+      "after": 1348,
+      "skipped": 0
+    },
+    "GPCR": {
+      "before": 8,
+      "after": 8,
+      "skipped": 0
+    },
+    "INTC": {
+      "before": 13703,
+      "after": 13703,
+      "skipped": 0
+    },
+    "IONQ": {
+      "before": 2719,
+      "after": 2719,
+      "skipped": 0
+    },
+    "IVA": {
+      "before": 10,
+      "after": 10,
+      "skipped": 0
+    },
+    "KOD": {
+      "before": 7,
+      "after": 7,
+      "skipped": 0
+    },
+    "LAES": {
+      "before": 1,
+      "after": 1,
+      "skipped": 0
+    },
+    "MU": {
+      "before": 10314,
+      "after": 10314,
+      "skipped": 0
+    },
+    "NBIS": {
+      "before": 6756,
+      "after": 6756,
+      "skipped": 0
+    },
+    "ONDS": {
+      "before": 928,
+      "after": 928,
+      "skipped": 0
+    },
+    "PRAX": {
+      "before": 22,
+      "after": 22,
+      "skipped": 0
+    },
+    "QUBT": {
+      "before": 0,
+      "after": 0,
+      "skipped": 0
+    },
+    "RGNX": {
+      "before": 8,
+      "after": 8,
+      "skipped": 0
+    },
+    "RKLB": {
+      "before": 1994,
+      "after": 1994,
+      "skipped": 0
+    },
+    "SECZ": {
+      "before": 128,
+      "after": 128,
+      "skipped": 0
+    },
+    "SNOW": {
+      "before": 2212,
+      "after": 2212,
+      "skipped": 0
+    },
+    "UAMY": {
+      "before": 29,
+      "after": 29,
+      "skipped": 0
+    },
+    "USAR": {
+      "before": 100,
+      "after": 100,
+      "skipped": 0
+    },
+    "XENE": {
+      "before": 45,
+      "after": 45,
+      "skipped": 0
+    }
+  },
+  "roles": {
+    "codex-worker": {
+      "image": "sha256:db5483ac7d48e054ae41d08d5d0d69cf9795e97fc7e60f378083e10dbadc8eb9",
+      "running": true,
+      "health": "healthy",
+      "restart": "unless-stopped"
+    },
+    "v2-scheduler": {
+      "image": "sha256:597ab9bb53318bd674a577aa5bc5421a2a97eefb136a20a6fd96d445c5dd168b",
+      "running": true,
+      "health": null,
+      "restart": "unless-stopped"
+    },
+    "v2-executor": {
+      "image": "sha256:db5483ac7d48e054ae41d08d5d0d69cf9795e97fc7e60f378083e10dbadc8eb9",
+      "running": true,
+      "health": null,
+      "restart": "unless-stopped"
+    },
+    "v2-delivery": {
+      "image": "sha256:db5483ac7d48e054ae41d08d5d0d69cf9795e97fc7e60f378083e10dbadc8eb9",
+      "running": true,
+      "health": null,
+      "restart": "unless-stopped"
+    },
+    "v2-message-collector": {
+      "image": "sha256:3726131d05e3a30dd2a2ca7871329bedb6004f9242e5bbbf19c9b47ffafb1e73",
+      "running": true,
+      "health": "healthy",
+      "restart": "unless-stopped"
+    },
+    "v2-message-bus": {
+      "image": "sha256:e6d67a4076c50d81e83d118e3df929212df74d25e4a676661d85c1037a752d31",
+      "running": true,
+      "health": null,
+      "restart": "unless-stopped"
+    },
+    "v2-api": {
+      "image": "sha256:98cf1bc6d592bde920c73648daadc61a7bcfb183a3c4bef3e922ab2035fbbdae",
+      "running": true,
+      "health": "healthy",
+      "restart": "unless-stopped"
+    },
+    "v2-projector": {
+      "image": "sha256:dad0fda18a5c761816061661a9854b8c2fc43f750e5da04746d367870ce7c30d",
+      "running": true,
+      "health": null,
+      "restart": "unless-stopped"
+    },
+    "v2-web": {
+      "image": "sha256:1a5aeafdf2e65722b61789feeee9ffd9be8387e8fa243d04909f37497e2da183",
+      "running": true,
+      "health": "healthy",
+      "restart": "unless-stopped"
+    }
+  },
+  "schedule": [
+    [
+      "REALTIME",
+      19
+    ]
+  ],
+  "pending_tasks": [
+    [
+      "CASE",
+      "RUNNING",
+      2
+    ]
+  ],
+  "new_fact_columns": [
+    "maintenance_period_id",
+    "maintenance_end"
+  ],
+  "pending_facts": 65284,
+  "unsettled_attempts": 0,
+  "tasks_created235": [],
+  "clock": {
+    "semantic_day": "2026-12-06",
+    "timezone": "America/New_York",
+    "boundary_local_time": "02:00:00",
+    "is_trading_day": {
+      "state": "AVAILABLE",
+      "value": true,
+      "reason": null
+    },
+    "market_trade_date": "2026-12-07",
+    "closed_cycle_id": null,
+    "runtime_release_at": null,
+    "selection_at": null,
+    "maintenance_start_at": "2026-12-06T23:00:00Z",
+    "maintenance_end_at": "2026-12-07T07:00:00Z",
+    "previous_trading_day": {
+      "state": "AVAILABLE",
+      "value": "2026-12-04",
+      "reason": null
+    },
+    "calendar_version": "XNYS:4.13.2",
+    "session": {
+      "state": "AVAILABLE",
+      "value": "EARLY",
+      "reason": null
+    },
+    "session_start_at": {
+      "state": "AVAILABLE",
+      "value": "2026-12-06T23:00:00Z",
+      "reason": null
+    },
+    "session_end_at": {
+      "state": "AVAILABLE",
+      "value": "2026-12-07T02:00:00Z",
+      "reason": null
+    },
+    "next_minute_at": "2026-12-06T23:29:00Z"
+  },
+  "sdk": {
+    "ibapi": "1053.1",
+    "protobuf": "7.36.2"
+  }
+}

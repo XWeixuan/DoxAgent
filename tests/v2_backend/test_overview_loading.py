@@ -46,8 +46,8 @@ def test_latest_message_batch_is_bounded_by_ticker_and_preserves_snapshot(tmp_pa
 
 
 @pytest.mark.parametrize("closed,pending,expected", [
-    (False, True, "PRE_MARKET"), (True, True, "CLOSED_MAINTENANCE"),
-    (True, False, "CLOSED_SLEEP"),
+    (False, True, "PRE_MARKET"), (True, True, "CLOSED_ACCUMULATING"),
+    (True, False, "CLOSED_ACCUMULATING"),
 ])
 def test_context_only_scans_maintenance_when_it_can_change_the_clock(tmp_path, closed, pending, expected):
     store = ReadStore(tmp_path / "read.db")
@@ -75,7 +75,7 @@ def test_context_only_scans_maintenance_when_it_can_change_the_clock(tmp_path, c
     result = Views(store, PageCalendar()).create("owner", "OVERVIEW", None, "TRADING_DAYS_7", now=now)
     assert result["clock"]["session"]["value"] == expected
     maintenance = [s for s in statements if "native:runtime_tasks" in s]
-    assert bool(maintenance) == closed
+    assert not maintenance
 
 
 @pytest.mark.parametrize("frozen", [False, True])

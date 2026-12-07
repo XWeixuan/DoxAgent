@@ -1,0 +1,80 @@
+FF.FFFFFFF                                                               [100%]
+================================== FAILURES ===================================
+________ test_binding_cas_secret_preservation_and_atomic_buffer_delete ________
+tests\v2_backend\test_bindings.py:97: in test_binding_cas_secret_preservation_and_atomic_buffer_delete
+    adapter.mutate("MU", binding.binding_id, "DELETE", {}, "alice", "delete-key-1", etag)
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\v2_control\bindings.py:352: in mutate
+    binding = service.delete_binding(
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\message_bus_v2\service.py:797: in delete_binding
+    for _ in self.flush_binding(binding_id, force=True):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\message_bus_v2\service.py:1703: in flush_binding
+    published = [self.repository.publish_buffered(binding.ticker, batch) for batch in grouped]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\message_bus_v2\service.py:1703: in <listcomp>
+    published = [self.repository.publish_buffered(binding.ticker, batch) for batch in grouped]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\message_bus_v2\repository.py:2706: in publish_buffered
+    engine = self.advanced_dedup
+             ^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'TransactionRepository' object has no attribute 'advanced_dedup'
+------------------------------ Captured log call ------------------------------
+WARNING  doxagent.message_bus_v2.storage_lane:storage_lane.py:147 bus_storage_slow operation=MessageBusV2Service._accept_message elapsed_ms=157 wait_ms=0 phases={'begin_wait_ms': 0.0, 'transaction_ms': 30.0, 'commit_ms': 31.0, 'sql_execute_ms': 94.0, 'sql_statements': 56, 'commits': 4}
+______ test_json_function_updates_capture_text_columns_as_text[payload] _______
+tests\v2_backend\test_json_subtype_receipts.py:56: in test_json_function_updates_capture_text_columns_as_text
+    db.execute(f"UPDATE runtime_v2_cases SET {column}=json_set({column},'$.value',1)")
+E   sqlite3.OperationalError: no such column: NEW.payload_json
+_____ test_json_function_updates_capture_text_columns_as_text[data_json] ______
+tests\v2_backend\test_json_subtype_receipts.py:56: in test_json_function_updates_capture_text_columns_as_text
+    db.execute(f"UPDATE runtime_v2_cases SET {column}=json_set({column},'$.value',1)")
+E   sqlite3.OperationalError: no such column: NEW.payload_json
+_______ test_json_function_updates_capture_text_columns_as_text[inputs] _______
+tests\v2_backend\test_json_subtype_receipts.py:56: in test_json_function_updates_capture_text_columns_as_text
+    db.execute(f"UPDATE runtime_v2_cases SET {column}=json_set({column},'$.value',1)")
+E   sqlite3.OperationalError: no such column: NEW.payload_json
+______ test_json_function_updates_capture_text_columns_as_text[receipt] _______
+tests\v2_backend\test_json_subtype_receipts.py:56: in test_json_function_updates_capture_text_columns_as_text
+    db.execute(f"UPDATE runtime_v2_cases SET {column}=json_set({column},'$.value',1)")
+E   sqlite3.OperationalError: no such column: NEW.payload_json
+_______ test_new_ticker_mode_capabilities_use_binding_and_live_workers ________
+tests\v2_backend\test_production_capabilities.py:27: in test_new_ticker_mode_capabilities_use_binding_and_live_workers
+    ExecutionProfile(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ExecutionProfile
+E   account_mode
+E     Extra inputs are not permitted [type=extra_forbidden, input_value='PAPER', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden
+___________ test_projector_does_not_sleep_between_productive_ticks ____________
+tests\v2_backend\test_projection_freshness.py:144: in test_projector_does_not_sleep_between_productive_ticks
+    cli.main()
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\v2_read\cli.py:310: in main
+    store.ensure_wal()
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\v2_read\repository.py:194: in ensure_wal
+    with closing(sqlite3.connect(self.path.as_uri()+'?mode=rw', uri=True, timeout=2)) as db:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: unable to open database file
+____ test_acknowledgement_noop_is_coalesced_but_progress_and_gaps_are_not _____
+tests\v2_backend\test_projection_freshness.py:198: in test_acknowledgement_noop_is_coalesced_but_progress_and_gaps_are_not
+    assert len(calls)==first+1
+E   assert 0 == (0 + 1)
+E    +  where 0 = len([])
+_____________________ test_full_recovers_in_same_cli_loop _____________________
+tests\v2_backend\test_projection_recovery.py:54: in test_full_recovers_in_same_cli_loop
+    with pytest.raises(SystemExit):cli.main()
+                                   ^^^^^^^^^^
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\v2_read\cli.py:310: in main
+    store.ensure_wal()
+C:\Users\WEIXUA~1\AppData\Local\Temp\dox235-baseline-o2iz4edd\src\doxagent\v2_read\repository.py:194: in ensure_wal
+    with closing(sqlite3.connect(self.path.as_uri()+'?mode=rw', uri=True, timeout=2)) as db:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: unable to open database file
+=========================== short test summary info ===========================
+FAILED tests/v2_backend/test_bindings.py::test_binding_cas_secret_preservation_and_atomic_buffer_delete
+FAILED tests/v2_backend/test_json_subtype_receipts.py::test_json_function_updates_capture_text_columns_as_text[payload]
+FAILED tests/v2_backend/test_json_subtype_receipts.py::test_json_function_updates_capture_text_columns_as_text[data_json]
+FAILED tests/v2_backend/test_json_subtype_receipts.py::test_json_function_updates_capture_text_columns_as_text[inputs]
+FAILED tests/v2_backend/test_json_subtype_receipts.py::test_json_function_updates_capture_text_columns_as_text[receipt]
+FAILED tests/v2_backend/test_production_capabilities.py::test_new_ticker_mode_capabilities_use_binding_and_live_workers
+FAILED tests/v2_backend/test_projection_freshness.py::test_projector_does_not_sleep_between_productive_ticks
+FAILED tests/v2_backend/test_projection_freshness.py::test_acknowledgement_noop_is_coalesced_but_progress_and_gaps_are_not
+FAILED tests/v2_backend/test_projection_recovery.py::test_full_recovers_in_same_cli_loop
+9 failed, 1 passed in 12.33s
