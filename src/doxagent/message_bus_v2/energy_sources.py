@@ -288,7 +288,7 @@ class EnergyHttp:
         csrc = urlsplit(url).hostname == "csrc.nist.gov"
         if csrc:
             from dataclasses import replace
-            spec = replace(spec, route="us-standard-5")
+            spec = replace(spec, route="direct")
         # Public egress occasionally returns a TLS/socket failure or an empty 200.
         # Retry the same cheap route once; HTTP refusals and challenge pages back off.
         for attempt in range(2):

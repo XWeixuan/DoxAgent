@@ -83,6 +83,23 @@ async def test_edocs_timeout_is_explicit_other_publishers_keep_their_default():
         await h.close()
 
 
+async def test_csrc_uses_verified_direct_get_other_nist_pages_keep_sg_post():
+    from unittest.mock import AsyncMock
+    from doxagent.message_bus_v2.energy_sources import EnergyHttp, SOURCES as ENERGY
+    transport = SimpleNamespace(fetch=AsyncMock(return_value=SimpleNamespace(status=200, text='valid')))
+    h = EnergyHttp(transport)
+    spec = ENERGY['nist_news']
+    try:
+        await h.fetch(spec.urls[2], spec)
+        assert transport.fetch.call_args.args[1].route == 'direct'
+        assert transport.fetch.call_args.kwargs.get('method', 'GET') == 'GET'
+        await h.fetch(spec.urls[0], spec)
+        assert transport.fetch.call_args.args[1].route == 'sg-standard-1'
+        assert transport.fetch.call_args.kwargs['method'] == 'POST'
+    finally:
+        await h.close()
+
+
 async def test_nist_merges_public_work_preserves_ticker_fanout_and_retires_old_members(tmp_path):
     from tests.test_message_collection_plane import setup_plane
     from doxagent.message_bus_v2.collection_plane.config import Configuration

@@ -141,7 +141,7 @@ def test_sealsq_and_nist_pqc_dates():
     assert len(rows) == 12
     assert rows[0].publication_time_basis == "DATE"
     rows = parse_nist(
-        ENERGY["nist_news"], (FIX / "nist-us.html").read_text(), ENERGY["nist_news"].urls[-1], NOW
+        ENERGY["nist_news"], (FIX / "nist-us.html").read_text(encoding="utf8"), ENERGY["nist_news"].urls[-1], NOW
     )
     assert rows and rows[0].publication_time_basis == "DATE"
     assert "/News/2026/" in rows[0].url
