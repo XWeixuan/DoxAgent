@@ -61,7 +61,15 @@ async def test_denied_exit_switches_next_poll_without_chrome_or_retry_burst():
         session.status=200
         third=await adapter.poll(context(now=context().requested_at+timedelta(seconds=301),checkpoint=second.next_checkpoint))
         assert not third.failures
-        assert third.acquisition_metadata['barrons_observation']['route']==ROUTES[0]
+        # Expiry permits reuse when needed; it must not abandon a working exit
+        # just to retry a previously flapping primary for every ticker.
+        assert third.acquisition_metadata['barrons_observation']['route']==ROUTES[1]
+        assert third.next_checkpoint['barrons_active_route']==ROUTES[1]
+        cp=third.next_checkpoint
+        cp['barrons_ticker_routes'][ROUTES[1]]={'retry_at':context().requested_at.timestamp()+900}
+        fourth=await adapter.poll(context(now=context().requested_at+timedelta(seconds=321),checkpoint=cp))
+        assert not fourth.failures
+        assert fourth.acquisition_metadata['barrons_observation']['route']==ROUTES[0]
     finally:
         await adapter.close()
 

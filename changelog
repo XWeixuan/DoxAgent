@@ -3824,3 +3824,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 Barrons复发修复A批：正式ticker出口采用确定性散列顺序，新增或停用其他ticker不再迁移已有出口；真实403/429复用检查点记录至少300秒冷却并尊重更长Retry-After，后续计划轮询换可用出口，避免已拒绝出口继续占Chrome或同轮多出口重试。复查JP已自然恢复，保留三个现有出口、三频道和20秒周期；定向及精益Collector回归59项通过。
 
 2026-12-07 Barrons A批生产观察纠偏：首版19 ticker散列偏向DE且共享出口冷却扩大局部403影响；改为ticker检查点独立冷却并采用命名空间散列主路由，当前实际分配8/7/4。新增跨ticker隔离与当前负载分布回归，相关24项通过；同一批继续验证，不推进后续批次。MarketWatch现有专属Profile已通过真实稿FULL认证，无需新登录或增身份。
+
+2026-12-07 Barrons A批稳定性收尾：已成功接替的HTTP出口写入原ticker检查点并继续使用；冷却到期仅使旧出口恢复候选资格，不强制19 ticker周期性返回抖动出口。保留20秒与三频道、不加探测请求；覆盖冷却到期不抛弃健康出口及原出口按需恢复回归，相关24项通过。

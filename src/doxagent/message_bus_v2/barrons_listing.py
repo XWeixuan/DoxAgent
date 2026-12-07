@@ -40,7 +40,8 @@ async def poll(adapter, context, url):
     checkpoint.pop('barrons_route_health', None)
     health={r:(checkpoint.get('barrons_ticker_routes', {}).get(r, {}).get('retry_at') or 0) for r in routes}
     available=[r for r in routes if health.get(r, 0)<=now]
-    route=next(iter(available), route)
+    active=checkpoint.get('barrons_active_route')
+    route=active if active in available else next(iter(available), route)
     checkpoint['barrons_ticker_routes']={r:{'retry_at':health.get(r, 0)} for r in routes}
     all_messages, failures, validated = [], [], []
     observation={'route':route,'channels':{},'http_completed':0,'browser_attempted':0,'browser_completed':0,'fallback_budget_exhausted':0}
@@ -114,6 +115,8 @@ async def poll(adapter, context, url):
         checkpoint=proposed
         all_messages.extend(rows)
         validated.extend(ids)
+    if not failures:
+        checkpoint['barrons_active_route']=route
     return PollResult(messages=all_messages,failures=failures,next_checkpoint=checkpoint,
         window_done=not failures,window_coverage='PARTIAL' if failures else 'COMPLETE',
         acquisition_metadata={'listing_variant':'barrons','validated_request_ids':validated,'barrons_observation':observation})
