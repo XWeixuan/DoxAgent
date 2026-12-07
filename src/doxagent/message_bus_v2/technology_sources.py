@@ -328,7 +328,7 @@ class TechnologyHttp:
                        result.body, result.headers,
                        request_started_at=physical_request_started_at(result))
 
-    async def fetch(self, url, spec, *, headers=None, method="GET", json_body=None, form_body=None, binary=False):
+    async def fetch(self, url, spec, *, headers=None, method="GET", json_body=None, form_body=None, binary=False, timeout_seconds=None):
         if form_body is not None and spec.transport != "curl":
             raise ValueError("technology_form_requires_curl_transport")
         if spec.transport == "browser":
@@ -338,7 +338,7 @@ class TechnologyHttp:
         from .schema import utc_now
         from .storage_lane import StorageLane
 
-        async with network_timeout(15):
+        async with network_timeout(timeout_seconds or 15):
             for _ in range(4):
                 if not spec.accepts(url):
                     raise ValueError("technology_redirect_host_not_approved")
@@ -372,6 +372,7 @@ class TechnologyHttp:
                             (spec.domain, spec.route), method, url,
                             proxy=HTTP_EGRESSES[spec.route], headers=headers or None,
                             allow_redirects=False, content_callback=receive,
+                            **({"timeout": timeout_seconds} if timeout_seconds is not None else {}),
                             **({"json": json_body} if json_body is not None else {}),
                             **({"data": form_body} if form_body is not None else {}))
                     except Exception:

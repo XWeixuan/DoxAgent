@@ -20,6 +20,11 @@ async def fierce_headers(http, spec):
 
 
 async def fetch_listing(adapter, recipe, spec, headers, context):
+    if recipe.parser == "space_fcc_edocs":
+        # Native full-text search has measured >12s first-byte latency. Give
+        # one request its 20s budget instead of starting a duplicate search.
+        return await adapter.http.fetch(recipe.url, spec, headers=headers,
+                                        method=recipe.method, timeout_seconds=20)
     if recipe.parser == "space_fierce":
         headers = {**headers, **await fierce_headers(adapter.http, spec)}
     if recipe.parser.startswith("space_fcc_") and recipe.parser != "space_fcc_edocs":

@@ -57,10 +57,30 @@ def test_edocs_empty_results_requires_the_actual_query_criterion():
 async def test_edocs_fetch_uses_html_without_affecting_ecfs_json():
     from doxagent.message_bus_v2.space_http import fetch_listing
     from unittest.mock import AsyncMock
-    adapter = SimpleNamespace(_fetch=AsyncMock(return_value='capture'))
+    adapter = SimpleNamespace(_fetch=AsyncMock(), http=SimpleNamespace(fetch=AsyncMock(return_value='capture')))
     r = recipe()
     await fetch_listing(adapter, r, SOURCES['fcc_space_filings'], {'Cache-Control': 'no-cache'}, None)
-    assert 'Accept' not in adapter._fetch.call_args.kwargs['headers']
+    assert 'Accept' not in adapter.http.fetch.call_args.kwargs['headers']
+    assert adapter.http.fetch.call_args.kwargs['timeout_seconds'] == 20
+    adapter.http.fetch.assert_awaited_once()
+    adapter._fetch.assert_not_awaited()
+
+
+async def test_edocs_timeout_is_explicit_other_publishers_keep_their_default():
+    from unittest.mock import AsyncMock
+    from doxagent.message_bus_v2.technology_sources import TechnologyHttp, TechnologySource
+    h = TechnologyHttp()
+    response = SimpleNamespace(status_code=200, headers={})
+    request = AsyncMock(return_value=response)
+    h.clients = SimpleNamespace(request=request, close=AsyncMock())
+    spec = TechnologySource('probe', 'Probe', 'example.com', ('https://example.com/',), ())
+    try:
+        await h.fetch(spec.urls[0], spec)
+        assert 'timeout' not in request.call_args.kwargs
+        await h.fetch(spec.urls[0], spec, timeout_seconds=20)
+        assert request.call_args.kwargs['timeout'] == 20
+    finally:
+        await h.close()
 
 
 async def test_nist_merges_public_work_preserves_ticker_fanout_and_retires_old_members(tmp_path):
