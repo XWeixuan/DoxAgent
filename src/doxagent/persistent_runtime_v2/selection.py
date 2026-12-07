@@ -66,7 +66,8 @@ class WeekendSelection:
                 self.journal.set("candidates", prior["candidate_id"], candidate)
                 return dict(prior)
         if candidates and self.runtime.input_snapshot_loader:
-            current = self.runtime.input_snapshot_loader(task["ticker"])
+            loader=self.runtime.input_snapshot_loader
+            current = getattr(loader,"public_pin",loader)(task["ticker"])
             if current and any(c.get("trade", {}).get("running_mode", "FULL") != current.running_mode for c in candidates):
                 raise ValueError("selection running mode changed")
         day = date.fromisoformat(task["inputs"]["day"])
@@ -81,7 +82,7 @@ class WeekendSelection:
             payload = task["receipt"].get("judgment_inputs")
             if payload is None:
                 loader = self.runtime.input_snapshot_loader
-                active = loader(task["ticker"])
+                active = None
                 if snapshot.get('active'):
                     from doxagent.event_library.provider import KnownEventIndexSnapshot
                     from .providers import RuntimeInputSnapshot
@@ -90,6 +91,8 @@ class WeekendSelection:
                     data['index'] = KnownEventIndexSnapshot.model_validate(data['index'])
                     data['projection'] = parse_runtime_projection(data['projection']) if data.get('projection') else None
                     active = RuntimeInputSnapshot(**data)
+                else:
+                    active = loader(task["ticker"])
                 if active is None or active.index is None or (active.running_mode is RunningMode.FULL and active.projection is None):
                     raise ValueError("no usable bundle for final selection")
                 case = self.runtime.repository.get_case(candidates[0]["case_id"])

@@ -1,14 +1,60 @@
 """Small time-bound producers; no model batches or source-completion barriers."""
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime
+from functools import cache
 
 from doxagent.market_clock import MarketClock
 from doxagent.semantic_clock import EASTERN
 
 
+_round = ContextVar('runtime_market_round', default=None)
+
+
+def market_clock(owner):
+    current=_round.get()
+    if current is not None and current[0] is owner:
+        return current[2]
+    return _fresh_market(owner)
+
+
+def _fresh_market(owner):
+    snapshot=getattr(owner.calendar,'snapshot',None)
+    return MarketClock(snapshot() if snapshot else owner.calendar)
+
+
+@contextmanager
+def market_round(owner, at):
+    # Caller-owned results live only for this scheduling round; next round reads
+    # fresh overrides. ContextVar isolates ingress, recovery and callback threads.
+    if getattr(owner,'calendar',None) is None:
+        yield
+        return
+    try:
+        market=_fresh_market(owner)
+    except Exception:
+        # Preserve per-ticker error handling and dispatch of already-owned work.
+        yield
+        return
+    for name in ('window','trading_date','closed_cycle','maintenance_period'):
+        setattr(market,name,cache(getattr(market,name)))
+    token=_round.set((owner,at,market))
+    try:yield
+    finally:
+        _round.reset(token)
+        for name in ('window','trading_date','closed_cycle','maintenance_period'):
+            getattr(market,name).cache_clear()
+            delattr(market,name)
+
+
+def round_time(owner):
+    current=_round.get()
+    return current[1] if current is not None and current[0] is owner else owner.journal.clock()
+
+
 def reconcile(owner, ticker, at):
-    snapshot = getattr(owner.calendar, 'snapshot', None)
-    market = MarketClock(snapshot() if snapshot else owner.calendar)
+    market = market_clock(owner)
     state = owner.journal.get("schedule235", ticker)
     previous = datetime.fromisoformat(state["checked_at"]) if state else at
     # The initial period starts at its true boundary; no completed old cycles
@@ -88,8 +134,7 @@ def reconcile(owner, ticker, at):
 def filter_stream(owner, ticker, items, at, *, head=None):
     if not owner.uses_235(ticker):
         return items
-    snapshot = getattr(owner.calendar, 'snapshot', None)
-    cycle = MarketClock(snapshot() if snapshot else owner.calendar).closed_cycle(at)
+    cycle = market_clock(owner).closed_cycle(at)
     if not cycle or at >= cycle.continuous_at:
         return items
     cutoff = cycle.release_at(at)

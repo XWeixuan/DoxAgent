@@ -84,7 +84,8 @@ class RuntimeCoordinator:
         if cached and perf_counter() < cached[0]:
             return cached[1]
         loader = getattr(self.runtime, 'input_snapshot_loader', None)
-        value = loader(ticker) if loader else None
+        identity = getattr(loader,'public_pin',loader)
+        value = identity(ticker) if identity else None
         light = value is not None and str(value.running_mode) == 'LIGHTWEIGHT'
         modes[ticker] = (perf_counter() + 30, light)
         return light
@@ -94,10 +95,11 @@ class RuntimeCoordinator:
         return filter_stream(self, ticker, items, at, head=head)
 
     def mode(self, ticker: str, now: datetime | None = None) -> tuple[str, str | None]:
-        at = now or self.journal.clock()
+        from .schedule235 import round_time
+        at = now or round_time(self)
         if self.uses_235(ticker):
-            from doxagent.market_clock import MarketClock
-            cycle = MarketClock(self.calendar).closed_cycle(at)
+            from .schedule235 import market_clock
+            cycle = market_clock(self).closed_cycle(at)
             return ('CLOSED', cycle.identity) if cycle else ('REALTIME', None)
         day = semantic_day(at)
         cycle = self.calendar.closed_cycle(day)
@@ -109,7 +111,8 @@ class RuntimeCoordinator:
         return "REALTIME", None
 
     def reconcile(self, ticker: str, now: datetime | None = None) -> None:
-        at = now or self.journal.clock()
+        from .schedule235 import round_time
+        at = now or round_time(self)
         if self.uses_235(ticker):
             from .schedule235 import reconcile
             from .legacy235 import migrate
@@ -339,8 +342,8 @@ class RuntimeCoordinator:
     def _case_task_inputs(self, source, stream_offset, at):
         ticker = source.snapshot.ticker
         if self.uses_235(ticker):
-            from doxagent.market_clock import MarketClock
-            market = MarketClock(self.calendar)
+            from .schedule235 import market_clock
+            market = market_clock(self)
             context = source.admission_context
             origin = (context.observed_at if context else None) or source.message_bus_event_time
             if context and context.mode == 'CLOSED_SWEEP':
@@ -660,7 +663,8 @@ class RuntimeCoordinator:
     def _freeze_selection(self, task: dict[str, Any]) -> None:
         if task["due_at"] > self.journal.clock().isoformat():
             return
-        if self.journal.get("selection_snapshot", task["id"]) is None:
+        frozen=self.journal.get("selection_snapshot", task["id"])
+        if frozen is None or (task["inputs"].get("closed235") and frozen["candidate_ids"] and not frozen.get("active")):
             if task['inputs'].get('closed235'):
                 self._freeze_selection235(task)
                 return
@@ -689,51 +693,54 @@ class RuntimeCoordinator:
         import json
         from dataclasses import asdict
 
-        active = self.runtime.input_snapshot_loader(task['ticker'])
-        if active is None or active.index is None:
-            raise ValueError('Selection active inputs unavailable')
-        pin = asdict(active)
-        pin['index'] = active.index.model_dump(mode='json')
-        pin['projection'] = active.projection.model_dump(mode='json') if active.projection else None
-        cutoff = task['inputs']['freeze_at']
-        from .daily_index import fact_content, frozen_fact_contents
-        contents = frozen_fact_contents(self.runtime.known_events, task['ticker'],
-                         active.event_library_root, active.index.version)
-        from .fact_periods import visible_pending
-        pending = visible_pending(self.runtime.repository, self.journal, task['ticker'],
-                                  datetime.fromisoformat(cutoff))
-        provisional = [v.model_dump(mode='json') for v in pending
-                       if v.created_at < datetime.fromisoformat(cutoff)
-                       and fact_content(v.candidate) not in contents]
-        # A concurrent O2 activation must be observed with its new Reference.
-        current = self.runtime.input_snapshot_loader(task['ticker'])
-        if current and current.activation_revision_id != active.activation_revision_id:
-            return self._freeze_selection235(task)
+        cutoff=task['inputs']['freeze_at']
+        # Freeze membership before research preparation; resume never admits late IDs.
         with self.journal.transaction() as db:
-            old = db.execute("SELECT 1 FROM runtime_values WHERE namespace='selection_snapshot' AND key=?",
-                             (task['id'],)).fetchone()
-            if old:
-                return
-            candidates = [json.loads(row[0]) for row in db.execute(
-                "SELECT payload FROM runtime_values WHERE namespace='candidates' "
-                "AND json_extract(payload,'$.ticker')=? "
-                "AND json_extract(payload,'$.closed_cycle_id')=? "
-                "AND json_extract(payload,'$.status')='PENDING' "
-                "AND json_extract(payload,'$.origin_trade_eligible')=1 "
-                "AND json_extract(payload,'$.created_at')<? ORDER BY key",
-                (task['ticker'], task['inputs']['closed_cycle_id'], cutoff))]
-            realtime = [json.loads(row[0]) for row in db.execute(
+            row=db.execute("SELECT payload FROM runtime_values WHERE namespace='selection_snapshot' AND key=?",(task['id'],)).fetchone()
+            if row:
+                frozen=json.loads(row[0])
+            else:
+                candidates=[json.loads(row[0]) for row in db.execute(
+                    "SELECT payload FROM runtime_values WHERE namespace='candidates' "
+                    "AND json_extract(payload,'$.ticker')=? AND json_extract(payload,'$.closed_cycle_id')=? "
+                    "AND json_extract(payload,'$.status')='PENDING' AND json_extract(payload,'$.origin_trade_eligible')=1 "
+                    "AND json_extract(payload,'$.created_at')<? ORDER BY key",
+                    (task['ticker'],task['inputs']['closed_cycle_id'],cutoff))]
+                frozen=dict(candidate_ids=[c['candidate_id'] for c in candidates],hash=digest(candidates),cutoff=cutoff)
+                db.execute("INSERT INTO runtime_values VALUES('selection_snapshot',?,?)",(task['id'],encode(frozen)))
+        if not frozen['candidate_ids'] or frozen.get('active'):
+            return
+        loader=self.runtime.input_snapshot_loader
+        identity=getattr(loader,'identity_pin',None) or getattr(loader,'public_pin',loader)
+        while True:
+            active=loader(task['ticker'])
+            if active is None or active.index is None:
+                raise ValueError('Selection active inputs unavailable')
+            pin=asdict(active)
+            pin['index']=active.index.model_dump(mode='json')
+            pin['projection']=active.projection.model_dump(mode='json') if active.projection else None
+            from .daily_index import fact_content,frozen_fact_contents
+            contents=frozen_fact_contents(self.runtime.known_events,task['ticker'],active.event_library_root,active.index.version)
+            from .fact_periods import visible_pending
+            pending=visible_pending(self.runtime.repository,self.journal,task['ticker'],datetime.fromisoformat(cutoff))
+            provisional=[v.model_dump(mode='json') for v in pending if v.created_at<datetime.fromisoformat(cutoff)
+                         and fact_content(v.candidate) not in contents]
+            current=identity(task['ticker'])
+            if current and current.activation_revision_id==active.activation_revision_id:
+                break
+        with self.journal.transaction() as db:
+            row=db.execute("SELECT payload FROM runtime_values WHERE namespace='selection_snapshot' AND key=?",(task['id'],)).fetchone()
+            saved=json.loads(row[0])
+            if saved.get('active'):return
+            realtime=[json.loads(row[0]) for row in db.execute(
                 "SELECT payload FROM runtime_values INDEXED BY runtime_values_output_cohort "
                 "WHERE namespace='trade_intents' AND json_extract(payload,'$.ticker')=? "
                 "AND COALESCE(json_extract(payload,'$.market_trade_date'),json_extract(payload,'$.release_semantic_day'))=? "
-                "AND json_extract(payload,'$.decision_created_at')<? ORDER BY key",
-                (task['ticker'], task['inputs']['day'], cutoff))]
-            execution_row = db.execute("SELECT payload FROM runtime_values WHERE namespace='execution' AND key='active'").fetchone()
-            db.execute("INSERT INTO runtime_values VALUES('selection_snapshot',?,?)",
-                       (task['id'], encode(dict(candidate_ids=[c['candidate_id'] for c in candidates],
-                        hash=digest(candidates), cutoff=cutoff, active=pin,
-                        provisional=provisional, realtime_outputs=realtime,
-                        execution=json.loads(execution_row[0]) if execution_row else None))))
+                "AND json_extract(payload,'$.decision_created_at')<? ORDER BY key",(task['ticker'],task['inputs']['day'],cutoff))]
+            execution=db.execute("SELECT payload FROM runtime_values WHERE namespace='execution' AND key='active'").fetchone()
+            saved.update(active=pin,provisional=provisional,realtime_outputs=realtime,
+                         execution=json.loads(execution[0]) if execution else None)
+            db.execute("UPDATE runtime_values SET payload=? WHERE namespace='selection_snapshot' AND key=?",(encode(saved),task['id']))
 
     def _waiting_final_maintenance(self, task: dict[str, Any]) -> bool:
         sweep = self.journal.get_task(task["inputs"]["sweep_id"])
