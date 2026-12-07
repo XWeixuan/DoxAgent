@@ -1,0 +1,78 @@
+{
+  "at": "2026-12-07T15:04:16.358271+00:00",
+  "roles": {
+    "v2-message-collector": {
+      "image": "sha256:19f4e6b8d10fff880baec78072575df6ceef5e23e4867596406097356036f61a",
+      "owner_matches": true,
+      "files_checked": 9,
+      "started_at": "2026-12-07T14:44:49.841655215Z"
+    },
+    "v2-content-enrichment": {
+      "image": "sha256:bae9a81284a8ac20dcabfdf0de6ba3afea8ff0a997acacf0b40cbe4e85065abd",
+      "owner_matches": true,
+      "files_checked": 2,
+      "started_at": "2026-12-07T14:16:47.050419077Z"
+    }
+  },
+  "configuration": {
+    "spglobal_metals_mining": {
+      "version": 2,
+      "enabled": false,
+      "mode": "by_distribution",
+      "enabled_bindings": 0,
+      "max_concurrency": 2,
+      "intervals": []
+    },
+    "barrons_ticker_news": {
+      "version": 11,
+      "enabled": true,
+      "mode": "by_ticker",
+      "enabled_bindings": 20,
+      "max_concurrency": 4,
+      "intervals": [
+        20
+      ],
+      "routes": [
+        "sg-standard-1",
+        "de-standard-1",
+        "tr-standard-1"
+      ]
+    },
+    "ionq_nautilus_rss": {
+      "version": 3,
+      "enabled": true,
+      "mode": "by_ticker",
+      "enabled_bindings": 1,
+      "max_concurrency": 1,
+      "intervals": [
+        20
+      ],
+      "binding_routes": [
+        [
+          "sg-standard-1"
+        ]
+      ]
+    },
+    "fcc_space_filings": {
+      "version": 2,
+      "enabled": true,
+      "mode": "by_ticker",
+      "enabled_bindings": 2,
+      "max_concurrency": 3,
+      "intervals": [
+        20
+      ]
+    },
+    "nist_news": {
+      "version": 4,
+      "enabled": true,
+      "mode": "by_ticker",
+      "enabled_bindings": 4,
+      "max_concurrency": 2,
+      "intervals": [
+        20
+      ]
+    },
+    "configured_ordinary_http_capacity": 24
+  }
+}

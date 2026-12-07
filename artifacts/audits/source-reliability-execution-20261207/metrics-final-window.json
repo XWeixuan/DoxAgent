@@ -1,0 +1,139 @@
+{
+  "from": "2026-12-07T14:47:46.630698+00:00",
+  "until": "2026-12-07T15:20:04.539613+00:00",
+  "seconds": 1937.909,
+  "delta": [
+    {
+      "source": "barrons_ticker_news",
+      "cycles": 1834,
+      "requests": 5502,
+      "refreshes": 1834,
+      "failures": 0,
+      "deferred": 0,
+      "latency_ms": 26848795,
+      "attempt_interval_estimate": 21.133140676117776,
+      "mean_cycle_ms": 14639.47382769902
+    },
+    {
+      "source": "ctee_semiconductor",
+      "cycles": 33,
+      "requests": 61,
+      "refreshes": 30,
+      "failures": 2,
+      "deferred": 1,
+      "latency_ms": 32968,
+      "attempt_interval_estimate": 58.724515151515156,
+      "mean_cycle_ms": 999.030303030303
+    },
+    {
+      "source": "eu_council_space",
+      "cycles": 97,
+      "requests": 194,
+      "refreshes": 0,
+      "failures": 97,
+      "deferred": 0,
+      "latency_ms": 291112,
+      "attempt_interval_estimate": 19.978443298969072,
+      "mean_cycle_ms": 3001.1546391752577
+    },
+    {
+      "source": "fcc_space_filings",
+      "cycles": 1106,
+      "requests": 1307,
+      "refreshes": 1074,
+      "failures": 32,
+      "deferred": 0,
+      "latency_ms": 6958868,
+      "attempt_interval_estimate": 21.02613743218807,
+      "mean_cycle_ms": 6291.9240506329115
+    },
+    {
+      "source": "google_news_search_rss",
+      "cycles": 2318,
+      "requests": 2318,
+      "refreshes": 2259,
+      "failures": 59,
+      "deferred": 0,
+      "latency_ms": 2426835,
+      "attempt_interval_estimate": null,
+      "mean_cycle_ms": 1046.9521138912855
+    },
+    {
+      "source": "ionq_nautilus_rss",
+      "cycles": 98,
+      "requests": 98,
+      "refreshes": 98,
+      "failures": 0,
+      "deferred": 0,
+      "latency_ms": 105368,
+      "attempt_interval_estimate": 19.774581632653064,
+      "mean_cycle_ms": 1075.1836734693877
+    },
+    {
+      "source": "nist_news",
+      "cycles": 293,
+      "requests": 326,
+      "refreshes": 214,
+      "failures": 79,
+      "deferred": 0,
+      "latency_ms": 993476,
+      "attempt_interval_estimate": 19.84207167235495,
+      "mean_cycle_ms": 3390.703071672355
+    },
+    {
+      "source": "spglobal_metals_mining",
+      "cycles": 0,
+      "requests": 0,
+      "refreshes": 0,
+      "failures": 0,
+      "deferred": 0,
+      "latency_ms": 0,
+      "attempt_interval_estimate": null,
+      "mean_cycle_ms": null
+    },
+    {
+      "source": "technews_hardware",
+      "cycles": 195,
+      "requests": 390,
+      "refreshes": 195,
+      "failures": 0,
+      "deferred": 0,
+      "latency_ms": 552931,
+      "attempt_interval_estimate": 19.875989743589745,
+      "mean_cycle_ms": 2835.5435897435896
+    },
+    {
+      "source": "telecoms_satellite",
+      "cycles": 97,
+      "requests": 97,
+      "refreshes": 0,
+      "failures": 97,
+      "deferred": 0,
+      "latency_ms": 150307,
+      "attempt_interval_estimate": 19.978443298969072,
+      "mean_cycle_ms": 1549.5567010309278
+    },
+    {
+      "source": "via_satellite",
+      "cycles": 293,
+      "requests": 293,
+      "refreshes": 19,
+      "failures": 274,
+      "deferred": 0,
+      "latency_ms": 326674,
+      "attempt_interval_estimate": 19.84207167235495,
+      "mean_cycle_ms": 1114.9283276450512
+    },
+    {
+      "source": "wisekey_press_releases",
+      "cycles": 98,
+      "requests": 99,
+      "refreshes": 97,
+      "failures": 1,
+      "deferred": 0,
+      "latency_ms": 235701,
+      "attempt_interval_estimate": 19.774581632653064,
+      "mean_cycle_ms": 2405.112244897959
+    }
+  ]
+}

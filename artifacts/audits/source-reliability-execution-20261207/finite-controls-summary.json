@@ -1,0 +1,27 @@
+{
+  "note": "Summary of finite tool observations, not a substitute for continuous production counters. Times are UTC.",
+  "technews": {"production_adapter_items": [44, 40], "supplement_pending": [false, false], "body_outcome": "FULL", "body_chars": 918},
+  "nautilus": {"rss_items": 10, "route": "sg-standard-1", "formal_pipeline": "body_v2.2", "body_outcome": "FULL", "body_chars": 11983},
+  "fcc": {"native_fixture_queries": ["Rocket Lab", "Iridium"], "items_each": 10, "body_outcome": "FULL", "body_chars": 15244, "pdf_chars": 15125, "successful_search_transport_ms": 17348, "short_api_admission_ms_before": [7182, 7808, 15048, 16325, 8331, 15566, 23623, 15421], "short_api_admission_ms_after": [1311, 520, 828, 1364, 756, 615, 1434, 2402]},
+  "nist_direct_candidate": {
+    "initial_successes": [
+      {"status": 200, "items": 18, "elapsed_ms": 8742},
+      {"at": "2026-12-07T13:56:20.204434+00:00", "status": 200, "items": 18, "elapsed_ms": 5821},
+      {"at": "2026-12-07T13:56:44.382918+00:00", "status": 200, "items": 18, "elapsed_ms": 4168},
+      {"at": "2026-12-07T13:57:11.227810+00:00", "status": 200, "items": 18, "elapsed_ms": 6839}
+    ],
+    "full_adapter_paired_controls": [
+      {"at": "2026-12-07T14:12:51.521389+00:00", "client": "persistent", "result": "HTTP 503", "elapsed_ms": 10928},
+      {"at": "2026-12-07T14:13:07.727843+00:00", "client": "fresh", "result": "TimeoutError", "elapsed_ms": 16205},
+      {"at": "2026-12-07T14:13:36.388896+00:00", "client": "persistent", "result": "HTTP 503", "elapsed_ms": 8659},
+      {"at": "2026-12-07T14:13:37.916554+00:00", "client": "fresh", "result": "HTTP 503", "elapsed_ms": 1528},
+      {"at": "2026-12-07T14:14:05.419261+00:00", "client": "persistent", "result": "HTTP 503", "elapsed_ms": 7499},
+      {"at": "2026-12-07T14:14:14.078989+00:00", "client": "fresh", "result": "HTTP 503", "elapsed_ms": 8660}
+    ],
+    "single_body_canary": {"outcome": "FULL", "chars": 1078, "accepted_as_restored": false},
+    "decision": "Direct candidate reverted; retain physical work coalescing and explicit CSRC errors. Fresh clients do not prove a connection-pool remedy."
+  },
+  "eu_council": {"regression_space_items": 3, "production_rss_fallback_available": true, "primary_http": 403, "accepted_as_full_recovery": false},
+  "telecoms": {"normal_page": "TLS error", "native_satellite_data": "HTTP 403 Cloudflare challenge", "accepted_as_restored": false},
+  "marketwatch": {"normal_body_result": "subscription_required", "user_login_status": "unavailable for now", "accepted_as_restored": false}
+}

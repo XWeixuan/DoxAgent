@@ -3834,11 +3834,21 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 Barrons A批有界节奏验证：通过现有SchedulerGroupLimiter/joint admission为每个HTTP出口设置至少1秒发送间隔，并同时保留父源4槽和共享24槽约束；无新常驻服务或请求。生产安排仅该源5分钟静默窗口，控制面版本9→10暂停、host一次性脚本finally按CAS恢复，其他源不受影响；用于验证干净基线后的三出口分摊，未将403武断定义为已证实限流。新增真实并发间隔/容量归还测试通过。
 
 2026-12-07 Barrons A批正式观察通过：20:05:32–20:36:06的30分34秒内1754轮/5262频道请求，新增失败及延后均0，19 ticker三频道有效，聚合间隔约19.9秒；正常原站BODY FULL6096字符，MarketWatch单独保留用户暂无法登录的订阅阻塞。B批将TechNews两列表入口及Via Satellite列表/BODY固定到已验证SG，保留其他源和正文路径；Nautilus复用既有http_routes参数，原Source schema补齐并原子更新IONQ绑定，Source版本2→3，正文v2.2 FULL11983字符无需改动。旧逐周期测试按现有schema3健康快照/小时失败计数更新。
-`n2026-12-07：Via Satellite SG 正常负载观察再次出现 Obolus 403，撤回该源列表/BODY 路由变更，保留三个分类及原 US 路径；TechNews/Nautilus 修复保留。未把单次出口成功当作稳定恢复。
-`n2026-12-07：FCC EDOCS 改用官方 search 查询与真实公告卡片/Released 日期契约，校验主体条件，PDF 副本去重，EDOCS 局部 SG；其余查询与 BODY 不变。NIST 同一公共 FEED 合并物理任务并保留四 ticker 独立交付，迁移保留旧检查点/历史；不扩槽或重试。相关回归 68 项通过，待生产观察。
-`n2026-12-07：FCC EDOCS 正式负载暴露首包超过旧 8–12 秒预算；仅此路径改为一次最多 20 秒请求，取消同轮重复搜索，其他 Publisher 默认超时不变。仍受 Collector 总截止与既有容量约束。
-`n2026-12-07：NIST CSRC 原 US 路径复发503/超时，新客户端同样失败；直连4次连续取得200/18条（含20秒节奏对照），仅将CSRC GET及其共用BODY路径固定直连，主站News/CHIPS SG只读POST不变。保留既有预算/恢复，不增加代理轮换或Chrome。修正两个既有测试的CSRC入口总数与UTF-8读取断言，77项通过后复查新增/原失败12项均通过。
-`n2026-12-07：CSRC 直连候选未通过正式负载；实际 EnergyAdapter 长驻/新客户端六次对照为五次503一次超时，不能归因旧连接池。回退该列表/BODY路由尝试至既有US GET，保留NIST公共FEED去重和真实失败提示；不宣称CSRC已恢复，不额外重试或删除入口。定向10项回归通过。
-`n2026-12-07：补齐FCC EDOCS完整调用路径预算：内层20秒曾仍被ListingAdapter外层12秒截止截断，仅此parser的外层同步20秒；其他列表默认预算不变。新增完整adapter超过通用截止仍成功的回归，相关122项通过。此次仅发布Collector public_listing.py，不重启BODY。
-`n2026-12-07：ASTS启用后FCC达12查询，实测健康API网络0.2–1.7秒却排队7–23秒；通过既有配置控制面将FCC源内并发2→3，为两条长搜索连接旁保留健康API执行能力。全局24 HTTP槽、单发布域2连接、轮询/请求总预算不变；版本CAS和私有备份后执行，不新增常驻服务或Chrome。
-`n2026-12-07：全局复核发现ASTS启用后EU Council By Ticker的RSS回退将PollContext误当SharedPollContext读取force_refresh。使用缺省False兼容该真实调用路径；完整回归验证3条Space RSS消息可交付，仍保留原HTTP403及PARTIAL覆盖，不掩盖HTTP/BODY阻塞。相关89项通过；仅发布Collector technology_sources.py。Telecoms原生.data当前仍403 Challenge，保留显式失败。
+
+2026-12-07：Via Satellite SG 正常负载观察再次出现 Obolus 403，撤回该源列表/BODY 路由变更，保留三个分类及原 US 路径；TechNews/Nautilus 修复保留。未把单次出口成功当作稳定恢复。
+
+2026-12-07：FCC EDOCS 改用官方 search 查询与真实公告卡片/Released 日期契约，校验主体条件，PDF 副本去重，EDOCS 局部 SG；其余查询与 BODY 不变。NIST 同一公共 FEED 合并物理任务并保留四 ticker 独立交付，迁移保留旧检查点/历史；不扩槽或重试。相关回归 68 项通过，待生产观察。
+
+2026-12-07：FCC EDOCS 正式负载暴露首包超过旧 8–12 秒预算；仅此路径改为一次最多 20 秒请求，取消同轮重复搜索，其他 Publisher 默认超时不变。仍受 Collector 总截止与既有容量约束。
+
+2026-12-07：NIST CSRC 原 US 路径复发503/超时，新客户端同样失败；直连4次连续取得200/18条（含20秒节奏对照），仅将CSRC GET及其共用BODY路径固定直连，主站News/CHIPS SG只读POST不变。保留既有预算/恢复，不增加代理轮换或Chrome。修正两个既有测试的CSRC入口总数与UTF-8读取断言，77项通过后复查新增/原失败12项均通过。
+
+2026-12-07：CSRC 直连候选未通过正式负载；实际 EnergyAdapter 长驻/新客户端六次对照为五次503一次超时，不能归因旧连接池。回退该列表/BODY路由尝试至既有US GET，保留NIST公共FEED去重和真实失败提示；不宣称CSRC已恢复，不额外重试或删除入口。定向10项回归通过。
+
+2026-12-07：补齐FCC EDOCS完整调用路径预算：内层20秒曾仍被ListingAdapter外层12秒截止截断，仅此parser的外层同步20秒；其他列表默认预算不变。新增完整adapter超过通用截止仍成功的回归，相关122项通过。此次仅发布Collector public_listing.py，不重启BODY。
+
+2026-12-07：ASTS启用后FCC达12查询，实测健康API网络0.2–1.7秒却排队7–23秒；通过既有配置控制面将FCC源内并发2→3，为两条长搜索连接旁保留健康API执行能力。全局24 HTTP槽、单发布域2连接、轮询/请求总预算不变；版本CAS和私有备份后执行，不新增常驻服务或Chrome。
+
+2026-12-07：全局复核发现ASTS启用后EU Council By Ticker的RSS回退将PollContext误当SharedPollContext读取force_refresh。使用缺省False兼容该真实调用路径；完整回归验证3条Space RSS消息可交付，仍保留原HTTP403及PARTIAL覆盖，不掩盖HTTP/BODY阻塞。相关89项通过；仅发布Collector technology_sources.py。Telecoms原生.data当前仍403 Challenge，保留显式失败。
+
+2026-12-07：消息源分批发布最终验收32分18秒：Barrons 20 ticker三频道1834轮/5502请求，新增失败0；TechNews/Nautilus零新增失败；FCC契约、完整20秒截止、局部3槽已发布但仍有32次上游失败。S&P禁用0绑定；NIST公共任务12→3，CSRC/Via/Telecoms/EU原HTTP及MarketWatch订阅阻塞保留。执行报告与指标证据已归档，未把短绿或历史失败清零当验收。
