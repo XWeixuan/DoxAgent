@@ -204,7 +204,7 @@ def test_weekend_maintenance_period_uses_insert_time_and_cutoff(tmp_path, monkey
             "m",
             "MU",
             "MAINTENANCE",
-            dict(period235=True, day="2026-12-04", cutoff=timer[0].isoformat()),
+            dict(period235=True, period_start=before.maintenance_period_id, day="2026-12-04", cutoff=timer[0].isoformat()),
         )
         timer[0] += timedelta(minutes=3)  # O2 starts late; membership still closes at 18:00.
         task = journal.claim("m")

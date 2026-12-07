@@ -1,0 +1,17 @@
+{
+  "v2-scheduler": {
+    "src/doxagent/market_clock.py": "584b1416af3b2f1439a3aa22e306991f25464762a01c719c5608af1393509df9",
+    "src/doxagent/persistent_runtime_v2/calendar.py": "2d082e21e4e2ab3e06fd91c1783c584ec9dc1118763a045ec19fbb67bc40e0a3",
+    "src/doxagent/persistent_runtime_v2/fact_periods.py": "e5767761da43016a304dbb0c4722ef570cf813ae257560fe32f9367addffb920"
+  },
+  "v2-initialization": {
+    "src/doxagent/market_clock.py": null,
+    "src/doxagent/persistent_runtime_v2/calendar.py": "8f2afd3a65c092a01a97289bedcbd4a99bc710acd30183429b47dc48c77af0cd",
+    "src/doxagent/persistent_runtime_v2/fact_periods.py": null
+  },
+  "v2-transport-maintenance": {
+    "src/doxagent/market_clock.py": null,
+    "src/doxagent/persistent_runtime_v2/calendar.py": "8f2afd3a65c092a01a97289bedcbd4a99bc710acd30183429b47dc48c77af0cd",
+    "src/doxagent/persistent_runtime_v2/fact_periods.py": null
+  }
+}
