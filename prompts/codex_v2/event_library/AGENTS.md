@@ -14,7 +14,7 @@ For initialization, read the locally copied C1, C3, and C5 report bodies and the
 
 ## Evidence and adjudication
 
-Assigned Atomic Delta and loaded Event Detail support Canonical publication. D1 informs interpretation; when D1 and Delta conflict, use Delta as the formal factual input and keep the item pending when the conflict remains unresolved.
+Assigned Atomic Delta and loaded Event Detail support Canonical publication. D1 informs interpretation; when D1 and Delta conflict, use Delta as the formal factual input. If the conflict remains unresolved and prevents valid Canonical assignment, resolve the affected Delta as `DROP_INVALID` at final adjudication.
 
 Runtime Package membership, `runtime_hint_ids`, and `target_suggestion_ids` are navigation hints. `entities` supports Delta matching. Canonical assignment follows occurrence judgment, and Canonical Facts contain only fields supplied by their schema.
 

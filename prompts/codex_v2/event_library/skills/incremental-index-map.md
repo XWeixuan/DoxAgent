@@ -10,7 +10,7 @@ Use the complete Known Event Index to build a high-recall Event Detail access pl
 4. For analyst actions, recall both institution-specific Events and any plausible shared-catalyst response episode. A different date alone does not imply a new Event; let full Event Details determine whether the action remains inside the same catalyst, thesis, and bounded information window.
 5. Preserve ambiguity through multiple Detail candidates. When the Index has no plausible match, leave the Event ID lists empty and carry the occurrence forward for next-stage judgment.
 
-Use a loose relevance screen. Keep plausibly ticker-relevant material in an occurrence candidate while its boundary can be developed. Map clearly unrelated material, standalone market snapshots, and stale background to a `KEEP_PENDING_*` candidate; this remains a navigation category rather than a final Delta resolution or Reference View decision.
+Use a loose relevance screen. Keep plausibly ticker-relevant material in an occurrence candidate while its boundary can be developed. Map clearly unrelated material, standalone market snapshots, and stale background to an `OUT_OF_SCOPE_*` candidate; this remains a navigation category rather than a final Delta resolution or Reference View decision.
 
 ## Artifact
 

@@ -30,8 +30,7 @@ Compare occurrence identity before topic similarity:
 - same occurrence and complementary proposition: add a Fact to the existing Event;
 - same occurrence and corrected proposition: retain the stable Fact identity and revise it;
 - new action, disclosure, matter stage, or occurrence outside the current episode or theme-cluster boundary: create a new Event; a different Fact date alone does not split a valid cluster;
-- plausibly relevant material whose occurrence remains unresolved: `KEEP_PENDING`;
-- extraction failure or content without a usable proposition: `DROP_INVALID`.
+- extraction failure, content without a usable proposition, or material whose occurrence or Canonical assignment remains unresolved after reasonable development: `DROP_INVALID`.
 
 For same-batch duplicates supporting a new Fact, consume all supporting Delta IDs in that Fact. Use the formal wire field `resolution` for residual Delta. Stable Event and Fact IDs follow semantic identity rather than wording.
 
@@ -84,7 +83,7 @@ Keep three time questions separate:
 
 Resolve occurrence dates from explicit proposition or evidence dates, official release dates, Runtime-confirmed occurrence dates, source `published_at`, then focused Web Search within the Frozen `as_of`. A source publication date is a candidate rather than a substitute for an explicit historical action date.
 
-Earnings releases, filings, announcements, analyst actions, transaction milestones, and other traceable date-specific public occurrences resolve to `DAY`. A genuinely period-wide Event may use broader precision and is recorded as `GENUINELY_PERIOD_WIDE`; a date-specific occurrence that remains conflicting or unresolved stays Pending rather than escaping into YEAR or another broad value. Event and Fact occurrence dates cannot be later than the Frozen `as_of`.
+Earnings releases, filings, announcements, analyst actions, transaction milestones, and other traceable date-specific public occurrences resolve to `DAY`. A genuinely period-wide Event may use broader precision and is recorded as `GENUINELY_PERIOD_WIDE`; a date-specific occurrence that remains conflicting or unresolved after reasonable date resolution is resolved as `DROP_INVALID` rather than escaping into YEAR or another broad value. Event and Fact occurrence dates cannot be later than the Frozen `as_of`.
 
 Every Fact written in a maintenance-v3 Event revision records `fact_occurred_at` and `fact_occurrence_time_precision: DAY`. `SAME` is valid only when the parent Event is `DAY` and the Fact occurred on that same day. A MONTH-, QUARTER-, YEAR-, INTERVAL-, or UNKNOWN-level Event requires an explicit `YYYY-MM-DD` for each Fact. Preserve those Fact dates when aggregating an analyst response episode or another valid theme cluster; different Fact dates do not by themselves require separate Events.
 
@@ -170,10 +169,10 @@ These ledgers are O2 decision audit records. Deterministic import preparation ma
 - `MERGED`: object merged into its redirect target;
 - `SUPPRESSED`: invalid object removed from the active set.
 
-Use `MERGED_DUPLICATE_OCCURRENCE` for a merge, `SUPPRESSED_INVALID_OCCURRENCE` for invalid suppression, and `SPLIT_TO_SUCCESSOR` when a split retires the source toward its primary successor. Retirement applies to Canonical objects; `KEEP_PENDING` applies to unresolved Delta.
+Use `MERGED_DUPLICATE_OCCURRENCE` for a merge, `SUPPRESSED_INVALID_OCCURRENCE` for invalid suppression, and `SPLIT_TO_SUCCESSOR` when a split retires the source toward its primary successor. Retirement applies to Canonical objects; `DROP_INVALID` resolves a Delta without retiring an existing Canonical object.
 
 ## Coverage and editing posture
 
-The full Library favors broad coverage of valid ticker-specific occurrences; downstream compression comes from flags rather than omission. Keep plausibly ticker-relevant material in reconstruction while its context can reasonably be developed. Clearly unrelated occurrences, standalone market, technical, valuation, ratio, forecast or trading snapshots, portfolio or ETF commentary, and stale background belong in `KEEP_PENDING`. A bounded material market episode may qualify as an Event. This admission judgment is only the first layer of the separate Reference View decision.
+The full Library favors broad coverage of valid ticker-specific occurrences; downstream compression comes from flags rather than omission. Keep plausibly ticker-relevant material in reconstruction while its context can reasonably be developed. Clearly unrelated occurrences, standalone market, technical, valuation, ratio, forecast or trading snapshots, portfolio or ETF commentary, and stale background are resolved as `DROP_INVALID`. A bounded material market episode may qualify as an Event. This admission judgment is only the first layer of the separate Reference View decision.
 
 Use assigned Delta and loaded Event Detail for Canonical judgment; Package context, indexes, candidate maps, and drafts provide navigation. Concentrate editing on the current run and affected scope. Preserve stable identities and unaffected content, retain existing non-null `price_analysis`, and use null for a new Event.
