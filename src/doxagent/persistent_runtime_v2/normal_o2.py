@@ -85,7 +85,7 @@ def freeze_candidates(repository, journal, task, base):
             value.update(o2_disposition=row[3],o2_retry_period_id=row[4])
             selected.append(value)
         after=(rows[-1][0],rows[-1][1])
-    final_ids=task['inputs'].get('legacy_final_ids',[])
+    final_ids=legacy_final_ids(task)
     if final_ids:
         seen={f"runtime-v2-msg:{v['source_message_id']}:{v['candidate_index']}" for v in selected}
         with repository._connect() as db:
@@ -112,3 +112,7 @@ def provisional_day(db, payload, prepared, inserted_at):
         if row:
             return str(original + timedelta(days=1)), json.loads(row[0])['task_id']
     return str(original), None
+
+
+def legacy_final_ids(task):
+    return task.get('receipt',{}).get('legacy_final_ids',task['inputs'].get('legacy_final_ids',[]))

@@ -90,6 +90,7 @@ class RemoteEventLibraryInitializer:
         if wave_size < 1:
             raise ValueError("wave_size must be positive")
         self.worker = DurableWorker(worker)
+        self.retry_failed = getattr(worker,"retry_failed",True)
         self.workspace = workspace
         self.service = service
         self.local_workspace_root = Path(local_workspace_root).resolve()
@@ -215,6 +216,7 @@ class RemoteEventLibraryInitializer:
                 mode=mode,
                 review_only=not batch.items and bool(review_candidates),
             ),
+            retry_failed=self.retry_failed,
             completed=completed,
             failed_attempt_id=(
                 failed_attempt_id
@@ -1332,7 +1334,9 @@ class RemoteEventLibraryInitializer:
 
         # Only a wholly unreadable artifact gets one artifact-reconstruction
         # turn.  Semantic diagnostics and local row recovery never reach here.
-        if mode == 'INCREMENTAL' and not getattr(self.worker, 'retry_failed', True):
+        if mode == 'INCREMENTAL' and not self.retry_failed:
+            if isinstance(load_error, OSError):
+                raise load_error
             from doxagent.persistent_runtime_v2.o2_lifecycle import InvalidModelBundle
             raise InvalidModelBundle('Downloaded model output contains no usable Bundle') from load_error
         attempt_id = "o2-repair-001"
@@ -1679,6 +1683,7 @@ def _resolve_phase_attempts(
     *,
     completed: list[str],
     failed_attempt_id: str | None,
+    retry_failed: bool = True,
 ) -> list[_O2Phase]:
     """Allocate a new immutable attempt after failure and repair dependency paths."""
 
@@ -1687,7 +1692,7 @@ def _resolve_phase_attempts(
         base = _base_attempt_id(failed_attempt_id)
         match = _RETRY_ATTEMPT.fullmatch(failed_attempt_id)
         retry_number = int(match.group("number")) + 1 if match is not None else 1
-        actual_by_base[base] = f"{base}-retry-{retry_number:03d}"
+        actual_by_base[base] = f"{base}-retry-{retry_number:03d}" if retry_failed else failed_attempt_id
 
     resolved: list[_O2Phase] = []
     for phase in phases:

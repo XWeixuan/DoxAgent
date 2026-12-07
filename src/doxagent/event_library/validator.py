@@ -778,7 +778,24 @@ class RevisionBundleValidator:
                 )
             elif fact_counts[delta_id] == 0 and len(rows) == 1:
                 normalized_residuals.append(rows[0])
-        return bundle.model_copy(update={"residual_delta_resolutions": normalized_residuals})
+        # DROP cannot leave an unattributed newly allocated Fact behind.
+        # Existing Canonical facts remain untouched, including reference-only edits.
+        revisions=[];cancelled=set()
+        for event in bundle.event_revisions:
+            facts=[fact for fact in event.facts if not (
+                bool(expected_set) and fact.fact_id.startswith('TF') and (
+                    not set(fact.consumes_delta_ids) & expected_set or
+                    bool(set(fact.consumes_delta_ids) & conflicts)))]
+            if event.event_id.startswith('T') and not facts:
+                cancelled.add(event.event_id)
+            else:
+                revisions.append(event.model_copy(update={'facts':facts}))
+        return bundle.model_copy(update={
+            'residual_delta_resolutions':normalized_residuals,'event_revisions':revisions,
+            'event_retirements':[v for v in bundle.event_retirements if v.event_id not in cancelled and v.redirect_to_event_id not in cancelled],
+            'reference_review_decisions':[v for v in bundle.reference_review_decisions if v.event_id not in cancelled],
+            'reference_view_decision_ledger':[v for v in bundle.reference_view_decision_ledger if v.event_id not in cancelled]})
+
 
     def _filter_invalid_duplicate_targets(
         self,

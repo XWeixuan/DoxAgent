@@ -877,13 +877,17 @@ class SQLitePersistentRuntimeV2Repository:
             fresh=db.execute("SELECT candidate_identity FROM runtime_v2_candidates INDEXED BY runtime_o2_fresh "
                              "WHERE ticker=? AND daily_status='PENDING' AND o2_disposition IS NULL "
                              "AND maintenance_period_id<? LIMIT ?",(ticker,before,limit)).fetchall()
+            legacy=db.execute("SELECT candidate_identity FROM runtime_v2_candidates INDEXED BY runtime_o2_fresh "
+                              "WHERE ticker=? AND daily_status='PENDING' AND o2_disposition IS NULL "
+                              "AND maintenance_period_id IS NULL AND created_at<? LIMIT ?",(ticker,before,limit)).fetchall()
             retries=db.execute("SELECT candidate_identity FROM runtime_v2_candidates INDEXED BY runtime_o2_retry "
                                "WHERE ticker=? AND daily_status='PENDING' AND o2_disposition='RETRY_PENDING' "
                                "AND o2_retry_period_id<? LIMIT ?",(ticker,before,limit)).fetchall()
-        return [r[0] for r in fresh+retries][:limit]
+        return [r[0] for r in fresh+retries+legacy][:limit]
 
     def settle_o2_outcomes(self, outcomes, *, retry_period=None, activate=False):
         """Small scalar batches; published facts remain a bridge until activation."""
+        if not outcomes:return
         with write_lock(self.path), self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             for identity, disposition in outcomes.items():

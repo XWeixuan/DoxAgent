@@ -63,12 +63,12 @@ class DeltaCompiler:
         for atomic in sorted(snapshot.atomics, key=lambda item: item.runtime_atomic_id):
             signature = runtime_atomic_signature(atomic)
             prior = prior_headers.get(atomic.runtime_atomic_id)
-            if prior == (atomic.version, signature):
+            if prior and prior[:2] == (atomic.version, signature):
                 outcome = outcomes.get(atomic.runtime_atomic_id)
-                if outcome and outcome[:2] == prior and outcome[2] in {'PUBLISHED_FACT','DUPLICATE_FACT','DROP_INVALID'}:
+                if outcome and outcome[:2] == prior[:2] and outcome[2] in {'PUBLISHED_FACT','DUPLICATE_FACT','DROP_INVALID'}:
                     continue
                 # Same attempt resumes its original batch; only explicit second attempts may advance.
-                if atomic.attempt_no == 1:
+                if atomic.attempt_no <= prior[2]:
                     raise ValueError('O2_ORIGINAL_ATTEMPT_REQUIRES_RECOVERY')
             candidates.append((atomic, signature))
         used_package_ids = {

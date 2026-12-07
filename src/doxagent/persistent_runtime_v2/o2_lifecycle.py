@@ -5,7 +5,7 @@ class InvalidModelBundle(ValueError):
     code = 'O2_MODEL_OUTPUT_INVALID'
 
 
-def failed_page(library, runtime, snapshot, task, runner, error, *, journal, worker_receipt=None):
+def failed_page(library, runtime, snapshot, task, runner, error, *, journal, worker_receipt=None, expired=False):
     # Only definitive model failures may spend the one next-period retry.
     # Identity, transport, storage and publication errors retain original work.
     operation = getattr(runner, 'operation', '')
@@ -31,7 +31,7 @@ def failed_page(library, runtime, snapshot, task, runner, error, *, journal, wor
         outcomes=library.drop_unpublished(snapshot.runtime_scope,[a.runtime_atomic_id for a in snapshot.atomics])
         runtime.settle_o2_outcomes(outcomes)
         return outcomes
-    outcomes = library.settle_failed_attempt(batch, retry=model_failure)
+    outcomes = library.settle_failed_attempt(batch, retry=model_failure and not expired)
     runtime.settle_o2_outcomes(outcomes, retry_period=task['inputs']['cutoff'])
     return outcomes
 
@@ -42,6 +42,9 @@ def reconcile_bridges(runtime, library, ticker, active_version):
     if not headers:return 0
     ids=[r[0] for r in headers];marks=','.join('?' for _ in ids)
     head=library.published_version(ticker)
+    if active_version>=head:
+        runtime.settle_o2_outcomes(dict(headers),activate=True)
+        return len(headers)
     with library._read() as db:
         covered={r[0] for r in db.execute(
             "SELECT m.runtime_atomic_id FROM runtime_atomic_mappings m LEFT JOIN delta_batches b "
@@ -50,3 +53,25 @@ def reconcile_bridges(runtime, library, ticker, active_version):
             ('runtime-v2:'+ticker,*ids,head,active_version))}
     runtime.settle_o2_outcomes({k:v for k,v in headers if k in covered},activate=True)
     return len(covered)
+
+
+def period_expired(journal, task):
+    if not task['inputs'].get('period235'):
+        return False
+    from datetime import datetime
+    from .fact_periods import period
+    with journal.transaction(write=False, expand=False) as db:
+        start, _ = period(db, journal.clock())
+    return datetime.fromisoformat(task['inputs']['cutoff']) < start
+
+
+def expire_unstarted(runtime,library,journal,task):
+    with journal.transaction() as db:journal.fence(db,task)
+    for _ in range(10):
+        identities=runtime.expired_o2_candidates(task['ticker'],task['inputs']['cutoff'])
+        if not identities:break
+        runtime.settle_o2_outcomes(library.drop_unpublished('runtime-v2:'+task['ticker'],identities))
+    from .normal_o2 import legacy_final_ids
+    identities=legacy_final_ids(task)
+    for offset in range(0,len(identities),100):
+        runtime.settle_o2_outcomes(library.drop_unpublished('runtime-v2:'+task['ticker'],identities[offset:offset+100]))

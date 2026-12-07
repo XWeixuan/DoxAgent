@@ -32,7 +32,7 @@ from doxagent.event_library.contracts import (
 from doxagent.event_library.identities import migrate as migrate_birth_identities
 from doxagent.event_library.reference_review import classify_review, event_review_anchor
 
-EVENT_LIBRARY_SCHEMA_VERSION = 5
+EVENT_LIBRARY_SCHEMA_VERSION = 6
 
 
 class EventLibraryError(RuntimeError):
@@ -329,13 +329,16 @@ class EventLibraryRepository:
             from .lifecycle import migrate_history
             migrate_history(connection)
             migrate_birth_identities(connection)
-            connection.execute(f"PRAGMA user_version={EVENT_LIBRARY_SCHEMA_VERSION}")
+            if not connection.in_transaction:connection.execute('BEGIN IMMEDIATE')
             columns = {r[1] for r in connection.execute('PRAGMA table_info(delta_items)')}
             if 'attempt_no' not in columns:
                 connection.execute('ALTER TABLE delta_items ADD COLUMN attempt_no INTEGER NOT NULL DEFAULT 1')
+            identity_index=connection.execute("SELECT sql FROM sqlite_master WHERE name='idx_delta_runtime_identity'").fetchone()
+            if 'attempt_no' not in identity_index[0]:
                 connection.execute('DROP INDEX idx_delta_runtime_identity')
                 connection.execute('CREATE UNIQUE INDEX idx_delta_runtime_identity ON delta_items '
                                    '(runtime_scope,runtime_atomic_id,runtime_atomic_version,runtime_signature,attempt_no)')
+            connection.execute(f"PRAGMA user_version={EVENT_LIBRARY_SCHEMA_VERSION}")
 
     def save_reference_view_delta(self, payload: ReferenceViewDeltaSnapshot) -> None:
         snapshot = ReferenceViewDeltaSnapshot.model_validate(payload)
@@ -646,6 +649,7 @@ class EventLibraryRepository:
     def drop_unpublished(self, scope, identities):
         """Close a bounded set without reading Delta payloads or inventing facts."""
         outcomes={}
+        if not identities:return outcomes
         with self._write() as db:
             for identity in identities:
                 head=db.execute('SELECT * FROM runtime_atomic_mappings WHERE runtime_scope=? AND runtime_atomic_id=?',
@@ -659,12 +663,13 @@ class EventLibraryRepository:
                         db.execute("INSERT INTO runtime_atomic_mappings(runtime_scope,runtime_atomic_id,runtime_atomic_version,"
                                    "runtime_signature,disposition,last_delta_batch,updated_at) VALUES(?,?,?,?,'DROP_INVALID',?,?)",
                                    (scope,identity,last['runtime_atomic_version'],last['runtime_signature'],last['batch_id'],_now()))
-                db.execute("UPDATE delta_items SET status='RESOLVED',resolution='DROP_INVALID' "
+                db.execute("UPDATE delta_items SET status='RESOLVED',resolution='DROP_INVALID',target_event_no=NULL,target_fact_no=NULL "
                            "WHERE runtime_scope=? AND runtime_atomic_id=? AND status='PENDING'",(scope,identity))
                 if head:
-                    db.execute("UPDATE runtime_atomic_mappings SET disposition='DROP_INVALID',updated_at=? "
+                    db.execute("UPDATE runtime_atomic_mappings SET disposition='DROP_INVALID',canonical_event_no=NULL,canonical_fact_no=NULL,updated_at=? "
                                "WHERE runtime_scope=? AND runtime_atomic_id=?",(_now(),scope,identity))
                 outcomes[identity]='DROP_INVALID'
+            self._close_settled_batches(db,scope,identities)
         return outcomes
 
     def settle_failed_attempt(self, batch, *, retry):
@@ -684,14 +689,28 @@ class EventLibraryRepository:
                            'runtime_signature,disposition,last_delta_batch,updated_at) VALUES(?,?,?,?,?,?,?) '
                            'ON CONFLICT(runtime_scope,runtime_atomic_id) DO UPDATE SET '
                            'runtime_atomic_version=excluded.runtime_atomic_version,runtime_signature=excluded.runtime_signature,'
-                           'disposition=excluded.disposition,last_delta_batch=excluded.last_delta_batch,updated_at=excluded.updated_at',
+                           'disposition=excluded.disposition,canonical_event_no=NULL,canonical_fact_no=NULL,last_delta_batch=excluded.last_delta_batch,updated_at=excluded.updated_at',
                            (batch.runtime_scope,item.runtime_atomic_id,item.runtime_atomic_version,item.runtime_signature,result,batch.batch_id,_now()))
                 if result=='DROP_INVALID':
                     db.execute("UPDATE delta_items SET status='RESOLVED',resolution=? WHERE runtime_scope=? "
                                "AND runtime_atomic_id=? AND runtime_atomic_version=? AND runtime_signature=? AND status='PENDING'",
                                (result,batch.runtime_scope,item.runtime_atomic_id,item.runtime_atomic_version,item.runtime_signature))
                 outcomes[item.runtime_atomic_id]=result
+            self._close_settled_batches(db,batch.runtime_scope,list(outcomes))
         return outcomes
+
+    @staticmethod
+    def _close_settled_batches(db,scope,identities):
+        if not identities:return
+        marks=','.join('?' for _ in identities)
+        batches=[r[0] for r in db.execute('SELECT DISTINCT batch_id FROM delta_items WHERE runtime_scope=? AND runtime_atomic_id IN ('+marks+')',(scope,*identities))]
+        closed=[]
+        for identity in batches:
+            changed=db.execute("UPDATE delta_batches SET status=CASE WHEN published_version IS NULL THEN 'FINALIZED_NOOP' ELSE 'PUBLISHED' END WHERE batch_id=? AND status NOT IN ('PUBLISHED','FINALIZED_NOOP') AND NOT EXISTS(SELECT 1 FROM delta_items WHERE batch_id=? AND status='PENDING')",(identity,identity)).rowcount
+            if changed:closed.append(identity)
+        if closed:
+            from .lifecycle import enqueue
+            enqueue(db,closed,now=datetime.now(UTC))
 
     def atomic_progress(self, scope, identities):
         """Two indexed header reads per page, no per-Fact connections/decoding."""
@@ -699,15 +718,15 @@ class EventLibraryRepository:
         if not identities:return {},{}
         marks=','.join('?' for _ in identities)
         with self._read() as db:
-            delta=db.execute('SELECT runtime_atomic_id,runtime_atomic_version,runtime_signature FROM delta_items '
+            delta=db.execute('SELECT runtime_atomic_id,runtime_atomic_version,runtime_signature,attempt_no FROM delta_items '
                              'WHERE runtime_scope=? AND runtime_atomic_id IN ('+marks+') ORDER BY rowid DESC',
                              (scope,*identities)).fetchall()
             mappings=db.execute('SELECT runtime_atomic_id,runtime_atomic_version,runtime_signature,disposition '
                                 'FROM runtime_atomic_mappings WHERE runtime_scope=? AND runtime_atomic_id IN ('+marks+')',
                                 (scope,*identities)).fetchall()
         prior={};outcomes={r[0]:tuple(r)[1:] for r in mappings}
-        for r in delta:prior.setdefault(r[0],(r[1],r[2]))
-        for key,value in outcomes.items():prior.setdefault(key,value[:2])
+        for r in delta:prior.setdefault(r[0],(r[1],r[2],r[3]))
+        for key,value in outcomes.items():prior.setdefault(key,(*value[:2],0))
         return prior,outcomes
 
     def atomic_outcome(self, scope, identity):
@@ -1617,9 +1636,14 @@ class EventLibraryRepository:
             return None
         if any(str(row["bundle_run_id"]) != bundle.run_id for row in rows):
             return None
-        expected_hash = _bundle_hash(bundle)
+        expected_hashes={_bundle_hash(bundle)}
+        if any(v._legacy_keep for v in bundle.residual_delta_resolutions):
+            historical=bundle.model_dump(mode='json')
+            for old,row in zip(bundle.residual_delta_resolutions,historical['residual_delta_resolutions']):
+                if old._legacy_keep:row['resolution']='KEEP_PENDING'
+            expected_hashes.add(hashlib.sha256(_json(historical).encode('utf-8')).hexdigest())
         if any(
-            expected_hash not in {str(row["bundle_hash"]), str(row["source_bundle_hash"])}
+            not expected_hashes.intersection({str(row["bundle_hash"]), str(row["source_bundle_hash"])})
             for row in rows
         ):
             raise EventLibraryError("published Bundle run_id was reused with different content")
@@ -1908,6 +1932,7 @@ class EventLibraryRepository:
         published_version: int,
     ) -> dict[str, int]:
         del published_version
+        closed_identities={}
         fact_placements: dict[str, list[tuple[str, str]]] = {}
         for event in bundle.event_revisions:
             stable_event = event_map.get(event.event_id, event.event_id)
@@ -1970,6 +1995,7 @@ class EventLibraryRepository:
                     counts["duplicate"] += 1
                 event_no = None if target_event is None else _numeric_id(target_event)
                 fact_no = None if target_fact is None else _numeric_id(target_fact)
+                closed_identities.setdefault(row['runtime_scope'],[]).append(row['runtime_atomic_id'])
                 connection.execute(
                     """
                     UPDATE delta_items SET status=?,resolution=?,target_event_no=?,target_fact_no=?
@@ -2009,4 +2035,6 @@ class EventLibraryRepository:
                         now,
                     ),
                 )
+        for scope,identities in closed_identities.items():
+            EventLibraryRepository._close_settled_batches(connection,scope,identities)
         return counts

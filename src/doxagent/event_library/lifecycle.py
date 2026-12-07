@@ -33,7 +33,7 @@ def collect_batches(repository, *, now=None, is_live=lambda run:True, limit=1):
         with closing(repository._connect()) as db,db:
             db.execute('PRAGMA busy_timeout=10');db.execute('BEGIN IMMEDIATE')
             if db.execute("SELECT 1 FROM delta_items WHERE batch_id=? AND status='PENDING' LIMIT 1",(row['batch_id'],)).fetchone():continue
-            if not db.execute("SELECT 1 FROM delta_batches WHERE batch_id=? AND status='PUBLISHED'",(row['batch_id'],)).fetchone():continue
+            if not db.execute("SELECT 1 FROM delta_batches WHERE batch_id=? AND status IN ('PUBLISHED','FINALIZED_NOOP')",(row['batch_id'],)).fetchone():continue
             first=db.execute('INSERT OR IGNORE INTO event_batch_retirements VALUES(?,?,?)',(row['batch_id'],digest,now.isoformat())).rowcount
             if first:
                 db.execute('UPDATE delta_batches SET payload_json=? WHERE batch_id=?',

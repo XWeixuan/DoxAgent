@@ -437,7 +437,7 @@ def test_validator_localizes_missing_delta_and_atomic_publish_rolls_back(tmp_pat
         for item in outcome.normalized_bundle.residual_delta_resolutions
         if item.resolution.value == "DROP_INVALID"
     }
-    assert pending == {"D7", "D8"}
+    assert pending == {"D7", "D8", "D9"}
 
     with sqlite3.connect(repository.path) as connection:
         connection.execute(

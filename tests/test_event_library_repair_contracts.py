@@ -721,7 +721,7 @@ def test_mu_996_original_o2_bundle_replays_without_semantic_quarantine(
     assert sum(item["coverage"]["ungrouped_delta_count"] for item in contexts) == 984
 
 
-def test_conflicting_and_unknown_delta_mappings_preserve_canonical_content(
+def test_conflicting_delta_cannot_publish_unattributed_new_facts(
     tmp_path: Path,
 ) -> None:
     repository = EventLibraryRepository(tmp_path / "event_library.sqlite3")
@@ -784,11 +784,10 @@ def test_conflicting_and_unknown_delta_mappings_preserve_canonical_content(
 
     result, outcome = RevisionBundleImporter(repository).import_and_publish(bundle)
 
-    assert result.applied_event_count == 2
+    assert result.applied_event_count == 0
     assert result.pending_delta_count == 0
-    assert len(repository.published_events("MU")) == 2
-    assert sum(len(item.facts) for item in repository.published_events("MU")) == 2
-    assert outcome.normalized_bundle.event_revisions == bundle.event_revisions
+    assert repository.published_events("MU") == []
+    assert outcome.normalized_bundle.event_revisions == []
     assert {item.code for item in outcome.issues} == {
         "CONFLICTING_DELTA_DISPOSITION",
         "MISSING_DELTA_DISPOSITION",

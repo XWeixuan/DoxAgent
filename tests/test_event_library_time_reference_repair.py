@@ -330,7 +330,7 @@ def test_broad_event_same_fact_and_candidate_priority_are_hard_errors(tmp_path: 
     assert not outcome.normalized_bundle.event_revisions
 
 
-def test_unresolved_date_stays_locally_pending_without_blocking_valid_fact(tmp_path: Any) -> None:
+def test_unresolved_date_is_terminal_drop_without_blocking_valid_fact(tmp_path: Any) -> None:
     repository, batch = _foundation(tmp_path)
     bundle = _broad_bundle(batch)
     event = bundle.event_revisions[0].model_copy(
@@ -359,8 +359,8 @@ def test_unresolved_date_stays_locally_pending_without_blocking_valid_fact(tmp_p
     )
     outcome = RevisionBundleValidator(repository).validate(partial, context=_context(batch))
     assert outcome.publishable
-    assert outcome.pending_delta_count == 1
-    assert outcome.resolved_delta_count == 1
+    assert outcome.pending_delta_count == 0
+    assert outcome.resolved_delta_count == 2
 
 
 def test_time_error_codes_are_stable_for_missing_future_and_subject_leak(tmp_path: Any) -> None:

@@ -8,7 +8,7 @@ from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel, field_validator, model_validator
+from pydantic import PrivateAttr, model_serializer, BaseModel, ConfigDict, Field, RootModel, field_validator, model_validator
 
 _EVENT_ID = re.compile(r"^E[1-9]\d*$")
 _TEMP_EVENT_ID = re.compile(r"^T[1-9]\d*$")
@@ -404,6 +404,16 @@ class EventRetirement(StrictModel):
 
 
 class ResidualDeltaResolution(StrictModel):
+    _legacy_keep: bool = PrivateAttr(default=False)
+
+    @model_validator(mode='wrap')
+    @classmethod
+    def historical_resolution(cls,value,handler):
+        result=handler(value)
+        if isinstance(value,dict) and value.get('resolution')=='KEEP_PENDING':
+            result._legacy_keep=True
+        return result
+
     delta_id: str = Field(
         description="One unconsumed D# that still requires exactly one disposition."
     )
@@ -673,6 +683,14 @@ class RuntimePackageSnapshot(StrictModel):
 
 class FrozenRuntimeAtomic(StrictModel):
     attempt_no: int = Field(default=1, ge=1, le=2)
+
+    @model_serializer(mode='wrap')
+    def serialize_attempt(self, handler):
+        value=handler(self)
+        if self.attempt_no==1:
+            value.pop('attempt_no',None)  # Preserve existing frozen input hashes.
+        return value
+
     runtime_atomic_id: str = Field(min_length=1)
     version: int = Field(ge=1)
     proposition: str = Field(min_length=1)
@@ -723,6 +741,14 @@ class FrozenRuntimeSnapshot(StrictModel):
 
 class DeltaItem(StrictModel):
     attempt_no: int = Field(default=1, ge=1, le=2)
+
+    @model_serializer(mode='wrap')
+    def serialize_attempt(self, handler):
+        value=handler(self)
+        if self.attempt_no==1:
+            value.pop('attempt_no',None)  # Preserve existing frozen input hashes.
+        return value
+
     delta_id: str
     runtime_atomic_id: str
     runtime_atomic_version: int = Field(ge=1)
