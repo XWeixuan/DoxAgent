@@ -1,0 +1,48 @@
+{
+  "code_commit": "85ab9f1469bedc42c6f5aa2b7163e07890b8f4b6",
+  "runs": [
+    {
+      "file": "regression.xml",
+      "tests": 162,
+      "failed": [
+        "tests.test_runtime_p0_repair::test_hot_lanes_inherit_independent_lease_context",
+        "tests.test_runtime_ingress_dispatch_isolation::test_coordinator_stream_acceptance_commits_without_waiting_for_history_or_models",
+        "tests.test_bus_calendar_hot_path::test_calendar_evaluated_once_per_tick_not_per_binding",
+        "tests.test_bus_calendar_hot_path::test_calendar_failure_keeps_ticker_fallback_and_records_one_gap_per_ticker"
+      ],
+      "seconds": 114.138
+    },
+    {
+      "file": "baseline-failures.xml",
+      "tests": 4,
+      "failed": [
+        "tests.test_bus_calendar_hot_path::test_calendar_evaluated_once_per_tick_not_per_binding",
+        "tests.test_bus_calendar_hot_path::test_calendar_failure_keeps_ticker_fallback_and_records_one_gap_per_ticker",
+        "tests.test_runtime_p0_repair::test_hot_lanes_inherit_independent_lease_context",
+        "tests.test_runtime_ingress_dispatch_isolation::test_coordinator_stream_acceptance_commits_without_waiting_for_history_or_models"
+      ],
+      "seconds": 7.578
+    }
+  ],
+  "baseline_failures_match": true,
+  "o2_source_intersection": [],
+  "files": [
+    "src/doxagent/persistent_runtime_v2/coordinator.py",
+    "src/doxagent/persistent_runtime_v2/daily_index.py",
+    "src/doxagent/persistent_runtime_v2/schedule235.py",
+    "src/doxagent/persistent_runtime_v2/selection.py",
+    "src/doxagent/persistent_runtime_v2/service.py",
+    "src/doxagent/runtime_scheduler/v2.py",
+    "src/doxagent/ticker_initialization/runtime_inputs.py"
+  ],
+  "synthetic_paid_model_calls": 0,
+  "production_image": "sha256:c0f7948456f9007b506e4fb298dd7de508a2285a138f3f8aa42e613ff56ea4d2",
+  "other_roles_unchanged": 22,
+  "natural_case_count": 5,
+  "natural_latency": {
+    "n": 3,
+    "p50": 1.3367019999999954,
+    "p95": 1.4563729999999993,
+    "max": 1.4563729999999993
+  }
+}

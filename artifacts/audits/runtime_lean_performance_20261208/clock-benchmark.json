@@ -1,0 +1,42 @@
+{
+  "recovery": {
+    "baseline": {
+      "median_ms": 24.128,
+      "snapshots_per_round": 26
+    },
+    "shared": {
+      "median_ms": 0.951,
+      "snapshots_per_round": 1
+    }
+  },
+  "ingress": {
+    "baseline": {
+      "median_ms": 20.025,
+      "snapshots_per_round": 26
+    },
+    "shared": {
+      "median_ms": 0.825,
+      "snapshots_per_round": 1
+    }
+  },
+  "health": {
+    "baseline": {
+      "median_ms": 1.111,
+      "plan": [
+        "SEARCH runtime_tasks USING COVERING INDEX runtime_tasks_due"
+      ]
+    },
+    "active": {
+      "median_ms": 0.0013,
+      "plan": [
+        "SEARCH runtime_tasks USING INDEX runtime_tasks_recovery_active"
+      ]
+    }
+  },
+  "tickers": 26,
+  "rounds": 5,
+  "history_tasks": 50000,
+  "environment": "Local Windows SQLite; not production latency",
+  "production_writes": 0,
+  "paid_model_calls": 0
+}
