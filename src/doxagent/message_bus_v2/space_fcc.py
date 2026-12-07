@@ -1,7 +1,7 @@
 """Ticker-owned FCC query units and complete official filing metadata."""
 
 import json
-from urllib.parse import parse_qs, urlencode
+from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 
 from lxml import html
 
@@ -115,21 +115,29 @@ def parse_listing(recipe, spec, raw, now):
                 rows.append(m)
     else:
         d = html.fromstring(raw)
-        for card in d.xpath(
-            '//div[contains(@class,"views-row")]|//li[contains(@class,"search-result")]'
-        ):
-            links = card.xpath(".//h3/a|.//h2/a")
+        criteria = d.xpath('//span[contains(@class,"search-criterion")][span[contains(@class,"search-criterion-caption") and normalize-space()="Full Text Search:"]]/span[contains(@class,"search-criterion-data")]/text()')
+        if [" ".join(v.split()).casefold() for v in criteria] != [" ".join(query_value(recipe).split()).casefold()]:
+            raise ValueError("fcc_edocs_query_not_applied")
+        for card in d.xpath('//article[contains(concat(" ",normalize-space(@class)," ")," edoc--search-result ")]'):
+            links = card.xpath('.//div[@class="edoc-title"]//a[starts-with(@href,"/document/")]')
             if not links:
-                continue
+                raise ValueError("fcc_edocs_title_missing")
             documents = card.xpath('.//a[contains(@href,"docs.fcc.gov/public/attachments/")]/@href')
-            dates = card.xpath(".//time/@datetime")
+            # FCC offers the same document as Word/PDF/text. Download one format
+            # per document, preferring its complete PDF over duplicate copies.
+            attachments = {}
+            for document in documents:
+                key = urlsplit(document).path.rsplit(".", 1)[0]
+                if key not in attachments or document.lower().endswith(".pdf"):
+                    attachments[key] = document
+            dates = card.xpath('.//div[span[normalize-space()="Released:"]]//time/@datetime')
             m = article(
                 spec,
-                links[0].get("href"),
+                urljoin(recipe.url, links[0].get("href")),
                 " ".join(links[0].text_content().split()),
-                dates[0] if dates else None,
+                dates[0][:10] if dates else None,
                 now,
-                payload={"fcc_system": "EDOCS", "attachment_urls": list(dict.fromkeys(documents))},
+                payload={"fcc_system": "EDOCS", "attachment_urls": list(attachments.values())},
             )
             if m:
                 rows.append(m)

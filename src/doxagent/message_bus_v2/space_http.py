@@ -22,7 +22,7 @@ async def fierce_headers(http, spec):
 async def fetch_listing(adapter, recipe, spec, headers, context):
     if recipe.parser == "space_fierce":
         headers = {**headers, **await fierce_headers(adapter.http, spec)}
-    if recipe.parser.startswith("space_fcc_"):
+    if recipe.parser.startswith("space_fcc_") and recipe.parser != "space_fcc_edocs":
         headers = {**headers, "Accept": "application/json"}
         if recipe.parser == "space_fcc_icfs":
             from .space_icfs import capture

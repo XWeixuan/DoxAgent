@@ -201,7 +201,10 @@ class Collector:
                 ]
             for unit, options in units:
                 options={**options,'coverage_required':required_unit(s.source_id,unit)}
-                shared = s.acquisition_mode.shared_distribution
+                # NIST's public feed URLs contain no ticker query. Keep logical
+                # subscriptions/admission, but fetch each public endpoint once.
+                shared = s.acquisition_mode.shared_distribution or (
+                    s.source_id == 'nist_news' and unit.startswith('FEED:'))
                 key = (s.source_id if shared else b.binding_id, unit)
                 if key not in desired:
                     desired[key] = [s, [], unit, options]

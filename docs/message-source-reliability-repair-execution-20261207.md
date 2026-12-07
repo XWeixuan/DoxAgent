@@ -7,7 +7,7 @@
 - S&P Global Energy / Metals & Mining 保持禁用，ALM/UAMY/USAR 绑定已解除；未重新启用或删除历史。
 - 第一批 Barron’s 已发布并通过超过 30 分钟生产观察。三个新闻频道及 20 秒周期均保留。
 - MarketWatch 正文存在订阅访问阻塞；用户已回复暂时无法完成登录，保留既有 Profile/页面，不计为恢复。
-- 第二批行业源和第三批 FCC/CTEE 等，在前一批验证后推进；尚未发布的部分不描述为已修复。
+- 第二批行业源已发布，正在持续观察；Via Satellite 的 SG 调整验证不通过，已撤回。第三批尚未发布。
 
 ## 第一批：Barron’s
 
@@ -34,8 +34,8 @@
 - 加入出口节奏约束后，相关 Collector、频道、分页及新增恢复回归：62 项通过。
 - 小样本对照保留全部三个频道：CEG 37/11/9 条，GPCR 14/13/4 条。
 - 通过既有组件发布 Owner 覆盖 Collector 的 `barrons_listing.py`、`collection_plane/worker.py`，保留当前生产镜像其他内容；其他服务未随批次重启。
-- 当前代码发布提交：`a6f878717cf887202632a2db6956b40162661bb5`。
-- 当前 Collector 镜像：`sha256:462e2700ff8c29df078234367d40c2c2ff107c6b3f2859d7bebdf534f79accd9`。
+- 第一批最终代码发布提交：`a6f878717cf887202632a2db6956b40162661bb5`。
+- 第一批验收时 Collector 镜像：`sha256:462e2700ff8c29df078234367d40c2c2ff107c6b3f2859d7bebdf534f79accd9`，后续批次基于它局部叠加。
 - 路由配置私有备份：服务器 `/var/lib/doxagent/releases/source-reliability-20261207/barrons-source-before-tr.private.json`。
 
 ### MarketWatch 正文
@@ -46,13 +46,41 @@
 
 另以正常 BODY 请求验证了既有 `dowjones-main`：Barron’s 原站付费稿返回 200 / FULL、6,096 字符，保持 `source:barrons_ticker_news` 范围。未把 MarketWatch 的独立订阅问题扩大为 Barron’s 全站正文失效。
 
+截至约 21:07，20:05:32 后自然进入生产的 Barron’s 7 篇新记录全部为 READY/FULL，包含新闻稿和原站新闻。发现到首次抓取启动为 0.243–0.559 秒；发现到首次 BODY 结果均值 6.66 秒、P95（nearest rank）8.55 秒。样本直接来自 live_articles 的 first_seen_at / first_fetch_at / initial_result_at，未人工注入消息；该统计不包含站点首发到发现的时间，不能写成首发端到端延迟。
+
+## 第二批：行业路由与运行纠偏
+
+TechNews 仅调整两个列表入口为既有 SG，保留分类补充页面、两个分类和原周期。生产 Collector 中完整适配器对照取得 44/40 条，supplement.pending=false；正式正文读取器对真实台积电稿取得 FULL、918 字符。BODY 路径原本直连可用，因此没有同步改动正文路由。
+
+Nautilus 的实际适配器为 NewswireRSSAdapter，使用 binding.source_parameters.http_routes，并非 feed_http_routes。沿已有路由能力扩展该源参数声明，源及绑定一次原子更新，版本 2→3，固定既有 SG；不修改通用 RSS 架构。正式 body_v2.2 经既有 Site Access 返回 FULL、11,983 字符；不因旧兼容 body_v2.1 超时改写生产正常路径。保留 IONQ 绑定；实际 Feed 是 Nautilus Biotechnology，主体关联仍应由业务决定，未擅自删除或改成另一家公司。
+
+**Via Satellite 的原路由方案未通过验证。** SG 初始三个分类均 200/30 条，但正常负载几分钟后再次收到 Varnish/Obolus 的 Checking connection 403；原 US 也出现先成功后复发。两出口同原接口、现有客户端的有限对照证实拒绝并非单纯 JSON 解析错误。分别带/不带 Cache-Control:no-cache 仍为 403，未认定该请求头是根因。403 的具体频率阈值或信誉触发条件尚未证实。
+
+因此已撤回 Via 的 SG 列表/BODY 变更，保留原 US、三个分类、30 条预算及真实失败提示。没有继续增加出口重试、临时新建 Chrome 或用不等价 RSS 缩小覆盖来制造成功。此项必须保留未解决，不计第二批恢复成果；后续若要采用浏览器验证，需要先证明正常身份的持续接口可用性及资源成本，不能沿用单次 200 的推断。
+
+第二批首次发布 c706b4bb7，随后以 de54312ce 撤回 Via 调整；两次均按发布 Owner 对当前角色镜像局部覆盖。最终 Collector 为 sha256:d3854b7846f0967037576c87f76fc9f78e2740ee855425cce7c702a806002c4b；BODY 为 sha256:011b65c30d94f740eec8f1bef33f6f71165b9ca084eda4399a3dffd7415c0e04。TechNews/Nautilus 修复仍保留。测试相关列表、Space 与绑定回归共 133 项通过；旧周期表断言改为 schema 3 当前 HEAD、小时统计及待交付消息断言，未恢复旧表或增加逐轮数据库写入。
+
+最终观察窗口 **20:54:34–21:28:52，共 34 分 18 秒**：TechNews 203 轮/406 个物理请求、Nautilus 102 轮/102 个请求，新增失败与延后均为 0，聚合实际周期约 20.3/20.2 秒；TechNews 十个逻辑入口（五 ticker × 两分类）均正常，两个分类补充 pending=false。同期 Barron’s 1,931 轮/5,793 个频道请求，零新增失败或延后；S&P 零轮询。Via 305 轮中 289 轮失败，未验收。CTEE 34 轮、WISeKey 102 轮无失败，属于自然恢复，未计为代码修复效果。
+
+## 第三批：FCC 与 NIST（开发完成，待发布验收）
+
+FCC 执行核验纠正了原排查报告的一个假设：`keys` 是全站搜索框字段，EDOCS 快速搜索表单实际使用 `search`，提交后 303 到规范 GET 结果页。轮询直接请求该 GET，不每轮取表单或提交 POST。旧 `title` 被忽略会返回无关全站公告，故校验结果页 Full Text Search 条件与配置主体一致；仅有 `No results` 文本不能算有效空结果。
+
+解析器适配 `article.edoc--search-result`、`div.edoc-title`、Released 日期和附件。官网日期展示仅到日，即使 datetime 带 12:00，也按 DATE 保留精度；同一文档的 PDF/Word/Text 是副本，优先 PDF，不重复下载三个格式。Rocket Lab/Iridium 的真实结果页各解析 10 条。保留原单页预算，不扩展为全库历史补抓；官网原生结果并非严格时间排序，本轮不宣称已验证全部最新公告召回。两个 EDOCS HTML 请求局部使用已验证 SG；另外四个 ECFS/ICFS 查询与原 BODY 路由不变。正常 BODY 读取真实公告与 DA-26-985A1.pdf 返回 FULL、15,244 字符，附件 15,125 字符。
+
+NIST 在第二批稳定窗口持续复发：1,214 个逻辑物理工作周期、1,348 次请求引用中有 238 次失败。新证据包含 CSRC 公共入口真实 503、响应正文 `No server is available`，同出口新客户端同样复现；SG 对照亦有超时，不能将问题归为连接池失活或认定换出口即可恢复。
+
+另已证实四 ticker 的相同三个公开 URL 被独立相位调度，既有 2 秒复用不能覆盖一个 20 秒周期。因此复用现有 Collector 多目标交付，将相同 FEED 合并为三个物理工作；保留四 ticker、20 秒周期、BY_TICKER 业务模式和各自下游判断。迁移仅退休旧物理成员，保留原检查点和历史；不新增缓存服务、调度器、槽位或重试。正常请求预算从最多 12/20 秒降为 3/20 秒，是去除已证实的重复请求，不能据此声称站点 503 一定消失。
+
+定向测试覆盖真实 FCC 卡片、查询未应用/挑战页不能空成功、合法空结果、日期精度、四个原查询路由保留，以及 NIST 四订阅交付、旧成员退休/历史保留、重启和解绑。相关 Space、Collector、Benzinga、多目标存储回归共 68 项通过。
+
 ## 后续批次的已核实执行条件
 
 | 项目 | 执行前核验 | 状态 |
 |---|---|---|
-| TechNews | SG 下两个 API 列表及原分类补充页面均有效，结果分别为 44/40 条，补充完成；保留原覆盖 | 待第一批验证后发布 |
-| Via Satellite | SG 下三个原分类均取得 30 条；原 US 正文同样 403，SG 正文 FULL、16,169 字符。没有因 Age 较大就判为失败或推断首发延迟 | 列表和正文同时切 SG，待发布 |
-| Nautilus RSS | 沿真实 NewswireRSSAdapter、现有 `http_routes` 能力，经 SG 得到 10 条；正式 body_v2.2 正文 FULL、11,983 字符 | 仅修 RSS 配置，保留正常正文路径 |
+| TechNews | SG 下两个 API 列表及原分类补充页面均有效，结果分别为 44/40 条，补充完成；保留原覆盖 | 已发布，观察中 |
+| Via Satellite | SG 短暂有效后再次 Obolus 403；US 同样复发。Age 仅诊断，未据此判失败 | 变更已撤回，尚未解决 |
+| Nautilus RSS | 沿真实 NewswireRSSAdapter、现有 `http_routes` 能力，经 SG 得到 10 条；正式 body_v2.2 正文 FULL、11,983 字符 | 配置已发布，观察中 |
 | FCC EDOCS | 真正快速搜索是 `/edocs` 的 `search` 字段，表单 303 生成 GET 结果地址。Rocket Lab/Iridium 分别命中 26/919 条；`keys` 是全站搜索字段，已排除 | 待修复查询和解析器 |
 | FCC BODY | 现有 US 路由能取得真实公告页面及 DA-26-985A1.pdf；不预设正文也必须切出口 | 保留原正文路径，后续验收 |
 | CTEE | 主、备触发 URL 包括 API 第 1、2 页；恢复代码已使用实际触发 URL。SG/TR HTTP 对照仍 403。后续稳定窗口内自然恢复，未新增失败 | 保留原身份与挑战页，不为历史失败改写采集方式 |

@@ -5,7 +5,8 @@ import dynamic_ownership_release as release
 PACKAGES = {
     'barrons': ['barrons_listing.py', 'collection_plane/worker.py'],
     'industry_routes': ['public_listing.py', 'space_sources.py'],
-    'fcc': ['space_fcc.py', 'space_sources.py'],
+    'fcc': ['space_fcc.py', 'space_sources.py', 'space_http.py',
+            'collection_plane/worker.py', 'collection_plane/lean_store.py'],
 }
 
 if __name__ == '__main__':

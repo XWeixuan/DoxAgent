@@ -1,7 +1,7 @@
 """ASTS space publishers on the existing HTTP FEED scheduler and BODY pipeline."""
 
 from dataclasses import replace
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
 from .aviation_sources import AviationSource
 from .schema import (
@@ -293,13 +293,15 @@ def endpoint_recipes(source, binding):
             elif entry == "icfs":
                 url = ICFS + "/api/now/sp/widget/343441971bb5ed50cc135247624bcb9b"
             else:
-                url = FCC_HOME + "edocs/search-results?" + urlencode({"t": "quick", "title": query})
+                url = FCC_HOME + "edocs/search-results?" + urlencode(
+                    {"t": "quick", "search": query}, quote_via=quote
+                )
             result.append(
                 Listing(
                     FCC_HOME + entry + "#" + urlencode({"query": query}),
                     url,
                     "space_fcc_" + entry,
-                    route="us-standard-5",
+                    route="sg-standard-1" if entry == "edocs" else "us-standard-5",
                     method="POST" if entry == "icfs" else "GET",
                     rss_fallback=False,
                     cache_diagnostic_only=True,
