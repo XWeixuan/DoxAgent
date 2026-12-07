@@ -980,7 +980,8 @@ class ListingAdapter:
             # by this parent cannot pause for child-task admission waits; each
             # physical request retains its 8/15s limit and the collector its 45s
             # total deadline. Do not charge queued children as network failure.
-            deadline = nullcontext() if recipe.parser == 'bio_fierce' else network_timeout(PRIMARY_TIMEOUT_SECONDS)
+            deadline = nullcontext() if recipe.parser == 'bio_fierce' else network_timeout(
+                20 if recipe.parser == 'space_fcc_edocs' else PRIMARY_TIMEOUT_SECONDS)
             from .publisher_http import publisher_operation_capacity
             capacity = publisher_operation_capacity() if recipe.parser == 'bio_fierce' else nullcontext()
             async with source_http_scope(context.request_permit), capacity, deadline:

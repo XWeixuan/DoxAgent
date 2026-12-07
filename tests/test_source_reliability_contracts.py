@@ -66,6 +66,29 @@ async def test_edocs_fetch_uses_html_without_affecting_ecfs_json():
     adapter._fetch.assert_not_awaited()
 
 
+async def test_edocs_full_adapter_outlives_generic_outer_deadline(monkeypatch):
+    import asyncio
+    from contextlib import asynccontextmanager
+    from doxagent.message_bus_v2 import public_listing
+    from doxagent.message_bus_v2.technology_sources import Capture
+    @asynccontextmanager
+    async def permit():
+        yield
+    # The old outer deadline would cancel this valid search despite the inner
+    # HTTP timeout being 20. Exercise the full adapter, not just its transport.
+    monkeypatch.setattr(public_listing, 'PRIMARY_TIMEOUT_SECONDS', .01)
+    class Http:
+        async def fetch(self, url, spec, **kwargs):
+            assert kwargs['timeout_seconds'] == 20
+            await asyncio.sleep(.03)
+            return Capture(200, url, FIXTURE.read_text(encoding='utf8'), {})
+    source = next(s for s in initial_sources() if s.source_id == 'fcc_space_filings')
+    context = SimpleNamespace(source=source, binding=SimpleNamespace(ticker='RKLB'),
+        checkpoint={}, requested_at=NOW, request_permit=permit, force_refresh=False)
+    r = await public_listing.ListingAdapter(SimpleNamespace(), Http())._one(context, recipe(), shared=False)
+    assert not r.failures and len(r.messages) == 2
+
+
 async def test_edocs_timeout_is_explicit_other_publishers_keep_their_default():
     from unittest.mock import AsyncMock
     from doxagent.message_bus_v2.technology_sources import TechnologyHttp, TechnologySource
