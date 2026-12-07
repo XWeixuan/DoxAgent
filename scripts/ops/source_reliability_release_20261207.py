@@ -6,6 +6,7 @@ PACKAGES = {
     'barrons': ['barrons_listing.py', 'collection_plane/worker.py'],
     'industry_routes': ['public_listing.py', 'space_sources.py'],
     'fcc_deadline': ['public_listing.py'],
+    'ticker_rss_context': ['technology_sources.py'],
     'fcc': ['space_fcc.py', 'space_sources.py', 'space_http.py', 'technology_sources.py', 'energy_sources.py',
             'collection_plane/worker.py', 'collection_plane/lean_store.py'],
 }

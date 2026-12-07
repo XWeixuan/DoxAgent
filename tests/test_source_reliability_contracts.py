@@ -123,6 +123,29 @@ async def test_csrc_keeps_get_other_nist_pages_keep_sg_post():
         await h.close()
 
 
+async def test_eu_rss_fallback_accepts_ticker_context_without_hiding_http_failure():
+    from contextlib import asynccontextmanager
+    from doxagent.message_bus_v2.public_listing import ListingAdapter, endpoint_units
+    from doxagent.message_bus_v2.technology_sources import Capture, TechnologyAdapter
+    from doxagent.message_bus_v2.schema import PollContext, TickerSourceBinding
+    @asynccontextmanager
+    async def permit():
+        yield
+    source = next(s for s in initial_sources() if s.source_id == 'eu_council_space')
+    binding = TickerSourceBinding(binding_id='ASTS:eu_council_space', ticker='ASTS', source_id=source.source_id)
+    class Http:
+        async def fetch(self, url, spec, **kwargs):
+            return Capture(200, url, (FIXTURE.parent / 'eu.xml').read_text(encoding='utf8'), {}) if 'rss' in url else Capture(403, url, 'Denied', {})
+    h = Http()
+    context = PollContext(source=source, binding=binding, ticker='ASTS',
+        acquisition_unit=next(iter(endpoint_units(source, binding))), request_permit=permit)
+    result = await ListingAdapter(TechnologyAdapter(h), h).poll(context)
+    assert len(result.messages) == 3
+    assert len(result.failures) == 1 and 'public_listing_http_403' in result.failures[0].error_message
+    assert 'AttributeError' not in result.failures[0].error_message
+    assert result.window_coverage == 'PARTIAL'
+
+
 async def test_nist_merges_public_work_preserves_ticker_fanout_and_retires_old_members(tmp_path):
     from tests.test_message_collection_plane import setup_plane
     from doxagent.message_bus_v2.collection_plane.config import Configuration

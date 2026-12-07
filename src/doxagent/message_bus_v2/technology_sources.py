@@ -526,7 +526,7 @@ class TechnologyAdapter:
                 receipts.append({"url": url, "status": "backoff", "retry_at": state["retry_at"]})
                 return
             refresh = (
-                context.force_refresh
+                getattr(context, "force_refresh", False)
                 or
                 context.window_cutoff is not None
                 or not state.get("refresh_at")

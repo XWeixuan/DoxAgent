@@ -3841,3 +3841,4 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 `n2026-12-07：CSRC 直连候选未通过正式负载；实际 EnergyAdapter 长驻/新客户端六次对照为五次503一次超时，不能归因旧连接池。回退该列表/BODY路由尝试至既有US GET，保留NIST公共FEED去重和真实失败提示；不宣称CSRC已恢复，不额外重试或删除入口。定向10项回归通过。
 `n2026-12-07：补齐FCC EDOCS完整调用路径预算：内层20秒曾仍被ListingAdapter外层12秒截止截断，仅此parser的外层同步20秒；其他列表默认预算不变。新增完整adapter超过通用截止仍成功的回归，相关122项通过。此次仅发布Collector public_listing.py，不重启BODY。
 `n2026-12-07：ASTS启用后FCC达12查询，实测健康API网络0.2–1.7秒却排队7–23秒；通过既有配置控制面将FCC源内并发2→3，为两条长搜索连接旁保留健康API执行能力。全局24 HTTP槽、单发布域2连接、轮询/请求总预算不变；版本CAS和私有备份后执行，不新增常驻服务或Chrome。
+`n2026-12-07：全局复核发现ASTS启用后EU Council By Ticker的RSS回退将PollContext误当SharedPollContext读取force_refresh。使用缺省False兼容该真实调用路径；完整回归验证3条Space RSS消息可交付，仍保留原HTTP403及PARTIAL覆盖，不掩盖HTTP/BODY阻塞。相关89项通过；仅发布Collector technology_sources.py。Telecoms原生.data当前仍403 Challenge，保留显式失败。
