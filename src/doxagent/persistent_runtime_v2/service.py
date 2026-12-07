@@ -555,12 +555,19 @@ class PersistentRuntimeV2Service:
             raise RuntimeStopping("Persistent Runtime V2 is draining; new admission stopped")
         created = admitted_at or (self.journal.clock() if self.journal else utc_now())
         trading_date = semantic_day(created)
+        admission_pin = None
         with span('case.input_snapshot'):
-            snapshot = (
-                input_snapshot or self.input_snapshot_loader(source.snapshot.ticker)
-                if self.input_snapshot_loader
-                else input_snapshot
-            )
+            identity = getattr(self.input_snapshot_loader,'identity_pin',None) or getattr(self.input_snapshot_loader,'public_pin',None)
+            if input_snapshot is None and identity:
+                admission_pin=identity(source.snapshot.ticker)
+            if admission_pin and admission_pin.running_mode is RunningMode.LIGHTWEIGHT:
+                snapshot=RuntimeInputSnapshot(index=None,projection=None,running_mode=admission_pin.running_mode,
+                    activation_revision_id=admission_pin.activation_revision_id,
+                    document1_run_id=admission_pin.document1_run_id,event_library_root=admission_pin.event_library_root)
+            else:
+                snapshot=(input_snapshot or self.input_snapshot_loader(source.snapshot.ticker)
+                          if self.input_snapshot_loader else input_snapshot)
+        deferred_w1 = admission_pin is not None and admission_pin.running_mode is RunningMode.LIGHTWEIGHT
         index = (
             snapshot.index if snapshot else self.known_events.current_index(source.snapshot.ticker)
         )
@@ -569,7 +576,7 @@ class PersistentRuntimeV2Service:
             if snapshot
             else self.policies.current_projection(source.snapshot.ticker)
         )
-        if index is None:
+        if index is None and not deferred_w1:
             raise RuntimeInputUnavailable(
                 "event_library_unavailable",
                 "Published Known Event Index is unavailable",
@@ -592,19 +599,24 @@ class PersistentRuntimeV2Service:
         current_root = snapshot.event_library_root if snapshot else None
         if current_root is None:
             current_root = str(self.known_events.reader._root) if hasattr(self.known_events, "reader") else None
-        index, index_root, index_instructions = freeze_index(self.repository, self.known_events, index,
-            source.snapshot.ticker, trading_date, current_root, created,
-            index_prompts.instructions(index_prompts.w1_r1),
-            context_key=f'context235:{current_root}:{current_index.version}:{trading_date}' if light else None)
-        retain_new_library_facts(self.repository, self.known_events,
-            source.snapshot.ticker, trading_date, frozen_index=index, frozen_root=index_root,
-            current_index=current_index, current_root=current_root, completed=self._w1_bridge_heads,
-            frozen_contents=frozen_fact_contents(self.known_events, source.snapshot.ticker,
-                index_root, index.version, self._w1_frozen_fact_contents))
-        provisional_version = self.repository.provisional_snapshot_version(
-            source.snapshot.ticker,
-            trading_date,
-        )
+        if deferred_w1:
+            index_root=current_root
+            index_instructions=index_prompts.instructions(index_prompts.w1_r1)
+            provisional_version=0
+        else:
+            index, index_root, index_instructions = freeze_index(self.repository, self.known_events, index,
+                source.snapshot.ticker, trading_date, current_root, created,
+                index_prompts.instructions(index_prompts.w1_r1),
+                context_key=f'context235:{current_root}:{current_index.version}:{trading_date}' if light else None)
+            retain_new_library_facts(self.repository, self.known_events,
+                source.snapshot.ticker, trading_date, frozen_index=index, frozen_root=index_root,
+                current_index=current_index, current_root=current_root, completed=self._w1_bridge_heads,
+                frozen_contents=frozen_fact_contents(self.known_events, source.snapshot.ticker,
+                    index_root, index.version, self._w1_frozen_fact_contents))
+            provisional_version = self.repository.provisional_snapshot_version(
+                source.snapshot.ticker,
+                trading_date,
+            )
         market_day = None
         if light and mode == "REALTIME" and self.journal:
             from doxagent.market_clock import MarketClock
@@ -631,7 +643,7 @@ class PersistentRuntimeV2Service:
                 activation_revision_id=snapshot.activation_revision_id if snapshot else None,
                 document1_run_id=snapshot.document1_run_id if snapshot else None,
                 document2_run_id=snapshot.document2_run_id if snapshot else None,
-                event_library_version=current_index.version,
+                event_library_version=admission_pin.event_library_version if deferred_w1 else current_index.version,
                 provisional_snapshot_version=provisional_version,
                 policy_set_version=projection.policy_set_version if projection else None,
                 runtime_projection_version=projection.policy_set_version if projection else None,
@@ -641,18 +653,18 @@ class PersistentRuntimeV2Service:
         case.w2_contract_version = self.w2_contract_version
         identify(case_id=case.case_id)
         w1_daily_pin = {"day": trading_date.isoformat(), "instructions": index_instructions,
-                        "event_library_root": index_root, "event_library_version": index.version}
+                        "event_library_root": index_root, "event_library_version": admission_pin.event_library_version if deferred_w1 else index.version}
         case.frozen_inputs["w1_daily_index"] = w1_daily_pin
         case.frozen_inputs['fact_context235'] = light
         # LIGHTWEIGHT refreshes the active Reference + pending Facts immediately
         # before W1 below. Do not decode that entire set twice on admission.
         provisional = [] if light and self.input_snapshot_loader else self._visible_provisional(case)
         case.frozen_inputs = {
-            "index": index.model_dump(mode="json"),
+            **({"index": index.model_dump(mode="json")} if index is not None else {}),
             "fact_context235": light,
             "closed235": light and phase == 'W4',
             "w1_daily_index": w1_daily_pin,
-            "event_id_watermark": self._known_for_case(case).max_event_numeric_id(case.ticker, current_index.version),
+            **({"event_id_watermark": self._known_for_case(case).max_event_numeric_id(case.ticker, current_index.version)} if not deferred_w1 else {}),
             **({"projection": projection.model_dump(mode="json")} if projection else {}),
             "provisional": [item.model_dump(mode="json") for item in provisional],
             "prompts": asdict(self.prompts),
@@ -885,9 +897,9 @@ class PersistentRuntimeV2Service:
                     "legacy_snapshot_missing", "Cannot reconstruct an immutable legacy Case"
                 ),
             )
-        index = KnownEventIndexSnapshot.model_validate(case.frozen_inputs["index"])
         if case.running_mode is RunningMode.LIGHTWEIGHT:
-            return self._resume_lightweight(case, index, phase=phase)
+            return self._resume_lightweight(case, None, phase=phase)
+        index = KnownEventIndexSnapshot.model_validate(case.frozen_inputs["index"])
         projection = parse_runtime_projection(case.frozen_inputs["projection"])
 
         started = perf_counter()
@@ -1028,40 +1040,65 @@ class PersistentRuntimeV2Service:
 
     def _refresh_closed_w1_context(self, case):
         if case.frozen_inputs.get('w1_context235_ready'):
-            return
+            return KnownEventIndexSnapshot.model_validate(case.frozen_inputs['index'])
         loader = self.input_snapshot_loader
         if loader:
+            identity=getattr(loader,'identity_pin',None) or getattr(loader,'public_pin',None)
             while True:
-                active = loader(case.ticker)
-                if active is None or active.index is None:
-                    raise RuntimeInputUnavailable('event_library_unavailable', 'Active inputs unavailable')
-                case.version_pin = case.version_pin.model_copy(update=dict(
-                    activation_revision_id=active.activation_revision_id,
-                    document1_run_id=active.document1_run_id,
-                    event_library_root=active.event_library_root,
-                    event_library_version=active.index.version))
-                from .daily_index import freeze_index
-                index, root, instructions = freeze_index(self.repository, self.known_events,
-                    active.index, case.ticker, case.trading_date, active.event_library_root,
-                    case.created_at, case.frozen_inputs['w1_daily_index']['instructions'],
-                    context_key=f'context235:{active.event_library_root}:{active.index.version}:{case.trading_date}')
-                case.frozen_inputs['index'] = index.model_dump(mode='json')
-                case.frozen_inputs['w1_daily_index'] = dict(
-                    instructions=instructions, day=str(case.trading_date),
-                    event_library_root=root, event_library_version=index.version)
-                case.frozen_inputs['provisional'] = [v.model_dump(mode='json')
-                                                     for v in self._visible_provisional(case)]
-                current = loader(case.ticker)
-                if current and current.activation_revision_id == active.activation_revision_id:
+                pin=identity(case.ticker) if identity else None
+                if pin is not None and pin.activation_revision_id is None:
+                    # Older custom pin readers lack activation identity; keep their full-read check.
+                    identity=None;pin=None
+                if identity and pin is None:
+                    raise RuntimeInputUnavailable('event_library_unavailable','Active inputs unavailable')
+                reuse=bool(pin and case.frozen_inputs.get('index') and
+                           pin.activation_revision_id==case.version_pin.activation_revision_id and
+                           pin.event_library_root==case.version_pin.event_library_root and
+                           pin.event_library_version==case.version_pin.event_library_version)
+                if reuse:
+                    index=KnownEventIndexSnapshot.model_validate(case.frozen_inputs['index'])
+                else:
+                    from .daily_index import freeze_index,event_provider
+                    source=event_provider(self.known_events,pin.event_library_root) if pin else None
+                    if pin and callable(getattr(source,'filtered_index',None)):
+                        incoming=None;version=pin.event_library_version;root=pin.event_library_root
+                        revision=pin.activation_revision_id;d1=pin.document1_run_id
+                    else:
+                        active=loader(case.ticker)
+                        if active is None or active.index is None:
+                            raise RuntimeInputUnavailable('event_library_unavailable','Active inputs unavailable')
+                        incoming=active.index;version=active.index.version;root=active.event_library_root
+                        revision=active.activation_revision_id;d1=active.document1_run_id
+                    case.version_pin=case.version_pin.model_copy(update=dict(
+                        activation_revision_id=revision,document1_run_id=d1,
+                        event_library_root=root,event_library_version=version))
+                    index,root,instructions=freeze_index(self.repository,self.known_events,incoming,
+                        case.ticker,case.trading_date,root,case.created_at,
+                        case.frozen_inputs['w1_daily_index']['instructions'],
+                        context_key=f'context235:{root}:{version}:{case.trading_date}',version=version)
+                    case.frozen_inputs['index']=index.model_dump(mode='json')
+                    case.frozen_inputs['w1_daily_index']=dict(instructions=instructions,day=str(case.trading_date),
+                        event_library_root=root,event_library_version=index.version)
+                    case.frozen_inputs['event_id_watermark']=self._known_for_case(case).max_event_numeric_id(
+                        case.ticker,version)
+                case.frozen_inputs['provisional']=[v.model_dump(mode='json') for v in self._visible_provisional(case)]
+                case.version_pin=case.version_pin.model_copy(update=dict(provisional_snapshot_version=
+                    self.repository.provisional_snapshot_version(case.ticker,case.trading_date)))
+                current=identity(case.ticker) if identity else loader(case.ticker)
+                if current and current.activation_revision_id==case.version_pin.activation_revision_id:
                     break
-        case.frozen_inputs['w1_context235_ready'] = True
+        else:
+            index=KnownEventIndexSnapshot.model_validate(case.frozen_inputs['index'])
+        case.frozen_inputs['w1_context235_ready']=True
         self.repository.save_case(case)
+        return index
 
     def _resume_lightweight(self, case, index, *, phase):
         if phase == 'W4':
             return self._closed_w4(case)
         if case.frozen_inputs.get('fact_context235'):
-            self._refresh_closed_w1_context(case)
+            index = self._refresh_closed_w1_context(case)
+        elif index is None:
             index = KnownEventIndexSnapshot.model_validate(case.frozen_inputs['index'])
         started = perf_counter()
         try:

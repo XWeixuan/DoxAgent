@@ -34,7 +34,7 @@ class ActivatedRuntimeInputs:
             return None
         return self.from_revision(ticker, revision)
 
-    def public_pin(self, ticker):
+    def public_pin(self, ticker, *, include_activation=False):
         """Template/research preparation needs artifact identities, not compiled business views."""
         from doxagent.persistent_runtime_v2.schema import RuntimeVersionPin
 
@@ -50,6 +50,7 @@ class ActivatedRuntimeInputs:
         mode = RunningMode(revision.get("running_mode", "FULL"))
         version = int(refs["document3"]["version"]) if mode is RunningMode.FULL else None
         return RuntimeVersionPin(
+            activation_revision_id=revision["revision_id"] if include_activation else None,
             running_mode=mode,
             event_library_root=refs["event_library"].get("root"),
             event_library_version=int(refs["event_library"]["version"]),
@@ -59,6 +60,10 @@ class ActivatedRuntimeInputs:
             runtime_projection_version=version,
             provisional_snapshot_version=0,
         )
+
+    def identity_pin(self, ticker):
+        # Reuse the lightweight read without changing W3 public-template identity.
+        return self.public_pin(ticker, include_activation=True)
 
     def for_admission(self, ticker: str, revision_id: str) -> RuntimeInputSnapshot | None:
         """Validate a candidate without making it the source for ordinary new Cases."""

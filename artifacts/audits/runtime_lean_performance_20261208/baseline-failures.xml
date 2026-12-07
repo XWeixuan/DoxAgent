@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="4" time="7.578" timestamp="2026-12-08T01:55:43.647321+08:00" hostname="DESKTOP-BQ2H2TD"><testcase classname="tests.test_bus_calendar_hot_path" name="test_calendar_evaluated_once_per_tick_not_per_binding" time="0.003"><failure message="AttributeError: 'types.SimpleNamespace' object has no attribute 'last_success_at'">tests\test_bus_calendar_hot_path.py:33: in test_calendar_evaluated_once_per_tick_not_per_binding
+    asyncio.run(scenario())
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\.uv-python\cpython-3.11-windows-x86_64-none\Lib\asyncio\runners.py:190: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\.uv-python\cpython-3.11-windows-x86_64-none\Lib\asyncio\runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\.uv-python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests\test_bus_calendar_hot_path.py:29: in scenario
+    await owner.run_once(scheduler)
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\src\doxagent\persistent_runtime_v2\bus_orchestration.py:77: in run_once
+    eligible.sort(key=lambda pair: (
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\src\doxagent\persistent_runtime_v2\bus_orchestration.py:79: in &lt;lambda&gt;
+    poll_states[pair[1].binding_id].last_success_at or now - timedelta(days=365),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'last_success_at'</failure></testcase><testcase classname="tests.test_bus_calendar_hot_path" name="test_calendar_failure_keeps_ticker_fallback_and_records_one_gap_per_ticker" time="0.002"><failure message="AttributeError: 'types.SimpleNamespace' object has no attribute 'last_success_at'">tests\test_bus_calendar_hot_path.py:67: in test_calendar_failure_keeps_ticker_fallback_and_records_one_gap_per_ticker
+    asyncio.run(scenario())
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\.uv-python\cpython-3.11-windows-x86_64-none\Lib\asyncio\runners.py:190: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\.uv-python\cpython-3.11-windows-x86_64-none\Lib\asyncio\runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\.uv-python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests\test_bus_calendar_hot_path.py:63: in scenario
+    await owner.run_once(scheduler)
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\src\doxagent\persistent_runtime_v2\bus_orchestration.py:77: in run_once
+    eligible.sort(key=lambda pair: (
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\src\doxagent\persistent_runtime_v2\bus_orchestration.py:79: in &lt;lambda&gt;
+    poll_states[pair[1].binding_id].last_success_at or now - timedelta(days=365),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'last_success_at'</failure></testcase><testcase classname="tests.test_runtime_p0_repair" name="test_hot_lanes_inherit_independent_lease_context" time="0.001"><failure message="AttributeError: 'types.SimpleNamespace' object has no attribute 'running_mode'">tests\test_runtime_p0_repair.py:241: in test_hot_lanes_inherit_independent_lease_context
+    a, b = service._submit_hot_lanes(SimpleNamespace(ticker="MU"), None, None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\src\doxagent\persistent_runtime_v2\service.py:417: in _submit_hot_lanes
+    light = case.running_mode is RunningMode.LIGHTWEIGHT
+            ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'running_mode'</failure></testcase><testcase classname="tests.test_runtime_ingress_dispatch_isolation" name="test_coordinator_stream_acceptance_commits_without_waiting_for_history_or_models" time="5.449"><failure message="AttributeError: 'types.SimpleNamespace' object has no attribute 'running_mode'">tests\test_runtime_ingress_dispatch_isolation.py:68: in test_coordinator_stream_acceptance_commits_without_waiting_for_history_or_models
+    scheduler.admit_activation("MU", "revision", now=now)
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\src\doxagent\runtime_scheduler\service.py:114: in admit_activation
+    if snapshot.index is None or (snapshot.running_mode is RunningMode.FULL and snapshot.projection is None):
+                                  ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'running_mode'</failure></testcase></testsuite></testsuites>

@@ -101,20 +101,22 @@ class V2Scheduler(UnifiedRuntimeSchedulerService):
             ]
         admitted = getattr(self, "_admitted_tickers", frozenset())
         tickers = sorted(set(tickers) | admitted)
-        for ticker in tickers:
-            if getattr(self, "_should_stop", lambda: False)():
-                break
-            try:
-                state = ControlRepository(journal).get(ticker)
-                if state and state["analysis_allowed"]:
-                    if ticker in admitted:
-                        coordinator.tick(ticker)
-                    else:
-                        coordinator.tick_existing(ticker)
-            except Exception:
-                logging.getLogger(__name__).exception(
-                    "existing-work recovery deferred ticker=%s", ticker
-                )
+        from doxagent.persistent_runtime_v2.schedule235 import market_round
+        with market_round(coordinator,journal.clock()):
+            for ticker in tickers:
+                if getattr(self, "_should_stop", lambda: False)():
+                    break
+                try:
+                    state = ControlRepository(journal).get(ticker)
+                    if state and state["analysis_allowed"]:
+                        if ticker in admitted:
+                            coordinator.tick(ticker)
+                        else:
+                            coordinator.tick_existing(ticker)
+                except Exception:
+                    logging.getLogger(__name__).exception(
+                        "existing-work recovery deferred ticker=%s", ticker
+                    )
         self.last_recovery_tick = datetime.now(UTC).isoformat()
         if time.monotonic() >= getattr(self, "_health_next", 0):
             self._health_next = time.monotonic() + 15
@@ -123,7 +125,7 @@ class V2Scheduler(UnifiedRuntimeSchedulerService):
                     write=False, expand=False, operation="recovery.health"
                 ) as db:
                     oldest = db.execute(
-                        "SELECT min(due_at) FROM runtime_tasks WHERE status='PENDING'"
+                        "SELECT min(due_at) FROM runtime_tasks INDEXED BY runtime_tasks_recovery_active WHERE status IN ('PENDING','RUNNING') AND status='PENDING'"
                     ).fetchone()[0]
                 target = journal.path.with_suffix(".scheduler-health.json")
                 from doxagent.persistent_runtime_v2.maintenance_recovery import health
@@ -164,23 +166,25 @@ class V2Scheduler(UnifiedRuntimeSchedulerService):
         updates = []
         self._state_heartbeats = updates
         try:
-            for ticker in sorted(admitted or ()):
-                if getattr(self, "_should_stop", lambda: False)():
-                    break
-                state = facts['control'].get(ticker) if facts is not None else control.get(ticker)
-                if not state or not state["analysis_allowed"]:
-                    continue
-                try:
-                    detail = self.tick_ticker(
-                        ticker, now=now, event_limit=event_limit, include_detail=include_detail,
-                        state=facts['states'].get(ticker) if facts is not None else None,
-                        control_state=state, stream_position=positions.get(ticker),
-                    )
-                    polled += 1
-                    if detail is not None:
-                        result.append(detail)
-                except Exception:
-                    logging.getLogger(__name__).exception("V2 ticker tick deferred: %s", ticker)
+            from doxagent.persistent_runtime_v2.schedule235 import market_round
+            with market_round(self.runtime_v2_service.coordinator,now):
+                for ticker in sorted(admitted or ()):
+                    if getattr(self, "_should_stop", lambda: False)():
+                        break
+                    state = facts['control'].get(ticker) if facts is not None else control.get(ticker)
+                    if not state or not state["analysis_allowed"]:
+                        continue
+                    try:
+                        detail = self.tick_ticker(
+                            ticker, now=now, event_limit=event_limit, include_detail=include_detail,
+                            state=facts['states'].get(ticker) if facts is not None else None,
+                            control_state=state, stream_position=positions.get(ticker),
+                        )
+                        polled += 1
+                        if detail is not None:
+                            result.append(detail)
+                    except Exception:
+                        logging.getLogger(__name__).exception("V2 ticker tick deferred: %s", ticker)
         finally:
             self._state_heartbeats = None
             try:

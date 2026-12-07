@@ -1,0 +1,42 @@
+{
+  "recovery": {
+    "baseline": {
+      "median_ms": 56.686,
+      "snapshots_per_round": 26
+    },
+    "shared": {
+      "median_ms": 2.401,
+      "snapshots_per_round": 1
+    }
+  },
+  "ingress": {
+    "baseline": {
+      "median_ms": 32.951,
+      "snapshots_per_round": 26
+    },
+    "shared": {
+      "median_ms": 1.235,
+      "snapshots_per_round": 1
+    }
+  },
+  "health": {
+    "baseline": {
+      "median_ms": 3.5821,
+      "plan": [
+        "SEARCH runtime_tasks USING COVERING INDEX runtime_tasks_due"
+      ]
+    },
+    "active": {
+      "median_ms": 0.0055,
+      "plan": [
+        "SEARCH runtime_tasks USING INDEX runtime_tasks_recovery_active"
+      ]
+    }
+  },
+  "tickers": 26,
+  "rounds": 5,
+  "history_tasks": 50000,
+  "environment": "Production Scheduler container, isolated temporary SQLite; business databases unchanged",
+  "production_writes": 0,
+  "paid_model_calls": 0
+}
