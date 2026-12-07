@@ -224,12 +224,12 @@ class Collector:
                     {**batch[0][2],'benzinga_tickers':[b.ticker for b in targets],'request_multiplier':2}]
         barrons=sorted((key for key,value in desired.items() if value[0].source_id=='barrons_ticker_news'),
                        key=lambda key:desired[key][1][0].ticker)
-        for rank,key in enumerate(barrons):
+        from ..barrons_listing import ordered_routes
+        for key in barrons:
             s,targets,unit,options=desired[key]
             routes=s.default_parameters.get('http_exit_routes',['jp-standard-6','sg-standard-1'])
-            if len(routes) not in (2,3) or len(set(routes))!=len(routes):
-                raise ValueError('Barrons requires two or three distinct fixed exits')
-            options['query_plan_override']={'barrons_route':routes[rank%len(routes)]}
+            candidates=ordered_routes(targets[0].ticker, routes)
+            options['query_plan_override']={'barrons_route':candidates[0], 'barrons_routes':candidates}
             options['request_multiplier']=3
         phases = balanced_phases(desired)
         # Demand is physical endpoints/queries/channels, never a fixed ticker count.
