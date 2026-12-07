@@ -13,7 +13,10 @@ def ordered_routes(ticker, routes):
     """Membership changes in other tickers never move this ticker's exit."""
     if len(routes) not in (2, 3) or len(set(routes)) != len(routes) or any(r not in HTTP_EGRESSES for r in routes):
         raise ValueError('Barrons requires two or three distinct approved exits')
-    return sorted(routes, key=lambda r: sha256_text(ticker.upper()+':'+r), reverse=True)
+    routes=sorted(routes)
+    first=int(sha256_text('barrons:'+ticker.upper()), 16) % len(routes)
+    primary=routes.pop(first)
+    return [primary, *sorted(routes, key=lambda r: sha256_text(ticker.upper()+':'+r), reverse=True)]
 
 
 async def poll(adapter, context, url):
@@ -32,14 +35,13 @@ async def poll(adapter, context, url):
     if any(r not in HTTP_EGRESSES for r in routes):
         raise ValueError('unapproved Barrons route')
     now=context.requested_at.timestamp()
-    health=getattr(adapter, '_barrons_route_health', {})
-    adapter._barrons_route_health=health
-    for candidate, state in checkpoint.get('barrons_route_health', {}).items():
-        if candidate in routes:
-            health[candidate]=max(health.get(candidate, 0), state.get('retry_at') or 0)
+    # One ticker's refusal does not prove that exit is denied for every ticker.
+    # Discard the first rollout's over-broad shared-route checkpoint.
+    checkpoint.pop('barrons_route_health', None)
+    health={r:(checkpoint.get('barrons_ticker_routes', {}).get(r, {}).get('retry_at') or 0) for r in routes}
     available=[r for r in routes if health.get(r, 0)<=now]
     route=next(iter(available), route)
-    checkpoint['barrons_route_health']={r:{'retry_at':health.get(r, 0)} for r in routes}
+    checkpoint['barrons_ticker_routes']={r:{'retry_at':health.get(r, 0)} for r in routes}
     all_messages, failures, validated = [], [], []
     observation={'route':route,'channels':{},'http_completed':0,'browser_attempted':0,'browser_completed':0,'fallback_budget_exhausted':0}
     deadline=time.monotonic()+42
@@ -67,7 +69,7 @@ async def poll(adapter, context, url):
                 from doxagent.content_enrichment.transport import retry_after
                 delay=retry_after(getattr(response, 'headers', {}).get('retry-after')) or 0
                 health[route]=max(health.get(route, 0), now+max(300, delay))
-                checkpoint['barrons_route_health'][route]={'retry_at':health[route]}
+                checkpoint['barrons_ticker_routes'][route]={'retry_at':health[route]}
             html=render_news_feeds([{'status':response.status_code,'text':response.text}],channels=[channel])
             rows=parse_barrons_ticker_listing(html,ticker=context.ticker,now=context.requested_at)
             detail['transport']='http'

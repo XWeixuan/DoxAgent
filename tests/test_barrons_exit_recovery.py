@@ -53,7 +53,7 @@ async def test_denied_exit_switches_next_poll_without_chrome_or_retry_burst():
         assert first.acquisition_metadata['barrons_observation']['browser_attempted']==0
         # The lean bridge must retain cooldown even when every channel failed.
         retained=recovery_checkpoint({},first.next_checkpoint)
-        assert retained['barrons_route_health'][ROUTES[0]]['retry_at']>context().requested_at.timestamp()
+        assert retained['barrons_ticker_routes'][ROUTES[0]]['retry_at']>context().requested_at.timestamp()
         second=await adapter.poll(context(now=context().requested_at+timedelta(seconds=20),checkpoint=retained))
         assert not second.failures and second.window_done
         assert len(session.calls)==6
@@ -70,11 +70,11 @@ async def test_restart_retains_retry_after_and_all_cooled_exits_send_nothing():
     adapter=IndustryListingAdapter(None,'barrons'); session=adapter._public_session=Session(429,'900')
     try:
         first=await adapter.poll(context())
-        until=first.next_checkpoint['barrons_route_health'][ROUTES[0]]['retry_at']
+        until=first.next_checkpoint['barrons_ticker_routes'][ROUTES[0]]['retry_at']
         assert until==context().requested_at.timestamp()+900
         # A new adapter has no in-memory state; persisted checkpoint is sufficient.
         other=IndustryListingAdapter(None,'barrons'); other._public_session=session
-        cp={'barrons_route_health':{r:{'retry_at':until} for r in ROUTES}}
+        cp={'barrons_ticker_routes':{r:{'retry_at':until} for r in ROUTES}}
         result=await other.poll(context(checkpoint=cp))
         assert len(session.calls)==3 and len(result.failures)==3
         assert result.acquisition_metadata['barrons_observation']['http_completed']==0
@@ -88,3 +88,23 @@ def test_route_assignment_is_independent_of_roster_and_input_order():
     after={t:ordered_routes(t,list(reversed(ROUTES)))[0] for t in ['ASTS','CEG','SECZ','USAR','ZZZZ']}
     assert all(after[t]==route for t,route in before.items())
     assert ordered_routes('ceg',ROUTES)==ordered_routes('CEG',ROUTES)
+
+
+async def test_one_ticker_refusal_does_not_cool_other_tickers_on_same_exit():
+    adapter=IndustryListingAdapter(None,'barrons');session=adapter._public_session=Session()
+    try:
+        first=await adapter.poll(context(ticker='CEG'))
+        assert first.failures
+        session.status=200
+        second=await adapter.poll(context(ticker='SECZ'))
+        assert not second.failures
+        assert second.acquisition_metadata['barrons_observation']['route']==ROUTES[0]
+        assert len(session.calls)==6
+    finally:await adapter.close()
+
+
+def test_current_production_cohort_does_not_concentrate_half_on_one_exit():
+    from collections import Counter
+    tickers='BE CEG COHR INTC MU NBIS ONDS RKLB SNOW IONQ COIN SECZ UAMY USAR ALM GPCR KOD ACHR QUBT'.split()
+    counts=Counter(ordered_routes(t,ROUTES)[0] for t in tickers)
+    assert max(counts.values()) < len(tickers)/2
