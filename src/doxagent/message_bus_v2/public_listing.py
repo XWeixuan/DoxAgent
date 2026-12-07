@@ -983,7 +983,7 @@ class ListingAdapter:
             captures = []
             if (
                 previous.get("baseline")
-                and recipe.parser not in {"wordpress", "technews_embed"}
+                and recipe.parser not in {"wordpress", "technews_embed", "bio_fierce", "nh_fierce", "hims_fierce"}
                 and recipe.method == "GET"
                 and not getattr(context, "force_refresh", False)
             ):
@@ -1023,7 +1023,7 @@ class ListingAdapter:
                 elif recipe.parser == "hims_fierce":
                     from .hims_http import fetch_fierce
                     capture=await fetch_fierce(self,recipe,spec,headers,context)
-                    captures.extend(capture.listing_captures)
+                    captures.extend(getattr(capture,"listing_captures",[capture]))
                 elif recipe.parser.startswith('space_'):
                     from .space_http import fetch_listing
                     capture = await fetch_listing(self,recipe,spec,headers,context)

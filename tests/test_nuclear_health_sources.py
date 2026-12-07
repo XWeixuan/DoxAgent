@@ -284,3 +284,55 @@ async def test_wordpress_body_only_downloads_selected_release_and_rejects_protec
         SimpleNamespace(fetch=fetch), SOURCES["acla_news"], SimpleNamespace(message=m), record
     )
     assert result.reason == "subscription_required" and result.content is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [304, 403])
+async def test_fierce_revalidation_and_error_keep_real_status_without_optional_capture_crash(
+    status,
+):
+    from contextlib import asynccontextmanager
+    from doxagent.message_bus_v2.biopharma_sources import initial_sources as bio_sources
+    from doxagent.message_bus_v2.public_listing import ListingAdapter
+    from doxagent.message_bus_v2.technology_sources import TechnologyAdapter
+
+    recipe = RECIPES["fiercebiotech_biotech"][1]
+    http = SimpleNamespace()
+    adapter = ListingAdapter(TechnologyAdapter(http), http)
+    adapter._fierce_public_headers = {"fiercehealthcare.com": (NOW, "public")}
+    adapter._fetch = AsyncMock(return_value=Capture(status, recipe.url, "", {}))
+
+    @asynccontextmanager
+    async def permit():
+        yield
+
+    source = next(s for s in bio_sources() if s.source_id == "fiercebiotech_biotech")
+    ctx = SimpleNamespace(
+        source=source,
+        checkpoint={
+            "listings": {
+                recipe.url: {
+                    "baseline": True,
+                    "etag": "old",
+                    "last_modified": "Mon, 07 Dec 2026 01:00:00 GMT",
+                }
+            }
+        },
+        requested_at=NOW,
+        request_permit=permit,
+        ticker="HIMS",
+        binding=SimpleNamespace(ticker="HIMS", source_parameters={}),
+        acquisition_unit="HEAD",
+        window_cutoff=None,
+        force_refresh=False,
+        window_start=None,
+        window_end=None,
+        query_plan={},
+    )
+    result = await adapter._one(ctx, recipe, shared=False)
+    assert "If-None-Match" not in adapter._fetch.call_args.kwargs["headers"]
+    assert "If-Modified-Since" not in adapter._fetch.call_args.kwargs["headers"]
+    if status == 304:
+        assert not result.failures
+    else:
+        assert "public_listing_http_403" in result.failures[0].error_message
