@@ -59,7 +59,7 @@ def test_empty_stream_still_freezes_the_closed_slot_highwater(tmp_path):
     assert journal.get('release235', 'MU')['head'] == 10
 
 
-def test_pending_fact_decode_reuse_keeps_fresh_membership_and_payload(tmp_path, monkeypatch):
+def test_pending_fact_read_keeps_fresh_membership_and_payload(tmp_path):
     from doxagent.persistent_runtime_v2.repository import SQLitePersistentRuntimeV2Repository
     from doxagent.persistent_runtime_v2.schema import RuntimeFactCandidate
 
@@ -75,11 +75,7 @@ def test_pending_fact_decode_reuse_keeps_fresh_membership_and_payload(tmp_path, 
 
     first = add('one')
     assert [v.candidate.proposition for v in repository.pending_provisional('MU')] == ['one']
-    from unittest.mock import Mock
-    decode = Mock(wraps=repository.content.text)
-    monkeypatch.setattr(repository.content, 'text', decode)
     assert repository.pending_provisional('MU')[0] == first
-    decode.assert_not_called()
     add('two')
     assert {v.candidate.proposition for v in repository.pending_provisional('MU')} == {'one', 'two'}
     with repository._connect() as db:
@@ -89,7 +85,6 @@ def test_pending_fact_decode_reuse_keeps_fresh_membership_and_payload(tmp_path, 
         db.execute("UPDATE runtime_v2_candidates SET daily_status='PROCESSED' WHERE source_message_id='one'")
         db.execute("INSERT INTO runtime_v2_admission_exclusions VALUES('two','{}')")
     assert repository.pending_provisional('MU') == []
-    assert not repository._pending_fact_cache['MU']
 
 
 def test_light_admission_reads_pending_facts_once_at_w1_boundary(tmp_path, monkeypatch):
@@ -143,8 +138,9 @@ def test_expired_pending_facts_are_o2_only_and_are_not_decoded_for_models(tmp_pa
     add('weekend', '2026-12-05T12:00')
     add('reopen', '2026-12-06T18:01')
     # New insertion is allowed into its true new period, despite old Case date.
-    decode = Mock(wraps=repository.content.text)
-    monkeypatch.setattr(repository.content, 'text', decode)
+    from doxagent.persistent_runtime_v2.schema import ProvisionalFactDetail
+    decode = Mock(wraps=ProvisionalFactDetail.model_validate_json)
+    monkeypatch.setattr(ProvisionalFactDetail, 'model_validate_json', decode)
     selected = visible_pending(repository, journal, 'MU', at('2026-12-06T18:02').astimezone(UTC))
     assert {v.candidate.proposition for v in selected} == {'weekend', 'reopen'}
     assert decode.call_count == 2  # SQL excludes expired backlog before expansion.

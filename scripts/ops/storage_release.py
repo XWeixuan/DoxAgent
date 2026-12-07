@@ -702,6 +702,21 @@ def guard_lean_backend_image(component, image):
         subprocess.run(['docker','run','--rm','--network','none','--entrypoint','python',image,'-c','; '.join(required)],check=True)
 
 
+def guard_w3_native_image(component, image):
+    """Release-only capability/integrity check, before stopping a live owner."""
+    if component not in {'codex-worker', 'v2-scheduler'}:
+        return
+    check = ('import hashlib,json,pathlib,importlib.metadata as m;'
+             'from doxagent.codex_worker.w3_harness import require_native;'
+             'r=pathlib.Path("/opt/doxagent/codex-runtime");require_native(r/"codex");'
+             'v=json.loads((r/"manifest.json").read_text());'
+             'assert v["upstream_version"]==m.version("openai-codex")==m.version("openai-codex-cli-bin");'
+             'assert hashlib.sha256((r/"codex").read_bytes()).hexdigest()==v["binary_sha256"];'
+             'assert hashlib.sha256((r/"codex-code-mode-host").read_bytes()).hexdigest()=='
+             'v["companions"]["codex-code-mode-host"]["sha256"]')
+    run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'python', image, '-c', check])
+
+
 def deploy(root, state, manifest):
     """Manifest supplies the actual Compose command, per-service candidate and checks."""
     base_command=manifest['compose_command'];commit=manifest['commit']
@@ -719,6 +734,7 @@ def deploy(root, state, manifest):
         for component, candidate in components:
             identity=run(['docker','image','inspect','--format','{{.Id}}',candidate['image']])
             guard_lean_backend_image(component, identity)
+            guard_w3_native_image(component, identity)
             state.setdefault('candidates',[]).append(dict(image=identity,expires=time.time()+48*3600))
             atomic(root/'state.json',state)
             previous=configuration['services'].get(component)
