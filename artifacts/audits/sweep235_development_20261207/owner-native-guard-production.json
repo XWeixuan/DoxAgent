@@ -1,0 +1,8 @@
+{
+  "before": "352fda4090c6e865513ba38de8b3e2142df28d6f1235deedbd635fa61ea52edb",
+  "after": "772d05344d0d4dd7b6668cfd38b973cec3271cf29d02d1c8eb0d9d1c8bef890e",
+  "validated_roles": [
+    "codex-worker",
+    "v2-scheduler"
+  ]
+}

@@ -1,6 +1,6 @@
 # 消息总线与消息源精益优化：生产发布与验收
 
-状态：业务代码已发布，存量迁移、历史逻辑退出及 Acquisition/Bus 物理回收完成，恢复检查通过；最终 main/origin 版本同步等待双方已验收基底收口。
+状态：生产发布、存量迁移、历史清理、真实负载与恢复验收完成；已验收代码及报告同步至本地 main 和 origin/main。
 
 依据：[批准方案](message-bus-source-global-lean-execution-plan-20261207.md)；[开发交接](message-bus-source-lean-development-handoff-20261207.md)。证据目录：`artifacts/production/message_bus_lean_20261207/`。
 
@@ -62,7 +62,7 @@ X 按已明确授权做过必要的受控断开及原配置恢复；最终 01:10
 - Site Recovery 标识实际在 JSON：改用 identity 主键及 JSON recovery_id 核实，维护循环已恢复；真实 Registry DDL、恢复及生命周期组合 63 项通过。
 - 旧 Collector 索引维护只在旧表存在时执行；迁移后不允许不兼容旧二进制前进或自动回退。
 - 新文件保留原 journal_mode，并记录复制/中止实际耗时；7 项物理维护回归及生产引擎小库验证通过。
-- 发布兼容性核验只选准确的生产容器名，避免其他 Compose 项目同名 service 标签干扰。最新去重开发/生产修正回归为 471 通过、1 项 Windows 无符号链接权限跳过、0 失败；与当前已发布 91acf15b7 整合后，最后一次迁移/StorageLane/Owner/Scheduler 组合 116 项通过。
+- 发布兼容性核验只选准确的生产容器名，避免其他 Compose 项目同名 service 标签干扰。最新去重开发/生产修正回归为 473 通过、1 项 Windows 无符号链接权限跳过、0 失败；与最终已验收 47ca6c7df7 整合后，迁移/StorageLane/Owner/Scheduler 组合 116 项通过，新增 Native 发布保护 2 项通过。
 
 ## 恢复结果、已知边界与版本收口
 
@@ -70,7 +70,7 @@ X 按已明确授权做过必要的受控断开及原配置恢复；最终 01:10
 
 原 IBKR 数据源不可用已在切换前状态证实；Gateway 升级和人工认证由并行项目处理。Corporate IR 等既有来源失败不冒认为优化成功，也不借本轮改变频率或故障策略。Scheduler 原有 30 项未补偿维护失败在基线已存在，不把成功 tick 解释为全系统零故障。
 
-Read 现有较大历史及有效 Pin 不强制删除；是否物理重写依据逻辑 GC 后可返还空间与维护影响，不能为少量空页重写整个约 30 GB 文件。Read 后续普通 GC 已释放约 4.8% 页（约 1.43 GB），空页可复用；在尚有约 37 GiB 可用空间时，不为此追加一次约 30 GB 全文件重写。Bus 本轮不引入在线影子库，已在独立窗口完成标准紧凑复制和完整 quick_check；Read 保留同一 serving generation，未换文件，现存 View/Cursor/Pin 不受物理迁移影响。最终版本同步待双方已验收 hash 和 Git 交接，期间不再重启共享角色。
+Read 现有较大历史及有效 Pin 不强制删除；是否物理重写依据逻辑 GC 后可返还空间与维护影响，不能为少量空页重写整个约 30 GB 文件。Read 后续普通 GC 已释放约 4.8% 页（约 1.43 GB），空页可复用；在尚有约 37 GiB 可用空间时，不为此追加一次约 30 GB 全文件重写。Bus 本轮不引入在线影子库，已在独立窗口完成标准紧凑复制和完整 quick_check；Read 保留同一 serving generation，未换文件，现存 View/Cursor/Pin 不受物理迁移影响。最终联合业务源码基底为 `47ca6c7df7fb655d7913ddd496c370da94729a18`，只读审计增量为 `cb5634bac`；两者均经并行任务明确确认已验收。整合只追加本报告、开发交接状态及 changelog，业务源码与该基底一致。Git 同步不重建镜像、不重启角色。
 
 
 Bus 回收由当前正式 `/var/lib/doxagent/releases/storage_release.py` 协作排空；Worker、Executor、Gateway 未停起，原容器 ID/镜像/重启策略保留，Scheduler 恢复 `unless-stopped`。初始化按并行项目的原暂停状态保持停止，ASTS 由其原任务恢复，本任务不代替启动。Projector 既有自动恢复暂停标记已移除。回收后 schema 3、临时控制 revision 14 DISABLED/已应用、采集未 ACK=0，API/Collector healthy，磁盘可用约 41.9 GB（39.0 GiB）。
@@ -79,3 +79,6 @@ Bus 回收由当前正式 `/var/lib/doxagent/releases/storage_release.py` 协作
 
 
 恢复后 01:15Z 再取 15 分钟有界窗口（含维护末段）：38 篇、9 来源，35 个目标 PUBLISHED，未 ACK=0；初始 FULL/SHORT_FULL 18 篇、UNAVAILABLE 19 篇、1 篇正常在途。Digitimes 同一恢复批次 10 篇均未得全文，9 篇 `site_budget_deferred`、1 篇明确 `TMAX`，实际执行仅约 3–8 秒，主要在准入等待。没有将这一批次隐去或把所有失败叫作网站错误。定向复核：维护前相同来源最近 4 条均 `subscription_required`；当前调度无 stalled/残留 BODY 占位，单篇原路浏览器访问零排队、15.05 秒真实网络/浏览器执行，结果 `AUTH_REQUIRED/subscription_required`。因此未证明新期限令原本可获取 FULL 的来源归零，不调整预算、身份、策略或恢复历史补全；正常负载下的首次成功率仍应按来源持续观察。该隔离访问不写 Bus、不发布、不触发 Runtime。证据见 `digitimes-budget-trace.json`、`site-body-admission-diag.json`、`digitimes-isolated-access.txt`。
+
+
+最终同步保留已验收的 23h/Sweep、Native、Gateway SDK 及 Runtime 修正；未纳入本地独立 W3 回测修改。原工作区 5 个 W3 文件、2,233 项历史评估资料删除、独立 changelog 留痕及未跟踪内容均保留；工作区保留这些未提交内容，未做全局 reset/clean/stash。双方审计见[23h/Sweep 发布报告](23h-sweep-production-release-20261207.md)及[Runtime 事件与延时验收](runtime-nonmodel-latency-and-provisional-incident-20261207.md)。自然 W3 最终短窗只有 4 个有效样本，p50 3.54 秒/p95 5.10 秒，维护恢复积压峰值另列；不把小样本当作长周期稳定性结论。

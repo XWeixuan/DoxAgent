@@ -3802,4 +3802,8 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 — 最终精益收口：过期集合已在SQL过滤，移除为错误全历史物化引入的Provisional模型缓存，继续复用正常仓储读取；有效期/交接/轻量组合69通过。正式发布Owner对Worker/Scheduler在停机前检查Native v2能力、SDK/CLI版本及两二进制manifest哈希，不扩大其他角色要求；35项发布回归通过，避免未来镜像重复丢失现役W3能力。维护窗口结束后同步最终小增量。
 2026-12-07 消息总线精益生产证据收录：完成schema3及未ACK交接、4259项历史正文恢复退役、606551目标转换与599649旧负投影退出；Acquisition物理19,956,916,224降至23,162,880字节，原配置四组指纹保持。真实消息、资源、Runtime隔离及代码哈希核对见docs/message-bus-source-lean-production-acceptance-20261207.md；Bus物理回收和main同步仍待共享维护窗口，未冒称全部完成。保留并行23h基底及本地W3/历史改动。
 
+2026-12-07 — 最终47ca增量已上线：Bus独立回收完成后，复用SIGTERM/Runtime.close正常排空1.16秒，再由Owner发布Scheduler749d812a49d8，无强杀、未动Worker/Executor/Gateway；提交可复核只读采样及排空审计脚本。首批4条有效自然W3非模型p50=3.54/p95=5.10秒，短窗达到基线，维护恢复19条未达标数据仍保留。26 ticker全部65,346条PENDING仅371条可见给模型，事实未删；ASTS入口恢复、原CDECR及成功节点保留，不宣称初始化已完成。
+
 2026-12-07 Bus独立回收完成：使用当前正式Owner和实际容器ID，原库14,297,309,184降至12,615,020,544字节，copy132秒/含完整校验交接646秒，WAL保留；恢复原角色/策略，Worker/Executor/Gateway不动，初始化保持原暂停，未ACK0、X26账号HTTP200重连，API/Collector健康。临时排空脚本显式关闭SQLite连接后通过句柄封口；拦截未换库。与91acf生产基底整合116项通过，累计去重471通过/1平台跳过；main同步待最终已验收交接。
+
+2026-12-07 精益总线最终收口：合入明确已验收业务基底47ca6c7df7及cb5634bac只读审计，业务代码不额外变化；最终交接116项和Native保护2项通过，累计去重473通过/1平台跳过。双库实际物理回收约21.62GB，Bus646秒完成并恢复原WAL/容器/策略；恢复后35目标发布及未ACK0。生产验收/开发状态报告更新，main/origin快进同步，保留原5个W3文件、2233项eval删除和未跟踪内容；未发送验收用实盘订单。
