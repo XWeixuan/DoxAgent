@@ -19,6 +19,25 @@ def ordered_routes(ticker, routes):
     return [primary, *sorted(routes, key=lambda r: sha256_text(ticker.upper()+':'+r), reverse=True)]
 
 
+def exit_permit(adapter, context, route):
+    """Reuse joint admission: one-second exit pacing plus the original source slots."""
+    from .publisher_http import source_http_scope
+    from .scheduler import SchedulerGroupLimiter
+    parent=getattr(context.request_permit, '__self__', None)
+    if not isinstance(parent, SchedulerGroupLimiter):
+        return source_http_scope(context.request_permit)
+    limiters=getattr(adapter, '_barrons_exit_limiters', None)
+    if limiters is None:
+        limiters=adapter._barrons_exit_limiters={}
+    if route not in limiters:
+        limiter=SchedulerGroupLimiter(parent.constraints.model_copy(update={
+            'minimum_request_gap_seconds':max(1.0,parent.constraints.minimum_request_gap_seconds)}),
+            on_request=parent._on_request)
+        limiter.cost=parent.cost
+        limiters[route]=limiter
+    return source_http_scope(limiters[route].permit, parent._semaphore)
+
+
 async def poll(adapter, context, url):
     from .industry_sources import parse_barrons_ticker_listing
     from .publisher_http import PublisherClients, source_http_scope
@@ -61,7 +80,7 @@ async def poll(adapter, context, url):
             api=('https://www.barrons.com/market-data/api/news?channel='+channel+
                  '&chartingSymbol=stock%2F%2F%2F'+quote(context.ticker.lower(),safe='')+
                  '&pageNumber=0&count=40&_='+str(time.time_ns()))
-            async with source_http_scope(context.request_permit):
+            async with exit_permit(adapter, context, route):
                 response=await adapter._public_clients.request(('www.barrons.com',route),'GET',api,
                     proxy=HTTP_EGRESSES[route],timeout=min(8,max(.01,deadline-time.monotonic())),
                     allow_redirects=False,headers={'Cache-Control':'no-cache'})

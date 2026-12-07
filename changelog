@@ -3830,3 +3830,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 Barrons A批出口验证：三原出口在正常负载仍出现间歇403，现有NL实测与JP同IP，未作为独立出口重复计数；TR实测185.40.106.84独立且两个ticker三频道6次有效。通过控制面将JP替换为现有TR，源版本8→9，仍为三个出口、20秒和原请求预算，保存原配置私有备份，不改变代理服务或Chrome身份。
 
 2026-12-07 Barrons A批请求分摊修正：实测整ticker移至单备用出口会形成集中负载并再次403，改将三个独立频道稳定分摊到现有三出口；三出口健康时每出口19/20次每秒，无新增请求或服务。403退避60秒，429至少300秒并尊重更长Retry-After，失败频道不做同轮跨出口重试。正常BODY验证与维护探测区分，MarketWatch生产路径仍subscription_required，未以一次FULL探测冒充修复；已提示用户在既有专属Profile登录。
+
+2026-12-07 Barrons A批有界节奏验证：通过现有SchedulerGroupLimiter/joint admission为每个HTTP出口设置至少1秒发送间隔，并同时保留父源4槽和共享24槽约束；无新常驻服务或请求。生产安排仅该源5分钟静默窗口，控制面版本9→10暂停、host一次性脚本finally按CAS恢复，其他源不受影响；用于验证干净基线后的三出口分摊，未将403武断定义为已证实限流。新增真实并发间隔/容量归还测试通过。

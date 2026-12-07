@@ -1,4 +1,6 @@
 import json
+import asyncio
+import time
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -102,6 +104,28 @@ async def test_one_ticker_refusal_does_not_cool_other_tickers_on_same_exit():
         assert not second.failures
         assert len(set(proxy for _,proxy in session.calls[3:]))==3
         assert len(session.calls)==6
+    finally:await adapter.close()
+
+
+async def test_joint_admission_spaces_each_exit_and_preserves_source_capacity():
+    from doxagent.message_bus_v2.scheduler import SchedulerGroupLimiter
+    from doxagent.message_bus_v2.schema import SchedulerConstraints
+    parent=SchedulerGroupLimiter(SchedulerConstraints(max_concurrency=4))
+    adapter=IndustryListingAdapter(None,'barrons');session=Session(200);stamps=[]
+    original=session.request
+    async def send(method,url,**kw):
+        stamps.append((kw['proxy'],time.monotonic()))
+        return await original(method,url,**kw)
+    session.request=send;adapter._public_session=session
+    try:
+        ctx=context().model_copy(update={'request_permit':parent.permit})
+        results=await asyncio.gather(adapter.poll(ctx),adapter.poll(ctx.model_copy(update={'ticker':'GPCR'})))
+        assert all(not r.failures for r in results)
+        assert len(stamps)==6
+        for route in ROUTES:
+            sent=[at for proxy,at in stamps if proxy==HTTP_EGRESSES[route]]
+            assert len(sent)==2 and sent[1]-sent[0]>=.95
+        assert parent._semaphore._value==4
     finally:await adapter.close()
 
 
