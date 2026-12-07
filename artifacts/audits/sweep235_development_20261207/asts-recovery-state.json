@@ -1,0 +1,101 @@
+{
+  "at": "2026-12-07T09:30:32.523744+08:00",
+  "run_id": "init-asts-aba5ef34fb994798966f2951cff8870a",
+  "run": {
+    "status": "RUNNING",
+    "phase": "UPSTREAM",
+    "error": null,
+    "manual_resume_required": false
+  },
+  "nodes": [
+    [
+      "activation.commit",
+      "PENDING",
+      1,
+      null,
+      null
+    ],
+    [
+      "activation.prepare",
+      "PENDING",
+      1,
+      null,
+      null
+    ],
+    [
+      "bus.ready",
+      "PENDING",
+      1,
+      null,
+      null
+    ],
+    [
+      "cdecr",
+      "RUNNING",
+      1,
+      "48e9d28e5d1840d6ada9b974580c62d4",
+      null
+    ],
+    [
+      "d1",
+      "INTERRUPTED",
+      1,
+      "e43176dcd8514098bdfa3e61fa3c6d59",
+      null
+    ],
+    [
+      "d1.c1",
+      "SUCCEEDED",
+      1,
+      "4489215330ae424aa258088363a94f00",
+      null
+    ],
+    [
+      "d1.c3",
+      "SUCCEEDED",
+      1,
+      "57426295c4484a578651ee2bf83d2705",
+      null
+    ],
+    [
+      "d1.c4_pre_scan",
+      "SUCCEEDED",
+      1,
+      "c4345b04f69443a798823b2c0b886a4a",
+      null
+    ],
+    [
+      "d1.c5",
+      "INTERRUPTED",
+      1,
+      "6a9a4ccc6f094cbbae1411492bb311d3",
+      null
+    ],
+    [
+      "monitoring.prepare",
+      "SUCCEEDED",
+      1,
+      "663fdb1b9f474c95b071afe997aa1bc5",
+      null
+    ],
+    [
+      "o2",
+      "PENDING",
+      1,
+      null,
+      null
+    ],
+    [
+      "runtime.ready",
+      "PENDING",
+      1,
+      null,
+      null
+    ]
+  ],
+  "container": {
+    "Running": true,
+    "StartedAt": "2026-12-07T01:29:32.769662422Z"
+  },
+  "image": "sha256:c5c8bffcc00f56f8765a8ded9881b19bfe5b3da4ae25af3ca3365261be8ed029"
+}

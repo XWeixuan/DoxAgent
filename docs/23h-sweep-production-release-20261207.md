@@ -4,6 +4,8 @@
 
 后续现场发现本轮实现错误回灌过期Provisional，已紧急修复并上线；当前Scheduler及性能验收进度以[Runtime事故与修复记录](runtime-nonmodel-latency-and-provisional-incident-20261207.md)为准。下文镜像/Fact数保留各次回执时点，不冒充后续最终状态。
 
+最终增量：源码`47ca6c7df7fb`、Scheduler镜像`749d812a49d8`已于09:25:37（北京时间）发布；过期Provisional过滤、有限周期交接、W1唯一冻结及活动恢复索引均在线。首批4条自然有效W3的非模型p50=3.54秒、p95=5.10秒，样本有限；维护恢复积压批次的未达标数据另行完整保留。正式Owner增加现役Native配对校验。ASTS原初始化入口09:29:32恢复，原CDECR继续本地处理，成功节点和执行身份未重置。
+
 ## 发布前修复
 
 取消 EARLY venue_wait 的预算扣除和记录；执行器300秒始终按原released_at/created_at连续计时，原 Runtime12分钟和三次失败规则保留。当前EARLY不可交易的MAIN立即终结；其余MAIN在首次检查时按原意图释放时点固定21:00截止，跨重启不重置，最终持久化提交再核对。HEDGE和EXIT不套用新增MAIN21:00门；已发订单保留撤单、部分/迟到成交对账和既有仓位退出，不重开主仓。

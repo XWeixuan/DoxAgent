@@ -1,0 +1,13 @@
+{
+  "at": 1796606760.9899247,
+  "result": {
+    "deferred": "existing owner timer handles cleanup"
+  },
+  "drain": {
+    "container": "60c7a7402ed1054caa94f7170e654b5cf3ba5b0df621fdf67301d4e316bc6a8f",
+    "restart_policy": "unless-stopped",
+    "protocol": "existing SIGTERM + Runtime.close drain",
+    "requested_at": 1796606732.6563885,
+    "drained_at": 1796606733.8179321
+  }
+}
