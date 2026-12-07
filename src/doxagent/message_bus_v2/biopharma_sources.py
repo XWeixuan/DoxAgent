@@ -212,7 +212,9 @@ def listing_recipes():
                 url = FDA_CALENDAR if i == 2 else u
                 # The two public Drupal pages now stall on POST. GET with a
                 # cadence bucket keeps the same entry coverage and fresh checks.
-                method = "GET"
+                # CDRH GET replicas were observed missing a real Dec-7 notice;
+                # repeated read-only POSTs return the current official page.
+                method = "POST" if i == 8 else "GET"
             elif s.source_id == "fiercebiotech_biotech":
                 if i == 0:
                     url = "https://www.fiercebiotech.com/api/v1/fronts/51691?page=1&noHeroArticles=true"

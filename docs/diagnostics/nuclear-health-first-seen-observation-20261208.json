@@ -1,0 +1,2248 @@
+{
+  "results": [
+    {
+      "round": 0,
+      "source": "yonhap_energy_resources",
+      "entry": 0,
+      "at": "2026-12-07T22:22:31.753028+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "leu_nuclear_partners",
+      "entry": 0,
+      "at": "2026-12-07T22:22:32.256664+00:00",
+      "count": 12,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "nucnet_news",
+      "entry": 0,
+      "at": "2026-12-07T22:22:30.389662+00:00",
+      "count": 5,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "leu_nuclear_partners",
+      "entry": 1,
+      "at": "2026-12-07T22:22:32.606273+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "leu_nuclear_partners",
+      "entry": 3,
+      "at": "2026-12-07T22:22:33.458027+00:00",
+      "count": 46,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "leu_nuclear_partners",
+      "entry": 4,
+      "at": "2026-12-07T22:22:33.558157+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "interfax_rosatom",
+      "entry": 0,
+      "at": "2026-12-07T22:22:34.132379+00:00",
+      "count": 40,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "cms_newsroom",
+      "entry": 0,
+      "at": "2026-12-07T22:22:34.568359+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "leu_nuclear_partners",
+      "entry": 2,
+      "at": "2026-12-07T22:22:33.150022+00:00",
+      "count": 9,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "genomeweb_news",
+      "entry": 0,
+      "at": "2026-12-07T22:22:34.973195+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "cms_medicare_coverage",
+      "entry": 0,
+      "at": "2026-12-07T22:22:34.851921+00:00",
+      "count": 0,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "medtech_dive_diagnostics",
+      "entry": 0,
+      "at": "2026-12-07T22:22:35.047554+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "acla_news",
+      "entry": 0,
+      "at": "2026-12-07T22:22:35.231005+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "tem_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:22:35.774978+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "ntra_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:22:36.917088+00:00",
+      "count": 535,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "ntra_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:22:37.960458+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "fda_release",
+      "entry": 99,
+      "at": "2026-12-07T22:22:38.335049+00:00",
+      "count": 124,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "tem_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:22:36.769703+00:00",
+      "count": 49,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "fiercebiotech_biotech",
+      "entry": 99,
+      "at": "2026-12-07T22:22:38.433279+00:00",
+      "count": 8,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 0,
+      "source": "stat_biotech_trials",
+      "entry": 99,
+      "at": "2026-12-07T22:22:39.551957+00:00",
+      "count": 29,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "yonhap_energy_resources",
+      "entry": 0,
+      "at": "2026-12-07T22:22:50.391448+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "nucnet_news",
+      "entry": 0,
+      "at": "2026-12-07T22:22:50.390754+00:00",
+      "count": 5,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "leu_nuclear_partners",
+      "entry": 0,
+      "at": "2026-12-07T22:22:50.481175+00:00",
+      "count": 12,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "leu_nuclear_partners",
+      "entry": 1,
+      "at": "2026-12-07T22:22:51.011093+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "leu_nuclear_partners",
+      "entry": 3,
+      "at": "2026-12-07T22:22:51.248004+00:00",
+      "count": 46,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "leu_nuclear_partners",
+      "entry": 4,
+      "at": "2026-12-07T22:22:51.291500+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "leu_nuclear_partners",
+      "entry": 2,
+      "at": "2026-12-07T22:22:51.034524+00:00",
+      "count": 9,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "cms_newsroom",
+      "entry": 0,
+      "at": "2026-12-07T22:22:51.946737+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "interfax_rosatom",
+      "entry": 0,
+      "at": "2026-12-07T22:22:51.780059+00:00",
+      "count": 40,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "genomeweb_news",
+      "entry": 0,
+      "at": "2026-12-07T22:22:52.205014+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "cms_medicare_coverage",
+      "entry": 0,
+      "at": "2026-12-07T22:22:52.097410+00:00",
+      "count": 0,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "medtech_dive_diagnostics",
+      "entry": 0,
+      "at": "2026-12-07T22:22:52.268771+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "tem_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:22:52.896409+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "acla_news",
+      "entry": 0,
+      "at": "2026-12-07T22:22:52.403575+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "tem_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:22:53.109153+00:00",
+      "count": 49,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "ntra_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:22:53.540052+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "fda_release",
+      "entry": 99,
+      "at": "2026-12-07T22:22:53.824433+00:00",
+      "count": 124,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "fiercebiotech_biotech",
+      "entry": 99,
+      "at": "2026-12-07T22:22:53.935958+00:00",
+      "count": 8,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "ntra_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:22:53.454237+00:00",
+      "count": 535,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 1,
+      "source": "stat_biotech_trials",
+      "entry": 99,
+      "at": "2026-12-07T22:22:53.995808+00:00",
+      "count": 29,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "yonhap_energy_resources",
+      "entry": 0,
+      "at": "2026-12-07T22:23:10.392284+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "leu_nuclear_partners",
+      "entry": 0,
+      "at": "2026-12-07T22:23:10.475827+00:00",
+      "count": 12,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "nucnet_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:10.391735+00:00",
+      "count": 5,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "leu_nuclear_partners",
+      "entry": 1,
+      "at": "2026-12-07T22:23:10.873462+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "leu_nuclear_partners",
+      "entry": 3,
+      "at": "2026-12-07T22:23:11.199051+00:00",
+      "count": 46,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "leu_nuclear_partners",
+      "entry": 2,
+      "at": "2026-12-07T22:23:10.893735+00:00",
+      "count": 9,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "leu_nuclear_partners",
+      "entry": 4,
+      "at": "2026-12-07T22:23:11.272202+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "cms_newsroom",
+      "entry": 0,
+      "at": "2026-12-07T22:23:11.752098+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "interfax_rosatom",
+      "entry": 0,
+      "at": "2026-12-07T22:23:11.466379+00:00",
+      "count": 40,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "cms_medicare_coverage",
+      "entry": 0,
+      "at": "2026-12-07T22:23:11.841492+00:00",
+      "count": 0,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "genomeweb_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:12.053019+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "medtech_dive_diagnostics",
+      "entry": 0,
+      "at": "2026-12-07T22:23:12.144821+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "tem_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:12.464137+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "tem_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:23:12.676018+00:00",
+      "count": 49,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "acla_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:12.151050+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "ntra_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:23:13.119914+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "fda_release",
+      "entry": 99,
+      "at": "2026-12-07T22:23:13.407250+00:00",
+      "count": 124,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "fiercebiotech_biotech",
+      "entry": 99,
+      "at": "2026-12-07T22:23:13.484567+00:00",
+      "count": 8,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "ntra_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:13.053029+00:00",
+      "count": 535,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 2,
+      "source": "stat_biotech_trials",
+      "entry": 99,
+      "at": "2026-12-07T22:23:13.543455+00:00",
+      "count": 29,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "yonhap_energy_resources",
+      "entry": 0,
+      "at": "2026-12-07T22:23:30.392838+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "leu_nuclear_partners",
+      "entry": 0,
+      "at": "2026-12-07T22:23:30.478215+00:00",
+      "count": 12,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "nucnet_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:30.392081+00:00",
+      "count": 5,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "leu_nuclear_partners",
+      "entry": 1,
+      "at": "2026-12-07T22:23:31.070860+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "leu_nuclear_partners",
+      "entry": 3,
+      "at": "2026-12-07T22:23:31.296648+00:00",
+      "count": 46,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "leu_nuclear_partners",
+      "entry": 2,
+      "at": "2026-12-07T22:23:31.084301+00:00",
+      "count": 9,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "leu_nuclear_partners",
+      "entry": 4,
+      "at": "2026-12-07T22:23:31.337882+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "cms_newsroom",
+      "entry": 0,
+      "at": "2026-12-07T22:23:31.834120+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "interfax_rosatom",
+      "entry": 0,
+      "at": "2026-12-07T22:23:31.540827+00:00",
+      "count": 40,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "genomeweb_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:31.957494+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "cms_medicare_coverage",
+      "entry": 0,
+      "at": "2026-12-07T22:23:31.913023+00:00",
+      "count": 0,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "medtech_dive_diagnostics",
+      "entry": 0,
+      "at": "2026-12-07T22:23:32.000638+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "tem_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:32.573028+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "acla_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:32.302740+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "ntra_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:33.284021+00:00",
+      "count": 535,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "tem_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:23:32.793605+00:00",
+      "count": 49,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "ntra_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:23:34.554242+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "fda_release",
+      "entry": 99,
+      "at": "2026-12-07T22:23:34.750545+00:00",
+      "count": 124,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "fiercebiotech_biotech",
+      "entry": 99,
+      "at": "2026-12-07T22:23:34.846163+00:00",
+      "count": 8,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 3,
+      "source": "stat_biotech_trials",
+      "entry": 99,
+      "at": "2026-12-07T22:23:34.848968+00:00",
+      "count": 29,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "yonhap_energy_resources",
+      "entry": 0,
+      "at": "2026-12-07T22:23:50.393267+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "leu_nuclear_partners",
+      "entry": 0,
+      "at": "2026-12-07T22:23:50.479284+00:00",
+      "count": 12,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "leu_nuclear_partners",
+      "entry": 1,
+      "at": "2026-12-07T22:23:50.822993+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "nucnet_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:50.392559+00:00",
+      "count": 5,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "leu_nuclear_partners",
+      "entry": 3,
+      "at": "2026-12-07T22:23:51.223643+00:00",
+      "count": 46,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "leu_nuclear_partners",
+      "entry": 4,
+      "at": "2026-12-07T22:23:51.286242+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "leu_nuclear_partners",
+      "entry": 2,
+      "at": "2026-12-07T22:23:51.200813+00:00",
+      "count": 9,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "cms_newsroom",
+      "entry": 0,
+      "at": "2026-12-07T22:23:51.685074+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "interfax_rosatom",
+      "entry": 0,
+      "at": "2026-12-07T22:23:51.654284+00:00",
+      "count": 40,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "cms_medicare_coverage",
+      "entry": 0,
+      "at": "2026-12-07T22:23:51.797630+00:00",
+      "count": 0,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "genomeweb_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:52.081680+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "acla_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:52.137473+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "tem_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:53.173212+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "medtech_dive_diagnostics",
+      "entry": 0,
+      "at": "2026-12-07T22:23:52.109883+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "tem_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:23:53.387905+00:00",
+      "count": 49,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "ntra_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:23:53.577159+00:00",
+      "count": 535,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "fda_release",
+      "entry": 99,
+      "at": "2026-12-07T22:23:54.451981+00:00",
+      "count": 124,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "ntra_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:23:54.198973+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "fiercebiotech_biotech",
+      "entry": 99,
+      "at": "2026-12-07T22:23:54.592250+00:00",
+      "count": 8,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 4,
+      "source": "stat_biotech_trials",
+      "entry": 99,
+      "at": "2026-12-07T22:23:54.877348+00:00",
+      "count": 29,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "yonhap_energy_resources",
+      "entry": 0,
+      "at": "2026-12-07T22:24:10.393773+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "leu_nuclear_partners",
+      "entry": 0,
+      "at": "2026-12-07T22:24:10.483810+00:00",
+      "count": 12,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "leu_nuclear_partners",
+      "entry": 1,
+      "at": "2026-12-07T22:24:10.822700+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "nucnet_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:10.393020+00:00",
+      "count": 5,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "leu_nuclear_partners",
+      "entry": 3,
+      "at": "2026-12-07T22:24:11.100441+00:00",
+      "count": 46,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "leu_nuclear_partners",
+      "entry": 2,
+      "at": "2026-12-07T22:24:11.046143+00:00",
+      "count": 9,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "leu_nuclear_partners",
+      "entry": 4,
+      "at": "2026-12-07T22:24:11.156696+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "cms_newsroom",
+      "entry": 0,
+      "at": "2026-12-07T22:24:11.654981+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "interfax_rosatom",
+      "entry": 0,
+      "at": "2026-12-07T22:24:11.559132+00:00",
+      "count": 40,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "genomeweb_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:11.980944+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "cms_medicare_coverage",
+      "entry": 0,
+      "at": "2026-12-07T22:24:11.737697+00:00",
+      "count": 0,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "acla_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:12.052359+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "tem_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:13.068390+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "medtech_dive_diagnostics",
+      "entry": 0,
+      "at": "2026-12-07T22:24:12.026486+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "tem_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:24:13.282909+00:00",
+      "count": 49,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "ntra_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:24:13.747435+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "fda_release",
+      "entry": 99,
+      "at": "2026-12-07T22:24:14.089147+00:00",
+      "count": 124,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "fiercebiotech_biotech",
+      "entry": 99,
+      "at": "2026-12-07T22:24:14.237009+00:00",
+      "count": 8,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "ntra_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:13.315493+00:00",
+      "count": 535,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 5,
+      "source": "stat_biotech_trials",
+      "entry": 99,
+      "at": "2026-12-07T22:24:14.305387+00:00",
+      "count": 29,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "yonhap_energy_resources",
+      "entry": 0,
+      "at": "2026-12-07T22:24:30.394667+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "leu_nuclear_partners",
+      "entry": 0,
+      "at": "2026-12-07T22:24:30.491720+00:00",
+      "count": 12,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "nucnet_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:30.394052+00:00",
+      "count": 5,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "leu_nuclear_partners",
+      "entry": 2,
+      "at": "2026-12-07T22:24:31.314582+00:00",
+      "count": 9,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "leu_nuclear_partners",
+      "entry": 3,
+      "at": "2026-12-07T22:24:31.745297+00:00",
+      "count": 46,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "leu_nuclear_partners",
+      "entry": 4,
+      "at": "2026-12-07T22:24:31.794839+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "leu_nuclear_partners",
+      "entry": 1,
+      "at": "2026-12-07T22:24:31.075311+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "cms_newsroom",
+      "entry": 0,
+      "at": "2026-12-07T22:24:32.606290+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "interfax_rosatom",
+      "entry": 0,
+      "at": "2026-12-07T22:24:32.290137+00:00",
+      "count": 40,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "genomeweb_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:32.719092+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "cms_medicare_coverage",
+      "entry": 0,
+      "at": "2026-12-07T22:24:32.701094+00:00",
+      "count": 0,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "medtech_dive_diagnostics",
+      "entry": 0,
+      "at": "2026-12-07T22:24:32.762183+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "tem_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:33.175466+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "tem_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:24:33.386326+00:00",
+      "count": 49,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "acla_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:33.054094+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "ntra_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:24:34.028720+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "fda_release",
+      "entry": 99,
+      "at": "2026-12-07T22:24:34.299150+00:00",
+      "count": 124,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "fiercebiotech_biotech",
+      "entry": 99,
+      "at": "2026-12-07T22:24:34.394777+00:00",
+      "count": 8,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "ntra_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:33.797633+00:00",
+      "count": 535,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 6,
+      "source": "stat_biotech_trials",
+      "entry": 99,
+      "at": "2026-12-07T22:24:34.470666+00:00",
+      "count": 29,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "yonhap_energy_resources",
+      "entry": 0,
+      "at": "2026-12-07T22:24:50.395752+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "leu_nuclear_partners",
+      "entry": 0,
+      "at": "2026-12-07T22:24:50.480788+00:00",
+      "count": 12,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "leu_nuclear_partners",
+      "entry": 1,
+      "at": "2026-12-07T22:24:50.813907+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "nucnet_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:50.395048+00:00",
+      "count": 5,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "leu_nuclear_partners",
+      "entry": 3,
+      "at": "2026-12-07T22:24:51.306194+00:00",
+      "count": 46,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "leu_nuclear_partners",
+      "entry": 2,
+      "at": "2026-12-07T22:24:51.033239+00:00",
+      "count": 9,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "leu_nuclear_partners",
+      "entry": 4,
+      "at": "2026-12-07T22:24:51.348976+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "interfax_rosatom",
+      "entry": 0,
+      "at": "2026-12-07T22:24:51.574917+00:00",
+      "count": 40,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "cms_newsroom",
+      "entry": 0,
+      "at": "2026-12-07T22:24:51.972699+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "genomeweb_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:52.098788+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "cms_medicare_coverage",
+      "entry": 0,
+      "at": "2026-12-07T22:24:51.993914+00:00",
+      "count": 0,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "medtech_dive_diagnostics",
+      "entry": 0,
+      "at": "2026-12-07T22:24:52.146988+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "tem_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:52.894544+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "acla_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:52.290047+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "tem_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:24:53.114641+00:00",
+      "count": 49,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "ntra_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:24:53.526977+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "fda_release",
+      "entry": 99,
+      "at": "2026-12-07T22:24:54.109105+00:00",
+      "count": 124,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "fiercebiotech_biotech",
+      "entry": 99,
+      "at": "2026-12-07T22:24:54.305715+00:00",
+      "count": 8,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "ntra_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:24:53.263499+00:00",
+      "count": 535,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 7,
+      "source": "stat_biotech_trials",
+      "entry": 99,
+      "at": "2026-12-07T22:24:54.379440+00:00",
+      "count": 29,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "yonhap_energy_resources",
+      "entry": 0,
+      "at": "2026-12-07T22:25:10.396003+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "leu_nuclear_partners",
+      "entry": 0,
+      "at": "2026-12-07T22:25:10.484601+00:00",
+      "count": 12,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "nucnet_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:10.395277+00:00",
+      "count": 5,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "leu_nuclear_partners",
+      "entry": 1,
+      "at": "2026-12-07T22:25:11.091781+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "leu_nuclear_partners",
+      "entry": 3,
+      "at": "2026-12-07T22:25:11.401730+00:00",
+      "count": 46,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "leu_nuclear_partners",
+      "entry": 4,
+      "at": "2026-12-07T22:25:11.452364+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "leu_nuclear_partners",
+      "entry": 2,
+      "at": "2026-12-07T22:25:11.336254+00:00",
+      "count": 9,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "cms_newsroom",
+      "entry": 0,
+      "at": "2026-12-07T22:25:12.586727+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "cms_medicare_coverage",
+      "entry": 0,
+      "at": "2026-12-07T22:25:12.662402+00:00",
+      "count": 0,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "genomeweb_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:12.965814+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "interfax_rosatom",
+      "entry": 0,
+      "at": "2026-12-07T22:25:11.939162+00:00",
+      "count": 40,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "acla_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:13.083834+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "tem_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:14.046143+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "tem_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:25:14.257023+00:00",
+      "count": 49,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "ntra_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:14.624864+00:00",
+      "count": 535,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "ntra_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:25:15.902249+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "medtech_dive_diagnostics",
+      "entry": 0,
+      "at": "2026-12-07T22:25:13.006576+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "fda_release",
+      "entry": 99,
+      "at": "2026-12-07T22:25:16.175036+00:00",
+      "count": 124,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "fiercebiotech_biotech",
+      "entry": 99,
+      "at": "2026-12-07T22:25:16.191153+00:00",
+      "count": 8,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 8,
+      "source": "stat_biotech_trials",
+      "entry": 99,
+      "at": "2026-12-07T22:25:16.268389+00:00",
+      "count": 29,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "yonhap_energy_resources",
+      "entry": 0,
+      "at": "2026-12-07T22:25:30.396689+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "leu_nuclear_partners",
+      "entry": 0,
+      "at": "2026-12-07T22:25:30.479039+00:00",
+      "count": 12,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "nucnet_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:30.396082+00:00",
+      "count": 5,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "leu_nuclear_partners",
+      "entry": 1,
+      "at": "2026-12-07T22:25:30.832529+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "leu_nuclear_partners",
+      "entry": 3,
+      "at": "2026-12-07T22:25:31.337129+00:00",
+      "count": 46,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "leu_nuclear_partners",
+      "entry": 4,
+      "at": "2026-12-07T22:25:31.383181+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "interfax_rosatom",
+      "entry": 0,
+      "at": "2026-12-07T22:25:31.685077+00:00",
+      "count": 40,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "cms_newsroom",
+      "entry": 0,
+      "at": "2026-12-07T22:25:32.082685+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "leu_nuclear_partners",
+      "entry": 2,
+      "at": "2026-12-07T22:25:31.307643+00:00",
+      "count": 9,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "genomeweb_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:32.359727+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "cms_medicare_coverage",
+      "entry": 0,
+      "at": "2026-12-07T22:25:32.150234+00:00",
+      "count": 0,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "acla_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:32.450048+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "medtech_dive_diagnostics",
+      "entry": 0,
+      "at": "2026-12-07T22:25:32.402560+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "tem_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:33.432440+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "tem_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:25:33.625657+00:00",
+      "count": 49,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "ntra_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:25:34.006724+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "fda_release",
+      "entry": 99,
+      "at": "2026-12-07T22:25:34.267062+00:00",
+      "count": 124,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "fiercebiotech_biotech",
+      "entry": 99,
+      "at": "2026-12-07T22:25:34.349491+00:00",
+      "count": 8,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "ntra_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:33.649325+00:00",
+      "count": 535,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 9,
+      "source": "stat_biotech_trials",
+      "entry": 99,
+      "at": "2026-12-07T22:25:34.405181+00:00",
+      "count": 29,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "yonhap_energy_resources",
+      "entry": 0,
+      "at": "2026-12-07T22:25:50.398725+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "leu_nuclear_partners",
+      "entry": 0,
+      "at": "2026-12-07T22:25:50.484748+00:00",
+      "count": 12,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "leu_nuclear_partners",
+      "entry": 1,
+      "at": "2026-12-07T22:25:50.871567+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "nucnet_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:50.397201+00:00",
+      "count": 5,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "leu_nuclear_partners",
+      "entry": 3,
+      "at": "2026-12-07T22:25:51.313225+00:00",
+      "count": 46,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "leu_nuclear_partners",
+      "entry": 2,
+      "at": "2026-12-07T22:25:51.184201+00:00",
+      "count": 9,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "leu_nuclear_partners",
+      "entry": 4,
+      "at": "2026-12-07T22:25:51.363644+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "cms_newsroom",
+      "entry": 0,
+      "at": "2026-12-07T22:25:52.012611+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "interfax_rosatom",
+      "entry": 0,
+      "at": "2026-12-07T22:25:51.717750+00:00",
+      "count": 40,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "genomeweb_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:52.272184+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "cms_medicare_coverage",
+      "entry": 0,
+      "at": "2026-12-07T22:25:52.107640+00:00",
+      "count": 0,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "medtech_dive_diagnostics",
+      "entry": 0,
+      "at": "2026-12-07T22:25:52.325954+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "tem_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:52.915142+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "acla_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:52.432432+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "tem_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:25:53.132206+00:00",
+      "count": 49,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "ntra_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:25:53.615403+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "fda_release",
+      "entry": 99,
+      "at": "2026-12-07T22:25:53.916017+00:00",
+      "count": 124,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "fiercebiotech_biotech",
+      "entry": 99,
+      "at": "2026-12-07T22:25:54.086667+00:00",
+      "count": 8,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "stat_biotech_trials",
+      "entry": 99,
+      "at": "2026-12-07T22:25:54.177239+00:00",
+      "count": 29,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 10,
+      "source": "ntra_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:25:53.417587+00:00",
+      "count": 535,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "yonhap_energy_resources",
+      "entry": 0,
+      "at": "2026-12-07T22:26:10.399038+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "leu_nuclear_partners",
+      "entry": 0,
+      "at": "2026-12-07T22:26:10.488714+00:00",
+      "count": 12,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "leu_nuclear_partners",
+      "entry": 1,
+      "at": "2026-12-07T22:26:10.819660+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "nucnet_news",
+      "entry": 0,
+      "at": "2026-12-07T22:26:10.398248+00:00",
+      "count": 5,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "leu_nuclear_partners",
+      "entry": 3,
+      "at": "2026-12-07T22:26:11.385801+00:00",
+      "count": 46,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "leu_nuclear_partners",
+      "entry": 2,
+      "at": "2026-12-07T22:26:11.322632+00:00",
+      "count": 9,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "leu_nuclear_partners",
+      "entry": 4,
+      "at": "2026-12-07T22:26:11.440327+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "cms_newsroom",
+      "entry": 0,
+      "at": "2026-12-07T22:26:11.941725+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "interfax_rosatom",
+      "entry": 0,
+      "at": "2026-12-07T22:26:11.758508+00:00",
+      "count": 40,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "genomeweb_news",
+      "entry": 0,
+      "at": "2026-12-07T22:26:12.177491+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "cms_medicare_coverage",
+      "entry": 0,
+      "at": "2026-12-07T22:26:12.064015+00:00",
+      "count": 0,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "medtech_dive_diagnostics",
+      "entry": 0,
+      "at": "2026-12-07T22:26:12.220604+00:00",
+      "count": 25,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "tem_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:26:12.648356+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "acla_news",
+      "entry": 0,
+      "at": "2026-12-07T22:26:12.354738+00:00",
+      "count": 30,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "ntra_customer_news",
+      "entry": 0,
+      "at": "2026-12-07T22:26:13.394334+00:00",
+      "count": 535,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "ntra_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:26:14.366708+00:00",
+      "count": 10,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "fda_release",
+      "entry": 99,
+      "at": "2026-12-07T22:26:14.645761+00:00",
+      "count": 124,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "fiercebiotech_biotech",
+      "entry": 99,
+      "at": "2026-12-07T22:26:14.776893+00:00",
+      "count": 8,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "tem_customer_news",
+      "entry": 1,
+      "at": "2026-12-07T22:26:12.863661+00:00",
+      "count": 49,
+      "failures": [],
+      "new_after_baseline": []
+    },
+    {
+      "round": 11,
+      "source": "stat_biotech_trials",
+      "entry": 99,
+      "at": "2026-12-07T22:26:14.850553+00:00",
+      "count": 29,
+      "failures": [],
+      "new_after_baseline": []
+    }
+  ],
+  "new_articles": 0,
+  "business_latency_accepted": false,
+  "fda_get_post_pairs": [
+    {
+      "round": 0,
+      "method": "GET",
+      "status": 200,
+      "has_new_article": false,
+      "last_modified": "Mon, 07 Dec 2026 17:19:35 GMT"
+    },
+    {
+      "round": 0,
+      "method": "POST",
+      "status": 200,
+      "has_new_article": true,
+      "last_modified": null
+    },
+    {
+      "round": 1,
+      "method": "GET",
+      "status": 200,
+      "has_new_article": false,
+      "last_modified": "Mon, 07 Dec 2026 17:19:35 GMT"
+    },
+    {
+      "round": 1,
+      "method": "POST",
+      "status": 200,
+      "has_new_article": true,
+      "last_modified": null
+    },
+    {
+      "round": 2,
+      "method": "GET",
+      "status": 200,
+      "has_new_article": false,
+      "last_modified": "Mon, 07 Dec 2026 17:19:35 GMT"
+    },
+    {
+      "round": 2,
+      "method": "POST",
+      "status": 200,
+      "has_new_article": true,
+      "last_modified": null
+    },
+    {
+      "round": 3,
+      "method": "GET",
+      "status": 200,
+      "has_new_article": false,
+      "last_modified": "Mon, 07 Dec 2026 17:19:35 GMT"
+    },
+    {
+      "round": 3,
+      "method": "POST",
+      "error": "TimeoutError"
+    }
+  ],
+  "cdrh_adapter_post": [
+    {
+      "round": 0,
+      "at": "2026-12-07T22:30:50.668696+00:00",
+      "count": 125,
+      "failures": [],
+      "has_new_article": true,
+      "seconds": 7.54
+    },
+    {
+      "round": 1,
+      "at": "2026-12-07T22:31:18.208115+00:00",
+      "count": 125,
+      "failures": [],
+      "has_new_article": true,
+      "seconds": 4.85
+    },
+    {
+      "round": 2,
+      "at": "2026-12-07T22:31:43.060049+00:00",
+      "count": 125,
+      "failures": [],
+      "has_new_article": true,
+      "seconds": 3.55
+    }
+  ]
+}

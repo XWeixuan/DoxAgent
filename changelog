@@ -3876,3 +3876,4 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 
 2026-12-08 LEU/TEM/NTRA核能与医药源：新增11个共享HTTP集合，扩展NNSA、POWER Fuel、FDA Oncology/CDRH、Fierce Medtech/Healthcare AI、STAT Health Tech，原企业IR聚合增加LEU/TEM/NTRA专属20秒渠道。复用FEED/BODY、去重、Bus与固定路由；CMS原生覆盖文件接口保留版本query及更新日期，Merck/ACLA仅按需下载单篇正文。修复俄语标题匹配、NucNet付费预览误标、Centrus NIR表格、Q4午夜日期精度及新Fierce BODY路由；预备五ticker用户词表与已绑定源启用脚本，不强改初始化。开发及只读预验收详情见docs/nuclear-health-source-development-and-acceptance-20261208.md，生产回执另记。
 2026-12-08 LEU/TEM/NTRA发布前验证：309项相关回归通过，8项旧fixture/异步持久化断言在未修改0900e5452基底逐项复现；23项新源测试通过。五份真实用户词表本地应用/启用幂等复核完成。27入口候选网络复测全部列表合约可用（CMS覆盖报告合法空），历史NCD正文FULL；付费边界与真实低延迟未验收明确记录。
+2026-12-08 FDA CDRH时效补修：实测同URL GET缺少已公开50周年通知，POST可见；正式ListingAdapter三次POST在正常预算内得到125条（7.54/4.85/3.55秒），仅该新入口改为只读POST，其他FDA不改。4轮原始对照中一次POST超时如实保留，不把请求成功或缓存头当真实延迟验收。后续仅窄发布Collector对应模块。
