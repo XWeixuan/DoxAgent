@@ -1,0 +1,860 @@
+{
+  "release_commit": "ae93db0a0f8d2839fb589770328f973130d91e5e",
+  "mode": "production installed code; no injected package; read-only canary with no synthetic Bus intake or model calls",
+  "health": {
+    "at": "2026-12-07T20:21:35.260922+00:00",
+    "roles": {
+      "v2-api": {
+        "running": true,
+        "health": "healthy",
+        "restarts": 0,
+        "commit": "ae93db0a0f8d2839fb589770328f973130d91e5e",
+        "owner_matches": true,
+        "hash_mismatches": []
+      },
+      "v2-message-collector": {
+        "running": true,
+        "health": "healthy",
+        "restarts": 0,
+        "commit": "ae93db0a0f8d2839fb589770328f973130d91e5e",
+        "owner_matches": true,
+        "hash_mismatches": []
+      },
+      "v2-message-bus": {
+        "running": true,
+        "health": null,
+        "restarts": 0,
+        "commit": "ae93db0a0f8d2839fb589770328f973130d91e5e",
+        "owner_matches": true,
+        "hash_mismatches": []
+      },
+      "v2-content-enrichment": {
+        "running": true,
+        "health": null,
+        "restarts": 0,
+        "commit": "ae93db0a0f8d2839fb589770328f973130d91e5e",
+        "owner_matches": true,
+        "hash_mismatches": []
+      }
+    }
+  },
+  "configuration": {
+    "FLY": {
+      "configured_sources": [
+        "access_newswire_massive",
+        "airspaceforces_space",
+        "ars_space",
+        "aviationweek_rocketlab",
+        "barrons_ticker_news",
+        "benzinga_news",
+        "bloomberg_massive",
+        "breakingdefense_space",
+        "businesswire_massive",
+        "corporate_ir_press_releases",
+        "darpa_news",
+        "defensescoop_space",
+        "dod_contracts",
+        "dod_releases",
+        "faa_press_releases",
+        "financial_times_massive",
+        "finnhub_company_news",
+        "fly_commercial_newsrooms",
+        "globenewswire_massive",
+        "google_news_search_rss",
+        "ibkr_news",
+        "investing_ticker_news",
+        "investorshub_ticker_news",
+        "nasa_2026_releases",
+        "nasaspaceflight_news",
+        "nro_press_releases",
+        "prnewswire_massive",
+        "reuters_site_search",
+        "sda_news_releases",
+        "sec_edgar",
+        "spacecom_launches",
+        "spaceflightnow_asts",
+        "spacenews_rss",
+        "ssc_newsroom",
+        "the_information_massive",
+        "thefly_ticker_news",
+        "tmx_newsfile_massive",
+        "x_official_posts",
+        "yahoo_finance_news"
+      ],
+      "waiting_for_terms": [
+        "access_newswire_massive",
+        "airspaceforces_space",
+        "ars_space",
+        "bloomberg_massive",
+        "breakingdefense_space",
+        "businesswire_massive",
+        "darpa_news",
+        "defensescoop_space",
+        "dod_contracts",
+        "dod_releases",
+        "faa_press_releases",
+        "financial_times_massive",
+        "fly_commercial_newsrooms",
+        "globenewswire_massive",
+        "google_news_search_rss",
+        "nasa_2026_releases",
+        "nasaspaceflight_news",
+        "nro_press_releases",
+        "prnewswire_massive",
+        "reuters_site_search",
+        "spacecom_launches",
+        "spaceflightnow_asts",
+        "spacenews_rss",
+        "ssc_newsroom",
+        "the_information_massive",
+        "tmx_newsfile_massive"
+      ],
+      "state": "NOT_STARTED"
+    },
+    "RKLB": {
+      "configured_sources": [
+        "ars_space",
+        "nasaspaceflight_news"
+      ],
+      "waiting_for_terms": [],
+      "state": "running"
+    },
+    "ASTS": {
+      "configured_sources": [
+        "ars_space",
+        "nasaspaceflight_news"
+      ],
+      "waiting_for_terms": [],
+      "state": "running"
+    }
+  },
+  "initialization_candidates_updated": 0,
+  "verification": {
+    "tickers": {
+      "FLY": {
+        "bindings": 39,
+        "new_required_bindings": 39,
+        "missing": [],
+        "terms_present": false,
+        "state": "NOT_STARTED",
+        "required_disabled": [
+          "the_information_massive",
+          "breakingdefense_space",
+          "faa_press_releases",
+          "ssc_newsroom",
+          "darpa_news",
+          "tmx_newsfile_massive",
+          "airspaceforces_space",
+          "access_newswire_massive",
+          "businesswire_massive",
+          "dod_contracts",
+          "ars_space",
+          "bloomberg_massive",
+          "nro_press_releases",
+          "google_news_search_rss",
+          "spacenews_rss",
+          "spaceflightnow_asts",
+          "dod_releases",
+          "defensescoop_space",
+          "nasaspaceflight_news",
+          "reuters_site_search",
+          "financial_times_massive",
+          "prnewswire_massive",
+          "nasa_2026_releases",
+          "globenewswire_massive",
+          "fly_commercial_newsrooms",
+          "spacecom_launches"
+        ],
+        "ir_endpoints": [
+          "fly.press",
+          "asts.press",
+          "asts.custom"
+        ]
+      },
+      "RKLB": {
+        "bindings": 38,
+        "new_required_bindings": [
+          "ars_space",
+          "nasaspaceflight_news"
+        ],
+        "missing": [],
+        "terms_present": true,
+        "state": "running",
+        "required_disabled": [],
+        "ir_endpoints": [
+          "rklb.ir",
+          "rklb.updates"
+        ]
+      },
+      "ASTS": {
+        "bindings": 44,
+        "new_required_bindings": [
+          "ars_space",
+          "nasaspaceflight_news"
+        ],
+        "missing": [],
+        "terms_present": true,
+        "state": "running",
+        "required_disabled": [],
+        "ir_endpoints": [
+          "asts.press",
+          "asts.custom"
+        ]
+      }
+    },
+    "ir_old_definitions_preserved_except_explicit_asts_subscribers": true,
+    "ir_old_intervals_preserved": true,
+    "source_entry_counts": {
+      "nasa_2026_releases": 3,
+      "ssc_newsroom": 2,
+      "faa_press_releases": 2,
+      "aviationweek_rocketlab": 4,
+      "spaceflightnow_asts": 2
+    },
+    "unrelated_old_bindings_preserved": true,
+    "new_target_intervals": {
+      "nasaspaceflight_news": 20,
+      "ars_space": 20,
+      "fly_commercial_newsrooms": 20,
+      "nasa_2026_releases": 20,
+      "ssc_newsroom": 20
+    }
+  },
+  "canary": [
+    {
+      "source": "nasaspaceflight_news",
+      "entry": 0,
+      "ticker": "FLY",
+      "at": "2026-12-07T20:19:46.820275+00:00",
+      "count": 10,
+      "failures": [],
+      "seconds": 4.379,
+      "title": "Blue Origin fires up first New Glenn GS2 on historic B-2 stand",
+      "url": "https://www.nasaspaceflight.com/2026/12/blue-origin-new-glenn-gs2-historic-b-2-stand/",
+      "published_at": "2026-12-05T04:50:41+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 5423,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-12-05T04:50:41+00:00"
+    },
+    {
+      "source": "ars_space",
+      "entry": 0,
+      "ticker": "FLY",
+      "at": "2026-12-07T20:19:48.516662+00:00",
+      "count": 36,
+      "failures": [],
+      "seconds": 1.285,
+      "title": "SpaceX and Tesla abandon merger, can’t agree on how much Tesla is worth",
+      "url": "https://arstechnica.com/space/2026/12/spacex-and-tesla-abandon-merger-cant-agree-on-how-much-tesla-is-worth/",
+      "published_at": "2026-12-07T13:20:40+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 2284,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-12-07T13:20:40+00:00"
+    },
+    {
+      "source": "fly_commercial_newsrooms",
+      "entry": 0,
+      "ticker": "FLY",
+      "at": "2026-12-07T20:19:52.164982+00:00",
+      "count": 0,
+      "failures": [
+        "ValueError:public_listing_http_403"
+      ],
+      "seconds": 0.708
+    },
+    {
+      "source": "fly_commercial_newsrooms",
+      "entry": 1,
+      "ticker": "FLY",
+      "at": "2026-12-07T20:19:52.196925+00:00",
+      "count": 50,
+      "failures": [],
+      "seconds": 1.308,
+      "title": "Northrop Grumman Marks 75 Years on the New York Stock Exchange, To Ring Closing Bell",
+      "url": "https://news.northropgrumman.com/investor-relations/northrop-grumman-marks-75-years-on-new-york-stock-exchange-to-ring-closing-bell-media-advisory",
+      "published_at": "2026-12-07T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "SHORT_FULL",
+      "body_reason": null,
+      "body_chars": 681,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-12-07T15:00:00+00:00"
+    },
+    {
+      "source": "fly_commercial_newsrooms",
+      "entry": 2,
+      "ticker": "FLY",
+      "at": "2026-12-07T20:19:52.873462+00:00",
+      "count": 5,
+      "failures": [],
+      "seconds": 0.955,
+      "title": "Lockheed Martin Receives Follow-on Contract for U.S. Navy eCASS Test Equipment",
+      "url": "https://news.lockheedmartin.com/2026-12-03-Lockheed-Martin-Receives-Follow-on-Contract-for-U-S-Navy-eCASS-Test-Equipment",
+      "published_at": "2026-12-03T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 2837,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "nasa_2026_releases",
+      "entry": 1,
+      "ticker": "FLY",
+      "at": "2026-12-07T20:19:54.098129+00:00",
+      "count": 30,
+      "failures": [],
+      "seconds": 0.793,
+      "title": "NASA Provides Progress Update on Moon Base Rovers",
+      "url": "https://www.nasa.gov/missions/moon-base/nasa-provides-progress-update-on-moon-base-rovers/",
+      "published_at": "2026-12-07T20:19:54.098129+00:00",
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 6917,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-10-20T11:00:10-04:00"
+    },
+    {
+      "source": "nasa_2026_releases",
+      "entry": 2,
+      "ticker": "FLY",
+      "at": "2026-12-07T20:19:55.015775+00:00",
+      "count": 9,
+      "failures": [],
+      "seconds": 0.018,
+      "title": "NASA Unveils Initiatives to Achieve America’s National Space Policy",
+      "url": "https://www.nasa.gov/news-release/nasa-unveils-initiatives-to-achieve-americas-national-space-policy/",
+      "published_at": "2026-03-24T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 13163,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "nasa_2026_releases",
+      "entry": 0,
+      "ticker": "FLY",
+      "at": "2026-12-07T20:19:53.841628+00:00",
+      "count": 50,
+      "failures": [],
+      "seconds": 1.637,
+      "title": "NASA, Italy to Provide Update on Moon Base Plans",
+      "url": "https://www.nasa.gov/news-release/nasa-italy-to-provide-update-on-moon-base-plans/",
+      "published_at": "2026-12-04T15:22:27+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 2021,
+      "body_method": "publisher_native_http",
+      "body_published_at": null
+    },
+    {
+      "source": "ssc_newsroom",
+      "entry": 0,
+      "ticker": "FLY",
+      "at": "2026-12-07T20:19:55.147726+00:00",
+      "count": 10,
+      "failures": [],
+      "seconds": 5.872,
+      "title": "Project Hydra Integrates Legacy Systems for Real-Time Space Operations",
+      "url": "https://www.ssc.spaceforce.mil/Newsroom/Article/4669352/project-hydra-integrates-legacy-systems-for-real-time-space-operations",
+      "published_at": "2026-12-04T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 932,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "ssc_newsroom",
+      "entry": 1,
+      "ticker": "FLY",
+      "at": "2026-12-07T20:19:55.508526+00:00",
+      "count": 272,
+      "failures": [],
+      "seconds": 5.54,
+      "title": "USSF, in partnership with Golden Dome for America, Expands Multi-Vendor Space Data Network Backbone with Mission Operations Center",
+      "url": "https://www.ssc.spaceforce.mil/Newsroom/Article/4642795/ussf-in-partnership-with-golden-dome-for-america-expands-multi-vendor-space-dat",
+      "published_at": "2026-11-05T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 4589,
+      "body_method": "technology_public_http",
+      "body_published_at": null
+    },
+    {
+      "source": "faa_press_releases",
+      "entry": 0,
+      "ticker": "FLY",
+      "at": "2026-12-07T20:20:01.341038+00:00",
+      "count": 129,
+      "failures": [],
+      "seconds": 0.178,
+      "title": "FAA Requires Mishap Investigation of ULA KV-01",
+      "url": "https://www.faa.gov/newsroom/statements/general-statements#statement-2026-11-16-6847a4f81f9fa8c8b887",
+      "published_at": "2026-11-16T12:00:00+00:00",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 1320,
+      "body_method": "publisher_native_http",
+      "body_published_at": null
+    },
+    {
+      "source": "spaceflightnow_asts",
+      "entry": 0,
+      "ticker": "FLY",
+      "at": "2026-12-07T20:20:01.525294+00:00",
+      "count": 10,
+      "failures": [],
+      "seconds": 0.166,
+      "title": "NASA seeks to begin ‘intergalactic freight network’ with $1.3 billion block purchase of rockets, orbital transfer vehicles",
+      "url": "https://spaceflightnow.com/2026/11/23/nasa-seeks-to-begin-intergalactic-freight-network-with-1-3-billion-block-purchase-of-rockets-orbital-transfer-vehicles/",
+      "published_at": "2026-11-23T21:49:16+00:00",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 8114,
+      "body_method": "technology_public_http",
+      "body_published_at": "2026-11-23T21:49:16+00:00"
+    },
+    {
+      "source": "corporate_ir_press_releases",
+      "endpoint": "asts.press",
+      "at": "2026-12-07T20:20:01.780439+00:00",
+      "count": 50,
+      "title": "AST SpaceMobile Provides Business Update and Third Quarter 2026 Results",
+      "url": "https://feeds.issuerdirect.com/news-release.html?newsid=7492534759712978&symbol=ASTS",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 39518,
+      "status": 200,
+      "headers": {
+        "age": "309",
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:20:02 GMT"
+      }
+    },
+    {
+      "source": "aviationweek_rocketlab",
+      "entry": 0,
+      "ticker": "FLY",
+      "at": "2026-12-07T20:20:01.444629+00:00",
+      "count": 25,
+      "failures": [],
+      "seconds": 1.558,
+      "title": "York To Offer ‘ReadyNow’ Package Deal For Satellites, Launch Slots",
+      "url": "https://aviationweek.com/space/launch-vehicles-propulsion/york-offer-readynow-package-deal-satellites-launch-slots",
+      "published_at": "2026-12-01T20:51:31+00:00",
+      "basis": "EXACT",
+      "body_outcome": "UNAVAILABLE",
+      "body_reason": "subscription_required",
+      "body_chars": 0,
+      "body_method": "defense_public_http",
+      "body_published_at": "2026-12-01T20:51:31+00:00"
+    },
+    {
+      "source": "corporate_ir_press_releases",
+      "endpoint": "asts.custom",
+      "at": "2026-12-07T20:20:03.514373+00:00",
+      "count": 1,
+      "title": "AST SpaceMobile Announces Executive Leadership Team for Next Phase of Accelerated Growth",
+      "url": "https://www.businesswire.com/news/home/20240625461191/en/AST-SpaceMobile-Announces-Executive-Leadership-Team-for-Next-Phase-of-Accelerated-Growth",
+      "basis": "EXACT",
+      "body_outcome": "UNAVAILABLE",
+      "body_reason": "publisher_identity_mismatch",
+      "body_chars": 0,
+      "status": 200,
+      "headers": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:20:04 GMT"
+      }
+    },
+    {
+      "source": "corporate_ir_press_releases",
+      "endpoint": "fly.press",
+      "at": "2026-12-07T20:20:05.972289+00:00",
+      "count": 25,
+      "title": "Firefly Aerospace Signs Rocket Engine Deal Valued at More Than $1.3 Billion with AST SpaceMobile",
+      "url": "https://investors.fireflyspace.com/news-releases/news-release-details/firefly-aerospace-signs-rocket-engine-deal-valued-more-13",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 7300,
+      "status": 200,
+      "headers": {
+        "age": null,
+        "cache-control": "private, no-cache, must-revalidate",
+        "date": "Mon, 07 Dec 2026 20:20:07 GMT"
+      }
+    }
+  ],
+  "routine_observation_initial": {
+    "at": "2026-12-07T20:19:56.715521+00:00",
+    "heads": [
+      {
+        "binding": "ACHR:faa_press_releases",
+        "unit": "FEED:982873c04bc871eef03d5e1f",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:19:18.245866+00:00",
+        "last_success_at": "2026-12-07T20:19:19.291683+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 1009,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "ASTS:spaceflightnow_asts",
+        "unit": "FEED:4de785753e402ddafd26515f",
+        "status": "failed",
+        "last_attempt_at": "2026-12-07T20:19:24.506651+00:00",
+        "last_success_at": "2026-12-07T20:19:06.050771+00:00",
+        "last_error_code": "COLLECTION_SOURCE_CONFIGURATION_CHANGED",
+        "last_error_message": null,
+        "last_latency_ms": 0,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "ACHR:faa_press_releases",
+        "unit": "FEED:63f349a998bd356c567a1955",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:19:26.723799+00:00",
+        "last_success_at": "2026-12-07T20:19:27.066869+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 342,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "ASTS:spaceflightnow_asts",
+        "unit": "FEED:01d541f93d94cae2c18755db",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:19:14.798419+00:00",
+        "last_success_at": "2026-12-07T20:19:14.870011+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 71,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "ASTS:ars_space",
+        "unit": "FEED:3cdfdb6db899766511618d4d",
+        "status": null,
+        "last_attempt_at": null,
+        "last_success_at": null,
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": null,
+        "window_coverage": null
+      },
+      {
+        "binding": "RKLB:ars_space",
+        "unit": "FEED:3cdfdb6db899766511618d4d",
+        "status": null,
+        "last_attempt_at": null,
+        "last_success_at": null,
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": null,
+        "window_coverage": null
+      },
+      {
+        "binding": "ASTS:nasaspaceflight_news",
+        "unit": "FEED:f9d74e4d3108b7a701c9e586",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:19:25.391456+00:00",
+        "last_success_at": "2026-12-07T20:19:29.431244+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 4031,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "RKLB:nasaspaceflight_news",
+        "unit": "FEED:f9d74e4d3108b7a701c9e586",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:19:25.391456+00:00",
+        "last_success_at": "2026-12-07T20:19:29.431244+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 4031,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "ASTS:ssc_newsroom",
+        "unit": "FEED:14d162cc69cc92ce77f6370a",
+        "status": null,
+        "last_attempt_at": null,
+        "last_success_at": null,
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": null,
+        "window_coverage": null
+      },
+      {
+        "binding": "RKLB:ssc_newsroom",
+        "unit": "FEED:14d162cc69cc92ce77f6370a",
+        "status": null,
+        "last_attempt_at": null,
+        "last_success_at": null,
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": null,
+        "window_coverage": null
+      },
+      {
+        "binding": "ASTS:ssc_newsroom",
+        "unit": "FEED:7ebdf24d8deb8be8ad54ed1b",
+        "status": null,
+        "last_attempt_at": null,
+        "last_success_at": null,
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": null,
+        "window_coverage": null
+      },
+      {
+        "binding": "RKLB:ssc_newsroom",
+        "unit": "FEED:7ebdf24d8deb8be8ad54ed1b",
+        "status": null,
+        "last_attempt_at": null,
+        "last_success_at": null,
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": null,
+        "window_coverage": null
+      },
+      {
+        "binding": "RKLB:nasa_2026_releases",
+        "unit": "FEED:d13d2e2d65a4049455d39079",
+        "status": null,
+        "last_attempt_at": null,
+        "last_success_at": null,
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": null,
+        "window_coverage": null
+      },
+      {
+        "binding": "RKLB:nasa_2026_releases",
+        "unit": "FEED:7cd275a8929bbd78cdb445f9",
+        "status": null,
+        "last_attempt_at": null,
+        "last_success_at": null,
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": null,
+        "window_coverage": null
+      },
+      {
+        "binding": "RKLB:nasa_2026_releases",
+        "unit": "FEED:47ae3e4e8f2c03ff5068b979",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:19:28.187489+00:00",
+        "last_success_at": "2026-12-07T20:19:28.386183+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 198,
+        "window_coverage": "UNKNOWN"
+      }
+    ]
+  },
+  "routine_observation_final": {
+    "at": "2026-12-07T20:21:32.916044+00:00",
+    "heads": [
+      {
+        "binding": "ACHR:faa_press_releases",
+        "unit": "FEED:982873c04bc871eef03d5e1f",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:20:56.522511+00:00",
+        "last_success_at": "2026-12-07T20:20:56.542040+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 19,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "ASTS:spaceflightnow_asts",
+        "unit": "FEED:4de785753e402ddafd26515f",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:21:03.047081+00:00",
+        "last_success_at": "2026-12-07T20:21:04.340219+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 1293,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "ACHR:faa_press_releases",
+        "unit": "FEED:63f349a998bd356c567a1955",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:20:46.829746+00:00",
+        "last_success_at": "2026-12-07T20:20:46.972824+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 130,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "ASTS:spaceflightnow_asts",
+        "unit": "FEED:01d541f93d94cae2c18755db",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:20:53.146416+00:00",
+        "last_success_at": "2026-12-07T20:20:53.816904+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 668,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "ASTS:ars_space",
+        "unit": "FEED:3cdfdb6db899766511618d4d",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:20:57.348324+00:00",
+        "last_success_at": "2026-12-07T20:20:58.061242+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 711,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "RKLB:ars_space",
+        "unit": "FEED:3cdfdb6db899766511618d4d",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:20:57.348324+00:00",
+        "last_success_at": "2026-12-07T20:20:58.061242+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 711,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "ASTS:nasaspaceflight_news",
+        "unit": "FEED:f9d74e4d3108b7a701c9e586",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:20:45.092698+00:00",
+        "last_success_at": "2026-12-07T20:20:47.706663+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 2613,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "RKLB:nasaspaceflight_news",
+        "unit": "FEED:f9d74e4d3108b7a701c9e586",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:20:45.092698+00:00",
+        "last_success_at": "2026-12-07T20:20:47.706663+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 2613,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "ASTS:ssc_newsroom",
+        "unit": "FEED:14d162cc69cc92ce77f6370a",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:21:03.693366+00:00",
+        "last_success_at": "2026-12-07T20:21:05.388023+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 1693,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "RKLB:ssc_newsroom",
+        "unit": "FEED:14d162cc69cc92ce77f6370a",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:21:03.693366+00:00",
+        "last_success_at": "2026-12-07T20:21:05.388023+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 1693,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "ASTS:ssc_newsroom",
+        "unit": "FEED:7ebdf24d8deb8be8ad54ed1b",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:20:53.768856+00:00",
+        "last_success_at": "2026-12-07T20:20:54.525339+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 743,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "RKLB:ssc_newsroom",
+        "unit": "FEED:7ebdf24d8deb8be8ad54ed1b",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:20:53.768856+00:00",
+        "last_success_at": "2026-12-07T20:20:54.525339+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 743,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "RKLB:nasa_2026_releases",
+        "unit": "FEED:d13d2e2d65a4049455d39079",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:21:01.518068+00:00",
+        "last_success_at": "2026-12-07T20:21:02.700230+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 1172,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "RKLB:nasa_2026_releases",
+        "unit": "FEED:7cd275a8929bbd78cdb445f9",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:20:54.925988+00:00",
+        "last_success_at": "2026-12-07T20:20:54.945508+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 19,
+        "window_coverage": "UNKNOWN"
+      },
+      {
+        "binding": "RKLB:nasa_2026_releases",
+        "unit": "FEED:47ae3e4e8f2c03ff5068b979",
+        "status": "succeeded",
+        "last_attempt_at": "2026-12-07T20:20:48.265471+00:00",
+        "last_success_at": "2026-12-07T20:20:48.301133+00:00",
+        "last_error_code": null,
+        "last_error_message": null,
+        "last_latency_ms": 35,
+        "window_coverage": "UNKNOWN"
+      }
+    ]
+  },
+  "summary": {
+    "entry_count": 16,
+    "nonempty_lists": 15,
+    "FULL": 12,
+    "SHORT_FULL": 1,
+    "blocked_lists": 1
+  },
+  "limits": [
+    "FLY terms not provided, NOT_STARTED lifecycle preserved; formal HIMS/other ticker settings not changed.",
+    "Synspective still 403 and not covered.",
+    "Aviation Week paid preview is UNAVAILABLE, not FULL.",
+    "ASTS custom old 2024 sample has publisher identity mismatch; no claim of successful BODY.",
+    "No natural new article cohort proves publish-to-first-visible or Bus latency. Routine observation is a short two-minute sample, not long-term stability."
+  ]
+}

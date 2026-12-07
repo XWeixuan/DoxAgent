@@ -42,6 +42,18 @@ FLY绑定全部当前启用的正式全局源、全部本轮行业源及指定�
 
 相关264项回归通过：实际列表fixture、范围/日期、FAA同页独立去重/下载复用及修订、短正文完整性、Cookie展开误判、付费预览拒绝、Northrop动态公开配置/过滤、跨ticker IR授权及配置幂等/生命周期保护。旧防务种子周期断言仅对本轮迁移的NASA/SSC调整为20秒，其他旧种子不变。
 
-生产发布结果、绑定数与最终验收回执在部署完成后补充。发布采用四个目标角色当前受理镜像的窄覆盖；原Site Access、Chrome、初始化、O2/Runtime、交易服务不重建。发布前发现API/Bus/BODY的space_sources缺少此前仅发布到Collector的EDOCS search参数与固定SG出口修复，已确认是角色版本差而非未知热改；本轮同文件采用当前主干版本，保留现有Collector修复。
+## 生产发布和订阅验收
+
+已提交origin/main并发布运行代码`ae93db0a0f8d2839fb589770328f973130d91e5e`。北京时间2026-12-08 04:19四角色发布完成；04:21:35复核API/Collector/Message Bus/Content Enrichment全部运行、重启计数0、镜像与release owner吻合、覆盖文件哈希差异0。API和Collector healthcheck healthy；另两角色没有配置Docker healthcheck，不宣称已执行该检查。
+
+04:19:21应用订阅配置：FLY共39个正式源绑定，无遗漏；26个依赖统一监测词的绑定等待，Ticker仍NOT_STARTED、词表为空，没有强行激活。FLY当前无进行中的初始化候选需要同步。IR绑定为fly.press、asts.press、asts.custom，原ASTS通道定义仅增加明确订阅授权，其他IR定义与全部原间隔逐项保持。
+
+RKLB、ASTS分别为38、44个源绑定，两者新增加的NASASpaceflight/Ars两个绑定已启用；二者原状态均running，统一监测词保留，其他原绑定行为参数逐项一致。共享入口实际数量：NASA 3、SSC 2、FAA 2、Aviation Week ticker专题4（各ticker仅选择一个）、Spaceflight Now 2。
+
+生产正式包只读复测16个项目：15个有列表、12 FULL/1 SHORT_FULL；余下三个限制与预发布一致。04:19:56初次普通调度观察包括新计划尚无记录及一个SOURCE_CONFIGURATION_CHANGED；04:21:32复核全部15个相关逻辑入口均succeeded、无当前错误。该约2分钟样本说明新计划已进入实际正常调度，不代表长期稳定或自然新稿时效已验收。FLY客户集合未因缺词而启动真实分发，Synspective限制由只读真实网络复测确认，不能称其生产监测成功。
+
+发布采用四个目标角色当前受理镜像的窄覆盖；原Site Access、Chrome、初始化、O2/Runtime、交易服务不重建。发布前四角色没有未入镜像的代码热改。API/Bus/BODY的space_sources缺少此前仅发布到Collector的EDOCS search参数与固定SG出口修复，已确认是角色版本差而非未知热改；本轮同文件采用当前主干版本，保留现有Collector修复。服务器只获取Git对象，保留其他维护的工作树。
+
+私有配置备份与回执保留于生产`/data/runtime/fly-source-expansion-20261208/`；脱敏证据见[生产验收回执](research/fly-source-production-acceptance-20261208.json)。后续提供FLY词表并按正常流程激活后，再跟踪自然新稿的首次可见、发现、正文与Bus时间；Synspective需要另行评估正常浏览器访问能力，Aviation Week订阅全文仍需要授权身份，均未在本轮创建Chrome或绕过限制。
 
 证据：[预发布探测](research/fly-source-predeployment-probes-20261208.json)、[首次可见对照](research/fly-source-freshness-20261208.json)。
