@@ -21,6 +21,9 @@ EURONEXT_PAGE = "https://live.euronext.com/en/listview/company-press-release/222
 
 def rows(spec, raw):
     out = []
+    if spec.endpoint_id == "hims.newsroom":
+        from ..hims_parsers import newsroom_rows
+        return newsroom_rows(raw)
     if spec.endpoint_id == "iva.press":
         for r in json.loads(raw):
             if r.get("lang") != "en":

@@ -150,6 +150,8 @@ def initial_endpoints():
     rows.append(("achr.press","ACHR","Archer IR press releases",ARCHER_API,"json","q4",["investors.archer.com"]))
     rows.append(("asts.press","ASTS","AST SpaceMobile IR press releases",ASTS_API,"json","astspacemobile",["investors.ast-science.com","feeds.issuerdirect.com","www.accessnewswire.com"]))
     rows.append(("asts.custom","ASTS","AST SpaceMobile IR custom releases","https://feeds.issuerdirect.com/data/custom_pr_feed.json","json","astspacemobile",["feeds.issuerdirect.com","www.businesswire.com"]))
+    from ..hims_sources import HIMS_Q4,HIMS_NEWS
+    rows.extend([("hims.press","HIMS","Hims & Hers IR press releases",HIMS_Q4,"json","q4",["investors.hims.com"]),("hims.newsroom","HIMS","Hims & Hers Newsroom",HIMS_NEWS,"html","biopharma",["news.hims.com"])])
     specs = [
         IrEndpointSpec(
             endpoint_id=k,
@@ -234,6 +236,7 @@ def initial_endpoints():
     specs = [s.model_copy(update={'parser_parameters': {
         **s.parser_parameters, 'http_route': 'sg-standard-1',
     }, 'revision': max(3, s.revision)}) if s.endpoint_id == 'rklb.updates' else s for s in specs]
+    specs=[s.model_copy(update={"target_interval_seconds":20,"parser_parameters":{**s.parser_parameters,**({"http_route":"us-standard-5"} if s.endpoint_id=="hims.press" else {})}}) if s.owner_ticker=="HIMS" else s for s in specs]
     return [s.model_copy(update={
         'parser_parameters': {**s.parser_parameters, 'http_rss_race': True},
         'revision': max(3, s.revision),

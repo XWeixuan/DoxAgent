@@ -17,6 +17,11 @@ from .schema import IrEndpointSpec
 
 
 def inspect_article(raw, url, title):
+    if urlsplit(url).hostname=="news.hims.com":
+        from ..hims_body import inspect_newsroom
+        info=inspect_newsroom(raw,url,title)
+        candidate,outcome,reason=choose_candidate(info,title)
+        return candidate,outcome,reason
     if urlsplit(url).hostname in {"www.ionq.com", "ionq.com"}:
         doc = html.fromstring(raw)
         scopes = doc.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," body-rich-text ")]')
@@ -41,7 +46,7 @@ def exact_publication(raw, endpoint):
     if endpoint.parser_parameters.get("publication_date_only"):
         return None
     # Date-only publisher templates must not gain synthetic midnight precision.
-    if endpoint.endpoint_id in {"nbis.press", "rklb.updates", "snow.press", "coin.blog", "coin.deribit"}:
+    if endpoint.endpoint_id in {"nbis.press", "rklb.updates", "snow.press", "coin.blog", "coin.deribit", "hims.newsroom"}:
         return None
     doc = html.fromstring(raw)
 

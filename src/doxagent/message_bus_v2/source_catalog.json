@@ -421,7 +421,9 @@
         "https://qci-us.com/news/press-releases",
         "https://investors.archer.com/news/",
         "https://investors.ast-science.com/press-releases",
-        "https://feeds.issuerdirect.com/data/custom_pr_feed.json"
+        "https://feeds.issuerdirect.com/data/custom_pr_feed.json",
+        "https://investors.hims.com/news/",
+        "https://news.hims.com/"
       ],
       "listing": {
         "primary": [
@@ -2364,12 +2366,15 @@
       ]
     },
     "fda_release": {
-      "description": "FDA 官方医药监管信息，合并监测药品 Notable Approvals、CBER What’s New 和 Advisory Committee Calendar。会议日期与公告发布时间分别记录。医药、生物科技与医疗创新板块通用。 新增 Drug Safety Communications 药品安全通告，日期精度保留为日；沿用统一HTTP调度和正文补全。",
+      "description": "FDA 官方医药监管信息，合并监测药品 Notable Approvals、CBER What’s New 和 Advisory Committee Calendar。会议日期与公告发布时间分别记录。医药、生物科技与医疗创新板块通用。 新增 Drug Safety Communications 药品安全通告，日期精度保留为日；沿用统一HTTP调度和正文补全。 增加配药风险警报、FDA Press Announcements、配药Policies and Rules；正式指引/规则链接保留，日期不冒充精确时钟。",
       "entry_points": [
         "https://www.fda.gov/drugs/news-events-human-drugs/notable-approvals-drugs",
         "https://www.fda.gov/vaccines-blood-biologics/news-events-biologics/whats-new-biologics",
         "https://www.fda.gov/advisory-committees/advisory-committee-calendar",
-        "https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications"
+        "https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications",
+        "https://www.fda.gov/drugs/human-drug-compounding/compounding-risk-alerts",
+        "https://www.fda.gov/news-events/fda-newsroom/press-announcements",
+        "https://www.fda.gov/drugs/human-drug-compounding/human-drug-compounding-policies-and-rules"
       ],
       "listing": {
         "primary": [
@@ -2411,9 +2416,10 @@
       ]
     },
     "fiercebiotech_biotech": {
-      "description": "Fierce Biotech 的 Biotech 栏目，HTTP 采集生物科技研发、临床试验与公司动态，排除其他栏目和赞助内容。医药板块通用。",
+      "description": "Fierce Biotech 的 Biotech 栏目，HTTP 采集生物科技研发、临床试验与公司动态，排除其他栏目和赞助内容。医药板块通用。 增加Fierce Healthcare的Telehealth原生Quartz列表及JSON正文，保持Biotech旧入口；不接受付费预览为全文。",
       "entry_points": [
-        "https://www.fiercebiotech.com/biotech"
+        "https://www.fiercebiotech.com/biotech",
+        "https://www.fiercehealthcare.com/telehealth"
       ],
       "listing": {
         "primary": [
@@ -2433,10 +2439,11 @@
       ]
     },
     "stat_biotech_trials": {
-      "description": "STAT 的 Biotech 与 Clinical Trials 两栏目合并监测，内部独立轮询；STAT Plus 内容保留订阅限制。医药板块通用。",
+      "description": "STAT 的 Biotech 与 Clinical Trials 两栏目合并监测，内部独立轮询；STAT Plus 内容保留订阅限制。医药板块通用。 增加Telehealth专题，沿用同一源的独立栏目调度。",
       "entry_points": [
         "https://www.statnews.com/topic/biotech/",
-        "https://www.statnews.com/topic/clinical-trials/"
+        "https://www.statnews.com/topic/clinical-trials/",
+        "https://www.statnews.com/topic/telehealth/"
       ],
       "listing": {
         "primary": [
@@ -3506,6 +3513,74 @@
       "applicability": "INDUSTRY",
       "sector_ids": [
         "L1-05"
+      ]
+    },
+    "ftc_press_releases": {
+      "description": "行业通用，初次为HIMS配置。FTC官方Press Releases，严格限定main新闻卡片，保留日期精度。",
+      "entry_points": [
+        "https://www.ftc.gov/news-events/news/press-releases"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-06"
+      ]
+    },
+    "hims_related_press_releases": {
+      "description": "HIMS专用。Novo U.S.、Lilly、Ro官方新闻稿集合，三个独立HTTP单元；不混入Ro In the News第三方报道。Lilly/Ro当前拒绝或验证码，保留失败，不以其他公司稿冒充恢复。",
+      "entry_points": [
+        "https://www.novonordisk-us.com/media/press-releases.html",
+        "https://investor.lilly.com/news-releases",
+        "https://ro.co/press/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-06"
+      ]
+    },
+    "hunterbrook_hims": {
+      "description": "HIMS专用。Hunterbrook官方新闻，按featured/category文章卡片提取唯一标题、链接和公开时间；正文排除导航、团队、订阅推广及其他文章。",
+      "entry_points": [
+        "https://hntrbrk.com/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-06"
       ]
     }
   }

@@ -278,6 +278,9 @@ AVIATION_IDS=frozenset(_aviation_recipes())
 from .space_sources import listing_recipes as _space_recipes
 RECIPES.update(_space_recipes())
 SPACE_IDS=frozenset(_space_recipes())
+from .hims_sources import listing_recipes as _hims_recipes
+RECIPES.update(_hims_recipes())
+HIMS_IDS=frozenset(_hims_recipes())
 
 
 def enabled(source):
@@ -378,6 +381,9 @@ def text(node):
 
 
 def parse_listing(recipe, spec, raw, now):
+    if recipe.parser.startswith("hims_"):
+        from .hims_parsers import parse_listing as parse_hims
+        return parse_hims(recipe,spec,raw,now)
     if recipe.parser.startswith("space_"):
         from .space_parsers import parse_listing as parse_space
         return parse_space(recipe, spec, raw, now)
@@ -820,7 +826,7 @@ class ListingAdapter:
         from .biopharma_sources import SOURCES as biopharma_sources
         from .securities_sources import SOURCES as securities_sources
         if not enabled(context.source) or (context.window_cutoff is not None
-                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS | SPACE_IDS)):
+                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS | SPACE_IDS | HIMS_IDS)):
             return await self.delegate.poll(context)
         return await self._poll(context, shared=False)
 
@@ -829,7 +835,7 @@ class ListingAdapter:
         from .biopharma_sources import SOURCES as biopharma_sources
         from .securities_sources import SOURCES as securities_sources
         if not enabled(context.source) or (context.window_cutoff is not None
-                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS | SPACE_IDS)):
+                and context.source.source_id not in (fintech_sources.keys() | biopharma_sources.keys() | securities_sources.keys() | MATERIALS_IDS | QUANTUM_IDS | AVIATION_IDS | SPACE_IDS | HIMS_IDS)):
             return await self.delegate.poll_shared(context)
         return await self._poll(context, shared=True)
 
@@ -842,7 +848,7 @@ class ListingAdapter:
         selected = recipes.get(context.acquisition_unit)
         if selected is None:
             historical_sweep = (context.acquisition_unit == "TAIL:SWEEP" and context.window_cutoff is not None
-                                and context.source.source_id in (AVIATION_IDS | SPACE_IDS))
+                                and context.source.source_id in (AVIATION_IDS | SPACE_IDS | HIMS_IDS))
             if context.acquisition_unit not in {"ALL", "HEAD", "SHARED"} and not historical_sweep:
                 raise ValueError("unknown_public_listing_unit")
             selected = list(recipes.values())
@@ -992,7 +998,11 @@ class ListingAdapter:
                         + "_dox_poll="
                         + str(fresh_query_bucket(context))
                     )
-                if recipe.parser.startswith('space_'):
+                if recipe.parser == "hims_fierce":
+                    from .hims_http import fetch_fierce
+                    capture=await fetch_fierce(self,recipe,spec,headers,context)
+                    captures.extend(capture.listing_captures)
+                elif recipe.parser.startswith('space_'):
                     from .space_http import fetch_listing
                     capture = await fetch_listing(self,recipe,spec,headers,context)
                     captures.extend(getattr(capture,"listing_captures",[capture]))

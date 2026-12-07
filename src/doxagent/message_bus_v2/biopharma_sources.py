@@ -36,6 +36,10 @@ class BiopharmaSource(TechnologySource):
             "www.prnewswire.com",
         }:
             return urlsplit(url).scheme == "https" and not urlsplit(url).username
+        if self.source_id == "fiercebiotech_biotech" and urlsplit(url).hostname in {"www.fiercehealthcare.com","fiercehealthcare.com"}:
+            return urlsplit(url).scheme == "https" and not urlsplit(url).username
+        if self.source_id == "fda_release" and urlsplit(url).hostname in {"www.federalregister.gov","federalregister.gov"}:
+            return urlsplit(url).scheme == "https" and not urlsplit(url).username
         return super().accepts(url)
 
 
@@ -49,6 +53,9 @@ CATALOG = (
             "https://www.fda.gov/vaccines-blood-biologics/news-events-biologics/whats-new-biologics",
             "https://www.fda.gov/advisory-committees/advisory-committee-calendar",
             "https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications",
+            "https://www.fda.gov/drugs/human-drug-compounding/compounding-risk-alerts",
+            "https://www.fda.gov/news-events/fda-newsroom/press-announcements",
+            "https://www.fda.gov/drugs/human-drug-compounding/human-drug-compounding-policies-and-rules",
         ),
         TICKERS,
         parser="bio_fda",
@@ -63,20 +70,21 @@ CATALOG = (
     ),
     BiopharmaSource(
         "fiercebiotech_biotech",
-        "Fierce Biotech / Biotech",
+        "Fierce Biotech & Healthcare",
         "fiercebiotech.com",
-        ("https://www.fiercebiotech.com/biotech",),
+        ("https://www.fiercebiotech.com/biotech", "https://www.fiercehealthcare.com/telehealth"),
         TICKERS,
         route="sg-standard-1",
         parser="bio_fierce",
     ),
     BiopharmaSource(
         "stat_biotech_trials",
-        "STAT / Biotech & Clinical Trials",
+        "STAT / Biotech, Clinical Trials & Telehealth",
         "statnews.com",
         (
             "https://www.statnews.com/topic/biotech/",
             "https://www.statnews.com/topic/clinical-trials/",
+            "https://www.statnews.com/topic/telehealth/",
         ),
         TICKERS,
         parser="bio_stat",
@@ -196,13 +204,16 @@ def listing_recipes():
             method = "GET"
             url = u
             if s.source_id == "fda_release":
-                parser = ("bio_fda_approvals", "bio_fda_biologics", "bio_fda_calendar", "bio_fda_safety")[i]
+                parser = ("bio_fda_approvals", "bio_fda_biologics", "bio_fda_calendar", "bio_fda_safety", "hims_fda_risk", "hims_fda_press", "hims_fda_policy")[i]
                 url = FDA_CALENDAR if i == 2 else u
                 # The two public Drupal pages now stall on POST. GET with a
                 # cadence bucket keeps the same entry coverage and fresh checks.
                 method = "GET"
             elif s.source_id == "fiercebiotech_biotech":
-                url = "https://www.fiercebiotech.com/api/v1/fronts/51691?page=1&noHeroArticles=true"
+                if i == 0:
+                    url = "https://www.fiercebiotech.com/api/v1/fronts/51691?page=1&noHeroArticles=true"
+                else:
+                    url,parser = "https://www.fiercehealthcare.com/api/v1/fronts/3986?page=1&noHeroArticles=false", "hims_fierce"
             elif s.source_id in {
                 "endpoints_biopharma",
                 "stat_biotech_trials",
@@ -217,10 +228,10 @@ def listing_recipes():
                     u,
                     url,
                     parser,
-                    s.route,
+                    "direct" if parser == "hims_fierce" else s.route,
                     s.transport,
                     method=method,
-                    fresh_query=s.source_id == 'fda_release' and i != 2,
+                    fresh_query=s.source_id == 'fda_release' and i in {0,1,3},
                     rss_fallback=False,
                     cache_diagnostic_only=True,
                 )
@@ -234,6 +245,9 @@ def subscription_ids(sources, ticker):
     import json
     from pathlib import Path
 
+    if ticker == "HIMS":
+        from .hims_sources import subscription_ids as hims_subscriptions
+        return hims_subscriptions(sources,ticker)
     if ticker not in (*TICKERS, *EXPANSION_TICKERS):
         return None
     metadata = json.loads(

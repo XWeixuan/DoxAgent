@@ -8,7 +8,7 @@ import re
 from dataclasses import replace
 from datetime import timedelta
 from zoneinfo import ZoneInfo
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from lxml import html
 
@@ -36,7 +36,7 @@ async def fetch_listing(adapter, recipe, spec, headers, context):
         async def node(item):
             async with slots:
                 result = await adapter._fetch(
-                    "https://www.fiercebiotech.com/jsonapi/node/article/" + item["uuid"],
+                    "https://" + urlsplit(recipe.url).netloc + "/jsonapi/node/article/" + item["uuid"],
                     spec,
                     headers=public_header,
                 )
@@ -52,7 +52,7 @@ async def fetch_listing(adapter, recipe, spec, headers, context):
         # inherit the outer slot and exceed the physical concurrency budget.
         nodes = [await node(item) for item in data["articles"]]
         result = replace(c, text=json.dumps({"data": [v for _, v in nodes]}))
-        result.listing_captures = [r for r, _ in nodes]
+        result.listing_captures = [c, *[r for r, _ in nodes]]
         return result
     if recipe.parser == "bio_hkex":
         today = context.requested_at.astimezone(ZoneInfo("Asia/Hong_Kong")).date()
@@ -129,17 +129,19 @@ async def fetch_listing(adapter, recipe, spec, headers, context):
 
 
 async def fierce_headers(owner, fetch, spec, now):
-    key = getattr(owner, "_fierce_public_header", None)
+    cache = getattr(owner, "_fierce_public_headers", {})
+    key = cache.get(spec.domain)
     if key is None or (now - key[0]).total_seconds() > 3600:
         c = await fetch(
-            "https://www.fiercebiotech.com/modules/custom/quartz_apifirst/compiled/quartz-app.js?v=1795217470",
+            "https://www."+spec.domain.removeprefix("www.")+"/modules/custom/quartz_apifirst/compiled/quartz-app.js",
             spec,
         )
         match = re.search(r'headers\["Quartz-Request-Key"\]="([^"]+)"', c.text)
         if c.status != 200 or not match:
             raise ValueError("fierce_public_request_header_missing")
         key = (now, match[1])
-        owner._fierce_public_header = key
+        cache[spec.domain] = key
+        owner._fierce_public_headers = cache
     return {"Quartz-Request-Key": key[1]}
 
 

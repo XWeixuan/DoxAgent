@@ -69,9 +69,9 @@ def test_only_two_sources_have_dates_and_entries_stay_grouped():
         "aes_abstract_search",
     }
     assert all(s.default_polling_config.target_interval_seconds == 20 for s in sources)
-    assert len(listing_recipes()["fda_release"]) == 4
+    assert len(listing_recipes()["fda_release"]) == 7
     assert len(listing_recipes()["akeso_press_releases"]) == 2
-    assert len(listing_recipes()["stat_biotech_trials"]) == 2
+    assert len(listing_recipes()["stat_biotech_trials"]) == 3
     assert all("activation_window" not in s.model_dump() for s in sources)
 
 
@@ -230,7 +230,7 @@ async def test_fierce_public_api_body_respects_meter_gate_and_article_identity()
     fetch = AsyncMock(side_effect=lambda *a, **k: Capture(200, a[0], json.dumps({"data": raw}), {}))
     reader = SimpleNamespace(
         http=SimpleNamespace(fetch=fetch),
-        _fierce_public_header=(datetime.now(UTC), "public-client-value"),
+        _fierce_public_headers={"fiercebiotech.com": (datetime.now(UTC), "public-client-value")},
     )
     job = SimpleNamespace(message=m)
     result = await fierce_body(reader, SOURCES["fiercebiotech_biotech"], job, record)

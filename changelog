@@ -3852,3 +3852,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07：全局复核发现ASTS启用后EU Council By Ticker的RSS回退将PollContext误当SharedPollContext读取force_refresh。使用缺省False兼容该真实调用路径；完整回归验证3条Space RSS消息可交付，仍保留原HTTP403及PARTIAL覆盖，不掩盖HTTP/BODY阻塞。相关89项通过；仅发布Collector technology_sources.py。Telecoms原生.data当前仍403 Challenge，保留显式失败。
 
 2026-12-07：消息源分批发布最终验收32分18秒：Barrons 20 ticker三频道1834轮/5502请求，新增失败0；TechNews/Nautilus零新增失败；FCC契约、完整20秒截止、局部3槽已发布但仍有32次上游失败。S&P禁用0绑定；NIST公共任务12→3，CSRC/Via/Telecoms/EU原HTTP及MarketWatch订阅阻塞保留。执行报告与指标证据已归档，未把短绿或历史失败清零当验收。
+
+2026-12-08 HIMS 生物医药源：FDA原源新增配药风险、Press Announcements、配药Policies/Rules；STAT新增Telehealth；Fierce原源扩展Healthcare Telehealth并隔离公开Quartz配置缓存。新增FTC官方Press Releases、HIMS关联公司Novo/Lilly/Ro集合、Hunterbrook三个外部源，沿用20秒共享HTTP与独立FEED调度；原企业IR聚合追加HIMS Q4和官方Newsroom两个20秒端点。FDA指引必须获取正式附件，不将简介当完整正文；Hunterbrook只保留全文、脚注和具体持仓披露，排除团队/推广/通用页脚；Hims Newsroom排除Share modal伪H1并保留日期精度。新增HIMS全局与行业订阅预配置、幂等及candidate同步；未提供词表不启动分发/不更改生命周期。Lilly/Ro访问拒绝、STAT付费墙及自然新稿时效未验收如实记录；不新增Chrome或复杂回退。

@@ -22,12 +22,15 @@ async def fierce_body(reader, spec, job, record):
     from .biopharma_http import fierce_headers
     from doxagent.monitoring.media_enrichment import MediaExtractionResult
 
+    if urlsplit(record.url).hostname == "www.fiercehealthcare.com":
+        from dataclasses import replace
+        spec=replace(spec,domain="fiercehealthcare.com",route="direct")
     uid = job.message.raw_payload.get("publisher_article_uuid", "")
     if not re.fullmatch(r"[0-9a-f-]{36}", uid):
         raise ValueError("fierce_article_uuid_missing")
     headers = await fierce_headers(reader, reader.http.fetch, spec, datetime.now(UTC))
     c = await reader.http.fetch(
-        "https://www.fiercebiotech.com/jsonapi/node/article/" + uid, spec, headers=headers
+        "https://www."+spec.domain.removeprefix("www.")+"/jsonapi/node/article/" + uid, spec, headers=headers
     )
     if c.status != 200:
         return MediaExtractionResult(

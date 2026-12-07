@@ -50,6 +50,12 @@ class TechnologyBodyReader:
 
             return await TheFlyBodyReader(self.http).extract(job, record)
         spec = self.sources[job.source.source_id]
+        if spec.source_id=="fda_release" and "/regulatory-information/search-fda-guidance-documents/" in record.url:
+            from .hims_body import fda_guidance
+            return await fda_guidance(self.http,spec,job,record)
+        from .hims_sources import SOURCES as hims_sources,body_spec as hims_body_spec
+        if spec.source_id in hims_sources:
+            spec=hims_body_spec(spec,record.url)
         from .space_sources import SOURCES as space_sources, body_spec as space_body_spec
         if spec.source_id in space_sources:
             spec = space_body_spec(spec, record.url)
@@ -146,6 +152,9 @@ class TechnologyBodyReader:
                 diagnostics={"outcome": "UNAVAILABLE", "body_source": "technology_http"},
             )
         inspector=inspect_html
+        if spec.source_id=="hunterbrook_hims":
+            from .hims_body import inspect_hunter
+            inspector=inspect_hunter
         if spec.source_id == "lightreading_satellite":
             from .space_inspection import inspect_lightreading
             inspector = inspect_lightreading
