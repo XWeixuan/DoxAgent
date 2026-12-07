@@ -644,7 +644,9 @@ class PersistentRuntimeV2Service:
                         "event_library_root": index_root, "event_library_version": index.version}
         case.frozen_inputs["w1_daily_index"] = w1_daily_pin
         case.frozen_inputs['fact_context235'] = light
-        provisional = self._visible_provisional(case)
+        # LIGHTWEIGHT refreshes the active Reference + pending Facts immediately
+        # before W1 below. Do not decode that entire set twice on admission.
+        provisional = [] if light and self.input_snapshot_loader else self._visible_provisional(case)
         case.frozen_inputs = {
             "index": index.model_dump(mode="json"),
             "fact_context235": light,
@@ -824,12 +826,11 @@ class PersistentRuntimeV2Service:
     def _visible_provisional(self, case: RuntimeCase) -> list[ProvisionalFactDetail]:
         from .daily_index import frozen_fact_contents, visible_library_bridges
         reader = getattr(self.repository, "visible_provisional", None)
-        values = (reader or self.repository.list_provisional)(case.ticker, case.trading_date)
+        pending = (getattr(self.repository, 'pending_provisional', None)
+                   if case.frozen_inputs.get('fact_context235') else None)
+        values = pending(case.ticker) if pending else (reader or self.repository.list_provisional)(case.ticker, case.trading_date)
         pin = case.frozen_inputs.get("w1_daily_index", {})
         if case.frozen_inputs.get('fact_context235'):
-            pending = getattr(self.repository, 'pending_provisional', None)
-            if pending:
-                values = pending(case.ticker)
             from .daily_index import fact_content
             contents = frozen_fact_contents(self.known_events, case.ticker,
                         pin.get('event_library_root'), pin['event_library_version'],

@@ -57,3 +57,51 @@ def test_empty_stream_still_freezes_the_closed_slot_highwater(tmp_path):
     late = SimpleNamespace(item=SimpleNamespace(stream_offset=11, published_at=at('2026-12-05T01:59')))
     assert filter_stream(owner, 'MU', [late], at('2026-12-05T02:01'), head=11) == []
     assert journal.get('release235', 'MU')['head'] == 10
+
+
+def test_pending_fact_decode_reuse_keeps_fresh_membership_and_payload(tmp_path, monkeypatch):
+    from doxagent.persistent_runtime_v2.repository import SQLitePersistentRuntimeV2Repository
+    from doxagent.persistent_runtime_v2.schema import RuntimeFactCandidate
+
+    journal = RuntimeJournal(tmp_path / 'runtime.db')
+    repository = SQLitePersistentRuntimeV2Repository(journal.path)
+
+    def add(identity):
+        return repository.allocate_provisional(
+            ticker='MU', trading_date=date(2026, 12, 4), case_id='original',
+            source_message_id=identity, candidate_index=0,
+            candidate=RuntimeFactCandidate(proposition=identity, assertion_state='ACTUAL'),
+            published_max_event_numeric_id=1)
+
+    first = add('one')
+    assert [v.candidate.proposition for v in repository.pending_provisional('MU')] == ['one']
+    from unittest.mock import Mock
+    decode = Mock(wraps=repository.content.text)
+    monkeypatch.setattr(repository.content, 'text', decode)
+    assert repository.pending_provisional('MU')[0] == first
+    decode.assert_not_called()
+    add('two')
+    assert {v.candidate.proposition for v in repository.pending_provisional('MU')} == {'one', 'two'}
+    with repository._connect() as db:
+        db.execute("UPDATE runtime_v2_candidates SET payload_json=json_set(payload_json,'$.candidate.proposition','updated') WHERE source_message_id='one'")
+    assert {v.candidate.proposition for v in repository.pending_provisional('MU')} == {'updated', 'two'}
+    with repository._connect() as db:
+        db.execute("UPDATE runtime_v2_candidates SET daily_status='PROCESSED' WHERE source_message_id='one'")
+        db.execute("INSERT INTO runtime_v2_admission_exclusions VALUES('two','{}')")
+    assert repository.pending_provisional('MU') == []
+    assert not repository._pending_fact_cache['MU']
+
+
+def test_light_admission_reads_pending_facts_once_at_w1_boundary(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    from tests.test_lightweight_runtime import light_runtime
+    from tests.test_persistent_runtime_v2 import _source
+
+    service, _, _ = light_runtime(tmp_path)
+    try:
+        read = Mock(wraps=service.repository.pending_provisional)
+        monkeypatch.setattr(service.repository, 'pending_provisional', read)
+        service.execute_message(_source())
+        assert read.call_count == 1
+    finally:
+        service.close()

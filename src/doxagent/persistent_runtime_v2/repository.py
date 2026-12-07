@@ -588,13 +588,29 @@ class InMemoryPersistentRuntimeV2Repository:
 
 
 class SQLitePersistentRuntimeV2Repository:
+    @observed('case.pending_fact_read')
     def pending_provisional(self, ticker):
-        return self._read_models(
-            ProvisionalFactDetail,
-            "SELECT payload_json FROM runtime_v2_candidates c WHERE ticker=? AND daily_status='PENDING' "
-            "AND NOT EXISTS (SELECT 1 FROM runtime_v2_admission_exclusions e "
-            "WHERE e.source_message_id=c.source_message_id) ORDER BY created_at,candidate_identity",
-            (ticker.upper(),))
+        # Always query current membership and bytes. Native refs are immutable;
+        # only their expensive expansion/model decoding is reused, without TTL.
+        ticker = ticker.upper()
+        with self._connect() as db:
+            rows = db.execute(
+                "SELECT candidate_identity,payload_json AS raw_json FROM runtime_v2_candidates c "
+                "WHERE ticker=? AND daily_status='PENDING' AND NOT EXISTS "
+                "(SELECT 1 FROM runtime_v2_admission_exclusions e WHERE e.source_message_id=c.source_message_id) "
+                "ORDER BY created_at,candidate_identity", (ticker,),
+            ).fetchall()
+        cache = getattr(self, '_pending_fact_cache', None)
+        if cache is None:
+            cache = self._pending_fact_cache = {}
+        previous, current, values = cache.get(ticker, {}), {}, []
+        for identity, raw in rows:
+            hit = previous.get(identity)
+            value = hit[1] if hit is not None and hit[0] == raw else ProvisionalFactDetail.model_validate_json(self.content.text(raw))
+            current[identity] = (raw, value)
+            values.append(value)
+        cache[ticker] = current  # Consumed/excluded/deleted facts leave the cache.
+        return values
 
     def visible_provisional(self, ticker: str, trading_date: date) -> list[ProvisionalFactDetail]:
         items = self._read_models(

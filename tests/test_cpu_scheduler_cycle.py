@@ -8,6 +8,7 @@ from doxagent.persistent_runtime_v2.journal import RuntimeJournal
 from doxagent.runtime_scheduler.schema import TickerRunStatus
 from doxagent.ticker_initialization.consumers import admit_runtime_revisions
 from doxagent.v2_control.repository import ControlRepository
+from doxagent.ticker_initialization.schema import RunningMode
 
 
 def admission(tmp_path):
@@ -144,7 +145,7 @@ async def test_background_tick_keeps_consumption_and_skips_only_details(
     bus.start_ticker("MU")
     runtime = _AcceptingRuntimeV2()
     runtime.input_snapshot_loader = lambda ticker: SimpleNamespace(
-        activation_revision_id="first", index=object(), projection=object()
+        activation_revision_id="first", index=object(), projection=object(), running_mode=RunningMode.FULL
     )
     scheduler = UnifiedRuntimeSchedulerService(
         InMemoryRuntimeSchedulerRepository(),

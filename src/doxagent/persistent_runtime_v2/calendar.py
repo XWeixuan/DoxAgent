@@ -31,7 +31,14 @@ class MarketCalendar:
                 "WHERE namespace IN ('calendar','calendar_bounds','calendar_overrides') "
                 "AND key>=? AND key<?", (self.name + ':', self.name + ';'),
             ).fetchall()
-        result._facts = {(r[0], r[1]): json.loads(self.journal.content.text(r[2])) for r in rows}
+        previous = getattr(self, '_decoded_facts', {})
+        decoded = {}
+        for namespace, key, raw in rows:
+            hit = previous.get((namespace, key))
+            value = hit[1] if hit is not None and hit[0] == raw else json.loads(self.journal.content.text(raw))
+            decoded[namespace, key] = (raw, value)
+        self._decoded_facts = decoded
+        result._facts = {key: value for key, (_, value) in decoded.items()}
         result._source = self
         return result
 
