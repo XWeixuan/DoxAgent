@@ -3773,3 +3773,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 物理维护复验：新SQLite文件显式保留原journal_mode，避免VACUUM INTO/活表复制默认DELETE改变并发模型；Acq现场已在停写窗口恢复WAL，Bus原库保持WAL。维护回执记录实际copy/abort耗时。7项日志模式/中断/交接回归通过。Bus300秒尝试在quick_check超窗，未激活副本且已恢复全部服务，待并行发布稳定后协调回收窗口。
 
 2026-12-07 Owner兼容性元数据只定位精确生产容器名，避免其他Compose项目同service标签误匹配；不改变业务运行或增加后台校验。
+
+2026-12-07 消息总线精益生产证据收录：完成schema3及未ACK交接、4259项历史正文恢复退役、606551目标转换与599649旧负投影退出；Acquisition物理19,956,916,224降至23,162,880字节，原配置四组指纹保持。真实消息、资源、Runtime隔离及代码哈希核对见docs/message-bus-source-lean-production-acceptance-20261207.md；Bus物理回收和main同步仍待共享维护窗口，未冒称全部完成。保留并行23h基底及本地W3/历史改动。
