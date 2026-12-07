@@ -3786,3 +3786,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 物理维护复验：新SQLite文件显式保留原journal_mode，避免VACUUM INTO/活表复制默认DELETE改变并发模型；Acq现场已在停写窗口恢复WAL，Bus原库保持WAL。维护回执记录实际copy/abort耗时。7项日志模式/中断/交接回归通过。Bus300秒尝试在quick_check超窗，未激活副本且已恢复全部服务，待并行发布稳定后协调回收窗口。
 
 2026-12-07 Owner兼容性元数据只定位精确生产容器名，避免其他Compose项目同service标签误匹配；不改变业务运行或增加后台校验。
+
+2026-12-07 — 23h正式9角色发布完成，切换保留65,284条PENDING事实、终结22条未建Case旧休市任务，不补历史/交易；Gateway10.53.1b修复数据目录权限和桌面/autostart入口，用户登录后行情/历史/新闻/EARLY WhatIf在线通过，未发实盘测试单。恢复既有验收Native后自然MU/INTC W3与Operations成功，新Fact周期正确；59项Owner/Bus回归通过。用户授权ASTS暂中断，待后续Runtime延时修复结束续跑。

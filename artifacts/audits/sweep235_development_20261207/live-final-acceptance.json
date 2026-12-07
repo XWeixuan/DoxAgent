@@ -1,0 +1,207 @@
+{
+  "at": "2026-12-07T00:01:41.935123+00:00",
+  "native_build": {
+    "donor": "83d66c716e4c",
+    "cli_sha256": "c4cb4712f6ea62a100be244148f2ed92add7306d649a236dcccbb3593d39ffbf",
+    "host_sha256": "219eb1265524ec8161c6ee4880f8fb718c84d3234097dfa7b659ddd6f08d141e",
+    "roles": {
+      "codex-worker": {
+        "before": "sha256:db5483ac7d48e054ae41d08d5d0d69cf9795e97fc7e60f378083e10dbadc8eb9",
+        "after": "sha256:e838e0df5fc1c167cb0327771da94e4861eeb0e7c0fec1126bcf4daddfba5e60"
+      },
+      "v2-scheduler": {
+        "before": "sha256:597ab9bb53318bd674a577aa5bc5421a2a97eefb136a20a6fd96d445c5dd168b",
+        "after": "sha256:d48cfbd1924ddc958950e43bd4e80b464cecac23c554079d0678e98efbcdd057"
+      }
+    }
+  },
+  "native_deployed": {
+    "build": {
+      "donor": "83d66c716e4c",
+      "cli_sha256": "c4cb4712f6ea62a100be244148f2ed92add7306d649a236dcccbb3593d39ffbf",
+      "host_sha256": "219eb1265524ec8161c6ee4880f8fb718c84d3234097dfa7b659ddd6f08d141e",
+      "roles": {
+        "codex-worker": {
+          "before": "sha256:db5483ac7d48e054ae41d08d5d0d69cf9795e97fc7e60f378083e10dbadc8eb9",
+          "after": "sha256:e838e0df5fc1c167cb0327771da94e4861eeb0e7c0fec1126bcf4daddfba5e60"
+        },
+        "v2-scheduler": {
+          "before": "sha256:597ab9bb53318bd674a577aa5bc5421a2a97eefb136a20a6fd96d445c5dd168b",
+          "after": "sha256:d48cfbd1924ddc958950e43bd4e80b464cecac23c554079d0678e98efbcdd057"
+        }
+      }
+    },
+    "result": {
+      "deferred": "host owner timer handles cleanup"
+    }
+  },
+  "schedule": [
+    [
+      "REALTIME",
+      26
+    ]
+  ],
+  "recent_cases": [
+    [
+      "INTC",
+      "case_7e4fdd65ba144333b07eb7e81c1bd5a4",
+      "COMPLETED",
+      "2026-12-07T00:00:30.960735+00:00"
+    ],
+    [
+      "NBIS",
+      "case_b7aa72933bd44091a332eca83b12db1e",
+      "COMPLETED",
+      "2026-12-07T00:00:31.571874+00:00"
+    ],
+    [
+      "MU",
+      "case_749b55f17a714b8db5c59b0dfc47be51",
+      "COMPLETED",
+      "2026-12-07T00:00:31.127371+00:00"
+    ],
+    [
+      "COIN",
+      "case_c9e350b55dc94ff5afdfe050bb30425a",
+      "COMPLETED",
+      "2026-12-07T00:00:09.212454+00:00"
+    ],
+    [
+      "NBIS",
+      "case_c8543007f2a749ad8ae9e5262c564d37",
+      "FAILED",
+      "2026-12-06T23:50:37.479189+00:00"
+    ],
+    [
+      "CEG",
+      "case_eb17cd3d537f4a27a3eddf1bda452a4f",
+      "COMPLETED",
+      "2026-12-06T23:49:25.066796+00:00"
+    ],
+    [
+      "BE",
+      "case_35b96982d5be46858dc654389f249b44",
+      "COMPLETED",
+      "2026-12-06T23:49:24.275610+00:00"
+    ],
+    [
+      "INTC",
+      "case_af40dd05564449feaf65bea5d5263f5e",
+      "COMPLETED",
+      "2026-12-06T23:39:44.455928+00:00"
+    ]
+  ],
+  "facts_pending": 65286,
+  "unsettled_attempts": 0,
+  "new_ready": [
+    [
+      "READY",
+      null,
+      "2026-12-07T00:01:11.173363+00:00",
+      "2026-12-07T00:01:14.105329+00:00"
+    ],
+    [
+      "READY",
+      null,
+      "2026-12-07T00:00:54.102060+00:00",
+      "2026-12-07T00:00:57.189403+00:00"
+    ],
+    [
+      "READY",
+      null,
+      "2026-12-07T00:00:28.160684+00:00",
+      "2026-12-07T00:00:31.512863+00:00"
+    ],
+    [
+      "READY",
+      null,
+      "2026-12-07T00:00:25.443287+00:00",
+      "2026-12-07T00:00:28.153780+00:00"
+    ],
+    [
+      "USED",
+      null,
+      "2026-12-07T00:00:21.301646+00:00",
+      "2026-12-07T00:00:25.436128+00:00"
+    ],
+    [
+      "READY",
+      null,
+      "2026-12-07T00:00:17.712965+00:00",
+      "2026-12-07T00:00:21.295382+00:00"
+    ],
+    [
+      "USED",
+      null,
+      "2026-12-07T00:00:14.698633+00:00",
+      "2026-12-07T00:00:17.701253+00:00"
+    ],
+    [
+      "READY",
+      null,
+      "2026-12-07T00:00:11.362144+00:00",
+      "2026-12-07T00:00:14.689954+00:00"
+    ]
+  ],
+  "active_jobs": [
+    [
+      "11da2819fb8b780d3c6e8db60008dcccf257d29abd9e555d87d613a1efab920a",
+      "running"
+    ]
+  ],
+  "healthz": {
+    "ok": true,
+    "service": "v2-api"
+  },
+  "readyz": {
+    "ok": true,
+    "service": "v2-api",
+    "query_pools": [
+      {
+        "name": "read",
+        "target": 2,
+        "serving": 2,
+        "available": 2,
+        "waiting": 0,
+        "active": 0,
+        "states": {
+          "STARTING": 0,
+          "READY": 2,
+          "BUSY": 0,
+          "TERMINATING": 0,
+          "DEAD": 0
+        }
+      },
+      {
+        "name": "stream",
+        "target": 1,
+        "serving": 1,
+        "available": 1,
+        "waiting": 0,
+        "active": 0,
+        "states": {
+          "STARTING": 0,
+          "READY": 1,
+          "BUSY": 0,
+          "TERMINATING": 0,
+          "DEAD": 0
+        }
+      },
+      {
+        "name": "control",
+        "target": 1,
+        "serving": 1,
+        "available": 1,
+        "waiting": 0,
+        "active": 0,
+        "states": {
+          "STARTING": 0,
+          "READY": 1,
+          "BUSY": 0,
+          "TERMINATING": 0,
+          "DEAD": 0
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "at": "2026-12-06T23:50:02.665614+00:00",
+  "orders_sent": 0,
+  "client_id": 9111,
+  "checks": {
+    "MU_quote": {
+      "status": "PASS",
+      "bid": 735.5,
+      "ask": 742.0,
+      "market_data_type": 1
+    },
+    "SQQQ_quote": {
+      "status": "PASS",
+      "bid": 43.5,
+      "ask": 44.44,
+      "market_data_type": 1
+    },
+    "historical_bars": {
+      "status": "PASS",
+      "rows": 3
+    },
+    "news_providers": {
+      "status": "PASS",
+      "codes": [
+        "BRFG",
+        "BRFUPDN",
+        "DJ-N",
+        "DJ-RT",
+        "DJ-RTA",
+        "DJ-RTE",
+        "DJ-RTG",
+        "DJNL"
+      ]
+    },
+    "historical_news": {
+      "status": "PASS",
+      "rows": 5
+    },
+    "what_if": {
+      "status": "PASS",
+      "result": {
+        "status": "VALIDATED",
+        "rows": [
+          {
+            "status": "PreSubmitted",
+            "initial_margin_change": "234.34",
+            "maintenance_margin_change": "213.03",
+            "warning": "",
+            "reject_reason": ""
+          }
+        ]
+      }
+    }
+  },
+  "server_version": 228,
+  "venue": "EARLY"
+}
