@@ -3869,3 +3869,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-08 O2有限生命周期生产发布：联合代码5851c2124，Scheduler/Initialization/Transport三角色上线并通过Linux导入及隔离迁移；Transport旧基底被正式Bus兼容保护拦截后，核对共同后端基底并重建通过，未绕过保护。02:49–02:50固定T0/HWM清理64991条历史DROP，保留741新Fact与298条下一正常Maintain最终机会，退役68旧维护任务；重复apply零新增变更，28标的正式事实/Head/活动Reference不变，Native runtime KEEP归零。其余20容器ID/镜像不变，API旧读端兼容；不调用模型补审，不重放交易，下一自然Maintain仍待实际周期。
 
 2026-12-08 O2 Maintain 提示词对齐有限生命周期：同步角色、工作区、Foundation、增量导航和 Edit 五项资产。日常最终无法合理固化的 Delta 使用 DROP_INVALID，增量导航使用 OUT_OF_SCOPE_*，沿用现有 Bundle、Reference Review 和工程重试合同。
+
+2026-12-08 FLY太空源：新增NASASpaceflight、Ars Space与Synspective/Northrop/Lockheed客户集合；扩展NASA News/CLPS/Moon Base、SSC Media Room、FAA General Statements、Aviation Week Firefly、Spaceflight Now Firefly。沿用20秒共享HTTP FEED与独立BODY；原IR聚合新增fly.press并显式允许FLY订阅asts.press/custom，保留其他ticker所有权。修复FAA同页声明身份/复用/修订、NASASpaceflight Cookie展开误判、Northrop Sitecore完整短稿及精确日期、Aviation Week付费预览误标FULL；预配置FLY全局/行业源和RKLB/ASTS两源，不造词或启动生命周期。264项回归通过；16入口预验收15非空、12 FULL/1 SHORT_FULL，Synspective403、AW付费与ASTS custom旧稿身份失败保留；42次首次可见对照未遇自然新稿，不声称真实延迟通过。详见docs/fly-message-source-development-and-acceptance-20261208.md。

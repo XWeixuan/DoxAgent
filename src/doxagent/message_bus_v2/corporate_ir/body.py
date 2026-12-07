@@ -103,7 +103,7 @@ class IrBodyReader:
 
     async def _extract(self, job, record):
         spec = IrEndpointSpec.model_validate(job.message.metadata["ir_endpoint_spec"])
-        if spec.owner_ticker != job.binding.ticker:
+        if not spec.accepts_ticker(job.binding.ticker):
             raise ValueError("IR frozen body endpoint owner mismatch")
         if urlsplit(record.url).hostname not in spec.allowed_article_hosts:
             raise ValueError("IR body host not approved")

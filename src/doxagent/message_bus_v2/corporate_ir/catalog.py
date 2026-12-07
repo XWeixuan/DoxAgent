@@ -236,6 +236,14 @@ def initial_endpoints():
     specs = [s.model_copy(update={'parser_parameters': {
         **s.parser_parameters, 'http_route': 'sg-standard-1',
     }, 'revision': max(3, s.revision)}) if s.endpoint_id == 'rklb.updates' else s for s in specs]
+    specs = [s.model_copy(update={"parser_parameters": {**s.parser_parameters, "subscriber_tickers": ["FLY"]}})
+             if s.endpoint_id in {"asts.press", "asts.custom"} else s for s in specs]
+    specs.append(IrEndpointSpec(
+        endpoint_id="fly.press", owner_ticker="FLY", display_name="Firefly Investor News",
+        entry_url="https://investors.fireflyspace.com/news", method="html", parser_ref="nir",
+        allowed_article_hosts=["investors.fireflyspace.com"], target_interval_seconds=20,
+        parser_parameters={"http_route": "us-standard-5"},
+    ))
     specs=[s.model_copy(update={"target_interval_seconds":20,"parser_parameters":{**s.parser_parameters,**({"http_route":"us-standard-5"} if s.endpoint_id=="hims.press" else {})}}) if s.owner_ticker=="HIMS" else s for s in specs]
     return [s.model_copy(update={
         'parser_parameters': {**s.parser_parameters, 'http_rss_race': True},

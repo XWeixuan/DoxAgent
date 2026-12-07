@@ -168,11 +168,12 @@
       ]
     },
     "aviationweek_rocketlab": {
-      "description": "Aviation Week 的 Ticker 专属栏目集合，保留原 source_id 与历史：RKLB 仅监测 Rocket Lab 专题；ACHR 仅监测 Advanced Air Mobility。列表使用已验证的只读 HTTP POST，沿用既有 HTTP 正文与付费内容质量判定。 当前抽样文章存在订阅墙，未配置授权全文能力时保留 PARTIAL/UNAVAILABLE，不把预览标记为全文。 ASTS 仅监测 AST SpaceMobile 专题，与 RKLB、ACHR 隔离。",
+      "description": "Aviation Week 的 Ticker 专属栏目集合，保留原 source_id 与历史：RKLB 仅监测 Rocket Lab 专题；ACHR 仅监测 Advanced Air Mobility。列表使用已验证的只读 HTTP POST，沿用既有 HTTP 正文与付费内容质量判定。 当前抽样文章存在订阅墙，未配置授权全文能力时保留 PARTIAL/UNAVAILABLE，不把预览标记为全文。 ASTS 仅监测 AST SpaceMobile 专题，与 RKLB、ACHR 隔离。 FLY专用入口为Firefly Aerospace专题，不与RKLB/ACHR/ASTS交叉抓取。",
       "entry_points": [
         "https://aviationweek.com/term/rocket-lab",
         "https://aviationweek.com/taxonomy/term/431",
-        "https://aviationweek.com/term/ast-spacemobile"
+        "https://aviationweek.com/term/ast-spacemobile",
+        "https://aviationweek.com/term/firefly-aerospace"
       ],
       "listing": {
         "primary": [
@@ -404,7 +405,7 @@
       ]
     },
     "corporate_ir_press_releases": {
-      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。 新增 ACHR / Archer 官方 IR 独立 HTTP 渠道，仅绑定 ACHR。 ASTS 增加官方Issuer Direct/QuoteMedia公司公告及官方自定义公告两个HTTP子渠道，沿用同一个IR聚合源。",
+      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。 新增 ACHR / Archer 官方 IR 独立 HTTP 渠道，仅绑定 ACHR。 ASTS 增加官方Issuer Direct/QuoteMedia公司公告及官方自定义公告两个HTTP子渠道，沿用同一个IR聚合源。 新增FLY官方IR；FLY明确接受asts.press/asts.custom，其他ticker授权范围不变。",
       "entry_points": [
         "https://www.coinbase.com/blog/landing",
         "https://investor.coinbase.com/news/default.aspx",
@@ -423,7 +424,8 @@
         "https://investors.ast-science.com/press-releases",
         "https://feeds.issuerdirect.com/data/custom_pr_feed.json",
         "https://investors.hims.com/news/",
-        "https://news.hims.com/"
+        "https://news.hims.com/",
+        "https://investors.fireflyspace.com/news"
       ],
       "listing": {
         "primary": [
@@ -1054,13 +1056,15 @@
       "short_name": "Lakehouse / 官方发布"
     },
     "nasa_2026_releases": {
-      "description": "NASA 是美国国家航空航天局；采集 2026 年官方新闻稿，跟踪任务、发射与合作项目。",
+      "description": "NASA官方News Releases、CLPS News及Moon Base Media Resources新闻表格；原生WordPress与前端content-lists API及HTTP，非导航或图片素材。保留原消息源ID。",
       "entry_points": [
-        "https://www.nasa.gov/wp-json/wp/v2/press-release?per_page=50&after=2026-01-01T00%3A00%3A00&before=2027-01-01T00%3A00%3A00&_fields=id,link,date_gmt,title,excerpt,content,modified_gmt"
+        "https://www.nasa.gov/news-release/",
+        "https://www.nasa.gov/commercial-lunar-payload-services/clps-news/",
+        "https://www.nasa.gov/moonbase-media-resources/"
       ],
       "listing": {
         "primary": [
-          "RSS"
+          "HTTP"
         ],
         "fallback": []
       },
@@ -1654,9 +1658,10 @@
       ]
     },
     "ssc_newsroom": {
-      "description": "SSC 是美国太空军太空系统司令部；监测 Newsroom 中的卫星、发射采购与项目公告。",
+      "description": "SSC太空系统司令部Newsroom与Media Room官方公告，By Distribution；保留独立新闻和正式PDF/LinkClick文件及其真实日历日期。",
       "entry_points": [
-        "https://www.ssc.spaceforce.mil/Newsroom"
+        "https://www.ssc.spaceforce.mil/Newsroom",
+        "https://www.ssc.spaceforce.mil/Connect-With-Us/Media-Room"
       ],
       "listing": {
         "primary": [
@@ -3126,9 +3131,10 @@
       ]
     },
     "faa_press_releases": {
-      "description": "美国 FAA 官方 Press Releases，监测航空安全、监管、认证与空域政策新闻稿；HTTP 列表与正文，By Distribution。",
+      "description": "FAA官方Press Releases与General Statements；声明按页内日期和标题保持独立身份与完整正文，By Distribution。",
       "entry_points": [
-        "https://www.faa.gov/newsroom/press_releases"
+        "https://www.faa.gov/newsroom/press_releases",
+        "https://www.faa.gov/newsroom/statements/general-statements"
       ],
       "listing": {
         "primary": [
@@ -3494,9 +3500,10 @@
       ]
     },
     "spaceflightnow_asts": {
-      "description": "ASTS 专用。Spaceflight Now 的 AST SpaceMobile 标签；HTTP解析实际archive-item卡片，保留明确发布时间，不混入导航或其他栏目。",
+      "description": "Spaceflight Now 的AST SpaceMobile及Firefly Aerospace标签合集；HTTP解析实际archive-item，保留发布时间。ASTS/FLY订阅后经各自相关性分发。",
       "entry_points": [
-        "https://spaceflightnow.com/tag/ast-spacemobile/"
+        "https://spaceflightnow.com/tag/ast-spacemobile/",
+        "https://spaceflightnow.com/tag/firefly-aerospace/"
       ],
       "listing": {
         "primary": [
@@ -3581,6 +3588,74 @@
       "applicability": "INDUSTRY",
       "sector_ids": [
         "L1-06"
+      ]
+    },
+    "nasaspaceflight_news": {
+      "description": "NASAspaceflight 独立航天新闻网站，全站新闻文章；HTTP列表与正文，FLY/RKLB/ASTS行业通用。",
+      "entry_points": [
+        "https://www.nasaspaceflight.com/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "ars_space": {
+      "description": "Ars Technica 的Space新闻栏目；保留文章精确发布时间，HTTP列表与正文，FLY/RKLB/ASTS行业通用。",
+      "entry_points": [
+        "https://arstechnica.com/space/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
+      ]
+    },
+    "fly_commercial_newsrooms": {
+      "description": "FLY专用。Synspective仅Press Release分类、Northrop官方全新闻搜索与Lockheed官方新闻稿合为单源，各入口独立调度；Synspective若访问拒绝保留失败，不混入其他类别。",
+      "entry_points": [
+        "https://www.synspective.com/news/?c=1-1-&keyword&year",
+        "https://news.northropgrumman.com/",
+        "https://news.lockheedmartin.com/news-releases"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-05"
       ]
     }
   }

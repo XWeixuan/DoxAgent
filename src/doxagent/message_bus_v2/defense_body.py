@@ -101,7 +101,7 @@ class DefenseBodyReader:
             job.message.title,
             strategy_parameters={"body_xpath": body_xpath},
         )
-        if e.source_id == "shephard_uncrewed" and info.subscription_article:
+        if e.source_id in {"shephard_uncrewed", "aviationweek_rocketlab"} and info.subscription_article:
             # Public HTTP has no verified subscriber entitlement. A long
             # preview must not pass merely because it exceeds 800 characters.
             info.access_reason = "subscription_required"

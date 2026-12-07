@@ -1,0 +1,77 @@
+<main><article class="clearfix node node--nir-news--nir-widget-list node--type-nir-news node--view-mode-nir-widget-list node--promoted nir-widget-article llf-border" data-title="Firefly Aerospace Completes Critical Design Review for Blue Ghost Mission to the Moon's South Pole">
+  <div class="llf-container-fluid-full">
+    <div class="llf-row llf-no-gutters llf-flex-sm-nowrap">
+
+
+      <div class="llf-col-md-12 llf-px-0 lfg-details ">
+
+        <div class="nir-widget--field mb-0" data-label="Title">
+
+                      <div class="nir-widget--field nir-widget--news--date-time">
+              December 1, 2026
+            </div>
+
+                      <div class="nir-widget--field nir-widget--news--headline">
+                                                        <a href="/news-releases/news-release-details/firefly-aerospace-completes-critical-design-review-blue-ghost" hreflang="en">Firefly Aerospace Completes Critical Design Review for Blue Ghost Mission to the Moon's South Pole</a>
+                                              </div>
+
+
+        </div>
+
+
+
+        <div class="nir-widget--field--group llf-row">
+          <div class="llf-col-6 llf-col-sm-8 llf-d-flex llf-align-items-center">
+
+
+                      </div>
+          <div class="llf-col-6 llf-col-sm-4 llf-d-flex llf-align-items-center llf-justify-content-end">
+                                    </div>
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+</article>
+
+
+<article class="clearfix node node--nir-news--nir-widget-list node--type-nir-news node--view-mode-nir-widget-list node--promoted nir-widget-article llf-border" data-title="Firefly Aerospace Adds QASCOM as Commercial Customer on Elytra for Lunar Orbit Operations">
+  <div class="llf-container-fluid-full">
+    <div class="llf-row llf-no-gutters llf-flex-sm-nowrap">
+
+
+      <div class="llf-col-md-12 llf-px-0 lfg-details ">
+
+        <div class="nir-widget--field mb-0" data-label="Title">
+
+                      <div class="nir-widget--field nir-widget--news--date-time">
+              November 17, 2026
+            </div>
+
+                      <div class="nir-widget--field nir-widget--news--headline">
+                                                        <a href="/news-releases/news-release-details/firefly-aerospace-adds-qascom-commercial-customer-elytra-lunar" hreflang="en">Firefly Aerospace Adds QASCOM as Commercial Customer on Elytra for Lunar Orbit Operations</a>
+                                              </div>
+
+
+        </div>
+
+
+
+        <div class="nir-widget--field--group llf-row">
+          <div class="llf-col-6 llf-col-sm-8 llf-d-flex llf-align-items-center">
+
+
+                      </div>
+          <div class="llf-col-6 llf-col-sm-4 llf-d-flex llf-align-items-center llf-justify-content-end">
+                                    </div>
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+</article>
+
+
+</main>

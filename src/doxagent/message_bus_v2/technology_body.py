@@ -53,6 +53,18 @@ class TechnologyBodyReader:
         if spec.source_id=="fda_release" and "/regulatory-information/search-fda-guidance-documents/" in record.url:
             from .hims_body import fda_guidance
             return await fda_guidance(self.http,spec,job,record)
+        from .fly_sources import SOURCES as fly_sources, body_spec as fly_body_spec
+        if spec.source_id in fly_sources:
+            spec = fly_body_spec(spec, record.url)
+            from .fly_body import is_document
+            if is_document(spec, record.url):
+                from .fintech_body import document_body
+                return await document_body(self.http, spec, record)
+        if (spec.source_id in {"nasa_2026_releases", "faa_press_releases"}
+                and job.message.raw_payload.get("native_article_url") == record.url
+                and job.message.raw_payload.get("native_html")):
+            from .fly_body import native_body
+            return await native_body(job, record)
         from .hims_sources import SOURCES as hims_sources,body_spec as hims_body_spec
         if spec.source_id in hims_sources:
             spec=hims_body_spec(spec,record.url)
@@ -152,6 +164,12 @@ class TechnologyBodyReader:
                 diagnostics={"outcome": "UNAVAILABLE", "body_source": "technology_http"},
             )
         inspector=inspect_html
+        if spec.source_id == "nasaspaceflight_news":
+            from .fly_body import inspect_nsf
+            inspector = inspect_nsf
+        if spec.source_id == "fly_commercial_newsrooms" and spec.domain == "news.northropgrumman.com":
+            from .fly_body import inspect_northrop
+            inspector = inspect_northrop
         if spec.source_id=="hunterbrook_hims":
             from .hims_body import inspect_hunter
             inspector=inspect_hunter

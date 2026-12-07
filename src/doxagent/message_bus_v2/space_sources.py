@@ -148,10 +148,10 @@ CATALOG = (
     ),
     AviationSource(
         "spaceflightnow_asts",
-        "Spaceflight Now / AST SpaceMobile (ASTS)",
+        "Spaceflight Now / AST SpaceMobile & Firefly",
         "spaceflightnow.com",
-        ("https://spaceflightnow.com/tag/ast-spacemobile/",),
-        ("ASTS",),
+        ("https://spaceflightnow.com/tag/ast-spacemobile/", "https://spaceflightnow.com/tag/firefly-aerospace/"),
+        ("ASTS", "FLY"),
         parser="space_spaceflight",
     ),
 )
@@ -321,6 +321,7 @@ def body_spec(spec, url):
 
 
 ASTS_INDUSTRY = {s.source_id for s in CATALOG} | {
+    "nasaspaceflight_news", "ars_space",
     "corporate_ir_press_releases",
     "aviationweek_rocketlab",
     "aviationweek_rss",

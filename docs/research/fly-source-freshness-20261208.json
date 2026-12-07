@@ -1,0 +1,1910 @@
+{
+  "summary": {
+    "request_rounds": 42,
+    "cycles": 7,
+    "first_at": "2026-12-07T20:05:20.593797+00:00",
+    "last_at": "2026-12-07T20:07:22.019402+00:00",
+    "failures": 0,
+    "new_nonbaseline_articles": 0,
+    "nsf_get_post_sets_equal_every_round": true
+  },
+  "records": [
+    {
+      "round": 0,
+      "entry": "nasa-clps-api",
+      "at": "2026-12-07T20:05:21.973245+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:05:23 GMT"
+      },
+      "first_visible": [
+        {
+          "url": "https://www.nasa.gov/missions/moon-base/nasa-provides-progress-update-on-moon-base-rovers/",
+          "title": "NASA Provides Progress Update on Moon Base Rovers",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/missions/moon-base/nasa-jpl-testing-readies-voyager-technologies-lander-for-moon-mission/",
+          "title": "NASA JPL Testing Readies Voyager Technologies Lander for Moon Mission",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-adds-new-science-investigations-for-moon-base/",
+          "title": "NASA Adds New Science Investigations for Moon Base",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/humans-in-space/commercial-space/nasa-will-attempt-to-observe-rocket-parts-lunar-impact/",
+          "title": "NASA Will Attempt to Observe Rocket Part’s Lunar Impact",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/missions/moon-base/nasa-provides-updates-on-moon-base-cargo-landers-tech-demonstrations/",
+          "title": "NASA Provides Updates on Moon Base Cargo Landers, Tech Demonstrations",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-awards-more-moon-base-science-previews-new-opportunities/",
+          "title": "NASA Awards More Moon Base Science, Previews New Opportunities",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/centers-and-facilities/kennedy/nasas-2026-lunabotics-winning-student-teams-engineering-lunar-future/",
+          "title": "NASA’s 2026 Lunabotics: Winning Student Teams Engineering Lunar Future",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/centers-and-facilities/johnson/lunar-robots-nasa-spotlights-moon-base-at-2026-first-robotics-competition/",
+          "title": "Lunar Robots: NASA Spotlights Moon Base at 2026 FIRST Robotics Competition",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/missions/artemis/blue-origin-moon-lander-completes-testing-at-nasa-vacuum-chamber/",
+          "title": "Blue Origin Moon Lander Completes Testing at NASA Vacuum Chamber",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/missions/artemis/clps/nasa-selects-intuitive-machines-to-deliver-artemis-science-tech-to-moon/",
+          "title": "NASA Selects Intuitive Machines to Deliver Artemis Science, Tech to Moon",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/new-nasa-artemis-payloads-to-study-moons-terrain-radiation-history/",
+          "title": "New NASA Artemis Payloads To Study Moon’s Terrain, Radiation, History",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/centers-and-facilities/jpl/nasa-jpl-shakes-things-up-testing-future-commercial-lunar-spacecraft/",
+          "title": "NASA JPL Shakes Things Up Testing Future Commercial Lunar Spacecraft",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/missions/artemis/nasa-signs-us-australia-agreement-on-aeronautics-space-cooperation/",
+          "title": "NASA signs US-Australia Agreement on Aeronautics, Space Cooperation",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-selects-blue-origin-to-deliver-viper-rover-to-moons-south-pole/",
+          "title": "NASA Selects Blue Origin to Deliver VIPER Rover to Moon’s South Pole",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-selects-firefly-for-new-artemis-science-tech-delivery-to-moon/",
+          "title": "NASA Selects Firefly for New Artemis Science, Tech Delivery to Moon",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/centers-and-facilities/johnson/aubrie-henspeter-leading-commercial-lunar-missions/",
+          "title": "Aubrie Henspeter: Leading Commercial Lunar Missions",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/missions/artemis/nasas-lunar-drill-technology-passes-tests-on-the-moon/",
+          "title": "NASA’s Lunar Drill Technology Passes Tests on the Moon",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-science-continues-after-fireflys-first-moon-mission-concludes/",
+          "title": "NASA Science Continues After Firefly’s First Moon Mission Concludes",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-firefly-invite-media-to-discuss-end-of-blue-ghost-moon-mission/",
+          "title": "NASA, Firefly Invite Media to Discuss End of Blue Ghost Moon Mission",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/centers-and-facilities/johnson/meet-the-johnson-clps-team-supporting-nasas-lunar-exploration-goals/",
+          "title": "Meet the Johnson CLPS Team Supporting NASA’s Lunar Exploration Goals",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/general/nasa-cameras-on-blue-ghost-capture-first-of-its-kind-moon-landing-footage/",
+          "title": "NASA Cameras on Blue Ghost Capture First-of-its-Kind Moon Landing Footage",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/technology/space-comms/navigating-new-horizons/",
+          "title": "Navigating New Horizons",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-receives-some-data-before-intuitive-machines-ends-lunar-mission/",
+          "title": "NASA Receives Some Data Before Intuitive Machines Ends Lunar Mission",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-sets-coverage-for-intuitive-machines-second-private-moon-landing/",
+          "title": "NASA Sets Coverage for Intuitive Machines’ Second Private Moon Landing",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/directorates/somd/space-communications-navigation-program/nasa-successfully-acquires-gps-signals-on-moon/",
+          "title": "NASA Successfully Acquires GPS Signals on Moon",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/touchdown-carrying-nasa-science-fireflys-blue-ghost-lands-on-moon/",
+          "title": "Touchdown! Carrying NASA Science, Firefly’s Blue Ghost Lands on Moon",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/liftoff-nasa-tech-science-en-route-to-moon-with-intuitive-machines/",
+          "title": "Liftoff! NASA Tech, Science En Route to Moon with Intuitive Machines",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/missions/artemis/clps/fourth-launch-of-nasa-instruments-planned-for-near-moons-south-pole/",
+          "title": "Fourth Launch of NASA Instruments Planned for Near Moon’s South Pole",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/missions/small-satellite-missions/lunar-trailblazer/6-things-to-know-about-nasas-lunar-trailblazer/",
+          "title": "6 Things to Know About NASA’s Lunar Trailblazer",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/general/intuitive-machines-im-2-mission/",
+          "title": "Intuitive Machines’ IM-2 Mission",
+          "published": "2026-12-07T20:05:21.973245+00:00",
+          "precision": "UNKNOWN_FIRST_SEEN",
+          "baseline": true
+        }
+      ],
+      "item_count": 30,
+      "item_set_sha256": "4b24acea504a5437b16f72153470b10811651e814f1f28eb53ddaa13e3d099e5"
+    },
+    {
+      "round": 0,
+      "entry": "nasa-api",
+      "at": "2026-12-07T20:05:20.593797+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:05:23 GMT"
+      },
+      "first_visible": [
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-italy-to-provide-update-on-moon-base-plans/",
+          "title": "NASA, Italy to Provide Update on Moon Base Plans",
+          "published": "2026-12-04T15:22:27+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-head-of-human-spaceflight-lori-glaze-to-retire-after-19-years/",
+          "title": "NASA Head of Human Spaceflight Lori Glaze to Retire After 19 Years",
+          "published": "2026-12-03T21:14:28+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-science-cargo-launch-aboard-northrop-grumman-crs-25/",
+          "title": "NASA Science, Cargo Launch Aboard Northrop Grumman CRS-25",
+          "published": "2026-11-29T20:17:39+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-awards-contract-for-noaas-near-earth-orbit-network-program/",
+          "title": "NASA Awards Contract for NOAA’s Near Earth Orbit Network Program",
+          "published": "2026-11-23T21:10:03+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/",
+          "title": "NASA’s Voyager 1 Makes History Reaching One Light-Day From Earth",
+          "published": "2026-11-19T14:31:15+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-sets-coverage-for-northrop-grumman-crs-25-launch-prelaunch/",
+          "title": "NASA Sets Coverage for Northrop Grumman CRS-25 Launch, Prelaunch",
+          "published": "2026-11-18T22:19:17+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-to-cover-35th-spacex-resupply-mission-space-station-departure/",
+          "title": "NASA to Cover 35th SpaceX Resupply Mission Space Station Departure",
+          "published": "2026-11-17T19:16:22+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-invites-media-public-to-view-roman-telescopes-first-images/",
+          "title": "NASA Invites Media, Public to View Roman Telescope’s First Images",
+          "published": "2026-11-17T17:00:29+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-receives-16th-consecutive-clean-financial-audit-opinion/",
+          "title": "NASA Receives 16th Consecutive ‘Clean’ Financial Audit Opinion",
+          "published": "2026-11-16T20:30:40+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-invites-media-public-to-join-voyager-1-one-light-day-activities/",
+          "title": "NASA Invites Media, Public to Join Voyager 1 One-Light Day Activities",
+          "published": "2026-11-10T19:22:45+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-to-welcome-expedition-74-astronauts-home-at-space-center-houston/",
+          "title": "NASA to Welcome Expedition 74 Astronauts Home at Space Center Houston",
+          "published": "2026-11-10T18:06:33+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/la-nasa-busca-a-la-proxima-generacion-de-astronautas/",
+          "title": "La NASA busca a la próxima generación de astronautas",
+          "published": "2026-11-09T19:27:20+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/la-nasa-destina-un-millon-de-dolares-al-reto-estudiantil-base-lunar/",
+          "title": "La NASA destina un millón de dólares al reto estudiantil Base Lunar",
+          "published": "2026-11-09T17:36:33+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-announces-1-million-to-students-for-moon-base-challenge/",
+          "title": "NASA Announces $1 Million to Students for Moon Base Challenge",
+          "published": "2026-11-08T15:26:38+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-awards-moon-base-transportation-technology-science-projects/",
+          "title": "NASA Awards Moon Base Transportation, Technology, Science Projects",
+          "published": "2026-11-07T22:47:03+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-seeks-next-generation-of-explorers-to-join-astronaut-corps/",
+          "title": "NASA Seeks Next Generation of Explorers to Join Astronaut Corps",
+          "published": "2026-11-07T18:11:57+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-announces-x-70-experimental-aircraft-to-advance-flight-research/",
+          "title": "NASA Announces X-70 Experimental Aircraft to Advance Flight Research",
+          "published": "2026-11-05T01:43:21+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-announces-ka-band-satellite-relay-awards-for-space-communications/",
+          "title": "NASA Announces Ka-Band Satellite Relay Awards for Space Communications",
+          "published": "2026-11-04T18:00:02+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-invites-media-to-northrop-grumman-crs-25-station-resupply-launch/",
+          "title": "NASA Invites Media to Northrop Grumman CRS-25 Station Resupply Launch",
+          "published": "2026-11-02T17:33:22+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-releases-max-power-key-events-for-media-participants/",
+          "title": "NASA Releases MAX POWER Key Events for Media, Participants",
+          "published": "2026-10-30T19:31:02+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-names-troy-asher-armstrong-flight-research-center-director/",
+          "title": "NASA Names Troy Asher Armstrong Flight Research Center Director",
+          "published": "2026-10-29T18:00:35+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/envia-tu-nombre-a-titan-a-bordo-de-la-mision-dragonfly-de-la-nasa/",
+          "title": "Envía tu nombre a Titán a bordo de la misión Dragonfly de la NASA",
+          "published": "2026-10-29T15:21:23+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/send-your-name-to-titan-aboard-nasas-dragonfly-mission/",
+          "title": "Send Your Name to Titan Aboard NASA’s Dragonfly Mission",
+          "published": "2026-10-29T15:10:18+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-invites-media-to-crew-completion-of-yearlong-mars-simulation/",
+          "title": "NASA Invites Media to Crew Completion of Yearlong Mars Simulation",
+          "published": "2026-10-27T19:27:22+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-invites-media-to-moon-landing-simulation-experience-in-california/",
+          "title": "NASA Invites Media to Moon Landing Simulation Experience in California",
+          "published": "2026-10-26T17:13:44+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-usda-sign-agreement-advancing-earth-science-agriculture/",
+          "title": "NASA, USDA Sign Agreement Advancing Earth Science, Agriculture",
+          "published": "2026-10-26T13:54:25+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-invites-media-to-2026-von-braun-space-exploration-symposium/",
+          "title": "NASA Invites Media to 2026 von Braun Space Exploration Symposium",
+          "published": "2026-10-22T21:39:58+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-to-conduct-ncaa-flyover-engage-fans-at-university-of-alabama/",
+          "title": "NASA to Conduct NCAA Flyover, Engage Fans at University of Alabama",
+          "published": "2026-10-21T16:31:11+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-names-stephen-cash-marshall-space-flight-center-director/",
+          "title": "NASA Names Stephen Cash Marshall Space Flight Center Director",
+          "published": "2026-10-16T20:14:39+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-to-host-news-conference-previewing-us-spacewalks-100-101/",
+          "title": "NASA to Host News Conference Previewing US Spacewalks 100, 101",
+          "published": "2026-10-14T20:13:29+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-to-discuss-artemis-acceleration-status-of-upcoming-moon-missions/",
+          "title": "NASA to Discuss Artemis Acceleration, Status of Upcoming Moon Missions",
+          "published": "2026-10-14T13:32:25+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-names-astronaut-christina-koch-acting-deputy-chief-engineer/",
+          "title": "NASA Names Astronaut Christina Koch Acting Deputy Chief Engineer",
+          "published": "2026-10-13T20:41:11+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-science-cargo-launch-on-35th-spacex-resupply-mission-to-station/",
+          "title": "NASA Science, Cargo Launch on 35th SpaceX Resupply Mission to Station",
+          "published": "2026-10-13T11:12:18+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-to-conduct-flyover-engage-nfl-fans-at-metlife-stadium/",
+          "title": "NASA to Conduct Flyover, Engage NFL Fans at MetLife Stadium",
+          "published": "2026-10-10T14:18:59+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-seeks-us-industry-plans-for-commercial-space-stations/",
+          "title": "NASA Seeks US Industry Plans for Commercial Space Stations",
+          "published": "2026-10-09T18:11:44+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-briefing-to-highlight-contributions-to-martian-moons-mission/",
+          "title": "NASA Briefing to Highlight Contributions to Martian Moons Mission",
+          "published": "2026-10-08T20:22:12+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-announces-bold-science-initiatives-for-americas-golden-age-summit/",
+          "title": "NASA Announces Bold Science Initiatives for America’s Golden Age Summit",
+          "published": "2026-10-08T19:40:00+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasas-spacex-crew-12-splashes-down-sets-briefing-to-discuss-mission/",
+          "title": "NASA’s SpaceX Crew‑12 Splashes Down, Sets Briefing to Discuss Mission",
+          "published": "2026-10-08T17:02:28+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-energy-department-advance-new-era-of-nuclear-powered-exploration/",
+          "title": "NASA, Energy Department Advance New Era of Nuclear-Powered Exploration",
+          "published": "2026-10-08T15:46:25+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-sets-coverage-for-spacex-35th-station-resupply-launch-arrival/",
+          "title": "NASA Sets Coverage for SpaceX 35th Station Resupply Launch, Arrival",
+          "published": "2026-10-07T21:16:42+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-to-cover-northrop-grumman-crs-24-spacecraft-departure/",
+          "title": "NASA to Cover Northrop Grumman CRS-24 Spacecraft Departure",
+          "published": "2026-10-06T18:31:40+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-glenn-invites-phase-1-proposals-for-aerospace-power-systems-laboratory/",
+          "title": "NASA Glenn Invites Phase 1 Proposals for Aerospace Power Systems Laboratory",
+          "published": "2026-10-06T17:55:52+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-to-stream-spacex-crew-12-return-splashdown-live/",
+          "title": "NASA to Stream SpaceX Crew-12 Return, Splashdown Live",
+          "published": "2026-10-05T21:44:40+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-astronaut-christina-koch-to-join-nfl-fans-in-philadelphia/",
+          "title": "NASA Astronaut Christina Koch to Join NFL Fans in Philadelphia",
+          "published": "2026-10-02T19:54:54+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/la-nasa-abre-solicitudes-para-proxima-promocion-de-directores-de-vuelo/",
+          "title": "La NASA abre solicitudes para próxima promoción de directores de vuelo",
+          "published": "2026-10-02T16:36:25+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-opens-applications-for-next-class-of-flight-directors/",
+          "title": "NASA Opens Applications for Next Class of Flight Directors",
+          "published": "2026-10-02T15:49:26+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-awards-enterprise-logistics-support-services-agreements/",
+          "title": "NASA Awards Enterprise Logistics Support Services Agreements",
+          "published": "2026-10-01T20:34:27+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasas-spacex-crew-13-launches-to-international-space-station/",
+          "title": "NASA’s SpaceX Crew-13 Launches to International Space Station",
+          "published": "2026-10-01T15:59:24+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-adds-new-science-investigations-for-moon-base/",
+          "title": "NASA Adds New Science Investigations for Moon Base",
+          "published": "2026-09-30T21:11:23+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasa.gov/news-release/nasa-awards-contract-to-develop-5g-communications-for-moon/",
+          "title": "NASA Awards Contract to Develop 5G Communications for Moon",
+          "published": "2026-09-30T20:41:26+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        }
+      ],
+      "item_count": 50,
+      "item_set_sha256": "c3f65f8b75956a92ad2b6d376fd8f043a29c5e13ae4eec468cc04345b236a2ea"
+    },
+    {
+      "round": 0,
+      "entry": "northrop-api",
+      "at": "2026-12-07T20:05:23.193036+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:05:23 GMT"
+      },
+      "first_visible": [
+        {
+          "url": "https://news.northropgrumman.com/investor-relations/northrop-grumman-marks-75-years-on-new-york-stock-exchange-to-ring-closing-bell-media-advisory",
+          "title": "Northrop Grumman Marks 75 Years on the New York Stock Exchange, To Ring Closing Bell",
+          "published": "2026-12-07T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/global-power-made-in-america-northrop-grumman-makes-it-in-california",
+          "title": "Global Power Made in America: Northrop Grumman Makes it in California",
+          "published": "2026-12-04T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/microelectronics/northrop-grumman-continues-to-lead-us-microelectronics-production-for-defense-and-commercial-use-with-expanded-advanced-packaging-facility-in-florida",
+          "title": "Northrop Grumman Continues to Lead U.S. Microelectronics Production for Defense and Commercial Use with Expanded Advanced Packaging Facility in Florida",
+          "published": "2026-12-02T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/armaments/northrop-grumman-developing-new-techniques-to-speed-high-volume-artillery-propellant-production-for-us-army",
+          "title": "Northrop Grumman Developing New Techniques to Speed High-Volume Artillery Propellant Production for US Army",
+          "published": "2026-12-01T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/ben-davies-elected-corporate-vice-president-and-president-of-aeronautics-systems-sector-tom-jones-to-retire",
+          "title": "Ben Davies Elected Corporate Vice President and President of Aeronautics Systems Sector; Tom Jones to Retire",
+          "published": "2026-11-30T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/sentinel/ready-rapid-resilient-top-10-things-to-know-about-northrop-grummans-sentinel-icbm",
+          "title": "Ready, Rapid, Resilient: Top 10 Things to Know About Northrop Grumman’s Sentinel ICBM",
+          "published": "2026-11-30T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/partnerships/northrop-grumman-scales-f-35-production-with-first-rheinmetall-fuselage",
+          "title": "Northrop Grumman Scales F-35 Production with First Rheinmetall Fuselage",
+          "published": "2026-11-30T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/launch/northrop-grumman-cygnus-xl-delivers-critical-cargo-to-international-space-station",
+          "title": "Northrop Grumman’s Cygnus XL Delivers Critical Cargo to the International Space Station",
+          "published": "2026-11-29T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/autonomous-systems/owning-the-high-ground-how-northrop-grumman-leads-in-isrt",
+          "title": "Owning the High Ground: How Northrop Grumman Leads in ISR&T",
+          "published": "2026-11-19T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/investor-relations/northrop-grumman-board-declares-quarterly-dividend-fourth-quarter-2026",
+          "title": "Northrop Grumman Board Declares Quarterly Dividend",
+          "published": "2026-11-18T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/bushmaster/northrop-grumman-proves-short-range-counter-uas-dominance-with-bushmaster-chain-guns-and-m-ace-system",
+          "title": "Northrop Grumman Proves Short-Range Counter-UAS Dominance with Bushmaster® Chain Guns® and M-ACE System",
+          "published": "2026-11-17T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/missiles/northrop-grumman-lands-1-6-billion-award-to-scale-pac-3-mse-propulsion-production",
+          "title": "Northrop Grumman Lands $1.6 Billion Award to Scale PAC-3 MSE Propulsion Production",
+          "published": "2026-11-16T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/b-21/b-21-raider-advances-into-weapons-testing",
+          "title": "B-21 Raider Advances into Weapons Testing",
+          "published": "2026-11-13T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/partnerships/northrop-grumman-to-power-hermeus-mission-bringing-to-life-new-class-of-autonomous-military-aircraft",
+          "title": "Northrop Grumman to Power Hermeus’ Mission, Bringing to Life a New-Class of Autonomous Military Aircraft",
+          "published": "2026-11-12T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/aircraft-sustainment/northrop-grumman-facility-selected-as-certified-us-maintenance-depot-for-c-130-hercules-fleet",
+          "title": "Northrop Grumman Facility Selected as Certified US Maintenance Depot for C-130 Hercules Fleet",
+          "published": "2026-11-06T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/investor-relations/northrop-grumman-to-participate-in-the-baird-2026-global-industrial-conference",
+          "title": "Northrop Grumman to Participate in the Baird 2026 Global Industrial Conference",
+          "published": "2026-11-04T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/navigation-systems/northrop-grumman-partnering-with-us-navy-to-transition-fleet-to-automated-digital-navigation-and-mission-planning",
+          "title": "Northrop Grumman Partnering with US Navy to Transition Fleet to Automated, Digital Navigation and Mission Planning",
+          "published": "2026-11-02T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/additive-acceleration-how-northrop-grumman-is-scaling-strategic-manufacturing-capability",
+          "title": "Additive Acceleration: How Northrop Grumman Is Scaling Strategic Manufacturing Capability",
+          "published": "2026-10-29T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/armaments/northrop-grumman-increases-production-of-combat-proven-electronic-bomb-fuze",
+          "title": "Northrop Grumman Increases Production of Combat-Proven Electronic Bomb Fuze",
+          "published": "2026-10-29T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/investor-relations/northrop-grumman-releases-third-quarter-2026-financial-results",
+          "title": "Northrop Grumman Releases Third Quarter 2026 Financial Results",
+          "published": "2026-10-20T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/awards-and-recognition/artemis-ii-astronaut-honors-northrop-grumman-team-for-contribution-to-historic-mission",
+          "title": "Artemis II Astronaut Honors Northrop Grumman Team for Contribution to Historic Mission",
+          "published": "2026-10-15T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/ibcs/northrop-grumman-selected-to-build-new-variant-for-us-armys-integrated-battle-command-system",
+          "title": "Northrop Grumman Selected to Build New Variant for US Army’s Integrated Battle Command System",
+          "published": "2026-10-13T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/armaments/northrop-grumman-and-barrett-firearms-forge-strategic-collaboration-on-precision-grenadier-system",
+          "title": "Northrop Grumman and Barrett Firearms Forge Strategic Collaboration on Precision Grenadier System",
+          "published": "2026-10-12T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/satellites/northrop-grumman-deploys-first-wave-of-satellites-for-sdas-proliferated-warfighter-space-architecture",
+          "title": "Northrop Grumman Deploys First Wave of Satellites for SDA’s Proliferated Warfighter Space Architecture",
+          "published": "2026-10-10T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/autonomous-systems/northrop-grumman-advances-autonomous-airpower-with-first-talon-blue-flight",
+          "title": "Northrop Grumman Advances Autonomous Airpower with First Talon Blue Flight",
+          "published": "2026-10-03T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/microelectronics/meet-fortitude-the-single-chip-supercharging-data-speed-and-system-performance",
+          "title": "Meet FORTITUDE™: The Single Chip Supercharging Data Speed and System Performance",
+          "published": "2026-10-02T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/satellites/northrop-grumman-continues-in-space-industry-leadership-with-new-facility-opening-in-arizona",
+          "title": "Northrop Grumman Continues In‑Space Industry Leadership with New Facility Opening in Arizona",
+          "published": "2026-10-01T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/f-35/northrop-grumman-is-supercharging-advanced-fighter-production-with-ai-powered-automation",
+          "title": "Northrop Grumman is Supercharging Advanced Fighter Production with AI‑Powered Automation",
+          "published": "2026-09-30T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/missiles/northrop-grumman-to-accelerate-extended-range-c-uas-missile-technology-for-us-army",
+          "title": "Northrop Grumman to Accelerate Extended-Range C-UAS Missile Technology for US Army",
+          "published": "2026-09-29T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/satellites/northrop-grumman-advances-operational-capability-for-the-pwsa-with-delivery-of-21-satellites",
+          "title": "Northrop Grumman Advances Operational Capability for the PWSA With Delivery of 21 Satellites",
+          "published": "2026-09-28T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/satellites/northrop-grumman-to-deliver-new-space-domain-awareness-prototype-satellite",
+          "title": "Northrop Grumman to Deliver New Space Domain Awareness Prototype Satellite",
+          "published": "2026-09-18T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/investor-relations/northrop-grumman-announces-date-for-third-quarter-2026-financial-results-and-webcast",
+          "title": "Northrop Grumman Announces Date for Third Quarter 2026 Financial Results and Webcast",
+          "published": "2026-09-17T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/missiles/northrop-grummans-raid-hunter-50mm-projectile-flight-test-advances-gun-based-air-defense-capability",
+          "title": "Northrop Grumman’s Raid Hunter™ 50mm Projectile Flight Test Advances Gun-Based Air Defense Capability",
+          "published": "2026-09-16T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/sentinel/us-air-force-and-northrop-grumman-assemble-inert-missile-progress-toward-sentinel-flight-testing",
+          "title": "U.S. Air Force and Northrop Grumman Assemble Inert Missile, Progress Toward Sentinel Flight Testing",
+          "published": "2026-09-14T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/partnerships/northrop-grumman-deepens-defense-collaboration-in-central-and-eastern-europe",
+          "title": "Northrop Grumman Deepens Defense Collaboration in Central and Eastern Europe",
+          "published": "2026-09-10T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/investor-relations/northrop-grumman-to-participate-in-the-14th-annual-morgan-stanley-laguna-conference",
+          "title": "Northrop Grumman to Participate in the 14th Annual Morgan Stanley Laguna Conference",
+          "published": "2026-09-10T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/armaments/northrop-grumman-to-produce-the-next-generation-precision-guidance-kit-with-anti-jamming-technology",
+          "title": "Northrop Grumman to Produce the Next-Generation Precision Guidance Kit with Anti-Jamming Technology",
+          "published": "2026-09-09T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/autonomous-systems/northrop-grumman-lumberjack-quantum-enabled-flight-capabilities-advance-warfighter-missions",
+          "title": "Northrop Grumman’s Lumberjack® Proves Quantum-Enabled Flight Capabilities to Advance Warfighter Missions",
+          "published": "2026-09-09T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/propulsion/northrop-grumman-opens-propulsion-innovation-center-in-maryland-expanding-high-tech-jobs",
+          "title": "Northrop Grumman Opens Propulsion Innovation Center in Maryland, Expanding High-Tech Jobs",
+          "published": "2026-09-08T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/microelectronics/northrop-grumman-advances-microchip-tech-diamond-cooling-innovation",
+          "title": "Northrop Grumman Advances Microchip Tech with Diamond Cooling Innovation",
+          "published": "2026-08-27T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/ivews/500-plus-flight-hours-300-plus-sorties-one-system-rises-above-the-rest",
+          "title": "IVEWS: 500+ Flight Hours, 300+ Sorties, One System Rises Above the Rest",
+          "published": "2026-08-26T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/b-21/northrop-grumman-us-air-force-academy-unveil-b-21-raider-inspired-uniforms-2026-air-power-legacy-series",
+          "title": "Northrop Grumman and the United States Air Force Academy Unveil B-21 Raider-Inspired Uniforms for 2026 Air Power Legacy Series",
+          "published": "2026-08-25T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/the-c-2a-greyhound-an-unmatched-link-from-shore-to-sea",
+          "title": "The C-2A Greyhound: An Unmatched Link from Shore to Sea",
+          "published": "2026-08-20T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/investor-relations/northrop-grumman-board-declares-quarterly-dividend-q3-2026",
+          "title": "Northrop Grumman Board Declares Quarterly Dividend",
+          "published": "2026-08-19T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/e-2d/northrop-grumman-delivers-e-2d-advanced-hawkeye-significant-platform-upgrade",
+          "title": "Northrop Grumman Delivers E-2D Advanced Hawkeye's Most Significant Upgrade in Platform History",
+          "published": "2026-08-18T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/civil-space/northrop-grumman-continues-in-space-industry-leadership-second-mission-extension-vehicle-undocking",
+          "title": "Northrop Grumman Continues In-Space Industry Leadership with Second Mission Extension Vehicle Undocking",
+          "published": "2026-08-13T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/triton/powerful-partnerships-mq-4c-triton-operations-australia-collaboration",
+          "title": "Powerful Partnerships: Bringing MQ-4C Triton Operations to Australia through Collaboration",
+          "published": "2026-08-13T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/partnerships/northrop-grumman-aeronix-launch-joint-investment-next-gen-space-cryptographic-systems",
+          "title": "Northrop Grumman and Aeronix Launch Joint Investment to Develop Next-Gen Space-Based Cryptographic Systems",
+          "published": "2026-08-12T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/missiles/northrop-grumman-introduces-raid-hunter-next-generation-gun-based-air-defense-system",
+          "title": "Northrop Grumman Introduces Raid Hunter™ for Next Generation Gun-Based Air Defense System",
+          "published": "2026-08-11T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        },
+        {
+          "url": "https://news.northropgrumman.com/missiles/northrop-grummans-layered-missile-defense-a-living-shield-for-evolving-threats",
+          "title": "Northrop Grumman’s Layered Missile Defense: An Active Shield for Evolving Threats",
+          "published": "2026-08-10T12:00:00+00:00",
+          "precision": "DATE",
+          "baseline": true
+        }
+      ],
+      "item_count": 50,
+      "item_set_sha256": "2a4258d6b71b61d7f0ab9e8df85de9643b2241b5f605a82a14db4142a1811ff5"
+    },
+    {
+      "round": 0,
+      "entry": "nsf-get",
+      "at": "2026-12-07T20:05:24.450041+00:00",
+      "status": 200,
+      "cache": {
+        "age": "3480",
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:05:24 GMT"
+      },
+      "first_visible": [
+        {
+          "url": "https://www.nasaspaceflight.com/2026/12/blue-origin-new-glenn-gs2-historic-b-2-stand/",
+          "title": "Blue Origin fires up first New Glenn GS2 on historic B-2 stand",
+          "published": "2026-12-05T04:50:41+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/12/latitude-advances-zephyr-second-stage-test/",
+          "title": "Latitude advances Zephyr second stage from factory to test stand",
+          "published": "2026-12-02T21:48:23+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/bepicolombo-moi/",
+          "title": "BepiColombo successfully enters orbit of Mercury, suffers orbit-altering software glitch",
+          "published": "2026-11-24T20:38:54+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/northrop-sixth-f9-cygnus-antares-waits/",
+          "title": "Northrop books sixth Falcon 9 for Cygnus as Antares 330 waits",
+          "published": "2026-11-23T23:28:00+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/china-roundup-2026-11/",
+          "title": "China details its path to a crewed Moon landing before 2030",
+          "published": "2026-11-22T22:31:24+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/ship-42-catch-future/",
+          "title": "Following Ship 42’s catch, SpaceX looks to the future",
+          "published": "2026-11-20T19:49:06+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/relativity-update-1116/",
+          "title": "Relativity tests Terran R second stage, completes structural qualifications ahead of inaugural launch",
+          "published": "2026-11-19T22:08:32+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/voyager-1-light-day/",
+          "title": "Voyager 1 reaches one light-day nearly 50 years after launch",
+          "published": "2026-11-18T21:48:55+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/rocket-lab-update-1126/",
+          "title": "Rocket Lab’s Electron completes 100th mission, Neutron progresses toward debut mission",
+          "published": "2026-11-17T22:24:58+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/launch-preview-111626/",
+          "title": "Launch Preview: Ariane 6 to launch Amazon satellites, Falcon 9 to launch government missions",
+          "published": "2026-11-16T21:57:02+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        }
+      ],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    },
+    {
+      "round": 0,
+      "entry": "nsf-post",
+      "at": "2026-12-07T20:05:23.558331+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:05:26 GMT"
+      },
+      "first_visible": [
+        {
+          "url": "https://www.nasaspaceflight.com/2026/12/blue-origin-new-glenn-gs2-historic-b-2-stand/",
+          "title": "Blue Origin fires up first New Glenn GS2 on historic B-2 stand",
+          "published": "2026-12-05T04:50:41+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/12/latitude-advances-zephyr-second-stage-test/",
+          "title": "Latitude advances Zephyr second stage from factory to test stand",
+          "published": "2026-12-02T21:48:23+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/bepicolombo-moi/",
+          "title": "BepiColombo successfully enters orbit of Mercury, suffers orbit-altering software glitch",
+          "published": "2026-11-24T20:38:54+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/northrop-sixth-f9-cygnus-antares-waits/",
+          "title": "Northrop books sixth Falcon 9 for Cygnus as Antares 330 waits",
+          "published": "2026-11-23T23:28:00+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/china-roundup-2026-11/",
+          "title": "China details its path to a crewed Moon landing before 2030",
+          "published": "2026-11-22T22:31:24+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/ship-42-catch-future/",
+          "title": "Following Ship 42’s catch, SpaceX looks to the future",
+          "published": "2026-11-20T19:49:06+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/relativity-update-1116/",
+          "title": "Relativity tests Terran R second stage, completes structural qualifications ahead of inaugural launch",
+          "published": "2026-11-19T22:08:32+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/voyager-1-light-day/",
+          "title": "Voyager 1 reaches one light-day nearly 50 years after launch",
+          "published": "2026-11-18T21:48:55+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/rocket-lab-update-1126/",
+          "title": "Rocket Lab’s Electron completes 100th mission, Neutron progresses toward debut mission",
+          "published": "2026-11-17T22:24:58+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://www.nasaspaceflight.com/2026/11/launch-preview-111626/",
+          "title": "Launch Preview: Ariane 6 to launch Amazon satellites, Falcon 9 to launch government missions",
+          "published": "2026-11-16T21:57:02+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        }
+      ],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    },
+    {
+      "round": 0,
+      "entry": "ars",
+      "at": "2026-12-07T20:05:24.699370+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:05:26 GMT"
+      },
+      "first_visible": [
+        {
+          "url": "https://arstechnica.com/space/2026/12/spacex-and-tesla-abandon-merger-cant-agree-on-how-much-tesla-is-worth/",
+          "title": "SpaceX and Tesla abandon merger, can’t agree on how much Tesla is worth",
+          "published": "2026-12-07T13:20:40+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/12/chinas-military-conducted-the-first-ever-test-of-a-new-kind-of-space-weapon/",
+          "title": "US official: China tested a new kind of space weapon nobody else has",
+          "published": "2026-12-05T20:24:32+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/12/the-european-space-agency-is-seeking-its-own-human-spaceflight-program/",
+          "title": "The European Space Agency is seeking its own human spaceflight program",
+          "published": "2026-12-04T18:27:06+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/12/rocket-report-iran-phones-a-friend-for-icbms-amazon-shores-up-launch-capacity/",
+          "title": "Rocket Report: Iran phones a friend for ICBMs; Amazon shores up launch capacity",
+          "published": "2026-12-04T16:16:49+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/12/the-apollo-11-memorabilia-hiding-in-rocky-for-50-years/",
+          "title": "The Apollo 11 memorabilia hiding in Rocky for 50 years",
+          "published": "2026-12-03T20:22:32+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/12/amazon-just-broke-its-own-record-for-the-largest-launch-contract-in-history/",
+          "title": "Amazon just broke its own record for the largest launch contract in history",
+          "published": "2026-12-03T10:31:08+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/12/pentagon-official-confirms-report-of-chinese-space-weapon-demo/",
+          "title": "Here’s what we know about China’s recent test of a space weapon",
+          "published": "2026-12-03T00:54:35+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/12/germanys-isar-aerospace-unveils-plan-for-europes-first-super-heavy-rocket/",
+          "title": "German company sets its sights on super heavy rocket after historic launch",
+          "published": "2026-12-01T21:21:33+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/europes-hera-mission-returns-to-the-chaotic-scene-of-a-cosmic-smashup/",
+          "title": "European spacecraft finds chaotic scene after asteroid deflection experiment",
+          "published": "2026-11-25T22:36:45+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/the-fcc-has-authorized-spacex-to-deploy-1-million-satellites/",
+          "title": "The FCC has authorized SpaceX to deploy 1 million satellites",
+          "published": "2026-11-25T18:22:38+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/half-of-nasas-aging-mars-fleet-knocked-offline-by-technical-issues/",
+          "title": "Half of NASA’s aging Mars fleet knocked offline by technical issues",
+          "published": "2026-11-24T22:50:11+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/amazon-surges-launches-with-rival-spacex-after-ula-fails-to-deliver/",
+          "title": "Amazon discovers Falcon 9 and Ariane 6 can deliver when nobody else can",
+          "published": "2026-11-24T18:30:36+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/nasa-may-get-2-billion-boost-as-white-house-seeks-to-accelerate-artemis/",
+          "title": "NASA may get $2 billion boost as White House seeks to accelerate Artemis",
+          "published": "2026-11-24T16:12:46+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/russia-will-launch-a-routine-iss-supply-mission-tomorrow-apparently-its-a-big-secret/",
+          "title": "Russia will launch a routine ISS supply mission tomorrow—apparently, it’s a big secret",
+          "published": "2026-11-23T20:34:51+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/russia-may-launch-a-nuclear-armed-satellite-far-sooner-than-we-thought/",
+          "title": "Reports: Russia may launch nuclear weapon into orbit as soon as next month",
+          "published": "2026-11-23T19:28:30+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/incoming-house-chair-threatens-spacex-funding-over-ukraine-controversy/",
+          "title": "SpaceX’s Starshield troubles in Ukraine could threaten its broader military business",
+          "published": "2026-11-20T22:16:51+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/nasas-new-moon-plan-is-taking-shape-but-some-big-questions-remain/",
+          "title": "NASA’s new Moon plan is taking shape, but some big questions remain",
+          "published": "2026-11-20T20:26:33+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/spacex-lenders-dont-want-elon-musk-launching-their-collateral-into-space/",
+          "title": "SpaceX lenders don’t want Elon Musk launching their collateral into space",
+          "published": "2026-11-20T14:15:21+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/rocket-report-a-weekend-of-ups-and-downs-stoke-celebrates-engine-milestone/",
+          "title": "Rocket Report: A weekend of ups and downs; Stoke celebrates engine milestone",
+          "published": "2026-11-20T13:35:45+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/google-turns-to-blue-origin-for-a-rocket-but-its-long-term-problem-remains/",
+          "title": "Google turns to Blue Origin for a rocket, but its long-term problem remains",
+          "published": "2026-11-19T19:52:54+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/to-make-moon-landings-easier-nasa-is-making-life-harder-for-orion/",
+          "title": "NASA’s new Moon plans have a problem: Orion wasn’t designed to fly this way",
+          "published": "2026-11-19T13:40:02+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/vulcan-failure-caused-by-inadequate-fuel-supply-to-engines-ula-says/",
+          "title": "Vulcan failure caused by inadequate fuel supply to engines, ULA says",
+          "published": "2026-11-18T16:58:32+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/voyager-1-at-one-light-day-historian-revisits-golden-records-forgotten-details/",
+          "title": "Voyager 1 at one light-day: Historian revisits Golden Record’s forgotten details",
+          "published": "2026-11-18T12:15:44+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/yet-another-satellite-company-is-jockeying-for-a-rocket-but-this-one-makes-sense/",
+          "title": "Yet another satellite company is jockeying for a rocket—but this one makes sense",
+          "published": "2026-11-17T22:44:46+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/features/2026/11/sources-vulcan-launch-anomaly-investigation-is-complex/",
+          "title": "The data is very preliminary, but Vulcan failure may not be due to BE-4 engines",
+          "published": "2026-11-17T18:00:51+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/how-an-artist-gave-shape-to-a-space-shuttles-new-towering-exhibit/",
+          "title": "Artist brings old Space Shuttle tank back to life",
+          "published": "2026-11-17T12:15:54+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/when-will-humans-actually-fly-on-starship/",
+          "title": "When will humans actually fly on Starship?",
+          "published": "2026-11-16T19:46:08+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/vulcan-rocket-fails-during-launch-dealing-major-blow-to-spacex-competitors/",
+          "title": "Vulcan rocket fails during launch, dealing major blow to SpaceX competitors",
+          "published": "2026-11-15T23:11:54+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/with-starship-catch-spacex-still-shows-it-can-dazzle-the-world/",
+          "title": "SpaceX returned its Starship rocket on Saturday—but there’s a catch",
+          "published": "2026-11-15T00:40:59+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/starship-flight-15-powers-to-orbit-setting-up-a-possible-catch-on-saturday/",
+          "title": "Starship flight 15 powers to orbit—setting up a possible catch on Saturday",
+          "published": "2026-11-14T00:49:13+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/rocket-report-starship-set-for-historic-test-flight-a-century-of-electron/",
+          "title": "Rocket Report: Starship set for historic test flight; a century of Electron",
+          "published": "2026-11-13T12:00:40+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/building-a-rocket-is-hard-ast-spacemobile-thinks-its-simple/",
+          "title": "Building a rocket is hard. AST SpaceMobile thinks it’s “simple.”",
+          "published": "2026-11-12T18:28:22+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/anduril-demos-night-vision-sensor-for-tracking-satellites-in-darkness/",
+          "title": "Anduril says its first satellite can see adversaries maneuver in orbital night",
+          "published": "2026-11-11T20:22:03+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/nasa-takes-an-all-hands-on-deck-approach-in-its-return-to-the-moon/",
+          "title": "NASA’s secret weapon in the lunar space race may be … procurement reform?",
+          "published": "2026-11-11T19:00:26+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/the-us-military-seems-to-be-getting-nervous-about-the-launch-supply-crunch/",
+          "title": "The US military seems to be getting nervous about the launch supply crunch",
+          "published": "2026-11-10T23:02:39+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        },
+        {
+          "url": "https://arstechnica.com/space/2026/11/one-space-station-company-sues-another-for-copying-its-work/",
+          "title": "One space station company sues another for copying its work",
+          "published": "2026-11-10T16:17:51+00:00",
+          "precision": "EXACT",
+          "baseline": true
+        }
+      ],
+      "item_count": 36,
+      "item_set_sha256": "45e7b9c2c8d9a91a2f5b6e892beecadfe6e846fc3cbdceeec880ad2ab34f2d1d"
+    },
+    {
+      "round": 1,
+      "entry": "nasa-clps-api",
+      "at": "2026-12-07T20:05:40.594619+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:05:40 GMT"
+      },
+      "first_visible": [],
+      "item_count": 30,
+      "item_set_sha256": "4b24acea504a5437b16f72153470b10811651e814f1f28eb53ddaa13e3d099e5"
+    },
+    {
+      "round": 1,
+      "entry": "nasa-api",
+      "at": "2026-12-07T20:05:40.594131+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:05:40 GMT"
+      },
+      "first_visible": [],
+      "item_count": 50,
+      "item_set_sha256": "c3f65f8b75956a92ad2b6d376fd8f043a29c5e13ae4eec468cc04345b236a2ea"
+    },
+    {
+      "round": 1,
+      "entry": "northrop-api",
+      "at": "2026-12-07T20:05:40.617136+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:05:41 GMT"
+      },
+      "first_visible": [],
+      "item_count": 50,
+      "item_set_sha256": "2a4258d6b71b61d7f0ab9e8df85de9643b2241b5f605a82a14db4142a1811ff5"
+    },
+    {
+      "round": 1,
+      "entry": "nsf-get",
+      "at": "2026-12-07T20:05:41.782447+00:00",
+      "status": 200,
+      "cache": {
+        "age": "3497",
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:05:41 GMT"
+      },
+      "first_visible": [],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    },
+    {
+      "round": 1,
+      "entry": "ars",
+      "at": "2026-12-07T20:05:42.042326+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:05:42 GMT"
+      },
+      "first_visible": [],
+      "item_count": 36,
+      "item_set_sha256": "45e7b9c2c8d9a91a2f5b6e892beecadfe6e846fc3cbdceeec880ad2ab34f2d1d"
+    },
+    {
+      "round": 1,
+      "entry": "nsf-post",
+      "at": "2026-12-07T20:05:40.617621+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:05:42 GMT"
+      },
+      "first_visible": [],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    },
+    {
+      "round": 2,
+      "entry": "nasa-clps-api",
+      "at": "2026-12-07T20:06:00.595393+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:06:00 GMT"
+      },
+      "first_visible": [],
+      "item_count": 30,
+      "item_set_sha256": "4b24acea504a5437b16f72153470b10811651e814f1f28eb53ddaa13e3d099e5"
+    },
+    {
+      "round": 2,
+      "entry": "nasa-api",
+      "at": "2026-12-07T20:06:00.594823+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:06:00 GMT"
+      },
+      "first_visible": [],
+      "item_count": 50,
+      "item_set_sha256": "c3f65f8b75956a92ad2b6d376fd8f043a29c5e13ae4eec468cc04345b236a2ea"
+    },
+    {
+      "round": 2,
+      "entry": "northrop-api",
+      "at": "2026-12-07T20:06:00.623349+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:06:00 GMT"
+      },
+      "first_visible": [],
+      "item_count": 50,
+      "item_set_sha256": "2a4258d6b71b61d7f0ab9e8df85de9643b2241b5f605a82a14db4142a1811ff5"
+    },
+    {
+      "round": 2,
+      "entry": "nsf-get",
+      "at": "2026-12-07T20:06:01.328730+00:00",
+      "status": 200,
+      "cache": {
+        "age": "3517",
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:06:01 GMT"
+      },
+      "first_visible": [],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    },
+    {
+      "round": 2,
+      "entry": "ars",
+      "at": "2026-12-07T20:06:01.584390+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:06:01 GMT"
+      },
+      "first_visible": [],
+      "item_count": 36,
+      "item_set_sha256": "45e7b9c2c8d9a91a2f5b6e892beecadfe6e846fc3cbdceeec880ad2ab34f2d1d"
+    },
+    {
+      "round": 2,
+      "entry": "nsf-post",
+      "at": "2026-12-07T20:06:00.623821+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:06:02 GMT"
+      },
+      "first_visible": [],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    },
+    {
+      "round": 3,
+      "entry": "nasa-clps-api",
+      "at": "2026-12-07T20:06:20.594677+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:06:20 GMT"
+      },
+      "first_visible": [],
+      "item_count": 30,
+      "item_set_sha256": "4b24acea504a5437b16f72153470b10811651e814f1f28eb53ddaa13e3d099e5"
+    },
+    {
+      "round": 3,
+      "entry": "nasa-api",
+      "at": "2026-12-07T20:06:20.594217+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:06:20 GMT"
+      },
+      "first_visible": [],
+      "item_count": 50,
+      "item_set_sha256": "c3f65f8b75956a92ad2b6d376fd8f043a29c5e13ae4eec468cc04345b236a2ea"
+    },
+    {
+      "round": 3,
+      "entry": "northrop-api",
+      "at": "2026-12-07T20:06:20.620710+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:06:20 GMT"
+      },
+      "first_visible": [],
+      "item_count": 50,
+      "item_set_sha256": "2a4258d6b71b61d7f0ab9e8df85de9643b2241b5f605a82a14db4142a1811ff5"
+    },
+    {
+      "round": 3,
+      "entry": "nsf-get",
+      "at": "2026-12-07T20:06:21.326161+00:00",
+      "status": 200,
+      "cache": {
+        "age": "3537",
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:06:21 GMT"
+      },
+      "first_visible": [],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    },
+    {
+      "round": 3,
+      "entry": "ars",
+      "at": "2026-12-07T20:06:21.587059+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:06:21 GMT"
+      },
+      "first_visible": [],
+      "item_count": 36,
+      "item_set_sha256": "45e7b9c2c8d9a91a2f5b6e892beecadfe6e846fc3cbdceeec880ad2ab34f2d1d"
+    },
+    {
+      "round": 3,
+      "entry": "nsf-post",
+      "at": "2026-12-07T20:06:20.621222+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:06:22 GMT"
+      },
+      "first_visible": [],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    },
+    {
+      "round": 4,
+      "entry": "nasa-clps-api",
+      "at": "2026-12-07T20:06:40.596118+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:06:40 GMT"
+      },
+      "first_visible": [],
+      "item_count": 30,
+      "item_set_sha256": "4b24acea504a5437b16f72153470b10811651e814f1f28eb53ddaa13e3d099e5"
+    },
+    {
+      "round": 4,
+      "entry": "nasa-api",
+      "at": "2026-12-07T20:06:40.595677+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:06:40 GMT"
+      },
+      "first_visible": [],
+      "item_count": 50,
+      "item_set_sha256": "c3f65f8b75956a92ad2b6d376fd8f043a29c5e13ae4eec468cc04345b236a2ea"
+    },
+    {
+      "round": 4,
+      "entry": "northrop-api",
+      "at": "2026-12-07T20:06:40.619592+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:06:40 GMT"
+      },
+      "first_visible": [],
+      "item_count": 50,
+      "item_set_sha256": "2a4258d6b71b61d7f0ab9e8df85de9643b2241b5f605a82a14db4142a1811ff5"
+    },
+    {
+      "round": 4,
+      "entry": "nsf-get",
+      "at": "2026-12-07T20:06:41.330381+00:00",
+      "status": 200,
+      "cache": {
+        "age": "3557",
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:06:41 GMT"
+      },
+      "first_visible": [],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    },
+    {
+      "round": 4,
+      "entry": "ars",
+      "at": "2026-12-07T20:06:41.565251+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:06:41 GMT"
+      },
+      "first_visible": [],
+      "item_count": 36,
+      "item_set_sha256": "45e7b9c2c8d9a91a2f5b6e892beecadfe6e846fc3cbdceeec880ad2ab34f2d1d"
+    },
+    {
+      "round": 4,
+      "entry": "nsf-post",
+      "at": "2026-12-07T20:06:40.620025+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:06:42 GMT"
+      },
+      "first_visible": [],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    },
+    {
+      "round": 5,
+      "entry": "nasa-clps-api",
+      "at": "2026-12-07T20:07:00.595294+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:07:00 GMT"
+      },
+      "first_visible": [],
+      "item_count": 30,
+      "item_set_sha256": "4b24acea504a5437b16f72153470b10811651e814f1f28eb53ddaa13e3d099e5"
+    },
+    {
+      "round": 5,
+      "entry": "nasa-api",
+      "at": "2026-12-07T20:07:00.594787+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:07:00 GMT"
+      },
+      "first_visible": [],
+      "item_count": 50,
+      "item_set_sha256": "c3f65f8b75956a92ad2b6d376fd8f043a29c5e13ae4eec468cc04345b236a2ea"
+    },
+    {
+      "round": 5,
+      "entry": "northrop-api",
+      "at": "2026-12-07T20:07:00.620766+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:07:00 GMT"
+      },
+      "first_visible": [],
+      "item_count": 50,
+      "item_set_sha256": "2a4258d6b71b61d7f0ab9e8df85de9643b2241b5f605a82a14db4142a1811ff5"
+    },
+    {
+      "round": 5,
+      "entry": "nsf-get",
+      "at": "2026-12-07T20:07:01.158354+00:00",
+      "status": 200,
+      "cache": {
+        "age": "3577",
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:07:01 GMT"
+      },
+      "first_visible": [],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    },
+    {
+      "round": 5,
+      "entry": "ars",
+      "at": "2026-12-07T20:07:01.392781+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:07:01 GMT"
+      },
+      "first_visible": [],
+      "item_count": 36,
+      "item_set_sha256": "45e7b9c2c8d9a91a2f5b6e892beecadfe6e846fc3cbdceeec880ad2ab34f2d1d"
+    },
+    {
+      "round": 5,
+      "entry": "nsf-post",
+      "at": "2026-12-07T20:07:00.621293+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:07:03 GMT"
+      },
+      "first_visible": [],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    },
+    {
+      "round": 6,
+      "entry": "nasa-clps-api",
+      "at": "2026-12-07T20:07:20.594517+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:07:20 GMT"
+      },
+      "first_visible": [],
+      "item_count": 30,
+      "item_set_sha256": "4b24acea504a5437b16f72153470b10811651e814f1f28eb53ddaa13e3d099e5"
+    },
+    {
+      "round": 6,
+      "entry": "nasa-api",
+      "at": "2026-12-07T20:07:20.593977+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "max-age=60",
+        "date": "Mon, 07 Dec 2026 20:07:20 GMT"
+      },
+      "first_visible": [],
+      "item_count": 50,
+      "item_set_sha256": "c3f65f8b75956a92ad2b6d376fd8f043a29c5e13ae4eec468cc04345b236a2ea"
+    },
+    {
+      "round": 6,
+      "entry": "northrop-api",
+      "at": "2026-12-07T20:07:20.615025+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:07:21 GMT"
+      },
+      "first_visible": [],
+      "item_count": 50,
+      "item_set_sha256": "2a4258d6b71b61d7f0ab9e8df85de9643b2241b5f605a82a14db4142a1811ff5"
+    },
+    {
+      "round": 6,
+      "entry": "nsf-get",
+      "at": "2026-12-07T20:07:21.779643+00:00",
+      "status": 200,
+      "cache": {
+        "age": "3597",
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:07:21 GMT"
+      },
+      "first_visible": [],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    },
+    {
+      "round": 6,
+      "entry": "ars",
+      "at": "2026-12-07T20:07:22.019402+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": null,
+        "date": "Mon, 07 Dec 2026 20:07:22 GMT"
+      },
+      "first_visible": [],
+      "item_count": 36,
+      "item_set_sha256": "45e7b9c2c8d9a91a2f5b6e892beecadfe6e846fc3cbdceeec880ad2ab34f2d1d"
+    },
+    {
+      "round": 6,
+      "entry": "nsf-post",
+      "at": "2026-12-07T20:07:20.626588+00:00",
+      "status": 200,
+      "cache": {
+        "age": null,
+        "cache-control": "s-maxage=31536000, max-age=60",
+        "date": "Mon, 07 Dec 2026 20:07:22 GMT"
+      },
+      "first_visible": [],
+      "item_count": 10,
+      "item_set_sha256": "12a2f2862e869ff41f6d729ee06eef9c145228b2b0a876f95cdb05236a530a27"
+    }
+  ],
+  "acceptance": "No new natural articles observed; actual publish-to-first-visible and Bus latency NOT accepted."
+}

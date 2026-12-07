@@ -17,6 +17,7 @@ AW_ENTRIES = {
     "RKLB": "https://aviationweek.com/term/rocket-lab",
     "ACHR": "https://aviationweek.com/taxonomy/term/431",
     "ASTS": "https://aviationweek.com/term/ast-spacemobile",
+    "FLY": "https://aviationweek.com/term/firefly-aerospace",
 }
 ARCHER_API = (
     "https://investors.archer.com/feed/PressRelease.svc/GetPressReleaseList"
@@ -46,9 +47,10 @@ class AviationSource(TechnologySource):
 CATALOG = (
     AviationSource(
         "faa_press_releases",
-        "FAA / Press Releases",
+        "FAA / Press Releases & General Statements",
         "faa.gov",
-        ("https://www.faa.gov/newsroom/press_releases",),
+        ("https://www.faa.gov/newsroom/press_releases",
+         "https://www.faa.gov/newsroom/statements/general-statements"),
         ("ACHR",),
         parser="aviation_faa",
     ),
@@ -101,7 +103,7 @@ UPGRADES = (
         "Aviation Week / Ticker-specific",
         "aviationweek.com",
         tuple(AW_ENTRIES.values()),
-        ("RKLB", "ACHR", "ASTS"),
+        tuple(AW_ENTRIES),
         route="us-standard-5",
         parser="aviation_week",
         mode=AcquisitionMode.BY_TICKER,
@@ -181,6 +183,8 @@ def listing_recipes():
                 parser = "aviation_wisk"
             if host == "ainonline.com":
                 url, method = "https://www.ainonline.com/api/futureflight", "POST"
+            if host == "faa.gov" and "general-statements" in u:
+                parser = "fly_faa_statements"
             if host == "aviationweek.com":
                 method = "POST"
             if host == "anduril.com":

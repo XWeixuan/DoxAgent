@@ -34,6 +34,9 @@ class IrEndpointSpec(BusModel):
             raise ValueError("IR transport host must be approved")
         return self
 
+    def accepts_ticker(self, ticker):
+        return ticker == self.owner_ticker or ticker in self.parser_parameters.get("subscriber_tickers", [])
+
     @property
     def fingerprint(self):
         return sha256_text(canonical_json(self.model_dump(mode="json")))
@@ -76,7 +79,7 @@ def endpoints(source: SourceDefinition, binding: TickerSourceBinding):
     selected = []
     for key in ids:
         spec = catalog.get(key)
-        if spec is None or spec.owner_ticker != binding.ticker:
+        if spec is None or not spec.accepts_ticker(binding.ticker):
             raise ValueError(f"IR endpoint does not belong to {binding.ticker}: {key}")
         selected.append(spec.model_copy(update={
             'target_interval_seconds':binding.polling.target_interval_seconds}))

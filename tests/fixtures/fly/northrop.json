@@ -1,0 +1,69 @@
+{
+  "widgets": [
+    {
+      "rfk_id": "global_search_10_4",
+      "type": "content_grid",
+      "used_in": "common_across_pages",
+      "entity": "content",
+      "content": [
+        {
+          "description": "FALLS CHURCH, Va. – Dec. 7, 2026 – Northrop Grumman Chair, CEO and President Kathy Warden will ring the closing bell at the New York Stock Exchange alongside company leaders on Thursday, December 10.",
+          "filter_by_day": "07",
+          "filter_by_month": "12",
+          "filter_by_year": "2026",
+          "id": "f0c13517-cf79-4f8a-9196-c2fada7a8779",
+          "image_url": "https://media.northropgrumman.com/2ed86819-e661-4872-b992-b38600d767e4/VACObldg_new_signage_hero_Original%20file.jpg",
+          "is_english": true,
+          "last_modified_date": "2026-12-07T15:00:00Z",
+          "name": "Northrop Grumman Marks 75 Years on the New York Stock Exchange, To Ring Closing Bell",
+          "news_article_category": "Corporate",
+          "news_article_primary_tag": "Investor Relations",
+          "news_article_tags": [
+            "awards and recognition"
+          ],
+          "news_template_id": "c2d361f1-1b9d-4af9-a896-b61585bc702c",
+          "news_type": "Article",
+          "page_content": "Loading component...",
+          "section": "news",
+          "source_id": "1225848",
+          "tags": [
+            "awards and recognition"
+          ],
+          "type": "Article",
+          "url": "https://news.northropgrumman.com/investor-relations/northrop-grumman-marks-75-years-on-new-york-stock-exchange-to-ring-closing-bell-media-advisory"
+        },
+        {
+          "article_language": "English",
+          "description": "California is a cornerstone of the American aerospace and defense industry, and Northrop Grumman stands out as a leader with deep roots in the state.",
+          "filter_by_day": "04",
+          "filter_by_month": "12",
+          "filter_by_year": "2026",
+          "id": "da7294e9-1091-459b-8098-5383cb5b049c",
+          "image_url": "https://cdn.northropgrumman.com/-/media/NEWS/multimedia/photo/general/CA-Feature-B-21_LOW-RES.jpg",
+          "is_english": true,
+          "last_modified_date": "2026-12-04T15:00:00Z",
+          "name": "Global Power Made in America: Northrop Grumman Makes it in California",
+          "news_article_category": "Corporate",
+          "news_article_primary_tag": "Satellites",
+          "news_article_tags": [
+            "Advanced-Manufacturing",
+            "Sixth-Generation-Aircraft",
+            "Microelectronics"
+          ],
+          "news_template_id": "da7294e9-1091-459b-8098-5383cb5b049c",
+          "news_type": "Article",
+          "page_content": "California is a cornerstone of the American aerospace and defense industry, and Northrop Grumman stands out as a leader with deep roots in the state. Since the 1930s, Northrop Grumman and its legacy companies have made history here, consistently driving innovation across the defense sector. Today, Northrop Grumman continues that tradition of excellence with over 30,000 employees, 2,000 suppliers and nearly $40 billion in economic impact throughout the state. With these numbers, the company is scaling production to deliver critical capabilities.\n\nNorthrop Grumman builds the B-21 Raider, the world&rsquo;s first sixth-generation aircraft, at its site in Palmdale, California. (Photo Credit: Northrop Grumman)\nFrom the beach to the desert, Northrop Grumman&rsquo;s California facilities demonstrate how U.S. manufacturing capacity and technical expertise translate into operational capabilities for the nation and its allies.\n\n    Home of Sixth Gen: Northrop Grumman builds the world&rsquo;s first sixth-generation aircraft &mdash; the B-21 Raider &mdash; at its primary manufacturing site in Palmdale, where the company broke ground this fall on a second state-of-the-art B-21 production facility. The B-21 will form the future backbone of U.S. air power, leading a powerful family of systems that deliver a new era of capability and flexibility by seamlessly integrating data, sensors and weapons. Built with next-generation stealth, advanced networking and an open systems architecture, the B-21 is specifically designed for high-threat environments, ensuring the U.S. Air Force is equipped to accomplish its most challenging missions.\n    Large-Scale Manufacturing Power: Northrop Grumman manufactures center fuselages for all three variants of the F-35 Lightning II stealth fighter at its Integrated Assembly Line (IAL) in Palmdale. Employing advanced manufacturing technologies, the IAL delivers one F-35 center fuselage every 30 hours to meet U.S. and international customer needs. The IAL came online in 2011 and has enabled Northrop Grumman to deliver over 1,400 center fuselages for the F-35 program.\n    Unparalleled Intelligence, Surveillance and Reconnaissance for the Warfighter: Palmdale is home to the final assembly of the MQ-4C Triton, the world&rsquo;s premier uncrewed maritime intelligence, surveillance, reconnaissance (ISR) and targeting aircraft. Built by Northrop Grumman for the U.S. Navy and Royal Australian Air Force (RAAF), Triton supports a wide range of global missions, including maritime patrol, signals intelligence and search and rescue. With ultra-long operational range and the ability to fly at high altitudes, Triton delivers unmatched persistent domain awareness for faster threat detection and more effective coordination across allied forces.\n    The Nexus of Uncrewed Innovation: Last December in Mojave, the company unveiled Talon Blue, an autonomous, internally funded aircraft built to fly alongside crewed fighters. In February, the Air Force designated the company&rsquo;s Talon Blue variant as the YFQ-48A, underscoring the alignment between Northrop Grumman&rsquo;s manufacturing agility and the Air Force&rsquo;s acquisition goals for low-cost, cutting-edge technology. Talon was designed, built and flown in under 24 months, completing its first fully autonomous flight in October. Also within Northrop Grumman&rsquo;s Talon family of autonomous systems is the software ecosystem testbed, Talon IQ. Talon IQ is advancing mission autonomy in real time, testing software in real-world environments and providing an airborne testing ground for more than a dozen industry partners.\n    Driving Innovation in Advanced Microelectronics: Northrop Grumman&rsquo;s Southern California facilities lead the charge in manufacturing advanced microelectronics that power everyday technology and underpin systems critical to enhancing America&rsquo;s commercial and defense capabilities. The Space Park foundry in Redondo Beach specializes in microchips leveraging Gallium Nitride, advanced microwave and millimeter-wave technology, including Terahertz chip technologies that hold world records for speed and were honored by the California Manufacturers &amp; Technology Association in 2024. In Woodland Hills, Northrop Grumman produces state-of-the-art micro-electrical-mechanical systems (MEMS) for secure processing, electronic warfare, and navigation capabilities, providing exceptional security and versatility for dual-use applications. Meanwhile, in San Diego, the company&rsquo;s semiconductor solutions bolster avionics, radar and communications systems,&nbsp;delivering application-tailored microchips and MEMS that enable both commercial and defense missions to soar.\n    Accelerating Missile Defense: Northrop Grumman's Redondo Beach facility draws on decades of advanced‑systems expertise and a production model built for speed and scale to build satellites for the Space Development Agency&rsquo;s Proliferated Warfighter Space Architecture program. Over 130 satellites are planned for the global mesh‑networked missile‑defense and communications backbone, which will deliver high‑speed data to warfighters, enabling them to counter advanced threats worldwide with near‑real‑time responsiveness.\n    Advancing Space Systems: The Redondo Beach site also manufactures cutting-edge spacecraft for civil and national security space systems, including NASA&rsquo;s James Webb Space Telescope and the U.S. Space Force&rsquo;s Next-Gen OPIR Polar mission.\n\n\n\n\n\nNorthrop Grumman's Integrated Assembly Line in Palmdale, California, produces center fuselages for F-35 Lightning II fighter aircraft. (Photo Credit: Northrop Grumman)\nWith nearly 100,000 employees and over 30 million square feet of manufacturing space &ndash; more than 500 football fields &ndash; Northrop Grumman has the capacity, scale, and agility to drive innovation at unprecedented speeds. The company&rsquo;s manufacturing approach isn&rsquo;t just about flawless production &ndash; it was developed to accelerate and enhance the entire process from design and development to production and testing. The company has invested in U.S. infrastructure, R&amp;D, its workforce, and supply chain to deliver the national security needs of today and for tomorrow.",
+          "section": "news",
+          "source_id": "1225848",
+          "type": "Article",
+          "url": "https://news.northropgrumman.com/global-power-made-in-america-northrop-grumman-makes-it-in-california"
+        }
+      ],
+      "total_item": 431,
+      "limit": 30,
+      "offset": 0
+    }
+  ],
+  "dt": 18,
+  "ts": 1796672950021
+}

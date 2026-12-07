@@ -90,6 +90,8 @@ SOURCE_INTERVALS.update({s.source_id:20 for s in SECURITIES_CATALOG})
 IR_INTERVALS['secz.press'] = 20
 from .materials_sources import CATALOG as MATERIALS_CATALOG
 SOURCE_INTERVALS.update({s.source_id:20 for s in MATERIALS_CATALOG})
+from .fly_sources import CATALOG as FLY_CATALOG
+SOURCE_INTERVALS.update({s.source_id:20 for s in FLY_CATALOG})
 from .hims_sources import CATALOG as HIMS_CATALOG
 SOURCE_INTERVALS.update({s.source_id:20 for s in HIMS_CATALOG})
 IR_INTERVALS.update({t.lower()+'.press':20 for t in ('USAR','UAMY','ALM')})

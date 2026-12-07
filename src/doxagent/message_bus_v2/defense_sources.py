@@ -202,8 +202,10 @@ ENDPOINTS = {item.source_id: item for item in CATALOG}
 
 
 def initial_sources():
+    from .fly_sources import upgrade_definitions
+    upgrades = upgrade_definitions()
     return [
-        SourceDefinition(
+        upgrades[e.source_id] if e.source_id in upgrades else SourceDefinition(
             source_id=e.source_id,
             display_name=e.publisher,
             adapter_ref="builtin:defense_public@1",

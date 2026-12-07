@@ -141,7 +141,7 @@ def test_same_site_shares_scheduler_and_no_default_ticker_fanout():
     assert sources["army_news_rss"].scheduler_group == sources["army_news_releases"].scheduler_group
     assert sources["dod_releases"].scheduler_group == sources["dod_contracts"].scheduler_group
     assert all(s.scheduler_constraints.max_concurrency == 2 for s in sources.values())
-    assert all(s.default_polling_config.target_interval_seconds == 60 for s in sources.values())
+    assert all(s.default_polling_config.target_interval_seconds == (20 if s.source_id in {"nasa_2026_releases", "ssc_newsroom"} else 60) for s in sources.values())
     assert sources["dod_contracts"].distribution_policy.require_complete_body
 
 

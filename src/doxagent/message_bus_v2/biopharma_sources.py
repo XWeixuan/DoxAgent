@@ -245,6 +245,9 @@ def subscription_ids(sources, ticker):
     import json
     from pathlib import Path
 
+    if ticker == "FLY":
+        from .fly_sources import subscription_ids as fly_subscriptions
+        return fly_subscriptions(sources, ticker)
     if ticker == "HIMS":
         from .hims_sources import subscription_ids as hims_subscriptions
         return hims_subscriptions(sources,ticker)
