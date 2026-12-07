@@ -104,7 +104,7 @@ def test_moved_fact_cancels_owner_and_target_but_publishes_healthy_event(tmp_pat
     assert {
         r.delta_id
         for r in result.normalized_bundle.residual_delta_resolutions
-        if r.resolution == DeltaResolution.KEEP_PENDING
+        if r.resolution == DeltaResolution.DROP_INVALID
     } == {"D1", "D3"}
     assert not result.normalized_bundle.event_retirements
     assert result.pending_delta_count == 2

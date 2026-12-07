@@ -92,8 +92,13 @@ class CanonicalObjectStatus(StrEnum):
 
 class DeltaResolution(StrEnum):
     DUPLICATE_FACT = "DUPLICATE_FACT"
-    KEEP_PENDING = "KEEP_PENDING"
     DROP_INVALID = "DROP_INVALID"
+
+    @classmethod
+    def _missing_(cls, value):
+        # Historical and initialization output compatibility, never a new route.
+        if value == "KEEP_PENDING":
+            return cls.DROP_INVALID
 
 
 class DeltaBatchStatus(StrEnum):
@@ -427,7 +432,7 @@ class ResidualDeltaResolution(StrictModel):
             if self.target_event_id is None or self.target_fact_id is None:
                 raise ValueError("DUPLICATE_FACT requires target_event_id and target_fact_id")
         elif self.target_event_id is not None or self.target_fact_id is not None:
-            raise ValueError("KEEP_PENDING and DROP_INVALID must not carry targets")
+            raise ValueError("DROP_INVALID must not carry targets")
         return self
 
 
@@ -667,6 +672,7 @@ class RuntimePackageSnapshot(StrictModel):
 
 
 class FrozenRuntimeAtomic(StrictModel):
+    attempt_no: int = Field(default=1, ge=1, le=2)
     runtime_atomic_id: str = Field(min_length=1)
     version: int = Field(ge=1)
     proposition: str = Field(min_length=1)
@@ -716,6 +722,7 @@ class FrozenRuntimeSnapshot(StrictModel):
 
 
 class DeltaItem(StrictModel):
+    attempt_no: int = Field(default=1, ge=1, le=2)
     delta_id: str
     runtime_atomic_id: str
     runtime_atomic_version: int = Field(ge=1)

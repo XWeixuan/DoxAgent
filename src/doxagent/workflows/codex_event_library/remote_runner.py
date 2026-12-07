@@ -122,6 +122,10 @@ class RemoteEventLibraryInitializer:
         dict[str, Path],
     ]:
         batch = self.service.delta_compiler.compile(snapshot)
+        if batch.items and mode == 'INCREMENTAL':
+            complete, prior = self.service.repository.completed_batch_outcomes(batch)
+            if complete:
+                return batch, prior, None, {}
         review_candidates = self.service.repository.due_reference_review_candidates(
             ticker=snapshot.ticker, as_of=snapshot.as_of
         )
@@ -1328,6 +1332,9 @@ class RemoteEventLibraryInitializer:
 
         # Only a wholly unreadable artifact gets one artifact-reconstruction
         # turn.  Semantic diagnostics and local row recovery never reach here.
+        if mode == 'INCREMENTAL' and not getattr(self.worker, 'retry_failed', True):
+            from doxagent.persistent_runtime_v2.o2_lifecycle import InvalidModelBundle
+            raise InvalidModelBundle('Downloaded model output contains no usable Bundle') from load_error
         attempt_id = "o2-repair-001"
         result, thread_id = await self._execute_repair(
             run_id=run_id,

@@ -204,6 +204,18 @@ class RuntimeMaintenance:
                 "w3_library_lineage", str(candidate_root),
                 self.journal.get("w3_library_lineage", str(source_root), str(source_root)),
             )
+        if task['inputs'].get('period235'):
+            from .o2_lifecycle import reconcile_bridges
+            reconcile_bridges(self.runtime.repository,repository,task['ticker'],int(event_ref['version']))
+            # Once per Maintain, never per idle Runtime tick. No payload expansion.
+            for _ in range(10):
+                expired=[v for v in self.runtime.repository.expired_o2_candidates(task['ticker'],task['inputs']['period_start'])
+                         if v not in set(task['inputs'].get('legacy_final_ids',[]))]
+                if not expired:break
+                outcomes=repository.drop_unpublished('runtime-v2:'+task['ticker'],expired)
+                self.runtime.repository.settle_o2_outcomes(outcomes)
+                # Published bridges require activation/ACK, not expiry.
+                if not any(v=='DROP_INVALID' for v in outcomes.values()):break
         worker = (
             self.worker_factory()
             if self.worker_factory
@@ -219,8 +231,9 @@ class RuntimeMaintenance:
             run_id,
             control_epoch=task["inputs"].get("control_epoch"),
             replace_failed_model=execution_model != frozen_model,
-            recover_timeouts=True,
-            recover_artifacts=True,
+            retry_failed=not task["inputs"].get("period235"),
+            recover_timeouts=not task["inputs"].get("period235"),
+            recover_artifacts=not task["inputs"].get("period235"),
         )
         from .normal_o2 import supplemental
         durable.allow_new_dispatch = not supplemental(task)
@@ -341,14 +354,37 @@ class RuntimeMaintenance:
                     snapshot = RuntimeDeltaBatchAdapter(self.runtime.repository).freeze(
                         ticker=task['ticker'], trading_date=day, candidates=page, as_of=cutoff)
                     snapshot = snapshot.model_copy(update={'snapshot_id': page_id, 'epoch_id': page_id})
-                    _, publication, validation, _ = await o2.run(
-                        snapshot=snapshot,
-                        run_id=page_id + "-o2",
-                        cutoff_at=cutoff,
-                        export_dir=root / page_id / "export",
-                        mode="INCREMENTAL",
-                        upstream_context_manifest=upstream,
-                    )
+                    final_ids=set(task['inputs'].get('legacy_final_ids',[]))
+                    if final_ids:
+                        snapshot=snapshot.model_copy(update={'atomics':[
+                            a.model_copy(update={'attempt_no':2}) if a.runtime_atomic_id in final_ids else a
+                            for a in snapshot.atomics]})
+                    recovery = task['receipt'].get('o2_recovery') or {}
+                    durable.allow_new_dispatch = not supplemental(task) and not (
+                        recovery.get('snapshot_id') == snapshot.snapshot_id and
+                        self.journal.clock() >= datetime.fromisoformat(recovery['until']))
+                    try:
+                        _, publication, validation, _ = await o2.run(
+                            snapshot=snapshot,
+                            run_id=page_id + "-o2",
+                            cutoff_at=cutoff,
+                            export_dir=root / page_id / "export",
+                            mode="INCREMENTAL",
+                            upstream_context_manifest=upstream,
+                        )
+                    except Exception as exc:
+                        if not task['inputs'].get('period235'):
+                            raise
+                        from .o2_lifecycle import failed_page
+                        identity = getattr(durable, 'last_identity', None)
+                        failed_worker = self.journal.get('worker_receipts', identity, {}) if identity else {}
+                        outcomes = failed_page(repository, self.runtime.repository, snapshot, task, o2, exc, journal=self.journal, worker_receipt=failed_worker)
+                        if outcomes is None:
+                            raise
+                        page_receipts.append(dict(version=int(page_base), resolved=[k for k,v in outcomes.items() if v=='DROP_INVALID'],
+                                                  snapshot_id=page_id, outcomes=outcomes))
+                        self.journal.checkpoint(task, o2_pages=page_receipts)
+                        continue
                     if validation is not None and str(getattr(validation, "status", "")) == "FAIL":
                         raise ValueError("O2 produced no usable publication")
                     operation = "o2-settlement"
@@ -384,12 +420,27 @@ class RuntimeMaintenance:
                                  atomic.version, runtime_atomic_signature(atomic)),
                             ).fetchone():
                                 resolved.append(atomic.runtime_atomic_id)
+                    outcomes={}
+                    _, mapped_outcomes=repository.atomic_progress(snapshot.runtime_scope,[a.runtime_atomic_id for a in snapshot.atomics])
+                    for atomic in snapshot.atomics:
+                        value=mapped_outcomes.get(atomic.runtime_atomic_id)
+                        if value and value[:2]==(atomic.version,runtime_atomic_signature(atomic)) and value[2] in {'PUBLISHED_FACT','DUPLICATE_FACT','DROP_INVALID','RETRY_PENDING'}:
+                            outcomes[atomic.runtime_atomic_id]=value[2]
+                    if any(v in {'PUBLISHED_FACT','DUPLICATE_FACT'} for v in outcomes.values()):
+                        version=max(version,repository.published_version(task['ticker']))
                     resolved = set(resolved)
                     resolved_signatures = {
                         item.runtime_signature for item in page
                         if f'runtime-v2-msg:{item.source_message_id}:{item.candidate_index}' in resolved}
                     resolved.update(identity for signature in resolved_signatures
                                     for identity in signature_members[signature])
+                    for item in page:
+                        key=f'runtime-v2-msg:{item.source_message_id}:{item.candidate_index}'
+                        if key in outcomes:
+                            for alias in signature_members[item.runtime_signature]:
+                                outcomes[alias]=outcomes[key]
+                    if outcomes:
+                        self.runtime.repository.settle_o2_outcomes(outcomes,retry_period=task['inputs']['cutoff'])
                     unresolved = [
                         item.runtime_atomic_id
                         for item in snapshot.atomics
@@ -574,7 +625,8 @@ class RuntimeMaintenance:
             identity = getattr(durable, "last_identity", None)
             receipt = self.journal.get("worker_receipts", identity) if identity else None
             if (
-                operation in {"o2-execute", "o3-maintain"}
+                not task["inputs"].get("period235")
+                and operation in {"o2-execute", "o3-maintain"}
                 and receipt
                 and receipt.get("status") == "succeeded"
                 and ("d3_o3_maintain" in str(identity) or not task["receipt"].get("o2"))

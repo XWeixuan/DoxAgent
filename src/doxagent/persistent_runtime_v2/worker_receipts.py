@@ -32,8 +32,10 @@ class ReceiptWorker:
         repair_output: bool = False,
         on_recovery=None,
         ready_binding=None,
+        retry_failed: bool = True,
     ) -> None:
         self.worker, self.journal, self.scope = worker, journal, scope
+        self.retry_failed = retry_failed
         self.allow_new_dispatch = True
         self.case_id = case_id
         self.source_case_id = source_case_id
@@ -107,6 +109,11 @@ class ReceiptWorker:
                             await write_io(self.journal.path, self.journal.set_prepared, 'worker_rejected', identity, self.journal.prepare_value('worker_rejected', False), retry=True)
                         )
                     return WorkerJob.model_validate(job)
+        if not self.retry_failed:
+            prior = WorkerJob.model_validate(receipt) if receipt is not None else await self._lookup(WorkerRunRequest.model_validate(frozen))
+            if prior is not None and str(prior.status) in {'failed','cancelled'}:
+                await write_io(self.journal.path, self.journal.set, 'worker_receipts', identity, prior.model_dump(mode='json'), retry=True)
+                return prior
         if frozen.get("retired_process"):
             raise ValueError("WORKER_REQUEST_RETIRED_REBUILD_FROM_PINNED_ARTIFACTS")
         existing_job = None

@@ -353,7 +353,7 @@ def test_unresolved_date_stays_locally_pending_without_blocking_valid_fact(tmp_p
                 unresolved,
             ],
             "residual_delta_resolutions": [
-                ResidualDeltaResolution(delta_id="D2", resolution=DeltaResolution.KEEP_PENDING)
+                ResidualDeltaResolution(delta_id="D2", resolution=DeltaResolution.DROP_INVALID)
             ],
         }
     )

@@ -316,8 +316,8 @@ def test_mu_gold_frozen_snapshot_to_published_v1_without_model(tmp_path: Path) -
     assert outcome.status is ValidationStatus.PASS
     assert result.published_library_version == 1
     assert result.applied_event_count == gold.expectation.expected_event_count
-    assert result.pending_delta_count == len(gold.expectation.expected_pending_delta_ids)
-    assert result.dropped_delta_count == len(gold.expectation.expected_dropped_delta_ids)
+    assert result.pending_delta_count == 0
+    assert result.dropped_delta_count == len(gold.expectation.expected_dropped_delta_ids) + len(gold.expectation.expected_pending_delta_ids)
     events = repository.published_events("MU")
     assert len(events) == gold.expectation.expected_event_count
     assert sum(len(event.facts) for event in events) == gold.expectation.expected_fact_count
@@ -435,7 +435,7 @@ def test_validator_localizes_missing_delta_and_atomic_publish_rolls_back(tmp_pat
     pending = {
         item.delta_id
         for item in outcome.normalized_bundle.residual_delta_resolutions
-        if item.resolution.value == "KEEP_PENDING"
+        if item.resolution.value == "DROP_INVALID"
     }
     assert pending == {"D7", "D8"}
 
@@ -506,7 +506,7 @@ def test_stale_base_is_a_hard_validation_failure(tmp_path: Path) -> None:
         delta_batch_ids=[stale_batch.batch_id],
         residual_delta_resolutions=[
             ResidualDeltaResolution(
-                delta_id="D1", resolution=DeltaResolution.KEEP_PENDING
+                delta_id="D1", resolution=DeltaResolution.DROP_INVALID
             )
         ],
     )
