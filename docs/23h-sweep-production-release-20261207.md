@@ -2,6 +2,8 @@
 
 日期：2026-12-07（Asia/Shanghai）。状态：正式发布及本轮可开展的在线验收完成。用户已授权直接发布；此前仅候选的暂停发布要求已被本次指示替代。后续新增 Runtime 非模型延时排查单独记录，不把本记录当作全面性能验收。
 
+后续现场发现本轮实现错误回灌过期Provisional，已紧急修复并上线；当前Scheduler及性能验收进度以[Runtime事故与修复记录](runtime-nonmodel-latency-and-provisional-incident-20261207.md)为准。下文镜像/Fact数保留各次回执时点，不冒充后续最终状态。
+
 ## 发布前修复
 
 取消 EARLY venue_wait 的预算扣除和记录；执行器300秒始终按原released_at/created_at连续计时，原 Runtime12分钟和三次失败规则保留。当前EARLY不可交易的MAIN立即终结；其余MAIN在首次检查时按原意图释放时点固定21:00截止，跨重启不重置，最终持久化提交再核对。HEDGE和EXIT不套用新增MAIN21:00门；已发订单保留撤单、部分/迟到成交对账和既有仓位退出，不重开主仓。
