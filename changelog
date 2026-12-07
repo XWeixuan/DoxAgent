@@ -3810,3 +3810,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-07 精益总线最终收口：合入明确已验收业务基底47ca6c7df7及cb5634bac只读审计，业务代码不额外变化；最终交接116项和Native保护2项通过，累计去重473通过/1平台跳过。双库实际物理回收约21.62GB，Bus646秒完成并恢复原WAL/容器/策略；恢复后35目标发布及未ACK0。生产验收/开发状态报告更新，main/origin快进同步，保留原5个W3文件、2233项eval删除和未跟踪内容；未发送验收用实盘订单。
 
 2026-12-07 ASTS/ACHR 定时启用：按用户两小时后授权继续发布，合并origin/main维护后的Bus预算、复用与handoff逻辑；追加两ticker用户词表sha校验、专用Massive保留、版本审计及幂等应用脚本，同步初始化candidate并仅启用已绑定正式源，保持生命周期不被配置脚本绕过。ASTS初始化检查/断点续跑放在发布和词表启用之后，使用既有恢复入口，不新建初始化run。
+
+2026-12-07 ASTS/ACHR定时生产交付：应用41a36d7fa，四角色受理镜像/文件hash一致、健康且无重启；用户词表各revision1、专用Massive保留，ASTS42及ACHR34正式绑定全部启用，ASTS候选同步。ACHR正常运行，ASTS仍由有效租约下的CDECR FIELD_DECIDE计算持有，D1历史取消checkpoint保留，未对RUNNING run强制resume/重启或新建run。32项正式包探测18个FULL；Via Satellite部署复测新增403验证，明确失败而不沿用旧成功。真实新稿时效未验收。详见docs/asts-space-source-development-and-acceptance-20261207.md与生产收据。

@@ -1,0 +1,662 @@
+{
+  "app_commit": "41a36d7fa11ef4d5626c5c94a45c38e072eec0b2",
+  "deployment": {
+    "at": "2026-12-07T02:07:54.758778+00:00",
+    "roles": {
+      "v2-api": {
+        "running": true,
+        "health": "healthy",
+        "restarts": 0,
+        "commit": "41a36d7fa11ef4d5626c5c94a45c38e072eec0b2",
+        "accepted_image_matches": true,
+        "hash_mismatches": []
+      },
+      "v2-message-collector": {
+        "running": true,
+        "health": "healthy",
+        "restarts": 0,
+        "commit": "41a36d7fa11ef4d5626c5c94a45c38e072eec0b2",
+        "accepted_image_matches": true,
+        "hash_mismatches": []
+      },
+      "v2-message-bus": {
+        "running": true,
+        "health": null,
+        "restarts": 0,
+        "commit": "41a36d7fa11ef4d5626c5c94a45c38e072eec0b2",
+        "accepted_image_matches": true,
+        "hash_mismatches": []
+      },
+      "v2-content-enrichment": {
+        "running": true,
+        "health": null,
+        "restarts": 0,
+        "commit": "41a36d7fa11ef4d5626c5c94a45c38e072eec0b2",
+        "accepted_image_matches": true,
+        "hash_mismatches": []
+      }
+    }
+  },
+  "configuration": {
+    "ASTS": {
+      "revision": 1,
+      "terms_equal": true,
+      "binding_count": 42,
+      "not_enabled": [],
+      "state": "NOT_STARTED"
+    },
+    "ACHR": {
+      "revision": 1,
+      "terms_equal": true,
+      "binding_count": 34,
+      "not_enabled": [],
+      "state": "running"
+    },
+    "candidates": {
+      "init-asts-aba5ef34fb994798966f2951cff8870a": {
+        "revision": 1,
+        "binding_count": 42,
+        "disabled": []
+      }
+    },
+    "rklb_unrelated_behavior_changed": []
+  },
+  "polling": {
+    "ASTS": {
+      "unit_count": 0,
+      "sources": 0,
+      "statuses": {},
+      "issues": []
+    },
+    "ACHR": {
+      "unit_count": 44,
+      "sources": 33,
+      "statuses": {
+        "succeeded": 42,
+        "partial": 1,
+        "failed": 1
+      },
+      "issues": [
+        {
+          "source": "financial_times_massive",
+          "unit": "WIRE:all",
+          "health": {
+            "http_timing": {
+              "curl_body_ms": 3,
+              "curl_dns_ms": 0,
+              "curl_no_headers_ms": 0,
+              "curl_tcp_ms": 0,
+              "curl_tls_ms": 0,
+              "curl_ttfb_ms": 376,
+              "http_admission_ms": 369,
+              "http_last_phase": "transport",
+              "http_transport_ms": 383,
+              "source_http_wait_ms": 369
+            },
+            "last_attempt_at": "2026-12-07T02:10:53.901881+00:00",
+            "last_capture_at": "2026-12-07T02:10:54.655038+00:00",
+            "last_error_code": "PUBLISHER_FEED_ENTRY_INVALID",
+            "last_error_message": "Feed contains unsupported article identities",
+            "last_latency_ms": 780,
+            "last_success_at": "2026-12-07T02:10:54.693822+00:00",
+            "next_dispatch_at": "2026-12-07T02:11:13.813191+00:00",
+            "status": "partial",
+            "window_coverage": "PARTIAL",
+            "wire_observation": {
+              "cache": {
+                "age": "19",
+                "cache-control": "max-age=0, no-cache",
+                "date": "Mon, 07 Dec 2026 02:10:54 GMT",
+                "etag": "W/\"2da1-7ansz1iFz7g5RYloY72sXc6MmV4\""
+              },
+              "coverage": "bounded_feed_snapshot",
+              "delta_items": 24,
+              "endpoint": "all",
+              "feed_items": 24,
+              "invalid_entries": [
+                {
+                  "reason": "ft_article_identity_invalid",
+                  "url": "https://www.ft.com/ibgeographyclass"
+                }
+              ],
+              "method": "public_feed_http",
+              "route": "direct",
+              "status": 200,
+              "validated_request_ids": [
+                "7973ef895f9d4e808480fe416d7c772b"
+              ],
+              "window_overflow_risk": false
+            }
+          }
+        },
+        {
+          "source": "barrons_ticker_news",
+          "unit": "HEAD",
+          "health": {
+            "barrons_observation": {
+              "browser_attempted": 3,
+              "browser_completed": 0,
+              "channels": {
+                "Barrons": {
+                  "browser_error": "barrons_news_feed_http_403",
+                  "http_error": "BarronsNewsFeedError",
+                  "http_status": 403,
+                  "transport": null
+                },
+                "BarronsDowJonesNetwork": {
+                  "browser_error": "barrons_news_feed_http_403",
+                  "http_error": "BarronsNewsFeedError",
+                  "http_status": 403,
+                  "transport": null
+                },
+                "BarronsPressReleases": {
+                  "browser_error": "barrons_news_feed_http_403",
+                  "http_error": "BarronsNewsFeedError",
+                  "http_status": 403,
+                  "transport": null
+                }
+              },
+              "fallback_budget_exhausted": 0,
+              "http_completed": 0,
+              "route": "jp-standard-6"
+            },
+            "http_timing": {
+              "curl_body_ms": 101,
+              "curl_dns_ms": 0,
+              "curl_no_headers_ms": 0,
+              "curl_tcp_ms": 0,
+              "curl_tls_ms": 0,
+              "curl_ttfb_ms": 1104,
+              "http_admission_ms": 1161,
+              "http_last_phase": "transport",
+              "http_transport_ms": 1350,
+              "source_http_wait_ms": 1159
+            },
+            "last_attempt_at": "2026-12-07T02:10:38.232855+00:00",
+            "last_capture_at": "2026-12-07T02:03:22.201663+00:00",
+            "last_error_code": "BARRONS_CHANNEL_FAILED",
+            "last_error_message": "Barrons:barrons_news_feed_http_403",
+            "last_latency_ms": 7904,
+            "last_success_at": "2026-12-07T02:03:22.321252+00:00",
+            "next_dispatch_at": "2026-12-07T02:10:58.227255+00:00",
+            "status": "failed",
+            "window_coverage": "PARTIAL"
+          }
+        }
+      ]
+    }
+  },
+  "independent_body_process": {
+    "fresh_body_process": true,
+    "status": 200,
+    "outcome": "FULL",
+    "scope": "ICFS_PUBLIC_STATUS_RECORD",
+    "chars": 347,
+    "reason": null
+  },
+  "tests": {
+    "focused_passed": 85,
+    "prior_development_passed": 152,
+    "preexisting_ir_test_failures_reproduced_on_unmodified_main": 6
+  },
+  "initialization": {
+    "id": "init-asts-aba5ef34fb994798966f2951cff8870a",
+    "run_status": "RUNNING",
+    "stage": "CDECR_RUNNING / FIELD_DECIDE",
+    "active_lease": true,
+    "executor_observed_cpu_percent": 77.6,
+    "d1_c5_worker": {
+      "node": "d1.c5",
+      "job": {
+        "job_id": "7fe067d53580257b5006e79d915d0334458edccc68b87202a3109bb1f78b84a2",
+        "status": "cancelled",
+        "created_at": "2026-12-06T23:57:18.917999Z",
+        "updated_at": "2026-12-06T23:59:03.083239Z",
+        "error_message": null
+      }
+    },
+    "resume_called": false,
+    "reason": "Existing CDECR execution owns a valid renewed lease and is computing. Official resume requires FAILED; do not reset, cancel or duplicate the active run. D1 INTERRUPTED checkpoint is retained for existing recovery after CDECR dispatch completes."
+  },
+  "natural_discovery_latency_acceptance": "NOT_ACCEPTED_NO_NATURAL_NEW_ARTICLE_COHORT",
+  "probes": [
+    {
+      "source": "lightreading_satellite",
+      "entry": 0,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:38.513476+00:00",
+      "count": 35,
+      "failures": [],
+      "seconds": 0.467,
+      "title": "Eurobites: Ericsson and Orange go AI-native on 5G RAN in Spain",
+      "url": "https://www.lightreading.com/5g/eurobites-ericsson-and-orange-go-ai-native-on-5g-ran-in-spain",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 3562
+    },
+    {
+      "source": "via_satellite",
+      "entry": 0,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:40.704242+00:00",
+      "count": 0,
+      "failures": [
+        "ValueError:public_listing_http_403"
+      ],
+      "seconds": 0.733
+    },
+    {
+      "source": "via_satellite",
+      "entry": 1,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:41.437400+00:00",
+      "count": 0,
+      "failures": [
+        "ValueError:public_listing_http_403"
+      ],
+      "seconds": 0.212
+    },
+    {
+      "source": "via_satellite",
+      "entry": 2,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:41.649249+00:00",
+      "count": 0,
+      "failures": [
+        "ValueError:public_listing_http_403"
+      ],
+      "seconds": 0.212
+    },
+    {
+      "source": "att_news",
+      "entry": 0,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:41.862482+00:00",
+      "count": 20,
+      "failures": [],
+      "seconds": 2.149,
+      "title": "AT&T Celebrates its Customers With 12 Days of Surprises and Up to 10,000 Chances to Win",
+      "url": "https://about.att.com/story/2026/12-days-of-connection.html",
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 4868
+    },
+    {
+      "source": "sda_news_releases",
+      "entry": 0,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:36.111028+00:00",
+      "count": 30,
+      "failures": [],
+      "seconds": 9.904,
+      "title": "PAE for Missile Warning and Tracking and Space Development Agency Successfully Deliver Fourth Orbital Plane of Tranche 1 Satellites to Orbit",
+      "url": "https://www.sda.mil/pae-for-missile-warning-and-tracking-and-space-development-agency-successfully-deliver-fourth-orbital-plane-of-tranche-1-satellites-to-orbit/",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 2388
+    },
+    {
+      "source": "blueorigin_news",
+      "entry": 0,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:45.194971+00:00",
+      "count": 12,
+      "failures": [],
+      "seconds": 0.85,
+      "title": "New Glenn's Second Stage Completes First Hotfire at Stennis",
+      "url": "https://www.blueorigin.com/news/new-glenn-second-stage-completes-first-hotfire-at-stennis",
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 2238
+    },
+    {
+      "source": "asts_commercial_newsrooms",
+      "entry": 0,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:46.282668+00:00",
+      "count": 8,
+      "failures": [],
+      "seconds": 0.506,
+      "title": "AST SpaceMobile Accelerates Presence Across Europe with Leading Mobile Network Operators",
+      "url": "https://satelliteconnecteurope.com/news/ast-spacemobile-europe-operators",
+      "basis": "DATE",
+      "body_outcome": "UNAVAILABLE",
+      "body_reason": "publisher_identity_mismatch",
+      "body_chars": 0
+    },
+    {
+      "source": "asts_commercial_newsrooms",
+      "entry": 1,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:46.460520+00:00",
+      "count": 16,
+      "failures": [],
+      "seconds": 2.196,
+      "title": "Vodafone Rewind: our highlights from 2026",
+      "url": "https://www.vodafone.com/news/newsroom/technology/vodafone-rewind-our-highlights-from-2026",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 2591
+    },
+    {
+      "source": "asts_commercial_newsrooms",
+      "entry": 3,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:49.689104+00:00",
+      "count": 30,
+      "failures": [],
+      "seconds": 1.046,
+      "title": "Firefly Aerospace Completes Critical Design Review for Blue Ghost Mission to the Moon’s South Pole",
+      "url": "https://fireflyspace.com/news/firefly-aerospace-completes-critical-design-review-for-blue-ghost-mission-to-the-moons-south-pole/",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 6825
+    },
+    {
+      "source": "asts_commercial_newsrooms",
+      "entry": 4,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:51.173340+00:00",
+      "count": 30,
+      "failures": [],
+      "seconds": 3.472,
+      "title": "Verizon declares quarterly dividend on December 3, 2026",
+      "url": "https://www.verizon.com/about/news/verizon-declares-quarterly-dividend-december-3-2026",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 1411
+    },
+    {
+      "source": "asts_commercial_newsrooms",
+      "entry": 2,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:49.624062+00:00",
+      "count": 157,
+      "failures": [],
+      "seconds": 5.847,
+      "title": "Rakuten Mobile Ranks First Overall in 2026 ORICON Customer Satisfaction® Survey of Mobile Carriers for Fourth Consecutive Year",
+      "url": "https://corp.mobile.rakuten.co.jp/english/news/press/2026/1201_02/",
+      "basis": "DATE",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 7161
+    },
+    {
+      "source": "fierce_network_d2d",
+      "entry": 0,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:57.441882+00:00",
+      "count": 30,
+      "failures": [],
+      "seconds": 0.535,
+      "title": "SpaceX could be eyeing Anterix’s spectrum next",
+      "url": "https://www.fierce-network.com/wireless/spacex-could-be-eyeing-anterixs-spectrum-next",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 7410
+    },
+    {
+      "source": "eu_council_space",
+      "entry": 0,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:56.842753+00:00",
+      "count": 3,
+      "failures": [
+        "ValueError:public_listing_http_403"
+      ],
+      "seconds": 0.94,
+      "title": "Forward look: 7 - 20 December 2026",
+      "url": "https://www.consilium.europa.eu/en/press/press-releases/2026/12/04/forward-look-2026/",
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "body_outcome": "UNAVAILABLE",
+      "body_reason": "technology_http_403",
+      "body_chars": 0
+    },
+    {
+      "source": "telecoms_satellite",
+      "entry": 0,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:58.214149+00:00",
+      "count": 0,
+      "failures": [
+        "ValueError:public_listing_http_403"
+      ],
+      "seconds": 1.733
+    },
+    {
+      "source": "spaceflightnow_asts",
+      "entry": 0,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:59.947094+00:00",
+      "count": 9,
+      "failures": [],
+      "seconds": 1.139,
+      "title": "AST SpaceMobile unveils $1.3 billion engine deal with Firefly Aerospace to power new heavy-lift rocket",
+      "url": "https://spaceflightnow.com/2026/11/07/ast-spacemobile-unveils-1-3-billion-engine-deal-with-firefly-aerospace-to-power-new-heavy-lift-rocket/",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 4098
+    },
+    {
+      "source": "advancedtv_asts",
+      "entry": 0,
+      "ticker": "ASTS",
+      "at": "2026-12-07T01:59:58.211751+00:00",
+      "count": 30,
+      "failures": [],
+      "seconds": 3.848,
+      "title": "Dec 30th for AST SpaceMobile launch",
+      "url": "https://www.advanced-television.com/2026/12/01/dec-30th-for-ast-spacemobile-launch/",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 1106
+    },
+    {
+      "source": "aviationweek_rocketlab",
+      "entry": 2,
+      "ticker": "ASTS",
+      "at": "2026-12-07T02:00:01.492305+00:00",
+      "count": 25,
+      "failures": [],
+      "seconds": 1.363,
+      "title": "First Take, Nov. 30, 2026",
+      "url": "https://aviationweek.com/aerospace/aircraft-propulsion/first-take-nov-30-2026",
+      "basis": "EXACT",
+      "body_outcome": "PARTIAL",
+      "body_reason": "subscription_required",
+      "body_chars": 0
+    },
+    {
+      "source": "fcc_space_filings",
+      "entry": 0,
+      "ticker": "ASTS",
+      "at": "2026-12-07T02:00:03.290266+00:00",
+      "count": 0,
+      "failures": [
+        "ValueError:fcc_edocs_blocked_or_contract_unverified"
+      ],
+      "seconds": 4.053
+    },
+    {
+      "source": "fcc_space_filings",
+      "entry": 1,
+      "ticker": "ASTS",
+      "at": "2026-12-07T02:00:04.598599+00:00",
+      "count": 0,
+      "failures": [
+        "ValueError:fcc_edocs_blocked_or_contract_unverified"
+      ],
+      "seconds": 2.783
+    },
+    {
+      "source": "fcc_space_filings",
+      "entry": 3,
+      "ticker": "ASTS",
+      "at": "2026-12-07T02:00:07.386049+00:00",
+      "count": 2,
+      "failures": [],
+      "seconds": 1.323,
+      "title": "FCC ECFS: AST & Science, LLC — COMMENT — 25-201",
+      "url": "https://www.fcc.gov/ecfs/document/1082261995259/1",
+      "basis": "EXACT",
+      "body_outcome": "PARTIAL",
+      "body_reason": "fcc_ecfs_comment_text_unavailable",
+      "body_chars": 0
+    },
+    {
+      "source": "fcc_space_filings",
+      "entry": 2,
+      "ticker": "ASTS",
+      "at": "2026-12-07T02:00:07.357221+00:00",
+      "count": 100,
+      "failures": [],
+      "seconds": 1.06,
+      "title": "FCC ECFS: Space Bureau — ORDER & AUTHORIZATION — 25-201",
+      "url": "https://www.fcc.gov/ecfs/document/10421327305865/1",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 95480
+    },
+    {
+      "source": "fcc_space_filings",
+      "entry": 4,
+      "ticker": "ASTS",
+      "at": "2026-12-07T02:00:10.164406+00:00",
+      "count": 34,
+      "failures": [],
+      "seconds": 6.153,
+      "title": "FCC ICFS: SAT-MOD-20260121-00036 — Filed - payment received",
+      "url": "https://fccprod.servicenowservices.com/icfs?id=ibfs_application_summary&number=SAT-MOD-20260121-00036",
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 1107
+    },
+    {
+      "source": "fcc_space_filings",
+      "entry": 0,
+      "ticker": "RKLB",
+      "at": "2026-12-07T02:00:17.715485+00:00",
+      "count": 0,
+      "failures": [
+        "ValueError:fcc_edocs_blocked_or_contract_unverified"
+      ],
+      "seconds": 2.088
+    },
+    {
+      "source": "fcc_space_filings",
+      "entry": 5,
+      "ticker": "ASTS",
+      "at": "2026-12-07T02:00:12.185086+00:00",
+      "count": 137,
+      "failures": [],
+      "seconds": 6.964,
+      "title": "FCC ICFS: SES-STA-20261125-03119 — Filed - payment received",
+      "url": "https://fccprod.servicenowservices.com/icfs?id=ibfs_application_summary&number=SES-STA-20261125-03119",
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 1051
+    },
+    {
+      "source": "fcc_space_filings",
+      "entry": 1,
+      "ticker": "RKLB",
+      "at": "2026-12-07T02:00:19.803755+00:00",
+      "count": 0,
+      "failures": [
+        "ValueError:fcc_edocs_blocked_or_contract_unverified"
+      ],
+      "seconds": 1.834
+    },
+    {
+      "source": "fcc_space_filings",
+      "entry": 2,
+      "ticker": "RKLB",
+      "at": "2026-12-07T02:00:20.195600+00:00",
+      "count": 12,
+      "failures": [],
+      "seconds": 0.228,
+      "title": "FCC ECFS: Space Exploration Technologies Corp. — REPLY TO COMMENTS — 26-257",
+      "url": "https://www.fcc.gov/ecfs/document/26110084323/1",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 6176
+    },
+    {
+      "source": "fcc_space_filings",
+      "entry": 3,
+      "ticker": "RKLB",
+      "at": "2026-12-07T02:00:21.638288+00:00",
+      "count": 3,
+      "failures": [],
+      "seconds": 0.231,
+      "title": "FCC ECFS: Rocket Lab — NOTICE OF EXPARTE — 26-257",
+      "url": "https://www.fcc.gov/ecfs/document/26110083545/1",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 3825
+    },
+    {
+      "source": "fcc_space_filings",
+      "entry": 4,
+      "ticker": "RKLB",
+      "at": "2026-12-07T02:00:23.826962+00:00",
+      "count": 0,
+      "failures": [],
+      "seconds": 2.098
+    },
+    {
+      "source": "fcc_space_filings",
+      "entry": 5,
+      "ticker": "RKLB",
+      "at": "2026-12-07T02:00:23.881294+00:00",
+      "count": 1,
+      "failures": [],
+      "seconds": 3.598,
+      "title": "FCC ICFS: SAT-T/C-20260720-00302 — Filed - payment received",
+      "url": "https://fccprod.servicenowservices.com/icfs?id=ibfs_application_summary&number=SAT-T%2FC-20260720-00302",
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 1126
+    },
+    {
+      "source": "corporate_ir_press_releases",
+      "endpoint": "asts.press",
+      "at": "2026-12-07T02:00:25.925014+00:00",
+      "count": 50,
+      "title": "AST SpaceMobile Provides Business Update and Third Quarter 2026 Results",
+      "url": "https://feeds.issuerdirect.com/news-release.html?newsid=7492534759712978&symbol=ASTS",
+      "basis": "EXACT",
+      "body_outcome": "FULL",
+      "body_reason": null,
+      "body_chars": 39518
+    },
+    {
+      "source": "corporate_ir_press_releases",
+      "endpoint": "asts.custom",
+      "at": "2026-12-07T02:00:29.037224+00:00",
+      "count": 1,
+      "title": "AST SpaceMobile Announces Executive Leadership Team for Next Phase of Accelerated Growth",
+      "url": "https://www.businesswire.com/news/home/20240625461191/en/AST-SpaceMobile-Announces-Executive-Leadership-Team-for-Next-Phase-of-Accelerated-Growth",
+      "basis": "EXACT",
+      "body_outcome": "UNAVAILABLE",
+      "body_reason": "publisher_identity_mismatch",
+      "body_chars": 0
+    }
+  ]
+}

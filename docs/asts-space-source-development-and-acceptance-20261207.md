@@ -2,11 +2,37 @@
 
 日期：2026-12-07（北京时间）。工作目录：`D:/DoxAsts20261207`，分支：`codex/asts-sources-20261207`。开发基线：`origin/main f3ab31f1f`。
 
-## 交付状态
+## 2026-12-07 定时发布与启用结果（最新）
+
+本次定时任务于北京时间09:47触发，生产应用提交 **41a36d7fa11ef4d5626c5c94a45c38e072eec0b2** 已合入并推送origin main，远端Git同步。保留维护后最新Bus逻辑，基于各自当前受理镜像，仅更新API、Collector、Message Bus、Content Enrichment四角色。四角色全部运行、受理镜像一致、变更文件hash全部一致、restart=0；API/Collector健康检查通过。没有发布或重启初始化、CDECR执行器、Site Access、Chrome或交易服务。
+
+用户两份原始词表已按SHA256验证并通过正式版本owner应用：ASTS、ACHR均为 **revision 1**，与上传内容语义完全一致；专用Massive分别12组、16组，X账号按文件保留，未复制普通L2替代Massive。
+
+- **ASTS：42/42个有效正式绑定已启用，初始化candidate同步42个绑定、同版词表，无禁用项。** 但Ticker仍在初始化，尚未进入实时采集；没有绕过初始化伪造RUNNING。
+- **ACHR：34/34个有效正式绑定已启用，Ticker RUNNING。** 正常Collector已有33个轮询源、44个单元（X为独立长连接），快照42个succeeded、1个partial、1个failed。FT因原始feed混入一个非文章URL保留PARTIAL并继续24条正常文章；Barron's旧403保留FAILED。没有为掩盖错误关闭绑定。
+- RKLB仅新增FCC/SDA/Via。原有订阅参数、开关及轮询行为未改；IR因全局源版本递增更新了source_version、binding.version和审计时间/原因，属于正常版本跟随，不是增加ASTS IR或改RKLB端点。
+
+实际正式包重新探测32项入口，23项返回消息、1项官方有效空结果、8项没有可用列表；18个抽样正文FULL，ICFS FULL仅指公开许可状态记录。在独立Content Enrichment进程以全新HTTP客户端再测ICFS，HTTP200、FULL，无需共享Collector会话或Chrome。
+
+**新变化：Via Satellite 三个原生API端点在发布后均返回403 Checking connection；随后复测专题HTML、简化原生API、专题RSS也均403。** 不再引用开发时的成功宣称其当前可用，不新增绕验证或Chrome机制。其他原有EDOCS/Telecoms、EU主HTTP及正文、Aviation Week付费全文、SCE/custom转发正文限制仍存在。真实自然新稿publish→发现→Bus延迟仍未通过验收，不以探测速度替代。
+
+### 最后进行的 ASTS 初始化检查
+
+原run：`init-asts-aba5ef34fb994798966f2951cff8870a`，LIGHTWEIGHT，**RUNNING / CDECR_RUNNING / FIELD_DECIDE**。CDECR dispatch为RUNNING，generation=1，无dispatch错误，owner持续续租；专用计算子进程仍在工作（观测CPU约77.6%）。注册的2386个FIELD任务是批处理台账，不能据此声称2386个模型同时并发。期间已有76次成功field_coreference_recall记录，阶段较慢，尚未产生最终快照。
+
+D1/d1.c5留有此前维护取消的INTERRUPTED状态；其原Worker Job确认为cancelled（2026-12-07北京时间07:59），并非本次发布新取消。原receipt、冻结request、execution identity和全部CDECR checkpoint均保留。现有编排在CDECR dispatch完成并释放租约后，才会重新取得run并按原子步骤恢复D1。
+
+**本轮没有调用手动resume或强制重启：官方resume仅接受FAILED run，当前run仍为RUNNING且CDECR持有有效租约，强行重置会抢占正在计算的工作。** 因此没有新建run、重新跑100条历史输入或重复提交在途付费任务。初始化尚未完成；ASTS的42个源已配置就绪，但尚不能报告其正式实时采集已经开始，也不能承诺后续初始化必然成功。本次检查后按用户要求结束，不等待整个初始化结束。
+
+合并后本轮源、词表、Aviation及维护后的handoff/预算链路组合85项通过；另6个旧IR状态形状测试在未含本轮代码的最新main同样失败，已单独复现，未改动其生产行为。此前开发阶段相关组合152项通过。
+
+证据：[生产发布、词表启用、实际轮询与初始化检查收据](research/asts-achr-production-activation-20261207.json)。原始输入、before快照和操作收据保留于生产私有`/data/runtime/asts-source-expansion-20261207/`，没有将用户词表入Git。
+
+## 首轮开发候选记录（历史状态）
 
 已实现12个新外部消息源，改造现有 Aviation Week / Ticker-specific，向现有企业 IR 聚合增加 ASTS 两个内部端点。复用已有 HTTP FEED 调度、统一去重、正文补全、质量判定、标准化与发布流程；没有新增服务、常驻 Chrome、身份或独立调度层。
 
-**尚未发布生产、尚未向生产写入本轮订阅配置。** 发布前发现其他会话正修改生产 Message Bus；用户明确确认“有其他维护，完成后通知你”，因此暂停生产发布与配置写入。开发与只读探测在隔离工作树及生产 Collector 内的临时包路径执行，不替换实际运行包、不提交消息、不调用相关性模型。
+**首轮开发结束时尚未发布生产、尚未向生产写入本轮订阅配置（历史记录；最新结果见上节）。** 发布前发现其他会话正修改生产 Message Bus；用户明确确认“有其他维护，完成后通知你”，因此暂停生产发布与配置写入。开发与只读探测在隔离工作树及生产 Collector 内的临时包路径执行，不替换实际运行包、不提交消息、不调用相关性模型。
 
 **未通过新消息真实时效验收。** 已证明指定入口内容解析及抽样全文获取能力，但没有同一批自然新稿的 Web/API 首次可见时间对照，ASTS 监测词亦未提供。不能把请求执行快、HTTP 200、低 Age 或历史文章被读取，解释为 publish→发现→Bus 延迟已达标。
 
@@ -66,7 +92,7 @@ ECFS 先取申报详情校验申报ID，再使用详情中当前files.fcc.gov下
 - 同时更新正在初始化的候选命名空间，避免后续初始化应用旧快照覆盖订阅。
 - 源卡片简介/分类目录已录入，ASTS专用集合均标注专用范围；Aviation Week沿用历史ID。
 
-**以上为开发与本地测试证明的配置行为，生产尚未应用。**
+**以上为首轮开发阶段设计说明；定时任务已在生产应用，见最新交付结果。**
 
 ## 测试与发布恢复步骤
 
