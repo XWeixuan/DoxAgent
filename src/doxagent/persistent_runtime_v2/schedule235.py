@@ -7,7 +7,8 @@ from doxagent.semantic_clock import EASTERN
 
 
 def reconcile(owner, ticker, at):
-    market = MarketClock(owner.calendar)
+    snapshot = getattr(owner.calendar, 'snapshot', None)
+    market = MarketClock(snapshot() if snapshot else owner.calendar)
     state = owner.journal.get("schedule235", ticker)
     previous = datetime.fromisoformat(state["checked_at"]) if state else at
     # The initial period starts at its true boundary; no completed old cycles
@@ -87,7 +88,8 @@ def reconcile(owner, ticker, at):
 def filter_stream(owner, ticker, items, at, *, head=None):
     if not owner.uses_235(ticker):
         return items
-    cycle = MarketClock(owner.calendar).closed_cycle(at)
+    snapshot = getattr(owner.calendar, 'snapshot', None)
+    cycle = MarketClock(snapshot() if snapshot else owner.calendar).closed_cycle(at)
     if not cycle or at >= cycle.continuous_at:
         return items
     cutoff = cycle.release_at(at)

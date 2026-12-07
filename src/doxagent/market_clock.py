@@ -54,7 +54,11 @@ class MarketClock:
         # Overrides are the authority for exceptional extended-session closures;
         # an early RTH close alone does not close every executable venue.
         journal = getattr(self.calendar, 'journal', None)
-        if journal:
+        if callable(getattr(self.calendar, 'override', None)):
+            override = self.calendar.override(day)
+            if override.get('extended_close_at'):
+                close = datetime.fromisoformat(override['extended_close_at']).astimezone(UTC)
+        elif journal:
             key = f'{getattr(self.calendar, "name", "XNYS")}:{day}'
             override = journal.get('calendar_overrides', key, {})
             if override.get('extended_close_at'):

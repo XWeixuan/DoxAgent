@@ -95,6 +95,7 @@ def test_reconcile_only_writes_when_day_or_mode_changes(tmp_path, monkeypatch):
     journal = RuntimeJournal(tmp_path / "runtime.db", clock=lambda: now[0])
     coordinator = RuntimeCoordinator.__new__(RuntimeCoordinator)
     coordinator.journal = journal
+    coordinator.runtime = SimpleNamespace()
     coordinator.calendar = SimpleNamespace(closed_cycle=lambda day: None)
     scheduled = Mock()
     coordinator._schedule = scheduled
