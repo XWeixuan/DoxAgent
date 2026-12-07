@@ -292,6 +292,7 @@ async def test_fierce_revalidation_and_error_keep_real_status_without_optional_c
     status,
 ):
     from contextlib import asynccontextmanager
+
     from doxagent.message_bus_v2.biopharma_sources import initial_sources as bio_sources
     from doxagent.message_bus_v2.public_listing import ListingAdapter
     from doxagent.message_bus_v2.technology_sources import TechnologyAdapter
