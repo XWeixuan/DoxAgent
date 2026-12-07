@@ -31,5 +31,9 @@ if __name__ == "__main__":
             "corporate_ir/schema.py",
             "corporate_ir/http.py",
         )
-    ] + ["scripts/ops/configure_asts_sources.py", "scripts/ops/accept_asts_sources.py"]
+    ] + [
+        "scripts/ops/configure_asts_sources.py",
+        "scripts/ops/accept_asts_sources.py",
+        "scripts/ops/apply_asts_achr_monitoring_terms.py",
+    ]
     release.main()

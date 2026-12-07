@@ -496,3 +496,63 @@ async def test_ir_rejects_third_party_promotions_even_when_tagged_asts():
     result = await body(reader, None, SimpleNamespace(message=msg), rec)
     assert result.diagnostics["outcome"] == "UNAVAILABLE" and not result.content
     assert result.reason == "asts_ir_not_company_release"
+
+
+@pytest.mark.parametrize("ticker,sid", [("ASTS", "via_satellite"), ("ACHR", "faa_press_releases")])
+def test_supplied_terms_enable_existing_bindings_preserve_massive_and_do_not_start(
+    tmp_path, monkeypatch, ticker, sid
+):
+    import hashlib
+
+    from doxagent.message_bus_v2.manifests import initial_sources as all_sources
+    from doxagent.message_bus_v2.monitoring_terms import MonitoringTermsService
+    from doxagent.message_bus_v2.repository import MessageBusV2Repository
+    from doxagent.message_bus_v2.schema import UpdateActor
+    from doxagent.message_bus_v2.service import MessageBusV2Service
+
+    path = Path(__file__).parents[1] / "scripts/ops/apply_asts_achr_monitoring_terms.py"
+    loader = importlib.util.spec_from_file_location("asts_terms", path)
+    mod = importlib.util.module_from_spec(loader)
+    loader.loader.exec_module(mod)
+    value = {
+        "ticker": ticker,
+        "expected_revision": 0,
+        "x_accounts": ["ast_spacemobile"],
+        "l1_concepts": [{"concept_id": "company", "expressions": {"en": "Company"}}],
+        "l2": {"en": {"groups": [{"id": "normal", "any": [{"literal": "Company"}]}]}},
+        "massive_l2": {
+            "en": {"groups": [{"id": "specific", "any": [{"regex": "Company.*satellite"}]}]}
+        },
+        "definition": {"relevant": "Material company news", "irrelevant": "Unrelated news"},
+    }
+    raw = json.dumps(value).encode()
+    (tmp_path / (ticker + ".json")).write_bytes(raw)
+    monkeypatch.setitem(mod.DIGESTS, ticker, hashlib.sha256(raw).hexdigest())
+    repo = MessageBusV2Repository(tmp_path / "bus.db")
+    bus = MessageBusV2Service(repo)
+    try:
+        for s in all_sources():
+            bus.register_source(s)
+        bus.configure_binding(
+            ticker=ticker,
+            source_id=sid,
+            enabled=False,
+            polling={"enabled": False},
+            actor=UpdateActor.SYSTEM,
+        )
+        bus.update_source(sid, {"enabled": False}, actor=UpdateActor.SYSTEM)
+        first = mod.apply_terms(
+            bus, tmp_path, tmp_path / "backup.json", tickers=(ticker,), apply=True
+        )
+        current = MonitoringTermsService(repo).get(ticker)
+        assert first[ticker]["semantic_equal"] and current[0] == 1
+        assert current[1].massive_l2 != current[1].l2
+        assert bus.require_source(sid).enabled and repo.get_binding(ticker + ":" + sid).enabled
+        assert repo.get_binding(ticker + ":" + sid).polling.enabled
+        assert repo.get_ticker_state(ticker) is None
+        second = mod.apply_terms(
+            bus, tmp_path, tmp_path / "backup.json", tickers=(ticker,), apply=True
+        )
+        assert second[ticker]["revision"] == 1 and not second[ticker]["switch_changes"]
+    finally:
+        repo.close()
