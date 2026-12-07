@@ -20,8 +20,8 @@ def main():
         state=json.loads((ROOT/'state.json').read_text())
         if sys.argv[1]=='build':
             config=json.loads((ROOT/'compose.current.json').read_text())
-            manifest=dict(commit=commit,compose_command=state['compose_base_command'],components={},baselines={})
-            receipts={}
+            manifest=json.loads((directory/'manifest.private.json').read_text()) if (directory/'manifest.private.json').exists() else dict(commit=commit,compose_command=state['compose_base_command'],components={},baselines={})
+            receipts=json.loads((directory/'build.json').read_text())['roles'] if (directory/'build.json').exists() else {}
             for role,baseline in payload['roles'].items():
                 container='doxagent-v2-'+role+'-1';info=json.loads(call(['docker','inspect',container]))[0]
                 assert info['Image']==baseline['image']==state['components'][role]['current']['image'],role+' image changed'
@@ -32,7 +32,8 @@ def main():
                     assert name.startswith('src/doxagent/') and '..' not in Path(name).parts
                     data=base64.b64decode(raw);target=context/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data);hashes[name]=hashlib.sha256(data).hexdigest()
                 check='import hashlib;expected='+repr(hashes)+';assert all(hashlib.sha256(open("/app/"+p,"rb").read()).hexdigest()==h for p,h in expected.items());'+payload['smoke']
-                base='doxagent-o2-finite:base-'+info['Image'][7:19];subprocess.run(['docker','tag',info['Image'],base],check=True)
+                build_base=baseline.get('build_base',info['Image'])
+                base='doxagent-o2-finite:base-'+build_base[7:19];subprocess.run(['docker','tag',build_base,base],check=True)
                 recipe=['FROM '+base,'USER root']+['COPY --chmod=0644 '+p+' /app/'+p for p in hashes]
                 recipe+=['RUN python -m compileall -q --invalidation-mode checked-hash '+' '.join('/app/'+p for p in hashes),'USER '+(info['Config'].get('User') or 'root'),'RUN python -c '+shlex.quote(check)]
                 (context/'Dockerfile').write_text('\n'.join(recipe)+'\n')
@@ -42,13 +43,13 @@ def main():
                 candidate.setdefault('environment',{}).update(DOXAGENT_BUILD_COMMIT=commit)
                 manifest['components'][role]=candidate;manifest['baselines'][role]=info['Image']
                 state.setdefault('owned_images',[]).append(image);state.setdefault('candidates',[]).append(dict(image=image,expires=time.time()+48*3600));release.atomic(ROOT/'state.json',state)
-                receipts[role]=dict(image=image,baseline=info['Image'],hashes=hashes)
+                receipts[role]=dict(image=image,baseline=info['Image'],build_base=build_base,hashes=hashes)
             release.atomic(directory/'manifest.private.json',manifest)
             receipt=dict(commit=commit,roles=receipts);release.atomic(directory/'build.json',receipt)
         else:
             manifest=json.loads((directory/'manifest.private.json').read_text());before=inventory()
-            assert all(before['/doxagent-v2-'+r+'-1']['image']==i for r,i in manifest['baselines'].items()),'production images changed'
-            release.atomic(directory/'before.json',before)
+            assert all(before['/doxagent-v2-'+r+'-1']['image'] in {i,manifest['components'][r]['image']} for r,i in manifest['baselines'].items()),'production images changed'
+            if not (directory/'before.json').exists():release.atomic(directory/'before.json',before)
             release.reconcile=lambda *_:dict(deferred='normal host timer')
             release.stop_idle_scheduler=partial(release.stop_idle_scheduler,seconds=120)
             release.deploy(ROOT,state,manifest)

@@ -1,0 +1,6 @@
+{
+  "container": "54edab0824dbcd7273906a36a79f8cee8875c9628a5766b573808bf54f5d1a6a",
+  "restart_policy": "unless-stopped",
+  "requested_at": "2026-12-08T02:49:12.089748+08:00",
+  "stopped_at": "2026-12-08T02:49:13.196885+08:00"
+}

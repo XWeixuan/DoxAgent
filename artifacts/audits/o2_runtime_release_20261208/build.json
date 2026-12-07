@@ -1,0 +1,84 @@
+{
+  "commit": "5851c2124e8d880d308037b618953475ce258dc6",
+  "roles": {
+    "v2-scheduler": {
+      "image": "sha256:71c1d34dc040d1b116c969e9419932be9ddba57221eba4b6e50d361fa72af280",
+      "baseline": "sha256:c0f7948456f9007b506e4fb298dd7de508a2285a138f3f8aa42e613ff56ea4d2",
+      "hashes": {
+        "src/doxagent/event_library/compiler.py": "38f40b82081d7561b216c5ae0ade82dd09e2d4d0e5f725f924300ce9abf75595",
+        "src/doxagent/event_library/contracts.py": "d128bc3c0e1b186e356d36ccee5826b918656cedc8af0be17595dcec8d59571e",
+        "src/doxagent/event_library/delta_compiler.py": "d4221aa4d59c0f68dbfdef0e93250f4964853adb04b6a92d3c40c77e8b4e056e",
+        "src/doxagent/event_library/lifecycle.py": "5f5becfe95139003577f85704e5c4d7b349ca0a5dd0b27c7ac91298073f8a222",
+        "src/doxagent/event_library/repository.py": "dd75f32e31b8f4c908c8282954a6670f9690b5c41b0a92c316d0c268a1af495f",
+        "src/doxagent/event_library/validator.py": "596fdc659c834d422959d76eb95bc0bef3cfad78770fcf99bfac2782e4dea088",
+        "src/doxagent/persistent_runtime_v2/daily.py": "fb7a9b11f4f1eeae91e44f0a026a3902890f37781d8ae7e7c86bbc77413d62f6",
+        "src/doxagent/persistent_runtime_v2/event_branch.py": "cae9351d6bfb7607b4bc73fcaf2960f775d9341eca930ff86705c78288914100",
+        "src/doxagent/persistent_runtime_v2/journal.py": "c1d0c6e157edacff4ce691eedf6f25f942dd4c8f17ac726bd31c9f926a9c3469",
+        "src/doxagent/persistent_runtime_v2/maintenance.py": "7610df073557ea67aab8f15832f8d0d29bd61d4557773798ecdf19dabb14f1c2",
+        "src/doxagent/persistent_runtime_v2/normal_o2.py": "5a8102aa6634e4fb578743abd160d2e4114c2fc4c84c54623fce686117694491",
+        "src/doxagent/persistent_runtime_v2/o2_cleanup.py": "2d78454daf475088ef880a9d3c9751246661f6bbfecb65852edbbec3f2ee3016",
+        "src/doxagent/persistent_runtime_v2/o2_lifecycle.py": "1fde4417e5416c9fd7339b4db12cd36379251253d72d17ac689edc906afe1f40",
+        "src/doxagent/persistent_runtime_v2/repository.py": "ce7028a1102e4b57fa4ff66c35013e5a3c615dcc040ea184f8266ef5254f66fd",
+        "src/doxagent/persistent_runtime_v2/schema.py": "e201e9baeda3cb7fd3486429d83ea12adcaba7eb06887a553b62084cfb9df870",
+        "src/doxagent/persistent_runtime_v2/worker_receipts.py": "4a07b9161060d745b77c24b3e4daa503e340654f1800345e46ef1e1ed753dc79",
+        "src/doxagent/workflows/codex_event_library/remote_runner.py": "ab826abba28a8a66879dc5720c3f791c776565f80039598618ef0dd5af9d7f0e",
+        "src/doxagent/market_clock.py": "e9b4b6b818562d5cf9dac4916c6528ec05a79df9c090e8f9e991d7083d43b51b",
+        "src/doxagent/persistent_runtime_v2/calendar.py": "26c733c0ccf7efca651039912ce2f9530d230f3e603781592baf0a6d92f606e6",
+        "src/doxagent/persistent_runtime_v2/fact_periods.py": "1dcdf3f2dfb2fa045df448fdcc4cddaf6dae990e134d8822ff5a8c814caf97af"
+      }
+    },
+    "v2-initialization": {
+      "image": "sha256:f0fff8cdede96a85e319bfa2d1077ce217b779d38ba142fbb2f76e12f9d0badd",
+      "baseline": "sha256:c5c8bffcc00f56f8765a8ded9881b19bfe5b3da4ae25af3ca3365261be8ed029",
+      "hashes": {
+        "src/doxagent/event_library/compiler.py": "38f40b82081d7561b216c5ae0ade82dd09e2d4d0e5f725f924300ce9abf75595",
+        "src/doxagent/event_library/contracts.py": "d128bc3c0e1b186e356d36ccee5826b918656cedc8af0be17595dcec8d59571e",
+        "src/doxagent/event_library/delta_compiler.py": "d4221aa4d59c0f68dbfdef0e93250f4964853adb04b6a92d3c40c77e8b4e056e",
+        "src/doxagent/event_library/lifecycle.py": "5f5becfe95139003577f85704e5c4d7b349ca0a5dd0b27c7ac91298073f8a222",
+        "src/doxagent/event_library/repository.py": "dd75f32e31b8f4c908c8282954a6670f9690b5c41b0a92c316d0c268a1af495f",
+        "src/doxagent/event_library/validator.py": "596fdc659c834d422959d76eb95bc0bef3cfad78770fcf99bfac2782e4dea088",
+        "src/doxagent/persistent_runtime_v2/daily.py": "fb7a9b11f4f1eeae91e44f0a026a3902890f37781d8ae7e7c86bbc77413d62f6",
+        "src/doxagent/persistent_runtime_v2/event_branch.py": "cae9351d6bfb7607b4bc73fcaf2960f775d9341eca930ff86705c78288914100",
+        "src/doxagent/persistent_runtime_v2/journal.py": "c1d0c6e157edacff4ce691eedf6f25f942dd4c8f17ac726bd31c9f926a9c3469",
+        "src/doxagent/persistent_runtime_v2/maintenance.py": "7610df073557ea67aab8f15832f8d0d29bd61d4557773798ecdf19dabb14f1c2",
+        "src/doxagent/persistent_runtime_v2/normal_o2.py": "5a8102aa6634e4fb578743abd160d2e4114c2fc4c84c54623fce686117694491",
+        "src/doxagent/persistent_runtime_v2/o2_cleanup.py": "2d78454daf475088ef880a9d3c9751246661f6bbfecb65852edbbec3f2ee3016",
+        "src/doxagent/persistent_runtime_v2/o2_lifecycle.py": "1fde4417e5416c9fd7339b4db12cd36379251253d72d17ac689edc906afe1f40",
+        "src/doxagent/persistent_runtime_v2/repository.py": "ce7028a1102e4b57fa4ff66c35013e5a3c615dcc040ea184f8266ef5254f66fd",
+        "src/doxagent/persistent_runtime_v2/schema.py": "e201e9baeda3cb7fd3486429d83ea12adcaba7eb06887a553b62084cfb9df870",
+        "src/doxagent/persistent_runtime_v2/worker_receipts.py": "4a07b9161060d745b77c24b3e4daa503e340654f1800345e46ef1e1ed753dc79",
+        "src/doxagent/workflows/codex_event_library/remote_runner.py": "ab826abba28a8a66879dc5720c3f791c776565f80039598618ef0dd5af9d7f0e",
+        "src/doxagent/market_clock.py": "e9b4b6b818562d5cf9dac4916c6528ec05a79df9c090e8f9e991d7083d43b51b",
+        "src/doxagent/persistent_runtime_v2/calendar.py": "26c733c0ccf7efca651039912ce2f9530d230f3e603781592baf0a6d92f606e6",
+        "src/doxagent/persistent_runtime_v2/fact_periods.py": "1dcdf3f2dfb2fa045df448fdcc4cddaf6dae990e134d8822ff5a8c814caf97af"
+      }
+    },
+    "v2-transport-maintenance": {
+      "image": "sha256:fafa17154862da4cc04ccb0bbb06caa6b4e06164d401ec34bd5bb294ce2f798c",
+      "baseline": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+      "build_base": "sha256:c5c8bffcc00f56f8765a8ded9881b19bfe5b3da4ae25af3ca3365261be8ed029",
+      "hashes": {
+        "src/doxagent/event_library/compiler.py": "38f40b82081d7561b216c5ae0ade82dd09e2d4d0e5f725f924300ce9abf75595",
+        "src/doxagent/event_library/contracts.py": "d128bc3c0e1b186e356d36ccee5826b918656cedc8af0be17595dcec8d59571e",
+        "src/doxagent/event_library/delta_compiler.py": "d4221aa4d59c0f68dbfdef0e93250f4964853adb04b6a92d3c40c77e8b4e056e",
+        "src/doxagent/event_library/lifecycle.py": "5f5becfe95139003577f85704e5c4d7b349ca0a5dd0b27c7ac91298073f8a222",
+        "src/doxagent/event_library/repository.py": "dd75f32e31b8f4c908c8282954a6670f9690b5c41b0a92c316d0c268a1af495f",
+        "src/doxagent/event_library/validator.py": "596fdc659c834d422959d76eb95bc0bef3cfad78770fcf99bfac2782e4dea088",
+        "src/doxagent/persistent_runtime_v2/daily.py": "fb7a9b11f4f1eeae91e44f0a026a3902890f37781d8ae7e7c86bbc77413d62f6",
+        "src/doxagent/persistent_runtime_v2/event_branch.py": "cae9351d6bfb7607b4bc73fcaf2960f775d9341eca930ff86705c78288914100",
+        "src/doxagent/persistent_runtime_v2/journal.py": "c1d0c6e157edacff4ce691eedf6f25f942dd4c8f17ac726bd31c9f926a9c3469",
+        "src/doxagent/persistent_runtime_v2/maintenance.py": "7610df073557ea67aab8f15832f8d0d29bd61d4557773798ecdf19dabb14f1c2",
+        "src/doxagent/persistent_runtime_v2/normal_o2.py": "5a8102aa6634e4fb578743abd160d2e4114c2fc4c84c54623fce686117694491",
+        "src/doxagent/persistent_runtime_v2/o2_cleanup.py": "2d78454daf475088ef880a9d3c9751246661f6bbfecb65852edbbec3f2ee3016",
+        "src/doxagent/persistent_runtime_v2/o2_lifecycle.py": "1fde4417e5416c9fd7339b4db12cd36379251253d72d17ac689edc906afe1f40",
+        "src/doxagent/persistent_runtime_v2/repository.py": "ce7028a1102e4b57fa4ff66c35013e5a3c615dcc040ea184f8266ef5254f66fd",
+        "src/doxagent/persistent_runtime_v2/schema.py": "e201e9baeda3cb7fd3486429d83ea12adcaba7eb06887a553b62084cfb9df870",
+        "src/doxagent/persistent_runtime_v2/worker_receipts.py": "4a07b9161060d745b77c24b3e4daa503e340654f1800345e46ef1e1ed753dc79",
+        "src/doxagent/workflows/codex_event_library/remote_runner.py": "ab826abba28a8a66879dc5720c3f791c776565f80039598618ef0dd5af9d7f0e",
+        "src/doxagent/market_clock.py": "e9b4b6b818562d5cf9dac4916c6528ec05a79df9c090e8f9e991d7083d43b51b",
+        "src/doxagent/persistent_runtime_v2/calendar.py": "26c733c0ccf7efca651039912ce2f9530d230f3e603781592baf0a6d92f606e6",
+        "src/doxagent/persistent_runtime_v2/fact_periods.py": "1dcdf3f2dfb2fa045df448fdcc4cddaf6dae990e134d8822ff5a8c814caf97af"
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 日期：2026-12-07。产品代码提交：`ba1f18f59`（包含基础提交 `5fe54049b`），分支 `codex/o2-finite-lifecycle`，独立工作树 `C:/DoxO2Finite20261207`。基底 `624b833d2`。
 
-**工程开发和离线验收已完成；生产尚未部署、未执行清理、未调用付费模型。** 用户原工作区的 W3 修改、eval 删除、文档草稿和其他未跟踪内容均保留。本记录与生产发布验收分开。
+**2026-12-08 更新：已完成生产发布与一次性清理。** 联合发布代码 `5851c2124`，正式回执见 [生产发布记录](o2-runtime-production-release-and-acceptance-20261208.md)。历史清理未调用模型；下一次自然 Maintain 的模型、激活与 ACK 仍待实际周期验收。以下开发和发布前预检数据保留原时点含义。
 
 ## 1. 最终实现
 
@@ -77,7 +77,7 @@ python scripts/ops/o2_finite_cleanup.py --at <同一T0> --highwater <预览HWM> 
 - 每个 D# 只有一个归属：Fact.consumes_delta_ids，或 DUPLICATE_FACT（合法 Event/Fact 目标），或 DROP_INVALID（无目标）。不得输出 RETRY_PENDING；它由工程层处理。
 - 新 schema 不列 KEEP；旧初始化/旧冻结产物的 KEEP 仍能读取并归为 DROP，不因此修改初始化 Survey/Wave 的业务正文或预算。
 - 保持原 run/ticker/base/Delta 身份、Reference 决策/ledger、文件路径及返回口径；不得靠改 base、伪造 Reference 决策发布过期结果。
-- 工程已就绪；尚未收到新版日常 O2 提示词的确认路径/提交，因此**未进行联合发布、生产写入清理与自然周期性能验收**。没有新增业务待决策项。
+- 用户于 2026-12-08 明确要求发布并合入 main，现已执行生产发布与清理。生产资产仍有 KEEP 文本，由已验收的兼容导入统一转换 DROP；本轮未修改提示词业务正文。自然 Maintain 完整周期仍待实际运行，没有新增业务待决策项。
 
 ## 7. 回执入口
 
