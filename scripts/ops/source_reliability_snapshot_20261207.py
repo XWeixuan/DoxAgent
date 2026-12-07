@@ -18,7 +18,7 @@ def main():
         h=row.get('head_json') or {}
         if isinstance(h,str): h=json.loads(h)
         heads.append({'binding':row['binding_id'],'unit':row['unit'],
-            **{key:h.get(key) for key in ['status','last_attempt_at','last_success_at',
+            **{key:h.get(key) for key in ['status','last_attempt_at','last_success_at','last_capture_at',
                  'last_error_code','last_error_message','last_latency_ms','barrons_observation','http_timing','coverage_plan']}})
     with store.connect() as db:
         totals=[dict(row) for row in db.execute('''

@@ -23,5 +23,5 @@ print(json.dumps({'at':data['at'],'barrons':{'statuses':dict(Counter(h['status']
  'details':[{'binding':h['binding'],'status':h['status'],'attempt':h['last_attempt_at'],
    'latency_ms':h['last_latency_ms'],'route':(h.get('barrons_observation')or{}).get('route'),
    'browser':(h.get('barrons_observation')or{}).get('browser_attempted')} for h in bar]},
- 'failures':dict(Counter(h['binding'].split(':',1)[1] for h in data['heads'] if h['status']=='failed')),
+ 'failures':dict(Counter(h['binding'].split(':',1)[1] for h in data['heads'] if h['status'] in {'failed','partial'})),
  'totals':data['totals']}))
