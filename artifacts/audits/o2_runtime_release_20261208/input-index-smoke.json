@@ -1,0 +1,1 @@
+{"at": "2026-12-07T19:04:15.601877+00:00", "start": "2026-12-07T07:00:00+00:00", "end": "2026-12-08T07:00:00+00:00", "plan": [[3, 0, 0, "SEARCH runtime_v2_candidates USING INDEX runtime_o2_fresh (ticker=? AND maintenance_period_id=?)"]], "intc_expired_periods": 0, "intc_expired_retry": 0}

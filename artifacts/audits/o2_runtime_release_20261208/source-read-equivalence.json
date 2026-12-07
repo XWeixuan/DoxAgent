@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-07T19:09:59.783046+00:00",
+  "source_read_same": [
+    {
+      "case_id": "case_6121be5f0e6540f18854b55cd8436e7b",
+      "source_seconds": 2.3784170000000024,
+      "read_seconds": 2.3784170000000024
+    },
+    {
+      "case_id": "case_ee2ea14994e0433fa4cab9c8d75d695e",
+      "source_seconds": 3.1684659999999987,
+      "read_seconds": 3.1684659999999987
+    },
+    {
+      "case_id": "case_7d8913acc6e4460f9ff4eede160a2212",
+      "source_seconds": 2.7007830000000013,
+      "read_seconds": 2.7007830000000013
+    },
+    {
+      "case_id": "case_587d481671f642cb8f7e96f254e31c29",
+      "source_seconds": 2.6455529999999996,
+      "read_seconds": 2.6455529999999996
+    }
+  ],
+  "read_latency": {
+    "n": 9,
+    "p50": 2.4139729999999986,
+    "p95": 3.261507,
+    "max": 3.261507
+  },
+  "completed": 26,
+  "total": 26
+}
