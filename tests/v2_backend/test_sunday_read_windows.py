@@ -51,6 +51,16 @@ def test_holiday_monday_is_not_an_invented_market_session_and_saturday_stays_vis
     assert saturday["current"]["trading_days"] == ["2026-12-05"]
 
 
+def test_all_keeps_its_original_raw_range_and_does_not_count_future_monday():
+    now = datetime(2026, 12, 6, 23, tzinfo=UTC)
+    first = datetime(2026, 12, 4, 12, tzinfo=UTC)
+    window = PageCalendar().period("ALL", now, first_at=first, semantic=True)["current"]
+    assert window["start_at"] == "2026-12-04T12:00:00Z"
+    assert window["end_at"] == "2026-12-06T23:00:00Z"
+    assert window["trading_days"] == []
+    assert window["trading_day_count"] == 1
+
+
 def test_real_view_metrics_and_message_filter_share_sunday_alias_without_reprojection(tmp_path):
     store = ReadStore(tmp_path / "read.db")
     store.migrate()

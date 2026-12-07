@@ -126,7 +126,7 @@ class PageCalendar:
     def period(
         self, selected: str, now: datetime, *, first_at: datetime | None = None, semantic: bool = False
     ) -> dict[str, Any]:
-        day = self.display_day(semantic_day(now)) if semantic else semantic_day(now)
+        day = semantic_day(now)
         if not semantic:
             from doxagent.market_clock import MarketClock
             market = MarketClock(self.calendar)
@@ -153,6 +153,8 @@ class PageCalendar:
                 "comparison_applicable": False,
                 "comparison_reasons": ["NO_PREVIOUS_WINDOW"],
             }
+        if semantic:
+            day = self.display_day(day)
         if selected == "PREVIOUS_TRADING_DAY":
             current = self.previous(day)
         elif selected == "CURRENT_TRADING_DAY":

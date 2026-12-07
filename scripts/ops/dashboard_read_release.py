@@ -32,6 +32,7 @@ def main():
     parser.add_argument('action', choices=['build', 'deploy'])
     parser.add_argument('--commit', required=True)
     parser.add_argument('--archive', type=Path)
+    parser.add_argument('--component', action='append', choices=['v2-api', 'v2-web'])
     args = parser.parse_args()
     assert len(args.commit) == 40 and all(c in '0123456789abcdef' for c in args.commit)
     spec = importlib.util.spec_from_file_location('live_owner', ROOT / 'storage_release.py')
@@ -53,7 +54,7 @@ def main():
             config = json.loads((ROOT / 'compose.current.json').read_text())
             manifest = dict(commit=args.commit, compose_command=state['compose_base_command'],
                             components={}, baselines={}, hashes={}, before=inventory())
-            for role in ('v2-api', 'v2-web'):
+            for role in args.component or ('v2-api', 'v2-web'):
                 name = 'doxagent-v2-' + role + '-1'
                 info = json.loads(output(['docker', 'inspect', name]))[0]
                 assert info['Image'] == state['components'][role]['current']['image']
