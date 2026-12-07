@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="11" time="14.472" timestamp="2026-12-07T23:33:14.235639+08:00" hostname="DESKTOP-BQ2H2TD"><testcase classname="tests.test_event_library_foundation" name="test_workflow_runner_uses_explicit_ids_and_noops_without_eligible_documents" time="0.002"><failure message="RuntimeError: CDECR document processing failed without usable output">tests\test_event_library_foundation.py:193: in test_workflow_runner_uses_explicit_ids_and_noops_without_eligible_documents
+    result = runner.run(["m2", "m1", "m2"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\src\doxagent\cdecr_integration\workflow_runner.py:101: in run
+    raise RuntimeError("CDECR document processing failed without usable output")
+E   RuntimeError: CDECR document processing failed without usable output</failure></testcase><testcase classname="tests.test_event_library_time_reference_repair" name="test_broad_event_same_fact_and_candidate_priority_are_hard_errors" time="0.149"><failure message="AssertionError: assert 'FACT_SAME_WITH_BROAD_EVENT' in {'DATE_CANDIDATE_SELECTION_DIFFERENCE'}">tests\test_event_library_time_reference_repair.py:327: in test_broad_event_same_fact_and_candidate_priority_are_hard_errors
+    assert "FACT_SAME_WITH_BROAD_EVENT" in codes
+E   AssertionError: assert 'FACT_SAME_WITH_BROAD_EVENT' in {'DATE_CANDIDATE_SELECTION_DIFFERENCE'}</failure></testcase><testcase classname="tests.test_event_library_time_reference_repair" name="test_time_error_codes_are_stable_for_missing_future_and_subject_leak" time="0.143"><failure message="AssertionError: assert 'FACT_OCCURRENCE_MISSING' in set()">tests\test_event_library_time_reference_repair.py:383: in test_time_error_codes_are_stable_for_missing_future_and_subject_leak
+    assert "FACT_OCCURRENCE_MISSING" in missing_codes
+E   AssertionError: assert 'FACT_OCCURRENCE_MISSING' in set()</failure></testcase><testcase classname="tests.test_event_library_time_reference_repair" name="test_supersession_requires_both_sides_and_normalizes_target_reason" time="0.128"><failure message="AssertionError: assert 'SUPERSESSION_REVIEW_PAIR_MISSING' in set()">tests\test_event_library_time_reference_repair.py:592: in test_supersession_requires_both_sides_and_normalizes_target_reason
+    assert "SUPERSESSION_REVIEW_PAIR_MISSING" in {item.code for item in missing.issues}
+E   AssertionError: assert 'SUPERSESSION_REVIEW_PAIR_MISSING' in set()</failure></testcase><testcase classname="tests.test_event_library_incremental_consumers" name="test_document2_injects_full_reference_payload_once_per_shell_thread" time="0.001"><failure message="AssertionError: assert 'payload' not in {'as_of': '2026-08-24T00:00:00Z', 'metadata': {'read_only': True, 'sha256': 'abc', 'version': 2}, 'payload': {'events': [{'event_id': 'E1'}], 'ticker': 'MU', 'version': 2}, 'source_run_id': 'event-library:MU:v2', ...}">tests\test_event_library_incremental_consumers.py:161: in test_document2_injects_full_reference_payload_once_per_shell_thread
+    assert "payload" not in later
+E   AssertionError: assert 'payload' not in {'as_of': '2026-08-24T00:00:00Z', 'metadata': {'read_only': True, 'sha256': 'abc', 'version': 2}, 'payload': {'events': [{'event_id': 'E1'}], 'ticker': 'MU', 'version': 2}, 'source_run_id': 'event-library:MU:v2', ...}</failure></testcase><testcase classname="tests.test_maintenance_local_degradation" name="test_provisional_reader_is_same_case_day_regardless_of_visibility[None]" time="0.378"><failure message="assert []">tests\test_maintenance_local_degradation.py:165: in test_provisional_reader_is_same_case_day_regardless_of_visibility
+    assert values
+E   assert []</failure></testcase><testcase classname="tests.test_maintenance_local_degradation" name="test_provisional_reader_is_same_case_day_regardless_of_visibility[2026-09-01]" time="0.379"><failure message="assert []">tests\test_maintenance_local_degradation.py:165: in test_provisional_reader_is_same_case_day_regardless_of_visibility
+    assert values
+E   assert []</failure></testcase><testcase classname="tests.test_maintenance_local_degradation" name="test_provisional_reader_is_same_case_day_regardless_of_visibility[2026-09-08]" time="0.347"><failure message="assert []">tests\test_maintenance_local_degradation.py:165: in test_provisional_reader_is_same_case_day_regardless_of_visibility
+    assert values
+E   assert []</failure></testcase><testcase classname="tests.test_maintenance_local_degradation" name="test_provisional_reader_is_same_case_day_regardless_of_visibility[2026-12-01]" time="0.362"><failure message="assert []">tests\test_maintenance_local_degradation.py:165: in test_provisional_reader_is_same_case_day_regardless_of_visibility
+    assert values
+E   assert []</failure></testcase><testcase classname="tests.test_maintenance_local_degradation" name="test_sweep_takes_next_slot_then_realtime_resumes[False]" time="5.252"><failure message="AssertionError: assert ['sweep', 'realtime'] == ['sweep']&#10;  &#10;  Left contains one more item: 'realtime'&#10;  Use -v to get more diff">tests\test_maintenance_local_degradation.py:230: in test_sweep_takes_next_slot_then_realtime_resumes
+    assert calls == ["sweep"]
+E   AssertionError: assert ['sweep', 'realtime'] == ['sweep']
+E     
+E     Left contains one more item: 'realtime'
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_maintenance_local_degradation" name="test_sweep_takes_next_slot_then_realtime_resumes[True]" time="5.056"><failure message="AssertionError: assert not ['realtime']">tests\test_maintenance_local_degradation.py:225: in test_sweep_takes_next_slot_then_realtime_resumes
+    assert not calls  # Existing realtime request is not cancelled.
+    ^^^^^^^^^^^^^^^^
+E   AssertionError: assert not ['realtime']</failure></testcase></testsuite></testsuites>

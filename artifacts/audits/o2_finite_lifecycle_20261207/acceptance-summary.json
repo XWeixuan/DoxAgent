@@ -1,0 +1,58 @@
+{
+  "code_commit": "ba1f18f59e3e54cc674bee68711385d8646d54be",
+  "baseline_commit": "624b833d2",
+  "runs": [
+    {
+      "file": "o2-finite-acceptance.xml",
+      "tests": 208,
+      "failures": 11,
+      "errors": 0,
+      "seconds": 108.442,
+      "failed_nodes": [
+        "tests.test_event_library_foundation::test_workflow_runner_uses_explicit_ids_and_noops_without_eligible_documents",
+        "tests.test_event_library_time_reference_repair::test_broad_event_same_fact_and_candidate_priority_are_hard_errors",
+        "tests.test_event_library_time_reference_repair::test_time_error_codes_are_stable_for_missing_future_and_subject_leak",
+        "tests.test_event_library_time_reference_repair::test_supersession_requires_both_sides_and_normalizes_target_reason",
+        "tests.test_event_library_incremental_consumers::test_document2_injects_full_reference_payload_once_per_shell_thread",
+        "tests.test_maintenance_local_degradation::test_provisional_reader_is_same_case_day_regardless_of_visibility[None]",
+        "tests.test_maintenance_local_degradation::test_provisional_reader_is_same_case_day_regardless_of_visibility[2026-09-01]",
+        "tests.test_maintenance_local_degradation::test_provisional_reader_is_same_case_day_regardless_of_visibility[2026-09-08]",
+        "tests.test_maintenance_local_degradation::test_provisional_reader_is_same_case_day_regardless_of_visibility[2026-12-01]",
+        "tests.test_maintenance_local_degradation::test_sweep_takes_next_slot_then_realtime_resumes[False]",
+        "tests.test_maintenance_local_degradation::test_sweep_takes_next_slot_then_realtime_resumes[True]"
+      ]
+    },
+    {
+      "file": "o2-finite-final-acceptance.xml",
+      "tests": 71,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 34.827,
+      "failed_nodes": []
+    },
+    {
+      "file": "o2-finite-baseline-failures.xml",
+      "tests": 11,
+      "failures": 11,
+      "errors": 0,
+      "seconds": 14.472,
+      "failed_nodes": [
+        "tests.test_event_library_foundation::test_workflow_runner_uses_explicit_ids_and_noops_without_eligible_documents",
+        "tests.test_event_library_time_reference_repair::test_broad_event_same_fact_and_candidate_priority_are_hard_errors",
+        "tests.test_event_library_time_reference_repair::test_time_error_codes_are_stable_for_missing_future_and_subject_leak",
+        "tests.test_event_library_time_reference_repair::test_supersession_requires_both_sides_and_normalizes_target_reason",
+        "tests.test_event_library_incremental_consumers::test_document2_injects_full_reference_payload_once_per_shell_thread",
+        "tests.test_maintenance_local_degradation::test_provisional_reader_is_same_case_day_regardless_of_visibility[None]",
+        "tests.test_maintenance_local_degradation::test_provisional_reader_is_same_case_day_regardless_of_visibility[2026-09-01]",
+        "tests.test_maintenance_local_degradation::test_provisional_reader_is_same_case_day_regardless_of_visibility[2026-09-08]",
+        "tests.test_maintenance_local_degradation::test_provisional_reader_is_same_case_day_regardless_of_visibility[2026-12-01]",
+        "tests.test_maintenance_local_degradation::test_sweep_takes_next_slot_then_realtime_resumes[False]",
+        "tests.test_maintenance_local_degradation::test_sweep_takes_next_slot_then_realtime_resumes[True]"
+      ]
+    }
+  ],
+  "baseline_failures_match": true,
+  "paid_model_calls": 0,
+  "production_writes": 0,
+  "production_deployed": false
+}

@@ -1,0 +1,10 @@
+{
+  "history_rows": 65424,
+  "selected_rows": 1,
+  "freeze_ms": 22.274,
+  "environment": "Windows local SQLite; not production latency",
+  "plan": [
+    "SEARCH runtime_v2_candidates USING INDEX runtime_o2_fresh (ticker=? AND maintenance_period_id=?)"
+  ],
+  "paid_model_calls": 0
+}
