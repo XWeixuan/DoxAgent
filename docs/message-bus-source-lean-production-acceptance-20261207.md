@@ -1,6 +1,6 @@
 # 消息总线与消息源精益优化：生产发布与验收
 
-状态：业务代码已发布，存量逻辑迁移完成；Bus 物理压缩及最终版本同步仍在收尾，本文尚非最终完成回执。
+状态：业务代码已发布，存量迁移、历史逻辑退出及 Acquisition/Bus 物理回收完成，恢复检查通过；最终 main/origin 版本同步等待双方已验收基底收口。
 
 依据：[批准方案](message-bus-source-global-lean-execution-plan-20261207.md)；[开发交接](message-bus-source-lean-development-handoff-20261207.md)。证据目录：`artifacts/production/message_bus_lean_20261207/`。
 
@@ -23,7 +23,7 @@
 | 紧凑分发 | 74,101 篇文章范围内转换 606,551 个目标，游标到达末尾；正式 refs、活动 claim 与原文章×Ticker 身份保留 |
 | Read 负投影 | 599,649 个旧负头全部退出；已有 View/Pin 的 preimage 依原 MVCC/GC 边界保留 |
 | Acquisition 物理回收 | 19,956,916,224 → 23,162,880 字节；复制、校验及交接约 1.912 秒，根盘可用空间约 18 → 37 GiB |
-| Bus 物理回收 | 首次标准复制在 quick_check 超过 300 秒预算，目标未激活，原库未替换，服务已恢复；待独立窗口复验 |
+| Bus 物理回收 | 独立窗口完成 14,297,309,184 → 12,615,020,544 字节；复制约 132 秒、含完整校验及交接共 646.27 秒，WAL 保留 |
 
 Acquisition 按方案 §10.2 冻结全部实际句柄后只复制 schema 3 必要活表，分块读取、逐表核对完整行及 rowid 摘要，保留原输入、目标、时钟、缓存、统计和 `user_version`。旧证明不进入新文件，避免数百万次删除放大。文件交接复用原阶段回执及异常恢复，不引入在线影子库、脏键队列或新 Writer。
 
@@ -43,7 +43,7 @@ BODY 仍采用 B=90 秒累计执行、Tmax=180 秒原任务墙钟，不因重领
 
 隔离回查以原 Runtime rowid 锚点为起点，有界读取后续全部 32 个 Case、51 个任务，均未截断。隔离阶段无新增 Case；恢复后才出现新任务（首批 updated_at 为 22:17:12Z），首个新 Case created_at 为 23:27:10Z。不能仅凭 Read consumer lease 推断 Runtime 隔离。后续 W3 配套恢复及自然 Case 验收由并行任务负责。
 
-X 按已明确授权做过必要的受控断开及原配置恢复，生产状态确认 CONNECTED、HTTP 200、同账号集合。旧版本无断线回补，维护窗口不宣称零漏稿。HTTP/分页类来源保留原 checkpoint 与 Adapter 恢复合同，未采用全局“一次补完”。
+X 按已明确授权做过必要的受控断开及原配置恢复；最终 01:10:20Z 重连，01:12:20Z 确认 CONNECTED、HTTP 200、26 个原账号及新 keepalive。此时收到新帖子为 0，不把连通性当作帖子覆盖率证明。旧版本无断线回补，维护窗口不宣称零漏稿。HTTP/分页类来源保留原 checkpoint 与 Adapter 恢复合同，未采用全局“一次补完”。
 
 ## 性能证据及限制
 
@@ -62,12 +62,20 @@ X 按已明确授权做过必要的受控断开及原配置恢复，生产状态
 - Site Recovery 标识实际在 JSON：改用 identity 主键及 JSON recovery_id 核实，维护循环已恢复；真实 Registry DDL、恢复及生命周期组合 63 项通过。
 - 旧 Collector 索引维护只在旧表存在时执行；迁移后不允许不兼容旧二进制前进或自动回退。
 - 新文件保留原 journal_mode，并记录复制/中止实际耗时；7 项物理维护回归及生产引擎小库验证通过。
-- 发布兼容性核验只选准确的生产容器名，避免其他 Compose 项目同名 service 标签干扰。最新去重开发/生产修正回归为 469 通过、1 项 Windows 平台跳过、0 失败；最后一次迁移与 Owner 组合 114 项通过。
+- 发布兼容性核验只选准确的生产容器名，避免其他 Compose 项目同名 service 标签干扰。最新去重开发/生产修正回归为 471 通过、1 项 Windows 无符号链接权限跳过、0 失败；与当前已发布 91acf15b7 整合后，最后一次迁移/StorageLane/Owner/Scheduler 组合 116 项通过。
 
-## 当前边界与待收口
+## 恢复结果、已知边界与版本收口
 
 最新 Site 有界检查无逾期未退出临时现场，2 个现存 Challenge 均在原 24 小时期限内；旧 CHALLENGE/LOGIN/RECOVERY 已退出活动管理。最近 10 分钟 Bus/Collector/BODY 未见 Traceback、锁错误或缺列错误。Site 的异常尾部为 Barrons feed HTTP 403，部分路由失败、其他路由仍正常取回；不能以服务 healthy 或无维护 SQL 错误冒称全部站点访问正常。原列表请求及来源策略未在本轮更改，此类上游访问失败单列观察，不扩大为订阅/频率治理。
 
 原 IBKR 数据源不可用已在切换前状态证实；Gateway 升级和人工认证由并行项目处理。Corporate IR 等既有来源失败不冒认为优化成功，也不借本轮改变频率或故障策略。Scheduler 原有 30 项未补偿维护失败在基线已存在，不把成功 tick 解释为全系统零故障。
 
-Read 现有较大历史及有效 Pin 不强制删除；是否物理重写依据逻辑 GC 后可返还空间与维护影响，不能为少量空页重写整个约 30 GB 文件。Read 后续普通 GC 已释放约 4.8% 页（约 1.43 GB），空页可复用；在尚有约 37 GiB 可用空间时，不为此追加一次约 30 GB 全文件重写。Bus 剩余物理退出、最终只读稳定样本、并行发布后的版本核对、main/origin 同步及最终回执仍待完成。
+Read 现有较大历史及有效 Pin 不强制删除；是否物理重写依据逻辑 GC 后可返还空间与维护影响，不能为少量空页重写整个约 30 GB 文件。Read 后续普通 GC 已释放约 4.8% 页（约 1.43 GB），空页可复用；在尚有约 37 GiB 可用空间时，不为此追加一次约 30 GB 全文件重写。Bus 本轮不引入在线影子库，已在独立窗口完成标准紧凑复制和完整 quick_check；Read 保留同一 serving generation，未换文件，现存 View/Cursor/Pin 不受物理迁移影响。最终版本同步待双方已验收 hash 和 Git 交接，期间不再重启共享角色。
+
+
+Bus 回收由当前正式 `/var/lib/doxagent/releases/storage_release.py` 协作排空；Worker、Executor、Gateway 未停起，原容器 ID/镜像/重启策略保留，Scheduler 恢复 `unless-stopped`。初始化按并行项目的原暂停状态保持停止，ASTS 由其原任务恢复，本任务不代替启动。Projector 既有自动恢复暂停标记已移除。回收后 schema 3、临时控制 revision 14 DISABLED/已应用、采集未 ACK=0，API/Collector healthy，磁盘可用约 41.9 GB（39.0 GiB）。
+
+首次 300 秒尝试在校验超窗后安全中止，未换库。独立窗口前两次封口发现维护脚本自身读句柄：Python SQLite 上下文不自动 close，已对临时 BODY 排空检查显式 closing；均在复制前退出并恢复原容器。最终通过全部 Bus/WAL/SHM 句柄检查后完成 646 秒操作；这两次拦截不归因于其他线程或业务代码。
+
+
+恢复后 01:15Z 再取 15 分钟有界窗口（含维护末段）：38 篇、9 来源，35 个目标 PUBLISHED，未 ACK=0；初始 FULL/SHORT_FULL 18 篇、UNAVAILABLE 19 篇、1 篇正常在途。Digitimes 同一恢复批次 10 篇均未得全文，9 篇 `site_budget_deferred`、1 篇明确 `TMAX`，实际执行仅约 3–8 秒，主要在准入等待。没有将这一批次隐去或把所有失败叫作网站错误。定向复核：维护前相同来源最近 4 条均 `subscription_required`；当前调度无 stalled/残留 BODY 占位，单篇原路浏览器访问零排队、15.05 秒真实网络/浏览器执行，结果 `AUTH_REQUIRED/subscription_required`。因此未证明新期限令原本可获取 FULL 的来源归零，不调整预算、身份、策略或恢复历史补全；正常负载下的首次成功率仍应按来源持续观察。该隔离访问不写 Bus、不发布、不触发 Runtime。证据见 `digitimes-budget-trace.json`、`site-body-admission-diag.json`、`digitimes-isolated-access.txt`。
