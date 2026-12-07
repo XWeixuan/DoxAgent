@@ -50,6 +50,8 @@ Bus维护完成后09:09:50–09:17:38的19条有效W3，p50=8.2163秒、p95=23.7
 
 最终镜像09:25:44–09:35:50已完成4条有效自然W3：SNOW 4.0038、MU 5.1023、ALM 1.4134、MU 3.0798秒，p50=3.5418秒、p95=5.1023秒。同期5条无有效W3的Case保留空值，不按0计入。此窗口达到用户基线，但样本数有限，不能宣称全天p95或批量恢复也已达标。可重复只读采样脚本`final_runtime_acceptance.py`及`final-runtime-acceptance.json`不发模型请求或交易订单。
 
+09:47:25只读复核：同一最终镜像窗口已有11条有效自然W3，p50=3.6815秒、p95=5.1023秒，达到p50<5/p95<10秒。完整追加快照`final-runtime-latest.json`保留全部Case及空值，未缩窄原起点或删除慢值；这仍是约22分钟短窗。09:42:01检查无QUEUED/RUNNING Worker Job、无PENDING/RUNNING Runtime Task，最近30条Case均已结束，没有已发现的旧巨量Provisional待执行/重试残留；见`expired-fact-no-old-work.json`。`final-role-status.json`同时确认26 ticker均REALTIME、无未结attempt，Worker/Executor和初始化角色均运行。
+
 最终事实审计26 ticker，65,346条PENDING只有371条进入有效模型窗口；仍未改写旧事实状态。API healthz/readyz均200，read/stream/control池全部READY、waiting=0。正式Owner现已在停止Worker/Scheduler前校验Native能力、SDK版本和CLI/host实际哈希，防止再次带入旧配对。
 
 代码与功能回归：过期过滤/边界/轻量/核心仓储116通过；W3冻结证据和休市/轻量组合86通过；活动恢复/协作发布/调度组合41通过。集合有重叠，不累加成独立测试数。新增测试覆盖过期历史在解码前被排除、旧D+2不续命、周五/周日/ET02交接、有效跨周期事实保留、W1唯一冻结、W3证据沿用以及查询实际命中活动部分索引。
