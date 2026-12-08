@@ -9,18 +9,23 @@ from doxagent.content_enrichment.quality import inspect_html
 async def fetch(page, url, *, budget_ms, max_bytes):
     if urlsplit(page.url).netloc != urlsplit(url).netloc:
         raise ValueError("listing_origin_mismatch")
-    return await page.evaluate(
-        """async ({url,budget,maxBytes}) => {
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),budget);
-      try {
-        const r=await fetch(url,{credentials:'include',cache:'no-cache',signal:controller.signal});
-        const text=await r.text();
-        if(new TextEncoder().encode(text).length>maxBytes)throw new Error('response_too_large');
-        return {status:r.status,url:r.url,headers:Object.fromEntries(r.headers),text};
-      } finally {clearTimeout(timer);}
-    }""",
-        {"url": url, "budget": budget_ms, "maxBytes": max_bytes},
-    )
+    try:
+        return await page.evaluate(
+            """async ({url,budget,maxBytes}) => {
+          const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),budget);
+          try {
+            const r=await fetch(url,{credentials:'include',cache:'no-cache',signal:controller.signal});
+            const text=await r.text();
+            if(new TextEncoder().encode(text).length>maxBytes)throw new Error('response_too_large');
+            return {status:r.status,url:r.url,headers:Object.fromEntries(r.headers),text};
+          } finally {clearTimeout(timer);}
+        }""",
+            {"url": url, "budget": budget_ms, "maxBytes": max_bytes},
+        )
+    except Exception:
+        # Origin fetch is optional. Keep the same visit/deadline and use the
+        # existing normal navigation path; cancellation still propagates.
+        return None
 
 
 def valid_market(html, url, site, ticker):

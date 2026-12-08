@@ -190,3 +190,23 @@ def test_optional_diagnostic_deadline_cannot_block_business(monkeypatch):
     from doxagent.message_bus_v2.storage_lane import acceptance_active
     monkeypatch.setenv('DOXAGENT_SOURCE_ACCEPTANCE_UNTIL','invalid')
     assert acceptance_active() is False
+
+
+async def test_optional_origin_fetch_failure_allows_normal_navigation():
+    from doxagent.site_strategy.origin_listing import fetch
+    class Page:
+        url = 'https://example.test/old-list'
+        async def evaluate(self, *args):
+            raise RuntimeError('temporary browser fetch failure')
+    assert await fetch(Page(), 'https://example.test/new-list', budget_ms=50, max_bytes=100) is None
+
+
+async def test_optional_origin_fetch_does_not_swallow_cancellation():
+    from doxagent.site_strategy.origin_listing import fetch
+    class Page:
+        url = 'https://example.test/old-list'
+        async def evaluate(self, *args):
+            raise asyncio.CancelledError
+    import pytest
+    with pytest.raises(asyncio.CancelledError):
+        await fetch(Page(), 'https://example.test/new-list', budget_ms=50, max_bytes=100)

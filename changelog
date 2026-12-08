@@ -3936,3 +3936,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-09 ENTRY盘口门槛调整：按用户授权将盘前/盘后/夜盘首次下单前的相对价差上限从严格小于3%改为严格小于5%；30秒观察、有效双侧报价、通过后不重复准入、LMT±0.5%、三次ENTRY及EXIT规则保持。更新5%边界、3%/4%通过、无效报价及三盘外时段执行回归；沿原发布owner只更新Executor strategy.py，保留其他线上修复，不重放历史意图或发送测试订单。
 
 2026-12-09 消息源真实验收补修：Collector的Work健康deferred不再传入旧规划PollState枚举，保留延期时间、游标及原健康状态，修复配置刷新反复失败；Collector/并行OR定向32项通过，不清空业务状态。
+
+2026-12-09 真实验收补修：可选浏览器origin-fetch异常与无效返回统一进入原有正常导航路径，沿用同一次访问预算、身份和文档校验；取消不被吞掉，避免复用页失败直接放大为外层整次重试。Site/执行效率/并行OR回归40项通过、1项跳过。

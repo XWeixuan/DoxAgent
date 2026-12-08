@@ -1595,8 +1595,11 @@ class SiteAccessRuntime:
                             budget_ms=max(1, min(8000, int((deadline - time.monotonic()) * 1000))),
                             max_bytes=request.max_response_bytes,
                         )
+                        if fetched is None:
+                            command_timings['origin_fetch_failed'] = 1
                         if (
-                            fetched["status"] == 200
+                            fetched is not None
+                            and fetched["status"] == 200
                             and urlsplit(fetched['url']).netloc == urlsplit(request.url).netloc
                             and (resolved.site_id in {'investorshub','investing'} or fetched['url'] == request.url)
                             and not inspect_html(
