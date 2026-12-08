@@ -45,7 +45,9 @@ class SiteBudget:
             site_max_concurrency=self.max_concurrency,
             site_min_interval_ms=int(self.min_interval_seconds * 1000),
             identity_max_concurrency=self.max_concurrency, identity_min_interval_ms=0,
-            timeout_seconds=timeout_seconds, task_key=task_key, ready_since=ready_since)
+            # Public HTTP waits on its live coroutine; browser-only short
+            # admission deferral must not turn HTTP contention into requeues.
+            timeout_seconds=timeout_seconds, ready_since=ready_since)
 
 
 class SiteBudgetManager:
@@ -78,8 +80,6 @@ class _JointWaiter:
     aging_seconds: float = 5.0
     task_key: str | None = None
     ready_since: float = 0
-    expires_at: float = 0
-    attached: bool = True
     work_class: str = "foreground"
     work_age_seconds: float = 0
     due_at: float = float('inf')
@@ -120,7 +120,6 @@ class JointBudget:
         self._body_active = 0
         self._body_streak = 0
         self._running: dict[int, tuple[float, str, str]] = {}
-        self._body_claims: dict[str, _JointWaiter] = {}
         self._background_active=0
         self._last_background=0.0
         self._identity_body: dict[str, int] = {}
@@ -133,18 +132,10 @@ class JointBudget:
     def _drop_claim(self, waiter):
         if waiter in self._waiters:
             self._waiters.remove(waiter)
-        if waiter.task_key and self._body_claims.get(waiter.task_key) is waiter:
-            self._body_claims.pop(waiter.task_key, None)
 
     def forget_identity(self, identity_id):
-        for waiter in list(self._body_claims.values()):
-            if waiter.identity_id == identity_id:
-                self._drop_claim(waiter)
-
-    def _expire_claims(self, now):
-        for waiter in list(self._body_claims.values()):
-            if not waiter.attached and waiter.expires_at <= now:
-                self._drop_claim(waiter)
+        # No detached claims survive requests. Active waiters own their cleanup.
+        pass
 
     @staticmethod
     def combined_interval_ms(configured, members):
@@ -273,31 +264,17 @@ class JointBudget:
                 async with self._condition:
                     self._sequence += 1
                     now = time.monotonic()
-                    self._expire_claims(now)
-                    waiter = self._body_claims.get(task_key) if purpose is SitePurpose.BODY and task_key else None
-                    if waiter is None:
-                        waiter = _JointWaiter(site_key, identity_id, purpose, self._sequence,
-                            now, site_max_concurrency, identity_max_concurrency,
-                            aging_seconds=min(1.0, max(.1, timeout_seconds / 2)),
-                            work_class=work_class, work_age_seconds=work_age_seconds,
-                            due_at=datetime.fromisoformat(due_at).timestamp() if due_at else float('inf'),
-                            task_key=task_key,
-                            ready_since=datetime.fromisoformat(ready_since).timestamp() if ready_since else time.time()-work_age_seconds)
-                        self._waiters.append(waiter)
-                        if purpose is SitePurpose.BODY and task_key:
-                            # A new input generation invalidates its predecessor's soft claim.
-                            family = task_key.split(":", 1)[0]
-                            for key, old in list(self._body_claims.items()):
-                                if key != task_key and key.split(":", 1)[0] == family:
-                                    self._drop_claim(old)
-                            self._body_claims[task_key] = waiter
-                    waiter.site_key, waiter.identity_id = site_key, identity_id
-                    waiter.site_limit, waiter.identity_limit = site_max_concurrency, identity_max_concurrency
-                    waiter.attached = True
-                    waiter.expires_at = now + 3
+                    waiter = _JointWaiter(site_key, identity_id, purpose, self._sequence,
+                        now, site_max_concurrency, identity_max_concurrency,
+                        aging_seconds=min(1.0, max(.1, timeout_seconds / 2)),
+                        work_class=work_class, work_age_seconds=work_age_seconds,
+                        due_at=datetime.fromisoformat(due_at).timestamp() if due_at else float('inf'),
+                        task_key=task_key,
+                        ready_since=datetime.fromisoformat(ready_since).timestamp() if ready_since else time.time()-work_age_seconds)
+                    self._waiters.append(waiter)
+                    admission_until = now + max(.001, min(2.0, timeout_seconds-.02))
                     while True:
                         now = time.monotonic()
-                        self._expire_claims(now)
                         # Only ready work competes for priority. A busy Identity must
                         # not block unrelated sites with their own free browser.
                         eligible = [
@@ -307,21 +284,14 @@ class JointBudget:
                             and self._active + self.pending_physical() < self.max_concurrency
                             and (item.purpose is not SitePurpose.BODY or self._body_active < (
                                 self.max_concurrency if self.body_borrow else self.body_max_concurrency))
+                            and (item.work_class not in {"backfill","recheck"} or self._background_active < 2)
                             and self._identity_active.get(item.identity_id, 0) < item.identity_limit
                             and self._site_next.get(item.site_key, 0.0) <= now
                             and self._identity_next.get(item.identity_id, 0.0) <= now
                         ]
-                        # A detached soft claim has no executing coroutine. It
-                        # may retain BODY order on its own identity, but must
-                        # never win the global permit and leave every slot idle.
-                        detached = {}
-                        for item in eligible:
-                            if not item.attached and item.purpose is SitePurpose.BODY:
-                                rank = item.rank(now)
-                                detached[item.identity_id] = min(rank, detached.get(item.identity_id, rank))
-                        eligible = [item for item in eligible if item.attached and (
-                            item.purpose is not SitePurpose.BODY or item.identity_id not in detached
-                            or item.rank(now) < detached[item.identity_id])]
+                        if self.body_borrow and self._body_active >= self.body_max_concurrency and any(
+                            item.purpose is not SitePurpose.BODY for item in eligible):
+                            eligible = [item for item in eligible if item.purpose is not SitePurpose.BODY]
                         best = min(eligible, key=lambda item: item.rank(now)) if eligible else None
                         crawlers = [w for w in eligible if w.purpose is SitePurpose.CRAWLER
                                     and now-w.enqueued_at >= w.aging_seconds]
@@ -366,20 +336,14 @@ class JointBudget:
                             acquired = True
                             executing_at = time.monotonic()
                             break
-                        if purpose is SitePurpose.BODY and task_key:
+                        if purpose is SitePurpose.BODY and task_key and now >= admission_until:
                             pacing = max(self._site_next.get(site_key, now), self._identity_next.get(identity_id, now))
-                            releases = [at for at, site, identity in self._running.values()
-                                        if site == site_key or identity == identity_id or self._active >= self.max_concurrency]
-                            expected = min(releases, default=now+.25)
-                            delay = max(pacing, expected)-now
-                            if self._running and delay < .25:
-                                delay = 1.0  # An underestimated in-flight duration must never busy-spin.
-                            raise AdmissionDeferred(max(.1, min(2.0, delay)))
+                            raise AdmissionDeferred(max(.1, min(2.0, pacing-now if pacing>now else 1.0)))
                         try:
                             # Keep the condition wait and cancellation in this task;
                             # wait_for creates a child that also reacquires the lock.
                             async with asyncio.timeout(
-                                max(0.01, min(delay, 1.0)) if delay > 0 else 1.0
+                                max(.01, min(max(.01, admission_until-now) if purpose is SitePurpose.BODY and task_key else 1.0, delay if delay>0 else 1.0))
                             ):
                                 await self._condition.wait()
                         except TimeoutError:
@@ -389,14 +353,14 @@ class JointBudget:
                 yield max(0, int((time.monotonic() - started) * 1000))
             finally:
                 BROWSER_ADMITTED.reset(token)
+        except TimeoutError:
+            if waiter is not None and not acquired and purpose is SitePurpose.BODY and task_key:
+                raise AdmissionDeferred(1.0) from None
+            raise
         finally:
             async with self._condition:
                 if waiter is not None and waiter in self._waiters:
-                    if purpose is SitePurpose.BODY and task_key and not acquired:
-                        waiter.attached = False
-                        waiter.expires_at = time.monotonic()+3
-                    else:
-                        self._drop_claim(waiter)
+                    self._drop_claim(waiter)
                 if acquired:
                     self._running.pop(waiter.sequence, None)
                     elapsed = time.monotonic() - executing_at

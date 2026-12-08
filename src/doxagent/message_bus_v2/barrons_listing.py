@@ -6,13 +6,14 @@ from urllib.parse import quote
 
 from .barrons_sources import CHANNELS, render_news_feeds
 from .http_routes import HTTP_EGRESSES
+from .execution_capacity import ENABLED, sized
 from .schema import PollResult, AcquisitionFailure, sha256_text, utc_now
 
 
 def ordered_routes(ticker, routes):
     """Membership changes in other tickers never move this ticker's exit."""
-    if len(routes) not in (2, 3) or len(set(routes)) != len(routes) or any(r not in HTTP_EGRESSES for r in routes):
-        raise ValueError('Barrons requires two or three distinct approved exits')
+    if len(routes) not in (2, 3, 4) or len(set(routes)) != len(routes) or any(r not in HTTP_EGRESSES for r in routes):
+        raise ValueError('Barrons requires two to four distinct approved exits')
     routes=sorted(routes)
     first=int(sha256_text('barrons:'+ticker.upper()), 16) % len(routes)
     primary=routes.pop(first)
@@ -31,7 +32,7 @@ def exit_permit(adapter, context, route):
         limiters=adapter._barrons_exit_limiters={}
     if route not in limiters:
         limiter=SchedulerGroupLimiter(parent.constraints.model_copy(update={
-            'minimum_request_gap_seconds':max(1.0,parent.constraints.minimum_request_gap_seconds)}),
+            'minimum_request_gap_seconds':max(sized(1.0,.4),parent.constraints.minimum_request_gap_seconds)}),
             on_request=parent._on_request)
         limiter.cost=parent.cost
         limiters[route]=limiter
@@ -51,6 +52,11 @@ async def poll(adapter, context, url):
     events=REQUESTS.get()
     checkpoint=copy.deepcopy(context.checkpoint)
     routes=plan.get('barrons_routes') or [route]
+    if ENABLED:
+        import os
+        configured=os.environ.get('DOXAGENT_SOURCE_BARRONS_HTTP_ROUTES','sg-standard-1,de-standard-1,tr-standard-1,jp-standard-6').split(',')
+        routes=ordered_routes(context.ticker,configured)
+        route=routes[0]
     if any(r not in HTTP_EGRESSES for r in routes):
         raise ValueError('unapproved Barrons route')
     now=context.requested_at.timestamp()

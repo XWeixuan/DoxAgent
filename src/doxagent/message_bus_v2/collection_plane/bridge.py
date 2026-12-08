@@ -20,6 +20,7 @@ class CaptureBridge:
         self.store = store or consumer_store(path_for(self.repo.path))
         self.task = None
         self.stopping = False
+        self._active = {}
 
     def start(self):
         if self.task is None or self.task.done():
@@ -63,31 +64,51 @@ class CaptureBridge:
     def commit(self, row, prepared):
         return self.bus.live_queue.repository.accept(prepared,capture_id=row["capture_id"])
 
+    async def deliver(self, row):
+        try:
+            prepared = await self.bus.storage.prepare(self.prepare, row)
+            await self.bus.storage.call(self.commit, row, prepared, _lane_priority=0)
+            await asyncio.to_thread(self.store.acknowledge, row["capture_id"])
+        except Exception as exc:
+            log.warning(
+                "collection delta awaiting admission capture=%s reason=%s",
+                row["capture_id"],
+                type(exc).__name__,
+            )
+            await asyncio.to_thread(self.store.retry, row["capture_id"], exc)
+
     async def once(self):
         rows = await asyncio.to_thread(self.store.pending, limit=8)
-        async def deliver(row):
-            try:
-                prepared = await self.bus.storage.prepare(self.prepare, row)
-                await self.bus.storage.call(self.commit, row, prepared, _lane_priority=0)
-                await asyncio.to_thread(self.store.acknowledge, row["capture_id"])
-            except Exception as exc:
-                log.warning(
-                    "collection delta awaiting admission capture=%s reason=%s",
-                    row["capture_id"],
-                    type(exc).__name__,
-                )
-                await asyncio.to_thread(self.store.retry, row["capture_id"], exc)
-        await asyncio.gather(*(deliver(row) for row in rows))
+        await asyncio.gather(*(self.deliver(row) for row in rows))
         return len(rows)
 
     async def run(self):
-        while not self.stopping:
-            try:
-                count = await self.once()
-            except Exception:
-                log.exception("collection bridge retrying durable delta")
-                count = 0
-            await asyncio.sleep(0.01 if count else 0.25)
+        try:
+            while not self.stopping:
+                for key, task in tuple(self._active.items()):
+                    if task.done():
+                        self._active.pop(key)
+                        if not task.cancelled():
+                            task.exception()
+                if len(self._active) < 16:
+                    try:
+                        rows = await asyncio.to_thread(self.store.pending,
+                            limit=16-len(self._active), exclude=tuple(self._active))
+                    except Exception:
+                        log.exception('bridge pending retry')
+                        rows = []
+                    for row in rows:
+                        key = row['capture_id']
+                        if key not in self._active:
+                            self._active[key] = asyncio.create_task(self.deliver(row))
+                if self._active:
+                    await asyncio.wait(self._active.values(),timeout=.25,return_when=asyncio.FIRST_COMPLETED)
+                else:
+                    await asyncio.sleep(.25)
+        finally:
+            for task in self._active.values():
+                task.cancel()
+            await asyncio.gather(*self._active.values(),return_exceptions=True)
 
     async def close(self):
         self.stopping = True

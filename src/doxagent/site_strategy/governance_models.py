@@ -21,7 +21,7 @@ def parallel_source_runtime(scope, purpose):
         scope and scope.owner_site_id == "reuters" and scope.source_id == "reuters_site_search"
         and str(purpose) in {"CRAWLER", "BODY"}
         and scope.verification_plan.get(str(purpose).lower() + "_routing") == "active_pool") or (
-        scope and scope.owner_site_id == 'investing' and scope.source_id == 'investing_ticker_news'
+        scope and (scope.owner_site_id == 'investing' and scope.source_id == 'investing_ticker_news' or scope.source_id == 'investorshub_ticker_news')
         and str(purpose) == 'CRAWLER' and scope.verification_plan.get('crawler_routing') == 'active_pool'))
 
 
@@ -90,8 +90,8 @@ class SourceAccessScope(SiteModel):
         if len(scope_identity_ids(self)) != len(set(scope_identity_ids(self))):
             raise ValueError("scope members must be distinct")
         cap = self.verification_plan.get("max_parallel_concurrency")
-        if cap is not None and (type(cap) is not int or not 1 <= cap <= 4):
-            raise ValueError("parallel concurrency must be between one and four")
+        if cap is not None and (type(cap) is not int or not 1 <= cap <= 16):
+            raise ValueError("parallel concurrency must be between one and sixteen")
         interval = self.verification_plan.get("min_parallel_interval_ms")
         if interval is not None and (type(interval) is not int or interval < 0):
             raise ValueError("parallel interval must be a non-negative integer")

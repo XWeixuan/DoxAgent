@@ -509,6 +509,7 @@ class IbkrNewsAdapter:
         self.gateway = gateway or IbkrNewsGateway(settings)
         self._contexts = {}
         self._callbacks = {}
+        self._callback_events = {}
         self._active_bindings = None
         self._article_slots = asyncio.Semaphore(getattr(settings, 'ibkr_news_article_concurrency', 4))
         self._sdk_executor = ThreadPoolExecutor(max_workers=24,thread_name_prefix='ibkr-news-sdk')
@@ -759,6 +760,7 @@ class IbkrNewsAdapter:
                     gate.check()
             except CollectionStopped:
                 return
+            self._callback_events.setdefault(ticker,asyncio.Event()).set()
             if ticker not in self._callbacks or self._callbacks[ticker].done():
                 self._callbacks[ticker] = asyncio.create_task(self._deliver_ticks(context, gate))
 
@@ -766,42 +768,51 @@ class IbkrNewsAdapter:
             loop.call_soon_threadsafe(wake)
 
     async def _deliver_ticks(self, context, gate=None):
-        from .schema import utc_now
-
-        # Capture each completed batch before waiting for slow article bodies.
+        wake = self._callback_events.setdefault(context.ticker,asyncio.Event())
+        running = {}
+        async def deliver(row):
+            app = self.gateway._app
+            async with aclosing(self._complete_rows([row], app, gate)) as batches:
+                async for batch in batches:
+                    stamps=[datetime.fromisoformat(r['callback_at']) for r in batch if r.get('callback_at')]
+                    received=min(stamps) if stamps else context.requested_at
+                    active=self._contexts.get(context.ticker)
+                    current_context=active[1] if active else context
+                    current=current_context.model_copy(update={'requested_at':utc_now()})
+                    result=self._result(current,batch,{'provider_names':dict(app.providers)})
+                    await current_context.on_page(result.messages,observed_at=received,bootstrap=False)
+                    self._ack_rows(context.ticker,batch,self._recent(context,batch))
         try:
             while True:
+                wake.clear()
+                for key, task in tuple(running.items()):
+                    if task.done():
+                        running.pop(key)
+                        task.result()  # Failures stay unacknowledged for reconciliation.
                 with self.gateway._stream_lock:
-                    pending=[r for r in self.gateway._stream[context.ticker]
-                        if (str(r['providerCode'])+':'+str(r['articleId'])) not in self.gateway._delivered[context.ticker]
-                        or self.gateway._delivered_versions[context.ticker].get(str(r['providerCode'])+':'+str(r['articleId'])) != list(_row_version(r))]
-                    self.gateway._stream[context.ticker]=pending
-                    unique={}
-                    for row in pending:
-                        key=(str(row['providerCode']),str(row['articleId']),_row_version(row))
-                        if key not in unique or row.get('transport')=='tick_292':
-                            unique[key]=dict(row)
-                    rows=list(unique.values())
-                if not rows:
+                    rows = [dict(r) for r in self.gateway._stream[context.ticker]
+                        if self.gateway._delivered_versions[context.ticker].get(str(r['providerCode'])+':'+str(r['articleId'])) != list(_row_version(r))]
+                for row in rows:
+                    key=(str(row['providerCode']),str(row['articleId']),_row_version(row))
+                    if key not in running and len(running)<12:
+                        running[key]=asyncio.create_task(deliver(row))
+                if not running:
                     return
-                app = self.gateway._app
-                async with aclosing(self._complete_rows(rows, app, gate)) as batches:
-                    async for batch in batches:
-                        stamps = [datetime.fromisoformat(r['callback_at']) for r in batch if r.get('callback_at')]
-                        received = min(stamps) if stamps else context.requested_at
-                        active = self._contexts.get(context.ticker)
-                        current_context = active[1] if active else context
-                        current = current_context.model_copy(update={'requested_at': utc_now()})
-                        result = self._result(current, batch, {'provider_names': dict(app.providers)})
-                        await current_context.on_page(result.messages, observed_at=received, bootstrap=False)
-                        self._ack_rows(context.ticker, batch, self._recent(context, batch))
-                # A tick received while the prior batch was running still needs capture.
+                signal=asyncio.create_task(wake.wait())
+                try:
+                    await asyncio.wait((*running.values(),signal),return_when=asyncio.FIRST_COMPLETED)
+                finally:
+                    signal.cancel()
+                    await asyncio.gather(signal,return_exceptions=True)
         except CollectionStopped:
             return
         except Exception:
             import logging
-            logging.getLogger(__name__).exception(
-                'IBKR callback capture failed ticker=%s; retained for reconciliation', context.ticker)
+            logging.getLogger(__name__).exception('IBKR callback retained for reconciliation ticker=%s',context.ticker)
+        finally:
+            for task in running.values():
+                task.cancel()
+            await asyncio.gather(*running.values(),return_exceptions=True)
 
     async def close(self) -> None:
         if isinstance(self.gateway, IbkrNewsGateway):

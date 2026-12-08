@@ -154,6 +154,7 @@ class SiteAccessBrowserReader:
                 result.status_code or 0,
                 _reason(result),
                 request_started_at=physical_request_started_at(result),
+                retry_after_seconds=_retry_seconds(result),
             ),
             metadata,
         )

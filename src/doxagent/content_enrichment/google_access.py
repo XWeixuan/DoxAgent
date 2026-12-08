@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from doxagent.message_bus_v2.execution_capacity import sized
+
 import asyncio
 import base64
 import ipaddress
@@ -89,7 +91,7 @@ class GooglePublicAccess:
         else:
             if self._client is None:
                 self._client = httpx.AsyncClient(
-                    follow_redirects=False, limits=httpx.Limits(max_connections=4)
+                    follow_redirects=False, limits=httpx.Limits(max_connections=sized(4,16), max_keepalive_connections=4)
                 )
             if stage == "reader":
                 headers = {

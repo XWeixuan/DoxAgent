@@ -66,7 +66,7 @@ class ContentEnrichmentHub:
     ) -> None:
         self.repository = repository
         self.bus = bus
-        self.concurrency = max(1, min(8, concurrency))
+        self.concurrency = max(1, min(128, concurrency))
         self.retry_delay_seconds = max(0, retry_delay_seconds)
         self.extractor = extractor or SharedContentExtractor(concurrency=self.concurrency)
         self.site_access_client = site_access_client
@@ -78,11 +78,14 @@ class ContentEnrichmentHub:
         self.sec_body_reader = None
         self.technology_body_reader = None
         self.energy_body_reader = None
-        self._google_slots = asyncio.Semaphore(4)
+        from doxagent.message_bus_v2.execution_capacity import sized
+        self._google_slots = asyncio.Semaphore(sized(4,16))
         self._google_client = None
         self._google_flights = {}
         self._google_waiters = {}
         self._stranded = {}
+        self._materializing = set()
+        self._fill_wake = asyncio.Event()
         from doxagent.message_bus_v2.distribution_repository import DistributionRepository
 
         self.distribution = DistributionRepository(repository)
@@ -122,6 +125,9 @@ class ContentEnrichmentHub:
         return await self.bus.storage.prepare(self.repository.decode_enrichment_packets,packets)
 
     async def _requeue(self, job):
+        if job.owner_kind != 'live_article' and job.recovery_wait_started_at:
+            job=job.model_copy(update={'result':{**job.result,'first_body_recovery':{
+                'started_at':job.recovery_wait_started_at.isoformat(),'retries':job.recovery_retry_count}}})
         operation = self.live.repository.defer if job.owner_kind == "live_article" else self.repository.requeue_enrichment_job
         await self.bus.storage.call(operation, job)
 
@@ -236,6 +242,23 @@ class ContentEnrichmentHub:
                         break
                     await asyncio.sleep((.5,1)[attempt])
 
+    async def _materialize_and_process(self, claim):
+        key, revision, token = claim
+        async def renew():
+            while True:
+                await asyncio.sleep(20)
+                await self.bus.storage.call(self.live.repository.renew,key,token,_lane_priority=0)
+        pulse = asyncio.create_task(renew())
+        try:
+            job = await self.live.materialize(claim)
+        finally:
+            pulse.cancel()
+            await asyncio.gather(pulse, return_exceptions=True)
+            self._materializing.discard(asyncio.current_task())
+            self._fill_wake.set()
+        if job is not None:
+            await self._process_guarded(job, utc_now())
+
     async def run(self, stop: asyncio.Event, *, sleep_seconds: float = 0.25) -> None:
         """Keep free slots occupied without waiting for the slowest member of a batch."""
         active: set[asyncio.Task[None]] = set()
@@ -267,10 +290,23 @@ class ContentEnrichmentHub:
                         await asyncio.wait({pulse}, timeout=2)
                         if pulse.done() and not pulse.cancelled():
                             pulse.exception()
+                self._fill_wake.clear()
                 if len(active) + len(self._stranded) < self.concurrency:
                     now = utc_now()
                     try:
-                        jobs = await self._claim_jobs(limit=self.concurrency-len(active)-len(self._stranded),now=now)
+                        free = self.concurrency-len(active)-len(self._stranded)
+                        material_free = max(0, 8-len(self._materializing))
+                        if self.live and self._legacy_migrated is None:
+                            await self._claim_jobs(limit=0,now=now)
+                        if self.live and self._legacy_migrated and material_free:
+                            claims = await self.live._claim(limit=min(free, material_free))
+                            for claim in claims:
+                                task = asyncio.create_task(self._materialize_and_process(claim))
+                                self._materializing.add(task)
+                                active.add(task)
+                            jobs = []
+                        else:
+                            jobs = await self._claim_jobs(limit=min(free,material_free),now=now) if material_free else []
                     except (sqlite3.OperationalError, WriteAdmissionBusy) as exc:
                         if not _storage_busy(exc):
                             raise
@@ -280,7 +316,15 @@ class ContentEnrichmentHub:
                         asyncio.create_task(self._process_guarded(job, now)) for job in jobs
                     )
                 try:
-                    await asyncio.wait_for(stop.wait(), timeout=sleep_seconds)
+                    if active:
+                        signal = asyncio.create_task(self._fill_wake.wait())
+                        try:
+                            await asyncio.wait((*active,signal), timeout=sleep_seconds, return_when=asyncio.FIRST_COMPLETED)
+                        finally:
+                            signal.cancel()
+                            await asyncio.gather(signal,return_exceptions=True)
+                    else:
+                        await asyncio.wait_for(stop.wait(), timeout=sleep_seconds)
                 except TimeoutError:
                     pass
         finally:
@@ -696,10 +740,24 @@ class ContentEnrichmentHub:
             await self.bus.storage.call(self.repository.record_enrichment_execution,
                 job, result, started_at=now, reused=reused)
         attempts = [*job.prior_attempts, *(item.to_payload() for item in result.attempts)]
-        if not capability_wait and not result.succeeded and result.reason in {"storage_unavailable", "site_recovery_pending", "site_budget_deferred", "domain_cooldown"}:
+        recovery_pending = not result.succeeded and result.reason == 'site_recovery_pending'
+        recovery_ended = False
+        if recovery_pending:
+            began = job.recovery_wait_started_at or finished_at
+            delay = max((a.retry_after_seconds for a in result.attempts
+                if a.reason == 'site_recovery_pending' and a.retry_after_seconds is not None
+                and a.retry_after_seconds >= 0), default=5)
+            retry_at = finished_at + timedelta(seconds=max(.05,delay))
+            until = min(began + timedelta(seconds=15), job.deadline_at)
+            recovery_ended = job.recovery_retry_count >= 1 or retry_at >= until
+            job = job.model_copy(update={'recovery_wait_started_at':began,
+                'recovery_retry_count':job.recovery_retry_count+int(not recovery_ended)})
+            result.diagnostics['recovery_wait_exhausted'] = recovery_ended
+        if not capability_wait and not recovery_ended and not result.succeeded and result.reason in {"storage_unavailable", "site_recovery_pending", "site_budget_deferred", "domain_cooldown"}:
             delay = max((item.retry_after_seconds for item in result.attempts
-                         if item.retry_after_seconds and item.retry_after_seconds > 0), default=5)
-            not_before = finished_at + timedelta(seconds=max(.05,delay) if result.reason == "site_budget_deferred" else max(5,delay))
+                         if item.reason == result.reason and item.retry_after_seconds is not None
+                         and item.retry_after_seconds >= 0), default=1 if result.reason == 'site_budget_deferred' else 5)
+            not_before = finished_at + timedelta(seconds=max(.05,delay) if result.reason in {"site_budget_deferred","site_recovery_pending"} else max(5,delay))
             if not_before < job.deadline_at and job.execution_spent_ms < 90000:
                 await self._requeue(
                     job.model_copy(
@@ -716,7 +774,7 @@ class ContentEnrichmentHub:
                 )
                 return
         if (
-            not capability_wait and not result.succeeded
+            not capability_wait and not recovery_ended and not result.succeeded
             and job.source.source_id != 'google_news_search_rss'
             and (job.fetch_round == 1 if job.owner_kind=='live_article' else job.attempt_count == 1)
             and self._retryable(result)
@@ -930,9 +988,10 @@ class ContentEnrichmentHub:
         }
 
     async def _flush_outcomes(self, *, force: bool = False) -> None:
-        if self.live:
-            await self.live.maintain()
         try:
+            if self.live:
+                await self.live.maintain()
+                await self.live.claim(0)
             await self._deliver_outcomes(force=force)
         except (sqlite3.OperationalError, WriteAdmissionBusy) as exc:
             if not _storage_busy(exc):

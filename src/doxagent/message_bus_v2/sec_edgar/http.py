@@ -62,7 +62,7 @@ class SecHttp:
             trust_env=False,
             follow_redirects=False,
             timeout=httpx.Timeout(15, connect=5),
-            limits=httpx.Limits(max_connections=3, max_keepalive_connections=3),
+            limits=httpx.Limits(max_connections=4 if lane == "discovery" else 2, max_keepalive_connections=2),
         )
         self.owns_client = client is None
         if self.owns_client:
@@ -79,7 +79,7 @@ class SecHttp:
             )
         )
         self.root.mkdir(parents=True, exist_ok=True)
-        self.slots = asyncio.Semaphore(2)
+        self.slots = asyncio.Semaphore(4 if lane == "discovery" else 2)
 
     def _write_state(self, state):
         # The separate rate.lock remains held across replace; locking the JSON
@@ -123,7 +123,7 @@ class SecHttp:
             if cooldown > now:
                 raise SecHttpError("sec_rate_cooldown", retry_seconds=cooldown - now)
             at = max(now, state.get(self.lane, 0))
-            state[self.lane] = at + 0.5
+            state[self.lane] = at + (0.4 if self.lane == "discovery" else 0.5)
             self._write_state(state)
             return max(0, at - now)
 
@@ -137,8 +137,7 @@ class SecHttp:
         parsed = urlsplit(url)
         if parsed.scheme != "https" or parsed.hostname not in {"www.sec.gov", "data.sec.gov"}:
             raise ValueError("sec_unapproved_url")
-        from ..publisher_http import http_budget
-        async with self.slots,http_budget('collector' if self.lane=='discovery' else 'body'):
+        async with self.slots:
             await asyncio.sleep(await asyncio.to_thread(self._reserve))
             from ..schema import utc_now
             async with asyncio.timeout(20):

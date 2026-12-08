@@ -303,7 +303,8 @@ class TechnologyHttp:
         from .publisher_http import PublisherClients
         self.clients = PublisherClients(session=session)
         self.session = session  # Injection compatibility; production clients are publisher-local.
-        self.stdlib_slots = asyncio.Semaphore(4)
+        from .execution_capacity import sized
+        self.stdlib_slots = asyncio.Semaphore(sized(4,16))
         self.purpose = purpose
         self.browser_client = browser_client
 

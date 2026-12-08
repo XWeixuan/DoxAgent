@@ -609,8 +609,12 @@ async def test_capability_wait_resumes_browser_without_repeating_http(tmp_path,d
             return MediaExtractionResult(record=record,content='Recovered full news article.',diagnostics={'outcome':'FULL'})
     hub=ContentEnrichmentHub(repo,bus,extractor=Extractor())
     before=utc_now();await hub.run_once()
+    if delay and delay >= 15:
+        assert not repo.list_enrichment_jobs()
+        assert stages == [None]
+        return
     job=repo.list_enrichment_jobs()[0]
-    assert (job.not_before-before).total_seconds()>=(delay or 5)-1
+    assert (job.not_before-before).total_seconds()>=(5 if delay is None else delay)-1
     await hub.run_once(now=job.not_before+timedelta(seconds=1))
     assert stages==[None,'browser']
 

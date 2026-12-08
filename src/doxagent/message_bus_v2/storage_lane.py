@@ -11,6 +11,8 @@ from dataclasses import dataclass, field
 from typing import Any
 from weakref import WeakKeyDictionary
 
+from .execution_capacity import sized
+
 WRITE_ADMISSION = ContextVar("bus_write_admission", default=False)
 WRITE_TIMINGS = ContextVar("bus_write_timings", default=None)
 
@@ -21,11 +23,12 @@ class WriteAdmissionBusy(Exception):
 
 @dataclass
 class _Lane:
-    readers: asyncio.Semaphore = field(default_factory=lambda: asyncio.Semaphore(2))
-    preparation: asyncio.Semaphore = field(default_factory=lambda: asyncio.Semaphore(2))
+    readers: asyncio.Semaphore = field(default_factory=lambda: asyncio.Semaphore(sized(2, 4)))
+    preparation: asyncio.Semaphore = field(default_factory=lambda: asyncio.Semaphore(sized(2, 8)))
     waiting: list = field(default_factory=list)
     owner: tuple | None = None
     read_executor: Any = None
+    prepare_executor: Any = None
     sequence: int = 0
     urgent_streak: int = 0
 
@@ -68,6 +71,8 @@ class StorageLane:
         self.metrics = Counter()
 
     def _lane(self):
+        from .execution_capacity import configure_loop
+        configure_loop()
         loop = asyncio.get_running_loop()
         lane = self._lanes.get(loop)
         if lane is None:
@@ -113,7 +118,7 @@ class StorageLane:
         lane = self._lane()
         if lane.read_executor is None:
             from concurrent.futures import ThreadPoolExecutor
-            lane.read_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix='bus-read')
+            lane.read_executor = ThreadPoolExecutor(max_workers=sized(2, 4), thread_name_prefix='bus-read')
         owner = getattr(operation, '__self__', None)
         if getattr(operation, '__name__', None) == 'read_only' and hasattr(owner, 'bus_read_only'):
             operation = owner.bus_read_only
@@ -128,17 +133,24 @@ class StorageLane:
 
     async def close(self):
         lane = self._lanes.get(asyncio.get_running_loop())
+        if lane and lane.prepare_executor is not None:
+            executor, lane.prepare_executor = lane.prepare_executor, None
+            await asyncio.to_thread(executor.shutdown, wait=True)
         if lane and lane.read_executor is not None:
             executor, lane.read_executor = lane.read_executor, None
             await asyncio.to_thread(executor.shutdown, wait=True)
 
     async def prepare(self, operation: Callable[..., Any], *args, **kwargs):
         queued = time.monotonic()
-        async with self._lane().preparation:
+        lane = self._lane()
+        if lane.prepare_executor is None:
+            from concurrent.futures import ThreadPoolExecutor
+            lane.prepare_executor = ThreadPoolExecutor(max_workers=sized(2,8), thread_name_prefix='bus-prepare')
+        async with lane.preparation:
             started = time.monotonic()
             self.metrics['prepare_queue_s'] += started - queued
             try:
-                return await self._execute(operation, args, kwargs, metrics=self.metrics, cpu_metric="prepare_cpu_s")
+                return await self._execute(operation, args, kwargs, metrics=self.metrics, cpu_metric="prepare_cpu_s", executor=lane.prepare_executor)
             finally:
                 self.metrics['prepare_work_s'] += time.monotonic() - started
                 self.metrics['prepare_calls'] += 1

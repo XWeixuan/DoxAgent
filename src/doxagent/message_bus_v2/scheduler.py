@@ -2042,6 +2042,12 @@ class GlobalPollScheduler:
             * interval_seconds
         )
 
+    @staticmethod
+    def _site_browser_source(source):
+        # Catalogue describes the actual primary transport, unlike kind=crawler.
+        from .execution_capacity import listing_is_browser
+        return listing_is_browser(source.source_id)
+
     def _limiter(self, source: SourceDefinition, unit="ALL") -> SchedulerGroupLimiter:
         key = source.source_id
         if source.source_id == "yahoo_finance_news":
@@ -2049,8 +2055,16 @@ class GlobalPollScheduler:
 
             key += ':' + yahoo_lane(unit)
         current = self._limiters.get(key)
+        from .execution_capacity import ENABLED
         constraints = source.scheduler_constraints
-        if source.scheduler_constraints.capacity_mode == "adaptive":
+        if ENABLED and source.source_id not in {'sec_edgar','x_stream','ibkr_news'}:
+            from math import ceil
+            demand = getattr(self,'_limiter_demand',{}).get(key,self._source_demand.get(source.source_id,0))
+            desired = max(4,min(64,ceil(demand*(current[1].cost.seconds if current else 1)/.70)))
+            constraints = constraints.model_copy(update={'max_concurrency':desired,'minimum_request_gap_seconds':0})
+        elif ENABLED and source.source_id == 'sec_edgar':
+            constraints = constraints.model_copy(update={'max_concurrency':4,'minimum_request_gap_seconds':0})
+        if not ENABLED and source.scheduler_constraints.capacity_mode == "adaptive":
             ceiling = source.scheduler_constraints.max_concurrency
             rate = getattr(self,"_limiter_demand",{}).get(key,self._source_demand.get(
                 source.source_id, self._group_demand.get(source.scheduler_group, 0)
@@ -2062,13 +2076,11 @@ class GlobalPollScheduler:
                 # Adaptive capacity=1 would serialize the two racers before send.
                 capacity = min(ceiling, max(2, capacity))
             constraints = constraints.model_copy(update={"max_concurrency": capacity})
-        browser_owned = (
-            source.kind.value == "crawler"
-            and (
-                source.source_id != "yahoo_finance_news"
-                or unit in {"SUPPLEMENT_HEAD", "TAIL:YAHOO_TIME"}
-            )
-        )
+        # Transport, not the historical "crawler" catalog kind, owns permits.
+        browser_owned = source.adapter_ref == 'builtin:reuters_site_search' or (
+            source.adapter_ref == 'site:auto' and source.source_id != 'barrons_ticker_news'
+            and self._site_browser_source(source)) or (
+            source.source_id == 'yahoo_finance_news' and unit in {'SUPPLEMENT_HEAD','TAIL:YAHOO_TIME'})
         if browser_owned:
             constraints = constraints.model_copy(update={"minimum_request_gap_seconds": 0})
         if current is not None:

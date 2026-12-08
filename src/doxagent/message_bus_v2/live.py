@@ -100,44 +100,47 @@ class LiveQueue:
                         self.repository.commit_result, value, _lane_priority=0
                     )
                     await asyncio.to_thread(Path(value["spool_path"]).unlink, missing_ok=True)
-        claims = await self._claim(limit=limit)
-        jobs = []
-        for key, revision, token in claims:
-            # Prefer a previously successful download to any new HTTP work.
-            resumed = False
-            pending = await self.bus.storage.prepare(self.repository.pending_spool, key)
-            for value in pending:
-                current = await self.bus.storage.read(self.bus.repository.bus_read_only, self.repository.get, key)
-                if current.get("last_result_id") == value["result_id"]:
-                    await asyncio.to_thread(Path(value["spool_path"]).unlink, missing_ok=True)
-                    continue
-                if str(value["input_revision"]) == str(revision):
-                    await self.bus.storage.call(
-                        self.repository.commit_result, value, token=token, _lane_priority=0
-                    )
-                    resumed = True
-                await asyncio.to_thread(Path(value["spool_path"]).unlink, missing_ok=True)
-            if resumed:
-                continue
-            job = await self.bus.storage.prepare(self._job, key, revision, token)
-            if job:
-                cached = job.result.get("live_cached") or {}
-                observed = cached.get("first_observed_at")
-                if observed and datetime.fromisoformat(observed) < job.created_at:
-                    await self.bus.storage.call(self.repository.adopt_first_seen, key, observed)
-                    job = job.model_copy(
-                        update={
-                            "created_at": datetime.fromisoformat(observed),
-                            "message": job.message.model_copy(
-                                update={"published_at": datetime.fromisoformat(observed)}
-                            )
-                            if job.message.publication_time_basis == "UNKNOWN_FIRST_SEEN"
-                            else job.message,
-                        }
-                    )
-                jobs.append(job)
-        return jobs
+        if limit <= 0:
+            return []
+        claims = await self._claim(limit=min(limit, 8))
+        jobs = await asyncio.gather(*(self.materialize(claim) for claim in claims))
+        return [job for job in jobs if job is not None]
 
+    async def materialize(self, claim):
+        key, revision, token = claim
+        # Prefer a previously successful download to any new HTTP work.
+        resumed = False
+        pending = await self.bus.storage.prepare(self.repository.pending_spool, key)
+        for value in pending:
+            current = await self.bus.storage.read(self.bus.repository.bus_read_only, self.repository.get, key)
+            if current.get("last_result_id") == value["result_id"]:
+                await asyncio.to_thread(Path(value["spool_path"]).unlink, missing_ok=True)
+                continue
+            if str(value["input_revision"]) == str(revision):
+                await self.bus.storage.call(
+                    self.repository.commit_result, value, token=token, _lane_priority=0
+                )
+                resumed = True
+            await asyncio.to_thread(Path(value["spool_path"]).unlink, missing_ok=True)
+        if resumed:
+            return None
+        job = await self.bus.storage.prepare(self._job, key, revision, token)
+        if job:
+            cached = job.result.get("live_cached") or {}
+            observed = cached.get("first_observed_at")
+            if observed and datetime.fromisoformat(observed) < job.created_at:
+                await self.bus.storage.call(self.repository.adopt_first_seen, key, observed)
+                job = job.model_copy(
+                    update={
+                        "created_at": datetime.fromisoformat(observed),
+                        "message": job.message.model_copy(
+                            update={"published_at": datetime.fromisoformat(observed)}
+                        )
+                        if job.message.publication_time_basis == "UNKNOWN_FIRST_SEEN"
+                        else job.message,
+                    }
+                )
+        return job
     def _job(self, key, revision, token):
         row = self.repository.get(key)
         source = self.source(row["source_id"])
@@ -251,6 +254,8 @@ class LiveQueue:
             status="running",
             attempt_count=row["attempt"],
             fetch_round=row['fetch_round'],
+            recovery_wait_started_at=datetime.fromisoformat(row["recovery_wait_started_at"]) if row.get("recovery_wait_started_at") else None,
+            recovery_retry_count=row.get("recovery_retry_count",0),
             execution_seq=row["attempt"],
             work_kind=row["work_kind"],
             execution_spent_ms=row['execution_spent_ms'],
@@ -322,6 +327,11 @@ class LiveDeliveryWorker:
         self.task = None
         self.decisions = set()
         self.active_articles = set()
+        self._fast_tasks = {}
+        self._cpu_slots = asyncio.Semaphore(4)
+        self._positive_slots = asyncio.Semaphore(16)
+        import threading
+        self._prepare_lock = threading.RLock()
         self.configuration_revision = None
         self.configuration_repair_pending = False
         self.configuration_checked_at = 0
@@ -380,7 +390,7 @@ class LiveDeliveryWorker:
         return message, source, binding, found
 
     def _prepare_batch(self, rows):
-        with self.bus.repository.connection_scope():
+        with self._prepare_lock, self.bus.repository.connection_scope():
             return self._prepare_batch_scoped(rows)
 
     def _prepare_batch_scoped(self, rows):
@@ -407,7 +417,11 @@ class LiveDeliveryWorker:
     async def publish(self, row, source, binding, message):
         from .extra_relevance import extra_allows
 
-        if source.acquisition_mode is AcquisitionMode.BY_DISTRIBUTION and not extra_allows(binding, message,prepared=row.get("_extra_text_cache"),rules_cache=getattr(self,"_batch_extra_rules",None)):
+        allowed = True
+        if source.acquisition_mode is AcquisitionMode.BY_DISTRIBUTION:
+            allowed = await self.bus.storage.prepare(extra_allows, binding, message,
+                prepared=row.get('_extra_text_cache'), rules_cache=getattr(self,'_batch_extra_rules',None))
+        if not allowed:
             await self._decision(
                 None, row, "IRRELEVANT",
                 regex=bool(row.get("_positive_regex") or row.get("regex_result")),
@@ -485,8 +499,16 @@ class LiveDeliveryWorker:
         ):
             await self.publish(row, source, binding, message)
             return
-        if (massive_relevant(definition, language, row.get('_prepared_text') or PreparedText(message)) if massive
-                else regex_relevant(definition, language, row.get('_prepared_text') or PreparedText(message))):
+        if '_regex_error' in row:
+            raise row['_regex_error']
+        if '_regex_match' in row:
+            matched = row['_regex_match']
+        else:
+            matcher = massive_relevant if massive else regex_relevant
+            async with self._cpu_slots:
+                matched = await self.bus.storage.prepare(matcher, definition, language,
+                    row.get('_prepared_text') or PreparedText(message))
+        if matched:
             row["_positive_regex"] = True
             await self.publish(row, source, binding, message)
         elif model_expired:
@@ -501,6 +523,7 @@ class LiveDeliveryWorker:
 
     async def classify(self, rows):
         key = rows[0]["article_key"]
+        positive_tasks = []
         try:
             prepared = await self.bus.storage.prepare(self._prepare_batch, rows)
             failed = [r for r in prepared if r[0].get('_prepare_error')]
@@ -541,11 +564,21 @@ class LiveDeliveryWorker:
                             self.repository.decision, row, "PENDING", regex=False, score=score
                         ):
                             row["_extra_model_score"] = score
-                            await self.publish(row, source, binding, msg)
+                            await self._positive_slots.acquire()
+                            async def publish_positive(row=row,source=source,binding=binding,msg=msg):
+                                try:
+                                    await self.publish(row,source,binding,msg)
+                                except Exception as exc:
+                                    await self.bus.storage.call(self.repository.decision,row,'PENDING',error=type(exc).__name__,retry=True)
+                                finally:
+                                    self._positive_slots.release()
+                            positive_tasks.append(asyncio.create_task(publish_positive()))
 
             scores, attempts, errors = await self.classifier._jev(
                 message, definitions, on_positive=positive
             )
+            if positive_tasks:
+                await asyncio.gather(*positive_tasks)
             for row, msg, source, binding, found in prepared:
                 score = scores.get(row["ticker"])
                 if score is not None and score >= 0.5:
@@ -584,6 +617,9 @@ class LiveDeliveryWorker:
                 )
             raise
         finally:
+            for task in positive_tasks:
+                if not task.done(): task.cancel()
+            await asyncio.gather(*positive_tasks,return_exceptions=True)
             self.active_articles.discard(key)
 
     def _configuration_revision(self):
@@ -619,77 +655,96 @@ class LiveDeliveryWorker:
                 self.decisions.remove(task)
                 if not task.cancelled() and task.exception():
                     log.error("live L2 continuation failed: %s", type(task.exception()).__name__)
-        rows = await self.bus.storage.read(self.bus.repository.bus_read_only, self.repository.deliveries)
+        for key, task in tuple(self._fast_tasks.items()):
+            if task.done():
+                self._fast_tasks.pop(key)
+                if not task.cancelled() and task.exception():
+                    log.error('live article awaiting retry: %s', type(task.exception()).__name__)
+        excludes = tuple(self._fast_tasks) + tuple(self.active_articles)
+        rows = await self.bus.storage.read(self.bus.repository.bus_read_only,
+            self.repository.deliveries, limit=320, exclude_articles=excludes)
         self.delivery_round += 1
-        foreground = [r for r in rows if r["foreground"]]
-        background = [r for r in rows if not r["foreground"]]
-        fair = []
-        if rows and self.delivery_round % 8 == 0:
-            fair = await self.bus.storage.read(
-                self.repository.deliveries, old_only=True, limit=1
-            )
-        # A loop filled with old local fanout must not hold a newly arrived
-        # article behind 32 full preparations. Keep one old item progressing.
-        # Put the reserved oldest item BEFORE the bounded batch: at its tail
-        # the 0.25s deadline can prevent it from ever executing under steady load.
-        selected = {(r['article_key'],r['ticker']) for r in fair}
-        rows = fair + [r for r in foreground + background[:1]
-                       if (r['article_key'],r['ticker']) not in selected]
-        rows = rows[:32]
-        processed = 0
         groups = defaultdict(list)
         for row in rows:
-            groups[row["article_key"]].append(row)
-        for article_rows in groups.values():
-            preparing = time.monotonic()
-            selected_wall = utc_now().isoformat()
-            prepared = await self.bus.storage.prepare(self._prepare_batch,article_rows)
-            prepared_wall = utc_now().isoformat()
-            self.work_metrics["prepare_wall_s"] += time.monotonic()-preparing
-            self.work_metrics["prepared_targets"] += len(prepared)
-            self.work_metrics["article_blocks"] += 1
-            decisions = []
-            for row, *facts in prepared:
-                processing = time.monotonic()
+            groups[row['article_key']].append(row)
+        processed = 0
+        started_tasks = []
+        for key, group in groups.items():
+            if len(self._fast_tasks) >= 8:
+                break
+            self._fast_tasks[key] = asyncio.create_task(self._process_article(group))
+            started_tasks.append(self._fast_tasks[key])
+            processed += len(group)
+        if len(self.decisions) < 8:
+            pending = await self.bus.storage.read(self.bus.repository.bus_read_only,
+                self.repository.deliveries, 'L2_DUE', limit=320,
+                exclude_articles=tuple(self.active_articles) + tuple(self._fast_tasks))
+            groups = defaultdict(list)
+            for row in pending:
+                groups[row['article_key']].append(row)
+            for key, group in list(groups.items())[:8-len(self.decisions)]:
+                self.active_articles.add(key)
+                self.decisions.add(asyncio.create_task(self.classify(group)))
+        # A one-shot caller waits for its submitted work. The resident pump
+        # passes max_seconds=0 and never installs a batch execution barrier.
+        if max_seconds is None and started_tasks:
+            await asyncio.gather(*started_tasks)
+        return processed
+
+    def _match_article(self, prepared):
+        from .google_news_rules import google_requires_relevance
+        from .massive_relevance import uses_massive_rules, massive_configured, massive_relevant
+        for row, message, source, binding, found in prepared:
+            if not source or not binding or not found:
+                continue
+            if not (source.acquisition_mode.shared_distribution or google_requires_relevance(source,binding)):
+                continue
+            massive = uses_massive_rules(source)
+            language = ((message.metadata.get('language') if massive or source.delivery_mode=='test' else None)
+                or source.content_language or 'en')
+            if massive and not massive_configured(found[1],language):
+                continue
+            try:
+                row['_regex_match'] = (massive_relevant if massive else regex_relevant)(
+                    found[1],language,row.get('_prepared_text') or PreparedText(message))
+            except Exception as exc:
+                # Only raise if process reaches the original matching branch.
+                row['_regex_error'] = exc
+
+    async def _process_article(self, rows):
+        prepared = await self.bus.storage.prepare(self._prepare_batch, rows)
+        async with self._cpu_slots:
+            await self.bus.storage.prepare(self._match_article,prepared)
+        decisions = []
+        positives = []
+        async def target(row, facts):
+            async with self._positive_slots:
                 try:
                     await self.process(row, facts, decisions)
                 except Exception as exc:
-                    log.warning("live delivery awaiting local recovery: %s", type(exc).__name__)
-                    await self.bus.storage.call(
-                        self.repository.decision, row, "PENDING", error=type(exc).__name__, retry=True
-                    )
-                self.work_metrics["process_wall_s"] += time.monotonic()-processing
-                self.work_metrics["used_targets"] += 1
-                if time.monotonic()-self.slow_reported_at >= 60 and (utc_now()-datetime.fromisoformat(row["due_at"])).total_seconds()>5:
-                    log.warning("live delayed target article=%s ticker=%s due=%s selected_wall=%s prepared_wall=%s processed_wall=%s deferred_decision=%s", row["article_key"][:16], row["ticker"], row["due_at"], selected_wall, prepared_wall, utc_now().isoformat(), bool(decisions))
-                    self.slow_reported_at = time.monotonic()
-                processed += 1
-            if decisions:
-                committing = time.monotonic()
-                results = await self.bus.storage.call(self.repository.decisions, decisions)
-                self.work_metrics["decision_batch_wall_s"] += time.monotonic()-committing
-                self.work_metrics["decision_commits"] += 1
-                self.work_metrics["decision_applied"] += sum(results)
-            if max_seconds is not None and time.monotonic()-started>=max_seconds:
-                break
-        if len(self.decisions) < 2:
-            pending = await self.bus.storage.read(self.bus.repository.bus_read_only, self.repository.deliveries, "L2_DUE")
-            groups = defaultdict(list)
-            for row in pending:
-                if row["article_key"] not in self.active_articles:
-                    groups[row["article_key"]].append(row)
-            for key, group in list(groups.items())[: 2 - len(self.decisions)]:
-                self.active_articles.add(key)
-                self.decisions.add(asyncio.create_task(self.classify(group)))
-        return processed
+                    await self.bus.storage.call(self.repository.decision, row, 'PENDING',
+                        error=type(exc).__name__, retry=True)
+        # One shared material view per article. CPU operations yield to the
+        # executor; independent articles and positive I/O progress concurrently.
+        for row, *facts in prepared:
+            positives.append(asyncio.create_task(target(row, facts)))
+        await asyncio.gather(*positives)
+        if decisions:
+            await self.bus.storage.call(self.repository.decisions, decisions)
 
     async def run(self):
-        while True:
-            try:
-                processed = await self.run_available(max_seconds=0.25)
-            except asyncio.CancelledError:
-                raise
-            except Exception:
-                log.exception("live delivery pump awaiting local recovery")
-                processed = 0
-            await asyncio.sleep(0 if processed else 0.25)
+        try:
+            while True:
+                try:
+                    processed = await self.run_available(max_seconds=0)
+                except asyncio.CancelledError:
+                    raise
+                except Exception:
+                    log.exception('live delivery awaiting local recovery')
+                    processed = 0
+                await asyncio.sleep(0 if processed else .05)
+        finally:
+            tasks = tuple(self._fast_tasks.values()) + tuple(self.decisions)
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)

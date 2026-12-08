@@ -20,6 +20,8 @@ from curl_cffi.requests import RequestsError
 from .publisher_http import (PublisherSession as AsyncSession, http_budget,
                              joint_permits, network_timeout, network_wait)
 
+from .execution_capacity import ENABLED, sized
+from .publisher_http import RequestPacing
 from .http_routes import approved_routes, transport_routes
 
 
@@ -53,6 +55,7 @@ class YahooTransport:
         self._public_session = None
         self._graphql_session = None
         self._scope_locks = {}
+        self._public_pacers = {}
         self._spacing_locks = {}
         self._http_routes = approved_routes(http_routes) if http_routes is not None else None
         self._route_sessions = {}
@@ -96,8 +99,9 @@ class YahooTransport:
         # Match the other publisher transports: local admission/pacing is not
         # network time. The caller's total poll deadline still bounds the work.
         async with network_timeout(float(kwargs.get('timeout') or 15)), joint_permits(
-            self._scope_locks.setdefault(rate_scope, asyncio.Semaphore(4 if rate_scope == "rss" else 1)),
+            self._scope_locks.setdefault(rate_scope, asyncio.Semaphore(16 if ENABLED and rate_scope in {"rss","graphql"} else 4 if rate_scope == "rss" else 1)),
             http_budget('yahoo_graphql_collector' if rate_scope == 'graphql' else 'yahoo_collector'),
+            pacing=self._public_pacers.setdefault(rate_scope,RequestPacing(.25,.05)) if ENABLED and rate_scope in {'rss','graphql'} else None,
         ):
             endpoint_until, endpoint_status = self._endpoint_circuits.get(url, (0, 0))
             if self._clock() < endpoint_until:
@@ -110,12 +114,13 @@ class YahooTransport:
             until, strikes = self._circuits.get(rate_scope, (0, 0))
             if self._clock() < until:
                 raise YahooRateLimited(until - self._clock())
-            with network_wait():
-                async with self._spacing_locks.setdefault(rate_scope,asyncio.Lock()):
-                    await self._sleep(max(0, self._next_start.get(rate_scope, 0) - self._clock()))
-                    gap = min(self._gap, .25) if rate_scope == "rss" else self._gap
-                    jitter = min(self._jitter, .05) if rate_scope == "rss" else self._jitter
-                    self._next_start[rate_scope] = self._clock() + gap + random.uniform(0, jitter)
+            if not (ENABLED and rate_scope in {'rss','graphql'}):
+                with network_wait():
+                    async with self._spacing_locks.setdefault(rate_scope,asyncio.Lock()):
+                        await self._sleep(max(0, self._next_start.get(rate_scope, 0) - self._clock()))
+                        gap = min(self._gap, .25) if rate_scope == "rss" else self._gap
+                        jitter = min(self._jitter, .05) if rate_scope == "rss" else self._jitter
+                        self._next_start[rate_scope] = self._clock() + gap + random.uniform(0, jitter)
             until, strikes = self._circuits.get(rate_scope, (0, 0))
             if self._clock() < until:
                 raise YahooRateLimited(until - self._clock())
@@ -129,14 +134,14 @@ class YahooTransport:
                     session = self._session
                     if rate_scope == "graphql":
                         if self._graphql_session is None:
-                            options = {"impersonate": "chrome", "max_clients": 1}
+                            options = {"impersonate": "chrome", "max_clients": sized(1,16)}
                             if self._proxy_url:
                                 options["proxy"] = self._proxy_url
                             self._graphql_session = self._factory(**options)
                         session = self._graphql_session
                     if rate_scope == "rss":
                         if self._public_session is None:
-                            options = {"impersonate": "chrome", "max_clients": 4}
+                            options = {"impersonate": "chrome", "max_clients": sized(4,16)}
                             if self._proxy_url:
                                 options["proxy"] = self._proxy_url
                             self._public_session = self._factory(**options)
@@ -154,7 +159,7 @@ class YahooTransport:
                         if key not in self._route_sessions:
                             self._route_sessions[key] = self._factory(
                                 impersonate="chrome",
-                                max_clients=4 if rate_scope == "rss" else 1,
+                                max_clients=16 if ENABLED and rate_scope in {"rss","graphql"} else 4 if rate_scope == "rss" else 1,
                                 proxy=proxy or "",
                                 trust_env=False,
                             )

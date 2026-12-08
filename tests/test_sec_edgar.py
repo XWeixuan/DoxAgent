@@ -560,7 +560,7 @@ async def test_corrupt_rate_state_recovers_once_with_shared_cooldown(tmp_path, m
         now[0] += 61
         assert one._reserve() == 0
         assert body._reserve() == 0
-        assert one._reserve() == .5
+        assert one._reserve() == pytest.approx(.4)
         assert not list(tmp_path.glob('rate-*.tmp'))
     finally:
         await one.close()

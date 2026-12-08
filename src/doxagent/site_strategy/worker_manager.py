@@ -55,7 +55,8 @@ class IdentityWorkerManager:
     def __init__(self, repository, runtime_options, *, max_workers=24):
         self.repository = repository
         self.runtime_options = runtime_options
-        self.max_workers = max_workers
+        from doxagent.message_bus_v2.execution_capacity import sized
+        self.max_workers = sized(max_workers,32)
         self.workers = {}
         self.epochs = {}
         self._locks = {}
@@ -171,7 +172,8 @@ class IdentityWorkerManager:
                 for h in live
                 if self.repository.get_identity(h.identity_id).runtime_kind == identity.runtime_kind
             ]
-            kind_limit = 8 if identity.runtime_kind is BrowserRuntimeKind.MANAGED_PLAYWRIGHT else 16
+            from doxagent.message_bus_v2.execution_capacity import sized
+            kind_limit = sized(8,12) if identity.runtime_kind is BrowserRuntimeKind.MANAGED_PLAYWRIGHT else sized(16,20)
             if len(live) >= self.max_workers or len(same_kind) >= kind_limit:
                 candidates = sorted(same_kind, key=lambda h: h.last_used)
                 idle = next(

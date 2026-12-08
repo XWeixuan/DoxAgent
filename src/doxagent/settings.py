@@ -449,7 +449,7 @@ class DoxAgentSettings(BaseSettings):
     ibkr_news_article_concurrency: int = Field(
         default=4,
         ge=1,
-        le=8,
+        le=32,
         validation_alias="IBKR_NEWS_ARTICLE_CONCURRENCY",
     )
     stocktwits_rapidapi_key: str | None = Field(
@@ -602,7 +602,7 @@ class DoxAgentSettings(BaseSettings):
     site_access_browser_max_processes: int = Field(
         default=8,
         ge=1,
-        le=8,
+        le=16,
         validation_alias="DOXAGENT_SITE_ACCESS_BROWSER_MAX_PROCESSES",
     )
     site_access_browser_max_pages: int = Field(
@@ -616,7 +616,7 @@ class DoxAgentSettings(BaseSettings):
         ge=1,
         validation_alias="DOXAGENT_SITE_ACCESS_BROWSER_IDLE_SECONDS",
     )
-    site_access_body_browser_max_pages: int = Field(default=2,ge=1,le=8,
+    site_access_body_browser_max_pages: int = Field(default=2,ge=1,le=16,
         validation_alias="DOXAGENT_SITE_ACCESS_BODY_BROWSER_MAX_PAGES")
     site_access_body_browser_borrow: bool = Field(default=False,
         validation_alias="DOXAGENT_SITE_ACCESS_BODY_BROWSER_BORROW")
@@ -702,7 +702,7 @@ class DoxAgentSettings(BaseSettings):
     content_enrichment_max_concurrency: int = Field(
         default=8,
         ge=1,
-        le=8,
+        le=128,
         validation_alias="DOXAGENT_CONTENT_ENRICHMENT_MAX_CONCURRENCY",
     )
     content_enrichment_retry_deadline_seconds: int = Field(

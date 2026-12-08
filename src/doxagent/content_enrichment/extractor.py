@@ -43,8 +43,10 @@ class SharedContentExtractor:
         site_access_client: SiteAccessClient | None = None,
         close_site_access_client: bool = False,
     ) -> None:
-        self._semaphore = asyncio.Semaphore(max(1, min(8, concurrency)))
-        self._controller = DomainFetchController()
+        from doxagent.message_bus_v2.execution_capacity import ENABLED
+        self._semaphore = asyncio.Semaphore(max(1, min(128, concurrency)))
+        self._controller = DomainFetchController(public_concurrency=16 if ENABLED else None,
+            role='body' if ENABLED else None)
         self._session_factory = session_factory or (
             browser_session_factory(proxy_url)
             if pipeline_enabled and extractor is None

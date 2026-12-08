@@ -13,111 +13,19 @@ from doxagent.site_strategy.schema import SitePurpose
 def permit(budget, purpose, identity="one", **extra):
     return budget.permit(purpose, site_key=identity, identity_id=identity,
         site_max_concurrency=1, site_min_interval_ms=0, identity_max_concurrency=1,
-        identity_min_interval_ms=0, timeout_seconds=1, **extra)
+        identity_min_interval_ms=0, timeout_seconds=extra.pop("timeout_seconds",1), **extra)
 
 
-async def test_detached_body_keeps_age_and_wins_next_release_without_holding_a_slot():
+async def test_unattached_work_never_blocks_a_new_executable_request():
     budget = JointBudget(max_concurrency=1)
-    ready = (datetime.now(UTC)-timedelta(seconds=20)).isoformat()
     async with permit(budget, SitePurpose.CRAWLER):
-        before = time.monotonic()
-        with pytest.raises(AdmissionDeferred) as delayed:
-            async with permit(budget, SitePurpose.BODY, task_key="old:1", ready_since=ready):
-                pytest.fail("occupied browser must not be entered")
-        assert time.monotonic()-before < .2
-        assert .1 <= delayed.value.retry_seconds <= 2
-        claim = budget._body_claims["old:1"]
-        assert budget._active == 1 and not claim.attached
-    # A newer task may not steal the freed capacity while old demand is detached.
-    with pytest.raises(AdmissionDeferred):
-        async with permit(budget, SitePurpose.BODY, task_key="new:1", ready_since=datetime.now(UTC).isoformat()):
-            pytest.fail("must preserve old priority")
-    async with permit(budget, SitePurpose.BODY, task_key="old:1", ready_since=ready):
+        with pytest.raises(AdmissionDeferred):
+            async with permit(budget, SitePurpose.BODY, task_key="old:1"):
+                pass
+        assert not budget._waiters
+    async with permit(budget, SitePurpose.BODY, task_key="new:1"):
         assert budget._active == 1
-    assert "old:1" not in budget._body_claims
-    budget.forget_identity("one")
-    assert not budget._waiters and budget._active == 0
-
-
-async def test_busy_identity_demand_does_not_reserve_free_capacity_on_another_identity():
-    budget = JointBudget(max_concurrency=2)
-    async with permit(budget, SitePurpose.CRAWLER, "busy"):
-        with pytest.raises(AdmissionDeferred):
-            async with permit(budget, SitePurpose.BODY, "busy", task_key="a:1"):
-                pass
-        async with permit(budget, SitePurpose.CRAWLER, "free"):
-            assert budget._active == 2
-    budget.forget_identity("busy")
-
-
-@pytest.mark.parametrize('purpose',[SitePurpose.CRAWLER,SitePurpose.BODY])
-async def test_detached_ready_body_cannot_win_an_idle_global_permit(purpose):
-    budget = JointBudget(max_concurrency=4)
-    async with permit(budget, SitePurpose.CRAWLER, 'newsfile'):
-        with pytest.raises(AdmissionDeferred):
-            async with permit(budget, SitePurpose.BODY, 'newsfile', task_key='old:1',
-                ready_since=(datetime.now(UTC)-timedelta(seconds=30)).isoformat()):
-                pass
-    assert budget._active == 0 and not budget._body_claims['old:1'].attached
-    # The oldest claim's identity is now free, exactly the production deadlock:
-    # selecting that absent coroutine cannot make progress for any other site.
-    async with asyncio.timeout(.3):
-        async with permit(budget, purpose, 'reuters', task_key='new:1' if purpose is SitePurpose.BODY else None):
-            assert budget._active == 1
-    assert 'old:1' in budget._body_claims  # Keep its original age, not a reservation.
-    budget.forget_identity('newsfile')
-
-
-async def test_crawler_gets_bounded_progress_under_continuous_body_demand():
-    budget = JointBudget(max_concurrency=1)
-    entered = asyncio.Event()
-
-    async def crawler():
-        async with permit(budget, SitePurpose.CRAWLER):
-            entered.set()
-
-    async with permit(budget, SitePurpose.BODY):
-        task = asyncio.create_task(crawler())
-        await asyncio.sleep(.02)
-        next(w for w in budget._waiters if w.purpose is SitePurpose.CRAWLER).enqueued_at -= 6
-        # Three BODY grants are enough to yield the next contended opportunity.
-        budget._body_streak = 3
-        with pytest.raises(AdmissionDeferred):
-            async with permit(budget, SitePurpose.BODY, task_key="pending:1"):
-                pass
-    await asyncio.wait_for(entered.wait(), .5)
-    await task
-    budget.forget_identity("one")
-
-
-async def test_no_demand_leaves_all_existing_crawler_capacity_available():
-    budget = JointBudget(max_concurrency=4)
-    release = asyncio.Event()
-    count = 0
-
-    async def work(identity):
-        nonlocal count
-        async with permit(budget, SitePurpose.CRAWLER, identity):
-            count += 1
-            await release.wait()
-
-    tasks = [asyncio.create_task(work(str(i))) for i in range(4)]
-    await asyncio.sleep(.03)
-    assert count == 4
-    release.set()
-    await asyncio.gather(*tasks)
-
-
-async def test_abandoned_claim_expires_and_new_input_generation_replaces_old_one():
-    budget = JointBudget(max_concurrency=1)
-    async with permit(budget, SitePurpose.CRAWLER):
-        for key in ["article:1", "article:2"]:
-            with pytest.raises(AdmissionDeferred):
-                async with permit(budget, SitePurpose.BODY, task_key=key):
-                    pass
-        assert set(budget._body_claims) == {"article:2"}
-    budget._expire_claims(time.monotonic()+4)
-    assert not budget._body_claims and not budget._waiters
+    assert budget._active == 0 and not budget._waiters
 
 
 async def test_body_anchor_is_not_a_listing_anchor_and_is_closed_exactly_once():
@@ -157,7 +65,7 @@ def test_durable_body_order_uses_ready_age_instead_of_reassigned_due_time(tmp_pa
             db.execute("INSERT INTO live_articles(article_key,source_id,url,publisher,material_hint,first_seen_at,"
                 "input_ref,state,due_at,work_kind,ready_since) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                 (key,'news','https://example.test/'+key,'publisher',key,at,'{}','FETCH_DUE',
-                 (now-timedelta(seconds=due_age)).isoformat(),'first_download',at))
+                 (now-timedelta(seconds=due_age)).isoformat(),'new_article',at))
     assert live.claim_candidates(limit=1)==[('old',1)]
     assert live.claim(limit=1)[0][0]=='old'
     with repo._connect() as db:
@@ -197,3 +105,56 @@ async def test_public_work_cleanup_preserves_maintenance_and_verified_newsfile_b
             await runtime._browser(request,SimpleNamespace(model_dump=lambda **_:{}),identity,None)
     assert runtime.browser_runtimes.stop_identity.await_count==stops
     assert runtime._business_slots._value==4
+
+
+async def test_busy_identity_demand_does_not_reserve_free_capacity_on_another_identity():
+    budget = JointBudget(max_concurrency=2)
+    async with permit(budget, SitePurpose.CRAWLER, "busy"):
+        with pytest.raises(AdmissionDeferred):
+            async with permit(budget, SitePurpose.BODY, "busy", task_key="a:1"):
+                pass
+        async with permit(budget, SitePurpose.CRAWLER, "free"):
+            assert budget._active == 2
+    budget.forget_identity("busy")
+
+
+
+
+async def test_crawler_gets_bounded_progress_under_continuous_body_demand():
+    budget = JointBudget(max_concurrency=1)
+    entered = asyncio.Event()
+
+    async def crawler():
+        async with permit(budget, SitePurpose.CRAWLER):
+            entered.set()
+
+    async with permit(budget, SitePurpose.BODY):
+        task = asyncio.create_task(crawler())
+        await asyncio.sleep(.02)
+        next(w for w in budget._waiters if w.purpose is SitePurpose.CRAWLER).enqueued_at -= 6
+        # Three BODY grants are enough to yield the next contended opportunity.
+        budget._body_streak = 3
+        with pytest.raises(AdmissionDeferred):
+            async with permit(budget, SitePurpose.BODY, task_key="pending:1", timeout_seconds=.1):
+                pass
+    await asyncio.wait_for(entered.wait(), .5)
+    await task
+    budget.forget_identity("one")
+
+
+async def test_no_demand_leaves_all_existing_crawler_capacity_available():
+    budget = JointBudget(max_concurrency=4)
+    release = asyncio.Event()
+    count = 0
+
+    async def work(identity):
+        nonlocal count
+        async with permit(budget, SitePurpose.CRAWLER, identity):
+            count += 1
+            await release.wait()
+
+    tasks = [asyncio.create_task(work(str(i))) for i in range(4)]
+    await asyncio.sleep(.03)
+    assert count == 4
+    release.set()
+    await asyncio.gather(*tasks)

@@ -41,7 +41,17 @@ def _match(term: L2Term, message: RawMessageInput | PreparedText, *, strict: boo
     assert pattern is not None
     flags = 0 if term.case_sensitive else regex.IGNORECASE
     try:
-        return regex.search(pattern, text, flags=flags, timeout=0.02) is not None
+        cached = getattr(term, '_runtime_compiled', None)
+        if cached is None or cached[:2] != (pattern, flags):
+            try:
+                compiled = regex.compile(pattern, flags)
+            except regex.error as exc:
+                compiled = (str(exc),)
+            cached = (pattern, flags, compiled)
+            object.__setattr__(term, '_runtime_compiled', cached)
+        if isinstance(cached[2], tuple):
+            raise regex.error(cached[2][0])
+        return cached[2].search(text, timeout=0.02) is not None
     except (regex.error, TimeoutError) as exc:
         if strict:
             raise

@@ -241,6 +241,7 @@ class ArticlePipeline:
                             attempts.append(FetchAttempt(stage, url, final_url=observation.url,
                                 status_code=observation.status or None, reason=observation.reason,
                                 request_started_at=observation.request_started_at,
+                                retry_after_seconds=observation.retry_after_seconds,
                                 latency_ms=int((time.monotonic()-phase_started)*1000)))
                 except TimeoutError:
                     observation = Observation(url, "", 0, "transport_timeout")
@@ -248,7 +249,7 @@ class ArticlePipeline:
                         latency_ms=int((time.monotonic()-phase_started)*1000)))
                 except Exception as exc:
                     observation = Observation(url, "", 0, normalize_reason(type(exc).__name__))
-                    attempts.append(FetchAttempt(stage, url, reason=observation.reason,
+                    attempts.append(FetchAttempt(stage, url, reason=observation.reason, retry_after_seconds=observation.retry_after_seconds,
                         latency_ms=int((time.monotonic()-phase_started)*1000)))
                 diagnostics.update(auth)
                 diagnostics.setdefault("stage_timings", []).append({"phase": stage,

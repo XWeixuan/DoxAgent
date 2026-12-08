@@ -38,8 +38,20 @@ class EnrichmentJob(BusModel):
     bootstrap: bool = False
     status: EnrichmentJobStatus = EnrichmentJobStatus.QUEUED
     attempt_count: int = Field(default=0, ge=0)
+    # Live owners persist two scalar columns. Frozen JSON keeps its existing
+    # envelope and carries the optional facts inside the extensible result map.
+    recovery_wait_started_at: datetime | None = Field(default=None, exclude=True)
+    recovery_retry_count: int = Field(default=0, ge=0, exclude=True)
     fetch_round: int = Field(default=0, ge=0)
     prior_attempts: list[dict[str, object]] = Field(default_factory=list)
+
+    @model_validator(mode='after')
+    def restore_recovery_budget(self):
+        value=self.result.get('first_body_recovery',{})
+        if not self.recovery_wait_started_at and value.get('started_at'):
+            self.recovery_wait_started_at=datetime.fromisoformat(value['started_at'])
+            self.recovery_retry_count=max(self.recovery_retry_count,int(value.get('retries',0)))
+        return self
     created_at: datetime = Field(default_factory=utc_now)
     updated_at: datetime = Field(default_factory=utc_now)
     last_seen_at: datetime = Field(default_factory=utc_now)

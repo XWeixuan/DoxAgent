@@ -1,4 +1,5 @@
 import asyncio
+from ..execution_capacity import sized
 from ..publisher_http import network_timeout
 import time
 import urllib.error
@@ -61,7 +62,7 @@ class PublicHttp:
             from ..poll_trace import httpx_request
             self.clients[host]=httpx.AsyncClient(headers=HEADERS,trust_env=False,follow_redirects=False,
                 timeout=httpx.Timeout(8,connect=3,pool=1),
-                limits=httpx.Limits(max_connections=2,max_keepalive_connections=2,keepalive_expiry=30),
+                limits=httpx.Limits(max_connections=sized(2,16),max_keepalive_connections=sized(2,4),keepalive_expiry=30),
                 event_hooks={'request':[httpx_request]})
         return self.clients[host]
 
@@ -250,7 +251,8 @@ class PublicHttp:
                 host = urlsplit(url).hostname
                 if host not in spec.allowed_article_hosts:
                     raise ValueError("IR redirect host not approved")
-                slots = self.host_slots.setdefault(host, asyncio.Semaphore(2))
+                from ..execution_capacity import sized
+                slots = self.host_slots.setdefault(host, asyncio.Semaphore(sized(2,16)))
                 from ..publisher_http import http_budget, joint_permits
                 async with joint_permits(slots,http_budget('collector' if listing else 'body')):
                     if host in spec.parser_parameters.get("urllib_hosts", []):

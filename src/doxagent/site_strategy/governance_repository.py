@@ -96,7 +96,7 @@ def capability_fingerprint(repository, scope, identity, egress, *, site=None, ru
             egress.generation,
             egress.observed_ip,
             (scope.verification_plan.get('_routing_capability_revision', scope.revision)
-             if (scope.owner_site_id,scope.source_id) in {('reuters','reuters_site_search'),('investing','investing_ticker_news')}
+             if (scope.owner_site_id,scope.source_id) in {('reuters','reuters_site_search'),('investing','investing_ticker_news'),('investorshub','investorshub_ticker_news')}
              else scope.revision),
             site.revision if site else 0,
             scope.verification_plan.get("contract", "body_v2.2/listing_v1"),
@@ -225,7 +225,7 @@ class GovernanceRepository:
             # Routing-only Reuters updates/rollback must not resize established
             # identities merely to make their resource limits identical.
             independent_capacity = ((scope.owner_site_id,scope.source_id) in {
-                ('reuters','reuters_site_search'),('investing','investing_ticker_news')} and previous_scope is not None
+                ('reuters','reuters_site_search'),('investing','investing_ticker_news'),('investorshub','investorshub_ticker_news')} and previous_scope is not None
                 and previous_scope.primary_identity_id == scope.primary_identity_id
                 and previous_scope.fallback_identity_id == scope.fallback_identity_id)
             for identity in identities:

@@ -691,9 +691,10 @@ class LegacyAcquisitionStore:
                 ).rowcount
         return recovered
 
-    def pending(self, *, limit=8):
+    def pending(self, *, limit=8, exclude=()):
         # Round-robin publishers. A large older delta backlog cannot keep a new
         # source's head outside the global eight-row handoff window.
+        exclusion=(' AND captures.capture_id NOT IN ('+','.join('?' for _ in exclude)+') ') if exclude else ''
         with self.connect() as db:
             sources=[r[0] for r in db.execute("SELECT DISTINCT source_id FROM captures WHERE status='PENDING' ORDER BY source_id")]
             cursor=getattr(self,"_pending_source","")
@@ -706,7 +707,7 @@ class LegacyAcquisitionStore:
                 row=db.execute("SELECT captures.*, (SELECT due_at FROM cycles WHERE "
                     "run_id=captures.run_id||':'||captures.binding_id) AS poll_due_at "
                     "FROM captures WHERE status='PENDING' AND source_id=? "
-                    "AND not_before<=? ORDER BY observed_at "+order+" LIMIT 1",(source,utc_now().isoformat())).fetchone()
+                    "AND not_before<=? "+exclusion+" ORDER BY observed_at "+order+" LIMIT 1",(source,utc_now().isoformat(),*exclude)).fetchone()
                 if row:
                     rows.append(dict(row));self._pending_source=source
                 if len(rows)>=limit:break

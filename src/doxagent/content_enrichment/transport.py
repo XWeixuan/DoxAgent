@@ -48,13 +48,14 @@ def normalize_reason(reason: str | None) -> str | None:
 
 
 def browser_session_factory(proxy_url: str | None = None) -> Any:
-    from curl_cffi.requests import AsyncSession
+    from doxagent.message_bus_v2.publisher_http import PublisherSession as AsyncSession
+    from doxagent.message_bus_v2.execution_capacity import sized
 
     # Let curl_cffi keep the browser UA/client hints aligned with its TLS profile.
     def factory() -> Any:
         if proxy_url:
-            return AsyncSession(impersonate="chrome", timeout=12, proxy=proxy_url)
-        return AsyncSession(impersonate="chrome", timeout=12)
+            return AsyncSession(impersonate="chrome", timeout=12, proxy=proxy_url,max_clients=sized(10,32))
+        return AsyncSession(impersonate="chrome", timeout=12,max_clients=sized(10,32))
 
     return factory
 
@@ -135,6 +136,7 @@ class Observation:
     reason: str | None = None
     headers: dict[str, str] = field(default_factory=dict)
     request_started_at: str | None = None
+    retry_after_seconds: float | None = None
 
 
 class PublicTransport:

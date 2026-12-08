@@ -113,6 +113,7 @@ class ProfileUseCoordinator:
     def __init__(self, repository: SiteStrategyRepository) -> None:
         self.repository = repository
         self._condition = asyncio.Condition()
+        self._profile_conditions = {}
         self._active: dict[str, int] = {}
         self._browser_active: dict[str, int] = {}
         self._exclusive: set[str] = set()
@@ -123,6 +124,10 @@ class ProfileUseCoordinator:
     @property
     def accepting(self) -> bool:
         return self._accepting
+
+    def _profile_condition(self, profile_id):
+        # Profile ownership and its waiters are independent of other identities.
+        return self._profile_conditions.setdefault(profile_id, asyncio.Condition())
 
     async def recover(self) -> None:
         async with self._condition:
@@ -256,7 +261,7 @@ class ProfileUseCoordinator:
     async def recovery(self, identity, recovery_id, expected_generation, *, deadline=None):
         from .governance_repository import GovernanceRepository
 
-        async with self._condition:
+        async with self._profile_condition(identity.profile_id):
             store = GovernanceRepository(self.repository)
             value = (await registry_io(store.get_recovery, identity.identity_id))
             if (
@@ -284,7 +289,7 @@ class ProfileUseCoordinator:
         """Short exclusive browser writer for recovery or cold activation, never Viewer."""
         from .governance_repository import GovernanceRepository
 
-        async with self._condition:
+        async with self._profile_condition(profile_id):
             if (
                 not self._accepting
                 or self._maintenance_profile == profile_id
@@ -301,7 +306,7 @@ class ProfileUseCoordinator:
                     min(20, max(0, deadline - time.monotonic())) if deadline else 20
                 ):
                     while self._browser_active.get(profile_id, 0):
-                        await self._condition.wait()
+                        await self._profile_condition(profile_id).wait()
                 if (
                     not self._accepting
                     or self._maintenance_profile == profile_id
@@ -313,33 +318,33 @@ class ProfileUseCoordinator:
                     raise ProfileUnavailableError("user_maintenance_or_business_active")
             except BaseException:
                 self._exclusive.discard(profile_id)
-                self._condition.notify_all()
+                self._profile_condition(profile_id).notify_all()
                 raise
             self._active[profile_id] = self._active.get(profile_id, 0) + 1
         try:
             yield (await registry_io(self.repository.get_profile, profile_id))
         finally:
-            async with self._condition:
+            async with self._profile_condition(profile_id):
                 self._exclusive.discard(profile_id)
                 remaining = self._active.get(profile_id, 1) - 1
                 if remaining:
                     self._active[profile_id] = remaining
                 else:
                     self._active.pop(profile_id, None)
-                self._condition.notify_all()
+                self._profile_condition(profile_id).notify_all()
 
     async def release_recovered(self, identity):
-        async with self._condition:
+        async with self._profile_condition(identity.profile_id):
             self._challenge_profiles.discard(identity.profile_id)
             profile = await registry_io(self.repository.get_profile, identity.profile_id)
             if (profile and profile.operational_state is ProfileOperationalState.AVAILABLE
                     and self._maintenance_profile == identity.profile_id):
                 self._maintenance_profile = None
-            self._condition.notify_all()
+            self._profile_condition(identity.profile_id).notify_all()
 
     @asynccontextmanager
     async def business(self, profile_id: str, *, browser=True) -> AsyncIterator[BrowserProfile]:
-        async with self._condition:
+        async with self._profile_condition(profile_id):
             if browser and profile_id in self._exclusive:
                 raise ProfileUnavailableError("profile_control_in_progress")
             profile = (await registry_io(self.repository.get_profile, profile_id))
@@ -355,7 +360,7 @@ class ProfileUseCoordinator:
         try:
             yield profile
         finally:
-            async with self._condition:
+            async with self._profile_condition(profile_id):
                 if browser:
                     browser_remaining = self._browser_active.get(profile_id, 1) - 1
                     if browser_remaining:
@@ -367,7 +372,7 @@ class ProfileUseCoordinator:
                     self._active.pop(profile_id, None)
                 else:
                     self._active[profile_id] = remaining
-                self._condition.notify_all()
+                self._profile_condition(profile_id).notify_all()
 
     async def begin_maintenance(
         self,
@@ -378,51 +383,61 @@ class ProfileUseCoordinator:
     ) -> str:
         session_id = session_id or uuid4().hex
         async with self._condition:
-            if not self._accepting:
-                raise ProfileUnavailableError("service_draining")
             if self._maintenance_profile is not None:
-                raise ProfileUnavailableError("another_profile_is_in_maintenance")
-            profile = (await registry_io(self.repository.get_profile, profile_id))
-            if profile is None:
-                raise KeyError(profile_id)
-            if profile.operational_state is not ProfileOperationalState.AVAILABLE:
-                raise ProfileUnavailableError("profile_in_maintenance")
+                raise ProfileUnavailableError('another_profile_is_in_maintenance')
             self._maintenance_profile = profile_id
-            (await registry_io(self.repository.save_profile,
-                profile.model_copy(
-                    update={
-                        "operational_state": ProfileOperationalState.DRAINING_FOR_MAINTENANCE,
-                        "operational_revision": profile.operational_revision + 1,
-                        "maintenance_session_id": session_id,
-                        "updated_at": utc_now(),
-                    }
-                )
-            ))
-            try:
-                async with asyncio.timeout(timeout_seconds):
-                    while self._active.get(profile_id, 0):
-                        await self._condition.wait()
-            except TimeoutError:
-                await self._release_locked(profile_id, session_id)
-                raise
-            profile = (await registry_io(self.repository.get_profile, profile_id))
-            assert profile is not None
-            (await registry_io(self.repository.save_profile,
-                profile.model_copy(
-                    update={
-                        "operational_state": ProfileOperationalState.MAINTENANCE,
-                        "operational_revision": profile.operational_revision + 1,
-                        "updated_at": utc_now(),
-                    }
-                )
-            ))
-            return session_id
+        try:
+            async with self._profile_condition(profile_id):
+                if not self._accepting:
+                    raise ProfileUnavailableError("service_draining")
+                if self._maintenance_profile not in {None, profile_id}:
+                    raise ProfileUnavailableError("another_profile_is_in_maintenance")
+                profile = (await registry_io(self.repository.get_profile, profile_id))
+                if profile is None:
+                    raise KeyError(profile_id)
+                if profile.operational_state is not ProfileOperationalState.AVAILABLE:
+                    raise ProfileUnavailableError("profile_in_maintenance")
+                self._maintenance_profile = profile_id
+                (await registry_io(self.repository.save_profile,
+                    profile.model_copy(
+                        update={
+                            "operational_state": ProfileOperationalState.DRAINING_FOR_MAINTENANCE,
+                            "operational_revision": profile.operational_revision + 1,
+                            "maintenance_session_id": session_id,
+                            "updated_at": utc_now(),
+                        }
+                    )
+                ))
+                try:
+                    async with asyncio.timeout(timeout_seconds):
+                        while self._active.get(profile_id, 0):
+                            await self._profile_condition(profile_id).wait()
+                except TimeoutError:
+                    await self._release_locked(profile_id, session_id)
+                    raise
+                profile = (await registry_io(self.repository.get_profile, profile_id))
+                assert profile is not None
+                (await registry_io(self.repository.save_profile,
+                    profile.model_copy(
+                        update={
+                            "operational_state": ProfileOperationalState.MAINTENANCE,
+                            "operational_revision": profile.operational_revision + 1,
+                            "updated_at": utc_now(),
+                        }
+                    )
+                ))
+                return session_id
+
+        except BaseException:
+            if self._maintenance_profile == profile_id:
+                self._maintenance_profile = None
+            raise
 
     async def prepare_login(self, profile_id: str, identity_id: str) -> None:
         """Allocate an independent LOGIN page; a pending Task never becomes that page."""
         from .governance_repository import GovernanceRepository
 
-        async with self._condition:
+        async with self._profile_condition(profile_id):
             store = GovernanceRepository(self.repository)
             task = (await registry_io(store.current_challenge, identity_id))
             for session in (await registry_io(store.list_sessions)):
@@ -454,7 +469,7 @@ class ProfileUseCoordinator:
         target_id: str | None,
     ) -> None:
         """Block new work while the triggering business lease is still active."""
-        async with self._condition:
+        async with self._profile_condition(profile_id):
             if not self._accepting:
                 raise ProfileUnavailableError("service_draining")
             profile = (await registry_io(self.repository.get_profile, profile_id))
@@ -493,10 +508,10 @@ class ProfileUseCoordinator:
             ))
 
     async def finish_challenge(self, profile_id: str, token: str) -> None:
-        async with self._condition:
+        async with self._profile_condition(profile_id):
             async with asyncio.timeout(30):
                 while self._active.get(profile_id, 0):
-                    await self._condition.wait()
+                    await self._profile_condition(profile_id).wait()
             profile = (await registry_io(self.repository.get_profile, profile_id))
             if profile is None or profile.maintenance_session_id != token:
                 raise ProfileUnavailableError("invalid_maintenance_session")
@@ -515,58 +530,68 @@ class ProfileUseCoordinator:
     ) -> BrowserProfile:
         async with self._condition:
             if self._maintenance_profile not in {None, profile_id}:
-                raise ProfileUnavailableError("another_profile_is_in_maintenance")
-            profile = (await registry_io(self.repository.get_profile, profile_id))
-            if profile is None:
-                raise KeyError(profile_id)
-            if (
-                profile.operational_state is ProfileOperationalState.MAINTENANCE
-                and profile.maintenance_session_id == session_id
-                and self._maintenance_profile == profile_id
-            ):
-                return profile
+                raise ProfileUnavailableError('another_profile_is_in_maintenance')
             self._maintenance_profile = profile_id
-            (await registry_io(self.repository.save_profile,
-                profile.model_copy(
-                    update={
-                        "operational_state": ProfileOperationalState.DRAINING_FOR_MAINTENANCE,
-                        "maintenance_session_id": session_id,
-                        "operational_revision": profile.operational_revision + 1,
-                        "updated_at": utc_now(),
-                    }
-                )
-            ))
-            try:
-                async with asyncio.timeout(timeout_seconds):
-                    while self._active.get(profile_id, 0):
-                        await self._condition.wait()
-            except BaseException:
-                # A failed Viewer handoff must not become a new permanent gate.
+        try:
+            async with self._profile_condition(profile_id):
+                if self._maintenance_profile not in {None, profile_id}:
+                    raise ProfileUnavailableError("another_profile_is_in_maintenance")
+                profile = (await registry_io(self.repository.get_profile, profile_id))
+                if profile is None:
+                    raise KeyError(profile_id)
+                if (
+                    profile.operational_state is ProfileOperationalState.MAINTENANCE
+                    and profile.maintenance_session_id == session_id
+                    and self._maintenance_profile == profile_id
+                ):
+                    return profile
+                self._maintenance_profile = profile_id
                 (await registry_io(self.repository.save_profile,
                     profile.model_copy(
                         update={
-                            "operational_revision": profile.operational_revision + 2,
+                            "operational_state": ProfileOperationalState.DRAINING_FOR_MAINTENANCE,
+                            "maintenance_session_id": session_id,
+                            "operational_revision": profile.operational_revision + 1,
                             "updated_at": utc_now(),
                         }
                     )
                 ))
+                try:
+                    async with asyncio.timeout(timeout_seconds):
+                        while self._active.get(profile_id, 0):
+                            await self._profile_condition(profile_id).wait()
+                except BaseException:
+                    # A failed Viewer handoff must not become a new permanent gate.
+                    (await registry_io(self.repository.save_profile,
+                        profile.model_copy(
+                            update={
+                                "operational_revision": profile.operational_revision + 2,
+                                "updated_at": utc_now(),
+                            }
+                        )
+                    ))
+                    self._maintenance_profile = None
+                    self._profile_condition(profile_id).notify_all()
+                    raise
+                profile = (await registry_io(self.repository.get_profile, profile_id))
+                updated = profile.model_copy(
+                    update={
+                        "operational_state": ProfileOperationalState.MAINTENANCE,
+                        "operational_revision": profile.operational_revision + 1,
+                        "maintenance_session_id": session_id,
+                        "updated_at": utc_now(),
+                    }
+                )
+                (await registry_io(self.repository.save_profile, updated))
+                return updated
+
+        except BaseException:
+            if self._maintenance_profile == profile_id:
                 self._maintenance_profile = None
-                self._condition.notify_all()
-                raise
-            profile = (await registry_io(self.repository.get_profile, profile_id))
-            updated = profile.model_copy(
-                update={
-                    "operational_state": ProfileOperationalState.MAINTENANCE,
-                    "operational_revision": profile.operational_revision + 1,
-                    "maintenance_session_id": session_id,
-                    "updated_at": utc_now(),
-                }
-            )
-            (await registry_io(self.repository.save_profile, updated))
-            return updated
+            raise
 
     async def assert_session(self, profile_id: str, session_id: str) -> BrowserProfile:
-        async with self._condition:
+        async with self._profile_condition(profile_id):
             profile = (await registry_io(self.repository.get_profile, profile_id))
             if (
                 profile is None
@@ -577,11 +602,11 @@ class ProfileUseCoordinator:
             return profile
 
     async def end_maintenance(self, profile_id: str, session_id: str) -> None:
-        async with self._condition:
+        async with self._profile_condition(profile_id):
             await self._release_locked(profile_id, session_id)
 
     async def release_viewer(self, profile_id: str, session_id: str) -> None:
-        async with self._condition:
+        async with self._profile_condition(profile_id):
             profile = (await registry_io(self.repository.get_profile, profile_id))
             if profile is None or profile.maintenance_session_id != session_id:
                 raise ProfileUnavailableError("invalid_maintenance_session")
@@ -599,7 +624,7 @@ class ProfileUseCoordinator:
                 return
             if self._maintenance_profile == profile_id:
                 self._maintenance_profile = None
-            self._condition.notify_all()
+            self._profile_condition(profile_id).notify_all()
 
     async def _release_locked(
         self, profile_id: str, session_id: str, *, preserve_challenge=True
@@ -662,23 +687,18 @@ class ProfileUseCoordinator:
                     )
                 ))
                 self._challenge_profiles.add(profile_id)
-        self._condition.notify_all()
+        self._profile_condition(profile_id).notify_all()
 
     async def begin_shutdown(self) -> None:
-        async with self._condition:
-            self._accepting = False
-            for profile_id in self._active:
-                profile = (await registry_io(self.repository.get_profile, profile_id))
+        self._accepting = False
+        for profile_id in tuple(self._active):
+            async with self._profile_condition(profile_id):
+                profile = await registry_io(self.repository.get_profile, profile_id)
                 if profile is not None:
-                    (await registry_io(self.repository.save_profile,
-                        profile.model_copy(
-                            update={
-                                "operational_state": ProfileOperationalState.DRAINING_FOR_SHUTDOWN,
-                                "operational_revision": profile.operational_revision + 1,
-                                "updated_at": utc_now(),
-                            }
-                        )
-                    ))
+                    await registry_io(self.repository.save_profile, profile.model_copy(update={
+                        'operational_state':ProfileOperationalState.DRAINING_FOR_SHUTDOWN,
+                        'operational_revision':profile.operational_revision+1,'updated_at':utc_now()}))
+                self._profile_condition(profile_id).notify_all()
 
 
 class SiteStrategyService:
@@ -944,13 +964,13 @@ class SiteStrategyService:
             "global_active": joint._active,
             "global_limit": joint.max_concurrency,
             "pending_physical": joint.pending_physical(),
-            "detached_body_claims": sum(not w.attached for w in joint._body_claims.values()),
+            "detached_body_claims": 0,
             "body_active": joint._body_active,
             "body_limit": joint.body_max_concurrency,
             "site_ready_in_ms": {k:max(0,int((v-now)*1000)) for k,v in joint._site_next.items() if v>now},
             "identity_ready_in_ms": {k:max(0,int((v-now)*1000)) for k,v in joint._identity_next.items() if v>now},
             "waiters": [{"site":w.site_key,"identity":w.identity_id,"purpose":w.purpose.value,
-                         "attached":w.attached,
+                         "attached":True,
                          "age_ms":int((now-w.enqueued_at)*1000),"site_limit":w.site_limit,
                          "identity_limit":w.identity_limit} for w in joint._waiters[:64]],
         }
@@ -1549,7 +1569,7 @@ class SiteStrategyService:
         await self._append_diagnostic(AccessEvent(operation_id=request.operation_id,site_id=result.site_id,
             combination_id=result.combination_id,category="ACCESS_RESULT",payload={
                 "purpose":request.purpose.value,"disposition":result.disposition.value,"reason":result.reason_code,
-                "network_ms":result.network_ms,"queue_wait_ms":0,"stage_timings":result.stage_timings,
+                "network_ms":result.network_ms,"queue_wait_ms":result.queue_wait_ms,"stage_timings":result.stage_timings,
                 "work_class":request.work_class,"strategy_ref":result.body_strategy_ref}))
         return result
 
@@ -1963,7 +1983,7 @@ class SiteStrategyService:
 
     async def _execute_uncached_pool(self, request: AccessRequest, *, resolved=None) -> AccessResult:
         resolved = resolved or await registry_io(self._resolve_request, request)
-        if (resolved.enabled and resolved.site_id in {"reuters", "investing"}
+        if (resolved.enabled and resolved.site_id in {"reuters", "investing", "investorshub"}
                 and request.purpose in {SitePurpose.CRAWLER, SitePurpose.BODY}
                 and request.mode is not AccessMode.HTTP_PUBLIC
                 and not any(k.startswith(("_maintenance", "_recovery")) for k in request.recipe_parameters)):

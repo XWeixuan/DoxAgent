@@ -140,6 +140,16 @@ class AcquisitionStore:
             finally:
                 db.close()
 
+    @contextmanager
+    def read_current(self):
+        """Owner-serialized autocommit read, without a new short connection."""
+        with self._writer:
+            if self._db is None:
+                self._db = sqlite3.connect(self.path,isolation_level=None,timeout=1,check_same_thread=False)
+                self._db.row_factory = sqlite3.Row
+                self._db.execute('PRAGMA synchronous=FULL')
+            yield self._db
+
     def close(self):
         self.flush()
         with self._writer:
@@ -505,10 +515,11 @@ class AcquisitionStore:
         page_committed=False,
     ):
         work = self._members.get((targets[0].binding_id, unit))
+        critical = canonical_json({k: v for k, v in state.items() if k not in OBSERVATION})
         with self._writer:
-            with self.connect() as db:
+            with self.read_current() as db:
                 row = db.execute(
-                    "SELECT w.*,p.generation FROM collector_work w "
+                    "SELECT w.*,p.generation,p.members_json FROM collector_work w "
                     "JOIN collector_plan p USING(plan_id) WHERE w.work_id=?",
                     (work,),
                 ).fetchone()
@@ -539,11 +550,7 @@ class AcquisitionStore:
                     last_success_at=utc_now().isoformat(),
                 )
             self._observations[work] = health
-            critical = canonical_json({k: v for k, v in state.items() if k not in OBSERVATION})
-            with self.connect() as db:
-                member_state = db.execute(
-                    "SELECT members_json FROM collector_plan WHERE plan_id=?", (row["plan_id"],)
-                ).fetchone()
+            member_state = (row['members_json'],)
             bootstrap_change = bool(
                 state.get("bootstrap_complete")
                 and (valid or page_committed)
@@ -551,8 +558,10 @@ class AcquisitionStore:
                     not m.get("bootstrap_complete") for m in json.loads(member_state[0]).values()
                 )
             )
-            with self.connect() as db:
-                prepared = [
+            prepared = []
+            if capture_payloads:
+                with self.read_current() as db:
+                    prepared = [
                     self._prepare_capture(db, source, targets, unit, p, at, run_id, requests)
                     for p, _, at in capture_payloads
                 ]
@@ -583,7 +592,7 @@ class AcquisitionStore:
             key = (work, row["plan_id"], hour)
             bucket = self._hours.get(key)
             if bucket is None:
-                with self.connect() as db:
+                with self.read_current() as db:
                     prior = db.execute(
                         "SELECT seq,requests,refreshes,failures,deferred,latency_ms FROM collector_hour "
                         "WHERE work_id=? AND plan_id=? AND hour=?",
@@ -650,7 +659,8 @@ class AcquisitionStore:
     def recover_previous_owner(self):
         return 0
 
-    def pending(self, *, limit=8):
+    def pending(self, *, limit=8, exclude=()):
+        exclusion = (' AND capture_id NOT IN (' + ','.join('?' for _ in exclude) + ') ') if exclude else ''
         now = utc_now().isoformat()
         with self.connect() as db:
             sources = [
@@ -666,8 +676,8 @@ class AcquisitionStore:
             for source in sources:
                 row = db.execute(
                     "SELECT * FROM capture_inbox WHERE source_id=? AND not_before<=? "
-                    "ORDER BY not_before,observed_at LIMIT 1",
-                    (source, now),
+                    + exclusion + "ORDER BY not_before,observed_at LIMIT 1",
+                    (source, now, *exclude),
                 ).fetchone()
                 if row:
                     rows.append(dict(row))

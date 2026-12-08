@@ -22,6 +22,7 @@ HTTP_CONTEXT = ContextVar("message_http_context", default=None)
 HTTP_SOURCE = ContextVar("message_http_source", default=None)
 HTTP_LOCAL_SLOTS = ContextVar("message_http_local_slots", default=())
 HTTP_PHASE = ContextVar("message_http_phase", default=None)
+from .execution_capacity import sized, ENABLED
 PROCESS_ROLE = "collector"
 RESPONSE_LIMIT = ContextVar("publisher_response_limit", default=4 * 1024 * 1024)
 
@@ -75,6 +76,15 @@ def network_wait():
                 deadline.reschedule(loop.time() + remaining)
 
 
+class RequestPacing:
+    """An existing joint admission clock; no detached tickets or permits."""
+    def __init__(self,gap,jitter=0):
+        self.gap,self.jitter,self.next_at = gap,jitter,0
+    def advance(self):
+        import random
+        self.next_at = time.monotonic()+self.gap+random.uniform(0,self.jitter)
+
+
 class _JointAdmission:
     """Loop-local FIFO among eligible requests; never reserve partial capacity."""
 
@@ -88,11 +98,13 @@ class _JointAdmission:
             self.timer.cancel()
             self.timer = None
         waiting, delay = [], .05
-        for ticket in self.pending:
+        for ticket in sorted(self.pending, key=lambda t:bool(t[8]) if len(t)>8 else False):
             slots, source, future = ticket[:3]
             if future.cancelled():
                 continue
-            pacing = source._next_request_at - source._clock() if source else 0
+            pace = ticket[7] if len(ticket)>7 else None
+            pacing = max(source._next_request_at-source._clock() if source else 0,
+                pace.next_at-time.monotonic() if pace else 0)
             if pacing > 0 or any(slot.locked() for slot in slots):
                 waiting.append(ticket)
                 if pacing > 0:
@@ -102,6 +114,8 @@ class _JointAdmission:
                 slot._value -= 1
             if source:
                 source._next_request_at = source._clock() + source.constraints.minimum_request_gap_seconds
+            if pace:
+                pace.advance()
             ticket[3] = True
             ticket[6] = time.monotonic()
             self.active[id(ticket)] = ticket
@@ -128,12 +142,12 @@ _ADMISSIONS = WeakKeyDictionary()
 
 
 @asynccontextmanager
-async def joint_permits(*slots, source=None):
+async def joint_permits(*slots, source=None, pacing=None, background=False):
     slots = tuple(dict.fromkeys((*slots, source._semaphore) if source else slots))
     loop = asyncio.get_running_loop()
     admission = _ADMISSIONS.setdefault(loop, _JointAdmission())
     waiting = time.monotonic()
-    ticket = [slots, source, loop.create_future(), False, asyncio.current_task(), waiting, None]
+    ticket = [slots, source, loop.create_future(), False, asyncio.current_task(), waiting, None, pacing, background]
     http_timing('http_admission')
     try:
         with network_wait():
@@ -210,6 +224,8 @@ async def _source_scope(permit):
 
 
 def http_budget(role):
+    from .execution_capacity import configure_loop
+    configure_loop()
     # The live roster now requires ~23 requests/s. Measured HTTP service time
     # averages ~0.58s: seven slots cannot sustain that demand. Bound network
     # concurrency at 24, retaining publisher/source limits and separate BODY
@@ -221,15 +237,16 @@ def http_budget(role):
     elif PROCESS_ROLE == "sweep" and role in {"collector", "yahoo_collector", "yahoo_graphql_collector"}:
         role = "sweep" if role == "collector" else "yahoo_sweep"
     limits = {
-        "collector": 24,
+        "collector": sized(24, 512),
         "collector_test": 1,
-        "yahoo_collector": 1,
-        "yahoo_graphql_collector": 1,
+        "yahoo_collector": sized(1, 16),
+        "yahoo_graphql_collector": sized(1, 16),
         "sweep": 1,
         "yahoo_sweep": 1,
         "site_crawler": 2,
-        "body": 2,
-        "site_body": 2,
+        "body": sized(2, 32),
+        "site_body": sized(2, 32),
+        "background": 128,
     }
     pools = _BUDGETS.setdefault(asyncio.get_running_loop(), {})
     return pools.setdefault(role, asyncio.Semaphore(limits[role]))
@@ -401,6 +418,7 @@ class _Client:
     retired: bool = False
     pre_send_timeouts: int = 0
     drained: asyncio.Event = field(default_factory=asyncio.Event)
+    background_slots: asyncio.Semaphore = field(default_factory=lambda:asyncio.Semaphore(8))
 
 
 class PublisherClients:
@@ -408,7 +426,7 @@ class PublisherClients:
         self.clients = {}
         self.injected = session
         self.factory = factory or (
-            lambda: PublisherSession(impersonate="chrome", trust_env=False, max_clients=2)
+            lambda: PublisherSession(impersonate="chrome", trust_env=False, max_clients=sized(2, 16))
         )
         self._maintenance_at = 0
         self._closing = set()
@@ -462,7 +480,7 @@ class PublisherClients:
             if client is None:
                 client = self.clients[key] = _Client(
                     self.injected or self.factory(),
-                    asyncio.Semaphore(2),
+                    asyncio.Semaphore(sized(2, 16)),
                     used_at=time.monotonic(),
                 )
             source = HTTP_SOURCE.get()
@@ -470,7 +488,13 @@ class PublisherClients:
             budget=http_budget(role)
             lease=_OPERATION_CAPACITY.get()
             shared=lease is not None and lease[0] is asyncio.current_task() and lease[1] is budget
-            async with joint_permits(client.slots, *((() if shared else (budget,))), *HTTP_LOCAL_SLOTS.get(), source=source):
+            from .poll_trace import DEMAND
+            from doxagent.content_enrichment.transport import WORK_CLASS
+            demand = DEMAND.get() or {}
+            background = ENABLED and demand.get('work_class',WORK_CLASS.get()) in {'backfill','recheck'}
+            extra = (http_budget('background'),client.background_slots) if background else ()
+            async with joint_permits(client.slots, *((() if shared else (budget,))), *HTTP_LOCAL_SLOTS.get(),
+                    *extra, source=source, background=background):
                 if client.retired:
                     continue
                 from .collection_override import check_request_allowed
@@ -567,7 +591,7 @@ class _HttpxSession:
         self.client = httpx.AsyncClient(
             **options,
             limits=httpx.Limits(
-                max_connections=2, max_keepalive_connections=2, keepalive_expiry=30
+                max_connections=sized(2, 16), max_keepalive_connections=sized(2, 4), keepalive_expiry=30
             ),
             event_hooks={"request": [httpx_request]},
         )

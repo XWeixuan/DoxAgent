@@ -577,7 +577,10 @@ async def _extract_with_semaphore(
 
 
 class DomainFetchController:
-    def __init__(self) -> None:
+    def __init__(self, *, public_concurrency=None, role=None) -> None:
+        self._public_concurrency = public_concurrency
+        self._role = role
+        self._pacers = {}
         self._semaphores: dict[str, asyncio.Semaphore] = {}
         self._locks: dict[str, asyncio.Lock] = {}
         self._last_started_at: dict[str, float] = {}
@@ -586,6 +589,8 @@ class DomainFetchController:
     async def enter(self, url: str, *, phase: str) -> AsyncIterator[str]:
         host = _profile_host(url)
         profile = _domain_profile(host)
+        if profile is DEFAULT_FETCH_PROFILE and self._public_concurrency:
+            profile = {**profile,'concurrency':self._public_concurrency}
         semaphore = self._semaphores.setdefault(
             host,
             asyncio.Semaphore(max(1, int(profile["concurrency"]))),
@@ -593,6 +598,23 @@ class DomainFetchController:
         from doxagent.content_enrichment.budget import CURRENT
         from contextlib import nullcontext
         budget = CURRENT.get()
+        if self._role and phase != 'browser':
+            from doxagent.message_bus_v2.publisher_http import RequestPacing, joint_permits, http_budget, _OPERATION_CAPACITY
+            pacing=self._pacers.setdefault(host,RequestPacing(profile['min_gap'],profile['jitter']))
+            role=http_budget(self._role)
+            inherited=_OPERATION_CAPACITY.get()
+            shared=inherited is not None and inherited[0] is asyncio.current_task() and inherited[1] is role
+            lease=joint_permits(semaphore,*(() if shared else (role,)),pacing=pacing)
+            with budget.waiting() if budget else nullcontext():
+                await lease.__aenter__()
+            token=_OPERATION_CAPACITY.set((asyncio.current_task(),role))
+            try:
+                yield _profile_label(host,profile,phase=phase)
+            finally:
+                import sys
+                _OPERATION_CAPACITY.reset(token)
+                await lease.__aexit__(*sys.exc_info())
+            return
         from doxagent.message_bus_v2.publisher_http import network_wait
         with network_wait(), budget.waiting() if budget else nullcontext():
             await semaphore.acquire()

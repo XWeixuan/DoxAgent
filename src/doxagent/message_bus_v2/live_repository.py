@@ -93,6 +93,8 @@ class LiveRepository:
                 "initial_outcome": "TEXT",
                 "execution_spent_ms": "INTEGER NOT NULL DEFAULT 0",
                 "first_task_at": "TEXT",
+                "recovery_wait_started_at": "TEXT",
+                "recovery_retry_count": "INTEGER NOT NULL DEFAULT 0",
                 "budget_checkpoint": "TEXT",
             },
             "live_origins": {"targets_json": "TEXT NOT NULL DEFAULT '[]'"},
@@ -474,7 +476,7 @@ class LiveRepository:
                     # An updated listing is not a new first-download budget.
                     # Keep attempts/age until the first result actually exists.
                     pending_first = not old['result_ref'] and old['state'] != 'NOT_APPLICABLE'
-                    reset = '' if pending_first else "attempt=0,fetch_round=0,execution_spent_ms=0,first_fetch_at=NULL,ready_since=NULL,attempts_json='[]',"
+                    reset = '' if pending_first else "recovery_wait_started_at=NULL,recovery_retry_count=0,attempt=0,fetch_round=0,execution_spent_ms=0,first_fetch_at=NULL,ready_since=NULL,attempts_json='[]',"
                     db.execute(
                         "UPDATE live_articles SET material_hint=?,input_ref=?,input_revision=input_revision+1,"
                         "source_id=?,state='FETCH_DUE',due_at=?,claim_token=NULL,lease_until=NULL," + reset + "title=CASE WHEN ? AND ?='' THEN title ELSE ? END,"
@@ -579,16 +581,22 @@ class LiveRepository:
             return []
         stamp = utc_now().isoformat()
         with self.bus._connect() as db:
-            active = dict(db.execute("SELECT publisher,count(*) FROM live_articles WHERE state='FETCHING' "
-                "AND lease_until>? GROUP BY publisher", (stamp,)))
             publishers = db.execute("SELECT publisher,min(due_at) first_due,"
                 "min(coalesce(ready_since,first_seen_at)) first_ready FROM live_articles "
                 "WHERE state='FETCH_DUE' AND due_at<=? AND work_kind IN ('new_article','content_update') "
                 "GROUP BY publisher ORDER BY min(delivery_mode='test'),max(source_id='corporate_ir_press_releases') DESC,"
                 "first_ready,first_due LIMIT 64", (stamp,)).fetchall()
+            round_number = getattr(self, '_publisher_round', 0)
+            self._publisher_round = round_number + 1
+            if publishers:
+                offset = round_number % len(publishers)
+                publishers = publishers[offset:] + publishers[:offset]
             rows = []
             for publisher in publishers:
-                available = min(limit-len(rows), max(0, 2-active.get(publisher[0],0)))
+                # Rotate groups for fairness, without leaving materializers
+                # idle when all current articles share an input hostname.
+                share = max(1, (limit + len(publishers)-1)//len(publishers))
+                available = min(limit-len(rows), share)
                 if available:
                     rows += db.execute("SELECT article_key,input_revision FROM live_articles "
                         "WHERE state='FETCH_DUE' AND publisher=? AND due_at<=? "
@@ -615,8 +623,6 @@ class LiveRepository:
             for row in rows:
                 current = db.execute('SELECT delivery_mode,publisher,work_kind FROM live_articles WHERE article_key=?',(row[0],)).fetchone()
                 if not current or current[2] in {'recheck', 'capability_resume'}:
-                    continue
-                if db.execute("SELECT count(*) FROM live_articles WHERE state='FETCHING' AND lease_until>? AND publisher=?", (stamp,current[1])).fetchone()[0]>=2:
                     continue
                 mode = current[0]
                 if mode == 'test' and test_active:
@@ -690,6 +696,7 @@ class LiveRepository:
             db.execute(
                 "UPDATE live_articles SET state='FETCH_DUE',due_at=?,claim_token=NULL,lease_until=NULL,"
                 "last_error=?,attempt=?,attempts_json=?,fetch_round=?,execution_spent_ms=?,"
+                "recovery_wait_started_at=?,recovery_retry_count=?,"
                 "admission_deferrals=admission_deferrals+?,admission_wait_ms=admission_wait_ms+? WHERE article_key=? AND claim_token=?",
                 (
                     job.not_before.isoformat(),
@@ -698,8 +705,10 @@ class LiveRepository:
                     canonical_json(attempts),
                     job.fetch_round,
                     job.execution_spent_ms,
+                    job.recovery_wait_started_at.isoformat() if job.recovery_wait_started_at else None,
+                    job.recovery_retry_count,
                     int(bool(attempts) and attempts[-1].get("reason")=="site_budget_deferred"),
-                    int(attempts[-1].get("latency_ms",0)) if attempts and attempts[-1].get("reason")=="site_budget_deferred" else 0,
+                    (int(attempts[-1].get("latency_ms",0)) + max(0,int((job.not_before-utc_now()).total_seconds()*1000))) if attempts and attempts[-1].get("reason")=="site_budget_deferred" else 0,
                     key,
                     job.claim_token,
                 ),
@@ -967,7 +976,9 @@ class LiveRepository:
             )
         return len(keys)
 
-    def deliveries(self, state="PENDING", *, limit=32, old_only=False):
+    def deliveries(self, state="PENDING", *, limit=32, old_only=False, exclude_articles=()):
+        exclude_articles = tuple(dict.fromkeys(exclude_articles))
+        exclusion = (' AND a.article_key NOT IN (' + ','.join('?' for _ in exclude_articles) + ') ') if exclude_articles else ''
         now = utc_now()
         recent = (now - timedelta(minutes=30)).isoformat()
         with self.bus._connect() as db:
@@ -976,21 +987,21 @@ class LiveRepository:
                 "(a.first_seen_at>=? OR a.work_kind='content_update') foreground "
                 "FROM live_deliveries d JOIN live_articles a USING(article_key) "
                 "WHERE d.state=? AND d.due_at<=? AND a.result_ref IS NOT NULL "
-                + (
+                + exclusion + (
                     "ORDER BY d.due_at,d.article_key LIMIT ?"
                     if old_only
                     else "ORDER BY (a.delivery_mode='test'),foreground DESC,d.due_at,d.article_key,d.ticker LIMIT ?"
                 ),
-                (recent, state, now.isoformat(), limit),
+                (recent, state, now.isoformat(), *exclude_articles, limit),
             ).fetchall()
         result = [dict(r) for r in rows]
         if state == 'PENDING':
             with self.bus._connect() as db:
                 batches = db.execute('SELECT b.article_key FROM live_dispatch_batches b '
                     'JOIN live_articles a USING(article_key) WHERE b.ready_at IS NOT NULL AND b.ready_at<=? '
-                    + ('ORDER BY b.ready_at,b.article_key LIMIT ?' if old_only else
+                    + exclusion + ('ORDER BY b.ready_at,b.article_key LIMIT ?' if old_only else
                        "ORDER BY (a.delivery_mode='test'),(a.first_seen_at>=? OR a.work_kind='content_update') DESC,b.ready_at,b.article_key LIMIT ?"),
-                    (now.isoformat(),limit) if old_only else (now.isoformat(),recent,limit)).fetchall()
+                    (now.isoformat(),*exclude_articles,limit) if old_only else (now.isoformat(),*exclude_articles,recent,limit)).fetchall()
                 for batch in batches:
                     article = db.execute('SELECT * FROM live_articles WHERE article_key=?', (batch[0],)).fetchone()
                     if not article or not article['result_ref']:
@@ -1206,6 +1217,10 @@ class LiveRepository:
 
     @staticmethod
     def _merge_initial(db,source,target):
+        recovery=db.execute('SELECT recovery_wait_started_at,recovery_retry_count FROM live_articles WHERE article_key=?',(source,)).fetchone()
+        if recovery and recovery[0]:
+            db.execute('UPDATE live_articles SET recovery_wait_started_at=CASE WHEN recovery_wait_started_at IS NULL OR recovery_wait_started_at>? THEN ? ELSE recovery_wait_started_at END,recovery_retry_count=max(recovery_retry_count,?) WHERE article_key=?',
+                (recovery[0],recovery[0],recovery[1],target))
         old=db.execute('SELECT initial_request_at,initial_result_at,initial_outcome FROM live_articles WHERE article_key=?',(source,)).fetchone()
         if old:
             if old[0]:
@@ -1232,6 +1247,17 @@ class LiveRepository:
             known = self.bus.get_raw(row['raw_id'])
         else:
             known, checked = self.bus.publication_match(binding, message, fingerprint=lookup_fingerprint)
+        known_head = None
+        if known:
+            # Use one database snapshot for the expected SQL version and its
+            # model. A cached lookup may predate a concurrent material upgrade.
+            with self.bus._connect() as db:
+                head = db.execute('SELECT raw_message_id,content_hash,raw_hash,revision,data_json FROM raw_messages WHERE raw_message_id=?',
+                    (known.raw_message_id,)).fetchone()
+            if head:
+                from .schema import RawMessage
+                known_head = tuple(head[:4])
+                known = RawMessage.model_validate_json(head[4])
         from .schema import RawMessageInput
 
         original_input = RawMessageInput.model_validate(self.load(row["input_ref"]))
@@ -1410,6 +1436,7 @@ class LiveRepository:
             item_json=self.bus._json(item),
             member_json=self.bus._json(member),
             known=bool(known),
+            known_head=known_head,
             unchanged=same,
             known_consumable_at=consumed[0] if consumed else None,
             logical_id=logical_id,
@@ -1511,6 +1538,11 @@ class LiveRepository:
                     raise RuntimeError('live_publication_extra_relevance_changed')
             if (control["epoch"] if control else None) != prepared["origin_epoch"]:
                 raise RuntimeError("live_publication_configuration_changed")
+            head = prepared.get('known_head')
+            if head:
+                current_head = db.execute('SELECT raw_message_id,content_hash,raw_hash,revision FROM raw_messages WHERE raw_message_id=?',(head[0],)).fetchone()
+                if current_head is None or tuple(current_head) != tuple(head):
+                    return False
             if prepared.get("unchanged"):
                 db.execute('UPDATE logical_message_versions SET body_fingerprint=? '
                            'WHERE raw_message_id=? AND body_fingerprint IS NOT ?',
