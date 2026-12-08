@@ -3887,3 +3887,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-08 轻量统计校正：Scheduler容量告警在profile启用时读取实际Limiter约束，避免沿旧Source记录的1/2槽上限继续报假性容量不足；不改控制、轮询或Source版本。
 2026-12-08 并行发布验收补修：Raw的Runtime证据/状态保存可能只改变data_json而不改变旧SQL hash/revision，四列guard无法阻止准备后的并发证据被覆盖。现用已读取的编码行一并比较，不在Writer解码JSON、不增加事务或新版本状态；同一URL更新重准备仍沿原本两次本地提交合同，回归覆盖无二次Stream及Runtime材料证据保留。
 2026-12-08 并行提交复核补齐：将同一Raw快照读取移到两种强身份查找都结束之后，覆盖没有可选BODY指纹、在原生材料规范化后才命中既有消息的路径；不新增SQL或事务。新增有/无指纹两种并发证据回归，保持原材料与发布身份。
+
+2026-12-08 消息源时效优化生产收口：使用既有Owner按Site→Bus/BODY接管→Collector发布，最终Bus98b9287aa、Collector409546ea、Site/BODY6388219a，部署文件哈希一致。Linux155项及最终Bus24项通过；40目标160/320篇隔离排空14.906/28.067秒，96/225 req/s各10分钟实池完成192920请求零失败。最终镜像02:45–04:45 UTC自然74篇、33个正式目标，BODY→Stream P95/P99=0.765/0.812秒，无OOM/重启/持续积压。保留原业务门禁及并行项目；Barrons拒绝/冷却长尾、SG线路与鉴权限制、真实40Ticker和自然新闻波峰未全面验收，不伪称所有消息源达标。详见message-source-latency-development-release-acceptance-20261208.md。

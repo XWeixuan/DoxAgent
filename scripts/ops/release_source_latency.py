@@ -28,7 +28,7 @@ def main():
             files=[f for f in files if f.startswith('src/doxagent/') and f.endswith('.py')]
             assert files and 'src/doxagent/message_bus_v2/execution_capacity.py' in files
             manifest={'commit':commit,'owner_sha':owner_sha,'compose_command':state['compose_base_command'],'components':{},'baselines':{},'hashes':{}}
-            for role in ROLES:
+            for role in ((a.role,) if a.role else ROLES):
                 role_files=([f for f in files if f.startswith('src/doxagent/site_strategy/') or f in {
                     'src/doxagent/settings.py','src/doxagent/message_bus_v2/execution_capacity.py',
                     'src/doxagent/message_bus_v2/publisher_http.py'}] if role=='v2-site-access' else

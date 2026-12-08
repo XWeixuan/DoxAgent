@@ -1,0 +1,5963 @@
+{
+  "schema": "source-latency-release-acceptance-v1",
+  "scope": "Shared source performance; no production news injection, paid test models or test orders",
+  "release": {
+    "at": "2026-12-08T04:46:30.637741+00:00",
+    "owner_sha256": "8f1d608eb9e95b5e08af3e816161cde2bdc4f6fd1422043c34a0a02073366889",
+    "roles": [
+      {
+        "role": "v2-site-access",
+        "commit": "6388219a05c110b3b73cdee311e0903d1a9508d6",
+        "image": "sha256:82a561ff0464cf48f8d176edc8e9ea0e7d003fa9006ee067ee6af8ec4a27f98c",
+        "started": "2026-12-08T01:48:05.004770979Z",
+        "verified_files": 8,
+        "hashes_match": true,
+        "restart_count": 0,
+        "oom_killed": false
+      },
+      {
+        "role": "v2-content-enrichment",
+        "commit": "6388219a05c110b3b73cdee311e0903d1a9508d6",
+        "image": "sha256:200a9dbf1f72ed6844f072e3976d38a4adb5c5a17442778f3b7da03ef208e87f",
+        "started": "2026-12-08T01:50:00.268747992Z",
+        "verified_files": 25,
+        "hashes_match": true,
+        "restart_count": 0,
+        "oom_killed": false
+      },
+      {
+        "role": "v2-message-collector",
+        "commit": "409546ea8a3e49681a439ae9a4929467b7407525",
+        "image": "sha256:0eb635d1e71d02456ea7a7b6d61c3bce4cad03e69256647302534e95442185cf",
+        "started": "2026-12-08T01:51:00.941451459Z",
+        "verified_files": 25,
+        "hashes_match": true,
+        "restart_count": 0,
+        "oom_killed": false
+      },
+      {
+        "role": "v2-message-bus",
+        "commit": "98b9287aa518554f7082f68b3b1aeff7398938cb",
+        "image": "sha256:3dded4d36b4a958f08312ce9647cfdfbd748cc59425bd87fc7438e7293c0a725",
+        "started": "2026-12-08T02:42:19.534744807Z",
+        "verified_files": 25,
+        "hashes_match": true,
+        "restart_count": 0,
+        "oom_killed": false
+      }
+    ]
+  },
+  "tests": {
+    "linux_regression_passed": 155,
+    "final_bus_image_regression_passed": 24,
+    "windows_site_http_profile_passed": 110,
+    "windows_budget_spool_passed": 15,
+    "counts_overlap": true,
+    "preexisting_obsolete_history_recheck_assertions": 2
+  },
+  "controlled_body_40_tickers": {
+    "container_cpu_limit": 2,
+    "container_memory_gib": 4,
+    "network": "fake; 1.5s; 20 independent hosts",
+    "patterns": "600 synthetic; actual relevance/persistence/Stream code",
+    "runs": {
+      "old160": {
+        "articles": 160,
+        "tickers": 40,
+        "targets": 6400,
+        "fake_service_s": 1.5,
+        "hub": 8,
+        "wall_s": 132.5746717271395,
+        "cpu_s": 36.312261465999995,
+        "peak_fake_network": 2,
+        "published": 160,
+        "full": 160,
+        "claim_ms": {
+          "p50": 66553.394,
+          "p95": 124289.742
+        },
+        "body_wall_ms": {
+          "p50": 68081.075,
+          "p95": 125820.206
+        },
+        "body_to_stream_ms": {
+          "p50": 237.24200000000002,
+          "p95": 361.644
+        },
+        "discovery_to_stream_ms": {
+          "p50": 68474.365,
+          "p95": 126095.87000000001
+        },
+        "scope": "temporary SQLite/Spool; real claim/dispatch/writer/Stream; 600 synthetic patterns; fake HTTP, no websites/models/Runtime",
+        "target_states": {
+          "PUBLISHED": 160,
+          "IRRELEVANT": 6240
+        },
+        "body_to_stream_p99_s": 0.391644,
+        "body_to_stream_max_s": 0.406598
+      },
+      "new160": {
+        "articles": 160,
+        "tickers": 40,
+        "targets": 6400,
+        "fake_service_s": 1.5,
+        "hub": 64,
+        "wall_s": 14.906384957954288,
+        "cpu_s": 20.685651366,
+        "peak_fake_network": 32,
+        "published": 160,
+        "full": 160,
+        "claim_ms": {
+          "p50": 5367.650000000001,
+          "p95": 9946.417
+        },
+        "body_wall_ms": {
+          "p50": 7611.2880000000005,
+          "p95": 11657.242
+        },
+        "body_to_stream_ms": {
+          "p50": 3590.585,
+          "p95": 4632.22
+        },
+        "discovery_to_stream_ms": {
+          "p50": 11789.358,
+          "p95": 14736.621
+        },
+        "scope": "temporary SQLite/Spool; real claim/dispatch/writer/Stream; 600 synthetic patterns; fake HTTP, no websites/models/Runtime",
+        "target_states": {
+          "PUBLISHED": 160,
+          "IRRELEVANT": 6240
+        },
+        "body_to_stream_p99_s": 4.838038,
+        "body_to_stream_max_s": 4.855987
+      },
+      "new320": {
+        "articles": 320,
+        "tickers": 40,
+        "targets": 12800,
+        "fake_service_s": 1.5,
+        "hub": 64,
+        "wall_s": 28.0674183559604,
+        "cpu_s": 38.960594005,
+        "peak_fake_network": 32,
+        "published": 320,
+        "full": 320,
+        "claim_ms": {
+          "p50": 13031.848,
+          "p95": 23527.989
+        },
+        "body_wall_ms": {
+          "p50": 14857.029,
+          "p95": 25414.447
+        },
+        "body_to_stream_ms": {
+          "p50": 3693.003,
+          "p95": 5168.443
+        },
+        "discovery_to_stream_ms": {
+          "p50": 19818.519,
+          "p95": 27707.090999999997
+        },
+        "scope": "temporary SQLite/Spool; real claim/dispatch/writer/Stream; 600 synthetic patterns; fake HTTP, no websites/models/Runtime",
+        "target_states": {
+          "PUBLISHED": 320,
+          "IRRELEVANT": 12480
+        },
+        "body_to_stream_p99_s": 5.287449,
+        "body_to_stream_max_s": 5.315257
+      }
+    }
+  },
+  "controlled_collector_40_tickers": {
+    "runs": [
+      {
+        "tickers": 40,
+        "rps": 96,
+        "seconds": 600,
+        "physical_works": 1920,
+        "requests_completed": 57760,
+        "failures": {},
+        "cpu_s": 77.172,
+        "wall_s": 602.578,
+        "peak_local_http": 167,
+        "admission_ms": {
+          "n": 57760,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 406
+        },
+        "poll_wall_ms": {
+          "n": 57760,
+          "p50": 375.0,
+          "p95": 1516.0,
+          "p99": 3000.0,
+          "max": 3063.0
+        },
+        "interval_late_ms": {
+          "n": 55680,
+          "p50": 0,
+          "p95": 32.0,
+          "p99": 47.0,
+          "max": 78.0
+        },
+        "scope": "localhost only; real Source/Client/Curl/role, RSS parser, Acquisition finish and hour flush; no TLS or BODY"
+      },
+      {
+        "tickers": 40,
+        "rps": 225,
+        "seconds": 600,
+        "physical_works": 4500,
+        "requests_completed": 135160,
+        "failures": {},
+        "cpu_s": 148.625,
+        "wall_s": 602.594,
+        "peak_local_http": 245,
+        "admission_ms": {
+          "n": 135160,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 312
+        },
+        "poll_wall_ms": {
+          "n": 135160,
+          "p50": 407.0,
+          "p95": 1547.0,
+          "p99": 3015.0,
+          "max": 3109.0
+        },
+        "interval_late_ms": {
+          "n": 130500,
+          "p50": 0,
+          "p95": 31.0,
+          "p99": 47.0,
+          "max": 78.0
+        },
+        "scope": "localhost only; real Source/Client/Curl/role, RSS parser, Acquisition finish and hour flush; no TLS or BODY"
+      }
+    ],
+    "scope": "Windows localhost, real limiter/Curl/RSS/Acquisition; no website TLS or BODY"
+  },
+  "baseline": {
+    "bus": {
+      "since": "2026-12-08T00:51:02.366525+00:00",
+      "until": "2026-12-08T01:21:02.366498+00:00",
+      "truncated": false,
+      "overall": {
+        "articles": 30,
+        "initial_outcomes": {
+          "FULL": 25,
+          "UNAVAILABLE": 3,
+          "PENDING": 1,
+          "PARTIAL": 1
+        },
+        "result_reasons": {
+          "risk_combinations_exhausted": 1,
+          "site_recovery_pending": 1,
+          "no_authenticated_profile_available": 1,
+          "ok": 4,
+          "incomplete_extract": 1
+        },
+        "published_articles": 10,
+        "states": {
+          "READY": 30
+        },
+        "recovery_wait_articles": 0,
+        "extra_recovery_retries": 0,
+        "admission_deferrals": 0,
+        "successful_result_reasons": {
+          "ok": 4
+        },
+        "work_kinds": {
+          "UNOBSERVED": 30
+        },
+        "first_task_cohort_excluded_updates": 0,
+        "task_to_claim_s": {
+          "n": 29,
+          "missing": 1,
+          "negative": 0,
+          "p50": 0.117,
+          "p95": 0.465,
+          "p99": 1.182,
+          "max": 1.182
+        },
+        "claim_to_request_s": {
+          "n": 21,
+          "missing": 9,
+          "negative": 0,
+          "p50": 0.478,
+          "p95": 3.24,
+          "p99": 3.405,
+          "max": 3.405
+        },
+        "initial_result_precedes_current_task": 1,
+        "first_body_wall_s": {
+          "n": 28,
+          "missing": 1,
+          "negative": 1,
+          "p50": 1.145,
+          "p95": 11.071,
+          "p99": 176.128,
+          "max": 176.128
+        },
+        "body_to_first_stream_s": {
+          "n": 9,
+          "missing": 21,
+          "negative": 0,
+          "p50": 0.351,
+          "p95": 1.088,
+          "p99": 1.088,
+          "max": 1.088
+        },
+        "body_to_stream_s": {
+          "n": 17,
+          "missing": 1,
+          "negative": 0,
+          "p50": 0.351,
+          "p95": 1.088,
+          "p99": 1.088,
+          "max": 1.088
+        },
+        "body_to_last_stream_s": {
+          "n": 9,
+          "missing": 1,
+          "negative": 0,
+          "p50": 0.367,
+          "p95": 1.088,
+          "p99": 1.088,
+          "max": 1.088
+        },
+        "discovery_to_first_stream_s": {
+          "n": 10,
+          "missing": 20,
+          "negative": 0,
+          "p50": 2.606,
+          "p95": 20.262,
+          "p99": 20.262,
+          "max": 20.262
+        },
+        "discovery_to_stream_s": {
+          "n": 18,
+          "missing": 0,
+          "negative": 0,
+          "p50": 2.685,
+          "p95": 20.262,
+          "p99": 20.262,
+          "max": 20.262
+        },
+        "discovery_to_last_stream_s": {
+          "n": 10,
+          "missing": 0,
+          "negative": 0,
+          "p50": 2.763,
+          "p95": 20.262,
+          "p99": 20.262,
+          "max": 20.262
+        },
+        "discovery_to_accept_s": {
+          "n": 30,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.283,
+          "p95": 7.566,
+          "p99": 19.303,
+          "max": 19.303
+        },
+        "source_to_discovery_s": {
+          "n": 29,
+          "missing": 0,
+          "negative": 0,
+          "p50": 73.637,
+          "p95": 880.522,
+          "p99": 1517.325,
+          "max": 1517.325
+        }
+      },
+      "sources": {
+        "huggingnews_rss": {
+          "articles": 2,
+          "initial_outcomes": {
+            "FULL": 1,
+            "PARTIAL": 1
+          },
+          "result_reasons": {
+            "incomplete_extract": 1
+          },
+          "published_articles": 1,
+          "states": {
+            "READY": 2
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 2
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.066,
+            "p95": 0.142,
+            "p99": 0.142,
+            "max": 0.142
+          },
+          "claim_to_request_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.73,
+            "p95": 0.88,
+            "p99": 0.88,
+            "max": 0.88
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.926,
+            "p95": 9.073,
+            "p99": 9.073,
+            "max": 9.073
+          },
+          "body_to_first_stream_s": {
+            "n": 1,
+            "missing": 1,
+            "negative": 0,
+            "p50": 0.183,
+            "p95": 0.183,
+            "p99": 0.183,
+            "max": 0.183
+          },
+          "body_to_stream_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.262,
+            "p95": 0.34,
+            "p99": 0.34,
+            "max": 0.34
+          },
+          "body_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.34,
+            "p95": 0.34,
+            "p99": 0.34,
+            "max": 0.34
+          },
+          "discovery_to_first_stream_s": {
+            "n": 1,
+            "missing": 1,
+            "negative": 0,
+            "p50": 2.606,
+            "p95": 2.606,
+            "p99": 2.606,
+            "max": 2.606
+          },
+          "discovery_to_stream_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2.685,
+            "p95": 2.763,
+            "p99": 2.763,
+            "max": 2.763
+          },
+          "discovery_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2.763,
+            "p95": 2.763,
+            "p99": 2.763,
+            "max": 2.763
+          },
+          "discovery_to_accept_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.497,
+            "p95": 2.221,
+            "p99": 2.221,
+            "max": 2.221
+          },
+          "source_to_discovery_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 8.735,
+            "p95": 30.386,
+            "p99": 30.386,
+            "max": 30.386
+          }
+        },
+        "financial_times_massive": {
+          "articles": 1,
+          "initial_outcomes": {
+            "UNAVAILABLE": 1
+          },
+          "result_reasons": {
+            "risk_combinations_exhausted": 1
+          },
+          "published_articles": 0,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.21,
+            "p95": 0.21,
+            "p99": 0.21,
+            "max": 0.21
+          },
+          "claim_to_request_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 3.405,
+            "p95": 3.405,
+            "p99": 3.405,
+            "max": 3.405
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 5.77,
+            "p95": 5.77,
+            "p99": 5.77,
+            "max": 5.77
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2.672,
+            "p95": 2.672,
+            "p99": 2.672,
+            "max": 2.672
+          },
+          "source_to_discovery_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 81.981,
+            "p95": 81.981,
+            "p99": 81.981,
+            "max": 81.981
+          }
+        },
+        "bloomberg_massive": {
+          "articles": 1,
+          "initial_outcomes": {
+            "UNAVAILABLE": 1
+          },
+          "result_reasons": {
+            "site_recovery_pending": 1
+          },
+          "published_articles": 0,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.022,
+            "p95": 0.022,
+            "p99": 0.022,
+            "max": 0.022
+          },
+          "claim_to_request_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 176.128,
+            "p95": 176.128,
+            "p99": 176.128,
+            "max": 176.128
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.271,
+            "p95": 0.271,
+            "p99": 0.271,
+            "max": 0.271
+          },
+          "source_to_discovery_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1517.325,
+            "p95": 1517.325,
+            "p99": 1517.325,
+            "max": 1517.325
+          }
+        },
+        "globenewswire_massive": {
+          "articles": 2,
+          "initial_outcomes": {
+            "FULL": 2
+          },
+          "result_reasons": {},
+          "published_articles": 0,
+          "states": {
+            "READY": 2
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 2
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.195,
+            "p95": 0.465,
+            "p99": 0.465,
+            "max": 0.465
+          },
+          "claim_to_request_s": {
+            "n": 0,
+            "missing": 2,
+            "negative": 0
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.838,
+            "p95": 2.308,
+            "p99": 2.308,
+            "max": 2.308
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 2,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 2,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.158,
+            "p95": 4.462,
+            "p99": 4.462,
+            "max": 4.462
+          },
+          "source_to_discovery_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 105.789,
+            "p95": 106.157,
+            "p99": 106.157,
+            "max": 106.157
+          }
+        },
+        "x_official_posts": {
+          "articles": 1,
+          "initial_outcomes": {
+            "PENDING": 1
+          },
+          "result_reasons": {},
+          "published_articles": 1,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "claim_to_request_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.658,
+            "p95": 0.658,
+            "p99": 0.658,
+            "max": 0.658
+          },
+          "discovery_to_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.658,
+            "p95": 0.658,
+            "p99": 0.658,
+            "max": 0.658
+          },
+          "discovery_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.658,
+            "p95": 0.658,
+            "p99": 0.658,
+            "max": 0.658
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.332,
+            "p95": 0.332,
+            "p99": 0.332,
+            "max": 0.332
+          },
+          "source_to_discovery_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 5.072,
+            "p95": 5.072,
+            "p99": 5.072,
+            "max": 5.072
+          }
+        },
+        "businesswire_massive": {
+          "articles": 7,
+          "initial_outcomes": {
+            "FULL": 7
+          },
+          "result_reasons": {},
+          "published_articles": 1,
+          "states": {
+            "READY": 7
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 7
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 7,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.105,
+            "p95": 0.341,
+            "p99": 0.341,
+            "max": 0.341
+          },
+          "claim_to_request_s": {
+            "n": 7,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.3,
+            "p95": 0.463,
+            "p99": 0.463,
+            "max": 0.463
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 7,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.96,
+            "p95": 1.14,
+            "p99": 1.14,
+            "max": 1.14
+          },
+          "body_to_first_stream_s": {
+            "n": 1,
+            "missing": 6,
+            "negative": 0,
+            "p50": 1.088,
+            "p95": 1.088,
+            "p99": 1.088,
+            "max": 1.088
+          },
+          "body_to_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.088,
+            "p95": 1.088,
+            "p99": 1.088,
+            "max": 1.088
+          },
+          "body_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.088,
+            "p95": 1.088,
+            "p99": 1.088,
+            "max": 1.088
+          },
+          "discovery_to_first_stream_s": {
+            "n": 1,
+            "missing": 6,
+            "negative": 0,
+            "p50": 2.452,
+            "p95": 2.452,
+            "p99": 2.452,
+            "max": 2.452
+          },
+          "discovery_to_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2.452,
+            "p95": 2.452,
+            "p99": 2.452,
+            "max": 2.452
+          },
+          "discovery_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2.452,
+            "p95": 2.452,
+            "p99": 2.452,
+            "max": 2.452
+          },
+          "discovery_to_accept_s": {
+            "n": 7,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.283,
+            "p95": 6.477,
+            "p99": 6.477,
+            "max": 6.477
+          },
+          "source_to_discovery_s": {
+            "n": 7,
+            "missing": 0,
+            "negative": 0,
+            "p50": 73.637,
+            "p95": 133.305,
+            "p99": 133.305,
+            "max": 133.305
+          }
+        },
+        "ibkr_news": {
+          "articles": 1,
+          "initial_outcomes": {
+            "FULL": 1
+          },
+          "result_reasons": {},
+          "published_articles": 1,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.213,
+            "p95": 0.213,
+            "p99": 0.213,
+            "max": 0.213
+          },
+          "claim_to_request_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.608,
+            "p95": 0.608,
+            "p99": 0.608,
+            "max": 0.608
+          },
+          "body_to_first_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.351,
+            "p95": 0.351,
+            "p99": 0.351,
+            "max": 0.351
+          },
+          "body_to_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.351,
+            "p95": 0.351,
+            "p99": 0.351,
+            "max": 0.351
+          },
+          "body_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.351,
+            "p95": 0.351,
+            "p99": 0.351,
+            "max": 0.351
+          },
+          "discovery_to_first_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 20.262,
+            "p95": 20.262,
+            "p99": 20.262,
+            "max": 20.262
+          },
+          "discovery_to_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 20.262,
+            "p95": 20.262,
+            "p99": 20.262,
+            "max": 20.262
+          },
+          "discovery_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 20.262,
+            "p95": 20.262,
+            "p99": 20.262,
+            "max": 20.262
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 19.303,
+            "p95": 19.303,
+            "p99": 19.303,
+            "max": 19.303
+          },
+          "source_to_discovery_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 31.527,
+            "p95": 31.527,
+            "p99": 31.527,
+            "max": 31.527
+          }
+        },
+        "prnewswire_massive": {
+          "articles": 3,
+          "initial_outcomes": {
+            "FULL": 3
+          },
+          "result_reasons": {},
+          "published_articles": 1,
+          "states": {
+            "READY": 3
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 3
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.033,
+            "p95": 0.26,
+            "p99": 0.26,
+            "max": 0.26
+          },
+          "claim_to_request_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.478,
+            "p95": 0.534,
+            "p99": 0.534,
+            "max": 0.534
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.802,
+            "p95": 1.232,
+            "p99": 1.232,
+            "max": 1.232
+          },
+          "body_to_first_stream_s": {
+            "n": 1,
+            "missing": 2,
+            "negative": 0,
+            "p50": 0.412,
+            "p95": 0.412,
+            "p99": 0.412,
+            "max": 0.412
+          },
+          "body_to_stream_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.679,
+            "p95": 0.985,
+            "p99": 0.985,
+            "max": 0.985
+          },
+          "body_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.985,
+            "p95": 0.985,
+            "p99": 0.985,
+            "max": 0.985
+          },
+          "discovery_to_first_stream_s": {
+            "n": 1,
+            "missing": 2,
+            "negative": 0,
+            "p50": 1.33,
+            "p95": 1.33,
+            "p99": 1.33,
+            "max": 1.33
+          },
+          "discovery_to_stream_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.598,
+            "p95": 1.904,
+            "p99": 1.904,
+            "max": 1.904
+          },
+          "discovery_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.904,
+            "p95": 1.904,
+            "p99": 1.904,
+            "max": 1.904
+          },
+          "discovery_to_accept_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.253,
+            "p95": 0.253,
+            "p99": 0.253,
+            "max": 0.253
+          },
+          "source_to_discovery_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 213.168,
+            "p95": 215.619,
+            "p99": 215.619,
+            "max": 215.619
+          }
+        },
+        "airspaceforces_space": {
+          "articles": 1,
+          "initial_outcomes": {
+            "FULL": 1
+          },
+          "result_reasons": {},
+          "published_articles": 1,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.088,
+            "p95": 0.088,
+            "p99": 0.088,
+            "max": 0.088
+          },
+          "claim_to_request_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.609,
+            "p95": 0.609,
+            "p99": 0.609,
+            "max": 0.609
+          },
+          "body_to_first_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.389,
+            "p95": 0.389,
+            "p99": 0.389,
+            "max": 0.389
+          },
+          "body_to_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.389,
+            "p95": 0.389,
+            "p99": 0.389,
+            "max": 0.389
+          },
+          "body_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.389,
+            "p95": 0.389,
+            "p99": 0.389,
+            "max": 0.389
+          },
+          "discovery_to_first_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.12,
+            "p95": 1.12,
+            "p99": 1.12,
+            "max": 1.12
+          },
+          "discovery_to_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.12,
+            "p95": 1.12,
+            "p99": 1.12,
+            "max": 1.12
+          },
+          "discovery_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.12,
+            "p95": 1.12,
+            "p99": 1.12,
+            "max": 1.12
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.121,
+            "p95": 0.121,
+            "p99": 0.121,
+            "max": 0.121
+          },
+          "source_to_discovery_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 4.175,
+            "p95": 4.175,
+            "p99": 4.175,
+            "max": 4.175
+          }
+        },
+        "the_information_massive": {
+          "articles": 1,
+          "initial_outcomes": {
+            "UNAVAILABLE": 1
+          },
+          "result_reasons": {
+            "no_authenticated_profile_available": 1
+          },
+          "published_articles": 0,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.13,
+            "p95": 0.13,
+            "p99": 0.13,
+            "max": 0.13
+          },
+          "claim_to_request_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.727,
+            "p95": 0.727,
+            "p99": 0.727,
+            "max": 0.727
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 5.919,
+            "p95": 5.919,
+            "p99": 5.919,
+            "max": 5.919
+          },
+          "source_to_discovery_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 49.205,
+            "p95": 49.205,
+            "p99": 49.205,
+            "max": 49.205
+          }
+        },
+        "tmx_newsfile_massive": {
+          "articles": 3,
+          "initial_outcomes": {
+            "FULL": 3
+          },
+          "result_reasons": {
+            "ok": 3
+          },
+          "published_articles": 2,
+          "states": {
+            "READY": 3
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {
+            "ok": 3
+          },
+          "work_kinds": {
+            "UNOBSERVED": 3
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.043,
+            "p95": 0.094,
+            "p99": 0.094,
+            "max": 0.094
+          },
+          "claim_to_request_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 3.03,
+            "p95": 3.106,
+            "p99": 3.106,
+            "max": 3.106
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 10.189,
+            "p95": 11.071,
+            "p99": 11.071,
+            "max": 11.071
+          },
+          "body_to_first_stream_s": {
+            "n": 2,
+            "missing": 1,
+            "negative": 0,
+            "p50": 0.202,
+            "p95": 0.442,
+            "p99": 0.442,
+            "max": 0.442
+          },
+          "body_to_stream_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.202,
+            "p95": 0.442,
+            "p99": 0.442,
+            "max": 0.442
+          },
+          "body_to_last_stream_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.202,
+            "p95": 0.442,
+            "p99": 0.442,
+            "max": 0.442
+          },
+          "discovery_to_first_stream_s": {
+            "n": 2,
+            "missing": 1,
+            "negative": 0,
+            "p50": 10.462,
+            "p95": 11.859,
+            "p99": 11.859,
+            "max": 11.859
+          },
+          "discovery_to_stream_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 10.462,
+            "p95": 11.859,
+            "p99": 11.859,
+            "max": 11.859
+          },
+          "discovery_to_last_stream_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 10.462,
+            "p95": 11.859,
+            "p99": 11.859,
+            "max": 11.859
+          },
+          "discovery_to_accept_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.345,
+            "p95": 7.566,
+            "p99": 7.566,
+            "max": 7.566
+          },
+          "source_to_discovery_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 20.217,
+            "p95": 44.495,
+            "p99": 44.495,
+            "max": 44.495
+          }
+        },
+        "trendforce_news": {
+          "articles": 1,
+          "initial_outcomes": {
+            "FULL": 1
+          },
+          "result_reasons": {},
+          "published_articles": 1,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.066,
+            "p95": 0.066,
+            "p99": 0.066,
+            "max": 0.066
+          },
+          "claim_to_request_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.421,
+            "p95": 0.421,
+            "p99": 0.421,
+            "max": 0.421
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.667,
+            "p95": 1.667,
+            "p99": 1.667,
+            "max": 1.667
+          },
+          "body_to_first_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.078,
+            "p95": 0.078,
+            "p99": 0.078,
+            "max": 0.078
+          },
+          "body_to_stream_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.137,
+            "p95": 0.182,
+            "p99": 0.182,
+            "max": 0.182
+          },
+          "body_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.182,
+            "p95": 0.182,
+            "p99": 0.182,
+            "max": 0.182
+          },
+          "discovery_to_first_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 5.468,
+            "p95": 5.468,
+            "p99": 5.468,
+            "max": 5.468
+          },
+          "discovery_to_stream_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 5.528,
+            "p95": 5.572,
+            "p99": 5.572,
+            "max": 5.572
+          },
+          "discovery_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 5.572,
+            "p95": 5.572,
+            "p99": 5.572,
+            "max": 5.572
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 3.723,
+            "p95": 3.723,
+            "p99": 3.723,
+            "max": 3.723
+          },
+          "source_to_discovery_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          }
+        },
+        "etnews_rss": {
+          "articles": 3,
+          "initial_outcomes": {
+            "FULL": 3
+          },
+          "result_reasons": {},
+          "published_articles": 0,
+          "states": {
+            "READY": 3
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 3
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.28,
+            "p95": 1.182,
+            "p99": 1.182,
+            "max": 1.182
+          },
+          "claim_to_request_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.619,
+            "p95": 0.62,
+            "p99": 0.62,
+            "max": 0.62
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.158,
+            "p95": 1.848,
+            "p99": 1.848,
+            "max": 1.848
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 3,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 3,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 3.005,
+            "p95": 3.005,
+            "p99": 3.005,
+            "max": 3.005
+          },
+          "source_to_discovery_s": {
+            "n": 3,
+            "missing": 0,
+            "negative": 0,
+            "p50": 820.522,
+            "p95": 880.522,
+            "p99": 880.522,
+            "max": 880.522
+          }
+        },
+        "access_newswire_massive": {
+          "articles": 1,
+          "initial_outcomes": {
+            "FULL": 1
+          },
+          "result_reasons": {},
+          "published_articles": 0,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.047,
+            "p95": 0.047,
+            "p99": 0.047,
+            "max": 0.047
+          },
+          "claim_to_request_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.066,
+            "p95": 1.066,
+            "p99": 1.066,
+            "max": 1.066
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.231,
+            "p95": 0.231,
+            "p99": 0.231,
+            "max": 0.231
+          },
+          "source_to_discovery_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 99.551,
+            "p95": 99.551,
+            "p99": 99.551,
+            "max": 99.551
+          }
+        },
+        "barrons_ticker_news": {
+          "articles": 1,
+          "initial_outcomes": {
+            "FULL": 1
+          },
+          "result_reasons": {
+            "ok": 1
+          },
+          "published_articles": 0,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {
+            "ok": 1
+          },
+          "work_kinds": {
+            "UNOBSERVED": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.147,
+            "p95": 0.147,
+            "p99": 0.147,
+            "max": 0.147
+          },
+          "claim_to_request_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 3.24,
+            "p95": 3.24,
+            "p99": 3.24,
+            "max": 3.24
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 10.133,
+            "p95": 10.133,
+            "p99": 10.133,
+            "max": 10.133
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.145,
+            "p95": 0.145,
+            "p99": 0.145,
+            "max": 0.145
+          },
+          "source_to_discovery_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 727.143,
+            "p95": 727.143,
+            "p99": 727.143,
+            "max": 727.143
+          }
+        },
+        "sifma_advocacy_press": {
+          "articles": 1,
+          "initial_outcomes": {
+            "FULL": 1
+          },
+          "result_reasons": {},
+          "published_articles": 1,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "UNOBSERVED": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.215,
+            "p95": 0.215,
+            "p99": 0.215,
+            "max": 0.215
+          },
+          "claim_to_request_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "initial_result_precedes_current_task": 1,
+          "first_body_wall_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 1
+          },
+          "body_to_first_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.29,
+            "p95": 0.29,
+            "p99": 0.29,
+            "max": 0.29
+          },
+          "body_to_stream_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.29,
+            "p95": 0.367,
+            "p99": 0.367,
+            "max": 0.367
+          },
+          "body_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.367,
+            "p95": 0.367,
+            "p99": 0.367,
+            "max": 0.367
+          },
+          "discovery_to_first_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 9.289,
+            "p95": 9.289,
+            "p99": 9.289,
+            "max": 9.289
+          },
+          "discovery_to_stream_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 9.289,
+            "p95": 9.366,
+            "p99": 9.366,
+            "max": 9.366
+          },
+          "discovery_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 9.366,
+            "p95": 9.366,
+            "p99": 9.366,
+            "max": 9.366
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.116,
+            "p95": 0.116,
+            "p99": 0.116,
+            "max": 0.116
+          },
+          "source_to_discovery_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 14.184,
+            "p95": 14.184,
+            "p99": 14.184,
+            "max": 14.184
+          }
+        }
+      },
+      "pending": [],
+      "compact_target_states": {},
+      "delivery_states": {
+        "PUBLISHED": 18
+      },
+      "delivery_count": 18
+    },
+    "acq": {
+      "since": "2026-12-08T00:52:28.854185+00:00",
+      "until": "2026-12-08T01:22:28.854171+00:00",
+      "snapshot_at": "2026-12-08T01:22:29.101941+00:00",
+      "inbox": 0,
+      "observed_source_count": 156,
+      "latest_work_count": 639,
+      "core_sources": {
+        "barrons_ticker_news": {
+          "works": 24,
+          "statuses": {
+            "partial": 21,
+            "succeeded": 2,
+            "failed": 1
+          },
+          "last_poll_wall_ms": {
+            "n": 24,
+            "missing": 0,
+            "negative": 0,
+            "p50": 45003,
+            "p95": 45392,
+            "p99": 45451,
+            "max": 45451
+          },
+          "last_poll_admission_ms": {
+            "n": 24,
+            "missing": 0,
+            "negative": 0,
+            "p50": 37719,
+            "p95": 43619,
+            "p99": 43703,
+            "max": 43703
+          },
+          "errors": {
+            "TimeoutError": 21,
+            "BARRONS_CHANNEL_FAILED": 1
+          }
+        },
+        "finnhub_company_news": {
+          "works": 31,
+          "statuses": {
+            "failed": 31
+          },
+          "last_poll_wall_ms": {
+            "n": 31,
+            "missing": 0,
+            "negative": 0,
+            "p50": 45004,
+            "p95": 45362,
+            "p99": 45468,
+            "max": 45468
+          },
+          "last_poll_admission_ms": {
+            "n": 31,
+            "missing": 0,
+            "negative": 0,
+            "p50": 45001,
+            "p95": 45360,
+            "p99": 45466,
+            "max": 45466
+          },
+          "errors": {
+            "TimeoutError": 29,
+            "ConnectError": 2
+          }
+        },
+        "ibkr_news": {
+          "works": 31,
+          "statuses": {
+            "succeeded": 31
+          },
+          "last_poll_wall_ms": {
+            "n": 31,
+            "missing": 0,
+            "negative": 0,
+            "p50": 244,
+            "p95": 638,
+            "p99": 708,
+            "max": 708
+          },
+          "last_poll_admission_ms": {
+            "n": 0,
+            "missing": 31,
+            "negative": 0
+          },
+          "errors": {}
+        },
+        "investing_ticker_news": {
+          "works": 21,
+          "statuses": {
+            "failed": 21
+          },
+          "last_poll_wall_ms": {
+            "n": 21,
+            "missing": 0,
+            "negative": 0,
+            "p50": 80,
+            "p95": 546,
+            "p99": 1886,
+            "max": 1886
+          },
+          "last_poll_admission_ms": {
+            "n": 0,
+            "missing": 21,
+            "negative": 0
+          },
+          "errors": {
+            "SiteAccessError": 21
+          }
+        },
+        "investorshub_ticker_news": {
+          "works": 21,
+          "statuses": {
+            "succeeded": 20,
+            "failed": 1
+          },
+          "last_poll_wall_ms": {
+            "n": 21,
+            "missing": 0,
+            "negative": 0,
+            "p50": 9414,
+            "p95": 11637,
+            "p99": 12426,
+            "max": 12426
+          },
+          "last_poll_admission_ms": {
+            "n": 0,
+            "missing": 21,
+            "negative": 0
+          },
+          "errors": {
+            "site_queue_timeout": 1
+          }
+        },
+        "sec_edgar": {
+          "works": 31,
+          "statuses": {
+            "succeeded": 31
+          },
+          "last_poll_wall_ms": {
+            "n": 31,
+            "missing": 0,
+            "negative": 0,
+            "p50": 9297,
+            "p95": 15457,
+            "p99": 16397,
+            "max": 16397
+          },
+          "last_poll_admission_ms": {
+            "n": 0,
+            "missing": 31,
+            "negative": 0
+          },
+          "errors": {}
+        },
+        "yahoo_finance_news": {
+          "works": 69,
+          "statuses": {
+            "succeeded": 69
+          },
+          "last_poll_wall_ms": {
+            "n": 69,
+            "missing": 0,
+            "negative": 0,
+            "p50": 898,
+            "p95": 27314,
+            "p99": 28604,
+            "max": 28604
+          },
+          "last_poll_admission_ms": {
+            "n": 46,
+            "missing": 23,
+            "negative": 0,
+            "p50": 0,
+            "p95": 13188,
+            "p99": 13408,
+            "max": 13408
+          },
+          "errors": {}
+        },
+        "businesswire_massive": {
+          "works": 1,
+          "statuses": {
+            "succeeded": 1
+          },
+          "last_poll_wall_ms": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 13924,
+            "p95": 13924,
+            "p99": 13924,
+            "max": 13924
+          },
+          "last_poll_admission_ms": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 13460,
+            "p95": 13460,
+            "p99": 13460,
+            "max": 13460
+          },
+          "errors": {}
+        },
+        "prnewswire_massive": {
+          "works": 1,
+          "statuses": {
+            "succeeded": 1
+          },
+          "last_poll_wall_ms": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 14858,
+            "p95": 14858,
+            "p99": 14858,
+            "max": 14858
+          },
+          "last_poll_admission_ms": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 14628,
+            "p95": 14628,
+            "p99": 14628,
+            "max": 14628
+          },
+          "errors": {}
+        },
+        "google_news_search_rss": {
+          "works": 29,
+          "statuses": {
+            "failed": 29
+          },
+          "last_poll_wall_ms": {
+            "n": 29,
+            "missing": 0,
+            "negative": 0,
+            "p50": 45004,
+            "p95": 45173,
+            "p99": 45184,
+            "max": 45184
+          },
+          "last_poll_admission_ms": {
+            "n": 29,
+            "missing": 0,
+            "negative": 0,
+            "p50": 40663,
+            "p95": 43308,
+            "p99": 43369,
+            "max": 43369
+          },
+          "errors": {
+            "TimeoutError": 26,
+            "publisher_pre_send_timeout": 2,
+            "ConnectError": 1
+          }
+        },
+        "tmx_newsfile_massive": {
+          "works": 1,
+          "statuses": {
+            "succeeded": 1
+          },
+          "last_poll_wall_ms": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 14188,
+            "p95": 14188,
+            "p99": 14188,
+            "max": 14188
+          },
+          "last_poll_admission_ms": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 13782,
+            "p95": 13782,
+            "p99": 13782,
+            "max": 13782
+          },
+          "errors": {}
+        }
+      }
+    }
+  },
+  "natural30": {
+    "bus": {
+      "since": "2026-12-08T02:45:00+00:00",
+      "until": "2026-12-08T03:15:00+00:00",
+      "truncated": false,
+      "overall": {
+        "articles": 17,
+        "initial_outcomes": {
+          "UNAVAILABLE": 7,
+          "FULL": 10
+        },
+        "result_reasons": {
+          "site_recovery_pending": 4,
+          "ok": 1,
+          "subscription_required": 3
+        },
+        "published_articles": 2,
+        "states": {
+          "READY": 17
+        },
+        "recovery_wait_articles": 0,
+        "extra_recovery_retries": 0,
+        "admission_deferrals": 2,
+        "successful_result_reasons": {
+          "ok": 1
+        },
+        "work_kinds": {
+          "new_article": 17
+        },
+        "first_task_cohort_excluded_updates": 0,
+        "task_to_claim_s": {
+          "n": 17,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.178,
+          "p95": 0.266,
+          "p99": 0.266,
+          "max": 0.266
+        },
+        "claim_to_request_s": {
+          "n": 13,
+          "missing": 4,
+          "negative": 0,
+          "p50": 0.434,
+          "p95": 9.331,
+          "p99": 9.331,
+          "max": 9.331
+        },
+        "initial_result_precedes_current_task": 0,
+        "first_body_wall_s": {
+          "n": 17,
+          "missing": 0,
+          "negative": 0,
+          "p50": 1.1,
+          "p95": 13.758,
+          "p99": 13.758,
+          "max": 13.758
+        },
+        "body_to_first_stream_s": {
+          "n": 2,
+          "missing": 15,
+          "negative": 0,
+          "p50": 0.313,
+          "p95": 0.66,
+          "p99": 0.66,
+          "max": 0.66
+        },
+        "body_to_stream_s": {
+          "n": 4,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.66,
+          "p95": 0.713,
+          "p99": 0.713,
+          "max": 0.713
+        },
+        "body_to_last_stream_s": {
+          "n": 2,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.313,
+          "p95": 0.713,
+          "p99": 0.713,
+          "max": 0.713
+        },
+        "discovery_to_first_stream_s": {
+          "n": 2,
+          "missing": 15,
+          "negative": 0,
+          "p50": 11.542,
+          "p95": 14.638,
+          "p99": 14.638,
+          "max": 14.638
+        },
+        "discovery_to_stream_s": {
+          "n": 4,
+          "missing": 0,
+          "negative": 0,
+          "p50": 11.567,
+          "p95": 14.638,
+          "p99": 14.638,
+          "max": 14.638
+        },
+        "discovery_to_last_stream_s": {
+          "n": 2,
+          "missing": 0,
+          "negative": 0,
+          "p50": 11.595,
+          "p95": 14.638,
+          "p99": 14.638,
+          "max": 14.638
+        },
+        "discovery_to_accept_s": {
+          "n": 17,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.248,
+          "p95": 5.559,
+          "p99": 5.559,
+          "max": 5.559
+        },
+        "source_to_discovery_s": {
+          "n": 16,
+          "missing": 0,
+          "negative": 0,
+          "p50": 96.863,
+          "p95": 1105.259,
+          "p99": 1105.259,
+          "max": 1105.259
+        }
+      },
+      "pending": [],
+      "compact_target_states": {
+        "NO_PUBLIC_BODY": 119,
+        "IRRELEVANT": 264
+      },
+      "delivery_states": {
+        "PUBLISHED": 4
+      },
+      "delivery_count": 4
+    },
+    "acq": {
+      "since": "2026-12-08T02:45:00+00:00",
+      "until": "2026-12-08T03:15:00+00:00",
+      "snapshot_at": "2026-12-08T03:15:14.866962+00:00",
+      "inbox": 0,
+      "observed_source_count": 156,
+      "latest_work_count": 639
+    }
+  },
+  "limitations": [
+    "Natural 40 real Tickers not enabled for this test",
+    "Controlled benchmarks do not prove website admission/rate tolerance",
+    "Baseline and natural source mix differ; not an A/B causal success-rate comparison",
+    "Natural 160/320-article wave, JEV peak and Runtime non-model p95 comparison not observed",
+    "Barrons admission/rate-rejection tails and preexisting SG/access failures remain; not all-source SLO acceptance"
+  ],
+  "natural60": {
+    "bus": {
+      "since": "2026-12-08T02:45:00+00:00",
+      "until": "2026-12-08T03:45:00+00:00",
+      "truncated": false,
+      "overall": {
+        "articles": 36,
+        "initial_outcomes": {
+          "UNAVAILABLE": 14,
+          "FULL": 22
+        },
+        "result_reasons": {
+          "site_recovery_pending": 10,
+          "ok": 4,
+          "subscription_required": 3,
+          "risk_combinations_exhausted": 1
+        },
+        "published_articles": 7,
+        "states": {
+          "READY": 36
+        },
+        "recovery_wait_articles": 0,
+        "extra_recovery_retries": 0,
+        "admission_deferrals": 2,
+        "successful_result_reasons": {
+          "ok": 4
+        },
+        "work_kinds": {
+          "new_article": 35,
+          "content_update": 1
+        },
+        "first_task_cohort_excluded_updates": 1,
+        "task_to_claim_s": {
+          "n": 35,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.169,
+          "p95": 0.262,
+          "p99": 0.266,
+          "max": 0.266
+        },
+        "claim_to_request_s": {
+          "n": 26,
+          "missing": 9,
+          "negative": 0,
+          "p50": 0.456,
+          "p95": 4.447,
+          "p99": 9.331,
+          "max": 9.331
+        },
+        "initial_result_precedes_current_task": 1,
+        "first_body_wall_s": {
+          "n": 35,
+          "missing": 0,
+          "negative": 0,
+          "p50": 1.1,
+          "p95": 12.91,
+          "p99": 13.758,
+          "max": 13.758
+        },
+        "body_to_first_stream_s": {
+          "n": 7,
+          "missing": 29,
+          "negative": 0,
+          "p50": 0.155,
+          "p95": 0.66,
+          "p99": 0.66,
+          "max": 0.66
+        },
+        "body_to_stream_s": {
+          "n": 9,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.165,
+          "p95": 0.713,
+          "p99": 0.713,
+          "max": 0.713
+        },
+        "body_to_last_stream_s": {
+          "n": 7,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.155,
+          "p95": 0.713,
+          "p99": 0.713,
+          "max": 0.713
+        },
+        "discovery_to_first_stream_s": {
+          "n": 7,
+          "missing": 29,
+          "negative": 0,
+          "p50": 8.285,
+          "p95": 14.638,
+          "p99": 14.638,
+          "max": 14.638
+        },
+        "discovery_to_stream_s": {
+          "n": 9,
+          "missing": 0,
+          "negative": 0,
+          "p50": 9.473,
+          "p95": 14.638,
+          "p99": 14.638,
+          "max": 14.638
+        },
+        "discovery_to_last_stream_s": {
+          "n": 7,
+          "missing": 0,
+          "negative": 0,
+          "p50": 8.285,
+          "p95": 14.638,
+          "p99": 14.638,
+          "max": 14.638
+        },
+        "discovery_to_accept_s": {
+          "n": 34,
+          "missing": 0,
+          "negative": 1,
+          "p50": 0.268,
+          "p95": 5.391,
+          "p99": 5.559,
+          "max": 5.559
+        },
+        "source_to_discovery_s": {
+          "n": 34,
+          "missing": 0,
+          "negative": 0,
+          "p50": 119.207,
+          "p95": 1164.148,
+          "p99": 1212.914,
+          "max": 1212.914
+        }
+      },
+      "pending": [],
+      "compact_target_states": {
+        "NO_PUBLIC_BODY": 312,
+        "IRRELEVANT": 481
+      },
+      "delivery_states": {
+        "PUBLISHED": 9
+      },
+      "delivery_count": 9
+    },
+    "acq": {
+      "since": "2026-12-08T02:45:00+00:00",
+      "until": "2026-12-08T03:45:11.492599+00:00",
+      "snapshot_at": "2026-12-08T03:45:11.746899+00:00",
+      "inbox": 0,
+      "observed_source_count": 156,
+      "latest_work_count": 639
+    }
+  },
+  "natural90": {
+    "bus": {
+      "since": "2026-12-08T02:45:00+00:00",
+      "until": "2026-12-08T04:15:00+00:00",
+      "truncated": false,
+      "overall": {
+        "articles": 62,
+        "initial_outcomes": {
+          "UNAVAILABLE": 19,
+          "FULL": 42,
+          "PARTIAL": 1
+        },
+        "result_reasons": {
+          "site_recovery_pending": 13,
+          "ok": 4,
+          "subscription_required": 5,
+          "risk_combinations_exhausted": 1,
+          "incomplete_extract": 1
+        },
+        "published_articles": 20,
+        "states": {
+          "READY": 62
+        },
+        "recovery_wait_articles": 0,
+        "extra_recovery_retries": 0,
+        "admission_deferrals": 5,
+        "successful_result_reasons": {
+          "ok": 4
+        },
+        "work_kinds": {
+          "new_article": 58,
+          "content_update": 4
+        },
+        "first_task_cohort_excluded_updates": 4,
+        "task_to_claim_s": {
+          "n": 58,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.169,
+          "p95": 0.262,
+          "p99": 1.138,
+          "max": 1.138
+        },
+        "claim_to_request_s": {
+          "n": 48,
+          "missing": 10,
+          "negative": 0,
+          "p50": 0.778,
+          "p95": 4.447,
+          "p99": 10.491,
+          "max": 10.491
+        },
+        "initial_result_precedes_current_task": 4,
+        "first_body_wall_s": {
+          "n": 58,
+          "missing": 0,
+          "negative": 0,
+          "p50": 1.617,
+          "p95": 12.91,
+          "p99": 14.677,
+          "max": 14.677
+        },
+        "body_to_first_stream_s": {
+          "n": 20,
+          "missing": 42,
+          "negative": 0,
+          "p50": 0.165,
+          "p95": 0.613,
+          "p99": 0.66,
+          "max": 0.66
+        },
+        "body_to_stream_s": {
+          "n": 27,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.203,
+          "p95": 0.765,
+          "p99": 0.812,
+          "max": 0.812
+        },
+        "body_to_last_stream_s": {
+          "n": 20,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.199,
+          "p95": 0.765,
+          "p99": 0.812,
+          "max": 0.812
+        },
+        "discovery_to_first_stream_s": {
+          "n": 20,
+          "missing": 42,
+          "negative": 0,
+          "p50": 3.826,
+          "p95": 14.638,
+          "p99": 15.069,
+          "max": 15.069
+        },
+        "discovery_to_stream_s": {
+          "n": 27,
+          "missing": 0,
+          "negative": 0,
+          "p50": 4.912,
+          "p95": 15.069,
+          "p99": 15.182,
+          "max": 15.182
+        },
+        "discovery_to_last_stream_s": {
+          "n": 20,
+          "missing": 0,
+          "negative": 0,
+          "p50": 3.826,
+          "p95": 14.638,
+          "p99": 15.182,
+          "max": 15.182
+        },
+        "discovery_to_accept_s": {
+          "n": 57,
+          "missing": 0,
+          "negative": 1,
+          "p50": 0.354,
+          "p95": 5.391,
+          "p99": 5.919,
+          "max": 5.919
+        },
+        "source_to_discovery_s": {
+          "n": 58,
+          "missing": 0,
+          "negative": 0,
+          "p50": 122.52,
+          "p95": 1134.463,
+          "p99": 1212.914,
+          "max": 1212.914
+        }
+      },
+      "pending": [],
+      "compact_target_states": {
+        "NO_PUBLIC_BODY": 424,
+        "IRRELEVANT": 922
+      },
+      "delivery_states": {
+        "PUBLISHED": 27
+      },
+      "delivery_count": 27
+    },
+    "acq": {
+      "since": "2026-12-08T02:45:00+00:00",
+      "until": "2026-12-08T04:15:14.238793+00:00",
+      "snapshot_at": "2026-12-08T04:15:14.484101+00:00",
+      "inbox": 0,
+      "observed_source_count": 156,
+      "latest_work_count": 639
+    }
+  },
+  "final": {
+    "bus": {
+      "since": "2026-12-08T02:45:00+00:00",
+      "until": "2026-12-08T04:45:00+00:00",
+      "truncated": false,
+      "overall": {
+        "articles": 74,
+        "initial_outcomes": {
+          "UNAVAILABLE": 21,
+          "FULL": 51,
+          "PARTIAL": 2
+        },
+        "result_reasons": {
+          "site_recovery_pending": 15,
+          "ok": 4,
+          "subscription_required": 5,
+          "risk_combinations_exhausted": 1,
+          "incomplete_extract": 2
+        },
+        "published_articles": 24,
+        "states": {
+          "READY": 74
+        },
+        "recovery_wait_articles": 0,
+        "extra_recovery_retries": 0,
+        "admission_deferrals": 5,
+        "successful_result_reasons": {
+          "ok": 4
+        },
+        "work_kinds": {
+          "new_article": 69,
+          "content_update": 5
+        },
+        "first_task_cohort_excluded_updates": 5,
+        "task_to_claim_s": {
+          "n": 69,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.172,
+          "p95": 0.257,
+          "p99": 1.138,
+          "max": 1.138
+        },
+        "claim_to_request_s": {
+          "n": 58,
+          "missing": 11,
+          "negative": 0,
+          "p50": 0.769,
+          "p95": 4.447,
+          "p99": 10.491,
+          "max": 10.491
+        },
+        "initial_result_precedes_current_task": 5,
+        "first_body_wall_s": {
+          "n": 69,
+          "missing": 0,
+          "negative": 0,
+          "p50": 1.576,
+          "p95": 10.435,
+          "p99": 14.677,
+          "max": 14.677
+        },
+        "body_to_first_stream_s": {
+          "n": 24,
+          "missing": 50,
+          "negative": 0,
+          "p50": 0.155,
+          "p95": 0.613,
+          "p99": 0.66,
+          "max": 0.66
+        },
+        "body_to_stream_s": {
+          "n": 33,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.203,
+          "p95": 0.765,
+          "p99": 0.812,
+          "max": 0.812
+        },
+        "body_to_last_stream_s": {
+          "n": 24,
+          "missing": 0,
+          "negative": 0,
+          "p50": 0.199,
+          "p95": 0.765,
+          "p99": 0.812,
+          "max": 0.812
+        },
+        "discovery_to_first_stream_s": {
+          "n": 24,
+          "missing": 50,
+          "negative": 0,
+          "p50": 3.657,
+          "p95": 14.638,
+          "p99": 15.069,
+          "max": 15.069
+        },
+        "discovery_to_stream_s": {
+          "n": 33,
+          "missing": 0,
+          "negative": 0,
+          "p50": 3.826,
+          "p95": 15.069,
+          "p99": 15.182,
+          "max": 15.182
+        },
+        "discovery_to_last_stream_s": {
+          "n": 24,
+          "missing": 0,
+          "negative": 0,
+          "p50": 3.657,
+          "p95": 14.638,
+          "p99": 15.182,
+          "max": 15.182
+        },
+        "discovery_to_accept_s": {
+          "n": 68,
+          "missing": 0,
+          "negative": 1,
+          "p50": 0.314,
+          "p95": 5.368,
+          "p99": 5.919,
+          "max": 5.919
+        },
+        "source_to_discovery_s": {
+          "n": 68,
+          "missing": 0,
+          "negative": 0,
+          "p50": 124.905,
+          "p95": 1134.463,
+          "p99": 1297.814,
+          "max": 1297.814
+        }
+      },
+      "sources": {
+        "bloomberg_massive": {
+          "articles": 15,
+          "initial_outcomes": {
+            "UNAVAILABLE": 15
+          },
+          "result_reasons": {
+            "site_recovery_pending": 15
+          },
+          "published_articles": 0,
+          "states": {
+            "READY": 15
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "new_article": 11,
+            "content_update": 4
+          },
+          "first_task_cohort_excluded_updates": 4,
+          "task_to_claim_s": {
+            "n": 11,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.162,
+            "p95": 0.249,
+            "p99": 0.249,
+            "max": 0.249
+          },
+          "claim_to_request_s": {
+            "n": 0,
+            "missing": 11,
+            "negative": 0
+          },
+          "initial_result_precedes_current_task": 4,
+          "first_body_wall_s": {
+            "n": 11,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.66,
+            "p95": 1.138,
+            "p99": 1.138,
+            "max": 1.138
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 15,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 15,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 11,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.291,
+            "p95": 5.346,
+            "p99": 5.346,
+            "max": 5.346
+          },
+          "source_to_discovery_s": {
+            "n": 15,
+            "missing": 0,
+            "negative": 0,
+            "p50": 329.001,
+            "p95": 1164.148,
+            "p99": 1164.148,
+            "max": 1164.148
+          }
+        },
+        "businesswire_massive": {
+          "articles": 7,
+          "initial_outcomes": {
+            "FULL": 7
+          },
+          "result_reasons": {},
+          "published_articles": 0,
+          "states": {
+            "READY": 7
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "new_article": 7
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 7,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.161,
+            "p95": 0.266,
+            "p99": 0.266,
+            "max": 0.266
+          },
+          "claim_to_request_s": {
+            "n": 7,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.267,
+            "p95": 0.683,
+            "p99": 0.683,
+            "max": 0.683
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 7,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.302,
+            "p95": 4.937,
+            "p99": 4.937,
+            "max": 4.937
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 7,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 7,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 7,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.178,
+            "p95": 0.248,
+            "p99": 0.248,
+            "max": 0.248
+          },
+          "source_to_discovery_s": {
+            "n": 7,
+            "missing": 0,
+            "negative": 0,
+            "p50": 41.055,
+            "p95": 101.499,
+            "p99": 101.499,
+            "max": 101.499
+          }
+        },
+        "huggingnews_rss": {
+          "articles": 4,
+          "initial_outcomes": {
+            "FULL": 3,
+            "PARTIAL": 1
+          },
+          "result_reasons": {
+            "incomplete_extract": 1
+          },
+          "published_articles": 0,
+          "states": {
+            "READY": 4
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "new_article": 4
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.138,
+            "p95": 0.229,
+            "p99": 0.229,
+            "max": 0.229
+          },
+          "claim_to_request_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.759,
+            "p95": 0.882,
+            "p99": 0.882,
+            "max": 0.882
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.819,
+            "p95": 6.955,
+            "p99": 6.955,
+            "max": 6.955
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 4,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 4,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.342,
+            "p95": 5.391,
+            "p99": 5.391,
+            "max": 5.391
+          },
+          "source_to_discovery_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 9.086,
+            "p95": 38.332,
+            "p99": 38.332,
+            "max": 38.332
+          }
+        },
+        "tmx_newsfile_massive": {
+          "articles": 2,
+          "initial_outcomes": {
+            "FULL": 2
+          },
+          "result_reasons": {
+            "ok": 2
+          },
+          "published_articles": 0,
+          "states": {
+            "READY": 2
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {
+            "ok": 2
+          },
+          "work_kinds": {
+            "new_article": 2
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.199,
+            "p95": 0.257,
+            "p99": 0.257,
+            "max": 0.257
+          },
+          "claim_to_request_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2.756,
+            "p95": 3.173,
+            "p99": 3.173,
+            "max": 3.173
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 9.722,
+            "p95": 13.758,
+            "p99": 13.758,
+            "max": 13.758
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 2,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 2,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.197,
+            "p95": 0.271,
+            "p99": 0.271,
+            "max": 0.271
+          },
+          "source_to_discovery_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 35.026,
+            "p95": 35.032,
+            "p99": 35.032,
+            "max": 35.032
+          }
+        },
+        "digitimes_semiconductors": {
+          "articles": 4,
+          "initial_outcomes": {
+            "UNAVAILABLE": 4
+          },
+          "result_reasons": {
+            "subscription_required": 4
+          },
+          "published_articles": 4,
+          "states": {
+            "READY": 4
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 5,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "new_article": 4
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.169,
+            "p95": 0.214,
+            "p99": 0.214,
+            "max": 0.214
+          },
+          "claim_to_request_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 4.447,
+            "p95": 10.491,
+            "p99": 10.491,
+            "max": 10.491
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 10.435,
+            "p95": 14.677,
+            "p99": 14.677,
+            "max": 14.677
+          },
+          "body_to_first_stream_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.128,
+            "p95": 0.66,
+            "p99": 0.66,
+            "max": 0.66
+          },
+          "body_to_stream_s": {
+            "n": 10,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.66,
+            "p95": 0.765,
+            "p99": 0.765,
+            "max": 0.765
+          },
+          "body_to_last_stream_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.313,
+            "p95": 0.765,
+            "p99": 0.765,
+            "max": 0.765
+          },
+          "discovery_to_first_stream_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 11.542,
+            "p95": 15.069,
+            "p99": 15.069,
+            "max": 15.069
+          },
+          "discovery_to_stream_s": {
+            "n": 10,
+            "missing": 0,
+            "negative": 0,
+            "p50": 11.542,
+            "p95": 15.182,
+            "p99": 15.182,
+            "max": 15.182
+          },
+          "discovery_to_last_stream_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 11.595,
+            "p95": 15.182,
+            "p99": 15.182,
+            "max": 15.182
+          },
+          "discovery_to_accept_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.264,
+            "p95": 1.415,
+            "p99": 1.415,
+            "max": 1.415
+          },
+          "source_to_discovery_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 682.616,
+            "p95": 1105.259,
+            "p99": 1105.259,
+            "max": 1105.259
+          }
+        },
+        "prnewswire_massive": {
+          "articles": 15,
+          "initial_outcomes": {
+            "FULL": 15
+          },
+          "result_reasons": {},
+          "published_articles": 0,
+          "states": {
+            "READY": 15
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "new_article": 15
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 15,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.157,
+            "p95": 0.252,
+            "p99": 0.252,
+            "max": 0.252
+          },
+          "claim_to_request_s": {
+            "n": 15,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.525,
+            "p95": 0.959,
+            "p99": 0.959,
+            "max": 0.959
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 15,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.985,
+            "p95": 2.24,
+            "p99": 2.24,
+            "max": 2.24
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 15,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 15,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 15,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.354,
+            "p95": 5.559,
+            "p99": 5.559,
+            "max": 5.559
+          },
+          "source_to_discovery_s": {
+            "n": 15,
+            "missing": 0,
+            "negative": 0,
+            "p50": 125.0,
+            "p95": 215.458,
+            "p99": 215.458,
+            "max": 215.458
+          }
+        },
+        "endpoints_biopharma": {
+          "articles": 1,
+          "initial_outcomes": {
+            "UNAVAILABLE": 1
+          },
+          "result_reasons": {
+            "subscription_required": 1
+          },
+          "published_articles": 0,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "new_article": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.262,
+            "p95": 0.262,
+            "p99": 0.262,
+            "max": 0.262
+          },
+          "claim_to_request_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.195,
+            "p95": 0.195,
+            "p99": 0.195,
+            "max": 0.195
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.499,
+            "p95": 0.499,
+            "p99": 0.499,
+            "max": 0.499
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.314,
+            "p95": 0.314,
+            "p99": 0.314,
+            "max": 0.314
+          },
+          "source_to_discovery_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          }
+        },
+        "financial_times_massive": {
+          "articles": 1,
+          "initial_outcomes": {
+            "UNAVAILABLE": 1
+          },
+          "result_reasons": {
+            "risk_combinations_exhausted": 1
+          },
+          "published_articles": 0,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "new_article": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.036,
+            "p95": 0.036,
+            "p99": 0.036,
+            "max": 0.036
+          },
+          "claim_to_request_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 3.326,
+            "p95": 3.326,
+            "p99": 3.326,
+            "max": 3.326
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 5.882,
+            "p95": 5.882,
+            "p99": 5.882,
+            "max": 5.882
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.297,
+            "p95": 0.297,
+            "p99": 0.297,
+            "max": 0.297
+          },
+          "source_to_discovery_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 63.529,
+            "p95": 63.529,
+            "p99": 63.529,
+            "max": 63.529
+          }
+        },
+        "yahoo_finance_news": {
+          "articles": 10,
+          "initial_outcomes": {
+            "FULL": 10
+          },
+          "result_reasons": {
+            "ok": 2
+          },
+          "published_articles": 10,
+          "states": {
+            "READY": 10
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {
+            "ok": 2
+          },
+          "work_kinds": {
+            "new_article": 9,
+            "content_update": 1
+          },
+          "first_task_cohort_excluded_updates": 1,
+          "task_to_claim_s": {
+            "n": 9,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.111,
+            "p95": 0.229,
+            "p99": 0.229,
+            "max": 0.229
+          },
+          "claim_to_request_s": {
+            "n": 9,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.769,
+            "p95": 1.873,
+            "p99": 1.873,
+            "max": 1.873
+          },
+          "initial_result_precedes_current_task": 1,
+          "first_body_wall_s": {
+            "n": 9,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.957,
+            "p95": 9.277,
+            "p99": 9.277,
+            "max": 9.277
+          },
+          "body_to_first_stream_s": {
+            "n": 10,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.114,
+            "p95": 0.299,
+            "p99": 0.299,
+            "max": 0.299
+          },
+          "body_to_stream_s": {
+            "n": 10,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.114,
+            "p95": 0.299,
+            "p99": 0.299,
+            "max": 0.299
+          },
+          "body_to_last_stream_s": {
+            "n": 10,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.114,
+            "p95": 0.299,
+            "p99": 0.299,
+            "max": 0.299
+          },
+          "discovery_to_first_stream_s": {
+            "n": 10,
+            "missing": 0,
+            "negative": 0,
+            "p50": 3.329,
+            "p95": 9.473,
+            "p99": 9.473,
+            "max": 9.473
+          },
+          "discovery_to_stream_s": {
+            "n": 10,
+            "missing": 0,
+            "negative": 0,
+            "p50": 3.329,
+            "p95": 9.473,
+            "p99": 9.473,
+            "max": 9.473
+          },
+          "discovery_to_last_stream_s": {
+            "n": 10,
+            "missing": 0,
+            "negative": 0,
+            "p50": 3.329,
+            "p95": 9.473,
+            "p99": 9.473,
+            "max": 9.473
+          },
+          "discovery_to_accept_s": {
+            "n": 8,
+            "missing": 0,
+            "negative": 1,
+            "p50": 0.305,
+            "p95": 5.919,
+            "p99": 5.919,
+            "max": 5.919
+          },
+          "source_to_discovery_s": {
+            "n": 8,
+            "missing": 0,
+            "negative": 0,
+            "p50": 847.679,
+            "p95": 1297.814,
+            "p99": 1297.814,
+            "max": 1297.814
+          }
+        },
+        "globenewswire_massive": {
+          "articles": 10,
+          "initial_outcomes": {
+            "FULL": 9,
+            "PARTIAL": 1
+          },
+          "result_reasons": {
+            "incomplete_extract": 1
+          },
+          "published_articles": 6,
+          "states": {
+            "READY": 10
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "new_article": 10
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 10,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.253,
+            "p95": 1.138,
+            "p99": 1.138,
+            "max": 1.138
+          },
+          "claim_to_request_s": {
+            "n": 10,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.924,
+            "p95": 3.184,
+            "p99": 3.184,
+            "max": 3.184
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 10,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2.955,
+            "p95": 7.379,
+            "p99": 7.379,
+            "max": 7.379
+          },
+          "body_to_first_stream_s": {
+            "n": 6,
+            "missing": 4,
+            "negative": 0,
+            "p50": 0.199,
+            "p95": 0.289,
+            "p99": 0.289,
+            "max": 0.289
+          },
+          "body_to_stream_s": {
+            "n": 6,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.199,
+            "p95": 0.289,
+            "p99": 0.289,
+            "max": 0.289
+          },
+          "body_to_last_stream_s": {
+            "n": 6,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.199,
+            "p95": 0.289,
+            "p99": 0.289,
+            "max": 0.289
+          },
+          "discovery_to_first_stream_s": {
+            "n": 6,
+            "missing": 4,
+            "negative": 0,
+            "p50": 3.746,
+            "p95": 4.912,
+            "p99": 4.912,
+            "max": 4.912
+          },
+          "discovery_to_stream_s": {
+            "n": 6,
+            "missing": 0,
+            "negative": 0,
+            "p50": 3.746,
+            "p95": 4.912,
+            "p99": 4.912,
+            "max": 4.912
+          },
+          "discovery_to_last_stream_s": {
+            "n": 6,
+            "missing": 0,
+            "negative": 0,
+            "p50": 3.746,
+            "p95": 4.912,
+            "p99": 4.912,
+            "max": 4.912
+          },
+          "discovery_to_accept_s": {
+            "n": 10,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.507,
+            "p95": 0.507,
+            "p99": 0.507,
+            "max": 0.507
+          },
+          "source_to_discovery_s": {
+            "n": 10,
+            "missing": 0,
+            "negative": 0,
+            "p50": 122.52,
+            "p95": 122.52,
+            "p99": 122.52,
+            "max": 122.52
+          }
+        },
+        "trendforce_news": {
+          "articles": 1,
+          "initial_outcomes": {
+            "FULL": 1
+          },
+          "result_reasons": {},
+          "published_articles": 1,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "new_article": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.163,
+            "p95": 0.163,
+            "p99": 0.163,
+            "max": 0.163
+          },
+          "claim_to_request_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.366,
+            "p95": 0.366,
+            "p99": 0.366,
+            "max": 0.366
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.725,
+            "p95": 0.725,
+            "p99": 0.725,
+            "max": 0.725
+          },
+          "body_to_first_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.107,
+            "p95": 0.107,
+            "p99": 0.107,
+            "max": 0.107
+          },
+          "body_to_stream_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.107,
+            "p95": 0.812,
+            "p99": 0.812,
+            "max": 0.812
+          },
+          "body_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.812,
+            "p95": 0.812,
+            "p99": 0.812,
+            "max": 0.812
+          },
+          "discovery_to_first_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.964,
+            "p95": 0.964,
+            "p99": 0.964,
+            "max": 0.964
+          },
+          "discovery_to_stream_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.964,
+            "p95": 1.669,
+            "p99": 1.669,
+            "max": 1.669
+          },
+          "discovery_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.669,
+            "p95": 1.669,
+            "p99": 1.669,
+            "max": 1.669
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.132,
+            "p95": 0.132,
+            "p99": 0.132,
+            "max": 0.132
+          },
+          "source_to_discovery_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          }
+        },
+        "coindesk_crypto": {
+          "articles": 1,
+          "initial_outcomes": {
+            "FULL": 1
+          },
+          "result_reasons": {},
+          "published_articles": 1,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "new_article": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.064,
+            "p95": 0.064,
+            "p99": 0.064,
+            "max": 0.064
+          },
+          "claim_to_request_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.778,
+            "p95": 0.778,
+            "p99": 0.778,
+            "max": 0.778
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.617,
+            "p95": 1.617,
+            "p99": 1.617,
+            "max": 1.617
+          },
+          "body_to_first_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.613,
+            "p95": 0.613,
+            "p99": 0.613,
+            "max": 0.613
+          },
+          "body_to_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.613,
+            "p95": 0.613,
+            "p99": 0.613,
+            "max": 0.613
+          },
+          "body_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.613,
+            "p95": 0.613,
+            "p99": 0.613,
+            "max": 0.613
+          },
+          "discovery_to_first_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2.455,
+            "p95": 2.455,
+            "p99": 2.455,
+            "max": 2.455
+          },
+          "discovery_to_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2.455,
+            "p95": 2.455,
+            "p99": 2.455,
+            "max": 2.455
+          },
+          "discovery_to_last_stream_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2.455,
+            "p95": 2.455,
+            "p99": 2.455,
+            "max": 2.455
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.225,
+            "p95": 0.225,
+            "p99": 0.225,
+            "max": 0.225
+          },
+          "source_to_discovery_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 119.281,
+            "p95": 119.281,
+            "p99": 119.281,
+            "max": 119.281
+          }
+        },
+        "access_newswire_massive": {
+          "articles": 1,
+          "initial_outcomes": {
+            "FULL": 1
+          },
+          "result_reasons": {},
+          "published_articles": 0,
+          "states": {
+            "READY": 1
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "new_article": 1
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.176,
+            "p95": 0.176,
+            "p99": 0.176,
+            "max": 0.176
+          },
+          "claim_to_request_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.777,
+            "p95": 1.777,
+            "p99": 1.777,
+            "max": 1.777
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2.299,
+            "p95": 2.299,
+            "p99": 2.299,
+            "max": 2.299
+          },
+          "body_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "body_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "body_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_first_stream_s": {
+            "n": 0,
+            "missing": 1,
+            "negative": 0
+          },
+          "discovery_to_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_last_stream_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          },
+          "discovery_to_accept_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.142,
+            "p95": 0.142,
+            "p99": 0.142,
+            "max": 0.142
+          },
+          "source_to_discovery_s": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 165.973,
+            "p95": 165.973,
+            "p99": 165.973,
+            "max": 165.973
+          }
+        },
+        "quantum_computing_report": {
+          "articles": 2,
+          "initial_outcomes": {
+            "FULL": 2
+          },
+          "result_reasons": {},
+          "published_articles": 2,
+          "states": {
+            "READY": 2
+          },
+          "recovery_wait_articles": 0,
+          "extra_recovery_retries": 0,
+          "admission_deferrals": 0,
+          "successful_result_reasons": {},
+          "work_kinds": {
+            "new_article": 2
+          },
+          "first_task_cohort_excluded_updates": 0,
+          "task_to_claim_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.1,
+            "p95": 0.19,
+            "p99": 0.19,
+            "max": 0.19
+          },
+          "claim_to_request_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.285,
+            "p95": 0.512,
+            "p99": 0.512,
+            "max": 0.512
+          },
+          "initial_result_precedes_current_task": 0,
+          "first_body_wall_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.397,
+            "p95": 1.825,
+            "p99": 1.825,
+            "max": 1.825
+          },
+          "body_to_first_stream_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.122,
+            "p95": 0.359,
+            "p99": 0.359,
+            "max": 0.359
+          },
+          "body_to_stream_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.359,
+            "p95": 0.571,
+            "p99": 0.571,
+            "max": 0.571
+          },
+          "body_to_last_stream_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.394,
+            "p95": 0.571,
+            "p99": 0.571,
+            "max": 0.571
+          },
+          "discovery_to_first_stream_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1.741,
+            "p95": 2.678,
+            "p99": 2.678,
+            "max": 2.678
+          },
+          "discovery_to_stream_s": {
+            "n": 4,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2.19,
+            "p95": 2.713,
+            "p99": 2.713,
+            "max": 2.713
+          },
+          "discovery_to_last_stream_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2.19,
+            "p95": 2.713,
+            "p99": 2.713,
+            "max": 2.713
+          },
+          "discovery_to_accept_s": {
+            "n": 2,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0.222,
+            "p95": 0.494,
+            "p99": 0.494,
+            "max": 0.494
+          },
+          "source_to_discovery_s": {
+            "n": 0,
+            "missing": 0,
+            "negative": 0
+          }
+        }
+      },
+      "pending": [],
+      "compact_target_states": {
+        "NO_PUBLIC_BODY": 478,
+        "IRRELEVANT": 1084
+      },
+      "delivery_states": {
+        "PUBLISHED": 33
+      },
+      "delivery_count": 33
+    },
+    "acq": {
+      "since": "2026-12-08T02:45:00+00:00",
+      "until": "2026-12-08T04:45:13.502011+00:00",
+      "snapshot_at": "2026-12-08T04:45:13.836825+00:00",
+      "inbox": 0,
+      "observed_source_count": 156,
+      "latest_work_count": 639,
+      "core_sources": {
+        "barrons_ticker_news": {
+          "works": 24,
+          "statuses": {
+            "partial": 13,
+            "succeeded": 11
+          },
+          "last_poll_wall_ms": {
+            "n": 24,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2050,
+            "p95": 23565,
+            "p99": 24171,
+            "max": 24171
+          },
+          "last_poll_admission_ms": {
+            "n": 24,
+            "missing": 0,
+            "negative": 0,
+            "p50": 730,
+            "p95": 19334,
+            "p99": 19861,
+            "max": 19861
+          },
+          "errors": {
+            "BARRONS_CHANNEL_FAILED": 13
+          }
+        },
+        "finnhub_company_news": {
+          "works": 31,
+          "statuses": {
+            "failed": 31
+          },
+          "last_poll_wall_ms": {
+            "n": 31,
+            "missing": 0,
+            "negative": 0,
+            "p50": 17475,
+            "p95": 23665,
+            "p99": 24343,
+            "max": 24343
+          },
+          "last_poll_admission_ms": {
+            "n": 31,
+            "missing": 0,
+            "negative": 0,
+            "p50": 2236,
+            "p95": 8650,
+            "p99": 9175,
+            "max": 9175
+          },
+          "errors": {
+            "publisher_pre_send_timeout": 31
+          }
+        },
+        "ibkr_news": {
+          "works": 31,
+          "statuses": {
+            "succeeded": 31
+          },
+          "last_poll_wall_ms": {
+            "n": 31,
+            "missing": 0,
+            "negative": 0,
+            "p50": 247,
+            "p95": 649,
+            "p99": 765,
+            "max": 765
+          },
+          "last_poll_admission_ms": {
+            "n": 0,
+            "missing": 31,
+            "negative": 0
+          },
+          "errors": {}
+        },
+        "investing_ticker_news": {
+          "works": 21,
+          "statuses": {
+            "failed": 21
+          },
+          "last_poll_wall_ms": {
+            "n": 21,
+            "missing": 0,
+            "negative": 0,
+            "p50": 69,
+            "p95": 364,
+            "p99": 434,
+            "max": 434
+          },
+          "last_poll_admission_ms": {
+            "n": 0,
+            "missing": 21,
+            "negative": 0
+          },
+          "errors": {
+            "SiteAccessError": 21
+          }
+        },
+        "investorshub_ticker_news": {
+          "works": 21,
+          "statuses": {
+            "succeeded": 21
+          },
+          "last_poll_wall_ms": {
+            "n": 21,
+            "missing": 0,
+            "negative": 0,
+            "p50": 3049,
+            "p95": 4957,
+            "p99": 6762,
+            "max": 6762
+          },
+          "last_poll_admission_ms": {
+            "n": 0,
+            "missing": 21,
+            "negative": 0
+          },
+          "errors": {}
+        },
+        "sec_edgar": {
+          "works": 31,
+          "statuses": {
+            "succeeded": 31
+          },
+          "last_poll_wall_ms": {
+            "n": 31,
+            "missing": 0,
+            "negative": 0,
+            "p50": 7285,
+            "p95": 8369,
+            "p99": 9025,
+            "max": 9025
+          },
+          "last_poll_admission_ms": {
+            "n": 0,
+            "missing": 31,
+            "negative": 0
+          },
+          "errors": {}
+        },
+        "yahoo_finance_news": {
+          "works": 69,
+          "statuses": {
+            "succeeded": 69
+          },
+          "last_poll_wall_ms": {
+            "n": 69,
+            "missing": 0,
+            "negative": 0,
+            "p50": 692,
+            "p95": 2112,
+            "p99": 3061,
+            "max": 3061
+          },
+          "last_poll_admission_ms": {
+            "n": 46,
+            "missing": 23,
+            "negative": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "errors": {}
+        },
+        "businesswire_massive": {
+          "works": 1,
+          "statuses": {
+            "succeeded": 1
+          },
+          "last_poll_wall_ms": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 351,
+            "p95": 351,
+            "p99": 351,
+            "max": 351
+          },
+          "last_poll_admission_ms": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "errors": {}
+        },
+        "prnewswire_massive": {
+          "works": 1,
+          "statuses": {
+            "succeeded": 1
+          },
+          "last_poll_wall_ms": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 172,
+            "p95": 172,
+            "p99": 172,
+            "max": 172
+          },
+          "last_poll_admission_ms": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "errors": {}
+        },
+        "google_news_search_rss": {
+          "works": 29,
+          "statuses": {
+            "failed": 29
+          },
+          "last_poll_wall_ms": {
+            "n": 29,
+            "missing": 0,
+            "negative": 0,
+            "p50": 22096,
+            "p95": 28940,
+            "p99": 29644,
+            "max": 29644
+          },
+          "last_poll_admission_ms": {
+            "n": 29,
+            "missing": 0,
+            "negative": 0,
+            "p50": 5521,
+            "p95": 13883,
+            "p99": 14605,
+            "max": 14605
+          },
+          "errors": {
+            "publisher_pre_send_timeout": 29
+          }
+        },
+        "tmx_newsfile_massive": {
+          "works": 1,
+          "statuses": {
+            "succeeded": 1
+          },
+          "last_poll_wall_ms": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 1070,
+            "p95": 1070,
+            "p99": 1070,
+            "max": 1070
+          },
+          "last_poll_admission_ms": {
+            "n": 1,
+            "missing": 0,
+            "negative": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0
+          },
+          "errors": {}
+        }
+      }
+    }
+  },
+  "resource_snapshots": [
+    {
+      "at": "2026-12-08T01:52:28.096201+00:00",
+      "load": [
+        14.3759765625,
+        12.85498046875,
+        9.23095703125
+      ],
+      "memory_available_kb": 14155604,
+      "swap_total_kb": null,
+      "swap_free_kb": null,
+      "vm_counters": null,
+      "roles": [
+        {
+          "role": "v2-site-access",
+          "image": "sha256:82a561ff0464cf48f8d176edc8e9ea0e7d003fa9006ee067ee6af8ec4a27f98c",
+          "started": "2026-12-08T01:48:05.004770979Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-message-bus",
+          "image": "sha256:87c0faa99705fc02e810e98e2737389be1f8ac94ee4433e1ad629ae5da93ce46",
+          "started": "2026-12-08T01:49:24.84180276Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-content-enrichment",
+          "image": "sha256:200a9dbf1f72ed6844f072e3976d38a4adb5c5a17442778f3b7da03ef208e87f",
+          "started": "2026-12-08T01:50:00.268747992Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-message-collector",
+          "image": "sha256:0eb635d1e71d02456ea7a7b6d61c3bce4cad03e69256647302534e95442185cf",
+          "started": "2026-12-08T01:51:00.941451459Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-api",
+          "image": "sha256:77aef37caa97a0abea7ef3997b98dd2bb5b2307462b3fea284b46e601b0bfa0a",
+          "started": "2026-12-07T22:26:56.514504064Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-projector",
+          "image": "sha256:dad0fda18a5c761816061661a9854b8c2fc43f750e5da04746d367870ce7c30d",
+          "started": "2026-12-07T01:09:49.529895404Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-scheduler",
+          "image": "sha256:85ae14f591723fd4443d34baff9a05a309ee946326c9966a70b8a959a5190788",
+          "started": "2026-12-07T19:53:08.398446993Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "codex-worker",
+          "image": "sha256:e838e0df5fc1c167cb0327771da94e4861eeb0e7c0fec1126bcf4daddfba5e60",
+          "started": "2026-12-06T23:59:07.378439173Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-chrome-supervisor",
+          "image": "sha256:cd702848e268c502dfa3a602a72aa7c43ccc66b0f679534548874ab5d0b0cc09",
+          "started": "2026-12-06T21:41:17.204959008Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        }
+      ],
+      "stats": [
+        {
+          "BlockIO": "72.5MB / 63.2MB",
+          "CPUPerc": "47.07%",
+          "Container": "doxagent-v2-v2-site-access-1",
+          "MemPerc": "27.89%",
+          "MemUsage": "2.789GiB / 10GiB",
+          "Name": "doxagent-v2-v2-site-access-1",
+          "PIDs": "355"
+        },
+        {
+          "BlockIO": "9.44MB / 541kB",
+          "CPUPerc": "3.35%",
+          "Container": "doxagent-v2-v2-message-bus-1",
+          "MemPerc": "3.97%",
+          "MemUsage": "162.8MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-bus-1",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "1.01MB / 57.3kB",
+          "CPUPerc": "0.45%",
+          "Container": "doxagent-v2-v2-content-enrichment-1",
+          "MemPerc": "3.10%",
+          "MemUsage": "127MiB / 4GiB",
+          "Name": "doxagent-v2-v2-content-enrichment-1",
+          "PIDs": "16"
+        },
+        {
+          "BlockIO": "3.77MB / 659kB",
+          "CPUPerc": "61.20%",
+          "Container": "doxagent-v2-v2-message-collector-1",
+          "MemPerc": "20.94%",
+          "MemUsage": "857.7MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-collector-1",
+          "PIDs": "71"
+        },
+        {
+          "BlockIO": "280MB / 64.5MB",
+          "CPUPerc": "0.35%",
+          "Container": "doxagent-v2-v2-api-1",
+          "MemPerc": "18.61%",
+          "MemUsage": "762.3MiB / 4GiB",
+          "Name": "doxagent-v2-v2-api-1",
+          "PIDs": "50"
+        },
+        {
+          "BlockIO": "17.3GB / 124GB",
+          "CPUPerc": "4.04%",
+          "Container": "doxagent-v2-v2-projector-1",
+          "MemPerc": "2.56%",
+          "MemUsage": "104.8MiB / 4GiB",
+          "Name": "doxagent-v2-v2-projector-1",
+          "PIDs": "2"
+        },
+        {
+          "BlockIO": "2.42GB / 1.04GB",
+          "CPUPerc": "46.94%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "MemPerc": "13.05%",
+          "MemUsage": "1.044GiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "PIDs": "96"
+        },
+        {
+          "BlockIO": "59.5GB / 15GB",
+          "CPUPerc": "2.25%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "MemPerc": "7.97%",
+          "MemUsage": "1.593GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "PIDs": "174"
+        },
+        {
+          "BlockIO": "32.5GB / 67.7GB",
+          "CPUPerc": "82.00%",
+          "Container": "doxagent-v2-v2-chrome-supervisor-1",
+          "MemPerc": "71.77%",
+          "MemUsage": "7.177GiB / 10GiB",
+          "Name": "doxagent-v2-v2-chrome-supervisor-1",
+          "PIDs": "2312"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-08T02:47:58.902824+00:00",
+      "load": [
+        4.25341796875,
+        5.361328125,
+        5.74267578125
+      ],
+      "memory_available_kb": 12025508,
+      "swap_total_kb": null,
+      "swap_free_kb": null,
+      "vm_counters": null,
+      "roles": [
+        {
+          "role": "v2-site-access",
+          "image": "sha256:82a561ff0464cf48f8d176edc8e9ea0e7d003fa9006ee067ee6af8ec4a27f98c",
+          "started": "2026-12-08T01:48:05.004770979Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-message-bus",
+          "image": "sha256:3dded4d36b4a958f08312ce9647cfdfbd748cc59425bd87fc7438e7293c0a725",
+          "started": "2026-12-08T02:42:19.534744807Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-content-enrichment",
+          "image": "sha256:200a9dbf1f72ed6844f072e3976d38a4adb5c5a17442778f3b7da03ef208e87f",
+          "started": "2026-12-08T01:50:00.268747992Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-message-collector",
+          "image": "sha256:0eb635d1e71d02456ea7a7b6d61c3bce4cad03e69256647302534e95442185cf",
+          "started": "2026-12-08T01:51:00.941451459Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-api",
+          "image": "sha256:77aef37caa97a0abea7ef3997b98dd2bb5b2307462b3fea284b46e601b0bfa0a",
+          "started": "2026-12-07T22:26:56.514504064Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-projector",
+          "image": "sha256:dad0fda18a5c761816061661a9854b8c2fc43f750e5da04746d367870ce7c30d",
+          "started": "2026-12-07T01:09:49.529895404Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-scheduler",
+          "image": "sha256:85ae14f591723fd4443d34baff9a05a309ee946326c9966a70b8a959a5190788",
+          "started": "2026-12-07T19:53:08.398446993Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "codex-worker",
+          "image": "sha256:e838e0df5fc1c167cb0327771da94e4861eeb0e7c0fec1126bcf4daddfba5e60",
+          "started": "2026-12-06T23:59:07.378439173Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-chrome-supervisor",
+          "image": "sha256:cd702848e268c502dfa3a602a72aa7c43ccc66b0f679534548874ab5d0b0cc09",
+          "started": "2026-12-06T21:41:17.204959008Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        }
+      ],
+      "stats": [
+        {
+          "BlockIO": "494MB / 1.06GB",
+          "CPUPerc": "55.57%",
+          "Container": "doxagent-v2-v2-site-access-1",
+          "MemPerc": "46.53%",
+          "MemUsage": "4.653GiB / 10GiB",
+          "Name": "doxagent-v2-v2-site-access-1",
+          "PIDs": "559"
+        },
+        {
+          "BlockIO": "15.9MB / 1.61MB",
+          "CPUPerc": "3.63%",
+          "Container": "doxagent-v2-v2-message-bus-1",
+          "MemPerc": "4.10%",
+          "MemUsage": "167.8MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-bus-1",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "32.2MB / 623kB",
+          "CPUPerc": "0.48%",
+          "Container": "doxagent-v2-v2-content-enrichment-1",
+          "MemPerc": "4.54%",
+          "MemUsage": "185.9MiB / 4GiB",
+          "Name": "doxagent-v2-v2-content-enrichment-1",
+          "PIDs": "19"
+        },
+        {
+          "BlockIO": "16.5MB / 1.02GB",
+          "CPUPerc": "59.10%",
+          "Container": "doxagent-v2-v2-message-collector-1",
+          "MemPerc": "22.97%",
+          "MemUsage": "940.9MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-collector-1",
+          "PIDs": "71"
+        },
+        {
+          "BlockIO": "300MB / 67.8MB",
+          "CPUPerc": "0.38%",
+          "Container": "doxagent-v2-v2-api-1",
+          "MemPerc": "18.61%",
+          "MemUsage": "762.1MiB / 4GiB",
+          "Name": "doxagent-v2-v2-api-1",
+          "PIDs": "50"
+        },
+        {
+          "BlockIO": "17.4GB / 125GB",
+          "CPUPerc": "3.53%",
+          "Container": "doxagent-v2-v2-projector-1",
+          "MemPerc": "2.56%",
+          "MemUsage": "104.7MiB / 4GiB",
+          "Name": "doxagent-v2-v2-projector-1",
+          "PIDs": "2"
+        },
+        {
+          "BlockIO": "2.43GB / 1.23GB",
+          "CPUPerc": "39.06%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "MemPerc": "13.38%",
+          "MemUsage": "1.071GiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "PIDs": "95"
+        },
+        {
+          "BlockIO": "59.5GB / 15.3GB",
+          "CPUPerc": "2.30%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "MemPerc": "7.63%",
+          "MemUsage": "1.525GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "PIDs": "195"
+        },
+        {
+          "BlockIO": "32.8GB / 70.5GB",
+          "CPUPerc": "55.75%",
+          "Container": "doxagent-v2-v2-chrome-supervisor-1",
+          "MemPerc": "75.42%",
+          "MemUsage": "7.542GiB / 10GiB",
+          "Name": "doxagent-v2-v2-chrome-supervisor-1",
+          "PIDs": "2226"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-08T03:15:16.916313+00:00",
+      "load": [
+        3.5283203125,
+        3.91748046875,
+        4.66455078125
+      ],
+      "memory_available_kb": 12292852,
+      "swap_total_kb": null,
+      "swap_free_kb": null,
+      "vm_counters": null,
+      "roles": [
+        {
+          "role": "v2-site-access",
+          "image": "sha256:82a561ff0464cf48f8d176edc8e9ea0e7d003fa9006ee067ee6af8ec4a27f98c",
+          "started": "2026-12-08T01:48:05.004770979Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-message-bus",
+          "image": "sha256:3dded4d36b4a958f08312ce9647cfdfbd748cc59425bd87fc7438e7293c0a725",
+          "started": "2026-12-08T02:42:19.534744807Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-content-enrichment",
+          "image": "sha256:200a9dbf1f72ed6844f072e3976d38a4adb5c5a17442778f3b7da03ef208e87f",
+          "started": "2026-12-08T01:50:00.268747992Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-message-collector",
+          "image": "sha256:0eb635d1e71d02456ea7a7b6d61c3bce4cad03e69256647302534e95442185cf",
+          "started": "2026-12-08T01:51:00.941451459Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-api",
+          "image": "sha256:77aef37caa97a0abea7ef3997b98dd2bb5b2307462b3fea284b46e601b0bfa0a",
+          "started": "2026-12-07T22:26:56.514504064Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-projector",
+          "image": "sha256:dad0fda18a5c761816061661a9854b8c2fc43f750e5da04746d367870ce7c30d",
+          "started": "2026-12-07T01:09:49.529895404Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-scheduler",
+          "image": "sha256:85ae14f591723fd4443d34baff9a05a309ee946326c9966a70b8a959a5190788",
+          "started": "2026-12-07T19:53:08.398446993Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "codex-worker",
+          "image": "sha256:e838e0df5fc1c167cb0327771da94e4861eeb0e7c0fec1126bcf4daddfba5e60",
+          "started": "2026-12-06T23:59:07.378439173Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 1
+        },
+        {
+          "role": "v2-chrome-supervisor",
+          "image": "sha256:cd702848e268c502dfa3a602a72aa7c43ccc66b0f679534548874ab5d0b0cc09",
+          "started": "2026-12-06T21:41:17.204959008Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        }
+      ],
+      "stats": [
+        {
+          "BlockIO": "591MB / 1.54GB",
+          "CPUPerc": "113.05%",
+          "Container": "doxagent-v2-v2-site-access-1",
+          "MemPerc": "44.99%",
+          "MemUsage": "4.499GiB / 10GiB",
+          "Name": "doxagent-v2-v2-site-access-1",
+          "PIDs": "495"
+        },
+        {
+          "BlockIO": "23.2MB / 4.98MB",
+          "CPUPerc": "3.16%",
+          "Container": "doxagent-v2-v2-message-bus-1",
+          "MemPerc": "4.31%",
+          "MemUsage": "176.7MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-bus-1",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "33.4MB / 786kB",
+          "CPUPerc": "0.54%",
+          "Container": "doxagent-v2-v2-content-enrichment-1",
+          "MemPerc": "4.61%",
+          "MemUsage": "188.8MiB / 4GiB",
+          "Name": "doxagent-v2-v2-content-enrichment-1",
+          "PIDs": "19"
+        },
+        {
+          "BlockIO": "17.6MB / 2.03GB",
+          "CPUPerc": "132.99%",
+          "Container": "doxagent-v2-v2-message-collector-1",
+          "MemPerc": "23.10%",
+          "MemUsage": "946.3MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-collector-1",
+          "PIDs": "71"
+        },
+        {
+          "BlockIO": "300MB / 69.3MB",
+          "CPUPerc": "0.36%",
+          "Container": "doxagent-v2-v2-api-1",
+          "MemPerc": "18.61%",
+          "MemUsage": "762.1MiB / 4GiB",
+          "Name": "doxagent-v2-v2-api-1",
+          "PIDs": "50"
+        },
+        {
+          "BlockIO": "17.4GB / 125GB",
+          "CPUPerc": "3.42%",
+          "Container": "doxagent-v2-v2-projector-1",
+          "MemPerc": "2.54%",
+          "MemUsage": "104MiB / 4GiB",
+          "Name": "doxagent-v2-v2-projector-1",
+          "PIDs": "2"
+        },
+        {
+          "BlockIO": "2.48GB / 1.3GB",
+          "CPUPerc": "38.70%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "MemPerc": "13.18%",
+          "MemUsage": "1.054GiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "PIDs": "95"
+        },
+        {
+          "BlockIO": "59.5GB / 15.5GB",
+          "CPUPerc": "13.09%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "MemPerc": "7.70%",
+          "MemUsage": "1.541GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "PIDs": "175"
+        },
+        {
+          "BlockIO": "32.9GB / 71.6GB",
+          "CPUPerc": "27.09%",
+          "Container": "doxagent-v2-v2-chrome-supervisor-1",
+          "MemPerc": "72.26%",
+          "MemUsage": "7.226GiB / 10GiB",
+          "Name": "doxagent-v2-v2-chrome-supervisor-1",
+          "PIDs": "1912"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-08T03:45:13.813776+00:00",
+      "load": [
+        3.9560546875,
+        5.06396484375,
+        5.05322265625
+      ],
+      "memory_available_kb": 11708728,
+      "swap_total_kb": null,
+      "swap_free_kb": null,
+      "vm_counters": null,
+      "roles": [
+        {
+          "role": "v2-site-access",
+          "image": "sha256:82a561ff0464cf48f8d176edc8e9ea0e7d003fa9006ee067ee6af8ec4a27f98c",
+          "started": "2026-12-08T01:48:05.004770979Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-message-bus",
+          "image": "sha256:3dded4d36b4a958f08312ce9647cfdfbd748cc59425bd87fc7438e7293c0a725",
+          "started": "2026-12-08T02:42:19.534744807Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-content-enrichment",
+          "image": "sha256:200a9dbf1f72ed6844f072e3976d38a4adb5c5a17442778f3b7da03ef208e87f",
+          "started": "2026-12-08T01:50:00.268747992Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-message-collector",
+          "image": "sha256:0eb635d1e71d02456ea7a7b6d61c3bce4cad03e69256647302534e95442185cf",
+          "started": "2026-12-08T01:51:00.941451459Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-api",
+          "image": "sha256:77aef37caa97a0abea7ef3997b98dd2bb5b2307462b3fea284b46e601b0bfa0a",
+          "started": "2026-12-07T22:26:56.514504064Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-projector",
+          "image": "sha256:dad0fda18a5c761816061661a9854b8c2fc43f750e5da04746d367870ce7c30d",
+          "started": "2026-12-07T01:09:49.529895404Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-scheduler",
+          "image": "sha256:85ae14f591723fd4443d34baff9a05a309ee946326c9966a70b8a959a5190788",
+          "started": "2026-12-07T19:53:08.398446993Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "codex-worker",
+          "image": "sha256:e838e0df5fc1c167cb0327771da94e4861eeb0e7c0fec1126bcf4daddfba5e60",
+          "started": "2026-12-06T23:59:07.378439173Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-chrome-supervisor",
+          "image": "sha256:cd702848e268c502dfa3a602a72aa7c43ccc66b0f679534548874ab5d0b0cc09",
+          "started": "2026-12-06T21:41:17.204959008Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        }
+      ],
+      "stats": [
+        {
+          "BlockIO": "732MB / 2.09GB",
+          "CPUPerc": "102.02%",
+          "Container": "doxagent-v2-v2-site-access-1",
+          "MemPerc": "48.02%",
+          "MemUsage": "4.802GiB / 10GiB",
+          "Name": "doxagent-v2-v2-site-access-1",
+          "PIDs": "506"
+        },
+        {
+          "BlockIO": "28.2MB / 7.55MB",
+          "CPUPerc": "3.74%",
+          "Container": "doxagent-v2-v2-message-bus-1",
+          "MemPerc": "4.38%",
+          "MemUsage": "179.6MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-bus-1",
+          "PIDs": "21"
+        },
+        {
+          "BlockIO": "34.9MB / 2.25MB",
+          "CPUPerc": "0.46%",
+          "Container": "doxagent-v2-v2-content-enrichment-1",
+          "MemPerc": "5.26%",
+          "MemUsage": "215.6MiB / 4GiB",
+          "Name": "doxagent-v2-v2-content-enrichment-1",
+          "PIDs": "20"
+        },
+        {
+          "BlockIO": "18MB / 3.1GB",
+          "CPUPerc": "113.93%",
+          "Container": "doxagent-v2-v2-message-collector-1",
+          "MemPerc": "22.95%",
+          "MemUsage": "939.9MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-collector-1",
+          "PIDs": "71"
+        },
+        {
+          "BlockIO": "300MB / 70.8MB",
+          "CPUPerc": "14.67%",
+          "Container": "doxagent-v2-v2-api-1",
+          "MemPerc": "18.61%",
+          "MemUsage": "762.1MiB / 4GiB",
+          "Name": "doxagent-v2-v2-api-1",
+          "PIDs": "50"
+        },
+        {
+          "BlockIO": "17.4GB / 126GB",
+          "CPUPerc": "3.87%",
+          "Container": "doxagent-v2-v2-projector-1",
+          "MemPerc": "2.46%",
+          "MemUsage": "100.9MiB / 4GiB",
+          "Name": "doxagent-v2-v2-projector-1",
+          "PIDs": "2"
+        },
+        {
+          "BlockIO": "2.62GB / 1.39GB",
+          "CPUPerc": "30.30%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "MemPerc": "13.21%",
+          "MemUsage": "1.057GiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "PIDs": "95"
+        },
+        {
+          "BlockIO": "59.5GB / 15.6GB",
+          "CPUPerc": "1.67%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "MemPerc": "7.72%",
+          "MemUsage": "1.545GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "PIDs": "170"
+        },
+        {
+          "BlockIO": "33.2GB / 72.9GB",
+          "CPUPerc": "108.41%",
+          "Container": "doxagent-v2-v2-chrome-supervisor-1",
+          "MemPerc": "76.34%",
+          "MemUsage": "7.634GiB / 10GiB",
+          "Name": "doxagent-v2-v2-chrome-supervisor-1",
+          "PIDs": "1908"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-08T04:15:16.522182+00:00",
+      "load": [
+        3.091796875,
+        4.90771484375,
+        5.62548828125
+      ],
+      "memory_available_kb": 11480308,
+      "swap_total_kb": 2097148,
+      "swap_free_kb": 52,
+      "vm_counters": {
+        "pswpin": 3549722,
+        "pswpout": 7625805,
+        "pgmajfault": 8398967
+      },
+      "roles": [
+        {
+          "role": "v2-site-access",
+          "image": "sha256:82a561ff0464cf48f8d176edc8e9ea0e7d003fa9006ee067ee6af8ec4a27f98c",
+          "started": "2026-12-08T01:48:05.004770979Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-message-bus",
+          "image": "sha256:3dded4d36b4a958f08312ce9647cfdfbd748cc59425bd87fc7438e7293c0a725",
+          "started": "2026-12-08T02:42:19.534744807Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-content-enrichment",
+          "image": "sha256:200a9dbf1f72ed6844f072e3976d38a4adb5c5a17442778f3b7da03ef208e87f",
+          "started": "2026-12-08T01:50:00.268747992Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-message-collector",
+          "image": "sha256:0eb635d1e71d02456ea7a7b6d61c3bce4cad03e69256647302534e95442185cf",
+          "started": "2026-12-08T01:51:00.941451459Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-api",
+          "image": "sha256:77aef37caa97a0abea7ef3997b98dd2bb5b2307462b3fea284b46e601b0bfa0a",
+          "started": "2026-12-07T22:26:56.514504064Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-projector",
+          "image": "sha256:dad0fda18a5c761816061661a9854b8c2fc43f750e5da04746d367870ce7c30d",
+          "started": "2026-12-07T01:09:49.529895404Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-scheduler",
+          "image": "sha256:85ae14f591723fd4443d34baff9a05a309ee946326c9966a70b8a959a5190788",
+          "started": "2026-12-07T19:53:08.398446993Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "codex-worker",
+          "image": "sha256:e838e0df5fc1c167cb0327771da94e4861eeb0e7c0fec1126bcf4daddfba5e60",
+          "started": "2026-12-06T23:59:07.378439173Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-chrome-supervisor",
+          "image": "sha256:cd702848e268c502dfa3a602a72aa7c43ccc66b0f679534548874ab5d0b0cc09",
+          "started": "2026-12-06T21:41:17.204959008Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        }
+      ],
+      "stats": [
+        {
+          "BlockIO": "858MB / 2.63GB",
+          "CPUPerc": "75.67%",
+          "Container": "doxagent-v2-v2-site-access-1",
+          "MemPerc": "46.19%",
+          "MemUsage": "4.619GiB / 10GiB",
+          "Name": "doxagent-v2-v2-site-access-1",
+          "PIDs": "496"
+        },
+        {
+          "BlockIO": "39.3MB / 8.85MB",
+          "CPUPerc": "3.11%",
+          "Container": "doxagent-v2-v2-message-bus-1",
+          "MemPerc": "4.58%",
+          "MemUsage": "187.7MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-bus-1",
+          "PIDs": "22"
+        },
+        {
+          "BlockIO": "36.2MB / 3.05MB",
+          "CPUPerc": "0.44%",
+          "Container": "doxagent-v2-v2-content-enrichment-1",
+          "MemPerc": "5.67%",
+          "MemUsage": "232.1MiB / 4GiB",
+          "Name": "doxagent-v2-v2-content-enrichment-1",
+          "PIDs": "22"
+        },
+        {
+          "BlockIO": "18MB / 4.17GB",
+          "CPUPerc": "62.02%",
+          "Container": "doxagent-v2-v2-message-collector-1",
+          "MemPerc": "23.00%",
+          "MemUsage": "942MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-collector-1",
+          "PIDs": "71"
+        },
+        {
+          "BlockIO": "300MB / 72.4MB",
+          "CPUPerc": "12.00%",
+          "Container": "doxagent-v2-v2-api-1",
+          "MemPerc": "18.61%",
+          "MemUsage": "762.1MiB / 4GiB",
+          "Name": "doxagent-v2-v2-api-1",
+          "PIDs": "50"
+        },
+        {
+          "BlockIO": "17.5GB / 127GB",
+          "CPUPerc": "3.82%",
+          "Container": "doxagent-v2-v2-projector-1",
+          "MemPerc": "2.47%",
+          "MemUsage": "101.2MiB / 4GiB",
+          "Name": "doxagent-v2-v2-projector-1",
+          "PIDs": "2"
+        },
+        {
+          "BlockIO": "2.74GB / 1.49GB",
+          "CPUPerc": "44.87%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "MemPerc": "13.48%",
+          "MemUsage": "1.078GiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "PIDs": "105"
+        },
+        {
+          "BlockIO": "59.5GB / 15.8GB",
+          "CPUPerc": "3.05%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "MemPerc": "7.67%",
+          "MemUsage": "1.535GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "PIDs": "178"
+        },
+        {
+          "BlockIO": "33.6GB / 74.3GB",
+          "CPUPerc": "102.96%",
+          "Container": "doxagent-v2-v2-chrome-supervisor-1",
+          "MemPerc": "74.90%",
+          "MemUsage": "7.49GiB / 10GiB",
+          "Name": "doxagent-v2-v2-chrome-supervisor-1",
+          "PIDs": "2070"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-08T04:45:15.868113+00:00",
+      "load": [
+        5.13330078125,
+        4.99609375,
+        4.93896484375
+      ],
+      "memory_available_kb": 9942716,
+      "swap_total_kb": 2097148,
+      "swap_free_kb": 132,
+      "vm_counters": {
+        "pswpin": 3549742,
+        "pswpout": 7625805,
+        "pgmajfault": 8404727
+      },
+      "roles": [
+        {
+          "role": "v2-site-access",
+          "image": "sha256:82a561ff0464cf48f8d176edc8e9ea0e7d003fa9006ee067ee6af8ec4a27f98c",
+          "started": "2026-12-08T01:48:05.004770979Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-message-bus",
+          "image": "sha256:3dded4d36b4a958f08312ce9647cfdfbd748cc59425bd87fc7438e7293c0a725",
+          "started": "2026-12-08T02:42:19.534744807Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-content-enrichment",
+          "image": "sha256:200a9dbf1f72ed6844f072e3976d38a4adb5c5a17442778f3b7da03ef208e87f",
+          "started": "2026-12-08T01:50:00.268747992Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-message-collector",
+          "image": "sha256:0eb635d1e71d02456ea7a7b6d61c3bce4cad03e69256647302534e95442185cf",
+          "started": "2026-12-08T01:51:00.941451459Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-api",
+          "image": "sha256:77aef37caa97a0abea7ef3997b98dd2bb5b2307462b3fea284b46e601b0bfa0a",
+          "started": "2026-12-07T22:26:56.514504064Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-projector",
+          "image": "sha256:dad0fda18a5c761816061661a9854b8c2fc43f750e5da04746d367870ce7c30d",
+          "started": "2026-12-07T01:09:49.529895404Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-scheduler",
+          "image": "sha256:85ae14f591723fd4443d34baff9a05a309ee946326c9966a70b8a959a5190788",
+          "started": "2026-12-07T19:53:08.398446993Z",
+          "running": true,
+          "health": null,
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "codex-worker",
+          "image": "sha256:e838e0df5fc1c167cb0327771da94e4861eeb0e7c0fec1126bcf4daddfba5e60",
+          "started": "2026-12-06T23:59:07.378439173Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        },
+        {
+          "role": "v2-chrome-supervisor",
+          "image": "sha256:cd702848e268c502dfa3a602a72aa7c43ccc66b0f679534548874ab5d0b0cc09",
+          "started": "2026-12-06T21:41:17.204959008Z",
+          "running": true,
+          "health": "healthy",
+          "oom_killed": false,
+          "restarts": 0,
+          "tracebacks_last100": 0
+        }
+      ],
+      "stats": [
+        {
+          "BlockIO": "949MB / 3.2GB",
+          "CPUPerc": "27.73%",
+          "Container": "doxagent-v2-v2-site-access-1",
+          "MemPerc": "53.14%",
+          "MemUsage": "5.314GiB / 10GiB",
+          "Name": "doxagent-v2-v2-site-access-1",
+          "PIDs": "551"
+        },
+        {
+          "BlockIO": "43.3MB / 9.95MB",
+          "CPUPerc": "3.04%",
+          "Container": "doxagent-v2-v2-message-bus-1",
+          "MemPerc": "4.60%",
+          "MemUsage": "188.3MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-bus-1",
+          "PIDs": "22"
+        },
+        {
+          "BlockIO": "36.8MB / 3.18MB",
+          "CPUPerc": "0.45%",
+          "Container": "doxagent-v2-v2-content-enrichment-1",
+          "MemPerc": "5.67%",
+          "MemUsage": "232.1MiB / 4GiB",
+          "Name": "doxagent-v2-v2-content-enrichment-1",
+          "PIDs": "22"
+        },
+        {
+          "BlockIO": "18MB / 5.2GB",
+          "CPUPerc": "121.58%",
+          "Container": "doxagent-v2-v2-message-collector-1",
+          "MemPerc": "24.81%",
+          "MemUsage": "1016MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-collector-1",
+          "PIDs": "71"
+        },
+        {
+          "BlockIO": "300MB / 73.8MB",
+          "CPUPerc": "0.51%",
+          "Container": "doxagent-v2-v2-api-1",
+          "MemPerc": "18.61%",
+          "MemUsage": "762.1MiB / 4GiB",
+          "Name": "doxagent-v2-v2-api-1",
+          "PIDs": "50"
+        },
+        {
+          "BlockIO": "17.5GB / 127GB",
+          "CPUPerc": "2.24%",
+          "Container": "doxagent-v2-v2-projector-1",
+          "MemPerc": "2.48%",
+          "MemUsage": "101.8MiB / 4GiB",
+          "Name": "doxagent-v2-v2-projector-1",
+          "PIDs": "2"
+        },
+        {
+          "BlockIO": "2.74GB / 1.58GB",
+          "CPUPerc": "29.03%",
+          "Container": "doxagent-v2-v2-scheduler-1",
+          "MemPerc": "13.49%",
+          "MemUsage": "1.079GiB / 8GiB",
+          "Name": "doxagent-v2-v2-scheduler-1",
+          "PIDs": "106"
+        },
+        {
+          "BlockIO": "59.5GB / 15.9GB",
+          "CPUPerc": "1.25%",
+          "Container": "doxagent-v2-codex-worker-1",
+          "MemPerc": "7.75%",
+          "MemUsage": "1.55GiB / 20GiB",
+          "Name": "doxagent-v2-codex-worker-1",
+          "PIDs": "169"
+        },
+        {
+          "BlockIO": "33.9GB / 75.6GB",
+          "CPUPerc": "59.13%",
+          "Container": "doxagent-v2-v2-chrome-supervisor-1",
+          "MemPerc": "81.95%",
+          "MemUsage": "8.195GiB / 10GiB",
+          "Name": "doxagent-v2-v2-chrome-supervisor-1",
+          "PIDs": "2095"
+        }
+      ]
+    }
+  ],
+  "existing_hour03_core": {
+    "barrons_ticker_news": {
+      "seq": 3793,
+      "requests": 11222,
+      "refreshes": 3700,
+      "failures": 1782,
+      "deferred": 0
+    },
+    "google_news_search_rss": {
+      "seq": 3636,
+      "requests": 912,
+      "refreshes": 0,
+      "failures": 3636,
+      "deferred": 0
+    },
+    "finnhub_company_news": {
+      "seq": 3726,
+      "requests": 848,
+      "refreshes": 0,
+      "failures": 3726,
+      "deferred": 0
+    },
+    "yahoo_finance_news": {
+      "seq": 8268,
+      "requests": 8269,
+      "refreshes": 8256,
+      "failures": 12,
+      "deferred": 0
+    },
+    "sec_edgar": {
+      "seq": 8152,
+      "requests": 8152,
+      "refreshes": 8152,
+      "failures": 0,
+      "deferred": 0
+    },
+    "businesswire_massive": {
+      "seq": 120,
+      "requests": 124,
+      "refreshes": 120,
+      "failures": 0,
+      "deferred": 0
+    },
+    "prnewswire_massive": {
+      "seq": 120,
+      "requests": 135,
+      "refreshes": 120,
+      "failures": 0,
+      "deferred": 0
+    },
+    "tmx_newsfile_massive": {
+      "seq": 120,
+      "requests": 120,
+      "refreshes": 120,
+      "failures": 0,
+      "deferred": 0
+    },
+    "investorshub_ticker_news": {
+      "seq": 2516,
+      "requests": 2517,
+      "refreshes": 2516,
+      "failures": 0,
+      "deferred": 0
+    },
+    "investing_ticker_news": {
+      "seq": 2440,
+      "requests": 308,
+      "refreshes": 271,
+      "failures": 2134,
+      "deferred": 35
+    }
+  },
+  "spool_final": {
+    "spool_entries_bounded": 1,
+    "truncated": false,
+    "extensions": {
+      ".tmp": 1
+    },
+    "retried_captures_accepted": {
+      "capture_34475a90d1e1477081108d8532b00662": [
+        "2026-12-08T01:51:36.588803+00:00"
+      ],
+      "capture_5ea7b95abb5a458d9a6040ea96f47b8f": [
+        "2026-12-08T02:42:23.549645+00:00"
+      ]
+    }
+  },
+  "acceptance_status": {
+    "shared_correctness_and_controlled_capacity": "passed",
+    "final_image_natural_window": "2h; 74 articles; 33 published targets",
+    "all_sources_latency_and_availability": "not passed; explicit external/access limitations retained",
+    "natural_news_peak": "not observed",
+    "production_40_tickers": "not enabled"
+  }
+}

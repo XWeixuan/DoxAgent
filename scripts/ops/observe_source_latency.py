@@ -30,10 +30,11 @@ def main():
     output={'mode':mode,'since':since,'until':until,'at':datetime.now(timezone.utc).isoformat(),'queries':queries}
     if mode=='bus':
         rows=q('SELECT article_key,source_id,first_seen_at,first_task_at,first_fetch_at,initial_request_at,initial_result_at,'
-            'initial_outcome,outcome,state,last_error,admission_deferrals,admission_wait_ms,attempt,fetch_round,execution_spent_ms,attempts_json '
-            'FROM live_articles INDEXED BY live_article_observed WHERE first_seen_at>=? AND first_seen_at<? ORDER BY first_seen_at LIMIT 4001',(since,until),5)
-        output['truncated']=len(rows)>4000;output['articles']=rows[:4000]
-        output['deliveries']=[];output['inputs']=[]
+            'initial_outcome,outcome,state,last_error,admission_deferrals,admission_wait_ms,attempt,fetch_round,execution_spent_ms,attempts_json,'
+            'fetch_total,full_total,cache_total,work_kind,recovery_wait_started_at,recovery_retry_count '
+            'FROM live_articles INDEXED BY live_article_observed WHERE first_seen_at>=? AND first_seen_at<? ORDER BY first_seen_at LIMIT 201',(since,until),5)
+        output['truncated']=len(rows)>200;output['articles']=rows[:200]
+        output['deliveries']=[];output['inputs']=[];output['compact_target_states']={}
         io_bytes=0
         from doxagent.v2_read.content_files import ContentFiles
         files=ContentFiles(Path(path).parent/'native-files')
@@ -41,6 +42,10 @@ def main():
             keys=json.dumps([r['article_key'] for r in output['articles'][offset:offset+100]])
             output['deliveries']+=q('SELECT d.article_key,d.ticker,d.source_id,d.created_at,d.consumable_at,d.state,d.last_error '
                 'FROM json_each(?) k CROSS JOIN live_deliveries d ON d.article_key=k.value',(keys,))
+            for table in ('live_dispatch_batches','live_negative_facts'):
+                for row in q('SELECT d.targets_json FROM json_each(?) k CROSS JOIN '+table+' d ON d.article_key=k.value',(keys,)):
+                    for target in json.loads(row['targets_json']).values():
+                        state=target['state'];output['compact_target_states'][state]=output['compact_target_states'].get(state,0)+1
             for r in q('SELECT a.article_key,a.input_ref FROM json_each(?) k CROSS JOIN live_articles a ON a.article_key=k.value',(keys,)):
                 value=json.loads(r['input_ref'])
                 if isinstance(value,dict) and '$doxagent_content_v1' in value:
@@ -55,6 +60,12 @@ def main():
         output['pending']=q("SELECT source_id,state,count(*) n,min(first_seen_at) oldest FROM live_articles WHERE state IN ('FETCH_DUE','FETCHING','COMMIT_DUE') GROUP BY source_id,state")
     elif mode=='acq':
         output['works']=q('SELECT work_id,source_id,unit,state_json,health_json FROM collector_work LIMIT 2500')
+        for work in output['works']:
+            state=json.loads(work['state_json'])
+            work['state_json']=json.dumps({key:state.get(key) for key in ('updated_at','last_dispatch_at','last_stage_timings','schedule_interval_seconds','target_due_at')})
+            health=json.loads(work['health_json'])
+            if isinstance(health.get('http_timing'),dict):health['http_timing'].pop('capacity_snapshot',None)
+            work['health_json']=json.dumps(health)
         output['hours']=q('SELECT * FROM collector_hour INDEXED BY collector_hour_time WHERE hour>=? AND hour<? ORDER BY hour',
             (since[:13],until[:13]+'z'))
         output['inbox']=q('SELECT capture_id,source_id,unit,observed_at,committed_at,not_before,last_error FROM capture_inbox ORDER BY not_before LIMIT 100')
