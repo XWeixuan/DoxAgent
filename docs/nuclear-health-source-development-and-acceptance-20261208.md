@@ -104,3 +104,28 @@ HIMS已激活；发布前FLY/TEM/NTRA初始化未完成、LEU没有初始化记�
 ## 追加：正式源整体状态中的Fierce旧入口恢复
 
 词表应用后的真实Collector头显示，旧Biotech入口通过SG路由出现TLS失败，原Healthcare Telehealth入口出现45秒多阶段排队超时，新Medtech/Healthcare AI两入口已成功。对同一Biotech Fronts51691实测：direct 200/10条（0.06秒），公开正文JSONAPI200/5630字符；SG相同官方公开请求头复现SSL失败。将Fierce公共源默认路由改为已验证direct；原hims_fierce也与bio/nh一样使用既有publisher operation capacity，避免同一串行节点序列逐个重新排队。没有扩张物理并发或改其他publisher。只更新Collector与BODY实际用到的两个文件，API/Bus保持原验收版本。其他旧HIMS客户Lilly/Ro的403另行如实报告，没有默认为HTTP正常。
+
+
+## 最终生产回执与词表启用
+
+- 已同步origin/main。功能首版 `cc5d3ecdd` 窄发布API/Collector/Bus/BODY；CDRH POST修复 `5f422ce0d` 仅Collector；Fierce直连/容量补修 `459ed4b96` 仅Collector/BODY；续轮询304修复 `002d34e39` 仅Collector。
+- 最终API/Bus运行cc5d3ecdd，BODY运行459ed4b96，Collector运行002d34e39。四角色running，API/Collector健康，全部restart_count=0；根据分角色发布清单合并校验，源文件哈希零差异、实际镜像与正式owner台账一致。不部署Site Access、Chrome、Runtime、O2或交易服务。
+- 正式安装包27个列表入口复测均通过合约：26非空、CMS覆盖报告合法空。26篇对应抽样正文23 FULL、NucNet/GenomeWeb/STAT三篇订阅限制；另一个历史CMS NCD样本FULL。Centrus/Tempus/Natera三IR均FULL。既有EXIM另外实测20条/正文FULL（3855字符）；Fierce原Biotech与Healthcare两个入口分别8/10条、FULL4798/2329字符。
+- 启用后Fierce第二轮304暴露旧Capture可选字段错误，已修复并加304/403两项回归；三个Quartz协议的Fronts不发条件请求，确保节点metadata到期可以复核。最终新增测试25项通过；同集合定向回归60项通过（旧组合固定数量失败另行基底复现），其他广泛回归结论如前。
+- 既有IR端点定义和间隔逐项保持；CEG原31个绑定不变，仅追加NucNet成为32个。新源默认目标20秒，内部入口分开调度，未把HTTP请求速度当publish→Bus验收。
+
+| Ticker | 已绑定正式源开关全部开启 | 词表版本 | 当前实际监测状态 |
+|---|---:|---:|---|
+| FLY | 39 | 1 | 初始化O2运行中，Bus尚未激活 |
+| HIMS | 28 | 1 | running，实际采集已运行 |
+| LEU | 34 | 1（en/ko/ru） | 尚无初始化记录，Bus未激活 |
+| TEM | 31 | 1 | 当前新初始化UPSTREAM运行中；旧失败run未重启，Bus尚未激活 |
+| NTRA | 31 | 1 | 初始化UPSTREAM运行中，Bus尚未激活 |
+
+用户五份词表的L1/L2/Massive、相关性定义和X账号均精确保留；expected_revision按生产实时版本提交。再次dry-run五个ticker均semantic_equal=true、零开关变更。FLY/TEM/NTRA当前初始化候选命名空间同样应用词表并启用绑定，避免后续激活覆盖。**开关已开启与ticker已完成初始化不是同一件事**；未强改初始化状态或调用修复模型。TEM/NTRA输入的X账号为空，保持为空。
+
+最终短窗为UTC22:50:04–22:51:26（北京时间12月8日06:50:04–06:51:26）：FDA9、Fierce4、STAT4、CEG NucNet1共18个逻辑入口，5个快照均为succeeded，每个入口看到3个不同采集时刻，304异常消失；这是重复轮询恢复证据，**不是90次独立请求、长期成功率或新稿时效统计**。整个开发还完成了前述240次列表观察。HIMS原Lilly/Ro两个客户入口仍HTTP403（此前已记录的限制），未引入Chrome或隐藏为成功。通用源既有认证/挑战限制不在本轮扩张修复范围。
+
+真实新稿publish→官方入口首次可见→DoxAgent发现→Bus延迟及长期全文成功率仍未通过业务验收：观察中没有足够的自然新稿，部分ticker未激活，三类订阅稿缺少授权全文。CMS非空新覆盖文件样本同样仍待自然发生。所有限制均保留，不用健康灯、Age或空列表FULL历史样本替代。
+
+最终脱敏回执：`diagnostics/nuclear-health-production-acceptance-20261208.json`。配置与词表原文/备份仅位于生产私有`/data/runtime/nuclear-health-expansion-20261208/`，不提交Git。

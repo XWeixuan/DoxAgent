@@ -3879,6 +3879,7 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-08 FDA CDRH时效补修：实测同URL GET缺少已公开50周年通知，POST可见；正式ListingAdapter三次POST在正常预算内得到125条（7.54/4.85/3.55秒），仅该新入口改为只读POST，其他FDA不改。4轮原始对照中一次POST超时如实保留，不把请求成功或缓存头当真实延迟验收。后续仅窄发布Collector对应模块。
 2026-12-08 Fierce同集合生产补修：启用HIMS后确认原Biotech入口SG代理TLS失败、旧Healthcare入口多阶段排队45秒超时；同一官方Fronts直连200/10条且公开正文200/5630字符，SG相同请求复现SSL失败。仅将该公开publisher默认HTTP路由统一direct，并将原hims_fierce复用的同一多阶段协议纳入现有publisher operation capacity（与bio/nh一致）；不改并发预算或引入浏览器。窄覆盖Collector与BODY两个受影响角色。
 2026-12-08 Fierce复测补齐：生产第二次条件请求暴露hims_fierce返回304时缺少listing_captures的旧分支异常；按真实Capture兜底处理304/403，并对三个Quartz协议取消Fronts条件请求，使60秒节点元数据复核不会被永远304的仅ID前端列表跳过。每轮仍只读小列表，复用已有有界瘦元数据，不引入新状态层；新增304/403回归。
+2026-12-08 LEU/TEM/NTRA最终生产及五词表回执：API/Bus cc5d3ecdd、BODY459ed4b96、Collector002d34e39，四角色正式owner/哈希一致、restart_count=0。FLY39/HIMS28/LEU34/TEM31/NTRA31全部已绑定正式源开关开启，用户词表revision1精确应用且二次dry-run零变更；FLY/TEM/NTRA候选同步，保留初始化状态。正式27列表合约可用（CMS空），23/26对应公开抽样FULL、3订阅限制，历史NCD另FULL；EXIM20条/FULL。最终18逻辑入口5快照均成功且每入口采集时间推进3次，已修复Fierce304续轮询异常。Lilly/Ro403、付费限制、四ticker未激活和自然新稿时效未验收如实保留。详见docs/nuclear-health-source-development-and-acceptance-20261208.md及脱敏JSON。
 
 2026-12-08 消息源时效优化开发：独立工作树基于实际生产002d34e39保留LEU/TEM/NTRA/Fierce改动，删除离线Soft Claim、贯通浏览器延期提示；角色容量与真实池协同扩展、SEC独立节奏；BODY按物化空位滚动接管、一次/15秒首次能力等待；分发编译对象复用、独立文章/CPU执行与LIMIT前排除；Bridge/IBKR滚动补位、Profile按身份隔离。保持原业务门禁与单Writer，正在测试，尚未发布。
 2026-12-08 时效优化复核：修复按Profile隔离后人工Viewer等待取消可能清除既有维护Owner的竞态；仅在取得本Profile协调锁后短暂预留全局人工资格，不增加持久状态或阻塞独立业务。新增取消回归。
