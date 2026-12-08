@@ -351,3 +351,27 @@ async def test_shared_article_body_preserves_each_tickers_publication(pipeline):
         assert {r[0] for r in db.execute('SELECT ticker FROM stream_items')} == {'MU', 'INTC'}
         assert db.execute('SELECT count(*) FROM live_articles').fetchone()[0] == 1
     assert len(pipeline[2].calls) == 1
+
+async def test_concurrent_runtime_evidence_survives_known_article_update(pipeline):
+    repo,bus,extractor=pipeline
+    capture(pipeline,'finnhub_company_news',input_message(980,'https://publisher.test/original',body=BODY))
+    await drain(pipeline)
+    raw_id=publications(pipeline)[0][0]
+    offset=repo.latest_stream_offset('MU')
+    capture(pipeline,'benzinga_news',input_message(981,'https://publisher.test/syndicated',body=BODY,
+        title='Micron announces Idaho manufacturing investment updated'))
+    hub=ContentEnrichmentHub(repo,bus,extractor=extractor)
+    try:await hub.run_once()
+    finally:await hub.close()
+    live=bus.live_queue.repository;worker=LiveDeliveryWorker(bus)
+    row=live.deliveries('PENDING')[0]
+    msg,source,binding,_=worker._prepare(row)
+    prepared=live.prepare_publication(bus,row,source,binding,msg)
+    assert prepared['known'] and not prepared['unchanged']
+    current=repo.get_raw(raw_id)
+    repo.save_raw(current.model_copy(update={'metadata':{**current.metadata,'runtime_material_note':'durable concurrent evidence'}}))
+    assert live.publish(prepared) is False
+    await worker.publish(row,source,binding,msg)
+    assert repo.get_raw(raw_id).metadata['runtime_material_note']=='durable concurrent evidence'
+    assert repo.latest_stream_offset('MU')==offset
+    assert len(publications(pipeline))==1

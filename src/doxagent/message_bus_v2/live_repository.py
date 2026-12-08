@@ -1256,7 +1256,7 @@ class LiveRepository:
                     (known.raw_message_id,)).fetchone()
             if head:
                 from .schema import RawMessage
-                known_head = tuple(head[:4])
+                known_head = tuple(head)
                 known = RawMessage.model_validate_json(head[4])
         from .schema import RawMessageInput
 
@@ -1540,7 +1540,10 @@ class LiveRepository:
                 raise RuntimeError("live_publication_configuration_changed")
             head = prepared.get('known_head')
             if head:
-                current_head = db.execute('SELECT raw_message_id,content_hash,raw_hash,revision FROM raw_messages WHERE raw_message_id=?',(head[0],)).fetchone()
+                # Runtime evidence/status writes can change data_json without
+                # changing the historical SQL hash/revision columns. Compare
+                # the already encoded row too; no JSON decoding in this lock.
+                current_head = db.execute('SELECT raw_message_id,content_hash,raw_hash,revision,data_json FROM raw_messages WHERE raw_message_id=?',(head[0],)).fetchone()
                 if current_head is None or tuple(current_head) != tuple(head):
                     return False
             if prepared.get("unchanged"):
