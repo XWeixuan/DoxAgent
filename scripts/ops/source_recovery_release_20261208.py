@@ -15,6 +15,7 @@ if __name__ == '__main__':
     release.ROLES=['v2-message-collector']
     release.FILES_BY_ROLE={'v2-message-collector':['src/doxagent/message_bus_v2/sec_edgar/http.py']}
     release.ENV_BY_ROLE={'v2-message-collector':{
-        'DOXAGENT_SOURCE_BARRONS_HTTP_ROUTES':'sg-standard-1,de-standard-1'}}
+        'DOXAGENT_SOURCE_BARRONS_HTTP_ROUTES':'sg-standard-1,de-standard-1,tr-standard-1,jp-standard-6',
+        'DOXAGENT_SOURCE_BARRONS_EXIT_INTERVAL_SECONDS':'1'}}
     release.main()
     assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==OWNER_SHA
