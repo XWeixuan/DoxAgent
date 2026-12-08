@@ -18,6 +18,33 @@ from doxagent.monitoring.media_enrichment import (
 )
 from tests.test_content_enrichment_hub import _ConcurrentExtractor, _message, _setup
 
+
+@pytest.mark.asyncio
+async def test_thelec_uses_verified_public_route_and_resets_context(monkeypatch):
+    from doxagent.content_enrichment.extractor import SharedContentExtractor
+    from doxagent.content_enrichment.transport import PUBLIC_PROXY
+    from doxagent.monitoring.media_enrichment import MediaEnrichmentRecord
+    from doxagent.message_bus_v2.http_routes import HTTP_EGRESSES
+    from unittest.mock import AsyncMock
+
+    record=MediaEnrichmentRecord('r','m','thelec_semiconductors_rss','MU','title','',
+        'https://www.thelec.kr/news/articleView.html?idxno=66535')
+    expected=MediaExtractionResult(record=record,content='body',diagnostics={'outcome':'FULL'})
+    async def extract(value):
+        assert value is record and PUBLIC_PROXY.get()==HTTP_EGRESSES['sg-standard-1']
+        return expected
+    reader=SharedContentExtractor()
+    monkeypatch.setattr(reader,'start',AsyncMock())
+    reader._session=object()
+    reader._pipeline=SimpleNamespace(extract=extract)
+    reader._managed_pipeline=SimpleNamespace(extract=AsyncMock(side_effect=AssertionError('wrong route')))
+    token=PUBLIC_PROXY.set('previous-context')
+    try:
+        assert await reader.extract_version(record,'body_v2.2') is expected
+        assert PUBLIC_PROXY.get()=='previous-context'
+    finally:
+        PUBLIC_PROXY.reset(token);reader._session=None;await reader.close()
+
 TITLE = "Micron memory production outlook"
 PARAGRAPHS = [
     "Micron announced a new manufacturing agreement with its partners. "

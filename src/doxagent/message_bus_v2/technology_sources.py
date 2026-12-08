@@ -397,6 +397,10 @@ class TechnologyHttp:
                 if capture.status in {301, 302, 303, 307, 308}:
                     url = urljoin(url, capture.headers["location"])
                     continue
+                # Composite listings may POST to an API behind a GET entry page.
+                # Evidence must match the actual request, including warm polls
+                # that no longer need the bootstrap GETs.
+                capture.request_method = method
                 return capture
         raise ValueError("technology_redirect_limit")
 

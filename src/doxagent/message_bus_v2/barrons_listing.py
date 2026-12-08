@@ -31,8 +31,12 @@ def exit_permit(adapter, context, route):
     if limiters is None:
         limiters=adapter._barrons_exit_limiters={}
     if route not in limiters:
+        import os
+        # Explicit publisher-specific pacing can constrain a real access limit
+        # without shrinking the new shared execution/admission architecture.
+        exit_gap=max(sized(1.0,.4),float(os.environ.get('DOXAGENT_SOURCE_BARRONS_EXIT_INTERVAL_SECONDS','0')))
         limiter=SchedulerGroupLimiter(parent.constraints.model_copy(update={
-            'minimum_request_gap_seconds':max(sized(1.0,.4),parent.constraints.minimum_request_gap_seconds)}),
+            'minimum_request_gap_seconds':max(exit_gap,parent.constraints.minimum_request_gap_seconds)}),
             on_request=parent._on_request)
         limiter.cost=parent.cost
         limiters[route]=limiter

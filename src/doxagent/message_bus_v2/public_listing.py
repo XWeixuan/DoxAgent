@@ -213,6 +213,7 @@ RECIPES = {
             "https://www.thelec.kr/rss/S1N2.xml",
             "https://www.thelec.kr/news/articleList.html",
             "thelec",
+            route="sg-standard-1",
             method="POST",
         ),
     ),

@@ -16,6 +16,44 @@ FIX = Path(__file__).parent / "fixtures/fly"
 NOW = datetime(2026, 12, 8, tzinfo=UTC)
 
 
+@pytest.mark.asyncio
+async def test_northrop_warm_post_has_its_own_validated_receipt():
+    from contextlib import asynccontextmanager
+    from doxagent.message_bus_v2.public_listing import ListingAdapter
+    from doxagent.message_bus_v2.technology_sources import TechnologyHttp
+    from doxagent.message_bus_v2.poll_trace import REQUESTS,request_started
+    from doxagent.message_bus_v2.schema import SourceDefinition,SharedPollContext
+
+    @asynccontextmanager
+    async def permit():yield
+
+    async def request(key,method,url,**kwargs):
+        if url.endswith('.js'):
+            raw='let q="136346287",u="public-search-only-test-0123456789";'
+        elif method=='POST':raw=(FIX/'northrop.json').read_text(encoding='utf8')
+        else:raw='<script src="/_next/static/chunks/9-abc.js"></script>'
+        kwargs['content_callback'](raw.encode())
+        return SimpleNamespace(status_code=200,headers={},bus_request_event=request_started(method,url,admitted=True))
+
+    http=TechnologyHttp();http.clients.request=AsyncMock(side_effect=request)
+    adapter=ListingAdapter(None,http);recipe=RECIPES['fly_commercial_newsrooms'][1]
+    source=SourceDefinition(source_id='fly_commercial_newsrooms',display_name='test',kind='api',
+        adapter_ref='builtin:newswire_rss',scheduler_group='test')
+    ctx=SharedPollContext(run_id='fixture',source=source,acquisition_unit='test',
+        requested_at=NOW,request_permit=permit)
+    try:
+        for expected in [3,1]:
+            events=[];token=REQUESTS.set(events)
+            try:
+                result=await adapter._primary(ctx,recipe,shared=True,fallback=False)
+                assert not result.failures
+                assert len(result.acquisition_metadata['validated_request_ids'])==expected
+                assert all(event.get('list_validated')for event in events)
+                ctx.checkpoint=result.next_checkpoint
+            finally:REQUESTS.reset(token)
+    finally:await http.close()
+
+
 @pytest.mark.parametrize(
     "sid,index,file",
     [
