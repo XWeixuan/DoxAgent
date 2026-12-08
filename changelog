@@ -3913,3 +3913,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-09 AUR/APLD scope follow-up: user declined Chrome and abandoned North Dakota Monitor after normal HTTP/API/RSS challenge failures. Remove that entry, its approved body domain and parser from the APLD local collection; retain WBRC only and update cards/evidence. No production challenge polling is retained.
 
 2026-12-09 AUR/APLD release smoke: include the existing execution_capacity helper as an explicit overlay dependency for older accepted API/Bus role bases; preserve role ENV and capacity opt-in. Candidate import smoke caught the missing module before any production replacement.
+
+2026-12-09 AUR/APLD release dependency check: include current retired_sources.py in each role overlay so older Bus/BODY bases cannot reintroduce the three previously retired sources during default registration. Offline source-count comparison exposed the drift before deployment.
