@@ -60,8 +60,21 @@ AUMOVIO不按页面顺序截止：扫描全部卡片，剔除显式Romanian重�
 
 ## 测试与发布记录
 
-已通过25项初版定向测试与91项相关回归（公司IR、旧医药/航天入口及Collection Plane）；后续新增FERC四ticker物理共享回归，完整定向26项通过。真实生产网络canary与订阅配置幂等/监测词语义一致性均已验证。
+已通过25项初版定向测试与91项相关回归（公司IR、旧医药/航天入口及Collection Plane）；后续新增FERC四ticker物理共享、用户放弃入口及初始化Reuters排除回归，完整定向27项通过。真实生产网络canary与订阅配置幂等/监测词语义一致性均已验证。
 
 发布使用现有安装的Release Owner和各角色当前已接纳镜像作窄覆盖，不替换Owner、不覆盖整个软件包、不发布Site Access/Chrome/交易/初始化服务。各角色部署前核验运行镜像与台账一致、没有未归属源码热修改。生产发布与配置回执完成后追加本节。
 
 全局参数化入口已对照官方发布者页面核对：[AUR Investing](https://www.investing.com/equities/reinvent-technology-partners-y-news)、[AUR InvestorsHub](https://investorshub.advfn.com/stock-market/NASDAQ/aurora-innovations-AUR/news)、[APLD Investing](https://www.investing.com/equities/applied-blockchain-news)。Federal Register使用[官方API说明](https://www.federalregister.gov/developers/documentation/api/v1)。
+
+
+## 生产最终结果（北京时间2026-12-09 01:02）
+
+- 运行镜像源码版本 `de13940cecbf9f3a10352d92bf17d633a7c96b20`；配置工具追加修订 `5015d73b6c1613cc58e49ed769d34172733be9ec`。两者源代码模块一致，后者只修正初始化候选订阅配置。
+- API、Collector、Message Bus、Content Enrichment全部发布，逐角色校验19/20/19/21个文件，哈希全部一致，运行镜像与Owner台账一致，restart_count全部0；API/Collector healthy。Owner SHA仍为 `8f1d608eb9e95b5e08af3e816161cde2bdc4f6fd1422043c34a0a02073366889`。
+- AUR：30个正式绑定，APLD：35个正式绑定，全部已启用，无遗漏的请求行业源或正式全局源；AUR明确排除Reuters。两份用户词表当前revision均1，语义完全一致；再次执行修订仍为1、switch_changes为空。
+- 初始化候选同样为AUR 30/APLD 35个绑定。验收发现AUR候选曾遗留默认Reuters，已通过现有审计化delete_binding机制tombstone；复查extra为空、Reuters不可见，防止激活后带回。
+- NBIS、BE、CEG各新增FERC、Bisnow两项绑定，其原词表、IR渠道及running状态未变。已有两轮正常生产观察：17:00:40Z和17:02:17Z的六个逻辑绑定最新状态均succeeded，无错误码。三个ticker的同源采集时间完全相同，与物理共享设计一致。这里只是短时当前状态证据，不等同于长期零失败。
+- AUR/APLD正式监测状态仍未建立（NOT_STARTED），因此它们的源与绑定开关已启用、词表及初始化候选已就绪，但不会绕过初始化提前产生正式消息。其初始化完成后的完整发布→首次发现→Message Bus业务延时仍待自然新稿验收。
+- North Dakota Monitor没有发布到轮询计划；Bisnow订阅正文限制未被隐藏或错误标FULL。没有引入新的Chrome身份或常驻进程。
+
+生产回执：[production evidence](evidence/aur-apld-production-20261209.json)。完整私有配置备份与回执保存在远端 `/data/runtime/aur-apld-expansion-20261209/`，发布清单位于 `/var/lib/doxagent/releases/dynamic-ownership-de13940cecbf/`。本地主工作树原有未提交改动未动，开发在隔离worktree完成。
