@@ -210,6 +210,19 @@ class PublicHttp:
         if spec.parser_ref == "astspacemobile":
             from .astspacemobile import ORIGIN
             headers = {**(headers or {}), **ORIGIN}
+        if listing and spec.endpoint_id == "aur.newsroom":
+            from ..mobility_datacenter_http import aurora_newsroom
+            from ..technology_sources import TechnologyHttp
+            from ..publisher_http import HTTP_CONTEXT
+            if self.routed_http is None:
+                self.routed_http = TechnologyHttp(purpose="BODY")
+            token = HTTP_CONTEXT.set("collector")
+            try:
+                result = await aurora_newsroom(self.routed_http)
+                return Capture(result.status, spec.entry_url, result.text, result.headers,
+                    len(result.text.encode()), request_started_at=getattr(result, "request_started_at", None))
+            finally:
+                HTTP_CONTEXT.reset(token)
         if listing and spec.endpoint_id == "qubt.press":
             from ..schema import utc_now
             url = url.rstrip("/") + "/" + str(utc_now().year)

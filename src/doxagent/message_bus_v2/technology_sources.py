@@ -253,10 +253,11 @@ def source_specs():
     from .quantum_sources import SOURCES as quantum_sources
     from .aviation_sources import SOURCES as aviation_sources
     from .space_sources import SOURCES as space_sources
+    from .mobility_datacenter_sources import SOURCES as md_sources
     from .nuclear_health_sources import SOURCES as nh_sources
     from .fly_sources import SOURCES as fly_sources
     from .hims_sources import SOURCES as hims_sources
-    return {**SOURCES, **fintech_sources, **biopharma_sources, **securities_sources, **materials_sources, **quantum_sources, **aviation_sources, **space_sources, **hims_sources, **fly_sources, **nh_sources}
+    return {**SOURCES, **fintech_sources, **biopharma_sources, **securities_sources, **materials_sources, **quantum_sources, **aviation_sources, **space_sources, **hims_sources, **fly_sources, **nh_sources, **md_sources}
 
 
 def initial_sources():
@@ -397,6 +398,10 @@ class TechnologyHttp:
                 if capture.status in {301, 302, 303, 307, 308}:
                     url = urljoin(url, capture.headers["location"])
                     continue
+                # Composite listings may POST to an API behind a GET entry page.
+                # Evidence must match the actual request, including warm polls
+                # that no longer need the bootstrap GETs.
+                capture.request_method = method
                 return capture
         raise ValueError("technology_redirect_limit")
 

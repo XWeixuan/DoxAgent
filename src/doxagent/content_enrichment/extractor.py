@@ -181,8 +181,11 @@ class SharedContentExtractor:
                 return public or MediaExtractionResult(
                     record=record, reason="subscriber_identity_unavailable",
                     diagnostics={"outcome": "UNAVAILABLE"})
-            if (record.source_id and record.source_id.endswith("_massive")
-                    and record.source_id != "bloomberg_massive" and self._pipeline is not None):
+            thelec_public = (record.source_id == 'thelec_semiconductors_rss'
+                and urlparse(record.fetch_url or '').hostname in {'thelec.kr','www.thelec.kr'})
+            if ((record.source_id and record.source_id.endswith("_massive")
+                    and record.source_id != "bloomberg_massive" or thelec_public)
+                    and self._pipeline is not None):
                 if (record.source_id in {'businesswire_massive','prnewswire_massive','tmx_newsfile_massive'}
                         and version == 'body_v2.2' and self._pipeline_enabled
                         and self._managed_pipeline is not None
@@ -190,11 +193,12 @@ class SharedContentExtractor:
                     # These restored publisher policies own their HTTP/browser
                     # cascade. Other working wires retain their public routes.
                     return await self._managed_pipeline.extract(record)
-                # These public wire sources use the same body/quality pipeline,
+                # These public sources use the same body/quality pipeline,
                 # without borrowing browser identities from existing subscriptions.
                 from .transport import PUBLIC_PROXY
                 from doxagent.message_bus_v2.http_routes import HTTP_EGRESSES
-                route = {"globenewswire_massive": "tr-standard-1", "access_newswire_massive": "us-standard-5"}.get(record.source_id)
+                route = {"globenewswire_massive": "tr-standard-1", "access_newswire_massive": "us-standard-5",
+                         "thelec_semiconductors_rss": "sg-standard-1"}.get(record.source_id)
                 token = PUBLIC_PROXY.set(HTTP_EGRESSES[route] if route else None)
                 try:
                     return await self._pipeline.extract(record)

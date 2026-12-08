@@ -150,7 +150,8 @@ def test_new_sources_cadence_collection_granularity_and_ast_portfolio():
         "spacenews_rss",
         "aviationweek_rocketlab",
     } <= ids
-    assert {s.source_id for s in CATALOG} <= ids
+    assert {s.source_id for s in CATALOG} - {"eu_council_space","telecoms_satellite","via_satellite"} <= ids
+    assert not ({"eu_council_space","telecoms_satellite","via_satellite"} & ids)
     from doxagent.message_bus_v2.corporate_ir.catalog import initial_endpoints
 
     assert {s.endpoint_id for s in initial_endpoints() if s.owner_ticker == "ASTS"} == {
@@ -183,7 +184,7 @@ def test_configuration_preserves_rklb_other_bindings_terms_and_lifecycle(tmp_pat
         assert bindings == [b.model_dump(mode="json") for b in repo.list_bindings(ticker="ASTS")]
         assert repo.get_binding(old.binding_id) == old
         assert repo.get_ticker_state("ASTS") is None
-        assert not repo.get_binding("ASTS:via_satellite").enabled
+        assert repo.get_binding("ASTS:via_satellite") is None
         assert repo.get_binding("ASTS:corporate_ir_press_releases").source_parameters[
             "endpoint_ids"
         ] == ["asts.press", "asts.custom"]
@@ -498,7 +499,7 @@ async def test_ir_rejects_third_party_promotions_even_when_tagged_asts():
     assert result.reason == "asts_ir_not_company_release"
 
 
-@pytest.mark.parametrize("ticker,sid", [("ASTS", "via_satellite"), ("ACHR", "faa_press_releases")])
+@pytest.mark.parametrize("ticker,sid", [("ASTS", "lightreading_satellite"), ("ACHR", "faa_press_releases")])
 def test_supplied_terms_enable_existing_bindings_preserve_massive_and_do_not_start(
     tmp_path, monkeypatch, ticker, sid
 ):

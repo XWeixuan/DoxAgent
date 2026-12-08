@@ -29,12 +29,12 @@ CATALOG = (
         "novonordisk-us.com",
         (
             "https://www.novonordisk-us.com/media/press-releases.html",
-            "https://investor.lilly.com/news-releases",
-            "https://ro.co/press/",
+            "https://investor.lilly.com/rss/news-releases.xml",
+            "https://www.prnewswire.com/news/ro/",
         ),
         ("HIMS",),
         parser="hims_partners",
-        domains=("novonordisk-us.com", "lilly.com", "ro.co"),
+        domains=("novonordisk-us.com", "lilly.com", "ro.co", "prnewswire.com"),
     ),
     AviationSource(
         "hunterbrook_hims",
@@ -85,10 +85,11 @@ def listing_recipes():
             Listing(
                 u,
                 u,
-                ("hims_novo", "hims_lilly", "hims_ro")[i]
+                ("hims_novo", "rss", "hims_ro_wire")[i]
                 if s.source_id == "hims_related_press_releases"
                 else s.parser,
-                route="direct",
+                route=("direct", "tr-standard-1", "de-standard-1")[i]
+                if s.source_id == "hims_related_press_releases" else "direct",
                 method="POST" if s.source_id == "ftc_press_releases" else "GET",
                 rss_fallback=False,
                 cache_diagnostic_only=True,
@@ -104,7 +105,14 @@ def body_spec(spec, url):
         raise ValueError("hims_body_host_not_approved")
     from urllib.parse import urlsplit
 
-    return replace(spec, domain=urlsplit(url).hostname.removeprefix("www."))
+    host = urlsplit(url).hostname.removeprefix("www.")
+    route = spec.route
+    if spec.source_id == "hims_related_press_releases":
+        if host == "investor.lilly.com":
+            route = "tr-standard-1"
+        elif host == "prnewswire.com":
+            route = "de-standard-1"
+    return replace(spec, domain=host, route=route)
 
 
 def subscription_ids(sources, ticker):

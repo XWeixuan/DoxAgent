@@ -125,6 +125,14 @@ def parse_listing(recipe, spec, raw, now):
                     text(a[0]),
                     dateparse(dates[0]).date().isoformat() if dates else None,
                 )
+    elif p == "hims_ro_wire":
+        # PR Newswire's company-scoped page, never the global wire listing.
+        if not d.xpath('//h1[starts-with(concat(normalize-space(.)," "),"News from Ro ")]'):
+            raise ValueError("ro_wire_company_scope_changed")
+        from types import SimpleNamespace
+        from .newswire_listing import parse_listing as parse_wire
+        return parse_wire(raw, SimpleNamespace(source_id="prnewswire_massive",
+                          entry_url=recipe.url, display_name="Ro"), now)
     elif p == "hims_ro":
         headings = d.xpath(
             "//*[self::h2 or self::h3][translate(normalize-space(.),"

@@ -1,0 +1,1293 @@
+{
+  "start": "2026-12-08T10:39:55.878719+00:00",
+  "end": "2026-12-08T10:50:20.981354+00:00",
+  "seconds": 625.103,
+  "sources": 155,
+  "logical_units": 1360,
+  "current_states": {
+    "succeeded": 1316,
+    "failed": 44
+  },
+  "current_bad": {
+    "investing_ticker_news": {
+      "failed": 21
+    },
+    "investorshub_ticker_news": {
+      "succeeded": 15,
+      "failed": 6
+    },
+    "spacenews_rss": {
+      "failed": 3
+    },
+    "calcalist_search": {
+      "failed": 3
+    },
+    "via_satellite": {
+      "failed": 6
+    },
+    "eu_council_space": {
+      "failed": 1
+    },
+    "telecoms_satellite": {
+      "failed": 1
+    },
+    "hims_related_press_releases": {
+      "succeeded": 1,
+      "failed": 2
+    },
+    "fly_commercial_newsrooms": {
+      "failed": 1,
+      "succeeded": 2
+    }
+  },
+  "deltas": [
+    {
+      "cycles": 21,
+      "requests": 21,
+      "refreshes": 21,
+      "failures": 0,
+      "deferred": 0,
+      "source": "access_newswire_massive"
+    },
+    {
+      "cycles": 157,
+      "requests": 157,
+      "refreshes": 157,
+      "failures": 0,
+      "deferred": 0,
+      "source": "achr_related_newsrooms"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "acla_news"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "advancedtv_asts"
+    },
+    {
+      "cycles": 0,
+      "requests": 0,
+      "refreshes": 0,
+      "failures": 0,
+      "deferred": 0,
+      "source": "aes_abstract_search"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "ain_futureflight"
+    },
+    {
+      "cycles": 32,
+      "requests": 64,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "airspaceforces_space"
+    },
+    {
+      "cycles": 32,
+      "requests": 64,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "ans_nuclear_newswire"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "army_news_releases"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "army_news_rss"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "ars_space"
+    },
+    {
+      "cycles": 31,
+      "requests": 62,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "ash_cullinan"
+    },
+    {
+      "cycles": 157,
+      "requests": 157,
+      "refreshes": 157,
+      "failures": 0,
+      "deferred": 0,
+      "source": "asts_commercial_newsrooms"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "att_news"
+    },
+    {
+      "cycles": 125,
+      "requests": 125,
+      "refreshes": 125,
+      "failures": 0,
+      "deferred": 0,
+      "source": "aviationweek_rocketlab"
+    },
+    {
+      "cycles": 53,
+      "requests": 53,
+      "refreshes": 53,
+      "failures": 0,
+      "deferred": 0,
+      "source": "aviationweek_rss"
+    },
+    {
+      "cycles": 95,
+      "requests": 95,
+      "refreshes": 95,
+      "failures": 0,
+      "deferred": 0,
+      "source": "aws_platform_marketplace_rss"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "bankingdive_fintech"
+    },
+    {
+      "cycles": 669,
+      "requests": 2007,
+      "refreshes": 669,
+      "failures": 0,
+      "deferred": 0,
+      "source": "barrons_ticker_news"
+    },
+    {
+      "cycles": 294,
+      "requests": 588,
+      "refreshes": 294,
+      "failures": 0,
+      "deferred": 0,
+      "source": "benzinga_news"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "bleepingcomputer_crypto"
+    },
+    {
+      "cycles": 83,
+      "requests": 87,
+      "refreshes": 83,
+      "failures": 0,
+      "deferred": 0,
+      "source": "bloomberg_massive"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "blueorigin_news"
+    },
+    {
+      "cycles": 63,
+      "requests": 63,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "breakingdefense_space"
+    },
+    {
+      "cycles": 21,
+      "requests": 22,
+      "refreshes": 21,
+      "failures": 0,
+      "deferred": 0,
+      "source": "businesswire_massive"
+    },
+    {
+      "cycles": 32,
+      "requests": 50,
+      "refreshes": 0,
+      "failures": 32,
+      "deferred": 0,
+      "source": "calcalist_search"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "canary_media"
+    },
+    {
+      "cycles": 31,
+      "requests": 32,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "cftc_press_releases"
+    },
+    {
+      "cycles": 63,
+      "requests": 66,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "cftc_trading_rules"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "cms_medicare_coverage"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "cms_newsroom"
+    },
+    {
+      "cycles": 95,
+      "requests": 95,
+      "refreshes": 95,
+      "failures": 0,
+      "deferred": 0,
+      "source": "coindesk_crypto"
+    },
+    {
+      "cycles": 95,
+      "requests": 95,
+      "refreshes": 95,
+      "failures": 0,
+      "deferred": 0,
+      "source": "cointelegraph_crypto"
+    },
+    {
+      "cycles": 8317,
+      "requests": 8729,
+      "refreshes": 8315,
+      "failures": 2,
+      "deferred": 0,
+      "source": "corporate_ir_press_releases"
+    },
+    {
+      "cycles": 94,
+      "requests": 94,
+      "refreshes": 94,
+      "failures": 0,
+      "deferred": 0,
+      "source": "crn_cloud_security_datacenter"
+    },
+    {
+      "cycles": 11,
+      "requests": 14,
+      "refreshes": 6,
+      "failures": 4,
+      "deferred": 1,
+      "source": "ctee_semiconductor"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "cyberscoop_news"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "darpa_news"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "data_center_frontier"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "dcd_energy_ticker"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "dcd_infrastructure_rss"
+    },
+    {
+      "cycles": 126,
+      "requests": 152,
+      "refreshes": 104,
+      "failures": 22,
+      "deferred": 0,
+      "source": "decrypt_crypto"
+    },
+    {
+      "cycles": 63,
+      "requests": 63,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "defensescoop_drones"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "defensescoop_space"
+    },
+    {
+      "cycles": 10,
+      "requests": 10,
+      "refreshes": 10,
+      "failures": 0,
+      "deferred": 0,
+      "source": "digitimes_semiconductors"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "digitimes_tw_rss"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "dla_strategic_materials"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "dod_contracts"
+    },
+    {
+      "cycles": 63,
+      "requests": 63,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "dod_materials_releases_contracts"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "dod_releases"
+    },
+    {
+      "cycles": 94,
+      "requests": 94,
+      "refreshes": 94,
+      "failures": 0,
+      "deferred": 0,
+      "source": "doe_critical_minerals"
+    },
+    {
+      "cycles": 126,
+      "requests": 126,
+      "refreshes": 126,
+      "failures": 0,
+      "deferred": 0,
+      "source": "doe_energy_news"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "doe_genesis_news"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "endpoints_biopharma"
+    },
+    {
+      "cycles": 147,
+      "requests": 147,
+      "refreshes": 147,
+      "failures": 0,
+      "deferred": 0,
+      "source": "enterprise_apps_official_rss"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "etnews_rss"
+    },
+    {
+      "cycles": 31,
+      "requests": 62,
+      "refreshes": 0,
+      "failures": 31,
+      "deferred": 0,
+      "source": "eu_council_space"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "evtol_insights_news"
+    },
+    {
+      "cycles": 63,
+      "requests": 63,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "exchange_infrastructure_press"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "exim_news"
+    },
+    {
+      "cycles": 63,
+      "requests": 63,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "faa_press_releases"
+    },
+    {
+      "cycles": 376,
+      "requests": 439,
+      "refreshes": 376,
+      "failures": 0,
+      "deferred": 0,
+      "source": "fcc_space_filings"
+    },
+    {
+      "cycles": 283,
+      "requests": 283,
+      "refreshes": 283,
+      "failures": 0,
+      "deferred": 0,
+      "source": "fda_release"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "fierce_network_d2d"
+    },
+    {
+      "cycles": 126,
+      "requests": 478,
+      "refreshes": 126,
+      "failures": 0,
+      "deferred": 0,
+      "source": "fiercebiotech_biotech"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "financial_times_massive"
+    },
+    {
+      "cycles": 614,
+      "requests": 618,
+      "refreshes": 614,
+      "failures": 0,
+      "deferred": 0,
+      "source": "finnhub_company_news"
+    },
+    {
+      "cycles": 94,
+      "requests": 94,
+      "refreshes": 63,
+      "failures": 31,
+      "deferred": 0,
+      "source": "fly_commercial_newsrooms"
+    },
+    {
+      "cycles": 94,
+      "requests": 94,
+      "refreshes": 94,
+      "failures": 0,
+      "deferred": 0,
+      "source": "frontier_ai_labs"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "ftc_press_releases"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "genomeweb_news"
+    },
+    {
+      "cycles": 42,
+      "requests": 43,
+      "refreshes": 42,
+      "failures": 0,
+      "deferred": 0,
+      "source": "globenewswire_massive"
+    },
+    {
+      "cycles": 884,
+      "requests": 895,
+      "refreshes": 870,
+      "failures": 14,
+      "deferred": 0,
+      "source": "google_news_search_rss"
+    },
+    {
+      "cycles": 95,
+      "requests": 95,
+      "refreshes": 32,
+      "failures": 63,
+      "deferred": 0,
+      "source": "hims_related_press_releases"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "huggingnews_rss"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "hunterbrook_hims"
+    },
+    {
+      "cycles": 934,
+      "requests": 934,
+      "refreshes": 915,
+      "failures": 19,
+      "deferred": 0,
+      "source": "ibkr_news"
+    },
+    {
+      "cycles": 439,
+      "requests": 43,
+      "refreshes": 38,
+      "failures": 401,
+      "deferred": 0,
+      "source": "investing_ticker_news"
+    },
+    {
+      "cycles": 438,
+      "requests": 438,
+      "refreshes": 431,
+      "failures": 7,
+      "deferred": 0,
+      "source": "investorshub_ticker_news"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "ionq_nautilus_rss"
+    },
+    {
+      "cycles": 94,
+      "requests": 94,
+      "refreshes": 94,
+      "failures": 0,
+      "deferred": 0,
+      "source": "ionq_quantum_actors_rss"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "iridium_press_releases"
+    },
+    {
+      "cycles": 63,
+      "requests": 63,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "lakehouse_platform_official_rss"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "ledgerinsights_news"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "lightreading_satellite"
+    },
+    {
+      "cycles": 63,
+      "requests": 63,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "marketsmedia_exchanges"
+    },
+    {
+      "cycles": 31,
+      "requests": 32,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "medtech_dive_diagnostics"
+    },
+    {
+      "cycles": 63,
+      "requests": 63,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "mining_critical_minerals"
+    },
+    {
+      "cycles": 95,
+      "requests": 95,
+      "refreshes": 95,
+      "failures": 0,
+      "deferred": 0,
+      "source": "mofcom_announcements"
+    },
+    {
+      "cycles": 94,
+      "requests": 94,
+      "refreshes": 94,
+      "failures": 0,
+      "deferred": 0,
+      "source": "nasa_2026_releases"
+    },
+    {
+      "cycles": 32,
+      "requests": 33,
+      "refreshes": 31,
+      "failures": 1,
+      "deferred": 0,
+      "source": "nasaspaceflight_news"
+    },
+    {
+      "cycles": 94,
+      "requests": 94,
+      "refreshes": 94,
+      "failures": 0,
+      "deferred": 0,
+      "source": "national_quantum_initiative"
+    },
+    {
+      "cycles": 63,
+      "requests": 126,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "nbis_official_actor_rss"
+    },
+    {
+      "cycles": 94,
+      "requests": 94,
+      "refreshes": 94,
+      "failures": 0,
+      "deferred": 0,
+      "source": "nist_news"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "nrc_event_notifications"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "nrc_news_releases"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "nro_press_releases"
+    },
+    {
+      "cycles": 95,
+      "requests": 95,
+      "refreshes": 95,
+      "failures": 0,
+      "deferred": 0,
+      "source": "nsa_press_releases"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "nsf_news"
+    },
+    {
+      "cycles": 63,
+      "requests": 63,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "ntra_customer_news"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "nucnet_news"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "occ_newsroom"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "optical_systems_official_rss"
+    },
+    {
+      "cycles": 31,
+      "requests": 32,
+      "refreshes": 30,
+      "failures": 1,
+      "deferred": 0,
+      "source": "photonics_news"
+    },
+    {
+      "cycles": 63,
+      "requests": 63,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "poet_ciena_press_releases"
+    },
+    {
+      "cycles": 189,
+      "requests": 189,
+      "refreshes": 189,
+      "failures": 0,
+      "deferred": 0,
+      "source": "power_engineering_energy"
+    },
+    {
+      "cycles": 221,
+      "requests": 442,
+      "refreshes": 221,
+      "failures": 0,
+      "deferred": 0,
+      "source": "power_magazine_energy"
+    },
+    {
+      "cycles": 21,
+      "requests": 26,
+      "refreshes": 21,
+      "failures": 0,
+      "deferred": 0,
+      "source": "prnewswire_massive"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "quantum_computing_report"
+    },
+    {
+      "cycles": 125,
+      "requests": 250,
+      "refreshes": 125,
+      "failures": 0,
+      "deferred": 0,
+      "source": "quantum_insider"
+    },
+    {
+      "cycles": 53,
+      "requests": 56,
+      "refreshes": 51,
+      "failures": 2,
+      "deferred": 0,
+      "source": "quantum_zeitgeist"
+    },
+    {
+      "cycles": 94,
+      "requests": 188,
+      "refreshes": 94,
+      "failures": 0,
+      "deferred": 0,
+      "source": "register_software_cloud_security"
+    },
+    {
+      "cycles": 210,
+      "requests": 209,
+      "refreshes": 209,
+      "failures": 1,
+      "deferred": 0,
+      "source": "reuters_site_search"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "rg_prediction_markets"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "sbcamericas_prediction_markets"
+    },
+    {
+      "cycles": 95,
+      "requests": 95,
+      "refreshes": 95,
+      "failures": 0,
+      "deferred": 0,
+      "source": "sda_news_releases"
+    },
+    {
+      "cycles": 21,
+      "requests": 19,
+      "refreshes": 19,
+      "failures": 2,
+      "deferred": 0,
+      "source": "sdxcentral_news"
+    },
+    {
+      "cycles": 126,
+      "requests": 126,
+      "refreshes": 126,
+      "failures": 0,
+      "deferred": 0,
+      "source": "sec_crypto_newsroom"
+    },
+    {
+      "cycles": 1370,
+      "requests": 1370,
+      "refreshes": 1370,
+      "failures": 0,
+      "deferred": 0,
+      "source": "sec_edgar"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "sett_actualidad"
+    },
+    {
+      "cycles": 31,
+      "requests": 62,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "shephard_uncrewed"
+    },
+    {
+      "cycles": 126,
+      "requests": 126,
+      "refreshes": 126,
+      "failures": 0,
+      "deferred": 0,
+      "source": "sifma_advocacy_press"
+    },
+    {
+      "cycles": 32,
+      "requests": 64,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "siliconangle_ai"
+    },
+    {
+      "cycles": 94,
+      "requests": 188,
+      "refreshes": 94,
+      "failures": 0,
+      "deferred": 0,
+      "source": "siliconangle_software"
+    },
+    {
+      "cycles": 94,
+      "requests": 94,
+      "refreshes": 94,
+      "failures": 0,
+      "deferred": 0,
+      "source": "smm_critical_materials"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "spacecom_launches"
+    },
+    {
+      "cycles": 63,
+      "requests": 63,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "spaceflightnow_asts"
+    },
+    {
+      "cycles": 10,
+      "requests": 10,
+      "refreshes": 8,
+      "failures": 2,
+      "deferred": 0,
+      "source": "spacenews_rss"
+    },
+    {
+      "cycles": 63,
+      "requests": 63,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "ssc_newsroom"
+    },
+    {
+      "cycles": 126,
+      "requests": 126,
+      "refreshes": 126,
+      "failures": 0,
+      "deferred": 0,
+      "source": "stat_biotech_trials"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "taiho_press_releases"
+    },
+    {
+      "cycles": 63,
+      "requests": 127,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "technews_hardware"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 0,
+      "failures": 31,
+      "deferred": 0,
+      "source": "telecoms_satellite"
+    },
+    {
+      "cycles": 63,
+      "requests": 64,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "tem_customer_news"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "the_information_massive"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "theblock_crypto"
+    },
+    {
+      "cycles": 63,
+      "requests": 63,
+      "refreshes": 63,
+      "failures": 0,
+      "deferred": 0,
+      "source": "thedefiant_fintech_regulation"
+    },
+    {
+      "cycles": 630,
+      "requests": 630,
+      "refreshes": 630,
+      "failures": 0,
+      "deferred": 0,
+      "source": "thefly_ticker_news"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "thelec_semiconductors_rss"
+    },
+    {
+      "cycles": 21,
+      "requests": 21,
+      "refreshes": 21,
+      "failures": 0,
+      "deferred": 0,
+      "source": "tmx_newsfile_massive"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "tomshardware_rss"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "trendforce_news"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "trendforce_press_releases"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "tzero_press_releases"
+    },
+    {
+      "cycles": 95,
+      "requests": 95,
+      "refreshes": 95,
+      "failures": 0,
+      "deferred": 0,
+      "source": "unchained_crypto"
+    },
+    {
+      "cycles": 64,
+      "requests": 154,
+      "refreshes": 46,
+      "failures": 18,
+      "deferred": 0,
+      "source": "unmannedairspace_counteruas"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "utility_dive"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "venturebeat_ai"
+    },
+    {
+      "cycles": 94,
+      "requests": 94,
+      "refreshes": 94,
+      "failures": 0,
+      "deferred": 0,
+      "source": "venturebeat_software"
+    },
+    {
+      "cycles": 94,
+      "requests": 94,
+      "refreshes": 5,
+      "failures": 89,
+      "deferred": 0,
+      "source": "via_satellite"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "war_zone_air"
+    },
+    {
+      "cycles": 94,
+      "requests": 188,
+      "refreshes": 94,
+      "failures": 0,
+      "deferred": 0,
+      "source": "wccftech_hardware"
+    },
+    {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "source": "whitehouse_presidential_actions"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "wisekey_press_releases"
+    },
+    {
+      "cycles": 31,
+      "requests": 31,
+      "refreshes": 31,
+      "failures": 0,
+      "deferred": 0,
+      "source": "world_nuclear_news"
+    },
+    {
+      "cycles": 1449,
+      "requests": 1451,
+      "refreshes": 1449,
+      "failures": 0,
+      "deferred": 0,
+      "source": "yahoo_finance_news"
+    }
+  ]
+}

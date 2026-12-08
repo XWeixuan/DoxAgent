@@ -31,6 +31,59 @@ from doxagent.message_bus_v2.sec_edgar.http import SecHttp, SecHttpError
 from doxagent.message_bus_v2.service import MessageBusV2Service
 from doxagent.monitoring.media_enrichment import MediaEnrichmentRecord
 
+
+async def test_pool_exhaustion_retires_owned_client_for_next_poll_without_rate_reset(tmp_path, monkeypatch):
+    monkeypatch.setenv('SEC_USER_AGENT', 'DoxAgent ops@doxagent.test')
+    async def failed(request):
+        raise httpx.PoolTimeout('exhausted')
+    old=httpx.AsyncClient(transport=httpx.MockTransport(failed))
+    new=httpx.AsyncClient(transport=httpx.MockTransport(lambda _:httpx.Response(200,content=b'{}')))
+    clients=iter([old,new])
+    monkeypatch.setattr(SecHttp,'_new_client',lambda self:next(clients))
+    reader=SecHttp(rate_root=tmp_path)
+    try:
+        with pytest.raises(httpx.PoolTimeout):await reader.get('https://data.sec.gov/submissions/CIK0000789019.json')
+        first=json.loads((tmp_path/'rate.json').read_text())['discovery']
+        assert reader.client is None
+        assert (await reader.get('https://data.sec.gov/submissions/CIK0000789019.json'))[0]==200
+        assert json.loads((tmp_path/'rate.json').read_text())['discovery']>=first+.39
+        await asyncio.sleep(0)
+        assert old.is_closed and not new.is_closed and reader.slots._value==4
+    finally:await reader.close()
+
+
+async def test_pool_retirement_drains_peer_request_before_closing(tmp_path, monkeypatch):
+    monkeypatch.setenv('SEC_USER_AGENT', 'DoxAgent ops@doxagent.test')
+    started=asyncio.Event();release=asyncio.Event()
+    async def handle(request):
+        if request.url.path.endswith('peer'):
+            started.set();await release.wait();return httpx.Response(200,content=b'peer')
+        raise httpx.PoolTimeout('exhausted')
+    old=httpx.AsyncClient(transport=httpx.MockTransport(handle))
+    monkeypatch.setattr(SecHttp,'_new_client',lambda self:old)
+    reader=SecHttp(rate_root=tmp_path);monkeypatch.setattr(reader,'_reserve',lambda:0)
+    peer=asyncio.create_task(reader.get('https://data.sec.gov/peer'))
+    await started.wait()
+    try:
+        with pytest.raises(httpx.PoolTimeout):await reader.get('https://data.sec.gov/failure')
+        assert not old.is_closed
+        release.set();assert (await peer)[2]==b'peer'
+        await asyncio.sleep(0)
+        assert old.is_closed and not reader._active
+    finally:
+        release.set();await peer;await reader.close()
+
+
+@pytest.mark.parametrize('error',[httpx.PoolTimeout('pool'),httpx.ReadTimeout('read')])
+async def test_injected_client_is_never_replaced_or_closed(tmp_path,monkeypatch,error):
+    monkeypatch.setenv('SEC_USER_AGENT','DoxAgent ops@doxagent.test')
+    async def handle(request):raise error
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+        reader=SecHttp(client=client,rate_root=tmp_path)
+        with pytest.raises(type(error)):await reader.get('https://data.sec.gov/failure')
+        await reader.close()
+        assert reader.client is client and not client.is_closed
+
 FIXTURES = Path(__file__).parent / "fixtures" / "sec_edgar"
 NOW = datetime.now(UTC)
 ACC = "0001819994-26-000067"

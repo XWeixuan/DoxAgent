@@ -1,0 +1,52 @@
+{
+  "v2-message-collector": {
+    "files": 4,
+    "hashes": {
+      "message_bus_v2/publisher_http.py": "2aeedd74cf577b05e1c22a8c36c2be22fcbaaa95c11634ccf714a9391cff9df3",
+      "message_bus_v2/execution_capacity.py": "b351c07697a938fb9edc9092005da6e0e45606b737c5d5d3984cf9e18a193fec",
+      "message_bus_v2/collection_plane/worker.py": "73493b8d88656c80f4155c7bdeef80cee0d89e33e0bed311b95b1142d618c2a4",
+      "message_bus_v2/collection_plane/lean_store.py": "acbdf9814335f55a5085bda4f0121de9886ee449491ec9c3fdfb794fe7e36a85"
+    },
+    "intentional_changes": {
+      "message_bus_v2/collection_plane/worker.py": "local identity_control_busy classification/counter only",
+      "message_bus_v2/collection_plane/lean_store.py": "local identity_control_busy classification/counter only"
+    },
+    "unexpected_differences": []
+  },
+  "v2-content-enrichment": {
+    "files": 6,
+    "hashes": {
+      "content_enrichment/service.py": "657f1dd2cd6a75203ac67d4aa78754ff0fe1643d6a8fa67dbdd0b162118db9b1",
+      "content_enrichment/pipeline.py": "c4b4238b22f5e334ed3a1625cf2136dec82ea36e360b7cdacce23fd2ca623ff7",
+      "content_enrichment/managed.py": "89c822274433e2ca2203f77d95ef7e4038ecef7d770217da9b483b40edbf9aa1",
+      "content_enrichment/transport.py": "57d45cc2298927b1ffb37330561118f43cef3d493dabe611070bc35d2721cc17",
+      "content_enrichment/schema.py": "a665541b3de908adae71dc87ee5e2f6f0290ac675eea6c14cdc12d1d6af15474",
+      "message_bus_v2/live_repository.py": "572675e08bc4baa46d492cd3dd7e57ac2daa5358e7591e170b4e2341d4aa2807"
+    },
+    "owner_baseline": "6388219a05c1 (BODY image 200a9dbf1f72; Bus-only 98b9287aa guard was not overlaid to BODY)",
+    "mismatch_from_main": [
+      "message_bus_v2/live_repository.py"
+    ],
+    "regressions": []
+  },
+  "v2-message-bus": {
+    "files": 5,
+    "mismatch": [],
+    "hashes": {
+      "message_bus_v2/live.py": "45c8d82a6eab586dc246f4125dcc837083c2f98dc63eab7cc851bf4b373442ef",
+      "message_bus_v2/live_repository.py": "a59891a57278d99b9ee40dd0fdcebc78de889b4d2395f028c3865615dcf03f41",
+      "message_bus_v2/relevance.py": "6b1135af21657b3fd23e4fb9158ce85b1d0972431d82360c11e7617db4e55eb7",
+      "message_bus_v2/storage_lane.py": "9f8bb6cf4f4cc0c637997e8846ba95d9aa71519c70f1cb7b24c1033e32724125",
+      "message_bus_v2/collection_plane/bridge.py": "eca5d8be00c2b0f641223a8667cd3203a7a7c502031a4497eac022c8f1a8a4b6"
+    }
+  },
+  "v2-site-access": {
+    "files": 3,
+    "mismatch": [],
+    "hashes": {
+      "site_strategy/budget.py": "2de244720bc4bd01cba65d759f49829c31889877a014dc0b0229b03362d8cf33",
+      "site_strategy/service.py": "35a76ce27f821bb12e6f87e3699a677694c4cc622781359238e31598c987d22f",
+      "site_strategy/worker_manager.py": "298e2b207c8f05fd24554d80ffa588f4a7990657e9cb8675b742e9541707d56f"
+    }
+  }
+}

@@ -22,6 +22,12 @@ def inspect_article(raw, url, title):
         info=inspect_newsroom(raw,url,title)
         candidate,outcome,reason=choose_candidate(info,title)
         return candidate,outcome,reason
+    if urlsplit(url).hostname == "aurora.tech":
+        doc = html.fromstring(raw)
+        scopes = doc.xpath('//*[contains(concat(" ",@class," ")," sidebar-layout__main ")]')
+        heads = doc.xpath('//h1')
+        if len(scopes) == 1 and heads:
+            raw = "<article>" + html.tostring(heads[0], encoding="unicode") + html.tostring(scopes[0], encoding="unicode") + "</article>"
     if urlsplit(url).hostname in {"www.ionq.com", "ionq.com"}:
         doc = html.fromstring(raw)
         scopes = doc.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," body-rich-text ")]')

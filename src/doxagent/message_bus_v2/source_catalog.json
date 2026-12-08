@@ -405,7 +405,7 @@
       ]
     },
     "corporate_ir_press_releases": {
-      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。 新增 ACHR / Archer 官方 IR 独立 HTTP 渠道，仅绑定 ACHR。 ASTS 增加官方Issuer Direct/QuoteMedia公司公告及官方自定义公告两个HTTP子渠道，沿用同一个IR聚合源。 新增FLY官方IR；FLY明确接受asts.press/asts.custom，其他ticker授权范围不变。 新增LEU/Centrus、TEM/Tempus、NTRA/Natera专属HTTP渠道，按ticker隔离绑定。",
+      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。 新增 ACHR / Archer 官方 IR 独立 HTTP 渠道，仅绑定 ACHR。 ASTS 增加官方Issuer Direct/QuoteMedia公司公告及官方自定义公告两个HTTP子渠道，沿用同一个IR聚合源。 新增FLY官方IR；FLY明确接受asts.press/asts.custom，其他ticker授权范围不变。 新增LEU/Centrus、TEM/Tempus、NTRA/Natera专属HTTP渠道，按ticker隔离绑定。 新增AUR官方IR及Corporate Newsroom、APLD官方IR专属HTTP子渠道，20秒轮询，各自ticker隔离。",
       "entry_points": [
         "https://www.coinbase.com/blog/landing",
         "https://investor.coinbase.com/news/default.aspx",
@@ -428,7 +428,10 @@
         "https://investors.fireflyspace.com/news",
         "https://investors.centrusenergy.com/news-releases",
         "https://investors.tempus.com/news/News/default.aspx",
-        "https://investor.natera.com/news/default.aspx"
+        "https://investor.natera.com/news/default.aspx",
+        "https://ir.aurora.tech/news-events/press-releases",
+        "https://aurora.tech/newsroom/",
+        "https://ir.applieddigital.com/news-events/press-releases"
       ],
       "listing": {
         "primary": [
@@ -3326,7 +3329,7 @@
       ]
     },
     "via_satellite": {
-      "description": "Via Satellite 的 Connectivity、Launch、Government/Military 三栏目合并为一个外部源，三个独立原生 WP REST HTTP 单元。ASTS、RKLB 订阅。",
+      "description": "2026-12-08 经专项验证后停用并解绑：低成本 HTTP/RSS 方案不能稳定完成列表及正文采集；保留历史数据。",
       "entry_points": [
         "https://www.satellitetoday.com/archives/connectivity/",
         "https://www.satellitetoday.com/archives/launch/",
@@ -3420,7 +3423,7 @@
       ]
     },
     "eu_council_space": {
-      "description": "ASTS 专用。欧盟理事会 Space 专题。HTTP GET当前受验证拦截；POST实测忽略专题，已排除。官方RSS仅接收明确Space分类的项目作为兜底，主HTTP失败状态保留。RSS updated不冒充精确发布时间。",
+      "description": "2026-12-08 经专项验证后停用并解绑：低成本 HTTP/RSS 方案不能稳定完成列表及正文采集；保留历史数据。",
       "entry_points": [
         "https://www.consilium.europa.eu/en/press/press-releases/?topic=130653",
         "https://www.consilium.europa.eu/en/rss/pressreleases.ashx"
@@ -3489,7 +3492,7 @@
       ]
     },
     "telecoms_satellite": {
-      "description": "ASTS 专用。Telecoms.com Satellite 栏目。HTTP/.data与临时Chrome均遇访问拒绝，暂未通过发现验收；全站RSS缺乏足够分类证据，不以全站新闻替代该栏目。",
+      "description": "2026-12-08 经专项验证后停用并解绑：低成本 HTTP/RSS 方案不能稳定完成列表及正文采集；保留历史数据。",
       "entry_points": [
         "https://www.telecoms.com/telecoms-infrastructure/satellite"
       ],
@@ -3556,11 +3559,11 @@
       ]
     },
     "hims_related_press_releases": {
-      "description": "HIMS专用。Novo U.S.、Lilly、Ro官方新闻稿集合，三个独立HTTP单元；不混入Ro In the News第三方报道。Lilly/Ro当前拒绝或验证码，保留失败，不以其他公司稿冒充恢复。",
+      "description": "Novo 美国新闻室、Lilly 官方 IR RSS、Ro 公司专属 PR Newswire 新闻稿。Ro 仅覆盖其公开分发稿，非 Ro 官网全部新闻。使用固定低成本 HTTP 出口，正文仍须完整。",
       "entry_points": [
         "https://www.novonordisk-us.com/media/press-releases.html",
-        "https://investor.lilly.com/news-releases",
-        "https://ro.co/press/"
+        "https://investor.lilly.com/rss/news-releases.xml",
+        "https://www.prnewswire.com/news/ro/"
       ],
       "listing": {
         "primary": [
@@ -3646,9 +3649,8 @@
       ]
     },
     "fly_commercial_newsrooms": {
-      "description": "FLY专用。Synspective仅Press Release分类、Northrop官方全新闻搜索与Lockheed官方新闻稿合为单源，各入口独立调度；Synspective若访问拒绝保留失败，不混入其他类别。",
+      "description": "FLY 商业客户新闻室：保留 Northrop、Lockheed；Synspective 因正文访问持续不稳定于 2026-12-08 移除。",
       "entry_points": [
-        "https://www.synspective.com/news/?c=1-1-&keyword&year",
         "https://news.northropgrumman.com/",
         "https://news.lockheedmartin.com/news-releases"
       ],
@@ -3915,6 +3917,303 @@
       "applicability": "INDUSTRY",
       "sector_ids": [
         "L1-06"
+      ]
+    },
+    "federal_register_transport": {
+      "description": "只监测FMCSA、NHTSA及DOT本部Public Inspection；以filed_at作为首次公开时间，正式刊登日另存；HTTP读取官方完整文本。",
+      "entry_points": [
+        "https://www.federalregister.gov/public-inspection/current"
+      ],
+      "listing": {
+        "primary": [
+          "API"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-07"
+      ]
+    },
+    "freightwaves_news": {
+      "description": "FreightWaves / News：只抓取指定行业栏目，20秒HTTP轮询，正文按需独立补全。",
+      "entry_points": [
+        "https://www.freightwaves.com/news/category/news"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-07"
+      ]
+    },
+    "techcrunch_transportation": {
+      "description": "TechCrunch / Transportation：只抓取指定行业栏目，20秒HTTP轮询，正文按需独立补全。",
+      "entry_points": [
+        "https://techcrunch.com/category/transportation/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-07"
+      ]
+    },
+    "trucking_dive": {
+      "description": "Trucking Dive / News：只抓取指定行业栏目，20秒HTTP轮询，正文按需独立补全。",
+      "entry_points": [
+        "https://www.truckingdive.com/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-07"
+      ]
+    },
+    "transport_topics_autonomous": {
+      "description": "Transport Topics / Autonomous：只抓取指定行业栏目，20秒HTTP轮询，正文按需独立补全。",
+      "entry_points": [
+        "https://www.ttnews.com/autonomous"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-07"
+      ]
+    },
+    "landline_news": {
+      "description": "Land Line Media / News：只抓取指定行业栏目，20秒HTTP轮询，正文按需独立补全。",
+      "entry_points": [
+        "https://landline.media/news/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-07"
+      ]
+    },
+    "teamsters_driverless": {
+      "description": "Teamsters / Driverless Cars & Trucks：只抓取指定行业栏目，20秒HTTP轮询，正文按需独立补全。",
+      "entry_points": [
+        "https://teamster.org/campaigns/ab-316/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-07"
+      ]
+    },
+    "aur_partner_news": {
+      "description": "AUR专用：Volvo Autonomous、AUMOVIO、PACCAR官方新闻集合，内部三个入口独立调度；扫描全部非排序卡片。",
+      "entry_points": [
+        "https://www.volvoautonomoussolutions.com/en-en/news-and-insights.html",
+        "https://www.aumovio.com/en/company/press/press-releases.html",
+        "https://investors.paccar.com/financial-news/default.aspx"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-07"
+      ]
+    },
+    "aur_state_dmv": {
+      "description": "AUR专用：Texas DMV与California DMV官方News and Information / News Releases，By Ticker；不混入其他州新闻。",
+      "entry_points": [
+        "https://txdmv.blogs.govdelivery.com/category/news-and-information/",
+        "https://www.dmv.ca.gov/portal/news-and-media/news-releases/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-07"
+      ]
+    },
+    "ferc_news": {
+      "description": "FERC官方News Releases & Headlines；By Ticker逻辑订阅、无ticker参数的公共列表物理共享，HTTP正文。",
+      "entry_points": [
+        "https://www.ferc.gov/news-events/news/news-releases-headlines"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-01",
+        "L1-03"
+      ]
+    },
+    "bisnow_datacenter": {
+      "description": "Bisnow Data Center栏目；HTTP列表及按需HTTP正文，付费或注册预览不得标记完整正文。",
+      "entry_points": [
+        "https://www.bisnow.com/news/data-center"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-01",
+        "L1-03"
+      ]
+    },
+    "apld_customer_news": {
+      "description": "APLD专用：CoreWeave、Babcock & Wilcox、MDU、Macquarie Asset Management及Oracle官方公告；统一源、五个HTTP子入口。",
+      "entry_points": [
+        "https://investors.coreweave.com/news/default.aspx",
+        "https://investors.babcock.com/home/press-releases",
+        "https://investor.mdu.com/news/default.aspx",
+        "https://www.macquarie.com/us/en/about/company/macquarie-asset-management/news.html",
+        "https://investor.oracle.com/investor-news/default.aspx"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-01",
+        "L1-03"
+      ]
+    },
+    "apld_local_projects": {
+      "description": "APLD专用：WBRC Data Center Projects原生Arc API列表与按需HTTP正文；North Dakota Monitor按用户指示放弃，不保留阻塞轮询，不使用Chrome。",
+      "entry_points": [
+        "https://www.wbrc.com/news/investigate/data-center-projects/"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-01",
+        "L1-03"
       ]
     }
   }

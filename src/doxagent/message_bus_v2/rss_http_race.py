@@ -226,14 +226,13 @@ async def execute(context, runners):
         token = REQUESTS.set(events)
         started = time.monotonic()
         try:
-            if context.source.source_id == 'corporate_ir_press_releases':
-                retry = previous.get(name, {}).get('retry_at')
-                if retry and datetime.fromisoformat(retry) > utc_now():
-                    result = PollResult(site_access_deferred=True,
-                        site_access_deferred_reason=previous[name].get('error', 'IR_PROVIDER_BACKOFF'),
-                        site_access_retry_not_before=datetime.fromisoformat(retry),
-                        next_checkpoint=previous[name], window_done=False)
-                    return name, result, events, [], False, result.site_access_deferred_reason, 0
+            retry = previous.get(name, {}).get('retry_at')
+            if retry and datetime.fromisoformat(retry) > utc_now():
+                result = PollResult(site_access_deferred=True,
+                    site_access_deferred_reason=previous[name].get('error', 'PROVIDER_BACKOFF'),
+                    site_access_retry_not_before=datetime.fromisoformat(retry),
+                    next_checkpoint=previous[name], window_done=False)
+                return name, result, events, [], False, result.site_access_deferred_reason, 0
             async with network_timeout(30 if name == "rss" else 15):
                 result = await runner(previous.get(name, {}))
             proven = (
@@ -290,12 +289,11 @@ async def execute(context, runners):
                 checkpoints[name] = recovery_checkpoint(
                     previous.get(name, {}), result.recovery_delta or result.next_checkpoint
                 )
-                if (context.source.source_id == 'corporate_ir_press_releases'
-                        and result.site_access_retry_not_before):
+                if result.site_access_retry_not_before:
                     checkpoints[name].update(
                         retry_at=result.site_access_retry_not_before.isoformat(),
                         error=result.site_access_deferred_reason or (
-                            result.failures[0].error_code if result.failures else 'IR_PROVIDER_BACKOFF'))
+                            result.failures[0].error_code if result.failures else 'PROVIDER_BACKOFF'))
                 continue
             winner = winner or name
             checkpoints[name] = result.next_checkpoint
@@ -338,7 +336,7 @@ async def execute(context, runners):
         failures=failures,
         site_access_retry_not_before=max((datetime.fromisoformat(cp['retry_at'])
             for cp in checkpoints.values() if cp.get('retry_at')), default=None)
-            if winner is None and context.source.source_id == 'corporate_ir_press_releases' else None,
+            if winner is None else None,
         window_done=bool(winner),
         next_checkpoint={"race_lanes": checkpoints},
         acquisition_metadata={
