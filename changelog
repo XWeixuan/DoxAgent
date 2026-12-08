@@ -3924,3 +3924,4 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 
 2026-12-09 AUR/APLD production acceptance: publish de13940ce overlays to four source roles with matching Owner/image/file hashes and zero restarts; configure AUR 30/APLD 35 enabled formal bindings and exact user terms (revision 1), mirror initialization candidates, and exclude legacy AUR Reuters. NBIS/BE/CEG FERC/Bisnow latest polls succeed with shared captures. Retain NOT_STARTED initialization gate, Bisnow entitlement and unproven natural-news freshness boundaries. See docs/aur-apld-sources-release-20261209.md.
 2026-12-09 执行效率发布准备：合入最新origin/main并保留并行来源修复；新增基于实际角色镜像及已安装Owner的窄覆盖发布入口，显式加列/索引及Newsfile条件配置迁移，依赖顺序Web→Site→Bus/BODY→Collector→Projector/API。未改变其他角色与订阅，生产结果另记验收报告。
+2026-12-09 生产短窗补修：修复Worker ensure/ownership等异步Registry路径缺少模块级registry_io导入导致NameError；新增真实ensure版本门禁回归，保留异步读取及原身份排他语义。

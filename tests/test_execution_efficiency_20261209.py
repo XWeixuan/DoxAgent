@@ -7,6 +7,16 @@ from types import SimpleNamespace
 import pytest
 
 
+async def test_real_worker_ensure_reads_registry_before_revision_gate():
+    from doxagent.site_strategy.worker_manager import IdentityWorkerManager,IdentityOperationError
+    manager=IdentityWorkerManager.__new__(IdentityWorkerManager)
+    manager.restarting=set()
+    manager.repository=SimpleNamespace(get_identity=lambda _:SimpleNamespace(revision=2))
+    identity=SimpleNamespace(identity_id='i',owner_scope_id='publisher:test',revision=1)
+    with pytest.raises(IdentityOperationError,match='identity_configuration_changed_requires_drain'):
+        await manager.ensure(identity,None)
+
+
 async def test_page_pressure_reclaims_only_idle_body_and_releases_real_slot():
     from unittest.mock import AsyncMock
     from doxagent.site_strategy.browser_runtime import BrowserRuntimeManager

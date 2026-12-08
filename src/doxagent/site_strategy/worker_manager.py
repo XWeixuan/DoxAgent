@@ -18,6 +18,7 @@ from .browser_operations import MAX_FRAME_BYTES
 from .operation_gate import OperationGate
 from .schema import BrowserRuntimeKind, IdentityOperationalState, SiteStrategySpec, digest_json
 from .targets import TargetOwner
+from .storage import registry_io
 
 
 class IdentityOperationError(RuntimeError):
@@ -439,7 +440,6 @@ class IdentityWorkerManager:
                     try:
                         handle.stage = action.upper()
                         wait_ms = int((time.monotonic()-waited_at)*1000)
-                        from .storage import registry_io
                         snapshot=await registry_io(self.snapshot,identity,egress)
                         if action == "execute" and payload.get("request",{}).get("execution_budget_ms") is not None:
                             payload = {**payload,"request":{**payload["request"],"remaining_budget_ms":max(1,min(payload["request"]["remaining_budget_ms"],int((deadline-time.monotonic())*1000)))}}

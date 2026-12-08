@@ -41,6 +41,7 @@ def main():
     parser.add_argument('--commit',required=True)
     parser.add_argument('--web-archive',type=Path)
     parser.add_argument('--phase',choices=['web','site','body','collector','read'])
+    parser.add_argument('--role',choices=ROLES,help='Build just one correction on its actual current image')
     args=parser.parse_args()
     commit=run(['sudo','-u','ubuntu','git','-C',str(REPO),'rev-parse',args.commit])
     directory=ROOT/('execution-efficiency-'+commit[:12]);directory.mkdir(mode=0o700,exist_ok=True)
@@ -52,10 +53,11 @@ def main():
         state=json.loads((ROOT/'state.json').read_text())
         config=json.loads((ROOT/'compose.current.json').read_text())
         if args.action=='build':
-            assert args.web_archive and args.web_archive.is_file()
+            roles=(args.role,) if args.role else ROLES
+            if 'v2-web' in roles:assert args.web_archive and args.web_archive.is_file()
             manifest={'commit':commit,'owner_sha':owner_sha,'compose_command':state['compose_base_command'],
                       'baselines':{},'components':{},'hashes':{}}
-            for role in ROLES:
+            for role in roles:
                 info=json.loads(run(['docker','inspect','doxagent-v2-'+role+'-1']))[0]
                 assert state['components'][role]['current']['image']==info['Image']
                 manifest['baselines'][role]=info['Image']
