@@ -30,7 +30,7 @@ def migrate_body(path):
         db.close()
 
 
-def migrate_site(repo, *, receipt=None, apply=False):
+def migrate_site(repo, *, receipt=None, apply=False, restore=None):
     from doxagent.site_strategy.governance_repository import GovernanceRepository, capability_fingerprint
     from doxagent.site_strategy.governance_models import scope_identity_ids
     if apply and receipt:
@@ -65,17 +65,25 @@ def migrate_site(repo, *, receipt=None, apply=False):
                 scope = scopes[scope_id]
                 for key in scope_identity_ids(scope):
                     identity = repo.get_identity(key)
-                    if identity.access.max_concurrency < capacity:
-                        summary['identities'][key] = [identity.access.max_concurrency, capacity]
-                        repo.apply_identity(identity.model_copy(update={'access': identity.access.model_copy(update={'max_concurrency': capacity})}),
+                    target = restore['identities'][key]['access']['max_concurrency'] if restore else capacity
+                    if identity.access.max_concurrency != target and (restore or identity.access.max_concurrency < target):
+                        summary['identities'][key] = [identity.access.max_concurrency, target]
+                        repo.apply_identity(identity.model_copy(update={'access': identity.access.model_copy(update={'max_concurrency': target})}),
                             expected_revision=identity.revision, actor='source-latency-20261208')
                 site = repo.get_strategy(scope.owner_site_id)
-                if site.access.max_concurrency < scope_capacity:
-                    summary['sites'][site.site_id] = [site.access.max_concurrency, scope_capacity]
-                    repo.apply_strategy(site.model_copy(update={'access': site.access.model_copy(update={'max_concurrency': scope_capacity})}),
+                site_target = restore['sites'][site.site_id]['access']['max_concurrency'] if restore else scope_capacity
+                if site.access.max_concurrency != site_target and (restore or site.access.max_concurrency < site_target):
+                    summary['sites'][site.site_id] = [site.access.max_concurrency, site_target]
+                    repo.apply_strategy(site.model_copy(update={'access': site.access.model_copy(update={'max_concurrency': site_target})}),
                         expected_revision=site.revision, actor='source-latency-20261208', enabled=repo.get_head(site.site_id).enabled)
                 if scope.source_id in {'investorshub_ticker_news','investing_ticker_news'}:
                     plan = {**scope.verification_plan, 'crawler_routing': 'active_pool', 'max_parallel_concurrency': scope_capacity}
+                    if restore:
+                        plan = dict(scope.verification_plan)
+                        previous = restore['scopes'][scope_id]['verification_plan']
+                        for field in ('crawler_routing','max_parallel_concurrency'):
+                            if field in previous:plan[field] = previous[field]
+                            else:plan.pop(field,None)
                     if plan != scope.verification_plan:
                         summary['scopes'][scope_id] = scope_capacity
                         g.apply_scope(scope.model_copy(update={'verification_plan': plan}), expected_revision=scope.revision)
@@ -129,7 +137,7 @@ def migrate_site(repo, *, receipt=None, apply=False):
 
 if __name__ == '__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('kind', choices=['body','site']); p.add_argument('--apply', action='store_true')
+    p.add_argument('kind', choices=['body','site','site-rollback']); p.add_argument('--apply', action='store_true')
     p.add_argument('--receipt'); a=p.parse_args()
     from doxagent.settings import DoxAgentSettings
     settings=DoxAgentSettings()
@@ -139,6 +147,10 @@ if __name__ == '__main__':
     else:
         from doxagent.site_strategy.repository import SiteStrategyRepository
         repo=SiteStrategyRepository(settings.site_access_sqlite_path)
-        try: result=migrate_site(repo, receipt=a.receipt, apply=a.apply)
+        try:
+            if a.kind == 'site-rollback':
+                assert a.apply and a.receipt
+                result=migrate_site(repo, apply=True, restore=json.loads(Path(a.receipt).read_text())['before'])
+            else:result=migrate_site(repo, receipt=a.receipt, apply=a.apply)
         finally: repo.close()
     print(json.dumps(result))

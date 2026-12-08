@@ -176,4 +176,12 @@ def test_capacity_migration_preserves_exact_proofs_and_recovery_not_auth(tmp_pat
         assert repo.get_site_identity_auth(site_id,site_id).auth_state.value=='UNKNOWN'
     again=migration.migrate_site(repo,apply=True)
     assert not again['identities'] and again['preserved_proofs']==0
+    old=json.loads((tmp_path/'receipt.json').read_text())['before']
+    reverted=migration.migrate_site(repo,apply=True,restore=old)
+    assert reverted['preserved_proofs']==4 and repo.get_identity('newsfile').access.max_concurrency==1
+    assert repo.get_identity('newsfile').revision==3
+    for scope_id,site_id,_ in cases:
+        capability=repo.get_runtime('scope:'+scope_id).combinations[site_id].capabilities['BODY']
+        assert capability['fingerprint']==capability_fingerprint(repo,g.get_scope(scope_id),repo.get_identity(site_id),repo.get_egress('direct'))
+        assert capability['checked_at']=='2026-12-07T12:00:00+00:00'
     repo.close()
