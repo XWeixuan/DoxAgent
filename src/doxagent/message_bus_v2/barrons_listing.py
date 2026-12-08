@@ -20,13 +20,13 @@ def ordered_routes(ticker, routes):
     return [primary, *sorted(routes, key=lambda r: sha256_text(ticker.upper()+':'+r), reverse=True)]
 
 
-def exit_permit(adapter, context, route):
+def _exit_limiter(adapter, context, route):
     """Reuse joint admission: one-second exit pacing plus the original source slots."""
     from .publisher_http import source_http_scope
     from .scheduler import SchedulerGroupLimiter
     parent=getattr(context.request_permit, '__self__', None)
     if not isinstance(parent, SchedulerGroupLimiter):
-        return source_http_scope(context.request_permit)
+        return None
     limiters=getattr(adapter, '_barrons_exit_limiters', None)
     if limiters is None:
         limiters=adapter._barrons_exit_limiters={}
@@ -40,7 +40,21 @@ def exit_permit(adapter, context, route):
             on_request=parent._on_request)
         limiter.cost=parent.cost
         limiters[route]=limiter
-    return source_http_scope(limiters[route].permit, parent._semaphore)
+    return limiters[route]
+
+
+def exit_permit(adapter, context, route):
+    from .publisher_http import source_http_scope
+    limiter=_exit_limiter(adapter,context,route)
+    if limiter is None:return source_http_scope(context.request_permit)
+    return source_http_scope(limiter.permit,context.request_permit.__self__._semaphore)
+
+
+def available_exit(adapter, context, routes):
+    from .publisher_http import admission_delay
+    limiters=[_exit_limiter(adapter,context,route) for route in routes]
+    if any(limiter is None for limiter in limiters):return routes[0]
+    return min(enumerate(routes),key=lambda pair:(admission_delay(limiters[pair[0]]),pair[0]))[1]
 
 
 async def poll(adapter, context, url):
@@ -79,7 +93,7 @@ async def poll(adapter, context, url):
         # 19/20 requests/sec/exit, independent of hash skew in the ticker roster.
         candidates=routes[index%len(routes):]+routes[:index%len(routes)]
         available=initial_available if len(routes)==1 else [r for r in candidates if health.get(r, 0)<=now]
-        route=next(iter(available), candidates[0])
+        route=available_exit(adapter,context,available) if available else candidates[0]
         detail={'http_status':None,'transport':None,'route':route}
         observation['channels'][channel]=detail
         rows, ids = None, []

@@ -1,6 +1,7 @@
 """Public technology article BODY on its publisher's verified lightweight route."""
 
 import asyncio
+import time
 import re
 from datetime import datetime
 from urllib.parse import urlsplit
@@ -183,6 +184,7 @@ class TechnologyBodyReader:
                         phase="direct",
                         status_code=capture.status,
                         request_started_at=getattr(capture, "request_started_at", None),
+                        latency_ms=getattr(capture,"latency_ms",None),
                         reason=f"http_{capture.status}",
                         retry_after_seconds=retry_after(capture.headers.get("retry-after")),
                     )
@@ -221,6 +223,7 @@ class TechnologyBodyReader:
             from functools import partial
             from .fintech_body import inspect_article
             inspector=partial(inspect_article,spec)
+        extraction_started=time.monotonic()
         info = await asyncio.to_thread(
             inspector,
             capture.text,
@@ -307,6 +310,7 @@ class TechnologyBodyReader:
                     phase="direct",
                     status_code=200,
                     request_started_at=getattr(capture, "request_started_at", None),
+                        latency_ms=getattr(capture,"latency_ms",None),
                     reason=None if candidate else reason,
                 )
             ],
@@ -315,6 +319,8 @@ class TechnologyBodyReader:
                 "body_source": "technology_public_http",
                 "http_route": spec.route,
                 "pipeline_version": "technology_public_v1",
+                "stage_timings": ([{"phase":"technology_http","elapsed_ms":capture.latency_ms}] if getattr(capture,"latency_ms",None) is not None else []) +
+                    [{"phase":"extraction","elapsed_ms":int((time.monotonic()-extraction_started)*1000)}],
                 "publisher_published_at": info.publisher_published_at,
                 "publisher_title": publisher_title,
                 "validators": {

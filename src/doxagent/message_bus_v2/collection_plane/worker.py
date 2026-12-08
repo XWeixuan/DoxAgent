@@ -773,6 +773,9 @@ class Collector:
                     else "partial" if page_committed else "failed"
                 ),
             )
+            from .acceptance import observe
+            observe(source.source_id,due=due,dispatched=now,elapsed_ms=state['last_latency_ms'],
+                    status=state['status'],timings=http_timings)
             if 'ir_spec' in options and reason == 'CANCELLED':
                 # Keep cancellation in cycle history without replacing the last
                 # actual publisher outcome during a normal collector cutover.

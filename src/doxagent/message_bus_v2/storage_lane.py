@@ -30,6 +30,8 @@ class _Lane:
     writer_executor: Any = None
     read_executor: Any = None
     prepare_executor: Any = None
+    cpu_executor: Any = None
+    cpu_slots: asyncio.Semaphore = field(default_factory=lambda: asyncio.Semaphore(4))
     sequence: int = 0
     urgent_streak: int = 0
 
@@ -132,8 +134,26 @@ class StorageLane:
                 self.metrics['read_work_s'] += time.monotonic() - started
                 self.metrics['read_calls'] += 1
 
+    async def cpu(self, operation: Callable[..., Any], *args, **kwargs):
+        lane = self._lane()
+        if lane.cpu_executor is None:
+            from concurrent.futures import ThreadPoolExecutor
+            lane.cpu_executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="bus-match")
+        queued = time.monotonic()
+        async with lane.cpu_slots:
+            started = time.monotonic()
+            self.metrics["cpu_queue_s"] += started-queued
+            try:
+                return await self._execute(operation,args,kwargs,metrics=self.metrics,cpu_metric="match_cpu_s",executor=lane.cpu_executor)
+            finally:
+                self.metrics["match_work_s"] += time.monotonic()-started
+                self.metrics["match_calls"] += 1
+
     async def close(self):
         lane = self._lanes.get(asyncio.get_running_loop())
+        if lane and lane.cpu_executor is not None:
+            executor, lane.cpu_executor = lane.cpu_executor, None
+            await asyncio.to_thread(executor.shutdown, wait=True)
         if lane and lane.writer_executor is not None:
             executor, lane.writer_executor = lane.writer_executor, None
             await asyncio.to_thread(executor.shutdown, wait=True)

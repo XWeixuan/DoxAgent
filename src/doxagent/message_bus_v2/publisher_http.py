@@ -171,6 +171,14 @@ async def joint_permits(*slots, source=None, pacing=None, background=False):
             admission.drain()
 
 
+def admission_delay(source):
+    """Existing pending permits plus pacing; no reservation or new queue."""
+    admission = _ADMISSIONS.get(asyncio.get_running_loop())
+    pending=sum(ticket[1] is source and not ticket[2].cancelled()
+                for ticket in admission.pending) if admission else 0
+    return max(0,source._next_request_at-source._clock()) + pending*source.constraints.minimum_request_gap_seconds
+
+
 def capacity_snapshot():
     """Bounded failure context: capacity owners only, no URLs or credentials."""
     loop = asyncio.get_running_loop()

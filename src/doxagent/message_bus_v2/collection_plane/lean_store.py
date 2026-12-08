@@ -629,19 +629,27 @@ class AcquisitionStore:
 
     def flush(self):
         import copy
-        with self._writer:
-            hours = {key:tuple(value) for key,value in list(self._hours.items())[:128]}
-            observations = copy.deepcopy(dict(list(self._observations.items())[:128]))
-        if not hours and not observations:
-            return
-        encoded = [(canonical_json(value),key) for key,value in observations.items()]
-        with self.connect(write=True) as db:
-            db.executemany('UPDATE collector_work SET health_json=? WHERE work_id=?',encoded)
-            db.executemany('INSERT INTO collector_hour VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(work_id,plan_id,hour) DO UPDATE SET seq=excluded.seq,requests=excluded.requests,refreshes=excluded.refreshes,failures=excluded.failures,deferred=excluded.deferred,latency_ms=excluded.latency_ms WHERE seq<excluded.seq', [(*key,*values) for key,values in hours.items()])
-            for key,value in hours.items():
-                if tuple(self._hours.get(key,()))==value:self._hours.pop(key,None)
-            for key,value in observations.items():
-                if self._observations.get(key)==value:self._observations.pop(key,None)
+        import time
+        for _ in range(4):
+            if not self._writer.acquire(blocking=False):return
+            try:
+                hours={key:tuple(value) for key,value in list(self._hours.items())[:128]}
+                observations=copy.deepcopy(dict(list(self._observations.items())[:128]))
+            finally:self._writer.release()
+            if not hours and not observations:return
+            encoded=[(canonical_json(value),key) for key,value in observations.items()]
+            if not self._writer.acquire(blocking=False):return
+            try:
+                with self.connect(write=True) as db:
+                    db.executemany('UPDATE collector_work SET health_json=? WHERE work_id=?',encoded)
+                    db.executemany('INSERT INTO collector_hour VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(work_id,plan_id,hour) DO UPDATE SET seq=excluded.seq,requests=excluded.requests,refreshes=excluded.refreshes,failures=excluded.failures,deferred=excluded.deferred,latency_ms=excluded.latency_ms WHERE seq<excluded.seq',[(*key,*values) for key,values in hours.items()])
+                for pending,selected in ((self._hours,hours),(self._observations,observations)):
+                    for key,value in selected.items():
+                        current=pending.pop(key,None)
+                        if current is not None and (tuple(current) if pending is self._hours else current)!=value:
+                            pending[key]=current
+            finally:self._writer.release()
+            time.sleep(0)  # Hand back the lock between naturally available chunks.
 
     def maintain(self):
         import time

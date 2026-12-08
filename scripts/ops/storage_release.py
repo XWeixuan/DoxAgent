@@ -747,7 +747,7 @@ def deploy(root, state, manifest):
             if previous is None:
                 old=state.get('components',{}).get(component,{}).get('current')
                 previous={'image':old['image']} if old else None
-            new={k:v for k,v in candidate.items() if k in ('environment','command','entrypoint')}
+            new={k:v for k,v in candidate.items() if k in ('environment','command','entrypoint','mem_limit','memswap_limit')}
             new['image']=identity
             if component == 'codex-worker' and previous != new:
                 scheduler_stopped = stop_worker_for_release()

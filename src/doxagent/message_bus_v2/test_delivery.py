@@ -44,9 +44,9 @@ def prepare(repo, bus, row, source, binding, message):
     from .schema import RawMessageInput
     raw = bus.prepare_raw_message(source=source,binding=binding,message=message,
         bootstrap=bool(row['bootstrap']),collected_at=datetime.fromisoformat(row['first_seen_at']),
-        trusted_enrichment=True,enrichment_input=RawMessageInput.model_validate(original),first_seen_resolved=True)
+        trusted_enrichment=True,enrichment_input=RawMessageInput.model_validate(original),first_seen_resolved=True,record_rejection=False)
     if isinstance(raw, IngestResult):
-        return dict(test=True,row=row,rejected=raw.error_code)
+        return dict(test=True,row=row,rejected=raw.error_code,rejected_input=message)
     standard = bus._standardize(raw)
     from .advanced_deduplication import features
     feature = features(raw, source)
@@ -77,6 +77,8 @@ def commit(repo, prepared):
         if terms and terms[0]!=row['terms_revision']:
             return False
         if prepared.get('rejected'):
+            if message := prepared.get('rejected_input'):
+                repo.bus.record_admission(message,prepared['rejected'],'RAW_INTAKE',row['binding_id'],connection=db)
             db.execute("UPDATE live_deliveries SET state='ADMISSION_REJECTED',last_error=? WHERE article_key=? AND ticker=?",
                        (prepared['rejected'],row['article_key'],row['ticker']))
             return True

@@ -2255,13 +2255,31 @@ class SiteAccessRuntime:
         """Inspect only the new committed main document; no global lifecycle barrier."""
         from .verification import validate_capture
         previous = None
+        probe_previous = None
+        captured_at = float('-inf')
         html = ""
         while time.monotonic() < deadline:
             latest = observed()
             if latest is not None and latest.url == page.url:
                 response = latest
             try:
+                probe = None
+                if hasattr(page,'evaluate'):
+                    probe = await page.evaluate("""selector => {
+                      let target; try { target=selector && document.querySelector(selector); } catch (_) {}
+                      const root=target || document.querySelector('article') || document.body;
+                      const text=root ? root.textContent || '' : '';
+                      const ld=Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map(s=>s.textContent || '').join('');
+                      let hash=2166136261;
+                      for (const value of [text,ld]) for (let i=0;i<value.length;i++) hash=Math.imul(hash ^ value.charCodeAt(i),16777619);
+                      return [location.href,document.readyState,document.title,!!target,text.length,ld.length,hash];
+                    }""", request.recipe_parameters.get('wait_selector'))
+                if probe is not None and probe == probe_previous and time.monotonic()-captured_at < 1:
+                    await asyncio.sleep(min(.25,max(0,deadline-time.monotonic())))
+                    continue
                 html = await page.content()
+                probe_previous = probe
+                captured_at = time.monotonic()
             except Exception as exc:
                 # Verification can replace the committed document during a read.
                 # Continue the same visit instead of reopening the whole route.

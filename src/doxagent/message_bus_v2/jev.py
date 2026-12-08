@@ -30,8 +30,11 @@ class BailianDecisionClient:
         if self._owns_client:
             await self.client.aclose()
 
+    async def classify_incremental(self, message, terms, on_result, *, should_skip=None):
+        return await self.classify(message,terms,on_result=on_result,should_skip=should_skip)
+
     async def classify(
-        self, message: RawMessageInput, terms: Mapping[str, TickerMonitoringTerms]
+        self, message: RawMessageInput, terms: Mapping[str, TickerMonitoringTerms], *, on_result=None, should_skip=None
     ) -> dict[str, float]:
         if len(terms) > 16:
             items = list(terms.items())
@@ -40,7 +43,7 @@ class BailianDecisionClient:
 
             async def batch(offset):
                 async with slots:
-                    return await self.classify(message, dict(items[offset : offset + 16]))
+                    return await self.classify(message, dict(items[offset : offset + 16]),on_result=on_result,should_skip=should_skip)
 
             results = await asyncio.gather(
                 *(batch(i) for i in range(0, len(items), 16)), return_exceptions=True
@@ -55,6 +58,8 @@ class BailianDecisionClient:
                     ValueError("decision_empty_batches"),
                 )
             return answers
+        if should_skip:
+            terms={ticker:value for ticker,value in terms.items() if not should_skip(ticker)}
         if not terms:
             return {}
         questions = {
@@ -94,6 +99,8 @@ class BailianDecisionClient:
             number = answer.get("noul")
             if type(number) in (int, float) and 0 <= number <= 1:
                 values[ticker] = float(number)
+        if on_result:
+            await on_result(values)
         return values
 
 

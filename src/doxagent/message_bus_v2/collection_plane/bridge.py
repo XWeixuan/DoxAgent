@@ -27,6 +27,10 @@ class CaptureBridge:
             self.task = asyncio.create_task(self.run())
 
     def prepare(self, row):
+        with self.repo.connection_scope(readonly=True):
+            return self._prepare(row)
+
+    def _prepare(self, row):
         from ..live import LiveQueue
         if self.bus.live_queue is None:
             self.bus.live_queue = LiveQueue(self.bus)

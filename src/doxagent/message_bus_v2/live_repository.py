@@ -176,6 +176,11 @@ class LiveRepository:
             mappings = self.bus.polling.google_urls(
                 [m.url if isinstance(m, RawMessageInput) else m['url'] for m in messages])
         rows = []
+        bindings = {}
+        def binding_for(identity):
+            if identity not in bindings:
+                bindings[identity] = self.bus.get_binding(identity)
+            return bindings[identity]
         for value in messages:
             message = (
                 value
@@ -266,7 +271,7 @@ class LiveRepository:
             )
             legacy_known = None
             if targets and not prior and source.delivery_mode != "test":
-                first = self.bus.get_binding(targets[0][0])
+                first = binding_for(targets[0][0])
                 legacy_known = self.bus.known_published_article(first, message) if first else None
                 if legacy_known:
                     old_key = legacy_known.metadata.get('live_article_key')
@@ -353,7 +358,7 @@ class LiveRepository:
             ):
                 baseline = message.metadata["_poll_bootstrap"]
             if source.source_id == "sec_edgar" and targets:
-                first = self.bus.get_binding(targets[0][0])
+                first = binding_for(targets[0][0])
                 if first and message.published_at >= first.created_at:
                     baseline = False
             rows.append(
@@ -1063,7 +1068,7 @@ class LiveRepository:
                 retry = kwargs.get('retry', False)
                 current.update(state=state, regex_result=kwargs.get('regex'), jev_result=kwargs.get('score'),
                     last_error=kwargs.get('error'), decision_digest=row['body_digest'], terms_revision=row['terms_revision'],
-                    due_at=(utc_now()+timedelta(seconds=5 if retry else 0)).isoformat())
+                    due_at=kwargs.get("retry_at") or (utc_now()+timedelta(seconds=5 if retry else 0)).isoformat())
                 if state not in {'PENDING', 'L2_DUE'} and not retry:
                     current['initial_decision_at'] = current.get('initial_decision_at') or utc_now().isoformat()
                     current['initial_decision'] = current.get('initial_decision') or state
@@ -1230,6 +1235,10 @@ class LiveRepository:
             db.execute('UPDATE live_articles SET initial_task_at=?,initial_fetch_at=?,initial_request_at=?,initial_result_at=?,initial_outcome=? WHERE article_key=? AND (initial_result_at IS NULL OR initial_result_at>?)',(*old,target,old[3]))
 
     def prepare_publication(self, bus, row, source, binding, message):
+        with self.bus.connection_scope(readonly=True):
+            return self._prepare_publication(bus, row, source, binding, message)
+
+    def _prepare_publication(self, bus, row, source, binding, message):
         """All models, full reads and Native publication happen before BEGIN."""
         from doxagent.v2_control.mirror import state_in
 
@@ -1265,10 +1274,10 @@ class LiveRepository:
             trusted_enrichment=True,
             enrichment_input=original_input,
             first_seen_resolved=True,
-            published_article_update=bool(known),
+            published_article_update=bool(known), record_rejection=False,
         )
         if isinstance(raw, IngestResult):
-            return {"rejected": raw.error_code, "row": row}
+            return {"rejected": raw.error_code, "row": row, "rejected_input": original}
         from .deduplication import aliases
         incoming_aliases = aliases(raw)
         fingerprint = raw.metadata.get('content_evidence', {}).get('body_fingerprint')
@@ -1337,6 +1346,7 @@ class LiveRepository:
             "pipeline_trace": {
                 **original.metadata.get("pipeline_trace", {}),
                 "decision_ready_at": utc_now().isoformat(),
+                **{name:row[key] for name,key in (("relevance_started_at","_relevance_started_at"),("regex_ready_at","_regex_ready_at"),("model_started_at","_model_started_at"),("model_ready_at","_model_ready_at")) if row.get(key)},
             },
         }
         if source.acquisition_mode.shared_distribution:
@@ -1499,6 +1509,8 @@ class LiveRepository:
             if (not prepared.get("known") or prepared.get("massive_regex")) and terms and terms[0] != row["terms_revision"]:
                 raise RuntimeError("live_publication_terms_changed")
             if prepared.get("rejected"):
+                if message := prepared.get("rejected_input"):
+                    self.bus.record_admission(message, prepared["rejected"], "RAW_INTAKE", row["binding_id"], connection=db)
                 db.execute(
                     "UPDATE live_deliveries SET state='ADMISSION_REJECTED',last_error=? "
                     "WHERE article_key=? AND ticker=?",

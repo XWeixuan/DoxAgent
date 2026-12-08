@@ -1354,6 +1354,7 @@ class MessageBusV2Service:
         known_article_raw_id: str | None = None,
         first_seen_resolved: bool = False,
         published_article_update: bool = False,
+        record_rejection: bool = True,
     ) -> RawMessage | IngestResult:
         from doxagent.content_enrichment.publisher_cleanup import clean_message
         message = clean_message(message)
@@ -1375,7 +1376,8 @@ class MessageBusV2Service:
                     or not known or known.raw_message_id != known_article_raw_id):
                 raise RuntimeError("known_article_revision_not_authorized")
         if reason and not known_article_raw_id and not published_article_update:
-            self.repository.record_admission(message, reason, "RAW_INTAKE", binding.binding_id)
+            if record_rejection:
+                self.repository.record_admission(message, reason, "RAW_INTAKE", binding.binding_id)
             return IngestResult(decision=IngestDecision.FILTERED, error_code=reason)
         # Provider metadata cannot forge internal completion-attempt evidence. Network
         # enrichment has exactly one execution path: the durable ContentEnrichmentHub.

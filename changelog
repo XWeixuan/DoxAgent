@@ -3927,3 +3927,7 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-09 生产短窗补修：修复Worker ensure/ownership等异步Registry路径缺少模块级registry_io导入导致NameError；新增真实ensure版本门禁回归，保留异步读取及原身份排他语义。
 2026-12-09 真实读取验收补修：ReadStore serving_fields白名单遗漏新增的冻结处理时钟，导致Bus已有时钟而目录processing样本为零。仅保留两个必要标量，仍删除claim等技术状态；新增真实ReadStore.ingest回归。
 2026-12-09 自然Chrome长尾补修：Newsfile首次观察在page.content文档切换时抛Playwright Error，触发17.23秒旧尝试+整路线重跑。仅对明确导航/上下文切换错误在原期限内继续当前现场，保留真正关闭、取消与其他错误；回归验证同次访问继续取FULL。辅助写锁正常让行不再逐批打印异常栈，仍计丢弃。新增有界CDC时钟投影补送工具，不重放Stream或清检查点。
+
+2026-12-09 消息源剩余阻塞修复：接纳/发布准备复用只读连接，移出准备阶段准入写入；分发缓存缩小锁范围，CPU匹配隔离；正常CAS竞争短重试保留判定；by_distribution正则与Decision Model并行任一通过即发布，取消无用模型后续工作；保持身份、FULL、去重和可靠交付合同。
+2026-12-09 配套性能治理：Crawler显式Site容量生效；Collector统计flush分块公平推进、普通网络刷新不重发未变材料；公共HTTP选择已批准出口的可用机会并保留节奏/冷却；Chrome紧凑观察减少完整DOM传输；技术HTTP补齐现有执行时钟。
+2026-12-09 补充验收实现：Decision Model的16题分批结果及时回调，不等待无关慢批；沿用现有pipeline_trace记录判定阶段时钟；Collector仅在显式绝对截止前进行有界内存轮询采样。正式Owner保留显式内存限制字段，支持已批准Chrome余量调整。

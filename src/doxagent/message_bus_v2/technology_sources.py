@@ -295,6 +295,7 @@ class Capture:
     headers: dict
     raw_bytes: bytes | None = None
     request_started_at: str | None = None
+    latency_ms: int | None = None
 
 
 class TechnologyHttp:
@@ -358,11 +359,13 @@ class TechnologyHttp:
                         options = {**({'method':method} if method != 'GET' else {}),
                                    **({'data':data} if data is not None else {}),
                                    **({'binary':True} if binary else {})}
-                        result = await StorageLane._execute(PublicHttp._stdlib_read,
-                            (url, {"User-Agent": "Mozilla/5.0", **extra_headers, **(headers or {})},
-                             HTTP_EGRESSES[spec.route]), options)
+                        def read():
+                            started=time.monotonic()
+                            result=PublicHttp._stdlib_read(url,{"User-Agent":"Mozilla/5.0",**extra_headers,**(headers or {})},HTTP_EGRESSES[spec.route],**options)
+                            return result,int((time.monotonic()-started)*1000)
+                        result,access_ms = await StorageLane._execute(read,(),{})
                     capture = Capture(result.status, result.url, result.body, result.headers,
-                                      getattr(result,'raw_bytes',None))
+                                      getattr(result,'raw_bytes',None),latency_ms=access_ms)
                 else:
                     data, oversized = bytearray(), False
                     def receive(chunk):
@@ -390,7 +393,8 @@ class TechnologyHttp:
                         '' if binary else bytes(data).decode("utf-8", errors="replace"),
                         {k.lower(): v for k, v in response.headers.items()},
                         bytes(data) if binary else None,
-                        request_started_at=getattr(response, "bus_sent_at", None))
+                        request_started_at=getattr(response, "bus_sent_at", None),
+                        latency_ms=int(response.elapsed.total_seconds()*1000) if hasattr(getattr(response,"elapsed",None),"total_seconds") else None)
                     event = getattr(response, "bus_request_event", None)
                     if event is not None:
                         event.update(response_received_at=utc_now().isoformat(),
@@ -534,6 +538,7 @@ class TechnologyAdapter:
             if state.get("retry_at") and now < datetime.fromisoformat(state["retry_at"]):
                 receipts.append({"url": url, "status": "backoff", "retry_at": state["retry_at"]})
                 return
+            refresh_targets = bool(getattr(context,"force_refresh",False) or context.window_cutoff is not None)
             refresh = (
                 getattr(context, "force_refresh", False)
                 or
@@ -601,7 +606,7 @@ class TechnologyAdapter:
                             ]
                         )
                     )
-                    if refresh or seen.get(message.url) != signature:
+                    if refresh_targets or seen.get(message.url) != signature:
                         messages[message.url] = message
                     seen[message.url] = signature
                 if rows:

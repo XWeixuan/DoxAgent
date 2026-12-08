@@ -354,7 +354,7 @@ class DistributionWorker:
                 )
 
     async def _jev(
-        self, message: RawMessageInput, definitions: dict[str, TickerMonitoringTerms], *, on_positive=None
+        self, message: RawMessageInput, definitions: dict[str, TickerMonitoringTerms], *, on_positive=None, should_skip=None
     ) -> tuple[dict[str, float], dict[str, int], dict[str, str]]:
         if self.jev is None:
             return {}, {}, {ticker: "JEV_DISABLED" for ticker in definitions}
@@ -364,13 +364,13 @@ class DistributionWorker:
         if half_open:
             self._jev_half_open = True
         try:
-            return await self._jev_attempts(message, definitions, on_positive=on_positive)
+            return await self._jev_attempts(message, definitions, on_positive=on_positive, should_skip=should_skip)
         finally:
             if half_open:
                 self._jev_half_open = False
 
     async def _jev_attempts(
-        self, message: RawMessageInput, definitions: dict[str, TickerMonitoringTerms], *, on_positive=None
+        self, message: RawMessageInput, definitions: dict[str, TickerMonitoringTerms], *, on_positive=None, should_skip=None
     ) -> tuple[dict[str, float], dict[str, int], dict[str, str]]:
         states = _article_states(message)
         if states is None:
@@ -387,6 +387,7 @@ class DistributionWorker:
                     ticker: definition
                     for ticker, definition in definitions.items()
                     if ticker not in positive
+                    and not (should_skip and should_skip(ticker))
                     and index not in answered[ticker]
                     and ticker not in errors
                 }
@@ -398,9 +399,21 @@ class DistributionWorker:
                     break
                 for ticker in target:
                     attempts[ticker] = round_number
+                async def apply_answers(result):
+                    for ticker,score in result.items():
+                        if ticker not in target or (should_skip and should_skip(ticker)):
+                            continue
+                        answered[ticker][index]=score
+                        if score>=.5 and ticker not in positive:
+                            positive.add(ticker)
+                            if on_positive:await on_positive(ticker,score,round_number)
                 try:
                     async with asyncio.timeout(min(15.0, remaining)):
-                        result = await self.jev.classify(state, target)
+                        incremental=self.jev.classify_incremental if callable(getattr(type(self.jev),'classify_incremental',None)) else None
+                        if incremental is not None:
+                            await incremental(state,target,apply_answers,should_skip=should_skip)
+                        else:
+                            await apply_answers(await self.jev.classify(state,target))
                     self._jev_retry_at = 0.0
                 except httpx.HTTPStatusError as exc:
                     status = exc.response.status_code
@@ -412,6 +425,7 @@ class DistributionWorker:
                                 ticker: "JEV_PROVIDER_UNAVAILABLE"
                                 for ticker in definitions
                                 if ticker not in positive
+                                and not (should_skip and should_skip(ticker))
                             }
                         )
                         break
@@ -425,18 +439,11 @@ class DistributionWorker:
                 except Exception as exc:
                     logger.warning("Bailian decision attempt failed: %s", type(exc).__name__)
                     continue
-                for ticker, score in result.items():
-                    if ticker not in target:
-                        continue
-                    answered[ticker][index] = score
-                    if score >= 0.5:
-                        positive.add(ticker)
-                        if on_positive:
-                            await on_positive(ticker, score, round_number)
             incomplete = {
                 ticker
                 for ticker in definitions
                 if ticker not in positive
+                and not (should_skip and should_skip(ticker))
                 and ticker not in errors
                 and len(answered[ticker]) < len(states)
             }
@@ -453,7 +460,7 @@ class DistributionWorker:
             if values and (ticker in positive or len(values) == len(states))
         }
         for ticker in definitions:
-            if ticker not in scores and ticker not in errors:
+            if ticker not in scores and ticker not in errors and not (should_skip and should_skip(ticker)):
                 errors[ticker] = "JEV_RETRY_EXHAUSTED"
         return scores, attempts, errors
 

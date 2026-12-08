@@ -250,9 +250,6 @@ class JointBudget:
         waiter: _JointWaiter | None = None
         acquired = False
         executing_at = None
-        if expected_rate > 0 and purpose is SitePurpose.CRAWLER:
-            site_max_concurrency = min(site_max_concurrency, max(1,
-                ceil(expected_rate * self._costs.get(site_key, 1.0) / .75) + self._identity_body.get(identity_id, 0)))
         try:
             async with asyncio.timeout(timeout_seconds):
                 # Resolve external state before touching any admission counters.

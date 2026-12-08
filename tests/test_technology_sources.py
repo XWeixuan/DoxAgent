@@ -116,13 +116,16 @@ async def test_conditional_poll_and_content_update_do_not_repeat_unchanged_artic
     heartbeat = await adapter.poll_shared(
         context(spec.source_id, third.next_checkpoint, NOW + timedelta(minutes=5))
     )
-    assert len(heartbeat.messages) == 2
+    assert not heartbeat.messages  # Network refresh does not create unchanged input work.
     assert http.fetch.call_args.kwargs["headers"] == {}
     http.fetch.return_value = Capture(304, spec.urls[0], "", {})
     fourth = await adapter.poll_shared(
         context(spec.source_id, heartbeat.next_checkpoint, NOW + timedelta(minutes=6))
     )
     assert not fourth.messages and not fourth.failures
+    http.fetch.return_value=Capture(200,spec.urls[0],changed,{'etag':'v2'})
+    refreshed=await adapter.poll_shared(context(spec.source_id,fourth.next_checkpoint,NOW+timedelta(minutes=7)).model_copy(update={'force_refresh':True}))
+    assert len(refreshed.messages)==2  # New legitimate targets still receive the shared list.
 
 
 async def test_bad_200_does_not_poison_validators_and_backoff_survives_next_run():
