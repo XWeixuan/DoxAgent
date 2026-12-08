@@ -44,10 +44,9 @@ CATALOG = (
     ),
     AviationSource(
         "fly_commercial_newsrooms",
-        "FLY Commercial Customers / Synspective, Northrop & Lockheed (FLY)",
-        "synspective.com",
+        "FLY Commercial Customers / Northrop & Lockheed (FLY)",
+        "northropgrumman.com",
         (
-            "https://www.synspective.com/news/?c=1-1-&keyword&year",
             "https://news.northropgrumman.com/",
             "https://news.lockheedmartin.com/news-releases",
         ),
@@ -148,9 +147,9 @@ def listing_recipes():
             elif spec.source_id == "ssc_newsroom":
                 parser = "fly_ssc_media" if i else "fly_ssc_news"
             elif spec.source_id == "fly_commercial_newsrooms":
-                parser = ("fly_syn", "fly_northrop", "fly_lockheed")[i]
-                route = "direct" if i == 1 else "us-standard-5"
-                if i == 2:
+                parser = ("fly_northrop", "fly_lockheed")[i]
+                route = "direct" if i == 0 else "us-standard-5"
+                if i == 1:
                     method = "POST"  # Verified read-only newsroom list handler.
             elif spec.source_id == "nasaspaceflight_news":
                 method = "POST"  # GET and POST item sets matched; GET has edge caching.

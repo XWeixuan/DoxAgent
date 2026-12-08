@@ -36,7 +36,7 @@ async def test_northrop_warm_post_has_its_own_validated_receipt():
         return SimpleNamespace(status_code=200,headers={},bus_request_event=request_started(method,url,admitted=True))
 
     http=TechnologyHttp();http.clients.request=AsyncMock(side_effect=request)
-    adapter=ListingAdapter(None,http);recipe=RECIPES['fly_commercial_newsrooms'][1]
+    adapter=ListingAdapter(None,http);recipe=RECIPES['fly_commercial_newsrooms'][0]
     source=SourceDefinition(source_id='fly_commercial_newsrooms',display_name='test',kind='api',
         adapter_ref='builtin:newswire_rss',scheduler_group='test')
     ctx=SharedPollContext(run_id='fixture',source=source,acquisition_unit='test',
@@ -65,8 +65,8 @@ async def test_northrop_warm_post_has_its_own_validated_receipt():
         ("faa_press_releases", 1, "faa.html"),
         ("nasaspaceflight_news", 0, "nsf.html"),
         ("ars_space", 0, "ars.html"),
-        ("fly_commercial_newsrooms", 1, "northrop.json"),
-        ("fly_commercial_newsrooms", 2, "lockheed.html"),
+        ("fly_commercial_newsrooms", 0, "northrop.json"),
+        ("fly_commercial_newsrooms", 1, "lockheed.html"),
     ],
 )
 def test_real_list_contracts(sid, index, file):
@@ -115,7 +115,7 @@ def test_source_grouping_scope_and_cadence():
 
     definitions = initial_sources()
     assert len({s.source_id for s in definitions}) == len(definitions)
-    assert len(RECIPES["fly_commercial_newsrooms"]) == 3
+    assert len(RECIPES["fly_commercial_newsrooms"]) == 2
     assert len(RECIPES["nasa_2026_releases"]) == 3
     assert len(RECIPES["ssc_newsroom"]) == 2
     assert all(
@@ -266,7 +266,7 @@ async def test_northrop_frontend_key_bootstrap_and_search_filters_are_reused():
         ]
     )
     adapter = SimpleNamespace(http=SimpleNamespace(), _fetch=mock)
-    recipe = RECIPES["fly_commercial_newsrooms"][1]
+    recipe = RECIPES["fly_commercial_newsrooms"][0]
     spec = SOURCES["fly_commercial_newsrooms"]
     await fetch_listing(adapter, recipe, spec, {}, None)
     await fetch_listing(adapter, recipe, spec, {}, None)

@@ -1,6 +1,10 @@
 """Explicitly retired source identities; successors retain the merged feeds."""
 
 REPLACEMENTS = {
+    # Owner-authorized removal after repeated low-cost HTTP/RSS access failures.
+    "eu_council_space": None,
+    "telecoms_satellite": None,
+    "via_satellite": None,
     "crn_cloud": "crn_cloud_security_datacenter",
     "crn_data_center": "crn_cloud_security_datacenter",
     "crn_security": "crn_cloud_security_datacenter",

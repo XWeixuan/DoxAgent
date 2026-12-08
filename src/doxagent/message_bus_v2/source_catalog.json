@@ -3326,7 +3326,7 @@
       ]
     },
     "via_satellite": {
-      "description": "Via Satellite 的 Connectivity、Launch、Government/Military 三栏目合并为一个外部源，三个独立原生 WP REST HTTP 单元。ASTS、RKLB 订阅。",
+      "description": "2026-12-08 经专项验证后停用并解绑：低成本 HTTP/RSS 方案不能稳定完成列表及正文采集；保留历史数据。",
       "entry_points": [
         "https://www.satellitetoday.com/archives/connectivity/",
         "https://www.satellitetoday.com/archives/launch/",
@@ -3420,7 +3420,7 @@
       ]
     },
     "eu_council_space": {
-      "description": "ASTS 专用。欧盟理事会 Space 专题。HTTP GET当前受验证拦截；POST实测忽略专题，已排除。官方RSS仅接收明确Space分类的项目作为兜底，主HTTP失败状态保留。RSS updated不冒充精确发布时间。",
+      "description": "2026-12-08 经专项验证后停用并解绑：低成本 HTTP/RSS 方案不能稳定完成列表及正文采集；保留历史数据。",
       "entry_points": [
         "https://www.consilium.europa.eu/en/press/press-releases/?topic=130653",
         "https://www.consilium.europa.eu/en/rss/pressreleases.ashx"
@@ -3489,7 +3489,7 @@
       ]
     },
     "telecoms_satellite": {
-      "description": "ASTS 专用。Telecoms.com Satellite 栏目。HTTP/.data与临时Chrome均遇访问拒绝，暂未通过发现验收；全站RSS缺乏足够分类证据，不以全站新闻替代该栏目。",
+      "description": "2026-12-08 经专项验证后停用并解绑：低成本 HTTP/RSS 方案不能稳定完成列表及正文采集；保留历史数据。",
       "entry_points": [
         "https://www.telecoms.com/telecoms-infrastructure/satellite"
       ],
@@ -3556,11 +3556,11 @@
       ]
     },
     "hims_related_press_releases": {
-      "description": "HIMS专用。Novo U.S.、Lilly、Ro官方新闻稿集合，三个独立HTTP单元；不混入Ro In the News第三方报道。Lilly/Ro当前拒绝或验证码，保留失败，不以其他公司稿冒充恢复。",
+      "description": "Novo 美国新闻室、Lilly 官方 IR RSS、Ro 公司专属 PR Newswire 新闻稿。Ro 仅覆盖其公开分发稿，非 Ro 官网全部新闻。使用固定低成本 HTTP 出口，正文仍须完整。",
       "entry_points": [
         "https://www.novonordisk-us.com/media/press-releases.html",
-        "https://investor.lilly.com/news-releases",
-        "https://ro.co/press/"
+        "https://investor.lilly.com/rss/news-releases.xml",
+        "https://www.prnewswire.com/news/ro/"
       ],
       "listing": {
         "primary": [
@@ -3646,9 +3646,8 @@
       ]
     },
     "fly_commercial_newsrooms": {
-      "description": "FLY专用。Synspective仅Press Release分类、Northrop官方全新闻搜索与Lockheed官方新闻稿合为单源，各入口独立调度；Synspective若访问拒绝保留失败，不混入其他类别。",
+      "description": "FLY 商业客户新闻室：保留 Northrop、Lockheed；Synspective 因正文访问持续不稳定于 2026-12-08 移除。",
       "entry_points": [
-        "https://www.synspective.com/news/?c=1-1-&keyword&year",
         "https://news.northropgrumman.com/",
         "https://news.lockheedmartin.com/news-releases"
       ],

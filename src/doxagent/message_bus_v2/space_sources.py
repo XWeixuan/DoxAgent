@@ -159,8 +159,12 @@ SOURCES = {s.source_id: s for s in CATALOG}
 
 
 def initial_sources():
+    from .polling_cadence import RETIRED_SOURCES
+
     result = []
     for s in CATALOG:
+        if s.source_id in RETIRED_SOURCES:
+            continue
         props = {"discovery_mode": {"enum": ["http_listing"]}}
         params = {"discovery_mode": "http_listing"}
         if s.source_id == "fcc_space_filings":
@@ -333,7 +337,7 @@ ASTS_INDUSTRY = {s.source_id for s in CATALOG} | {
     "ssc_newsroom",
     "dod_contracts",
 }
-RKLB_ADDITIONS = {"fcc_space_filings", "sda_news_releases", "via_satellite"}
+RKLB_ADDITIONS = {"fcc_space_filings", "sda_news_releases"}
 
 
 def subscription_ids(sources, ticker):
@@ -345,10 +349,13 @@ def subscription_ids(sources, ticker):
     metadata = json.loads(
         Path(__file__).with_name("source_catalog.json").read_text(encoding="utf8")
     )["sources"]
-    return ASTS_INDUSTRY | {
+    from .polling_cadence import RETIRED_SOURCES
+
+    return (ASTS_INDUSTRY - RETIRED_SOURCES) | {
         s.source_id
         for s in sources
         if s.enabled
+        and s.source_id not in RETIRED_SOURCES
         and s.delivery_mode == "production"
         and metadata.get(s.source_id, {}).get("applicability") == "GLOBAL"
         and (s.source_id != "newswire_rss" or s.default_parameters.get("rss_urls"))
