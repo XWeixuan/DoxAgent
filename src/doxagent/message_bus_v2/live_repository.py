@@ -85,6 +85,8 @@ class LiveRepository:
                 "full_total": "INTEGER NOT NULL DEFAULT 0",
                 "cache_total": "INTEGER NOT NULL DEFAULT 0",
                 "fetch_round": "INTEGER NOT NULL DEFAULT 0",
+                "initial_task_at": "TEXT", "initial_fetch_at": "TEXT",
+                "processing_started_at": "TEXT", "processing_input_revision": "INTEGER",
                 "initial_request_at": "TEXT",
                 "ready_since": "TEXT",
                 "admission_deferrals": "INTEGER NOT NULL DEFAULT 0",
@@ -100,7 +102,8 @@ class LiveRepository:
             "live_origins": {"targets_json": "TEXT NOT NULL DEFAULT '[]'"},
             "live_deliveries": {"initial_decision_at": "TEXT", "initial_decision": "TEXT",
                                 "first_discovered_at": "TEXT",
-                "first_publish_kind": "TEXT", "first_poll_due_at": "TEXT"},
+                "first_publish_kind": "TEXT", "first_poll_due_at": "TEXT",
+                "processing_started_at": "TEXT", "processing_input_revision": "INTEGER"},
         }.items():
             existing = {r[1] for r in db.execute("PRAGMA table_info(" + table + ")")}
             for field, definition in fields.items():
@@ -619,16 +622,19 @@ class LiveRepository:
         if not rows:
             return []
         with self.bus.transaction() as db:
-            test_active = db.execute("SELECT count(*) FROM live_articles WHERE delivery_mode='test' AND state='FETCHING' AND lease_until>?", (stamp,)).fetchone()[0]
+            current_rows = {r['article_key']:r for r in db.execute(
+                'SELECT delivery_mode,publisher,work_kind,state,execution_spent_ms,budget_checkpoint,article_key FROM live_articles WHERE article_key IN (SELECT value FROM json_each(?))',
+                (canonical_json([r[0] for r in rows]),))}
+            test_active = db.execute("SELECT count(*) FROM live_articles WHERE delivery_mode='test' AND state='FETCHING' AND lease_until>?", (stamp,)).fetchone()[0] if any(r['delivery_mode']=='test' for r in current_rows.values()) else 0
             for row in rows:
-                current = db.execute('SELECT delivery_mode,publisher,work_kind FROM live_articles WHERE article_key=?',(row[0],)).fetchone()
+                current = current_rows.get(row[0])
                 if not current or current[2] in {'recheck', 'capability_resume'}:
                     continue
                 mode = current[0]
                 if mode == 'test' and test_active:
                     continue
                 if mode == 'test':
-                    publisher = db.execute('SELECT publisher FROM live_articles WHERE article_key=?',(row[0],)).fetchone()[0]
+                    publisher = current['publisher']
                     failures = db.execute("SELECT outcome,checked_at,last_error FROM live_articles WHERE delivery_mode='test' "
                         "AND publisher=? AND state='READY' AND checked_at>? ORDER BY checked_at DESC LIMIT 3",
                         (publisher,(now-timedelta(minutes=5)).isoformat())).fetchall()
@@ -639,7 +645,7 @@ class LiveRepository:
                         db.execute("UPDATE live_articles SET due_at=?,last_error='test_publisher_cooldown' "
                             "WHERE article_key=? AND state='FETCH_DUE'",(retry,row[0]))
                         continue
-                previous = db.execute('SELECT state,execution_spent_ms,budget_checkpoint FROM live_articles WHERE article_key=?', (row[0],)).fetchone()
+                previous = current
                 if previous['state'] == 'FETCHING' and previous['budget_checkpoint']:
                     from doxagent.content_enrichment.budget import recovery_spent
                     spent = recovery_spent(previous['execution_spent_ms'],json.loads(previous['budget_checkpoint']))
@@ -647,10 +653,12 @@ class LiveRepository:
                 token = new_id("live-fetch")
                 updated = db.execute(
                     "UPDATE live_articles SET state='FETCHING',claim_token=?,lease_until=?,"
+                    "initial_task_at=CASE WHEN initial_result_at IS NULL AND work_kind='new_article' THEN coalesce(initial_task_at,first_task_at,ready_since) ELSE initial_task_at END,"
+                    "initial_fetch_at=CASE WHEN initial_result_at IS NULL AND work_kind='new_article' THEN coalesce(initial_fetch_at,?) ELSE initial_fetch_at END,"
                     "attempt=attempt+1,ready_since=coalesce(ready_since,first_fetch_at,?),first_fetch_at=coalesce(first_fetch_at,?) WHERE article_key=? "
                     "AND ((state='FETCH_DUE' AND due_at<=?) OR (state='FETCHING' AND lease_until<=?)) "
                     "RETURNING input_revision",
-                    (token, (now + timedelta(seconds=60)).isoformat(), stamp, stamp, row[0], stamp, stamp),
+                    (token, (now + timedelta(seconds=60)).isoformat(), stamp, stamp, stamp, row[0], stamp, stamp),
                 ).fetchone()
                 if updated:
                     claimed.append((row[0], updated[0], token))
@@ -669,12 +677,12 @@ class LiveRepository:
                 (observed, key, observed),
             )
 
-    def renew(self, key, token, *, execution_spent_ms=None, budget_checkpoint=None):
+    def renew(self, key, token, *, execution_spent_ms=None, budget_checkpoint=None, fetch_round=None):
         with self.bus.transaction() as db:
             if not db.execute(
-                "UPDATE live_articles SET lease_until=?,execution_spent_ms=max(execution_spent_ms,coalesce(?,execution_spent_ms)),budget_checkpoint=? WHERE article_key=? "
+                "UPDATE live_articles SET lease_until=?,execution_spent_ms=max(execution_spent_ms,coalesce(?,execution_spent_ms)),budget_checkpoint=?,fetch_round=max(fetch_round,coalesce(?,fetch_round)) WHERE article_key=? "
                 "AND claim_token=? AND state='FETCHING'",
-                ((utc_now() + timedelta(seconds=60)).isoformat(), execution_spent_ms, canonical_json(budget_checkpoint) if budget_checkpoint else None, key, token),
+                ((utc_now() + timedelta(seconds=60)).isoformat(), execution_spent_ms, canonical_json(budget_checkpoint) if budget_checkpoint else None, fetch_round, key, token),
             ).rowcount:
                 raise RuntimeError("enrichment_lease_lost")
 
@@ -713,14 +721,6 @@ class LiveRepository:
                     job.claim_token,
                 ),
             )
-
-    def begin_fetch(self, job):
-        with self.bus.transaction() as db:
-            row=db.execute("UPDATE live_articles SET fetch_round=fetch_round+1 "
-                "WHERE article_key=? AND claim_token=? AND state='FETCHING' RETURNING fetch_round",
-                (job.article_id,job.claim_token)).fetchone()
-            if not row:raise RuntimeError('enrichment_lease_lost')
-        return job.model_copy(update={'fetch_round':row[0]})
 
     def prepare_result(self, job, message, *, outcome=None):
         from doxagent.content_enrichment.publisher_cleanup import clean_message
@@ -771,6 +771,7 @@ class LiveRepository:
             key=job.article_id,
             token=job.claim_token,
             input_revision=job.provider_raw_hash,
+            processing_started_at=job.first_task_at.isoformat() if job.first_task_at else None,
             ref=ref,
             refs=sorted(refs),
             success=success,
@@ -881,6 +882,8 @@ class LiveRepository:
                 "claim_token=CASE WHEN ? THEN claim_token ELSE NULL END,lease_until=CASE WHEN ? THEN lease_until ELSE NULL END,"
                 "result_ref=CASE WHEN ? THEN ? ELSE result_ref END,outcome=CASE WHEN ? THEN ? ELSE outcome END,"
                 "body_digest=CASE WHEN ? THEN coalesce(?,body_digest) ELSE body_digest END,acquired_at=CASE WHEN ? THEN ? ELSE acquired_at END,"
+                "processing_started_at=CASE WHEN ? THEN ? ELSE processing_started_at END,"
+                "processing_input_revision=CASE WHEN ? THEN ? ELSE processing_input_revision END,"
                 "checked_at=?,revision=revision+?,last_error=?,next_check_at=?,url=CASE WHEN ? THEN ? ELSE url END,last_result_id=?,"
                 "fetch_total=fetch_total+?,full_total=full_total+?,cache_total=cache_total+?,"
                 "validators_json=CASE WHEN ? THEN ? ELSE validators_json END,"
@@ -900,6 +903,7 @@ class LiveRepository:
                     value["digest"],
                     int(changed),
                     value["acquired"],
+                    int(usable),value.get("processing_started_at"),int(usable),value["input_revision"],
                     stamp,
                     int(changed),
                     value["error"],
@@ -1221,12 +1225,9 @@ class LiveRepository:
         if recovery and recovery[0]:
             db.execute('UPDATE live_articles SET recovery_wait_started_at=CASE WHEN recovery_wait_started_at IS NULL OR recovery_wait_started_at>? THEN ? ELSE recovery_wait_started_at END,recovery_retry_count=max(recovery_retry_count,?) WHERE article_key=?',
                 (recovery[0],recovery[0],recovery[1],target))
-        old=db.execute('SELECT initial_request_at,initial_result_at,initial_outcome FROM live_articles WHERE article_key=?',(source,)).fetchone()
-        if old:
-            if old[0]:
-                db.execute('UPDATE live_articles SET initial_request_at=? WHERE article_key=? AND (initial_request_at IS NULL OR initial_request_at>?)',(old[0],target,old[0]))
-            if old[1]:
-                db.execute('UPDATE live_articles SET initial_result_at=?,initial_outcome=? WHERE article_key=? AND (initial_result_at IS NULL OR initial_result_at>?)',(old[1],old[2],target,old[1]))
+        old=db.execute('SELECT initial_task_at,initial_fetch_at,initial_request_at,initial_result_at,initial_outcome FROM live_articles WHERE article_key=?',(source,)).fetchone()
+        if old and old[3]:
+            db.execute('UPDATE live_articles SET initial_task_at=?,initial_fetch_at=?,initial_request_at=?,initial_result_at=?,initial_outcome=? WHERE article_key=? AND (initial_result_at IS NULL OR initial_result_at>?)',(*old,target,old[3]))
 
     def prepare_publication(self, bus, row, source, binding, message):
         """All models, full reads and Native publication happen before BEGIN."""
@@ -1559,6 +1560,8 @@ class LiveRepository:
                     "WHEN work_kind='content_update' THEN 'content_update' "
                     "WHEN work_kind IN ('capability_resume','recheck') THEN 'capability_resume' ELSE 'realtime' END "
                     "FROM live_articles WHERE article_key=live_deliveries.article_key) ELSE first_publish_kind END,"
+                    "processing_started_at=coalesce(processing_started_at,(SELECT processing_started_at FROM live_articles WHERE article_key=live_deliveries.article_key)),"
+                    "processing_input_revision=coalesce(processing_input_revision,(SELECT processing_input_revision FROM live_articles WHERE article_key=live_deliveries.article_key)),"
                     "initial_decision=coalesce(initial_decision,'PUBLISHED'),initial_decision_at=coalesce(initial_decision_at,?), "
                     "regex_result=coalesce(?,regex_result) "
                     "WHERE article_key=? AND ticker=?",
@@ -1687,6 +1690,8 @@ class LiveRepository:
                     "WHEN work_kind='content_update' THEN 'content_update' "
                     "WHEN work_kind IN ('capability_resume','recheck') THEN 'capability_resume' ELSE 'realtime' END "
                     "FROM live_articles WHERE article_key=live_deliveries.article_key) ELSE first_publish_kind END,"
+                "processing_started_at=coalesce(processing_started_at,(SELECT processing_started_at FROM live_articles WHERE article_key=live_deliveries.article_key)),"
+                "processing_input_revision=coalesce(processing_input_revision,(SELECT processing_input_revision FROM live_articles WHERE article_key=live_deliveries.article_key)),"
                 "initial_decision=coalesce(initial_decision,?),initial_decision_at=coalesce(initial_decision_at,?), "
                 "regex_result=coalesce(?,regex_result) "
                 "WHERE article_key=? AND ticker=?",

@@ -33,7 +33,7 @@ COLUMNS = (
     "article_key,ticker,source_id,binding_id,terms_revision,admission_json,bootstrap,state,due_at,"
     "claim_token,lease_until,decision_digest,published_digest,regex_result,jev_result,last_error,raw_id,"
     "standard_id,consumable_at,created_at,initial_decision_at,initial_decision,first_discovered_at,"
-    "first_publish_kind,first_poll_due_at"
+    "first_publish_kind,first_poll_due_at,processing_started_at,processing_input_revision"
 ).split(",")
 
 

@@ -1,0 +1,546 @@
+{
+  "baseline": {
+    "runs": [
+      {
+        "articles": 160,
+        "tickers": 40,
+        "targets": 6400,
+        "history_rows": 25000,
+        "release_wave": true,
+        "storage": {
+          "read_queue_s": 0.01600000006146729,
+          "writer_queue_s": 78.39499999873806,
+          "thread_cpu_s": 22.890625,
+          "read_cpu_s": 1.0625,
+          "read_work_s": 2.1890000000130385,
+          "read_calls": 627,
+          "prepare_queue_s": 6.70899999991525,
+          "prepare_cpu_s": 18.484375,
+          "prepare_work_s": 47.79500000097323,
+          "prepare_calls": 970,
+          "writer_cpu_s": 3.34375,
+          "writer_attempts": 686,
+          "writer_work_s": 9.76699999999255,
+          "begin_wait_ms": 47.0,
+          "transaction_ms": 2489.0,
+          "commit_ms": 438.0
+        },
+        "fake_service_s": 0.15,
+        "hub": 64,
+        "wall_s": 11.812000000034459,
+        "cpu_s": 26.46875,
+        "peak_fake_network": 8,
+        "published": 160,
+        "full": 160,
+        "claim_ms": {
+          "p50": 6081.134,
+          "p95": 10769.141
+        },
+        "body_wall_ms": {
+          "p50": 6536.386,
+          "p95": 11166.358
+        },
+        "body_to_stream_ms": {
+          "p50": 593.4540000000001,
+          "p95": 996.683
+        },
+        "discovery_to_stream_ms": {
+          "p50": 7490.303,
+          "p95": 11482.302000000001
+        },
+        "scope": "temporary SQLite/Spool; real claim/dispatch/writer/Stream; 600 synthetic patterns; fake HTTP, no websites/models/Runtime"
+      },
+      {
+        "articles": 160,
+        "tickers": 40,
+        "targets": 6400,
+        "history_rows": 25000,
+        "release_wave": true,
+        "storage": {
+          "read_queue_s": 0.030999999959021807,
+          "writer_queue_s": 71.44700000062585,
+          "thread_cpu_s": 20.640625,
+          "read_cpu_s": 0.703125,
+          "read_work_s": 1.3759999998146668,
+          "read_calls": 628,
+          "prepare_queue_s": 4.239999999990687,
+          "prepare_cpu_s": 17.0625,
+          "prepare_work_s": 46.30499999970198,
+          "prepare_calls": 970,
+          "writer_cpu_s": 2.875,
+          "writer_attempts": 687,
+          "writer_work_s": 9.125000000116415,
+          "begin_wait_ms": 32.0,
+          "transaction_ms": 2557.0,
+          "commit_ms": 295.0
+        },
+        "fake_service_s": 0.15,
+        "hub": 64,
+        "wall_s": 11.047000000020489,
+        "cpu_s": 24.15625,
+        "peak_fake_network": 9,
+        "published": 160,
+        "full": 160,
+        "claim_ms": {
+          "p50": 5907.072,
+          "p95": 10044.428999999998
+        },
+        "body_wall_ms": {
+          "p50": 6267.22,
+          "p95": 10412.141
+        },
+        "body_to_stream_ms": {
+          "p50": 428.36,
+          "p95": 870.429
+        },
+        "discovery_to_stream_ms": {
+          "p50": 6634.0,
+          "p95": 10562.64
+        },
+        "scope": "temporary SQLite/Spool; real claim/dispatch/writer/Stream; 600 synthetic patterns; fake HTTP, no websites/models/Runtime"
+      },
+      {
+        "articles": 160,
+        "tickers": 40,
+        "targets": 6400,
+        "history_rows": 25000,
+        "release_wave": true,
+        "storage": {
+          "read_queue_s": 0.0,
+          "writer_queue_s": 72.5279999988852,
+          "thread_cpu_s": 21.5625,
+          "read_cpu_s": 0.8125,
+          "read_work_s": 1.5930000005755574,
+          "read_calls": 627,
+          "prepare_queue_s": 4.182999998796731,
+          "prepare_cpu_s": 17.40625,
+          "prepare_work_s": 45.72400000097696,
+          "prepare_calls": 970,
+          "writer_cpu_s": 3.34375,
+          "writer_attempts": 689,
+          "writer_work_s": 9.40500000002794,
+          "begin_wait_ms": 45.0,
+          "transaction_ms": 2488.0,
+          "commit_ms": 390.0
+        },
+        "fake_service_s": 0.15,
+        "hub": 64,
+        "wall_s": 11.187999999965541,
+        "cpu_s": 25.0625,
+        "peak_fake_network": 9,
+        "published": 160,
+        "full": 160,
+        "claim_ms": {
+          "p50": 5569.956999999999,
+          "p95": 10084.531
+        },
+        "body_wall_ms": {
+          "p50": 5959.8279999999995,
+          "p95": 10465.062
+        },
+        "body_to_stream_ms": {
+          "p50": 443.918,
+          "p95": 876.942
+        },
+        "discovery_to_stream_ms": {
+          "p50": 6403.49,
+          "p95": 10624.134
+        },
+        "scope": "temporary SQLite/Spool; real claim/dispatch/writer/Stream; 600 synthetic patterns; fake HTTP, no websites/models/Runtime"
+      }
+    ],
+    "median": {
+      "wall_s": 11.187999999965541,
+      "cpu_s": 25.0625,
+      "claim_ms": 10084.531,
+      "body_wall_ms": 10465.062,
+      "body_to_stream_ms": 876.942,
+      "discovery_to_stream_ms": 10624.134
+    }
+  },
+  "candidate": {
+    "runs": [
+      {
+        "articles": 160,
+        "tickers": 40,
+        "targets": 6400,
+        "history_rows": 25000,
+        "release_wave": true,
+        "storage": {
+          "read_queue_s": 0.0,
+          "thread_cpu_s": 8.984375,
+          "read_cpu_s": 1.140625,
+          "read_work_s": 3.9079999997047707,
+          "read_calls": 334,
+          "prepare_queue_s": 5.932000000146218,
+          "prepare_cpu_s": 6.84375,
+          "prepare_work_s": 55.21999999880791,
+          "prepare_calls": 962,
+          "writer_queue_s": 37.159000000101514,
+          "writer_cpu_s": 1.0,
+          "writer_attempts": 507,
+          "writer_work_s": 4.655000000377186,
+          "begin_wait_ms": 142.0,
+          "transaction_ms": 3531.0,
+          "commit_ms": 468.0
+        },
+        "fake_service_s": 0.15,
+        "hub": 64,
+        "wall_s": 6.891000000061467,
+        "cpu_s": 11.421875,
+        "peak_fake_network": 32,
+        "published": 160,
+        "full": 160,
+        "claim_ms": {
+          "p50": 1970.69,
+          "p95": 3387.491
+        },
+        "body_wall_ms": {
+          "p50": 2282.2650000000003,
+          "p95": 3627.455
+        },
+        "body_to_stream_ms": {
+          "p50": 2731.185,
+          "p95": 3092.939
+        },
+        "discovery_to_stream_ms": {
+          "p50": 4997.517,
+          "p95": 6693.134
+        },
+        "scope": "temporary SQLite/Spool; real claim/dispatch/writer/Stream; 600 synthetic patterns; fake HTTP, no websites/models/Runtime"
+      },
+      {
+        "articles": 160,
+        "tickers": 40,
+        "targets": 6400,
+        "history_rows": 25000,
+        "release_wave": true,
+        "storage": {
+          "read_queue_s": 0.0,
+          "thread_cpu_s": 8.265625,
+          "read_cpu_s": 1.1875,
+          "read_work_s": 3.7029999993974343,
+          "read_calls": 332,
+          "prepare_queue_s": 6.523999999510124,
+          "prepare_cpu_s": 6.3125,
+          "prepare_work_s": 55.130000001052395,
+          "prepare_calls": 962,
+          "writer_queue_s": 50.372000000439584,
+          "writer_cpu_s": 0.765625,
+          "writer_attempts": 508,
+          "writer_work_s": 4.249999999417923,
+          "begin_wait_ms": 142.0,
+          "transaction_ms": 3124.0,
+          "commit_ms": 546.0
+        },
+        "fake_service_s": 0.15,
+        "hub": 64,
+        "wall_s": 6.562000000034459,
+        "cpu_s": 10.59375,
+        "peak_fake_network": 32,
+        "published": 160,
+        "full": 160,
+        "claim_ms": {
+          "p50": 1925.0629999999999,
+          "p95": 2969.958
+        },
+        "body_wall_ms": {
+          "p50": 2154.312,
+          "p95": 3258.23
+        },
+        "body_to_stream_ms": {
+          "p50": 2610.996,
+          "p95": 3177.8430000000003
+        },
+        "discovery_to_stream_ms": {
+          "p50": 4741.341,
+          "p95": 6401.697
+        },
+        "scope": "temporary SQLite/Spool; real claim/dispatch/writer/Stream; 600 synthetic patterns; fake HTTP, no websites/models/Runtime"
+      },
+      {
+        "articles": 160,
+        "tickers": 40,
+        "targets": 6400,
+        "history_rows": 25000,
+        "release_wave": true,
+        "storage": {
+          "read_queue_s": 0.0,
+          "thread_cpu_s": 8.25,
+          "read_cpu_s": 1.0625,
+          "read_work_s": 3.842000000178814,
+          "read_calls": 313,
+          "prepare_queue_s": 6.7060000012861565,
+          "prepare_cpu_s": 6.015625,
+          "prepare_work_s": 59.938000000896864,
+          "prepare_calls": 962,
+          "writer_queue_s": 47.58199999970384,
+          "writer_cpu_s": 1.171875,
+          "writer_attempts": 506,
+          "writer_work_s": 4.298999999416992,
+          "begin_wait_ms": 140.0,
+          "transaction_ms": 2998.0,
+          "commit_ms": 457.0
+        },
+        "fake_service_s": 0.15,
+        "hub": 64,
+        "wall_s": 7.10999999998603,
+        "cpu_s": 11.15625,
+        "peak_fake_network": 32,
+        "published": 160,
+        "full": 160,
+        "claim_ms": {
+          "p50": 2183.3680000000004,
+          "p95": 3559.155
+        },
+        "body_wall_ms": {
+          "p50": 2527.6679999999997,
+          "p95": 3777.957
+        },
+        "body_to_stream_ms": {
+          "p50": 2700.709,
+          "p95": 3210.3480000000004
+        },
+        "discovery_to_stream_ms": {
+          "p50": 5183.633000000001,
+          "p95": 6914.2609999999995
+        },
+        "scope": "temporary SQLite/Spool; real claim/dispatch/writer/Stream; 600 synthetic patterns; fake HTTP, no websites/models/Runtime"
+      }
+    ],
+    "median": {
+      "wall_s": 6.891000000061467,
+      "cpu_s": 11.15625,
+      "claim_ms": 3387.491,
+      "body_wall_ms": 3627.455,
+      "body_to_stream_ms": 3177.8430000000003,
+      "discovery_to_stream_ms": 6693.134
+    }
+  },
+  "development_320": {
+    "base": {
+      "articles": 320,
+      "tickers": 40,
+      "targets": 12800,
+      "history_rows": 25000,
+      "release_wave": true,
+      "storage": {
+        "read_queue_s": 0.0,
+        "writer_queue_s": 139.87200000067241,
+        "thread_cpu_s": 45.0,
+        "read_cpu_s": 1.71875,
+        "read_work_s": 3.4880000004777685,
+        "read_calls": 1221,
+        "prepare_queue_s": 11.24100000062026,
+        "prepare_cpu_s": 36.90625,
+        "prepare_work_s": 81.78399999788962,
+        "prepare_calls": 1938,
+        "writer_cpu_s": 6.375,
+        "writer_attempts": 1371,
+        "writer_work_s": 18.578000000445172,
+        "begin_wait_ms": 78.0,
+        "transaction_ms": 4920.0,
+        "commit_ms": 860.0
+      },
+      "fake_service_s": 0.15,
+      "hub": 64,
+      "wall_s": 20.375,
+      "cpu_s": 50.640625,
+      "peak_fake_network": 10,
+      "published": 320,
+      "full": 320,
+      "claim_ms": {
+        "p50": 10148.237,
+        "p95": 18888.632
+      },
+      "body_wall_ms": {
+        "p50": 10555.815,
+        "p95": 19311.795
+      },
+      "body_to_stream_ms": {
+        "p50": 484.288,
+        "p95": 861.468
+      },
+      "discovery_to_stream_ms": {
+        "p50": 11071.137999999999,
+        "p95": 19737.281
+      },
+      "scope": "temporary SQLite/Spool; real claim/dispatch/writer/Stream; 600 synthetic patterns; fake HTTP, no websites/models/Runtime"
+    },
+    "new": {
+      "articles": 320,
+      "tickers": 40,
+      "targets": 12800,
+      "history_rows": 25000,
+      "release_wave": true,
+      "storage": {
+        "read_queue_s": 0.01600000006146729,
+        "writer_queue_s": 79.7710000006482,
+        "thread_cpu_s": 17.109375,
+        "read_cpu_s": 2.203125,
+        "read_work_s": 7.906000000075437,
+        "read_calls": 615,
+        "prepare_queue_s": 10.970000000088476,
+        "prepare_cpu_s": 12.71875,
+        "prepare_work_s": 95.12099999864586,
+        "prepare_calls": 1923,
+        "writer_cpu_s": 2.1875,
+        "writer_attempts": 1014,
+        "writer_work_s": 8.923000000300817,
+        "begin_wait_ms": 234.0,
+        "transaction_ms": 6497.0,
+        "commit_ms": 955.0
+      },
+      "fake_service_s": 0.15,
+      "hub": 64,
+      "wall_s": 12.531000000075437,
+      "cpu_s": 20.96875,
+      "peak_fake_network": 32,
+      "published": 320,
+      "full": 320,
+      "claim_ms": {
+        "p50": 3398.975,
+        "p95": 5824.473
+      },
+      "body_wall_ms": {
+        "p50": 3640.6130000000003,
+        "p95": 6096.402999999999
+      },
+      "body_to_stream_ms": {
+        "p50": 4923.158,
+        "p95": 6096.072
+      },
+      "discovery_to_stream_ms": {
+        "p50": 8546.105000000001,
+        "p95": 12202.711000000001
+      },
+      "scope": "temporary SQLite/Spool; real claim/dispatch/writer/Stream; 600 synthetic patterns; fake HTTP, no websites/models/Runtime"
+    }
+  },
+  "source_manifest": {
+    "message_bus_v2/live.py": "b91f6530b3736809c9b88aeb8d55b630794a0e961740118c143b4bc94e2b690b",
+    "message_bus_v2/live_repository.py": "550fa2465cea375af65d18a7bd8b72864092ae56fe73c4579ffaba70a3f4f4a7",
+    "message_bus_v2/repository.py": "3292957faf045b16f5c54de9192696082d066ddebf9a3ac2ce85168dcbba8e9b",
+    "message_bus_v2/storage_lane.py": "af5a032d2d3f1bc4d5c133174ed497ccb9809ddf2b8f84bba5c9311918fcb568",
+    "content_enrichment/service.py": "5d548f23ee40729b4c40edd0dfceb2e016486042e99b3d9f91d5e82d58ad04bc"
+  },
+  "tests": {
+    "verified-tests": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "1",
+      "tests": "171",
+      "time": "181.611",
+      "timestamp": "2026-12-09T01:33:04.380422+08:00",
+      "hostname": "DESKTOP-BQ2H2TD"
+    },
+    "migration-final": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "66",
+      "time": "88.570",
+      "timestamp": "2026-12-09T01:38:54.562000+08:00",
+      "hostname": "DESKTOP-BQ2H2TD"
+    },
+    "regressions-final": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "11",
+      "time": "7.552",
+      "timestamp": "2026-12-09T01:41:45.441667+08:00",
+      "hostname": "DESKTOP-BQ2H2TD"
+    },
+    "fixture-revalidation": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "47",
+      "time": "18.811",
+      "timestamp": "2026-12-09T01:31:15.177420+08:00",
+      "hostname": "DESKTOP-BQ2H2TD"
+    },
+    "anchor-final": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "1",
+      "tests": "59",
+      "time": "46.755",
+      "timestamp": "2026-12-09T01:57:06.047611+08:00",
+      "hostname": "DESKTOP-BQ2H2TD"
+    },
+    "process-pressure": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "1",
+      "time": "0.233",
+      "timestamp": "2026-12-09T01:58:07.062058+08:00",
+      "hostname": "DESKTOP-BQ2H2TD"
+    }
+  },
+  "frontend": {
+    "typescript": "passed",
+    "files": 17,
+    "tests": 83,
+    "schema_generation": "passed"
+  },
+  "scope": "Local isolated development verification; no production rollout, website/model/Runtime/trading calls. 160 cases: final candidate three repeats; 320 cases: development-stage scale check.",
+  "final_module_manifest": {
+    "src/doxagent/api_v2/article_samples.py": "e9c33e6ea3a7ae1afb6323fcee83dc45751de2aae8395a80aa11201a5ce91d85",
+    "src/doxagent/api_v2/source_catalog.py": "4ae649e3f7a6126cc63c75a96b207ef591addf5c92fc6dc73d15f18528ca7abe",
+    "src/doxagent/api_v2/wire_schema.json": "61f138ba6c69d7f89bff5fb5e90111573263db98651d05dd053ebe42e1cd1dfe",
+    "src/doxagent/content_enrichment/google_access.py": "ef4343d11bd95650d6550e1ad86923eb309fc3dfb53522d2de0a5dcd0f226ed4",
+    "src/doxagent/content_enrichment/pipeline.py": "45f79255b770d9c044ab25ace7ed39c03945184b562cd384778c787208d960e3",
+    "src/doxagent/content_enrichment/quality.py": "9da9a7ad8d6661759ab155a812c43f313de3e67a4ee61c1f8e3f09f06b6c2bc9",
+    "src/doxagent/content_enrichment/service.py": "5d548f23ee40729b4c40edd0dfceb2e016486042e99b3d9f91d5e82d58ad04bc",
+    "src/doxagent/message_bus_v2/collection_plane/lean_store.py": "64b6f38391a9c163902998a882637b80e50af0e620f1d1cb0b4e090fc98925f2",
+    "src/doxagent/message_bus_v2/collection_plane/maintenance_upgrade.py": "0d73ef87debeec0fb79daf5e826239c84d8a4fcbf2f7f7c6d162c756460c4a88",
+    "src/doxagent/message_bus_v2/collection_plane/worker.py": "49e587a9480089b530a1819632bd305597ea7dd193b1c30c1bfe38ba567821db",
+    "src/doxagent/message_bus_v2/dispatch_store.py": "d3b68cdc09723b2d6c0bc384f2cba41d95737eeccfa711dd02642257e1fe64e8",
+    "src/doxagent/message_bus_v2/execution_upgrade.py": "5dd64dd5b176167f80c6fed412715aab3dee17b4d70a18fd3f9c8cf34d22c544",
+    "src/doxagent/message_bus_v2/live.py": "b91f6530b3736809c9b88aeb8d55b630794a0e961740118c143b4bc94e2b690b",
+    "src/doxagent/message_bus_v2/live_repository.py": "550fa2465cea375af65d18a7bd8b72864092ae56fe73c4579ffaba70a3f4f4a7",
+    "src/doxagent/message_bus_v2/repository.py": "3292957faf045b16f5c54de9192696082d066ddebf9a3ac2ce85168dcbba8e9b",
+    "src/doxagent/message_bus_v2/storage_lane.py": "af5a032d2d3f1bc4d5c133174ed497ccb9809ddf2b8f84bba5c9311918fcb568",
+    "src/doxagent/message_bus_v2/test_delivery.py": "4db25e2d366d2e0b3d3695ec046ecbcc13041f1e4ddd660349fbb1e313045b9f",
+    "src/doxagent/site_strategy/browser_runtime.py": "1e964ca74d7adce8f1a545a9dc361f5dcab195ae5d76b69a3ffa425b8c97c481",
+    "src/doxagent/site_strategy/challenge_detection.py": "44a1a4fbea951a225502a52b7cbd4d675c58cd960a7c196827622c290b5ed9af",
+    "src/doxagent/site_strategy/execution_upgrade.py": "098ce04d198fdaca0abd195423f94c2d42a800b5f4b00e8157b413068b36775e",
+    "src/doxagent/site_strategy/fetch_anchors.py": "d4803fe8b3c34eefb8e7d374870d941c4dcb77e9c19c16202ed5db36ee0bb71a",
+    "src/doxagent/site_strategy/governance_repository.py": "959ee328f0866eef6fa12f420b5bf444b9cb07a5f878489fb654e0a276f4bf47",
+    "src/doxagent/site_strategy/health.py": "d064d9f4d8aee2c880bd325734029e20256f4025c3bc92e6f1fe1d3ad49cadf4",
+    "src/doxagent/site_strategy/repository.py": "5cb8caac792065e25d1fdbb489f0215b1663f71ad9708d7bb8e3aa293ec10cde",
+    "src/doxagent/site_strategy/retention.py": "e5c724429718b3c8f34e5bb655dfef2d747237f049fd9a8e987254db73aceac2",
+    "src/doxagent/site_strategy/runtime.py": "a7154298ba3da34f359a14fd4c6e359e8533acf1f859afa3f969dbf091505927",
+    "src/doxagent/site_strategy/seeds.py": "ca681bd164111031187e083e647b12e953934fbc62b2b4e42785e47aadf16c1a",
+    "src/doxagent/site_strategy/service.py": "f55768bf258cd1ba84344ae1b56cc329c23088f8617dc42d57f006452efc5912",
+    "src/doxagent/site_strategy/telemetry.py": "f997b964a4b8636c38555d03bbba5350340364b3f6c9748ff27b09db48bd5621",
+    "src/doxagent/site_strategy/worker_manager.py": "38f4e02814a22cbc960a874f9e8796a3c7b6a189d0ca64aa88e3194e49d5285b",
+    "src/doxagent/site_strategy/worker_runtime.py": "853b1b8f15f1c3dd0200ff2dd15e8dde0204da5df721d638e6e1deaa35cbcf7f",
+    "src/doxagent/v2_read/outbox.py": "e4c8db03c72099df9c8c2a6e915c37596be2e6c9f81c29c9bc22b3fb08d5a596",
+    "src/doxagent/v2_read/projectors.py": "0c0751c300cf2593c7ed9a46f9ec384af96733bf3c20da952ecbbb6c8594da2a"
+  },
+  "root_worktree_preservation": {
+    "tracked_status_entries": 2241,
+    "same_as_before": true
+  },
+  "cleanup": {
+    "status": "automatic_approval_rejected",
+    "action": "remove only task-owned benchmark scratch directories",
+    "result": "scratch directories preserved; no alternative deletion attempted"
+  },
+  "release_file_dependencies": [
+    "Site image includes content_enrichment/quality.py and challenge_detection.py together",
+    "Bus nullable clock migration before new Writer code",
+    "Collector reference indexes before enabling Plan retirement",
+    "Web optional schema before API adds new metric fields"
+  ]
+}

@@ -37,6 +37,9 @@ CREATE TABLE IF NOT EXISTS collector_hour(
  deferred INTEGER NOT NULL,latency_ms INTEGER NOT NULL,
  PRIMARY KEY(work_id,plan_id,hour));
 CREATE INDEX IF NOT EXISTS collector_hour_time ON collector_hour(hour);
+CREATE INDEX IF NOT EXISTS collector_work_plan ON collector_work(plan_id);
+CREATE INDEX IF NOT EXISTS inbox_plan ON capture_inbox(plan_id);
+CREATE INDEX IF NOT EXISTS collector_hour_plan ON collector_hour(plan_id);
 """
 
 # Volatile scheduling/telemetry does not force a durable unchanged poll commit.
@@ -75,6 +78,10 @@ class AcquisitionStore:
         self._hours = {}
         self._members = {}
         self._runs = {}
+        self._run_work = {}
+        self._gc_at = 0.0
+        self._gc_position = 0
+        self._gc_indexes_ready = None
         if initialize:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with closing(sqlite3.connect(self.path)) as db, db:
@@ -151,7 +158,8 @@ class AcquisitionStore:
             yield self._db
 
     def close(self):
-        self.flush()
+        while self._hours or self._observations:
+            self.flush()
         with self._writer:
             if self._db:
                 self._db.close()
@@ -377,6 +385,7 @@ class AcquisitionStore:
 
     def start(self, source, targets, unit, run_id, due, dispatched, interval):
         self._runs[run_id] = (due.isoformat(), dispatched.isoformat())
+        self._run_work[run_id] = self._members.get((targets[0].binding_id,unit))
 
     def _prepare_capture(self, db, source, targets, unit, payload, observed, run_id, requests):
         messages = payload["result"]["messages"]
@@ -388,8 +397,8 @@ class AcquisitionStore:
                 r[0]
                 for r in db.execute(
                     "SELECT input_key FROM input_seen "
-                    "WHERE input_key IN (SELECT value FROM json_each(?))",
-                    (canonical_json(keys),),
+                    "WHERE input_key IN (SELECT value FROM json_each(?)) AND observed_at>=?",
+                    (canonical_json(keys),(utc_now()-timedelta(hours=48)).isoformat()),
                 )
             }
             pairs = [(m, k) for m, k in zip(messages, keys, strict=True) if k not in known]
@@ -434,7 +443,7 @@ class AcquisitionStore:
     def _insert_capture(db, prepared):
         if prepared:
             keys, values = prepared
-            db.executemany("INSERT OR IGNORE INTO input_seen VALUES(?,?)", keys)
+            db.executemany("INSERT INTO input_seen VALUES(?,?) ON CONFLICT(input_key) DO UPDATE SET observed_at=excluded.observed_at WHERE input_seen.observed_at<?", [(key,at,(utc_now()-timedelta(hours=48)).isoformat()) for key,at in keys])
             db.execute(
                 "INSERT INTO capture_inbox VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL)", values
             )
@@ -532,6 +541,7 @@ class AcquisitionStore:
                                 db, source, targets, unit, payload, observed, run_id, requests
                             )
                 self._runs.pop(run_id, None)
+                self._run_work.pop(run_id,None)
                 return
             health = {k: v for k, v in state.items() if k in OBSERVATION}
             listing = [
@@ -607,6 +617,7 @@ class AcquisitionStore:
                 and (
                     "deferred" in reason.lower()
                     or "recovery" in reason.lower()
+                    or reason == "identity_control_busy"
                     or reason.startswith("COLLECTION_")
                 )
             )
@@ -614,47 +625,68 @@ class AcquisitionStore:
             bucket[4] += int(deferred)
             bucket[5] += state.get("last_latency_ms") or 0
             self._runs.pop(run_id, None)
+            self._run_work.pop(run_id,None)
 
     def flush(self):
+        import copy
         with self._writer:
-            if not self._hours and not self._observations:
-                return
-            with self.connect(write=True) as db:
-                for work, health in self._observations.items():
-                    db.execute(
-                        "UPDATE collector_work SET health_json=? WHERE work_id=?",
-                        (canonical_json(health), work),
-                    )
-                for key, values in self._hours.items():
-                    db.execute(
-                        "INSERT INTO collector_hour VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(work_id,plan_id,hour) "
-                        "DO UPDATE SET seq=excluded.seq,requests=excluded.requests,refreshes=excluded.refreshes,"
-                        "failures=excluded.failures,deferred=excluded.deferred,latency_ms=excluded.latency_ms WHERE seq<excluded.seq",
-                        (*key, *values),
-                    )
-            self._hours.clear()
-            self._observations.clear()
+            hours = {key:tuple(value) for key,value in list(self._hours.items())[:128]}
+            observations = copy.deepcopy(dict(list(self._observations.items())[:128]))
+        if not hours and not observations:
+            return
+        encoded = [(canonical_json(value),key) for key,value in observations.items()]
+        with self.connect(write=True) as db:
+            db.executemany('UPDATE collector_work SET health_json=? WHERE work_id=?',encoded)
+            db.executemany('INSERT INTO collector_hour VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(work_id,plan_id,hour) DO UPDATE SET seq=excluded.seq,requests=excluded.requests,refreshes=excluded.refreshes,failures=excluded.failures,deferred=excluded.deferred,latency_ms=excluded.latency_ms WHERE seq<excluded.seq', [(*key,*values) for key,values in hours.items()])
+            for key,value in hours.items():
+                if tuple(self._hours.get(key,()))==value:self._hours.pop(key,None)
+            for key,value in observations.items():
+                if self._observations.get(key)==value:self._observations.pop(key,None)
 
     def maintain(self):
+        import time
         self.flush()
-        cutoff = (utc_now() - timedelta(hours=72)).isoformat()
-        with self.connect(write=True) as db:
-            db.execute(
-                "DELETE FROM collector_hour WHERE rowid IN "
-                "(SELECT rowid FROM collector_hour WHERE hour<? LIMIT 256)",
-                (cutoff,),
-            )
-            db.execute(
-                "DELETE FROM input_seen WHERE rowid IN "
-                "(SELECT rowid FROM input_seen WHERE observed_at<? LIMIT 512)",
-                ((utc_now() - timedelta(hours=48)).isoformat(),),
-            )
-            db.execute(
-                "DELETE FROM collector_plan WHERE plan_id IN (SELECT p.plan_id FROM collector_plan p "
-                "WHERE NOT EXISTS(SELECT 1 FROM collector_work w WHERE w.plan_id=p.plan_id) "
-                "AND NOT EXISTS(SELECT 1 FROM capture_inbox i WHERE i.plan_id=p.plan_id) "
-                "AND NOT EXISTS(SELECT 1 FROM collector_hour h WHERE h.plan_id=p.plan_id) LIMIT 128)"
-            )
+        if time.monotonic() < self._gc_at:
+            return
+        self._gc_at = time.monotonic() + 300
+        cutoff = (utc_now()-timedelta(hours=72)).isoformat()
+        with self.connect() as reader:
+            if self._gc_indexes_ready is None:
+                from .maintenance_upgrade import INDEXES
+                present={r[0] for r in reader.execute("SELECT name FROM sqlite_master WHERE type='index'")}
+                self._gc_indexes_ready=set(INDEXES)<=present
+            deadline = time.monotonic()+.1
+            reader.set_progress_handler(lambda: time.monotonic() >= deadline, 1000)
+            try:
+                plans = reader.execute('SELECT rowid,plan_id,work_id FROM collector_plan WHERE rowid>? ORDER BY rowid LIMIT 64', (self._gc_position,)).fetchall()
+            except sqlite3.OperationalError:
+                return
+        if not self._gc_indexes_ready:
+            plans=[]  # Core polling remains live until the fenced index installation.
+        self._gc_position = plans[-1][0] if len(plans)==64 else 0
+        if not self._writer.acquire(blocking=False):
+            return
+        try:
+            # Pending observations still need their plan/member mapping.
+            protected = {key[1] for key in self._hours}
+            with self.connect(write=True) as db:
+                deadline=time.monotonic()+.02
+                db.execute('PRAGMA busy_timeout=20')
+                db.set_progress_handler(lambda: time.monotonic() >= deadline,1000)
+                try:
+                    count=db.execute('DELETE FROM collector_hour WHERE rowid IN (SELECT rowid FROM collector_hour WHERE hour<? LIMIT 64)',(cutoff,)).rowcount
+                    count+=db.execute('DELETE FROM input_seen WHERE rowid IN (SELECT rowid FROM input_seen WHERE observed_at<? LIMIT 64)',((utc_now()-timedelta(hours=48)).isoformat(),)).rowcount
+                    for _,key,work in plans[:64]:
+                        if key in protected or work in self._run_work.values(): continue
+                        db.execute('DELETE FROM collector_plan WHERE plan_id=? AND NOT EXISTS(SELECT 1 FROM collector_work WHERE plan_id=?) AND NOT EXISTS(SELECT 1 FROM capture_inbox WHERE plan_id=?) AND NOT EXISTS(SELECT 1 FROM collector_hour WHERE plan_id=?)',(key,key,key,key))
+                    if count>=64: self._gc_at=time.monotonic()+30
+                finally:
+                    db.set_progress_handler(None,0)
+                    db.execute('PRAGMA busy_timeout=1000')
+        except sqlite3.OperationalError:
+            self._gc_at=time.monotonic()+30
+        finally:
+            self._writer.release()
 
     def recover_previous_owner(self):
         return 0

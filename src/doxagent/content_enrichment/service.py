@@ -61,7 +61,7 @@ class ContentEnrichmentHub:
         *,
         extractor: ExtractorLike | None = None,
         concurrency: int = 8,
-        retry_delay_seconds: int = 5,
+        retry_delay_seconds: int = 1,
         site_access_client: SiteAccessClient | None = None,
     ) -> None:
         self.repository = repository
@@ -142,6 +142,8 @@ class ContentEnrichmentHub:
         return len(jobs)
 
     async def _process_guarded(self, job: EnrichmentJob, now: datetime) -> None:
+        if job.owner_kind == 'live_article' and job.lease_expires_at and job.lease_expires_at <= utc_now():
+            await self.bus.storage.call(self.live.repository.renew,job.article_id,job.claim_token,_lane_priority=0)
         task_at = job.first_task_at or job.ready_since or job.created_at
         job = job.model_copy(update={'first_task_at': task_at, 'deadline_at': task_at + timedelta(seconds=180),
                                      'fetch_budget_seconds': 90})
@@ -227,7 +229,7 @@ class ContentEnrichmentHub:
                 try:
                     if job.owner_kind == "live_article":
                         await self.bus.storage.call(self.live.repository.renew,
-                            job.article_id,job.claim_token,execution_spent_ms=budget.spent_ms if budget else None,budget_checkpoint=budget.stage_checkpoint if budget else None,_lane_priority=0)
+                            job.article_id,job.claim_token,execution_spent_ms=budget.spent_ms if budget else None,budget_checkpoint=budget.stage_checkpoint if budget else None,fetch_round=getattr(budget,"fetch_round",job.fetch_round),_lane_priority=0)
                     else:
                         await self.bus.storage.call(self.repository.renew_enrichment_claim,
                             job.job_id,job.claim_token,execution_spent_ms=budget.spent_ms if budget else None,budget_checkpoint=budget.stage_checkpoint if budget else None, _lane_priority=0)
@@ -243,6 +245,15 @@ class ContentEnrichmentHub:
                     await asyncio.sleep((.5,1)[attempt])
 
     async def _materialize_and_process(self, claim):
+        key, revision, token = claim
+        marker = (key, str(revision), token)
+        self.live.active_claims.add(marker)
+        try:
+            await self._run_claim(claim)
+        finally:
+            self.live.active_claims.discard(marker)
+
+    async def _run_claim(self, claim):
         key, revision, token = claim
         async def renew():
             while True:
@@ -295,7 +306,7 @@ class ContentEnrichmentHub:
                     now = utc_now()
                     try:
                         free = self.concurrency-len(active)-len(self._stranded)
-                        material_free = max(0, 8-len(self._materializing))
+                        material_free = max(0, 16-len(self._materializing))
                         if self.live and self._legacy_migrated is None:
                             await self._claim_jobs(limit=0,now=now)
                         if self.live and self._legacy_migrated and material_free:
@@ -588,7 +599,10 @@ class ContentEnrichmentHub:
                 if job.fetch_round>=2:
                     seconds=0
                 elif seconds>0:
-                    job = await self.bus.storage.call(self.live.repository.begin_fetch, job, _lane_priority=0)
+                    job = job.model_copy(update={"fetch_round": job.fetch_round + 1})
+                    from .budget import CURRENT
+                    if budget := CURRENT.get():
+                        budget.fetch_round = job.fetch_round
             if reused:
                 result = MediaExtractionResult(
                     record=record, content=cached["content"], final_url=cached.get("final_url"),

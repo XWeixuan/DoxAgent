@@ -84,6 +84,7 @@ class GooglePublicAccess:
             await self._proxy_session.close()
 
     async def read(self, url, stage, attempts):
+        from .budget import STAGE_CAP
         provider_target(url)
         started = time.monotonic()
         if stage == "google_browser":
@@ -103,9 +104,11 @@ class GooglePublicAccess:
                     headers["X-Target-Selector"] = ".article_body"
                 if key := os.getenv("JINA_API_KEY"):
                     headers["Authorization"] = "Bearer " + key
-                response = await self._client.get(
-                    "https://r.jina.ai/" + url, headers=headers, timeout=remaining(20)
-                )
+                cap = min(remaining(20), STAGE_CAP.get() or 20)
+                async with asyncio.timeout(cap):
+                    response = await self._client.get(
+                        "https://r.jina.ai/" + url, headers=headers, timeout=cap
+                    )
                 observation = Observation(
                     url,
                     response.text,

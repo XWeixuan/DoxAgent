@@ -204,21 +204,21 @@ class ArticlePipeline:
                 phase_started = time.monotonic()
                 article_deadline = DEADLINE.get()
                 cap = float(strategy_parameters.get(stage + "_timeout_seconds", {
-                    "http_public": 5, "browser": 8, "browser_fetch": 8,
-                    "reader": READER_STAGE_SECONDS.get(publisher_host(url), 8) if record.source_id == 'google_news_search_rss' else 8,
+                    "http_public": 5, "browser": 20, "browser_fetch": 20,
+                    "reader": READER_STAGE_SECONDS.get(publisher_host(url), 8) if record.source_id == 'google_news_search_rss' else 20,
                     "zyte": 20, "zyte_http": 10, "google_browser": 10,
                 }[stage]))
                 if access_order == ["browser"] and "browser_timeout_seconds" not in strategy_parameters:
                     # Spend the existing article budget once on its sole route,
                     # instead of timing out at 8s then paying backoff and repeating.
-                    cap = min(20, remaining(20))
+                    cap = min(30, remaining(30))
                 auth = {}
                 if google and stage == 'reader' and publisher_host(url) == 'futunn.com':
                     cap = 14
                 elif google and stage == 'reader' and publisher_host(url) == 'thestreet.com':
                     cap = 4
                 elif google and stage == 'reader':
-                    cap = 10
+                    cap = 20
                 try:
                     async with _stage_budget(cap, managed=self.site_client is not None):
                         if stage == "http_public":

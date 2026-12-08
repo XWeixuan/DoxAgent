@@ -156,6 +156,8 @@ class CombinationHealthManager:
         async with self._locks[runtime_key]:
             state = (await registry_io(self.repository.get_runtime, runtime_key))
             runtime = state.combinations.setdefault(combination_id, CombinationRuntime())
+            if purpose.value not in runtime.purpose_denials and purpose.value not in runtime.purpose_rejected_until:
+                return
             runtime.purpose_denials.pop(purpose.value, None)
             runtime.purpose_rejected_until.pop(purpose.value, None)
             (await registry_io(self.repository.save_runtime, state, expected_generation=state.generation))

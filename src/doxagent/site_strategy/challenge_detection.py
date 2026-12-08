@@ -48,6 +48,16 @@ def assess(
     if business_ready:
         result.policy_reason = "business_document_verified"
         return result
+    from doxagent.content_enrichment.quality import render_bootstrap_document
+    if render_bootstrap_document(html,root):
+        result.provider='AWS'
+        result.kind='AUTO_CHECK'
+        result.interaction='NONE'
+        result.handling_mode='AUTO'
+        result.confidence='HIGH'
+        result.policy_reason='automatic_render_bootstrap'
+        result.signals.append('render_required')
+        return result
     vendor = base["provider"] != "UNKNOWN"
     auto = bool(
         re.search(

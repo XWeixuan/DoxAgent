@@ -702,6 +702,9 @@ class PersistentBrowserPool:
                 if retire is None and not wait_for_capacity:
                     self._starting += 1
             if wait_for_capacity:
+                reclaim = getattr(self, "release_idle_body", None)
+                if reclaim is not None and await reclaim():
+                    continue
                 await asyncio.sleep(0.05)
                 continue
             if retire is not None:
@@ -1199,6 +1202,8 @@ class SiteAccessRuntime:
         self._maintenance_pages: dict[str, _MaintenancePage] = {}
         from .fetch_anchors import FetchAnchors
         self.fetch_anchors = FetchAnchors()
+        self.browser_runtimes.release_idle_body = self.fetch_anchors.release_idle_body
+        self.browser_pool.release_idle_body = self.fetch_anchors.release_idle_body
         self._listing_urls = {}
         from .targets import TargetOwner
 
@@ -1351,8 +1356,7 @@ class SiteAccessRuntime:
         token = _BROWSER_TIMINGS.set(timings)
         started = time.monotonic()
         try:
-            async with asyncio.timeout(request.remaining_budget_ms/1000 if request.execution_budget_ms is not None else None):
-                result = await self._browser_impl(request, resolved, identity, egress)
+            result = await self._browser_impl(request, resolved, identity, egress)
             result.stage_timings.update(timings)
             result.stage_timings["browser_runtime_ms"] = int((time.monotonic()-started)*1000)
             return result
@@ -1572,69 +1576,152 @@ class SiteAccessRuntime:
 
         try:
             try:
-                if not anchor:
-                    await gate.start()
-                if (
-                    anchor
-                    and request.purpose is SitePurpose.CRAWLER
-                    and not request.recipe_parameters.get("timestamp_only")
-                    and (resolved.site_id in {'investorshub','investing'} or request.recipe_ref == 'builtin:yahoo_latest_news@1')
-                ):
-                    from .origin_listing import fetch, valid_market, yahoo_rows
-
-                    fetch_url = self._listing_urls.get(listing_key, request.url)
-                    command_timings['canonical_listing_direct'] = int(fetch_url != request.url)
-                    fetched = await fetch(
-                        page,
-                        fetch_url,
-                        budget_ms=max(1, min(8000, int((deadline - time.monotonic()) * 1000))),
-                        max_bytes=request.max_response_bytes,
-                    )
+                async with asyncio.timeout_at(deadline if request.execution_budget_ms is not None else None):
+                    if not anchor:
+                        await gate.start()
                     if (
-                        fetched["status"] == 200
-                        and urlsplit(fetched['url']).netloc == urlsplit(request.url).netloc
-                        and (resolved.site_id in {'investorshub','investing'} or fetched['url'] == request.url)
-                        and not inspect_html(
-                            fetched["text"], fetched["url"], "", generic_extraction=False
-                        ).access_reason
+                        anchor
+                        and request.purpose is SitePurpose.CRAWLER
+                        and not request.recipe_parameters.get("timestamp_only")
+                        and (resolved.site_id in {'investorshub','investing'} or request.recipe_ref == 'builtin:yahoo_latest_news@1')
                     ):
-                        result = None
-                        if resolved.site_id in {"investorshub", "investing"} and valid_market(
-                            fetched["text"],
-                            fetched['url'],
-                            resolved.site_id,
-                            request.recipe_parameters.get("ticker"),
-                        ):
-                            if resolved.site_id == 'investorshub':
-                                self._remember_listing_url(listing_key, fetched['url'])
-                            result = RuntimeResponse(
-                                200,
-                                fetched['url'],
-                                _filtered_headers(fetched["headers"]),
-                                body=fetched["text"],
-                                provenance=lease.provenance,
-                            )
-                        elif request.recipe_ref == "builtin:yahoo_latest_news@1":
-                            try:
-                                from email.utils import parsedate_to_datetime
+                        from .origin_listing import fetch, valid_market, yahoo_rows
 
-                                listing_date = fetched['headers'].get('date')
-                                observed_at = parsedate_to_datetime(listing_date) if listing_date else None
-                                rows, metadata = await yahoo_rows(page, fetched['text'], str(request.recipe_parameters['ticker']), request.recipe_parameters, observed_at=observed_at)
-                            except ValueError:
-                                rows, metadata = None, None
-                            result = RuntimeResponse(
-                                200,
-                                request.url,
-                                {},
-                                body="",
-                                recipe_result={
-                                    "rows": rows,
-                                    "metadata": {**metadata, "capture_method": "origin_fetch"},
-                                },
-                                provenance=lease.provenance,
-                            ) if rows is not None else None
-                        if result is not None:
+                        fetch_url = self._listing_urls.get(listing_key, request.url)
+                        command_timings['canonical_listing_direct'] = int(fetch_url != request.url)
+                        fetched = await fetch(
+                            page,
+                            fetch_url,
+                            budget_ms=max(1, min(8000, int((deadline - time.monotonic()) * 1000))),
+                            max_bytes=request.max_response_bytes,
+                        )
+                        if (
+                            fetched["status"] == 200
+                            and urlsplit(fetched['url']).netloc == urlsplit(request.url).netloc
+                            and (resolved.site_id in {'investorshub','investing'} or fetched['url'] == request.url)
+                            and not inspect_html(
+                                fetched["text"], fetched["url"], "", generic_extraction=False
+                            ).access_reason
+                        ):
+                            result = None
+                            if resolved.site_id in {"investorshub", "investing"} and valid_market(
+                                fetched["text"],
+                                fetched['url'],
+                                resolved.site_id,
+                                request.recipe_parameters.get("ticker"),
+                            ):
+                                if resolved.site_id == 'investorshub':
+                                    self._remember_listing_url(listing_key, fetched['url'])
+                                result = RuntimeResponse(
+                                    200,
+                                    fetched['url'],
+                                    _filtered_headers(fetched["headers"]),
+                                    body=fetched["text"],
+                                    provenance=lease.provenance,
+                                )
+                            elif request.recipe_ref == "builtin:yahoo_latest_news@1":
+                                try:
+                                    from email.utils import parsedate_to_datetime
+
+                                    listing_date = fetched['headers'].get('date')
+                                    observed_at = parsedate_to_datetime(listing_date) if listing_date else None
+                                    rows, metadata = await yahoo_rows(page, fetched['text'], str(request.recipe_parameters['ticker']), request.recipe_parameters, observed_at=observed_at)
+                                except ValueError:
+                                    rows, metadata = None, None
+                                result = RuntimeResponse(
+                                    200,
+                                    request.url,
+                                    {},
+                                    body="",
+                                    recipe_result={
+                                        "rows": rows,
+                                        "metadata": {**metadata, "capture_method": "origin_fetch"},
+                                    },
+                                    provenance=lease.provenance,
+                                ) if rows is not None else None
+                            if result is not None:
+                                from .fetch_anchors import FetchAnchor
+
+                                keep_anchor = self.fetch_anchors.put(
+                                    identity,
+                                    FetchAnchor(
+                                        lease,
+                                        page,
+                                        gate,
+                                        response,
+                                        identity.revision,
+                                        egress.egress_id,
+                                        anchor.created_at,
+                                    ),
+                                )
+                                return result
+                        # A real refusal or changed contract takes the normal navigation/recovery path.
+                        # Reusing an origin never means reusing its previous ticker result.
+                        anchor = None
+                    if native_investing and gate.root_target_id and request.purpose is not SitePurpose.CRAWLER:
+                        # Healthy listing capture does not need foreground ownership.
+                        # BODY and the challenge recovery flow retain native activation.
+                        await self._focus_maintenance_target(lease.browser_cdp, gate.root_target_id)
+                    if request.mode is AccessMode.BROWSER_FETCH and request.purpose is SitePurpose.BODY and not request.recipe_ref:
+                        parsed = urlsplit(request.url)
+                        await page.goto(f"{parsed.scheme}://{parsed.netloc}/",wait_until="commit",
+                            timeout=max(1,min(3000,int((deadline-time.monotonic())*1000))))
+                        fetched = await page.evaluate("""async ({url,budget,maxBytes}) => {
+                          const controller=new AbortController();
+                          const timer=setTimeout(()=>controller.abort(),budget);
+                          try {
+                            const r=await fetch(url,{credentials:'include',signal:controller.signal});
+                            const text=await r.text();
+                            if(new TextEncoder().encode(text).length>maxBytes)throw new Error('response_too_large');
+                            return {status:r.status,url:r.url,headers:Object.fromEntries(r.headers),text};
+                          } finally {clearTimeout(timer);}
+                        }""",{"url":request.url,"budget":max(1,int((deadline-time.monotonic())*1000)),
+                               "maxBytes":request.max_response_bytes})
+                        if gate.blocked or not await gate._allowed(fetched["url"]):
+                            return RuntimeResponse(0,request.url,{},redirect_url=fetched["url"],
+                                reason="cross_site_navigation",provenance=lease.provenance)
+                        return RuntimeResponse(fetched["status"],fetched["url"],_filtered_headers(fetched["headers"]),
+                            fetched["text"],provenance=lease.provenance)
+                    if request.recipe_ref == "builtin:yahoo_latest_news@1":
+                        if request.recipe_parameters.get('timestamp_only'):
+                            from doxagent.message_bus_v2.yahoo_sources import (
+                                capture_timestamp_rows,
+                                page_http_failure,
+                            )
+                            if not anchor or page.url != request.url:
+                                response = await page.goto(request.url,wait_until='commit',
+                                                           timeout=min(request.remaining_budget_ms,10000))
+                                if response is not None and response.status>=400:
+                                    raise page_http_failure(response.status,response.headers,phase='timestamp_navigation',url=page.url)
+                            html = await page.content()
+                            if _verification_document(html,page.url,200,{},resolved,request):
+                                return await recipe_capture([])
+                            rows, metadata = await capture_timestamp_rows(page,
+                                str(request.recipe_parameters['ticker']),
+                                request.recipe_parameters.get('pending_rows',[]),
+                                known_dates=request.recipe_parameters.get('known_dates',{}),
+                                probe_offset=request.recipe_parameters.get('probe_offset',0))
+                            result = await recipe_capture(rows,metadata)
+                            if result.recipe_result is not None and not retained:
+                                from .fetch_anchors import FetchAnchor
+                                keep_anchor = self.fetch_anchors.put(identity,FetchAnchor(lease,page,gate,
+                                    response,identity.revision,egress.egress_id,
+                                    anchor.created_at if anchor else time.monotonic()))
+                                result.final_url = request.url
+                            return result
+                        rows, metadata = await capture_latest_news(
+                            page,
+                            str(request.recipe_parameters["ticker"]),
+                            timeout_seconds=int(request.recipe_parameters.get("timeout_seconds", 20)),
+                            snippet_count=int(request.recipe_parameters.get("snippet_count", 20)),
+                            known_dates=request.recipe_parameters.get("known_dates", {}),
+                            pending_rows=request.recipe_parameters.get("pending_rows", []),
+                            probe_offset=request.recipe_parameters.get("probe_offset", 0),
+                            max_probes=int(request.recipe_parameters.get('max_probes',3)),
+                            allow_relative=request.recipe_parameters.get('allow_relative', True),
+                        )
+                        result = await recipe_capture(rows, metadata)
+                        if result.recipe_result is not None and not retained:
                             from .fetch_anchors import FetchAnchor
 
                             keep_anchor = self.fetch_anchors.put(
@@ -1646,466 +1733,399 @@ class SiteAccessRuntime:
                                     response,
                                     identity.revision,
                                     egress.egress_id,
-                                    anchor.created_at,
+                                    anchor.created_at if anchor else time.monotonic(),
                                 ),
                             )
-                            return result
-                    # A real refusal or changed contract takes the normal navigation/recovery path.
-                    # Reusing an origin never means reusing its previous ticker result.
-                    anchor = None
-                if native_investing and gate.root_target_id and request.purpose is not SitePurpose.CRAWLER:
-                    # Healthy listing capture does not need foreground ownership.
-                    # BODY and the challenge recovery flow retain native activation.
-                    await self._focus_maintenance_target(lease.browser_cdp, gate.root_target_id)
-                if request.mode is AccessMode.BROWSER_FETCH and request.purpose is SitePurpose.BODY and not request.recipe_ref:
-                    parsed = urlsplit(request.url)
-                    await page.goto(f"{parsed.scheme}://{parsed.netloc}/",wait_until="commit",
-                        timeout=max(1,min(3000,int((deadline-time.monotonic())*1000))))
-                    fetched = await page.evaluate("""async ({url,budget,maxBytes}) => {
-                      const controller=new AbortController();
-                      const timer=setTimeout(()=>controller.abort(),budget);
-                      try {
-                        const r=await fetch(url,{credentials:'include',signal:controller.signal});
-                        const text=await r.text();
-                        if(new TextEncoder().encode(text).length>maxBytes)throw new Error('response_too_large');
-                        return {status:r.status,url:r.url,headers:Object.fromEntries(r.headers),text};
-                      } finally {clearTimeout(timer);}
-                    }""",{"url":request.url,"budget":max(1,int((deadline-time.monotonic())*1000)),
-                           "maxBytes":request.max_response_bytes})
-                    if gate.blocked or not await gate._allowed(fetched["url"]):
-                        return RuntimeResponse(0,request.url,{},redirect_url=fetched["url"],
-                            reason="cross_site_navigation",provenance=lease.provenance)
-                    return RuntimeResponse(fetched["status"],fetched["url"],_filtered_headers(fetched["headers"]),
-                        fetched["text"],provenance=lease.provenance)
-                if request.recipe_ref == "builtin:yahoo_latest_news@1":
-                    if request.recipe_parameters.get('timestamp_only'):
-                        from doxagent.message_bus_v2.yahoo_sources import (
-                            capture_timestamp_rows,
-                            page_http_failure,
-                        )
-                        if not anchor or page.url != request.url:
-                            response = await page.goto(request.url,wait_until='commit',
-                                                       timeout=min(request.remaining_budget_ms,10000))
-                            if response is not None and response.status>=400:
-                                raise page_http_failure(response.status,response.headers,phase='timestamp_navigation',url=page.url)
-                        html = await page.content()
-                        if _verification_document(html,page.url,200,{},resolved,request):
-                            return await recipe_capture([])
-                        rows, metadata = await capture_timestamp_rows(page,
-                            str(request.recipe_parameters['ticker']),
-                            request.recipe_parameters.get('pending_rows',[]),
-                            known_dates=request.recipe_parameters.get('known_dates',{}),
-                            probe_offset=request.recipe_parameters.get('probe_offset',0))
-                        result = await recipe_capture(rows,metadata)
-                        if result.recipe_result is not None and not retained:
-                            from .fetch_anchors import FetchAnchor
-                            keep_anchor = self.fetch_anchors.put(identity,FetchAnchor(lease,page,gate,
-                                response,identity.revision,egress.egress_id,
-                                anchor.created_at if anchor else time.monotonic()))
-                            result.final_url = request.url
                         return result
-                    rows, metadata = await capture_latest_news(
-                        page,
-                        str(request.recipe_parameters["ticker"]),
-                        timeout_seconds=int(request.recipe_parameters.get("timeout_seconds", 20)),
-                        snippet_count=int(request.recipe_parameters.get("snippet_count", 20)),
-                        known_dates=request.recipe_parameters.get("known_dates", {}),
-                        pending_rows=request.recipe_parameters.get("pending_rows", []),
-                        probe_offset=request.recipe_parameters.get("probe_offset", 0),
-                        max_probes=int(request.recipe_parameters.get('max_probes',3)),
-                        allow_relative=request.recipe_parameters.get('allow_relative', True),
-                    )
-                    result = await recipe_capture(rows, metadata)
-                    if result.recipe_result is not None and not retained:
-                        from .fetch_anchors import FetchAnchor
-
-                        keep_anchor = self.fetch_anchors.put(
-                            identity,
-                            FetchAnchor(
-                                lease,
-                                page,
-                                gate,
-                                response,
-                                identity.revision,
-                                egress.egress_id,
-                                anchor.created_at if anchor else time.monotonic(),
-                            ),
+                    if request.recipe_ref == "builtin:reuters_search@1":
+                        rows = await capture_reuters_search(
+                            page,
+                            str(request.recipe_parameters["query"]),
+                            int(request.recipe_parameters.get("offset", 0)),
                         )
-                    return result
-                if request.recipe_ref == "builtin:reuters_search@1":
-                    rows = await capture_reuters_search(
-                        page,
-                        str(request.recipe_parameters["query"]),
-                        int(request.recipe_parameters.get("offset", 0)),
-                    )
-                    from doxagent.message_bus_v2.reuters_sources import mark_consumed_search
-                    mark_consumed_search(page,tracked_requests,command_timings)
-                    result=await recipe_capture(rows)
-                    if anchor_eligible and not retained and result.recipe_result is not None:
-                        from .fetch_anchors import FetchAnchor
-                        keep_anchor=self.fetch_anchors.put(identity,FetchAnchor(lease,page,gate,response,
-                            identity.revision,egress.egress_id,
-                            anchor.created_at if anchor else time.monotonic()),freeze=False,limit=1)
-                    return result
-                navigation_started = time.monotonic()
-                response = response if anchor and request.purpose is SitePurpose.CRAWLER else await page.goto(
-                    request.url,
-                    # These ad-heavy publishers can keep DOMContentLoaded pending
-                    # after the actual news document has arrived. Wait for the
-                    # content we consume instead, without aborting any resources.
-                    wait_until=(
-                        "commit"
-                        if resolved.site_id in {"investorshub", "investing", "reuters", "barrons"}
-                        or request.recipe_ref == "builtin:barrons_ticker@1"
-                        or resolved.body.ref == "builtin:bloomberg@1"
-                        else "domcontentloaded"
-                    ),
-                    timeout=min(request.remaining_budget_ms, 20_000),
-                )
-                _BROWSER_TIMINGS.get()["navigation_ms"] = int((time.monotonic()-navigation_started)*1000)
-                _BROWSER_TIMINGS.get()["fetch_anchor_reused"] = int(anchor is not None)
-                page._doxagent_challenge_status = response.status if response else 0
-                page._doxagent_challenge_headers = getattr(response, "headers", {})
-                if response is not None and response.status == 403 and not native_investing:
-                    # A suspected main-document denial is not a CAPTCHA verdict.
-                    # Capture before a native redirect can erase its visual scene.
-                    await self._capture_challenge_evidence(
-                        lease, page, gate, identity, resolved, request, "", phase="first",
-                    )
-                if gate.blocked:
-                    return RuntimeResponse(
-                        0,
+                        from doxagent.message_bus_v2.reuters_sources import mark_consumed_search
+                        mark_consumed_search(page,tracked_requests,command_timings)
+                        result=await recipe_capture(rows)
+                        if anchor_eligible and not retained and result.recipe_result is not None:
+                            from .fetch_anchors import FetchAnchor
+                            keep_anchor=self.fetch_anchors.put(identity,FetchAnchor(lease,page,gate,response,
+                                identity.revision,egress.egress_id,
+                                anchor.created_at if anchor else time.monotonic()),freeze=False,limit=1)
+                        return result
+                    navigation_started = time.monotonic()
+                    if request.purpose is SitePurpose.BODY:
+                        # A cancelled navigation must never rescue the anchor's old article.
+                        response = None
+                    response = response if anchor and request.purpose is SitePurpose.CRAWLER else await page.goto(
                         request.url,
-                        {},
-                        redirect_url=gate.blocked[0],
-                        reason="cross_site_navigation",
-                        provenance=lease.provenance,
-                    )
-                if (
-                    resolved.site_id in {"reuters", "investing", "barrons"}
-                    or request.recipe_ref == "builtin:barrons_ticker@1"
-                ) and not native_investing:
-                    # commit may precede the challenge document's DOM. Capture
-                    # a complete error document before classifying it.
-                    if response is not None and response.status in {401, 403}:
-                        await page.wait_for_load_state("domcontentloaded", timeout=8_000)
-                    response = await wait_for_native_document_redirect(page, response)
-                status = response.status if response is not None else 200
-                if resolved.site_id == 'investing' and status == 429:
-                    # A witnessed rate-limit response belongs to the existing
-                    # cooldown scheduler, not a 25s native-document grace wait
-                    # while this normal crawler owns scarce business slots.
-                    headers = await response.all_headers()
-                    return RuntimeResponse(429, response.url, headers,
-                        retry_after_seconds=_retry_after(headers.get('retry-after')),
-                        provenance=lease.provenance)
-                if (
-                    resolved.site_id == "investing"
-                    and lease.browser_cdp is not None
-                    and gate.root_target_id
-                ):
-                    from .investing_document import capture_document, capture_listing
-                    capture_options = dict(
-                        timeout=max(.001,min(30,deadline-time.monotonic()-2)),
-                        body_parameters=resolved.body.parameters,
-                        on_challenge=lambda html, url: self._capture_challenge_evidence(
-                            lease, page, gate, identity, resolved, request, html,
-                            phase="first", url=url,
+                        # These ad-heavy publishers can keep DOMContentLoaded pending
+                        # after the actual news document has arrived. Wait for the
+                        # content we consume instead, without aborting any resources.
+                        wait_until=(
+                            "commit"
+                            if request.purpose is SitePurpose.BODY or resolved.site_id in {"investorshub", "investing", "reuters", "barrons"}
+                            or request.recipe_ref == "builtin:barrons_ticker@1"
+                            or resolved.body.ref == "builtin:bloomberg@1"
+                            else "domcontentloaded"
                         ),
+                        timeout=min(request.remaining_budget_ms, 20_000),
                     )
-                    if request.purpose is SitePurpose.CRAWLER:
-                        native_document = await capture_listing(page,observed_response or response,
-                            lease.browser_cdp,gate.root_target_id,request.url,
-                            request.recipe_parameters.get('ticker'),max_bytes=request.max_response_bytes,
-                            **capture_options)
-                    else:
-                        native_document = await capture_document(lease.browser_cdp,gate.root_target_id,
-                                                                  request.url,**capture_options)
-                    if (
-                        observed_response is not None
-                        and 200 <= observed_response.status < 300
-                        and observed_response.url == native_document[1]
-                    ):
-                        # Only a witnessed same-frame navigation can replace a
-                        # bootstrap 403; a normal-looking DOM never invents 200.
-                        response = observed_response
-                        status = response.status
-                    if gate.blocked or urlsplit(native_document[1]).hostname not in {
-                        "investing.com", "www.investing.com", "in.investing.com", "uk.investing.com", "ca.investing.com", "ng.investing.com"
-                    }:
+                    _BROWSER_TIMINGS.get()["navigation_ms"] = int((time.monotonic()-navigation_started)*1000)
+                    _BROWSER_TIMINGS.get()["fetch_anchor_reused"] = int(anchor is not None)
+                    page._doxagent_challenge_status = response.status if response else 0
+                    page._doxagent_challenge_headers = getattr(response, "headers", {})
+                    if response is not None and response.status == 403 and not native_investing:
+                        # A suspected main-document denial is not a CAPTCHA verdict.
+                        # Capture before a native redirect can erase its visual scene.
+                        await self._capture_challenge_evidence(
+                            lease, page, gate, identity, resolved, request, "", phase="first",
+                        )
+                    if gate.blocked:
                         return RuntimeResponse(
-                            0, request.url, {}, redirect_url=native_document[1],
-                            reason="cross_site_navigation", provenance=lease.provenance,
-                        )
-                if request.purpose is SitePurpose.BODY and resolved.body.ref == "builtin:bloomberg@1":
-                    from .bloomberg_document import capture_document
-
-                    native_document = await capture_document(
-                        page, timeout=max(.001, min(15, deadline-time.monotonic()-2))
-                    )
-                    if (observed_response is not None
-                            and 200 <= observed_response.status < 300
-                            and observed_response.url == native_document[1]):
-                        response = observed_response
-                        status = response.status
-                headers = await response.all_headers() if response is not None else {}
-                if resolved.site_id == "reuters" and status == 200:
-                    await page.wait_for_function(
-                        r"""() => Boolean(
-                          [...document.querySelectorAll(
-                            '[data-testid="ArticleBody"], [itemprop="articleBody"], article')]
-                            .some(node => (node.textContent || '').trim().length > 200)
-                          || document.querySelector('iframe[src*="captcha-delivery.com"]')
-                          || /verify you are human|enable js|access is temporarily restricted/i
-                            .test(document.body?.innerText || '')
-                          || /(?:sign|log)\s*in\s+to\s+(?:continue|read)/i
-                            .test(document.body?.innerText || '')
-                        )""",
-                        polling=250,
-                        timeout=min(request.remaining_budget_ms, 12_000),
-                    )
-                initial_html = native_document[0] if native_document else await page.content()
-                if native_document and request.purpose.value == "CRAWLER":
-                    snapshot = inspect_html(
-                        initial_html, native_document[1], "", generic_extraction=False
-                    )
-                    if not snapshot.access_reason and snapshot.page_kind != "listing":
-                        from .investing_document import response_listing
-
-                        complete = await response_listing(
-                            response, native_document[1],
-                            str(request.recipe_parameters.get("ticker") or ""),
-                            timeout=max(.001, min(3, deadline - time.monotonic())),
-                            max_bytes=request.max_response_bytes,
-                        )
-                        if complete:
-                            logger.info(
-                                "investing completed-response listing proof operation=%s",
-                                request.operation_id,
-                            )
-                            native_document = (complete, native_document[1])
-                            initial_html = complete
-                initial_challenge = _verification_document(initial_html, page.url, status, headers, resolved, request)
-                if (
-                    not initial_challenge
-                    and status == 200
-                    and resolved.site_id in {"investorshub", "investing"}
-                    and native_document is None
-                ):
-                    path = urlsplit(request.url).path.rstrip("/")
-                    listing = (
-                        request.purpose.value == "CRAWLER"
-                        or (
-                            resolved.site_id == "investing"
-                            and path.startswith("/equities/")
-                            and path.endswith("-news")
-                        )
-                        or (
-                            resolved.site_id == "investorshub"
-                            and path.startswith("/stock-market/")
-                            and path.endswith("/news")
-                        )
-                    )
-                    if listing:
-                        if (resolved.site_id == "investorshub"
-                                and urlsplit(page.url).path.startswith('/secure/')):
-                            # A wrong exchange/symbol redirects here. Do not hold
-                            # a shared browser slot waiting for news on a form.
-                            raise _BrowserContentNotReady('investorshub_listing_redirected_to_registration')
-                        selector = (
-                            ".quote-news-item"
-                            if resolved.site_id == "investorshub"
-                            else '[data-test="article-item"]'
-                        )
-                    else:
-                        selector = (
-                            "#news-content, #articleBody, .news-body, .news-content, "
-                            ".entry-content, .news-details-post-02, "
-                            "article, [itemprop=articleBody], "
-                            'script[type="application/ld+json"]:has-text("articleBody")'
-                            if resolved.site_id == "investorshub"
-                            else '#article, [data-test="article-content"]'
-                        )
-                        if resolved.site_id == "investing" and urlsplit(
-                            request.url
-                        ).path.startswith("/news/pro/"):
-                            # Pro uses a different template. Capture its actual
-                            # document so quality/auth checks report a paywall,
-                            # not a misleading normal-template selector timeout.
-                            selector = "#articleTitle, #article-paywall"
-                    try:
-                        await page.locator(selector).first.wait_for(
-                            state=(
-                                "attached"
-                                if resolved.site_id == "investorshub"
-                                else "visible"
-                            ),
-                            timeout=min(request.remaining_budget_ms, 15_000),
-                        )
-                    except Exception as exc:
-                        if "timeout" not in type(exc).__name__.casefold():
-                            raise
-                        raise _BrowserContentNotReady("browser_content_not_ready") from exc
-                if (
-                    request.recipe_ref == "builtin:barrons_ticker@1"
-                    and not initial_challenge
-                    and status == 200
-                ):
-                    from doxagent.message_bus_v2.barrons_sources import capture_barrons_ticker_news
-
-                    html = await capture_barrons_ticker_news(
-                        page,
-                        request.url,
-                        timeout_seconds=max(0.001, min(12, deadline - time.monotonic())),
-                        **({"channel":request.recipe_parameters["channel"]}
-                           if "channel" in request.recipe_parameters else {}),
-                    )
-                    native_html = await page.content()
-                    if (
-                        inspect_html(
-                            native_html, page.url, "", generic_extraction=False
-                        ).access_reason
-                        != "challenge_required"
-                    ):
-                        from .fetch_anchors import FetchAnchor
-                        keep_anchor = anchor_eligible and self.fetch_anchors.put(identity,
-                            FetchAnchor(lease,page,gate,response,identity.revision,egress.egress_id,
-                                        anchor.created_at if anchor else time.monotonic()))
-                        return RuntimeResponse(
-                            int(status),
+                            0,
                             request.url,
-                            _filtered_headers({str(k).lower(): str(v) for k, v in headers.items()}),
-                            body=html,
+                            {},
+                            redirect_url=gate.blocked[0],
+                            reason="cross_site_navigation",
                             provenance=lease.provenance,
                         )
-                    initial_challenge = True
-                if request.recipe_parameters.get("expand") and not initial_challenge:
-                    await _expand_article(page)
-                wait_selector = request.recipe_parameters.get("wait_selector")
-                if isinstance(wait_selector, str) and wait_selector and not initial_challenge:
-                    await page.locator(wait_selector).first.wait_for(
-                        state="visible", timeout=min(request.remaining_budget_ms, 10_000)
-                    )
-                if (resolved.site_id == 'newsfile' and status == 202
-                        and observed_response is not None
-                        and observed_response.status == 200
-                        and observed_response.url == page.url):
-                    # AWS automatic verification navigates to a real 200 document.
-                    # Keep the initial 202 in request timings, report the observed
-                    # final response instead of carrying bootstrap headers forward.
-                    response = observed_response
-                    status = response.status
-                    headers = await response.all_headers()
-                capture_started = time.monotonic()
-                if (
-                    resolved.site_id == "barrons"
-                    and request.purpose in {SitePurpose.BODY, SitePurpose.PROBE}
-                    and urlsplit(request.url).path.startswith(("/articles/", "/press-release/"))
-                    and status == 200
-                    and not initial_challenge
-                ):
-                    from .barrons_document import capture_document
-                    html = await capture_document(page, timeout=max(.001,min(12,deadline-time.monotonic())))
-                else:
-                    html = native_document[0] if native_document else await page.content()
-                command_timings["body_capture_ms"] = int((time.monotonic()-capture_started)*1000)
-                if len(html.encode("utf-8")) > request.max_response_bytes:
-                    return RuntimeResponse(
-                        0,
-                        request.url,
-                        {},
-                        reason="response_too_large",
-                        provenance=lease.provenance,
-                    )
-                challenge = _verification_document(html, page.url, status, headers, resolved, request)
-                if challenge and request.recipe_parameters.get("_recovery_probe"):
-                    html = await self._wait_automatic_document(lease, page, gate, resolved, html, deadline)
-                    if not _verification_document(html, page.url, status, headers, resolved, request):
-                        return RuntimeResponse(0, page.url, {}, body=html, provenance=lease.provenance,
-                                               reason="observed_document_after_verification")
-                if challenge:
-                    page._doxagent_challenge_html = html
-                    page._doxagent_challenge_status = status
-                    page._doxagent_challenge_headers = headers
-                    if request.recipe_parameters.get("_maintenance_canary"):
-                        await self._capture_challenge_evidence(
-                            lease, page, gate, identity, resolved, request, html,
-                            phase="confirmed", url=page.url,
-                        )
-                elif (
-                    getattr(page, "_doxagent_evidence_first", False) and 200 <= status < 300
-                    and inspect_html(html, page.url, "", generic_extraction=False).page_kind
-                    in {"listing", "article", "quote"}
-                ):
-                    await self._capture_challenge_evidence(
-                        lease, page, gate, identity, resolved, request,
-                        html, phase="cleared", url=page.url,
-                    )
-                token = (
-                    uuid4().hex
-                    if (challenge and not request.recipe_parameters.get("_public_ephemeral") and (not request.recipe_parameters.get("_maintenance_canary")
-                                       or request.recipe_parameters.get("_retain_recovery_probe")))
-                    else None
-                )
-                if token is not None:
-                    token = await self._retain_challenge(
-                        lease, page, gate, identity, resolved, request
-                    )
-                    retained = True
-                if (
-                    anchor_eligible
-                    and not retained
-                    and status == 200
-                    and resolved.site_id in {"investorshub", "investing"}
-                ):
-                    from .origin_listing import valid_market
-
-                    if valid_market(
-                        html,
-                        native_document[1] if native_document else page.url,
-                        resolved.site_id,
-                        request.recipe_parameters.get("ticker"),
+                    if (
+                        resolved.site_id in {"reuters", "investing", "barrons"}
+                        or request.recipe_ref == "builtin:barrons_ticker@1"
+                    ) and not native_investing:
+                        # commit may precede the challenge document's DOM. Capture
+                        # a complete error document before classifying it.
+                        if response is not None and response.status in {401, 403}:
+                            await page.wait_for_load_state("domcontentloaded", timeout=8_000)
+                        response = await wait_for_native_document_redirect(page, response)
+                    status = response.status if response is not None else 200
+                    if resolved.site_id == 'investing' and status == 429:
+                        # A witnessed rate-limit response belongs to the existing
+                        # cooldown scheduler, not a 25s native-document grace wait
+                        # while this normal crawler owns scarce business slots.
+                        headers = await response.all_headers()
+                        return RuntimeResponse(429, response.url, headers,
+                            retry_after_seconds=_retry_after(headers.get('retry-after')),
+                            provenance=lease.provenance)
+                    if (
+                        resolved.site_id == "investing"
+                        and lease.browser_cdp is not None
+                        and gate.root_target_id
                     ):
-                        if resolved.site_id == 'investorshub':
-                            self._remember_listing_url(listing_key, native_document[1] if native_document else page.url)
-                        from .fetch_anchors import FetchAnchor
-
-                        keep_anchor = self.fetch_anchors.put(
-                            identity,
-                            FetchAnchor(
-                                lease,
-                                page,
-                                gate,
-                                response,
-                                identity.revision,
-                                egress.egress_id,
-                                anchor.created_at if anchor else time.monotonic(),
+                        from .investing_document import capture_document, capture_listing
+                        capture_options = dict(
+                            timeout=max(.001,min(30,deadline-time.monotonic()-2)),
+                            body_parameters=resolved.body.parameters,
+                            on_challenge=lambda html, url: self._capture_challenge_evidence(
+                                lease, page, gate, identity, resolved, request, html,
+                                phase="first", url=url,
                             ),
                         )
-                if body_anchor and not retained and status == 200 and not challenge:
-                    normal = inspect_html(html, page.url, "", strategy_ref=resolved.body.ref,
-                                          strategy_parameters=dict(resolved.body.parameters), generic_extraction=False)
-                    if normal.page_kind == "article" and not normal.access_reason:
-                        from .fetch_anchors import FetchAnchor
-                        keep_anchor = self.fetch_anchors.put(identity,
-                            FetchAnchor(lease, page, gate, response, identity.revision,
-                                        egress.egress_id, time.monotonic(), purpose="BODY"),
-                            freeze=True, limit=1)
-                return RuntimeResponse(
-                    int(status),
-                    native_document[1] if native_document else page.url,
-                    _filtered_headers({str(k).lower(): str(v) for k, v in headers.items()}),
-                    body=html,
-                    provenance=lease.provenance,
-                    challenge_token=token,
-                    challenge_target_id=getattr(
-                        page, "_doxagent_original_target_id", gate.root_target_id
+                        if request.purpose is SitePurpose.CRAWLER:
+                            native_document = await capture_listing(page,observed_response or response,
+                                lease.browser_cdp,gate.root_target_id,request.url,
+                                request.recipe_parameters.get('ticker'),max_bytes=request.max_response_bytes,
+                                **capture_options)
+                        else:
+                            native_document = await capture_document(lease.browser_cdp,gate.root_target_id,
+                                                                      request.url,**capture_options)
+                        if (
+                            observed_response is not None
+                            and 200 <= observed_response.status < 300
+                            and observed_response.url == native_document[1]
+                        ):
+                            # Only a witnessed same-frame navigation can replace a
+                            # bootstrap 403; a normal-looking DOM never invents 200.
+                            response = observed_response
+                            status = response.status
+                        if gate.blocked or urlsplit(native_document[1]).hostname not in {
+                            "investing.com", "www.investing.com", "in.investing.com", "uk.investing.com", "ca.investing.com", "ng.investing.com"
+                        }:
+                            return RuntimeResponse(
+                                0, request.url, {}, redirect_url=native_document[1],
+                                reason="cross_site_navigation", provenance=lease.provenance,
+                            )
+                    if request.purpose is SitePurpose.BODY and resolved.body.ref == "builtin:bloomberg@1":
+                        from .bloomberg_document import capture_document
+
+                        native_document = await capture_document(
+                            page, timeout=max(.001, min(15, deadline-time.monotonic()-2))
+                        )
+                        if (observed_response is not None
+                                and 200 <= observed_response.status < 300
+                                and observed_response.url == native_document[1]):
+                            response = observed_response
+                            status = response.status
+                    headers = await response.all_headers() if response is not None else {}
+                    if resolved.site_id == "reuters" and status == 200:
+                        await page.wait_for_function(
+                            r"""() => Boolean(
+                              [...document.querySelectorAll(
+                                '[data-testid="ArticleBody"], [itemprop="articleBody"], article')]
+                                .some(node => (node.textContent || '').trim().length > 200)
+                              || document.querySelector('iframe[src*="captcha-delivery.com"]')
+                              || /verify you are human|enable js|access is temporarily restricted/i
+                                .test(document.body?.innerText || '')
+                              || /(?:sign|log)\s*in\s+to\s+(?:continue|read)/i
+                                .test(document.body?.innerText || '')
+                            )""",
+                            polling=250,
+                            timeout=min(request.remaining_budget_ms, 12_000),
+                        )
+                    initial_html = native_document[0] if native_document else await page.content()
+                    if native_document and request.purpose.value == "CRAWLER":
+                        snapshot = inspect_html(
+                            initial_html, native_document[1], "", generic_extraction=False
+                        )
+                        if not snapshot.access_reason and snapshot.page_kind != "listing":
+                            from .investing_document import response_listing
+
+                            complete = await response_listing(
+                                response, native_document[1],
+                                str(request.recipe_parameters.get("ticker") or ""),
+                                timeout=max(.001, min(3, deadline - time.monotonic())),
+                                max_bytes=request.max_response_bytes,
+                            )
+                            if complete:
+                                logger.info(
+                                    "investing completed-response listing proof operation=%s",
+                                    request.operation_id,
+                                )
+                                native_document = (complete, native_document[1])
+                                initial_html = complete
+                    body_ready = False
+                    if request.purpose is SitePurpose.BODY and not native_document and not request.recipe_parameters.get('expand'):
+                        initial_html, response = await self._body_ready_document(
+                            page, response, lambda: observed_response, resolved, request, deadline)
+                        if gate.blocked:
+                            return RuntimeResponse(0,request.url,{},redirect_url=gate.blocked[0],
+                                reason='cross_site_navigation',provenance=lease.provenance)
+                        if response is not None:
+                            status = response.status
+                            headers = await response.all_headers()
+                        from .verification import validate_capture
+                        body_ready = len(initial_html.encode("utf-8")) <= request.max_response_bytes and status == 200 and validate_capture(RuntimeResponse(status,page.url,{},body=initial_html),resolved).body in {'FULL','SHORT_FULL'}
+                    initial_challenge = _verification_document(initial_html, page.url, status, headers, resolved, request)
+                    if (
+                        not initial_challenge
+                        and status == 200
+                        and resolved.site_id in {"investorshub", "investing"}
+                        and native_document is None
+                    ):
+                        path = urlsplit(request.url).path.rstrip("/")
+                        listing = (
+                            request.purpose.value == "CRAWLER"
+                            or (
+                                resolved.site_id == "investing"
+                                and path.startswith("/equities/")
+                                and path.endswith("-news")
+                            )
+                            or (
+                                resolved.site_id == "investorshub"
+                                and path.startswith("/stock-market/")
+                                and path.endswith("/news")
+                            )
+                        )
+                        if listing:
+                            if (resolved.site_id == "investorshub"
+                                    and urlsplit(page.url).path.startswith('/secure/')):
+                                # A wrong exchange/symbol redirects here. Do not hold
+                                # a shared browser slot waiting for news on a form.
+                                raise _BrowserContentNotReady('investorshub_listing_redirected_to_registration')
+                            selector = (
+                                ".quote-news-item"
+                                if resolved.site_id == "investorshub"
+                                else '[data-test="article-item"]'
+                            )
+                        else:
+                            selector = (
+                                "#news-content, #articleBody, .news-body, .news-content, "
+                                ".entry-content, .news-details-post-02, "
+                                "article, [itemprop=articleBody], "
+                                'script[type="application/ld+json"]:has-text("articleBody")'
+                                if resolved.site_id == "investorshub"
+                                else '#article, [data-test="article-content"]'
+                            )
+                            if resolved.site_id == "investing" and urlsplit(
+                                request.url
+                            ).path.startswith("/news/pro/"):
+                                # Pro uses a different template. Capture its actual
+                                # document so quality/auth checks report a paywall,
+                                # not a misleading normal-template selector timeout.
+                                selector = "#articleTitle, #article-paywall"
+                        try:
+                            await page.locator(selector).first.wait_for(
+                                state=(
+                                    "attached"
+                                    if resolved.site_id == "investorshub"
+                                    else "visible"
+                                ),
+                                timeout=min(request.remaining_budget_ms, 15_000),
+                            )
+                        except Exception as exc:
+                            if "timeout" not in type(exc).__name__.casefold():
+                                raise
+                            raise _BrowserContentNotReady("browser_content_not_ready") from exc
+                    if (
+                        request.recipe_ref == "builtin:barrons_ticker@1"
+                        and not initial_challenge
+                        and status == 200
+                    ):
+                        from doxagent.message_bus_v2.barrons_sources import capture_barrons_ticker_news
+
+                        html = await capture_barrons_ticker_news(
+                            page,
+                            request.url,
+                            timeout_seconds=max(0.001, min(12, deadline - time.monotonic())),
+                            **({"channel":request.recipe_parameters["channel"]}
+                               if "channel" in request.recipe_parameters else {}),
+                        )
+                        native_html = await page.content()
+                        if (
+                            inspect_html(
+                                native_html, page.url, "", generic_extraction=False
+                            ).access_reason
+                            != "challenge_required"
+                        ):
+                            from .fetch_anchors import FetchAnchor
+                            keep_anchor = anchor_eligible and self.fetch_anchors.put(identity,
+                                FetchAnchor(lease,page,gate,response,identity.revision,egress.egress_id,
+                                            anchor.created_at if anchor else time.monotonic()))
+                            return RuntimeResponse(
+                                int(status),
+                                request.url,
+                                _filtered_headers({str(k).lower(): str(v) for k, v in headers.items()}),
+                                body=html,
+                                provenance=lease.provenance,
+                            )
+                        initial_challenge = True
+                    if request.recipe_parameters.get("expand") and not initial_challenge:
+                        await _expand_article(page)
+                    wait_selector = request.recipe_parameters.get("wait_selector")
+                    if isinstance(wait_selector, str) and wait_selector and not initial_challenge and not body_ready:
+                        await page.locator(wait_selector).first.wait_for(
+                            state="visible", timeout=min(request.remaining_budget_ms, 10_000)
+                        )
+                    if (resolved.site_id == 'newsfile' and status == 202
+                            and observed_response is not None
+                            and observed_response.status == 200
+                            and observed_response.url == page.url):
+                        # AWS automatic verification navigates to a real 200 document.
+                        # Keep the initial 202 in request timings, report the observed
+                        # final response instead of carrying bootstrap headers forward.
+                        response = observed_response
+                        status = response.status
+                        headers = await response.all_headers()
+                    capture_started = time.monotonic()
+                    if (
+                        resolved.site_id == "barrons"
+                        and request.purpose in {SitePurpose.BODY, SitePurpose.PROBE}
+                        and urlsplit(request.url).path.startswith(("/articles/", "/press-release/"))
+                        and status == 200
+                        and not initial_challenge
+                    ):
+                        from .barrons_document import capture_document
+                        html = await capture_document(page, timeout=max(.001,min(12,deadline-time.monotonic())))
+                    else:
+                        html = native_document[0] if native_document else await page.content()
+                    command_timings["body_capture_ms"] = int((time.monotonic()-capture_started)*1000)
+                    if len(html.encode("utf-8")) > request.max_response_bytes:
+                        return RuntimeResponse(
+                            0,
+                            request.url,
+                            {},
+                            reason="response_too_large",
+                            provenance=lease.provenance,
+                        )
+                    challenge = _verification_document(html, page.url, status, headers, resolved, request)
+                    if challenge and request.recipe_parameters.get("_recovery_probe"):
+                        html = await self._wait_automatic_document(lease, page, gate, resolved, html, deadline)
+                        if not _verification_document(html, page.url, status, headers, resolved, request):
+                            return RuntimeResponse(0, page.url, {}, body=html, provenance=lease.provenance,
+                                                   reason="observed_document_after_verification")
+                    if challenge:
+                        page._doxagent_challenge_html = html
+                        page._doxagent_challenge_status = status
+                        page._doxagent_challenge_headers = headers
+                        if request.recipe_parameters.get("_maintenance_canary"):
+                            await self._capture_challenge_evidence(
+                                lease, page, gate, identity, resolved, request, html,
+                                phase="confirmed", url=page.url,
+                            )
+                    elif (
+                        getattr(page, "_doxagent_evidence_first", False) and 200 <= status < 300
+                        and inspect_html(html, page.url, "", generic_extraction=False).page_kind
+                        in {"listing", "article", "quote"}
+                    ):
+                        await self._capture_challenge_evidence(
+                            lease, page, gate, identity, resolved, request,
+                            html, phase="cleared", url=page.url,
+                        )
+                    token = (
+                        uuid4().hex
+                        if (challenge and not request.recipe_parameters.get("_public_ephemeral") and (not request.recipe_parameters.get("_maintenance_canary")
+                                           or request.recipe_parameters.get("_retain_recovery_probe")))
+                        else None
                     )
-                    if challenge
-                    else None,
-                    recovery_id=getattr(page, "_doxagent_recovery_id", None),
-                    assessment=getattr(page, "_doxagent_assessment", None),
-                )
+                    if token is not None:
+                        token = await self._retain_challenge(
+                            lease, page, gate, identity, resolved, request
+                        )
+                        retained = True
+                    if (
+                        anchor_eligible
+                        and not retained
+                        and status == 200
+                        and resolved.site_id in {"investorshub", "investing"}
+                    ):
+                        from .origin_listing import valid_market
+
+                        if valid_market(
+                            html,
+                            native_document[1] if native_document else page.url,
+                            resolved.site_id,
+                            request.recipe_parameters.get("ticker"),
+                        ):
+                            if resolved.site_id == 'investorshub':
+                                self._remember_listing_url(listing_key, native_document[1] if native_document else page.url)
+                            from .fetch_anchors import FetchAnchor
+
+                            keep_anchor = self.fetch_anchors.put(
+                                identity,
+                                FetchAnchor(
+                                    lease,
+                                    page,
+                                    gate,
+                                    response,
+                                    identity.revision,
+                                    egress.egress_id,
+                                    anchor.created_at if anchor else time.monotonic(),
+                                ),
+                            )
+                    if body_anchor and not retained and status == 200 and not challenge:
+                        normal = inspect_html(html, page.url, "", strategy_ref=resolved.body.ref,
+                                              strategy_parameters=dict(resolved.body.parameters), generic_extraction=False)
+                        if normal.page_kind == "article" and not normal.access_reason:
+                            from .fetch_anchors import FetchAnchor
+                            keep_anchor = self.fetch_anchors.put(identity,
+                                FetchAnchor(lease, page, gate, response, identity.revision,
+                                            egress.egress_id, time.monotonic(), purpose="BODY"),
+                                freeze=True, limit=min(4, identity.access.max_concurrency))
+                    return RuntimeResponse(
+                        int(status),
+                        native_document[1] if native_document else page.url,
+                        _filtered_headers({str(k).lower(): str(v) for k, v in headers.items()}),
+                        body=html,
+                        provenance=lease.provenance,
+                        challenge_token=token,
+                        challenge_target_id=getattr(
+                            page, "_doxagent_original_target_id", gate.root_target_id
+                        )
+                        if challenge
+                        else None,
+                        recovery_id=getattr(page, "_doxagent_recovery_id", None),
+                        assessment=getattr(page, "_doxagent_assessment", None),
+                    )
             except Exception as exc:
                 native_failure = getattr(exc, "native_search_failure", None)
                 if native_failure:
@@ -2124,7 +2144,7 @@ class SiteAccessRuntime:
                     html = getattr(exc, "response_body", "")
                     if not html:
                         try:
-                            async with asyncio.timeout(3):
+                            async with asyncio.timeout(1):
                                 html = await page.content()
                         except Exception:
                             html = ""
@@ -2146,6 +2166,7 @@ class SiteAccessRuntime:
                         request.purpose.value == "BODY"
                         and type(exc).__name__ == "TimeoutError"
                         and response is not None
+                        and not gate.blocked
                         and 200 <= response.status < 300
                         and inspection
                         and inspection.page_kind == "article"
@@ -2230,12 +2251,40 @@ class SiteAccessRuntime:
             command_timings["page_release_ms"] = int((time.monotonic()-release_started)*1000)
             command_timings["body_page_retained"] = int(bool(body_anchor and keep_anchor))
 
+    async def _body_ready_document(self, page, response, observed, resolved, request, deadline):
+        """Inspect only the new committed main document; no global lifecycle barrier."""
+        from .verification import validate_capture
+        previous = None
+        html = ""
+        while time.monotonic() < deadline:
+            latest = observed()
+            if latest is not None and latest.url == page.url:
+                response = latest
+            html = await page.content()
+            if len(html.encode('utf-8')) > getattr(request,'max_response_bytes',8_000_000):
+                return html,response
+            if html != previous:
+                previous = html
+                info = inspect_html(html, page.url, '', generic_extraction=False)
+                if info.access_reason not in {None, 'render_required'}:
+                    return html, response
+                if response is not None and 200 <= response.status < 300:
+                    capture = RuntimeResponse(response.status, page.url, {}, body=html)
+                    if validate_capture(capture, resolved).body in {'FULL','SHORT_FULL'}:
+                        return html, response
+                if info.access_reason != 'render_required':
+                    selector = request.recipe_parameters.get('wait_selector')
+                    if not selector or await page.locator(selector).count():
+                        return html, response
+            await asyncio.sleep(min(.25, max(0,deadline-time.monotonic())))
+        return html, response
+
     async def _wait_automatic_document(self, lease, page, gate, resolved, html, deadline):
         from .challenge_detection import assess
 
         # Leave time for frame assessment, durable ownership ACKs and the IPC
         # response. Consuming the whole parent budget discards a real new scene.
-        end = min(deadline - 15, time.monotonic() + resolved.challenge.automatic_wait_seconds)
+        end = min(deadline, time.monotonic() + resolved.challenge.automatic_wait_seconds)
         if lease.browser_cdp is not None and time.monotonic() < end:
             await self._focus_maintenance_target(lease.browser_cdp, gate.root_target_id)
         while time.monotonic() < end:
@@ -2260,7 +2309,7 @@ class SiteAccessRuntime:
                             await lease.browser_cdp.send("Target.detachFromTarget", {"sessionId": session_id})
                     except Exception:
                         pass
-            if inspect_html(html, page.url, "", generic_extraction=False).access_reason != "challenge_required":
+            if inspect_html(html, page.url, "", generic_extraction=False).access_reason not in {"challenge_required","render_required"}:
                 break
         return html
 
@@ -2476,7 +2525,7 @@ class SiteAccessRuntime:
         store = GovernanceRepository(self.repository)
         token, maintained = retained_entry(self._maintenance_pages, identity.identity_id, recovery.original_instance_id,
             recovery.original_target_id, (await registry_io(retained_token, store, recovery)))
-        target = store.get_target(recovery.original_allocation_id or '')
+        target = (await registry_io(store.get_target, recovery.original_allocation_id or ''))
         if maintained and target:
             maintained.page._doxagent_owner_ref = target.owner_ref
         await self.close_login(token)

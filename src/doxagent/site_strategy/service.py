@@ -114,8 +114,8 @@ class ProfileUseCoordinator:
         self.repository = repository
         self._condition = asyncio.Condition()
         self._profile_conditions = {}
-        self._active: dict[str, int] = {}
-        self._browser_active: dict[str, int] = {}
+        self._active: dict([str, int]) = {}
+        self._browser_active: dict([str, int]) = {}
         self._exclusive: set[str] = set()
         self._maintenance_profile: str | None = None
         self._challenge_profiles: set[str] = set()
@@ -181,10 +181,10 @@ class ProfileUseCoordinator:
                     profile.profile_id in external_profiles
                     and profile.challenge_url
                     and profile.maintenance_session_id
-                    and not any(
+                    and not any([
                         r.identity_id == profile.challenge_identity_id and r.phase != "RESOLVED"
                         for r in (await registry_io(store.list_recoveries))
-                    )
+                    ])
                     and profile.operational_state
                     in {
                         ProfileOperationalState.MAINTENANCE,
@@ -215,10 +215,10 @@ class ProfileUseCoordinator:
                     }
                     and profile.maintenance_session_id
                     and self._maintenance_profile is None
-                    and not any(
+                    and not any([
                         r.identity_id == profile.challenge_identity_id and r.phase != "RESOLVED"
                         for r in (await registry_io(store.list_recoveries))
-                    )
+                    ])
                 ):
                     self._maintenance_profile = profile.profile_id
                     if (
@@ -616,7 +616,7 @@ class ProfileUseCoordinator:
 
             store = GovernanceRepository(self.repository)
             session = next(
-                (s for s in (await registry_io(store.list_sessions)) if s.control_token == session_id), None
+                iter([s for s in (await registry_io(store.list_sessions)) if s.control_token == session_id]), None
             )
             recovery = (await registry_io(store.get_recovery, session.identity_id)) if session else None
             if recovery and recovery.phase != "RESOLVED":
@@ -658,19 +658,19 @@ class ProfileUseCoordinator:
 
             store = GovernanceRepository(self.repository)
             task = next(
-                (
+                iter([
                     t
                     for t in (await registry_io(store.list_challenges))
-                    if (identity := self.repository.get_identity(t.identity_id))
+                    if (identity := (await registry_io(self.repository.get_identity, t.identity_id)))
                     and identity.profile_id == profile_id
                     and t.state != "TARGET_LOST"
-                ),
+                ]),
                 None,
             )
             recovery = (await registry_io(store.get_recovery, task.identity_id)) if task else None
             if task and not (recovery and recovery.phase != "RESOLVED"):
                 retained = next(
-                    (s for s in (await registry_io(store.list_sessions)) if s.task_id == task.task_id), None
+                    iter([s for s in (await registry_io(store.list_sessions)) if s.task_id == task.task_id]), None
                 )
                 current = (await registry_io(self.repository.get_profile, profile_id))
                 (await registry_io(self.repository.save_profile,
@@ -751,11 +751,11 @@ class SiteStrategyService:
             supervisor_socket=supervisor_socket,
             controller_id=controller_id,
         )
-        self._inflight: dict[str, asyncio.Task[AccessResult]] = {}
+        self._inflight: dict([str, asyncio.Task[AccessResult]]) = {}
         if hasattr(self.runtime, "workers"):
             self.budgets.joint.pending_physical = lambda: (
                 len(self.runtime.workers.pending_targets) + int(self.runtime.public_execution.cleanup_pending))
-        self._inflight_started: dict[str, tuple[float, float]] = {}
+        self._inflight_started: dict([str, tuple[float, float]]) = {}
         self._cache: OrderedDict[str, tuple[float, int, AccessResult]] = OrderedDict()
         self._cache_bytes = 0
         self._cache_lock = asyncio.Lock()
@@ -775,9 +775,29 @@ class SiteStrategyService:
 
         self.recovery = BrowserRecoveryCoordinator(self)
 
+    async def _analyze(self, operation, *args, **kwargs):
+        if not hasattr(self, '_analysis_slots'):
+            self._analysis_slots = asyncio.Semaphore(8)
+        async with self._analysis_slots:
+            work = asyncio.create_task(asyncio.to_thread(operation, *args, **kwargs))
+            try:
+                return await asyncio.shield(work)
+            except asyncio.CancelledError:
+                while not work.done():
+                    try:
+                        await asyncio.shield(work)
+                    except asyncio.CancelledError:
+                        continue
+                    except Exception:
+                        break
+                await asyncio.gather(work,return_exceptions=True)
+                raise
+
     async def start(self) -> None:
         """Acquire the single-owner profile lock and start the browser driver."""
         from .investing_standby import migrate_legacy_runtime
+        from doxagent.message_bus_v2.execution_capacity import configure_loop
+        configure_loop()
         await registry_io(migrate_legacy_runtime, self.repository)
         self.recovery.datadome_solver.normalize_legacy_jobs()
         await self.runtime.browser_runtimes.start()
@@ -923,7 +943,7 @@ class SiteStrategyService:
             return True
         return self.runtime.browser_pool.driver_ready and not self.access_diagnostics()["stalled"]
 
-    def access_diagnostics(self) -> dict[str, object]:
+    def access_diagnostics(self) -> dict([str, object]):
         now = time.monotonic()
         operations = []
         for key, task in tuple(self._inflight.items()):
@@ -1054,10 +1074,10 @@ class SiteStrategyService:
                 # must not cold-start otherwise unused source identities.
                 external = self.runtime.browser_runtimes.external
                 if external is not None and not hasattr(self.runtime, "workers"):
-                    external.rotation_paused = any(
+                    external.rotation_paused = any([
                         profile.maintenance_session_id
-                        for profile in self.repository.list_profiles()
-                    )
+                        for profile in (await registry_io(self.repository.list_profiles))
+                    ])
                 from doxagent.source_maintenance.runtime_signals import observe
 
                 observe(self, driver_before, external.diagnostics() if driver_before else None)
@@ -1097,7 +1117,7 @@ class SiteStrategyService:
             except Exception:
                 logger.exception("egress maintenance probe failed: %s", egress.egress_id)
 
-        await asyncio.gather(*(check_egress(e) for e in self.repository.list_egresses()))
+        await asyncio.gather(*[check_egress(e) for e in (await registry_io(self.repository.list_egresses))])
         # Real business requests perform half-open access; no cold scope canaries.
 
     def _recovery_probe_url(self, spec: SiteStrategySpec) -> str | None:
@@ -1305,7 +1325,7 @@ class SiteStrategyService:
         if spec.crawler and not spec.crawler.ref.startswith(("crawler:", "builtin:")):
             raise ValueError("crawler ref must use crawler:<id> or builtin:<recipe>@<version>")
         if spec.crawler and spec.crawler.ref.startswith("builtin:"):
-            schemas: dict[str, set[str]] = {
+            schemas: dict([str, set[str]]) = {
                 "builtin:yahoo_page@1": set(),
                 "builtin:reuters_search@1": set(),
                 "builtin:barrons_ticker@1": set(),
@@ -1367,7 +1387,7 @@ class SiteStrategyService:
             actor=actor,
             enabled=enabled,
         )
-        self.repository.append_event(
+        self._submit_event(
             AccessEvent(
                 operation_id=f"strategy:{stored.site_id}:{stored.revision}",
                 site_id=stored.site_id,
@@ -1532,8 +1552,8 @@ class SiteStrategyService:
                     response=await self.runtime.execute(request.model_copy(update={"remaining_budget_ms":int(remaining*1000)}),
                         resolved,combination,None,egress)
                 # HTTP owns transport/status, not a second full body extraction.
-                category,reason=classify_response(RuntimeResponse(response.status_code,response.final_url,
-                    response.headers,reason=response.reason))
+                category,reason=(await self._analyze(classify_response, RuntimeResponse(response.status_code,response.final_url,
+                    response.headers,reason=response.reason)))
                 if response.status_code<=0:
                     category,reason=FailureCategory.TRANSIENT_TRANSPORT,response.reason or 'http_no_response'
             except Exception as exc:
@@ -1878,7 +1898,7 @@ class SiteStrategyService:
         purpose: SitePurpose,
         mode: AccessMode = AccessMode.BROWSER,
         excluded: set[str] | None = None,
-    ) -> list[dict[str, object]]:
+    ) -> list[dict([str, object])]:
         """Read-only explanation of the real purpose/health/resource selection."""
         combinations = (await registry_io(self._purpose_combinations, resolved, purpose))
         state, ready, _ = await self.health.candidates(
@@ -2033,13 +2053,13 @@ class SiteStrategyService:
                         if value[0]:
                             affinity = hashlib.sha256(repr(value).encode()).hexdigest()[:24]
                     async with self.budgets.joint.route_members(resolved.runtime_key, members,
-                            affinity_key=affinity, affinity_members=scope_active_identity_ids(scope, self.repository.get_runtime(resolved.runtime_key))) as selected:
+                            affinity_key=affinity, affinity_members=scope_active_identity_ids(scope, (await registry_io(self.repository.get_runtime, resolved.runtime_key)))) as selected:
                         result = await self._execute_uncached_selected(request, resolved=resolved,
                                                                        preferred_identity=selected)
                         return result.model_copy(update={"stage_timings": {**result.stage_timings,
                             "routing_balanced": 1, "routing_members": len(members),
                             "routing_affinity_enabled": int(affinity is not None),
-                            "routing_member_index": scope_active_identity_ids(scope, self.repository.get_runtime(resolved.runtime_key)).index(selected),
+                            "routing_member_index": scope_active_identity_ids(scope, (await registry_io(self.repository.get_runtime, resolved.runtime_key))).index(selected),
                             "routing_selected_member": int(selected == scope.fallback_identity_id)}})
         return await self._execute_uncached_selected(request, resolved=resolved)
 
@@ -2432,8 +2452,8 @@ class SiteStrategyService:
                 deferred_result = self._result(
                     request,
                     resolved,
-                    AccessDisposition.BUDGET_DEFERRED,
-                    category=FailureCategory.BUDGET_DEFERRED,
+                    AccessDisposition.SERVICE_UNAVAILABLE if attempting else AccessDisposition.BUDGET_DEFERRED,
+                    category=FailureCategory.TRANSIENT_TRANSPORT if attempting else FailureCategory.BUDGET_DEFERRED,
                     reason="browser_attempt_timeout" if attempting else "body_admission_pending" if isinstance(admission_error, AdmissionDeferred) else "site_queue_timeout",
                     attempts=attempts,
                     retry_not_before=utc_now()+timedelta(seconds=admission_error.retry_seconds if isinstance(admission_error, AdmissionDeferred) else 1) if not attempting else None,
@@ -2797,7 +2817,7 @@ class SiteStrategyService:
                 response = await self.runtime.execute(
                     attempt_request, resolved, combination, profile, egress
                 )
-                category, reason = classify_response(response)
+                category, reason = (await self._analyze(classify_response, response))
                 scope_id = resolved.match_evidence.get("scope_id")
                 if (
                     category is None
@@ -2812,7 +2832,7 @@ class SiteStrategyService:
                     scope = (await registry_io(GovernanceRepository(self.repository).get_scope, str(scope_id)))
                     if request.purpose is SitePurpose.CRAWLER and scope and scope.source_id:
                         try:
-                            ready = validate_crawler_capture(scope.source_id, response, request)
+                            ready = (await self._analyze(validate_crawler_capture, scope.source_id, response, request))
                         except Exception:
                             ready = False
                         if not ready:
@@ -2821,7 +2841,7 @@ class SiteStrategyService:
                                 "crawler_contract_failed",
                             )
                     elif request.purpose is SitePurpose.BODY:
-                        proof = validate_capture(response, resolved)
+                        proof = (await self._analyze(validate_capture, response, resolved))
                         response.body_quality = proof.body
                         response.subscription_verified = proof.authentication == "VALID"
                         if proof.body not in {"FULL", "SHORT_FULL"}:
@@ -2850,7 +2870,7 @@ class SiteStrategyService:
                     retry_after_seconds=float(getattr(exc, "retry_after_seconds", 0) or 0),
                 )
                 category, reason = (
-                    classify_response(response)
+                    (await self._analyze(classify_response, response))
                     if status and not getattr(exc, "diagnostics", None)
                     else classify_exception(exc)
                 )
@@ -2889,25 +2909,8 @@ class SiteStrategyService:
             response.stage_timings["owner_queue_ms"] = queued_ms
             response.stage_timings["attempt_ms"] = elapsed
             response.stage_timings["prior_retry_ms"] = max(0,int((time.monotonic()-total_started)*1000)-elapsed)
-            if category in {
-                FailureCategory.CONTENT_ERROR,
-                FailureCategory.EXTRACTION_ERROR,
-                FailureCategory.AUTH_OR_ACCESS_UNKNOWN,
-            }:
-                from .failure_shapes import record_failure_shape
-
-                try:
-                    (await registry_io(record_failure_shape,
-                        self.repository,
-                        request,
-                        resolved,
-                        combination.identity_id or profile.profile_id,
-                        response,
-                        category,
-                        reason,
-                    ))
-                except (ValueError, sqlite3.Error):
-                    pass  # Optional evidence cannot override the actual access outcome.
+            # ACCESS_RESULT already preserves the effective failure. Do not parse
+            # the same HTML again or write a structural-history row per attempt.
             if category is not None and resolved.match_evidence.get("scope_id"):
                 from .governance_repository import GovernanceRepository
 
@@ -2924,8 +2927,7 @@ class SiteStrategyService:
                 from .datadome_solver import record_solver_diagnostic
 
                 try:
-                    await registry_io(record_solver_diagnostic, self.repository,
-                        combination.identity_id or profile.profile_id, request.purpose.value, {
+                    summary = {
                             "outcome": category.value if category else "SUCCESS",
                             "reason": reason, "http_status": response.status_code,
                             "body_quality": response.body_quality,
@@ -2933,7 +2935,13 @@ class SiteStrategyService:
                                                        request.recipe_parameters.get("offset", 0)]),
                             "proof_id": digest_json(request.operation_id),
                             "evidence": "NATURAL_TRANSPORT",
-                        })
+                        }
+                    if self.diagnostic_events is not None:
+                        self.diagnostic_events.submit_job(record_solver_diagnostic, self.repository,
+                            combination.identity_id or profile.profile_id,request.purpose.value,summary)
+                    else:
+                        await registry_io(record_solver_diagnostic,self.repository,
+                            combination.identity_id or profile.profile_id,request.purpose.value,summary)
                 except (ValueError, sqlite3.Error):
                     pass  # Optional evidence must not turn a successful capture into failure.
             last = response, category, reason, int((time.monotonic() - total_started)*1000)
@@ -3154,16 +3162,16 @@ class SiteStrategyService:
         from .governance_repository import GovernanceRepository
 
         owner = next(
-            (
+            iter([
                 scope
-                for scope in GovernanceRepository(self.repository).list_scopes()
-                if any(
-                    (identity := self.repository.get_identity(member))
+                for scope in (await registry_io(GovernanceRepository(self.repository).list_scopes))
+                if any([
+                    (identity := (await registry_io(self.repository.get_identity, member)))
                     and identity.profile_id == profile_id
                     for member in scope_identity_ids(scope)
                     if member
-                )
-            ),
+                ])
+            ]),
             None,
         )
         if owner:
@@ -3339,16 +3347,16 @@ class SiteStrategyService:
 
     async def snapshot_profile(
         self, profile_id: str, *, browser_version: str, batch_id: str | None = None
-    ) -> dict[str, str]:
+    ) -> dict([str, str]):
         session_id = await self.profile_use.begin_maintenance(profile_id)
         try:
             profile = await self.profile_use.assert_session(profile_id, session_id)
             identity = next(
-                (
+                iter([
                     value
-                    for _, value in self.repository.list_active_identities()
+                    for _, value in (await registry_io(self.repository.list_active_identities))
                     if value.profile_id == profile_id
-                ),
+                ]),
                 None,
             )
             stopped = (
@@ -3371,16 +3379,16 @@ class SiteStrategyService:
         finally:
             await self.profile_use.end_maintenance(profile_id, session_id)
 
-    async def restore_profile(self, profile_id: str, snapshot_id: str) -> dict[str, str]:
+    async def restore_profile(self, profile_id: str, snapshot_id: str) -> dict([str, str]):
         session_id = await self.profile_use.begin_maintenance(profile_id)
         try:
             profile = await self.profile_use.assert_session(profile_id, session_id)
             identity = next(
-                (
+                iter([
                     value
-                    for _, value in self.repository.list_active_identities()
+                    for _, value in (await registry_io(self.repository.list_active_identities))
                     if value.profile_id == profile_id
-                ),
+                ]),
                 None,
             )
             stopped = (
@@ -3398,7 +3406,7 @@ class SiteStrategyService:
         finally:
             await self.profile_use.end_maintenance(profile_id, session_id)
 
-    async def open_profile_login(self, profile_id: str) -> dict[str, str]:
+    async def open_profile_login(self, profile_id: str) -> dict([str, str]):
         profile = (await registry_io(self.repository.get_profile, profile_id))
         if profile is None:
             raise KeyError(profile_id)
@@ -3429,7 +3437,7 @@ class SiteStrategyService:
         identity_id: str,
         *,
         control_token: str | None = None,
-    ) -> dict[str, str]:
+    ) -> dict([str, str]):
         identity = (await registry_io(self.repository.get_identity, identity_id))
         if identity is None or not identity.enabled:
             raise KeyError(identity_id)
@@ -3487,7 +3495,7 @@ class SiteStrategyService:
                 await self.profile_use.end_maintenance(profile.profile_id, session_id)
             raise
 
-    async def inspect_profile_login(self, token: str) -> dict[str, str]:
+    async def inspect_profile_login(self, token: str) -> dict([str, str]):
         return await self.runtime.inspect_login(token)
 
     async def verify_scope_session(self, session, *, article_url=None, stage=None):
@@ -3702,7 +3710,7 @@ class SiteStrategyService:
                     capture = await self.runtime.probe_recovery(
                         request, identity, (await registry_io(self.repository.get_egress, identity.egress_id))
                     )
-                ready = validate_crawler_capture(scope.source_id, capture, request)
+                ready = (await self._analyze(validate_crawler_capture, scope.source_id, capture, request))
             except Exception as exc:
                 ready = False
                 report.crawler_reason = verification_failure_reason(exc)
@@ -3798,15 +3806,7 @@ class SiteStrategyService:
                             identity,
                             (await registry_io(self.repository.get_egress, identity.egress_id)),
                         )
-                body = validate_capture(
-                    capture,
-                    (await registry_io(self.resolve, url)),
-                    observed_document=capture.reason == "observed_document_after_verification",
-                    expected_subscription=(
-                        spec.auth.verification_kind == "subscription_article"
-                        and url == spec.auth.verification_url
-                    ),
-                )
+                body = (await self._analyze(validate_capture, capture, await registry_io(self.resolve, url), observed_document=capture.reason == 'observed_document_after_verification', expected_subscription=spec.auth.verification_kind == 'subscription_article' and url == spec.auth.verification_url))
                 report.body, report.authentication, report.reason = (
                     body.body,
                     body.authentication,
@@ -3868,7 +3868,7 @@ class SiteStrategyService:
         login_token: str,
         *,
         target_id: str | None = None,
-    ) -> dict[str, str]:
+    ) -> dict([str, str]):
         identity = (await registry_io(self.repository.get_identity, identity_id))
         if identity is None:
             raise KeyError(identity_id)
@@ -3879,7 +3879,7 @@ class SiteStrategyService:
         from .governance_repository import GovernanceRepository
 
         store = GovernanceRepository(self.repository)
-        session = next((s for s in (await registry_io(store.list_sessions)) if s.control_token == login_token), None)
+        session = next(iter([s for s in (await registry_io(store.list_sessions)) if s.control_token == login_token]), None)
         if session:
             if session.identity_id != identity_id or session.site_id != site_id:
                 raise ValueError("maintenance session binding mismatch")
@@ -3937,11 +3937,11 @@ class SiteStrategyService:
 
     async def close_profile_login(self, token: str) -> None:
         challenge_profile = next(
-            (
+            iter([
                 profile
-                for profile in self.repository.list_profiles()
+                for profile in (await registry_io(self.repository.list_profiles))
                 if profile.maintenance_session_id == token and profile.challenge_url
-            ),
+            ]),
             None,
         )
         if challenge_profile is not None and not challenge_profile.challenge_verified:
@@ -3950,25 +3950,25 @@ class SiteStrategyService:
             profile_id = await self.runtime.close_login(token)
         except KeyError:
             profile = next(
-                (
+                iter([
                     item
-                    for item in self.repository.list_profiles()
+                    for item in (await registry_io(self.repository.list_profiles))
                     if item.maintenance_session_id == token
-                ),
+                ]),
                 None,
             )
             if profile is None:
                 raise
             identity = next(
-                (
+                iter([
                     value
-                    for _, value in self.repository.list_active_identities()
+                    for _, value in (await registry_io(self.repository.list_active_identities))
                     if value.profile_id == profile.profile_id
                     and (
                         challenge_profile is None
                         or value.identity_id == challenge_profile.challenge_identity_id
                     )
-                ),
+                ]),
                 None,
             )
             if identity is not None:
@@ -4059,7 +4059,7 @@ class SiteStrategyService:
             ))
         operation_id = f"identity-verify:{site_id}:{identity_id}:{int(time.time())}"
         response = await self.runtime.verify_login(login_token, article_url)
-        category, reason = classify_response(response)
+        category, reason = (await self._analyze(classify_response, response))
         inspection = inspect_html(
             response.body,
             response.final_url,
@@ -4167,6 +4167,12 @@ class SiteStrategyService:
                 )
         return updated, reason
 
+    def _submit_event(self, event):
+        if self.diagnostic_events is not None:
+            self.diagnostic_events.submit(event)
+        else:
+            self.repository.append_event(event)
+
     def _event(
         self,
         request: AccessRequest,
@@ -4175,7 +4181,7 @@ class SiteStrategyService:
         category: str,
         attempt: AccessAttempt,
     ) -> None:
-        self.repository.append_event(
+        self._submit_event(
             AccessEvent(
                 operation_id=request.operation_id,
                 site_id=resolved.site_id,
@@ -4219,7 +4225,7 @@ class SiteStrategyService:
         reason: str | None = None,
         attempts: list[AccessAttempt] | None = None,
         retry_not_before: datetime | None = None,
-        combination_skips: list[dict[str, object]] | None = None,
+        combination_skips: list[dict([str, object])] | None = None,
         generation: int = 0,
         started: float,
     ) -> AccessResult:

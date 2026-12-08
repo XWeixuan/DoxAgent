@@ -690,6 +690,8 @@ export interface SourceClassification {
 export interface SourceMetricEvidence {
   window_hours?: number;
   first_body_samples?: Count; mean_first_body_seconds?: number | null;
+  first_body_basis?: "task_result";
+  processing_e2e_samples?: Count; mean_processing_e2e_seconds?: number | null;
   last_historical?: { at: string; e2e_seconds: number } | null;
   last_historical_body?: { at: string; full: boolean } | null;
   last_historical_first_body?: { at: string; seconds: number } | null;

@@ -21,17 +21,28 @@ class DiagnosticEvents:
         if self.task is None or self.task.done():
             self.task = asyncio.create_task(self.run())
 
+    def submit_job(self, operation, *args):
+        # Only small, already prepared diagnostic values; never HTML or leases.
+        self.submit((operation,args))
+
     async def run(self):
         while not self.stopping or not self.queue.empty():
             try:
                 first = await asyncio.wait_for(self.queue.get(), 0.5)
             except TimeoutError:
+                if self.queue.empty():
+                    return
                 continue
             batch = [first]
-            while len(batch) < 64 and not self.queue.empty():
+            await asyncio.sleep(.1)
+            while len(batch) < 128 and not self.queue.empty():
                 batch.append(self.queue.get_nowait())
             try:
-                await registry_io(self.repository.append_events, batch)
+                events=[v for v in batch if not isinstance(v,tuple)]
+                if events:
+                    await registry_io(self.repository.append_events,events)
+                for operation,args in (v for v in batch if isinstance(v,tuple)):
+                    await registry_io(self.repository.diagnostic_work,operation,*args)
             except Exception:
                 self.dropped += len(batch)
                 logging.getLogger(__name__).exception(

@@ -1815,6 +1815,23 @@ class GovernanceRepository:
         from .schema import CombinationRuntime, digest_json
 
         now = utc_now()
+        if result in {'READY','FULL','SHORT_FULL'} and not cold_verified:
+            with self.repository.read_scope():
+                identity = self.repository.get_identity(identity_id)
+                egress = self.repository.get_egress(identity.egress_id)
+                current = self.repository.get_runtime(f"scope:{scope.scope_id}")
+                member = current.combinations.get(identity_id)
+                prior = member.capabilities.get(purpose,{}) if member else {}
+                checked = prior.get('checked_at')
+                authenticated = self.repository.get_site_identity_auth(scope.owner_site_id,identity_id).auth_state.value=='VALID'
+                enough = purpose != 'BODY' or len(prior.get('article_samples',[]))>=2
+                if subscription_verified: enough = enough and len(prior.get('subscription_samples',[]))>=2
+                if (enough and checked and (now-datetime.fromisoformat(checked)).total_seconds()<30
+                        and prior.get('result')==result and prior.get('instance_id')==instance_id
+                        and prior.get('authenticated')==authenticated
+                        and prior.get('fingerprint')==capability_fingerprint(self.repository,scope,identity,egress)):
+                    return prior
+
         with self.repository.transaction() as connection:
             identity = self.repository.get_identity(identity_id)
             egress = self.repository.get_egress(identity.egress_id)
@@ -1827,9 +1844,9 @@ class GovernanceRepository:
             samples = list(previous.get("article_samples", []))
             subscription_samples = list(previous.get("subscription_samples", []))
             sample = digest_json(safe_display_url(url))
-            if purpose == "BODY" and result in {"FULL", "SHORT_FULL"} and sample not in samples:
+            if purpose == "BODY" and result in {"FULL", "SHORT_FULL"} and sample not in samples and len(samples)<2:
                 samples = [*samples, sample][-2:]
-            if purpose == "BODY" and subscription_verified and sample not in subscription_samples:
+            if purpose == "BODY" and subscription_verified and sample not in subscription_samples and len(subscription_samples)<2:
                 subscription_samples = [*subscription_samples, sample][-2:]
             member.capabilities[purpose] = {
                 "result": result,

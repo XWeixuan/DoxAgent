@@ -63,6 +63,7 @@ class BrowserRuntimeManager:
         self._page_slots = asyncio.Semaphore(max(1, max_pages))
         self._locks: dict[str, asyncio.Lock] = {}
         self._pending_closes = set()
+        self.release_idle_body = None
 
     def adapter(self, identity: BrowserIdentitySpec) -> BrowserRuntimeAdapter:
         if identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
@@ -102,6 +103,9 @@ class BrowserRuntimeManager:
             if lease.identity_id == identity.identity_id:
                 async with asyncio.timeout_at(deadline):
                     await lease.__aexit__(None, None, None)
+        if self._page_slots.locked() and self.release_idle_body is not None:
+            async with asyncio.timeout_at(deadline):
+                await self.release_idle_body()
         if deadline is None:
             await self._page_slots.acquire()
         else:

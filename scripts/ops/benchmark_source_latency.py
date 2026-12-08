@@ -41,6 +41,19 @@ async def run(args):
         m=RawMessageInput(external_id=str(i),url=f'https://origin.invalid/isolated/{i}',
             title=f'{ticker} material investment article {i}',summary=f'Company {ticker} update {i}',published_at=utc_now(),raw_payload={'id':i})
         live.accept(live.prepare_input(source,targets,[m],observed_at=utc_now().isoformat(),unit='HEAD'))
+    if args.history:
+        with repo.transaction() as db:
+            columns=[r[1] for r in db.execute('PRAGMA table_info(live_articles)')]
+            template=db.execute('SELECT * FROM live_articles LIMIT 1').fetchone()
+            values=[]
+            for i in range(args.history):
+                row=dict(template);row.update(article_key=f'benchmark-history-{i}',state='READY')
+                values.append(tuple(row[c] for c in columns))
+            db.executemany('INSERT INTO live_articles('+','.join(columns)+') VALUES('+','.join('?' for _ in columns)+')',values)
+    if args.release_wave:
+        with repo.transaction() as db:
+            stamp=utc_now().isoformat()
+            db.execute("UPDATE live_articles SET first_seen_at=?,first_task_at=?,ready_since=? WHERE state='FETCH_DUE'",(stamp,stamp,stamp))
     active=peak=0;client_slots={};wire={}
     class Extractor:
         async def extract(self,record):
@@ -75,14 +88,14 @@ async def run(args):
         stop.set();await body;delivery.cancel();await asyncio.gather(delivery,return_exceptions=True);await hub.close()
     finished=time.monotonic();rows=[]
     with repo._connect() as db:
-        articles=[dict(r) for r in db.execute('SELECT article_key,first_task_at,first_fetch_at,first_seen_at,initial_result_at,outcome FROM live_articles')]
+        articles=[dict(r) for r in db.execute("SELECT article_key,first_task_at,first_fetch_at,first_seen_at,initial_result_at,outcome FROM live_articles WHERE article_key NOT LIKE 'benchmark-history-%'")]
         rows=[dict(r) for r in db.execute('SELECT d.article_key,d.consumable_at,a.initial_result_at,a.first_seen_at FROM live_deliveries d JOIN live_articles a USING(article_key) WHERE d.consumable_at IS NOT NULL')]
     def ms(a,b):return (datetime.fromisoformat(a)-datetime.fromisoformat(b)).total_seconds()*1000
     claim=[ms(a['first_fetch_at'],a['first_task_at']) for a in articles if a['first_fetch_at'] and a['first_task_at']]
     body_wall=[ms(a['initial_result_at'],a['first_task_at']) for a in articles if a['initial_result_at'] and a['first_task_at']]
     publish=[ms(r['consumable_at'],r['initial_result_at']) for r in rows if r['initial_result_at']]
     end=[ms(r['consumable_at'],r['first_seen_at']) for r in rows]
-    output={'articles':args.articles,'tickers':40,'targets':args.articles*40,'fake_service_s':args.service,'hub':args.hub,
+    output={'articles':args.articles,'tickers':40,'targets':args.articles*40,'history_rows':args.history,'release_wave':args.release_wave,'storage':dict(bus.storage.metrics),'fake_service_s':args.service,'hub':args.hub,
         'wall_s':finished-started,'cpu_s':time.process_time()-cpu,'peak_fake_network':peak,'published':len(rows),
         'full':sum(a['outcome']=='FULL' for a in articles),'claim_ms':{'p50':quantile(claim,.5),'p95':quantile(claim,.95)},
         'body_wall_ms':{'p50':quantile(body_wall,.5),'p95':quantile(body_wall,.95)},
@@ -95,4 +108,4 @@ async def run(args):
     assert len(rows)==args.articles,(len(rows),args.articles)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--directory',required=True);p.add_argument('--articles',type=int,default=160);p.add_argument('--service',type=float,default=.15);p.add_argument('--hub',type=int,default=64);p.add_argument('--output');asyncio.run(run(p.parse_args()))
+    p=argparse.ArgumentParser();p.add_argument('--directory',required=True);p.add_argument('--articles',type=int,default=160);p.add_argument('--service',type=float,default=.15);p.add_argument('--hub',type=int,default=64);p.add_argument('--output');p.add_argument('--history',type=int,default=0);p.add_argument('--release-wave',action='store_true');asyncio.run(run(p.parse_args()))

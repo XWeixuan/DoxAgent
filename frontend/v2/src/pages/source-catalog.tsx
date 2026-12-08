@@ -277,6 +277,11 @@ export function catalogMetrics(m: GlobalSourceCard["metrics"]) {
       `${sampleNote} · ${m.e2e_samples}篇${m.last_historical && !m.e2e_samples ? `；历史 ${seconds(m.last_historical.e2e_seconds)} · ${formatInstant(m.last_historical.at)}` : ""}`,
     ],
     [
+      "本次处理至首发",
+      m.mean_processing_e2e_seconds == null ? "未知" : seconds(m.mean_processing_e2e_seconds),
+      `有同代次输入时钟的 ${m.processing_e2e_samples ?? 0}篇；上项保留最早发现年龄`,
+    ],
+    [
       "真实抓取延时",
       m.mean_capture_seconds == null
         ? "暂无近期数据"
@@ -298,7 +303,7 @@ export function catalogMetrics(m: GlobalSourceCard["metrics"]) {
       m.mean_first_body_seconds == null
         ? "暂无近期数据 · 0篇"
         : `${seconds(m.mean_first_body_seconds)} · ${m.first_body_samples ?? 0}篇`,
-      `滚动24h首次完成 · ${m.first_body_samples ?? 0}篇`,
+      `滚动24h首次BODY任务完整墙钟 · ${m.first_body_samples ?? 0}篇`,
     ],
     [
       "轮询成功率",

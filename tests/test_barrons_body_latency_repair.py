@@ -50,25 +50,8 @@ async def test_visible_paid_crawler_dom_is_full_but_hidden_or_clipped_is_not(sty
         finally:await browser.close()
 
 
-async def test_http_refresh_preserves_barrons_feed_contract_without_duplicate_fetch(monkeypatch):
-    import json
-    from urllib.parse import parse_qs,urlsplit
-    from doxagent.message_bus_v2.industry_sources import IndustryListingAdapter
-    from doxagent.message_bus_v2.schema import utc_now
-    from tests.test_barrons_native_news_capture import feeds
-    @asynccontextmanager
-    async def permit():
-        yield
-    adapter=IndustryListingAdapter(None,'barrons')
-    get=AsyncMock(return_value=SimpleNamespace(status_code=200,text=feeds()[0]['text'],headers={}))
-    monkeypatch.setattr(adapter,'_public_get',get)
-    context=SimpleNamespace(acquisition_unit='HEAD',ticker='MU',request_permit=permit,
-                            requested_at=utc_now(),window_start=None)
-    result=await adapter._barrons_http(context)
-    query=parse_qs(urlsplit(get.call_args.args[0]).query)
-    assert query['channel']==['Barrons'] and query['chartingSymbol']==['stock///mu']
-    assert query['pageNumber']==['0'] and query['count']==['40'] and query['_']
-    assert result.messages and get.await_count==1
+# The retired adapter._barrons_http API is now barrons_listing.poll.
+# Current multi-channel collection is covered by test_barrons_native_news_capture.
 
 
 @pytest.mark.parametrize('explicit',[None,6])
@@ -76,7 +59,7 @@ async def test_single_authenticated_route_can_finish_without_eight_second_restar
     from doxagent.content_enrichment import pipeline
     caps=[]
     @asynccontextmanager
-    async def budget(cap):
+    async def budget(cap, *, managed=False):
         caps.append(cap)
         yield
     monkeypatch.setattr(pipeline,'_stage_budget',budget)
@@ -91,7 +74,7 @@ async def test_single_authenticated_route_can_finish_without_eight_second_restar
             MediaEnrichmentRecord('id','id','barrons_ticker_news','MU',TITLE,'',
                                   'https://www.barrons.com/articles/example'))
     assert result.succeeded and result.content==BODY
-    assert caps==[20 if explicit is None else explicit]
+    assert caps==[30 if explicit is None else explicit]
     browser.read.assert_awaited_once()
 
 

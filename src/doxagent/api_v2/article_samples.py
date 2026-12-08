@@ -70,7 +70,7 @@ ARTICLE_FACTS_SQL = """WITH bounds AS (SELECT ? AS since,? AS until,? AS epoch),
  json_extract(d.payload,'$.initial_decision'),g.published,
  json_extract(b.payload,'$.outcome'),b.source_id,g.found,
  json_extract(b.payload,'$.initial_request_at'),json_extract(b.payload,'$.cache_total'),
- json_extract(b.payload,'$.legacy_result')
+ json_extract(b.payload,'$.legacy_result'),json_extract(b.payload,'$.initial_task_at'),json_extract(b.payload,'$.initial_fetch_at'),json_extract(d.payload,'$.processing_started_at')
  FROM candidates k CROSS JOIN requested q ON q.pair=k.pair
  CROSS JOIN object_current d INDEXED BY current_identity ON d.kind='native:live_deliveries'
  AND d.ticker=q.ticker AND d.source_id=q.source_id AND d.id=k.id
@@ -107,11 +107,15 @@ def select_article_facts_many(store, pairs, now=None, *, db=None, global_only=Fa
             cutoff.timestamp(), json.dumps(list(grouped)))).fetchall()
     def instant(value):
         return datetime.fromisoformat(value) if value else None
-    for pair,key,found,eligible,outcome,status,missing,published,verified,basis,source_at,ready,completed,kind,decision,global_pub,current,body_owner,global_found,requested,cache_total,legacy in rows:
+    for pair,key,found,eligible,outcome,status,missing,published,verified,basis,source_at,ready,completed,kind,decision,global_pub,current,body_owner,global_found,requested,cache_total,legacy,task_at,claim_at,processing_at in rows:
         found,end,ready,completed=map(instant,(found,published,ready,completed))
         requested=instant(requested)
         body_seconds=(completed-requested).total_seconds() if completed and requested and completed>=requested else None
-        body_basis='request_result' if body_seconds is not None else 'cache_reuse' if cache_total or legacy else 'missing_request_start'
+        request_seconds=body_seconds
+        task,claimed,processing=map(instant,(task_at,claim_at,processing_at))
+        body_seconds=(completed-task).total_seconds() if completed and task and completed>=task else None
+        body_basis='task_result' if body_seconds is not None else 'unknown_task_clock'
+        legacy_body_basis='request_result' if body_seconds is not None else 'cache_reuse' if cache_total or legacy else 'missing_request_start'
         fresh = cutoff <= found <= now
         recent_pub = end is not None and cutoff <= end <= now
         recent_body = completed is not None and cutoff <= completed <= now and body_owner==json.loads(pair)[1]
@@ -131,6 +135,9 @@ def select_article_facts_many(store, pairs, now=None, *, db=None, global_only=Fa
             global_published=global_end,global_fresh=cutoff <= global_start <= now,
             global_e2e=(global_end-global_start).total_seconds() if global_recent and global_end>=global_start else None,
             global_capture=(global_end-instant(source_at)).total_seconds() if global_recent and verified and basis=="EXACT" and source_at and global_end>=instant(source_at) else None,
+            processing_e2e=(end-processing).total_seconds() if recent_pub and processing and end>=processing else None,
+            first_claim_seconds=(claimed-task).total_seconds() if recent_body and claimed and task and claimed>=task else None,
+            request_result_seconds=request_seconds if recent_body else None,
             first_body_seconds=body_seconds if recent_body else None,
             first_body_basis=body_basis,
             body_history=dict(at=(completed or found).isoformat(),full=current in {"FULL","SHORT_FULL"}) if not fresh and eligible != 0 and current is not None and current != "NOT_APPLICABLE" else None,
@@ -149,6 +156,9 @@ def reduce_articles(facts):
         body_full=sum(r["full"] for r in eligible),
         body_pending=sum(r.get("pending",False) for r in eligible),
         article_samples=sum(not r.get("historical_only",False) for r in facts),
+        processing_e2e=[r['processing_e2e'] for r in facts if r.get('processing_e2e') is not None],
+        first_claim_seconds=[r['first_claim_seconds'] for r in facts if r.get('first_claim_seconds') is not None],
+        request_result_seconds=[r['request_result_seconds'] for r in facts if r.get('request_result_seconds') is not None],
         first_body_seconds=[r["first_body_seconds"] for r in facts if r.get("first_body_seconds") is not None],
         last_historical_body=max((r["body_history"] for r in facts if r.get("body_history")),key=lambda r:r["at"],default=None),
         last_historical_first_body=max((r["first_body_history"] for r in facts if r.get("first_body_history")),key=lambda r:r["at"],default=None),

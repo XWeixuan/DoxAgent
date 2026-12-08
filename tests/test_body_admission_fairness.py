@@ -75,10 +75,12 @@ def test_durable_body_order_uses_ready_age_instead_of_reassigned_due_time(tmp_pa
 
 @pytest.mark.parametrize('scope,retained,maintenance,status,stops',[
     ('publisher:newsfile',1,False,200,0),('publisher:newsfile',0,False,200,1),
-    ('publisher:other',1,False,200,1),('publisher:ft',0,False,200,1),
+    ('publisher:other',1,False,200,0),('publisher:other',0,False,200,1),
+    ('publisher:barrons',1,False,200,0),('publisher:investorshub',1,False,200,0),
+    ('publisher:ft',0,False,200,1),
     ('publisher:ft',0,True,200,0),('publisher:ft',0,True,403,0),
     ('publisher:ft',0,True,0,0)])
-async def test_public_work_cleanup_preserves_maintenance_and_verified_newsfile_body(
+async def test_public_work_cleanup_preserves_maintenance_and_verified_retained_body(
     monkeypatch,scope,retained,maintenance,status,stops
 ):
     from contextvars import ContextVar

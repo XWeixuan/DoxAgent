@@ -105,6 +105,29 @@ class SiteStrategyRepository:
                     connection.rollback()
                 raise
 
+    @contextmanager
+    def maintenance_transaction(self):
+        if not self._lock.acquire(blocking=False):
+            raise sqlite3.OperationalError('registry_auxiliary_busy')
+        try:
+            self._connection.execute('PRAGMA busy_timeout=20')
+            with self.transaction() as connection:
+                yield connection
+        finally:
+            self._connection.set_progress_handler(None,0)
+            self._connection.execute('PRAGMA busy_timeout=5000')
+            self._lock.release()
+
+    def diagnostic_work(self, operation, *args):
+        if not self._lock.acquire(blocking=False):
+            raise sqlite3.OperationalError('registry_auxiliary_busy')
+        try:
+            self._connection.execute('PRAGMA busy_timeout=20')
+            return operation(*args)
+        finally:
+            self._connection.execute('PRAGMA busy_timeout=5000')
+            self._lock.release()
+
     def close(self) -> None:
         with self._lock:
             self._connection.close()
@@ -720,10 +743,10 @@ class SiteStrategyRepository:
             )
 
     def append_events(self,events):
-        with self.transaction() as connection:
-            connection.executemany('INSERT OR IGNORE INTO access_events VALUES(?,?,?,?,?,?,?)',[
-                (e.event_id,e.operation_id,e.site_id,e.combination_id,e.occurred_at.isoformat(),e.category,canonical_json(e.payload))
-                for e in events])
+        values=[(e.event_id,e.operation_id,e.site_id,e.combination_id,e.occurred_at.isoformat(),
+                 e.category,canonical_json(e.payload)) for e in events]
+        with self.maintenance_transaction() as connection:
+            connection.executemany('INSERT OR IGNORE INTO access_events VALUES(?,?,?,?,?,?,?)',values)
 
     def list_events(
         self, *, site_id: str | None = None, since: datetime | None = None, limit: int = 200

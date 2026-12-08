@@ -500,7 +500,7 @@ def seed_specs() -> list[SiteStrategySpec]:
             "newsfile", ["newsfilecorp.com", "www.newsfilecorp.com"], "builtin:generic@1",
             egresses=("nl-standard-2",), access_order=["browser"],
             body_parameters={"body_xpath": ['//article[@id="release"]'],
-                             "browser_timeout_seconds": 15, "wait_selector": "article#release p"},
+                             "browser_timeout_seconds": 30, "wait_selector": "article#release p"},
             default_content_language="en",
         ),
     ]

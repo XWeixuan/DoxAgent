@@ -1,0 +1,921 @@
+{
+  "purpose": "Read-only targeted supplement. No production product/config changes or service restarts.",
+  "date": "2026-12-08",
+  "timezone": "UTC; report also gives Asia/Shanghai conversion",
+  "baseline": {
+    "at": "2026-12-08T15:00:01.323177+00:00",
+    "final_at": "2026-12-08T15:32:52.336358+00:00",
+    "roles": [
+      {
+        "role": "v2-message-collector",
+        "image": "sha256:13c49a9925ede5bc9917c7da64db0ee0ffad518f1e84283bad89cff37d517755",
+        "id": "ef8efe4c2ec523628ec21ec114f7ab5d23967706b76f1d1c4ee26b25b6da87d5",
+        "started": "2026-12-08T11:59:38.024064038Z",
+        "commit": "5b9badee65fe77b88003eb87ab00d1f9eedb4901",
+        "health": "healthy",
+        "restarts": 0,
+        "oom": false,
+        "capacity_env": {
+          "DOXAGENT_SOURCE_EXECUTION_CAPACITY": "1",
+          "DOXAGENT_SOURCE_BARRONS_HTTP_ROUTES": "sg-standard-1,de-standard-1,tr-standard-1,jp-standard-6",
+          "IBKR_NEWS_ARTICLE_CONCURRENCY": "12"
+        }
+      },
+      {
+        "role": "v2-message-bus",
+        "image": "sha256:3dded4d36b4a958f08312ce9647cfdfbd748cc59425bd87fc7438e7293c0a725",
+        "id": "084666349cca8349ec1308eba66f983c4530e8a878f505babd53faeba12ca629",
+        "started": "2026-12-08T02:42:19.534744807Z",
+        "commit": "98b9287aa518554f7082f68b3b1aeff7398938cb",
+        "health": null,
+        "restarts": 0,
+        "oom": false,
+        "capacity_env": {
+          "DOXAGENT_SOURCE_EXECUTION_CAPACITY": "1",
+          "IBKR_NEWS_ARTICLE_CONCURRENCY": "4"
+        }
+      },
+      {
+        "role": "v2-content-enrichment",
+        "image": "sha256:e691318e8a050a652fd56513e2ba57e558f6bfedadc2c660e5612014909ea5be",
+        "id": "95a97dc58636443751f69bc6f844a563d7badfd8dd5b7c282860bd55672f9f75",
+        "started": "2026-12-08T11:57:38.102553423Z",
+        "commit": "5b9badee65fe77b88003eb87ab00d1f9eedb4901",
+        "health": null,
+        "restarts": 0,
+        "oom": false,
+        "capacity_env": {
+          "DOXAGENT_SOURCE_EXECUTION_CAPACITY": "1",
+          "DOXAGENT_CONTENT_ENRICHMENT_MAX_CONCURRENCY": "64",
+          "IBKR_NEWS_ARTICLE_CONCURRENCY": "4"
+        }
+      },
+      {
+        "role": "v2-site-access",
+        "image": "sha256:82a561ff0464cf48f8d176edc8e9ea0e7d003fa9006ee067ee6af8ec4a27f98c",
+        "id": "d481de25515f7a3c53eeb7db83728092259c855a47fe94c5392321767096b39a",
+        "started": "2026-12-08T01:48:05.004770979Z",
+        "commit": "6388219a05c110b3b73cdee311e0903d1a9508d6",
+        "health": "healthy",
+        "restarts": 0,
+        "oom": false,
+        "capacity_env": {
+          "DOXAGENT_SOURCE_EXECUTION_CAPACITY": "1",
+          "IBKR_NEWS_ARTICLE_CONCURRENCY": "4",
+          "DOXAGENT_SITE_ACCESS_BROWSER_MAX_PAGES": "16",
+          "DOXAGENT_SITE_ACCESS_BODY_BROWSER_MAX_PAGES": "8",
+          "DOXAGENT_SITE_ACCESS_BODY_BROWSER_BORROW": "true"
+        }
+      },
+      {
+        "role": "v2-api",
+        "image": "sha256:779bd60086851be0ee4809862fcbf0b2d882314d77c199340b6e06564d3651a6",
+        "id": "9727db4539a2f849e348102b0ea3657efcd9cd5cd3feeca276f5ddbe30f6e5bf",
+        "started": "2026-12-08T12:05:24.385402277Z",
+        "commit": "07ca3964dda34ccfbf1bc63d093a500c0aa68963",
+        "health": "healthy",
+        "restarts": 0,
+        "oom": false,
+        "capacity_env": {
+          "IBKR_NEWS_ARTICLE_CONCURRENCY": "4"
+        }
+      },
+      {
+        "role": "v2-projector",
+        "image": "sha256:dad0fda18a5c761816061661a9854b8c2fc43f750e5da04746d367870ce7c30d",
+        "id": "f6e54cfd6c94bf462bcfae24ac1e2818422863c5b58cf8b10c8102988428a1b0",
+        "started": "2026-12-07T01:09:49.529895404Z",
+        "commit": "d3800056da180ef1652357fbb41156d20202ca69",
+        "health": null,
+        "restarts": 0,
+        "oom": false,
+        "capacity_env": {
+          "IBKR_NEWS_ARTICLE_CONCURRENCY": "4"
+        }
+      },
+      {
+        "role": "v2-web",
+        "image": "sha256:6b938661b0f12432a66637aec58e1644f0656115deb5e45805edd30bf4bd1f42",
+        "id": "e43d0c7d95a554f877dbdf9e4d6c93982975d3d5a48055f456394052bfcfee3c",
+        "started": "2026-12-07T09:49:48.834140718Z",
+        "commit": "13f9a881bca8d77cb88900d1bb60288dd8e50ccf",
+        "health": "healthy",
+        "restarts": 0,
+        "oom": false,
+        "capacity_env": {}
+      }
+    ],
+    "owner_sha256": "8f1d608eb9e95b5e08af3e816161cde2bdc4f6fd1422043c34a0a02073366889",
+    "all_unchanged": true
+  },
+  "writer_wave": {
+    "window": [
+      "13:01:10",
+      "13:01:34"
+    ],
+    "thresholded_writer_occupied_s": 18.685378,
+    "sampled_groups": {
+      "LiveRepository.claim": {
+        "logged_n": 17,
+        "elapsed_sum_ms": 1726,
+        "max_queue_ms": 2210
+      },
+      "LiveRepository.begin_fetch": {
+        "logged_n": 53,
+        "elapsed_sum_ms": 6392,
+        "max_queue_ms": 1919
+      },
+      "LiveRepository.commit_result": {
+        "logged_n": 56,
+        "elapsed_sum_ms": 9570,
+        "max_queue_ms": 1623
+      },
+      "LiveRepository.defer": {
+        "logged_n": 4,
+        "elapsed_sum_ms": 532,
+        "max_queue_ms": 386
+      },
+      "MessageBusV2Repository.confirm_site_strategy_outbox": {
+        "logged_n": 2,
+        "elapsed_sum_ms": 148,
+        "max_queue_ms": 2388
+      },
+      "LiveRepository.renew": {
+        "logged_n": 3,
+        "elapsed_sum_ms": 319,
+        "max_queue_ms": 667
+      }
+    },
+    "note": "Lower bound from duration>=50ms or wait>=1s logs. Phases accumulate across retries; not summed for causal percentage."
+  },
+  "historical_wave": {
+    "n": 133,
+    "truncated": false,
+    "query_seconds": 0.013795568142086267,
+    "sources": {
+      "prnewswire_massive": {
+        "n": 54,
+        "claim_samples": 54,
+        "claim_p50_s": 6.783871,
+        "claim_p95_s": 20.352191,
+        "claim_max_s": 20.352191,
+        "full": 54
+      },
+      "businesswire_massive": {
+        "n": 25,
+        "claim_samples": 25,
+        "claim_p50_s": 1.104901,
+        "claim_p95_s": 9.88891,
+        "claim_max_s": 11.522573,
+        "full": 24
+      }
+    },
+    "percentiles": "nearest rank P95; median P50; indexed first_seen cohort, not entire active process"
+  },
+  "new_wave": {
+    "n": 111,
+    "truncated": false,
+    "query_seconds": 0.01527343806810677,
+    "sources": {
+      "prnewswire_massive": {
+        "n": 32,
+        "claim_samples": 32,
+        "claim_p50_s": 0.551327,
+        "claim_p95_s": 4.404482,
+        "claim_max_s": 4.404482,
+        "full": 32
+      },
+      "businesswire_massive": {
+        "n": 28,
+        "claim_samples": 28,
+        "claim_p50_s": 0.0916,
+        "claim_p95_s": 1.653459,
+        "claim_max_s": 1.680217,
+        "full": 28
+      }
+    },
+    "percentiles": "nearest rank P95; median P50; indexed first_seen cohort, not entire active process"
+  },
+  "reuse_query": {
+    "original_executions_n": 12,
+    "wall_ms_median": 95.62433359678835,
+    "wall_ms_min": 73.18133697845042,
+    "wall_ms_max": 123.90175694599748,
+    "plans_and_point_lookup": {
+      "rows": [
+        {
+          "input_key": "0ccb6a4ab6c229295b890b081e8b6eb148a2895dc9163390581b956272821d44",
+          "old_plan": [
+            {
+              "id": 4,
+              "parent": 0,
+              "notused": 0,
+              "detail": "SCAN a"
+            },
+            {
+              "id": 11,
+              "parent": 0,
+              "notused": 0,
+              "detail": "SEARCH o USING INDEX sqlite_autoindex_live_origins_1 (origin_key=?) LEFT-JOIN"
+            }
+          ],
+          "variant_plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 0,
+              "detail": "SEARCH a USING INDEX sqlite_autoindex_live_articles_1 (article_key=?)"
+            },
+            {
+              "id": 6,
+              "parent": 0,
+              "notused": 0,
+              "detail": "SCALAR SUBQUERY 1"
+            },
+            {
+              "id": 11,
+              "parent": 6,
+              "notused": 0,
+              "detail": "SEARCH o USING INDEX sqlite_autoindex_live_origins_1 (origin_key=?)"
+            }
+          ],
+          "variant_ms": 0.20004692487418652,
+          "result_key": "0ccb6a4ab6c229295b890b081e8b6eb148a2895dc9163390581b956272821d44",
+          "expected_owner_key": "0ccb6a4ab6c229295b890b081e8b6eb148a2895dc9163390581b956272821d44",
+          "row_matches_expected": true,
+          "original_scan_executed": false
+        },
+        {
+          "input_key": "0be27105fa88f960c67cbbdfa9502dc2d43176bbb9b72cc9f67fe21a545c739a",
+          "old_plan": [
+            {
+              "id": 4,
+              "parent": 0,
+              "notused": 0,
+              "detail": "SCAN a"
+            },
+            {
+              "id": 11,
+              "parent": 0,
+              "notused": 0,
+              "detail": "SEARCH o USING INDEX sqlite_autoindex_live_origins_1 (origin_key=?) LEFT-JOIN"
+            }
+          ],
+          "variant_plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 0,
+              "detail": "SEARCH a USING INDEX sqlite_autoindex_live_articles_1 (article_key=?)"
+            },
+            {
+              "id": 6,
+              "parent": 0,
+              "notused": 0,
+              "detail": "SCALAR SUBQUERY 1"
+            },
+            {
+              "id": 11,
+              "parent": 6,
+              "notused": 0,
+              "detail": "SEARCH o USING INDEX sqlite_autoindex_live_origins_1 (origin_key=?)"
+            }
+          ],
+          "variant_ms": 0.05768798291683197,
+          "result_key": "0be27105fa88f960c67cbbdfa9502dc2d43176bbb9b72cc9f67fe21a545c739a",
+          "expected_owner_key": "0be27105fa88f960c67cbbdfa9502dc2d43176bbb9b72cc9f67fe21a545c739a",
+          "row_matches_expected": true,
+          "original_scan_executed": false
+        },
+        {
+          "input_key": "54ec12f87efd352bb9883a6aa50ba2c0ebdfbbba80cceb8fdf375597e28661e1",
+          "old_plan": [
+            {
+              "id": 4,
+              "parent": 0,
+              "notused": 0,
+              "detail": "SCAN a"
+            },
+            {
+              "id": 11,
+              "parent": 0,
+              "notused": 0,
+              "detail": "SEARCH o USING INDEX sqlite_autoindex_live_origins_1 (origin_key=?) LEFT-JOIN"
+            }
+          ],
+          "variant_plan": [
+            {
+              "id": 3,
+              "parent": 0,
+              "notused": 0,
+              "detail": "SEARCH a USING INDEX sqlite_autoindex_live_articles_1 (article_key=?)"
+            },
+            {
+              "id": 6,
+              "parent": 0,
+              "notused": 0,
+              "detail": "SCALAR SUBQUERY 1"
+            },
+            {
+              "id": 11,
+              "parent": 6,
+              "notused": 0,
+              "detail": "SEARCH o USING INDEX sqlite_autoindex_live_origins_1 (origin_key=?)"
+            }
+          ],
+          "variant_ms": 0.08370704017579556,
+          "result_key": "54ec12f87efd352bb9883a6aa50ba2c0ebdfbbba80cceb8fdf375597e28661e1",
+          "expected_owner_key": "54ec12f87efd352bb9883a6aa50ba2c0ebdfbbba80cceb8fdf375597e28661e1",
+          "row_matches_expected": true,
+          "original_scan_executed": false
+        }
+      ],
+      "additional_semantics": [
+        {
+          "label": "canonical_other_owner",
+          "origin_exists": true,
+          "owner_differs_from_default": true,
+          "matches_point_lookup": true
+        },
+        {
+          "label": "no_alias_existing_body",
+          "origin_exists": false,
+          "owner_differs_from_default": false,
+          "matches_point_lookup": true
+        },
+        {
+          "label": "no_alias_no_body",
+          "origin_exists": false,
+          "owner_differs_from_default": false,
+          "matches_point_lookup": true
+        }
+      ],
+      "semantics": "origin_key is unique; scalar lookup preserves canonical owner coalesce and FULL filter in one read snapshot; diagnostic SQL only"
+    },
+    "note": "Current read-only materialization, not exact original claim snapshot. Diagnostic point lookup only; no live SQL replacement."
+  },
+  "connections": {
+    "schema_objects": 418,
+    "cold_n": 12,
+    "cold_median_ms": {
+      "connect_ms": 0.3199384082108736,
+      "synchronous_ms": 6.87051541171968,
+      "foreign_keys_ms": 0.007749535143375397,
+      "busy_timeout_ms": 0.006497022695839405,
+      "indexed_read_ms": 0.04361302126199007,
+      "total_ms": 7.25766085088253,
+      "cpu_ms": 7.245615499999996
+    },
+    "retained_subsequent_read_median_ms": 0.00389711931347847,
+    "read_only": true
+  },
+  "materialize": {
+    "mode": "read-only current materialization; result already exists; no replay of historical DB snapshot; no claim/fetch/network/commit",
+    "rows": [
+      {
+        "key": "0ccb6a4ab6c229295b890b081e8b6eb148a2895dc9163390581b956272821d44",
+        "round": 0,
+        "scoped": false,
+        "wall_ms": 178.5497989039868,
+        "cpu_ms": 173.80339,
+        "connections": 7,
+        "returned": true
+      },
+      {
+        "key": "0ccb6a4ab6c229295b890b081e8b6eb148a2895dc9163390581b956272821d44",
+        "round": 0,
+        "scoped": true,
+        "wall_ms": 111.82420002296567,
+        "cpu_ms": 111.48092800000009,
+        "connections": 1,
+        "returned": true
+      },
+      {
+        "key": "0be27105fa88f960c67cbbdfa9502dc2d43176bbb9b72cc9f67fe21a545c739a",
+        "round": 0,
+        "scoped": false,
+        "wall_ms": 176.24331102706492,
+        "cpu_ms": 165.8286819999999,
+        "connections": 6,
+        "returned": true
+      },
+      {
+        "key": "0be27105fa88f960c67cbbdfa9502dc2d43176bbb9b72cc9f67fe21a545c739a",
+        "round": 0,
+        "scoped": true,
+        "wall_ms": 115.42807403020561,
+        "cpu_ms": 113.13190900000004,
+        "connections": 1,
+        "returned": true
+      },
+      {
+        "key": "54ec12f87efd352bb9883a6aa50ba2c0ebdfbbba80cceb8fdf375597e28661e1",
+        "round": 0,
+        "scoped": false,
+        "wall_ms": 582.8210080508143,
+        "cpu_ms": 572.14315,
+        "connections": 7,
+        "returned": true
+      },
+      {
+        "key": "54ec12f87efd352bb9883a6aa50ba2c0ebdfbbba80cceb8fdf375597e28661e1",
+        "round": 0,
+        "scoped": true,
+        "wall_ms": 95.18305095843971,
+        "cpu_ms": 95.18420000000005,
+        "connections": 1,
+        "returned": true
+      },
+      {
+        "key": "0ccb6a4ab6c229295b890b081e8b6eb148a2895dc9163390581b956272821d44",
+        "round": 1,
+        "scoped": false,
+        "wall_ms": 131.66790595278144,
+        "cpu_ms": 131.667808,
+        "connections": 6,
+        "returned": true
+      },
+      {
+        "key": "0ccb6a4ab6c229295b890b081e8b6eb148a2895dc9163390581b956272821d44",
+        "round": 1,
+        "scoped": true,
+        "wall_ms": 109.47599494829774,
+        "cpu_ms": 106.17732300000004,
+        "connections": 1,
+        "returned": true
+      },
+      {
+        "key": "0be27105fa88f960c67cbbdfa9502dc2d43176bbb9b72cc9f67fe21a545c739a",
+        "round": 1,
+        "scoped": false,
+        "wall_ms": 157.12587418965995,
+        "cpu_ms": 157.10377999999992,
+        "connections": 6,
+        "returned": true
+      },
+      {
+        "key": "0be27105fa88f960c67cbbdfa9502dc2d43176bbb9b72cc9f67fe21a545c739a",
+        "round": 1,
+        "scoped": true,
+        "wall_ms": 96.33267880417407,
+        "cpu_ms": 96.177693,
+        "connections": 1,
+        "returned": true
+      },
+      {
+        "key": "54ec12f87efd352bb9883a6aa50ba2c0ebdfbbba80cceb8fdf375597e28661e1",
+        "round": 1,
+        "scoped": false,
+        "wall_ms": 195.51844615489244,
+        "cpu_ms": 192.05970600000023,
+        "connections": 6,
+        "returned": true
+      },
+      {
+        "key": "54ec12f87efd352bb9883a6aa50ba2c0ebdfbbba80cceb8fdf375597e28661e1",
+        "round": 1,
+        "scoped": true,
+        "wall_ms": 140.9263799432665,
+        "cpu_ms": 139.18458399999966,
+        "connections": 1,
+        "returned": true
+      }
+    ],
+    "cpu_profile": {
+      "profile": [
+        {
+          "module": "message_bus_v2/live.py",
+          "line": 144,
+          "function": "_job",
+          "calls": 1,
+          "self_ms": 0.216528,
+          "cumulative_ms": 207.90243200000003
+        },
+        {
+          "module": "<stdin>",
+          "line": 9,
+          "function": "execute",
+          "calls": 26,
+          "self_ms": 0.226734,
+          "cumulative_ms": 177.76834100000002
+        },
+        {
+          "module": "message_bus_v2/repository.py",
+          "line": 59,
+          "function": "execute",
+          "calls": 26,
+          "self_ms": 0.27178500000000005,
+          "cumulative_ms": 177.426469
+        },
+        {
+          "module": "~",
+          "line": 0,
+          "function": "<function Timed.execute at 0x73d44c515f80>",
+          "calls": 26,
+          "self_ms": 177.07170900000003,
+          "cumulative_ms": 177.07170900000003
+        },
+        {
+          "module": "message_bus_v2/live.py",
+          "line": 271,
+          "function": "resolved_reuse",
+          "calls": 1,
+          "self_ms": 0.06929,
+          "cumulative_ms": 130.41670600000003
+        },
+        {
+          "module": "message_bus_v2/repository.py",
+          "line": 140,
+          "function": "_connect",
+          "calls": 6,
+          "self_ms": 0.142298,
+          "cumulative_ms": 73.76577200000001
+        },
+        {
+          "module": "message_bus_v2/test_delivery.py",
+          "line": 17,
+          "function": "resolve_binding",
+          "calls": 1,
+          "self_ms": 0.011031,
+          "cumulative_ms": 20.157897000000002
+        },
+        {
+          "module": "message_bus_v2/repository.py",
+          "line": 1582,
+          "function": "get_binding",
+          "calls": 1,
+          "self_ms": 0.024316,
+          "cumulative_ms": 20.146866000000003
+        },
+        {
+          "module": "message_bus_v2/live_repository.py",
+          "line": 660,
+          "function": "get",
+          "calls": 1,
+          "self_ms": 0.682637,
+          "cumulative_ms": 15.755208
+        },
+        {
+          "module": "message_bus_v2/repository.py",
+          "line": 71,
+          "function": "__exit__",
+          "calls": 6,
+          "self_ms": 0.056656,
+          "cumulative_ms": 14.179779000000002
+        },
+        {
+          "module": "~",
+          "line": 0,
+          "function": "<method 'close' of 'sqlite3.Connection' objects>",
+          "calls": 6,
+          "self_ms": 14.120006,
+          "cumulative_ms": 14.120006
+        },
+        {
+          "module": "message_bus_v2/live.py",
+          "line": 66,
+          "function": "source",
+          "calls": 1,
+          "self_ms": 0.02612,
+          "cumulative_ms": 13.309828000000001
+        },
+        {
+          "module": "message_bus_v2/body_results.py",
+          "line": 183,
+          "function": "get",
+          "calls": 1,
+          "self_ms": 0.010039,
+          "cumulative_ms": 12.717502
+        },
+        {
+          "module": "message_bus_v2/live_repository.py",
+          "line": 121,
+          "function": "load",
+          "calls": 3,
+          "self_ms": 0.04675000000000001,
+          "cumulative_ms": 5.911854
+        },
+        {
+          "module": "/usr/local/lib/python3.11/copy.py",
+          "line": 128,
+          "function": "deepcopy",
+          "calls": 715,
+          "self_ms": 2.595105,
+          "cumulative_ms": 5.855116000000001
+        },
+        {
+          "module": "/usr/local/lib/python3.11/copy.py",
+          "line": 227,
+          "function": "_deepcopy_dict",
+          "calls": 38,
+          "self_ms": 1.770934,
+          "cumulative_ms": 5.8286869999999995
+        },
+        {
+          "module": "<stdin>",
+          "line": 13,
+          "function": "connect",
+          "calls": 6,
+          "self_ms": 0.084187,
+          "cumulative_ms": 3.813518
+        },
+        {
+          "module": "~",
+          "line": 0,
+          "function": "<built-in method _sqlite3.connect>",
+          "calls": 6,
+          "self_ms": 3.365216,
+          "cumulative_ms": 3.544503
+        },
+        {
+          "module": "~",
+          "line": 0,
+          "function": "<method 'fetchone' of 'sqlite3.Cursor' objects>",
+          "calls": 7,
+          "self_ms": 2.4934100000000003,
+          "cumulative_ms": 2.628915
+        },
+        {
+          "module": "/usr/local/lib/python3.11/copy.py",
+          "line": 201,
+          "function": "_deepcopy_list",
+          "calls": 10,
+          "self_ms": 0.018466000000000003,
+          "cumulative_ms": 1.7971080000000001
+        },
+        {
+          "module": "/usr/local/lib/python3.11/copy.py",
+          "line": 243,
+          "function": "_keep_alive",
+          "calls": 48,
+          "self_ms": 1.046615,
+          "cumulative_ms": 1.064613
+        },
+        {
+          "module": "message_bus_v2/repository.py",
+          "line": 1329,
+          "function": "_model",
+          "calls": 1,
+          "self_ms": 0.011892,
+          "cumulative_ms": 0.9728340000000001
+        }
+      ],
+      "input_field_bytes": {
+        "admission_context": 167,
+        "body": 4,
+        "external_id": 4,
+        "metadata": 512,
+        "publication_time_basis": 7,
+        "published_at": 22,
+        "publisher_name": 4,
+        "raw_payload": 298,
+        "raw_url": 127,
+        "source": 13,
+        "source_item_key": 127,
+        "source_name": 12,
+        "summary": 153,
+        "title": 74,
+        "url": 127
+      },
+      "metadata_field_bytes": {
+        "_delivery_mode": 12,
+        "acquisition_committed_at": 34,
+        "discovery_method": 14,
+        "identity_evidence": 51,
+        "language": 4,
+        "pipeline_trace": 228,
+        "publication_time_precision": 8
+      },
+      "mode": "isolated read-only CPU profile of current materialization"
+    }
+  },
+  "stack_observation": {
+    "method": "py-spy0.4.4 nonblocking4Hz, BODY45s/Site75s, no product instrumentation. Sampled thread wall weights are not CPU seconds.",
+    "body": {
+      "start": "2026-12-08T15:00:41.270127+00:00",
+      "end": "2026-12-08T15:01:23.916240+00:00",
+      "prepare_threads": 8,
+      "simultaneous_job_ticks": {
+        "0": 160,
+        "1": 6,
+        "2": 1,
+        "6": 5,
+        "7": 1,
+        "8": 5
+      },
+      "connect_inclusive_thread_observation_s": 16.25
+    },
+    "site": {
+      "start": "2026-12-08T15:09:14.399659+00:00",
+      "end": "2026-12-08T15:10:31.194944+00:00",
+      "valid_main_thread_ticks": 296,
+      "classify_inspect_ticks": 38,
+      "longest_consecutive_ticks": 4,
+      "interval_s": 0.25,
+      "retention_frames_observed": 0
+    }
+  },
+  "chrome_fixture": {
+    "mode": "isolated new browser, all requests fulfilled from synthetic fixture; no production identities/profiles/HTTP requests",
+    "available_before_timeout": {
+      "at_ms": 191.22002786025405,
+      "article_paragraphs": 1,
+      "quality_checked_after_timing": "FULL",
+      "quality_reason": "complete_article"
+    },
+    "outer_error": "TimeoutError",
+    "elapsed_ms": 505.8622439391911,
+    "cancel_cause_frames": [
+      [
+        "goto",
+        9901
+      ],
+      [
+        "goto",
+        562
+      ],
+      [
+        "goto",
+        157
+      ],
+      [
+        "send",
+        76
+      ],
+      [
+        "wrap_api_call",
+        630
+      ],
+      [
+        "_inner_send",
+        147
+      ],
+      [
+        "wait",
+        428
+      ],
+      [
+        "_wait",
+        535
+      ]
+    ],
+    "cleanup_extended_timeout_ms": 230.5561830289662,
+    "browser_closed": true,
+    "external_network_requests": 0,
+    "scope_note": "Uses actual outer timeout wrapper and actual Playwright goto; remaining Worker preparation replaced by minimal test implementation. Not full production Worker replay."
+  },
+  "chrome_error_to_site_result_s": {
+    "142cd485784e452a": 1.833343,
+    "b5f4b992e0c94292": 2.009603,
+    "4359c448ce4f481b": 2.115053,
+    "89c6eaa556244aec": 2.234731
+  },
+  "site_write_lock": {
+    "short": {
+      "start": "2026-12-08T15:08:49.778590+00:00",
+      "end": "2026-12-08T15:10:19.786172+00:00",
+      "reads": 8717,
+      "max_poll_interval_s": 0.028494877042248845,
+      "observed_spans": 145,
+      "duration_median_s": 0.010269819991663098,
+      "duration_p95_s": 0.02051700698211789,
+      "duration_max_s": 0.022386461030691862,
+      "observed_span_total_s": 1.6303482367657125,
+      "longest": [
+        {
+          "at": "2026-12-08T15:08:52.631729+00:00",
+          "duration_s": 0.022386461030691862
+        },
+        {
+          "at": "2026-12-08T15:09:08.706209+00:00",
+          "duration_s": 0.020678612170740962
+        },
+        {
+          "at": "2026-12-08T15:09:51.296555+00:00",
+          "duration_s": 0.020606138976290822
+        }
+      ],
+      "meaning": "Sampled POSIX write lock byte120 on live Site WAL-shm fd. Not complete Python RLock time. Caller unknown; short locks can be missed, adjacent locks can merge."
+    },
+    "long": {
+      "start": "2026-12-08T15:17:16.878864+00:00",
+      "end": "2026-12-08T15:28:16.880515+00:00",
+      "reads": 32465,
+      "max_poll_interval_s": 0.038880678126588464,
+      "observed_spans": 511,
+      "duration_median_s": 0.020271130837500095,
+      "duration_p95_s": 0.04052246315404773,
+      "duration_max_s": 1.3239217561203986,
+      "observed_span_total_s": 13.032008848851547,
+      "longest": [
+        {
+          "at": "2026-12-08T15:25:52.116583+00:00",
+          "duration_s": 1.3239217561203986
+        },
+        {
+          "at": "2026-12-08T15:25:51.445020+00:00",
+          "duration_s": 0.6107741829473525
+        },
+        {
+          "at": "2026-12-08T15:18:32.782011+00:00",
+          "duration_s": 0.04257372999563813
+        }
+      ],
+      "meaning": "Sampled POSIX write lock byte120 on live Site WAL-shm fd. Not complete Python RLock time. Caller unknown; short locks can be missed, adjacent locks can merge."
+    },
+    "matching_log_window": {
+      "from": "15:25:48Z",
+      "to": "15:25:57Z",
+      "lines": 50,
+      "truncated": false,
+      "last_completion_before": "15:25:51.272018192Z",
+      "next_completion_after": "15:25:53.437252838Z",
+      "caller_attribution": "No retention/function markers. Completion gap overlaps long write locks, but does not prove per-request wait or caller."
+    }
+  },
+  "resources": {
+    "chrome": [
+      {
+        "profile": "ctee-1",
+        "processes": 11,
+        "pss_mib": 239.56640625,
+        "rss_mib": 656.234375,
+        "missing": 0
+      },
+      {
+        "profile": "ctee-source-backup",
+        "processes": 10,
+        "pss_mib": 313.994140625,
+        "rss_mib": 977.97265625,
+        "missing": 0
+      }
+    ],
+    "host_memory": {
+      "MemTotal": "32467680 kB",
+      "MemAvailable": "9701236 kB"
+    },
+    "site_container_memory_limit_bytes": 10737418240,
+    "stats": "{\"BlockIO\":\"85.3GB / 15.7GB\",\"CPUPerc\":\"179.25%\",\"Container\":\"doxagent-v2-v2-site-access-1\",\"ID\":\"d481de25515f\",\"MemPerc\":\"52.48%\",\"MemUsage\":\"5.248GiB / 10GiB\",\"Name\":\"doxagent-v2-v2-site-access-1\",\"NetIO\":\"43.4GB / 100GB\",\"PIDs\":\"534\"}\n"
+  },
+  "identity": {
+    "identity": {
+      "identity_id": "newsfile-1",
+      "runtime_kind": "managed_playwright",
+      "execution_mode": "public_identity",
+      "owner_scope_id": "publisher:newsfile",
+      "profile_id": "newsfile-1",
+      "access": {
+        "max_concurrency": 4,
+        "min_interval_ms": 500
+      },
+      "lifecycle": {
+        "idle_seconds": 600,
+        "max_context_pages": null,
+        "residency": "on_demand"
+      }
+    },
+    "runtime": {
+      "instance_id": "managed:newsfile-1:f54810c85ead4fc68ac5ea4a3a6cb362",
+      "generation": 4590,
+      "operational_state": "AVAILABLE",
+      "updated_at": "2026-12-08T15:06:47.184842Z"
+    }
+  },
+  "cleanup": {
+    "removed": [
+      "body-profile.json",
+      "py-spy",
+      "site-profile.json"
+    ],
+    "directory_absent": true
+  },
+  "limits": [
+    "No precise per-article attribution of writer vs prepare vs cross-process busy time.",
+    "Historical Chrome cancel locations not uniquely recoverable. Real browser fixture demonstrates distinct available-FULL loss mechanism, not all historical failures.",
+    "WAL observations cannot identify Retention or complete Python RLock holding time.",
+    "Resource snapshot is not measured marginal Newsfile page memory.",
+    "No whole-process Hub occupancy time series."
+  ],
+  "raw_evidence_directory": "D:\\DoxAgentInvestigations\\body-turnover-supplement-20261208",
+  "raw_sha256": {
+    "inventory.json": "cfbe949bac014c0acb051a63bb5222d9ae71b0466be64b94991e34450bb1822d",
+    "inventory-final.json": "fb141131da170245cb9399087cde9e37a0643f0fdda0f14a62fc440ad363af88",
+    "connection-probe.json": "cbf3fa4b3378e95b70949c042ef2368cdcd0af553e7729d51687b2d4aea7ace4",
+    "materialize-probe.json": "3693603fcc7cc540aea0053783a113ce0ca6ac6566b9e9f14a4685aca3fc4523",
+    "materialize-cpu.json": "b3752f025a9944a324aa9c96c2849141a06563907628fdf1e88003ce364560d0",
+    "reuse-query-probe.json": "3e529f896d56bd62b1e45a76c663f4ab5b79e7fa8daa0efaf6da14d390e59e30",
+    "writer-occupancy.json": "7cce148402c3c590cff48cffc59c90adbfcc108556b7d7f49e1ec0bebda9bd17",
+    "historical-wave.json": "8b45d05846aacfe732db2d015976b19cf3e9b36b53be62215b0d7a50611a75a2",
+    "wave.json": "1de4467ab8761fea78609ffea4315a2df27f7e110e1d2e107182be0d129e551c",
+    "body-profile.json": "869b96c63a472c01e6a46f2ddfc2e99f8fe9e2f61d4529475a11bf79f1846200",
+    "site-profile.json": "550ecaa215b49aaf19e989fa86ae77ae399730d3a7be340bdbd1d3acab697c94",
+    "site-lock-observe.json": "9ac3b13c831d7fa364743c0619d287763c4d8a1f935c3aa47206475b7231ded3",
+    "site-lock-long.json": "efb8ddeb8d701ced404268ccd71c8ab863736f48d54ac46ae68103ab978cc847",
+    "site-lock-logs.json": "e6920dfc7333516df3c1c27c0a688b067a427a15a94bd60ecbfdf478e7de1817",
+    "site-identity.json": "268e29adb412752a33e15c067994ba1ddd2b37d933cc369f92aeee7373f6271a",
+    "host-resource.json": "9239a62f1d7dc1489bcf6893829830a599f9c85464dc95efacc88b9b23e95187",
+    "resource-read.json": "34b98f6240aed4100a91faf054f3e258ca8ff9ab7a75e3d08715f7a964d03107",
+    "native-barrier-test.json": "b32fbc420ef3d93f16fd1377f272f2962d4068011dfefa9415314c7e9ec69d31",
+    "cleanup.json": "912afbee84b144157d015395afdcd0ce70b1ac48701126172c6f589861697357"
+  }
+}

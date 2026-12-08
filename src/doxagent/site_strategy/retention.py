@@ -55,7 +55,7 @@ def migrate_retention(connection):
 class RetentionWorker:
     def __init__(self, repository, *, batch_size=2000, seconds=2):
         self.repository = repository
-        self.batch_size = min(2000, max(1, batch_size))
+        self.batch_size = min(128, max(1, batch_size))
         self.seconds = min(2, max(0.01, seconds))
         self.metrics = {}
         self.resource_cleanup = None
@@ -114,65 +114,25 @@ class RetentionWorker:
             ("maintenance_sessions", "updated_at", 7, "state='CLOSED'"),
             ("body_outcomes", "completed_at", 90, "1=1"),
         ]
-        # Summarize only the rows removed in this transaction, preventing double counts.
-        with self.repository.transaction() as connection:
-            threshold = (instant - timedelta(days=7)).isoformat()
-            rows = connection.execute(
-                "select rowid,site_id,occurred_at,payload_json from access_events "
-                "where julianday(occurred_at)<julianday(?) and category='ACCESS_RESULT' "
-                "and json_extract(payload_json,'$.disposition')='SUCCESS' "
-                "order by julianday(occurred_at) limit ?",
-                (threshold, self.batch_size),
-            ).fetchall()
-            if rows:
-                import json
-                from datetime import UTC, datetime
-
-                for row in rows:
-                    payload = json.loads(row["payload_json"])
-                    hour = (
-                        datetime.fromisoformat(row["occurred_at"])
-                        .astimezone(UTC)
-                        .strftime(
-                            "%Y-%m-%dT%H:00:00Z",
-                        )
-                    )
-                    connection.execute(
-                        "insert into access_hourly_summaries values(?,?,?,?,1) "
-                        "on conflict(site_id,identity_id,hour,outcome) do update set count=count+1",
-                        (row["site_id"], payload.get("identity_id") or "", hour, "SUCCESS"),
-                    )
-                connection.executemany(
-                    "delete from access_events where rowid=?", [(row["rowid"],) for row in rows]
-                )
-            deleted["success_events"] = len(rows)
-        with self.repository.transaction() as connection:
-            legacy_done=connection.execute("SELECT 1 FROM site_recovery_migrations "
-                "WHERE name='legacy-success-retention-complete'").fetchone()
-        if not legacy_done:
-            rules.insert(0, ("access_events", "occurred_at", 7, "category='ACCESS_SUCCEEDED'"))
-        rules.append(
-            (
-                "access_events",
-                "occurred_at",
-                30,
-                "category<>'ACCESS_RESULT' or "
-                "coalesce(json_extract(payload_json,'$.disposition'),'')<>'SUCCESS'",
-            )
-        )
+        rules.insert(0, ('access_events','occurred_at',7,
+            "category='ACCESS_RESULT' and json_extract(payload_json,'$.disposition')='SUCCESS'"))
+        rules.append(('access_events','occurred_at',30,
+            "category<>'ACCESS_RESULT' or coalesce(json_extract(payload_json,'$.disposition'),'')<>'SUCCESS'"))
         pending = {}
         for table, column, days, condition in rules:
             if time.monotonic() - started >= self.seconds:
                 break
             threshold = (instant - timedelta(days=days)).isoformat()
-            with self.repository.transaction() as connection:
+            with self.repository.maintenance_transaction() as connection:
                 # julianday normalizes old ISO UTC offsets instead of comparing strings.
                 try:
-                    count=self._delete(connection,table,column,condition,threshold,started+self.seconds)
+                    count=self._delete(connection,table,column,condition,threshold,min(started+self.seconds,time.monotonic()+.05))
                 except sqlite3.OperationalError as exc:
                     if getattr(exc,'sqlite_errorcode',None)!=sqlite3.SQLITE_INTERRUPT:raise
+                    pending['interrupted']={'truncated':True}
                     break
-                deleted[table] = count
+                label = "success_events" if condition.startswith("category='ACCESS_RESULT'") else table
+                deleted[label] = count
                 pending[f"{table}:{days}"] = {
                     "rows_at_least": 0,
                     "oldest_eligible": None,
@@ -197,6 +157,11 @@ class RetentionWorker:
                 await asyncio.to_thread(self.run_once)
                 if self.resource_cleanup:
                     await self.resource_cleanup()
+            except sqlite3.OperationalError as exc:
+                if str(exc)=='registry_auxiliary_busy' or getattr(exc,'sqlite_errorcode',None) in {sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED}:
+                    self.metrics={**self.metrics,'backlog':{'busy':{'truncated':True}},'deferred':True}
+                else:
+                    self.metrics={**self.metrics,'error':'retention_failed'}
             except Exception:
                 self.metrics = {**self.metrics, "error": "retention_failed"}
-            await asyncio.sleep(600)
+            await asyncio.sleep(30 if any(v.get("truncated") for v in self.metrics.get("backlog",{}).values()) else 600)

@@ -248,6 +248,7 @@ class SourceOutbox:
                 if table == 'live_articles':
                     useful = {'article_key','source_id','url','first_seen_at','outcome','state','title',
                         'checked_at','acquired_at','last_error','fetch_total','full_total','cache_total',
+                        'initial_task_at','initial_fetch_at','processing_started_at','processing_input_revision',
                         'initial_request_at','initial_result_at','initial_outcome','delivery_mode'}
                     columns = [r for r in columns if r[1] in useful]
                 if table == 'poll_captures':

@@ -19,7 +19,7 @@ from .storage import registry_io
 
 def _warm_public_body(identity):
     return (getattr(identity,"execution_mode","identity")=="public_identity"
-            and identity.owner_scope_id=="publisher:newsfile")
+            and identity.owner_scope_id in {"publisher:newsfile","publisher:barrons","publisher:investorshub"})
 
 
 class WorkerRuntimeFacade:
@@ -69,7 +69,7 @@ class WorkerRuntimeFacade:
         active = set()
         hot = set()
         scopes = await registry_io(store.list_scopes)
-        identities = dict((spec.identity_id,spec) for _,spec in (await registry_io(self.runtime.repository.list_active_identities)))
+        identities = dict([(spec.identity_id,spec) for _,spec in (await registry_io(self.runtime.repository.list_active_identities))])
         reuters_ids = {member for scope in scopes if scope.owner_site_id=='reuters'
                        for member in scope_identity_ids(scope)}
         for scope in scopes:
@@ -106,8 +106,8 @@ class WorkerRuntimeFacade:
             timeout = identity.lifecycle.idle_seconds if reuters else min(identity.lifecycle.idle_seconds, 600 if identity_id in active else 120)
             if (identity.owner_scope_id or '').startswith('publisher:'):
                 timeout = min(timeout,180)
-            if _warm_public_body(identity):
-                timeout = min(timeout,60)
+            if _warm_public_body(identity) or getattr(self.runtime.workers.workers.get(identity.identity_id),'body_anchor_until',0)>now:
+                timeout = max(timeout,600)
             rotate = status["age_seconds"] >= 4 * 3600 or status["high_rss_samples"] >= 3
             driver_idle = status["idle_seconds"] >= 600
             native_idle = (
@@ -161,8 +161,8 @@ class WorkerRuntimeFacade:
             )
             if lost_scene:
                 timeout = 120
-            if _warm_public_body(identity):
-                timeout = min(timeout,60)
+            if _warm_public_body(identity) or getattr(self.runtime.workers.workers.get(identity.identity_id),'body_anchor_until',0)>now:
+                timeout = max(timeout,600)
             if status and (status["stage"] != "IDLE" or status["idle_seconds"] < timeout):
                 self._inactive_since.pop(identity.identity_id, None)
                 continue
@@ -355,10 +355,14 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
                     ):
                         raise
                     await self.workers.retire(identity.identity_id, graceful=False)
+            if response.stage_timings.get('body_page_retained')==1:
+                handle=self.workers.workers.get(identity.identity_id)
+                if handle is not None:
+                    handle.body_anchor_until=time.monotonic()+600
             response.stage_timings["global_wait_ms"] = slot_wait_ms
             response.stage_timings["worker_roundtrip_ms"] = int((time.monotonic()-worker_started)*1000)
             if response.provenance:
-                state = self.repository.get_identity_runtime(identity.identity_id)
+                state = (await registry_io(self.repository.get_identity_runtime, identity.identity_id))
                 if (
                     state.instance_id != response.provenance.instance_id
                     or state.operational_state is not IdentityOperationalState.AVAILABLE
@@ -392,12 +396,11 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
                 # A maintenance probe shares an identity with a human-owned tab.
                 # Its Owner, not per-request public cleanup, releases that tab.
                 handle = self.workers.workers.get(identity.identity_id)
-                warm_body = (_warm_public_body(identity) and response is not None
-                             and response.stage_timings.get("body_page_retained")==1)
+                warm_body = getattr(handle, "body_anchor_until", 0)>time.monotonic()
                 if handle and handle.stage == "IDLE" and not handle.pending and not warm_body:
                     await self.browser_runtimes.stop_identity(identity, reason="publisher_work_complete")
 
-    def _binding(self, token):
+    async def _binding(self, token):
         binding = self._tokens.get(token)
         if binding is None:
             from .governance_repository import GovernanceRepository
@@ -405,7 +408,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
             session = next(
                 (
                     s
-                    for s in GovernanceRepository(self.repository).list_sessions()
+                    for s in (await registry_io(GovernanceRepository(self.repository).list_sessions))
                     if s.control_token == token
                 ),
                 None,
@@ -414,7 +417,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
                 binding = (session.site_id, session.identity_id)
         if binding is None:
             profile = next(
-                (p for p in self.repository.list_profiles() if p.maintenance_session_id == token),
+                (p for p in (await registry_io(self.repository.list_profiles)) if p.maintenance_session_id == token),
                 None,
             )
             if not profile:
@@ -422,7 +425,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
             identity = next(
                 (
                     i
-                    for _, i in self.repository.list_active_identities()
+                    for _, i in (await registry_io(self.repository.list_active_identities))
                     if i.profile_id == profile.profile_id
                 ),
                 None,
@@ -430,8 +433,8 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
             if not identity:
                 raise KeyError(token)
             binding = (profile.challenge_site_id or profile.site_id, identity.identity_id)
-        identity = self.repository.get_identity(binding[1])
-        egress = self.repository.get_egress(identity.egress_id)
+        identity = (await registry_io(self.repository.get_identity, binding[1]))
+        egress = (await registry_io(self.repository.get_egress, identity.egress_id))
         return binding[0], identity, egress
 
     async def observe_recovery(self, recovery, identity):
@@ -444,7 +447,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
         return decode_response(
             await self.workers.command(
                 identity,
-                self.repository.get_egress(identity.egress_id),
+                (await registry_io(self.repository.get_egress, identity.egress_id)),
                 "observe_recovery",
                 {
                     "retained_token": retained_token(
@@ -526,7 +529,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
         from .recovery import retained_token
 
         token = retained_token(store, recovery)
-        target = store.get_target(recovery.original_allocation_id or "")
+        target = (await registry_io(store.get_target, recovery.original_allocation_id or ""))
         if not target or target.state in {"CLOSED", "LOST"}:
             return
         if identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
@@ -546,7 +549,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
         else:
             await self.workers.command(
                 identity,
-                self.repository.get_egress(identity.egress_id),
+                (await registry_io(self.repository.get_egress, identity.egress_id)),
                 "close_recovery",
                 {
                     "retained_token": token,
@@ -565,7 +568,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
         ):
             await self.workers.command(
                 identity,
-                self.repository.get_egress(identity.egress_id),
+                (await registry_io(self.repository.get_egress, identity.egress_id)),
                 "forget_recovery",
                 {
                     "retained_token": token,
@@ -593,18 +596,18 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
         return result
 
     async def inspect_login(self, token):
-        _, identity, egress = self._binding(token)
+        _, identity, egress = await self._binding(token)
         return await self.workers.command(
-            identity, egress, "inspect_target", self._maintenance_refs(token), timeout=15
+            identity, egress, "inspect_target", (await self._maintenance_refs(token)), timeout=15
         )
 
-    def _maintenance_refs(self, token):
+    async def _maintenance_refs(self, token):
         from .governance_repository import GovernanceRepository
 
         session = next(
             (
                 s
-                for s in GovernanceRepository(self.repository).list_sessions()
+                for s in (await registry_io(GovernanceRepository(self.repository).list_sessions))
                 if s.control_token == token
             ),
             None,
@@ -622,13 +625,13 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
         from .supervisor_client import ChromeSupervisorClient
 
         store = GovernanceRepository(self.repository)
-        session = next((s for s in store.list_sessions() if s.control_token == token), None)
+        session = next(iter([s for s in (await registry_io(store.list_sessions)) if s.control_token == token]), None)
         if (session and session.kind == 'CHALLENGE'
                 and identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME):
             from .maintenance_document import present_original_document
             result = await present_original_document(
                 ChromeSupervisorClient(self.supervisor_socket, owner_id=self.controller_id),
-                identity, session, store.get_target(session.allocation_id))
+                identity, session, (await registry_io(store.get_target, session.allocation_id)))
             self._tokens[token] = (site_id, identity.identity_id)
             return result
         task = store.current_challenge(identity.identity_id)
@@ -661,7 +664,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
         )
 
     async def verify_login(self, token, article_url, *, timeout_ms=30_000):
-        site_id, identity, egress = self._binding(token)
+        site_id, identity, egress = await self._binding(token)
         if site_id == "investing" and identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
             # Verification uses a separate business target. Reconstructing a
             # Playwright Page for the old human tab first can stall on recovery,
@@ -704,7 +707,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
                 egress,
                 "verify",
                 {
-                    **self._maintenance_refs(token),
+                    **(await self._maintenance_refs(token)),
                     "url": article_url,
                     "timeout_ms": timeout_ms,
                 },
@@ -713,7 +716,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
         )
 
     async def inspect_challenge(self, token):
-        _, identity, egress = self._binding(token)
+        _, identity, egress = await self._binding(token)
         if identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
             from doxagent.content_enrichment.quality import inspect_html
 
@@ -722,14 +725,14 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
             from .supervisor_client import ChromeSupervisorClient
 
             store = GovernanceRepository(self.repository)
-            session = next((s for s in store.list_sessions() if s.control_token == token), None)
+            session = next(iter([s for s in (await registry_io(store.list_sessions)) if s.control_token == token]), None)
             if session is None:
                 raise KeyError("maintenance session")
             capture = await read_original_document(
                 ChromeSupervisorClient(self.supervisor_socket, owner_id=self.controller_id),
                 identity,
                 session,
-                store.get_target(session.allocation_id),
+                (await registry_io(store.get_target, session.allocation_id)),
                 evidence_store=self.evidence_store,
             )
             info = inspect_html(capture.body, capture.final_url, "", generic_extraction=False)
@@ -750,7 +753,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
                                 ),
                                 identity,
                                 session,
-                                store.get_target(session.allocation_id),
+                                (await registry_io(store.get_target, session.allocation_id)),
                                 evidence_store=self.evidence_store,
                             )
                             info = inspect_html(
@@ -769,7 +772,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
                 egress,
                 "verify",
                 {
-                    **self._maintenance_refs(token),
+                    **(await self._maintenance_refs(token)),
                     "inspect_only": True,
                 },
                 # A recovered worker must attach CDP, read the original page and
@@ -782,11 +785,11 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
         )
 
     async def verify_crawler(self, token, request):
-        site_id, identity, egress = self._binding(token)
+        site_id, identity, egress = await self._binding(token)
         if site_id == "investing" and identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
             # Like BODY verification: native original-page inspection is already
             # done by the controller. Do not reconstruct its old Playwright Page.
-            expected_instance = self._maintenance_refs(token).get("expected_instance_id")
+            expected_instance = (await self._maintenance_refs(token)).get("expected_instance_id")
             response = await self._browser(
                 request.model_copy(
                     update={
@@ -809,7 +812,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
                 egress,
                 "verify",
                 {
-                    **self._maintenance_refs(token),
+                    **(await self._maintenance_refs(token)),
                     "crawler_request": request.model_dump(mode="json"),
                 },
                 timeout=request.remaining_budget_ms / 1000,
@@ -831,13 +834,13 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
             return await self.workers.command(identity, egress, action, payload, timeout=remaining)
 
     async def close_login(self, token):
-        _, identity, egress = self._binding(token)
+        _, identity, egress = await self._binding(token)
         from .governance_repository import GovernanceRepository
 
         session = next(
             (
                 s
-                for s in GovernanceRepository(self.repository).list_sessions()
+                for s in (await registry_io(GovernanceRepository(self.repository).list_sessions))
                 if s.control_token == token
             ),
             None,
@@ -852,7 +855,7 @@ class WorkerSiteAccessRuntime(SiteAccessRuntime):
             store = GovernanceRepository(self.repository)
             if session is None:
                 raise KeyError("maintenance session")
-            target = store.get_target(session.allocation_id)
+            target = (await registry_io(store.get_target, session.allocation_id))
             await close_original_document(
                 ChromeSupervisorClient(self.supervisor_socket, owner_id=self.controller_id),
                 identity,

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "source_sha256": "2cd775d7b886e1b5ffd40ab57376b8e2875cf2ccdb777d4e2d7f5831a0ab75de",
+  "source_sha256": "be3d401025f707cb8b0a3abbe1416671e6074b33f42f1c1a17a1aa5bf2483b78",
   "$defs": {
     "Id": {
       "type": "string"
@@ -28344,6 +28344,19 @@
             "null"
           ]
         },
+        "first_body_basis": {
+          "type": "string",
+          "const": "task_result"
+        },
+        "processing_e2e_samples": {
+          "$ref": "#/$defs/Count"
+        },
+        "mean_processing_e2e_seconds": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
         "last_historical": {
           "anyOf": [
             {
@@ -30536,6 +30549,19 @@
           "$ref": "#/$defs/Count"
         },
         "mean_first_body_seconds": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "first_body_basis": {
+          "type": "string",
+          "const": "task_result"
+        },
+        "processing_e2e_samples": {
+          "$ref": "#/$defs/Count"
+        },
+        "mean_processing_e2e_seconds": {
           "type": [
             "number",
             "null"

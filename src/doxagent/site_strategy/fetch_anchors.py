@@ -110,7 +110,7 @@ class FetchAnchors:
         return True
 
     async def _expire(self, key, anchor):
-        await asyncio.sleep(60 if anchor.purpose == "BODY" else getattr(anchor.page, "_doxagent_idle_seconds", self.idle_seconds))
+        await asyncio.sleep(600 if anchor.purpose == "BODY" else getattr(anchor.page, "_doxagent_idle_seconds", self.idle_seconds))
         bucket = self.idle.get(key, [])
         if anchor in bucket:
             bucket.remove(anchor)
@@ -120,6 +120,24 @@ class FetchAnchors:
                 await self._close(anchor)
             except Exception:
                 logging.getLogger(__name__).exception("fetch anchor close failed identity=%s", key)
+
+    async def release_idle_body(self):
+        """Free one actual lease under page/process pressure, never a borrowed page."""
+        candidates = [(a.created_at, key, a) for key, bucket in self.idle.items()
+                      for a in bucket if a.purpose == "BODY"]
+        if not candidates:
+            return False
+        _, key, anchor = min(candidates, key=lambda item: item[0])
+        bucket = self.idle[key]
+        bucket.remove(anchor)
+        if not bucket:
+            self.idle.pop(key, None)
+        anchor.expiry.cancel()
+        try:
+            await asyncio.gather(anchor.expiry, return_exceptions=True)
+        finally:
+            await asyncio.shield(self._close(anchor))
+        return True
 
     @staticmethod
     async def _close(anchor):

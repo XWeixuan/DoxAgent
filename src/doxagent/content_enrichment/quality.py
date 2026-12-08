@@ -223,6 +223,12 @@ def _node_text(node: Any, *, sa_body: bool = False, street_body: bool = False) -
     return "\n\n".join(lines)
 
 
+def render_bootstrap_document(html, root=None):
+    """Shared evidence for an unfinished AWS bootstrap, not an access denial."""
+    return ('awsWafCookieDomainList' in html and ('challenge.js' in html or 'gokuProps' in html)
+            and (root is None or not root.xpath('//article//p|//*[@itemprop="articleBody"]//p|//*[contains(@class,"article-content") or contains(@class,"article-body")]//p')))
+
+
 def inspect_html(
     html: str,
     url: str,
@@ -304,7 +310,7 @@ def inspect_html(
             (urlparse(src).hostname or "").endswith(".captcha-delivery.com")
             for src in root.xpath("//iframe/@src")
         )
-        if "awsWafCookieDomainList" in html and ("challenge.js" in html or "gokuProps" in html):
+        if render_bootstrap_document(html,root):
             result.page_kind, result.access_reason = "app_shell", "render_required"
             return result
         if (

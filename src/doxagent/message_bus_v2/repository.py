@@ -110,6 +110,8 @@ class MessageBusV2Repository:
         self._scope_connection = ContextVar("bus_scope_connection", default=None)
         self._bus_readers = threading.local()
         self._bus_reader_handles = []
+        self._writer_local = threading.local()
+        self._writer_handles = []
         self.path = Path(sqlite_path)
         from doxagent.sqlite_handoff import assert_ready
         assert_ready(self.path)
@@ -146,6 +148,7 @@ class MessageBusV2Repository:
             timeout=30,
             isolation_level=None,
             factory=_ClosingConnection,
+            check_same_thread=False,
         )
         connection.row_factory = self.content.row
         connection.execute("pragma synchronous = NORMAL")
@@ -156,7 +159,7 @@ class MessageBusV2Repository:
         return connection
 
     @contextmanager
-    def connection_scope(self) -> Iterator[sqlite3.Connection]:
+    def connection_scope(self, *, readonly=False) -> Iterator[sqlite3.Connection]:
         """Reuse one connection inside a synchronous owner-thread work unit.
 
         Reads remain autocommit; writes still use their existing short transactions.
@@ -166,13 +169,34 @@ class MessageBusV2Repository:
         if existing is not None:
             yield existing
             return
-        connection = self._connect()
+        if readonly:
+            connection=sqlite3.connect(self.path.resolve().as_uri()+'?mode=ro',uri=True,
+                isolation_level=None,timeout=.2,factory=_ClosingConnection)
+            connection.row_factory=self.content.row
+            connection.execute('PRAGMA query_only=ON')
+        else:
+            connection = self._connect()
         token = self._scope_connection.set(connection)
         try:
             yield connection
         finally:
             self._scope_connection.reset(token)
             connection.close()
+
+    def writer_work(self, operation, *args, **kwargs):
+        """Only StorageLane's fixed writer thread owns this handle."""
+        connection = getattr(self._writer_local, 'connection', None)
+        if connection is None:
+            connection = self._connect()
+            self._writer_local.connection = connection
+            self._writer_handles.append(connection)
+        token = self._scope_connection.set(connection)
+        try:
+            return operation(*args, **kwargs)
+        finally:
+            if connection.in_transaction:
+                connection.rollback()
+            self._scope_connection.reset(token)
 
     def read_only(self, operation, *args, **kwargs):
         """Fresh WAL snapshot, never inherit a business writer across threads."""
@@ -266,8 +290,10 @@ class MessageBusV2Repository:
 
     def close(self) -> None:
         """Call after StorageLane and its actual read threads have stopped."""
-        for connection in self._bus_reader_handles:
+        for connection in self._bus_reader_handles + self._writer_handles:
             connection.close()
+        self._writer_handles.clear()
+        self._writer_local = threading.local()
         self._bus_reader_handles.clear()
         self._bus_readers = threading.local()
 

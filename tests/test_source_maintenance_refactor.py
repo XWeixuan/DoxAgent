@@ -116,7 +116,7 @@ def test_failed_snapshot_never_leaves_a_recoverable_half_archive(seeded, tmp_pat
     assert not list(manager.snapshot_root.glob("*.tar.json"))
 
 
-def test_retention_normalizes_offsets_summarizes_once_and_exposes_backlog(seeded):
+def test_retention_deletes_expired_success_without_rollup_and_preserves_recent(seeded):
     repository, _ = seeded
     now = utc_now()
     for number in range(5):
@@ -150,7 +150,7 @@ def test_retention_normalizes_offsets_summarizes_once_and_exposes_backlog(seeded
         repository._connection.execute("select sum(count) from access_hourly_summaries").fetchone()[
             0
         ]
-        == 5
+        is None
     )
     assert (
         repository._connection.execute(

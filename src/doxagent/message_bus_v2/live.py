@@ -40,7 +40,8 @@ class LiveQueue:
         self.repository = LiveRepository(bus.repository)
         self._sources = {}
         self._claim_round = 0
-        self._spool_replay_at = 0
+        self.active_claims = set()
+        self._spool_replay_at = float("-inf")
         self._maintenance_at = 0
     def enqueue_compatibility_input(self, job):
         """Current direct Binding ingress uses the same article/target core.
@@ -84,10 +85,12 @@ class LiveQueue:
         return await self.bus.storage.call(self.repository.claim, limit=limit, background=background, candidates=candidates)
 
     async def claim(self, limit, *, allow_background=True):
-        if time.monotonic() - self._spool_replay_at >= 1:
+        if time.monotonic() - self._spool_replay_at >= 5:
             self._spool_replay_at = time.monotonic()
             pending = await self.bus.storage.prepare(self.repository.pending_spool, None)
             for value in pending:
+                if (value["key"], str(value["input_revision"]), value["token"]) in self.active_claims:
+                    continue
                 current = await self.bus.storage.read(self.bus.repository.bus_read_only, self.repository.get, value["key"])
                 if (
                     not current
@@ -142,7 +145,13 @@ class LiveQueue:
                 )
         return job
     def _job(self, key, revision, token):
+        with self.bus.repository.connection_scope(readonly=True):
+            return self._materialize_job(key, revision, token)
+
+    def _materialize_job(self, key, revision, token):
         row = self.repository.get(key)
+        if not row or str(row["input_revision"]) != str(revision) or row.get("claim_token") != token:
+            return None
         source = self.source(row["source_id"])
         if source is None:
             # Already captured input is allowed to finish after source disable.
@@ -251,6 +260,7 @@ class LiveQueue:
             ready_since=datetime.fromisoformat(row["ready_since"] or row["first_fetch_at"]),
             budget_started_at=started,
             claim_token=token,
+            lease_expires_at=datetime.fromisoformat(row["lease_until"]) if row.get("lease_until") else None,
             status="running",
             attempt_count=row["attempt"],
             fetch_round=row['fetch_round'],
@@ -275,8 +285,9 @@ class LiveQueue:
         key = article_key(final, source_id)
         with self.bus.repository._connect() as db:
             row = db.execute(
-                "SELECT a.* FROM live_articles a LEFT JOIN live_origins o ON o.origin_key=? "
-                "WHERE a.article_key=coalesce(o.article_key,?) AND a.result_ref IS NOT NULL AND a.outcome IN ('FULL','SHORT_FULL')",
+                "SELECT a.* FROM live_articles a WHERE a.article_key=coalesce("
+                "(SELECT article_key FROM live_origins WHERE origin_key=?),?) "
+                "AND a.result_ref IS NOT NULL AND a.outcome IN ('FULL','SHORT_FULL')",
                 ("canonical:" + key, key),
             ).fetchone()
         if row:
@@ -299,16 +310,25 @@ class LiveQueue:
         return candidate
 
     async def finish(self, job, message, outcome=None):
-        prepared = await self.bus.storage.prepare(
-            self.repository.prepare_result, job, message, outcome=outcome
-        )
-        await self.bus.storage.call(self.repository.commit_result, prepared, _lane_priority=0)
-        await asyncio.to_thread(Path(prepared["spool_path"]).unlink, missing_ok=True)
+        marker=(job.article_id,str(job.provider_raw_hash),job.claim_token)
+        already_active=marker in self.active_claims
+        self.active_claims.add(marker)
+        try:
+            prepared = await self.bus.storage.prepare(
+                self.repository.prepare_result, job, message, outcome=outcome
+            )
+            await self.bus.storage.call(self.repository.commit_result, prepared, _lane_priority=0)
+            await asyncio.to_thread(Path(prepared["spool_path"]).unlink, missing_ok=True)
+        finally:
+            if not already_active:
+                self.active_claims.discard(marker)
 
     async def maintain(self):
-        from .test_delivery import maintain
-        if time.monotonic() - self._maintenance_at >= 60:
-            await self.bus.storage.call(maintain, self.repository, _lane_priority=2)
+        from .test_delivery import maintain,expired_keys
+        if time.monotonic() - self._maintenance_at >= 300:
+            keys=await self.bus.storage.read(self.bus.repository.bus_read_only,expired_keys,self.repository)
+            if keys:
+                await self.bus.storage.call(maintain,self.repository,keys,_lane_priority=2)
             await self.bus.storage.call(self.repository.retire_acceptances, _lane_priority=2)
             self._maintenance_at = time.monotonic()
 

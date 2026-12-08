@@ -98,16 +98,27 @@ def commit(repo, prepared):
     return (prepared['advanced_standard_id'], datetime.fromisoformat(stamp).timestamp()) if inserted else True
 
 
-def maintain(repo):
+def expired_keys(repo):
     from datetime import timedelta
     cutoff=(utc_now()-timedelta(days=14)).isoformat()
     with repo.bus._connect() as db:
         keys=[r[0] for r in db.execute("SELECT article_key FROM live_articles WHERE delivery_mode='test' AND first_seen_at<? "
             "AND state NOT IN ('FETCH_DUE','FETCHING','COMMIT_DUE') LIMIT 64",(cutoff,))]
+    return keys
+
+
+def maintain(repo, keys=None):
+    if keys is None:
+        keys=expired_keys(repo)
     if not keys:
         return 0
     with repo.bus.transaction() as db:
         for key in keys:
+            current=db.execute('SELECT state,delivery_mode,first_seen_at FROM live_articles WHERE article_key=?',(key,)).fetchone()
+            from datetime import timedelta
+            if (not current or current['delivery_mode']!='test' or current['state'] in {'FETCH_DUE','FETCHING','COMMIT_DUE'}
+                    or current['first_seen_at'] >= (utc_now()-timedelta(days=14)).isoformat()):
+                continue
             publications=[r[0] for r in db.execute('SELECT publication_id FROM test_publications WHERE article_key=?',(key,))]
             db.executemany("DELETE FROM artifact_ref WHERE owner_type='test_publications' AND owner_id=?",[(i,) for i in publications])
             db.execute("DELETE FROM artifact_ref WHERE owner_type IN ('live_articles_input','live_articles_result') AND owner_id=?",(key,))

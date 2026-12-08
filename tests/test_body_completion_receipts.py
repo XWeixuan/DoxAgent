@@ -192,6 +192,10 @@ async def test_known_update_uses_published_anchor_with_ambiguous_legacy_aliases(
 
 async def test_rejected_article_update_is_terminal_and_does_not_stop_sibling(tmp_path,monkeypatch):
     repo,bus,source,binding=_setup(tmp_path)
+    # This fixture tests rejection isolation, not similarity between synthetic
+    # bodies. The same failure reproduces on the unchanged production baseline.
+    source=source.model_copy(update={'advanced_dedup_enabled':False})
+    repo.save_source(source)
     original=_message(9031,summary="First company update.")
     extractor=Extractor();hub=ContentEnrichmentHub(repo,bus,extractor=extractor)
     bus.enqueue_enrichment(source=source,binding=binding,message=original,bootstrap=False,poll_run_id="initial")

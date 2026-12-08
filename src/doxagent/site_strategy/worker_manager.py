@@ -135,11 +135,11 @@ class IdentityWorkerManager:
         # All controller commands, including LOGIN/recovery, pass this point.
         # A cold Profile needs an active slot before it may open Chrome.
         if identity.owner_scope_id == 'source:investing_ticker_news':
-            scope = self.owner.store.get_scope(identity.owner_scope_id)
-            state = self.repository.get_runtime('scope:' + identity.owner_scope_id)
+            scope = (await registry_io(self.owner.store.get_scope, identity.owner_scope_id))
+            state = (await registry_io(self.repository.get_runtime, 'scope:' + identity.owner_scope_id))
             if investing_cold_pool(scope) and identity.identity_id not in scope_active_identity_ids(scope, state):
                 raise IdentityOperationError('RUNTIME_UNAVAILABLE', 'cold_standby_requires_active_slot')
-        current_spec = self.repository.get_identity(identity.identity_id)
+        current_spec = (await registry_io(self.repository.get_identity, identity.identity_id))
         if current_spec is not None and current_spec.revision != identity.revision:
             raise IdentityOperationError("RUNTIME_UNAVAILABLE","identity_configuration_changed_requires_drain")
         lock = self._locks.setdefault(identity.identity_id, asyncio.Lock())
@@ -170,24 +170,22 @@ class IdentityWorkerManager:
             same_kind = [
                 h
                 for h in live
-                if self.repository.get_identity(h.identity_id).runtime_kind == identity.runtime_kind
+                if (await registry_io(self.repository.get_identity, h.identity_id)).runtime_kind == identity.runtime_kind
             ]
             from doxagent.message_bus_v2.execution_capacity import sized
             kind_limit = sized(8,12) if identity.runtime_kind is BrowserRuntimeKind.MANAGED_PLAYWRIGHT else sized(16,20)
             if len(live) >= self.max_workers or len(same_kind) >= kind_limit:
                 candidates = sorted(same_kind, key=lambda h: h.last_used)
                 idle = next(
-                    (
+                    iter([
                         h
                         for h in candidates
                         if h.stage == "IDLE"
                         and not h.operation_lock.locked()
                         and not h.pending
                         and not h.ownership_pending
-                        and not self.repository.get_profile(
-                            self.repository.get_identity(h.identity_id).profile_id
-                        ).maintenance_session_id
-                    ),
+                        and not (await registry_io(self.repository.get_profile, (await registry_io(self.repository.get_identity,h.identity_id)).profile_id)).maintenance_session_id
+                    ]),
                     None,
                 )
                 if idle:
@@ -199,7 +197,7 @@ class IdentityWorkerManager:
                 >= self.max_workers
             ):
                 raise RuntimeError("identity_worker_capacity_exhausted")
-            runtime = self.repository.get_identity_runtime(identity.identity_id)
+            runtime = (await registry_io(self.repository.get_identity_runtime, identity.identity_id))
             epoch = max(self.epochs.get(identity.identity_id, 0), runtime.generation) + 1
             self.repository.save_identity_runtime(
                 runtime.model_copy(
@@ -318,11 +316,11 @@ class IdentityWorkerManager:
                         ):
                             raise ValueError("ownership event identity mismatch")
                         if "allocation_id" in payload and message["action"] != "handoff":
-                            target = self.owner.store.get_target(payload["allocation_id"])
+                            target = (await registry_io(self.owner.store.get_target, payload["allocation_id"]))
                             if target is None or target.identity_id != handle.identity_id:
                                 raise ValueError("allocation belongs to another identity")
                         if message["action"] == "recovery":
-                            target = self.owner.store.get_target(payload.get("original_allocation_id", ""))
+                            target = (await registry_io(self.owner.store.get_target, payload.get("original_allocation_id", "")))
                             if not target or target.identity_id != handle.identity_id:
                                 raise ValueError("recovery allocation belongs to another identity")
                         if message["action"] == "controller_pid":
@@ -510,7 +508,7 @@ class IdentityWorkerManager:
             not force and self.owner.store.current_challenge(identity.identity_id) and not public_identity(identity)
         ):
             return False
-        profile = self.repository.get_profile(identity.profile_id)
+        profile = (await registry_io(self.repository.get_profile, identity.profile_id))
         if not profile or (profile.maintenance_session_id and not allow_maintenance):
             return False
         directory = (Path(self.runtime_options["profile_root"]) / profile.directory_key).resolve()
@@ -569,7 +567,7 @@ class IdentityWorkerManager:
         return False
 
     async def retire(self, identity_id, *, graceful=True):
-        identity = self.repository.get_identity(identity_id)
+        identity = (await registry_io(self.repository.get_identity, identity_id))
         if identity:
             self.retired_profiles.add(identity.profile_id)
         handle = self.workers.get(identity_id)
