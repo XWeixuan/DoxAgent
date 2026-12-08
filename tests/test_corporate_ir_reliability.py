@@ -90,23 +90,23 @@ async def test_current_ir_http_error_and_recovery_preserve_business_checkpoint(t
     http=Http([(200,raw,{'etag':'baseline'}),(403,'Access Denied',{}),(403,'Access Denied',{}),(304,'',{})])
     worker,store,args=await plane(tmp_path,'COHR',http)
     await worker.acquire(*args)
-    key=(args[1][0].binding_id,args[2]);before=copy.deepcopy(store.states()[key]['state'])
+    key=(args[1][0].binding_id,args[2]);before=copy.deepcopy(observed_states(store)[key]['state'])
     await worker.acquire(*args);await worker.acquire(*args)
-    state=store.states()[key]['state']
+    state=observed_states(store)[key]['state']
     assert state['last_error_code']=='IR_HTTP_403'
     assert state['ir_http_status']==403 and state['ir_consecutive_failures']==2
     assert state['checkpoint']==before['checkpoint']
     assert state['last_success_at']==before['last_success_at']
-    with store.connect() as db:
-        endpoint=json.loads(db.execute('select head_json from units where binding_id=? and unit=?',key).fetchone()[0])['ir_endpoint']
+    endpoint=next(json.loads(r['head_json'])['ir_endpoint'] for r in store.head_rows()
+                  if (r['binding_id'],r['unit'])==key)
     assert endpoint['status']=='failed' and endpoint['http_status']==403
     assert endpoint['consecutive_failures']==2 and 'IR_HTTP_403' in endpoint['last_error_message']
     # An explicitly invoked waiting cycle makes no network request or new failure.
     await worker.acquire(*args)
-    assert len(http.calls)==3 and store.states()[key]['state']['ir_consecutive_failures']==2
+    assert len(http.calls)==3 and observed_states(store)[key]['state']['ir_consecutive_failures']==2
     worker.states[key]['state']['retry_not_before']=(utc_now()-timedelta(seconds=1)).isoformat()
     await worker.acquire(*args)
-    state=store.states()[key]['state']
+    state=observed_states(store)[key]['state']
     assert state['status']=='succeeded' and state['last_error_code'] is None
     assert state['last_error_message'] is None and state['ir_consecutive_failures']==0
 
@@ -134,7 +134,7 @@ async def test_snow_404_relearns_once_then_uses_validated_listing_without_model_
     await worker.acquire(*args)
     assert [s.entry_url for s,_ in http.calls]==[LISTING_URL,LISTING_MODEL_URL,new]
     assert http.calls[-1][1]=={}
-    state=store.states()[(args[1][0].binding_id,args[2])]['state']
+    state=observed_states(store)[(args[1][0].binding_id,args[2])]['state']
     assert state['status']=='succeeded' and state['checkpoint']['ir_state']['checkpoint']['listing_url']==new
     await worker.acquire(*args)
     assert len(http.calls)==4 and http.calls[-1][0].entry_url==new
@@ -145,7 +145,7 @@ async def test_bad_snow_model_cools_without_advancing_cursor_or_hiding_404(tmp_p
     http=Http([(404,'missing',{}),(200,'{}',{})])
     worker,store,args=await plane(tmp_path,'SNOW',http)
     await worker.acquire(*args)
-    state=store.states()[(args[1][0].binding_id,args[2])]['state']
+    state=observed_states(store)[(args[1][0].binding_id,args[2])]['state']
     assert state['last_error_code']=='IR_HTTP_404' and state['ir_http_status']==404
     assert 'listing discovery' in state['last_error_message']
     assert state.get('checkpoint',{})=={}
@@ -156,11 +156,11 @@ async def test_ir_429_honors_retry_after_with_no_requests_during_wait(tmp_path):
     http=Http([(429,'limited',{'retry-after':'120'})])
     worker,store,args=await plane(tmp_path,'COHR',http)
     await worker.acquire(*args)
-    key=(args[1][0].binding_id,args[2]);state=store.states()[key]['state']
+    key=(args[1][0].binding_id,args[2]);state=observed_states(store)[key]['state']
     assert state['last_error_code']=='IR_HTTP_429' and state['ir_http_status']==429
     assert state['retry_not_before']>(utc_now()+timedelta(seconds=115)).isoformat()
     await worker.acquire(*args)
-    assert len(http.calls)==1 and store.states()[key]['state']['ir_consecutive_failures']==1
+    assert len(http.calls)==1 and observed_states(store)[key]['state']['ir_consecutive_failures']==1
 
 
 async def test_explicit_403_retry_after_survives_configured_route_change(tmp_path):
@@ -171,7 +171,7 @@ async def test_explicit_403_retry_after_survives_configured_route_change(tmp_pat
     options['ir_spec']=spec.model_copy(update={'parser_parameters':{**spec.parser_parameters,'http_route':'sg-standard-1'}})
     await worker.acquire(*args[:3],options)
     assert len(http.calls)==1
-    assert store.states()[key]['state']['retry_not_before']>(utc_now()+timedelta(seconds=115)).isoformat()
+    assert observed_states(store)[key]['state']['retry_not_before']>(utc_now()+timedelta(seconds=115)).isoformat()
 
 
 async def test_route_change_releases_only_old_403_cooldown(tmp_path):
@@ -182,14 +182,14 @@ async def test_route_change_releases_only_old_403_cooldown(tmp_path):
     key=(args[1][0].binding_id,args[2]);options=dict(args[3]);spec=options['ir_spec']
     options['ir_spec']=spec.model_copy(update={'parser_parameters':{**spec.parser_parameters,'http_route':'sg-standard-1'}})
     await worker.acquire(*args[:3],options)
-    assert len(http.calls)==3 and store.states()[key]['state']['status']=='succeeded'
+    assert len(http.calls)==3 and observed_states(store)[key]['state']['status']=='succeeded'
 
 
 async def test_no_http_response_does_not_reuse_previous_attempts_status_code(tmp_path):
     http=Http([(403,'denied',{}),TimeoutError('read timed out')])
     worker,store,args=await plane(tmp_path,'COHR',http)
     await worker.acquire(*args);await worker.acquire(*args)
-    state=store.states()[(args[1][0].binding_id,args[2])]['state']
+    state=observed_states(store)[(args[1][0].binding_id,args[2])]['state']
     assert state['last_error_code']=='TimeoutError' and state['ir_http_status'] is None
 
 
@@ -230,3 +230,9 @@ async def test_ir_race_keeps_lane_retry_after_without_slowing_healthy_lane():
     ctx.checkpoint={}
     blocked=await execute(ctx,{'http':http,'rss':http})
     assert blocked.failures and blocked.site_access_retry_not_before==retry
+
+
+def observed_states(store):
+    # Lean schema buffers volatile health; flush before asserting persisted receipts.
+    store.flush()
+    return store.states()

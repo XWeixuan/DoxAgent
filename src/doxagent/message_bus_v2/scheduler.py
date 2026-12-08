@@ -2063,7 +2063,11 @@ class GlobalPollScheduler:
             from math import ceil
             demand = getattr(self,'_limiter_demand',{}).get(key,self._source_demand.get(source.source_id,0))
             desired = max(4,min(64,ceil(demand*(current[1].cost.seconds if current else 1)/.70)))
-            constraints = constraints.model_copy(update={'max_concurrency':desired,'minimum_request_gap_seconds':0})
+            # Finnhub's current account advertises 60 requests/minute. This is
+            # an external API quota, not the ordinary engineering spacing that
+            # the execution-capacity profile deliberately removes.
+            gap=max(1.0,constraints.minimum_request_gap_seconds) if source.source_id=='finnhub_company_news' else 0
+            constraints = constraints.model_copy(update={'max_concurrency':desired,'minimum_request_gap_seconds':gap})
         elif ENABLED and source.source_id == 'sec_edgar':
             constraints = constraints.model_copy(update={'max_concurrency':4,'minimum_request_gap_seconds':0})
         if not ENABLED and source.scheduler_constraints.capacity_mode == "adaptive":

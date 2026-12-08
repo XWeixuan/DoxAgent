@@ -64,6 +64,43 @@ def response(name, *, checkpoint=None):
     )
 
 
+async def test_non_ir_race_retains_provider_retry_and_skips_only_cooling_lane():
+    retry=utc_now()+timedelta(seconds=90)
+    calls={'http':0,'rss':0}
+    async def http(cp):
+        calls['http']+=1
+        return PollResult(site_access_deferred=True,site_access_deferred_reason='publisher_http_429',
+            site_access_retry_not_before=retry,window_done=False)
+    async def rss(cp):
+        calls['rss']+=1
+        return response('rss')
+    events=[];token=REQUESTS.set(events)
+    try:
+        ctx=context()
+        first=await execute(ctx,{'http':http,'rss':rss})
+        assert first.next_checkpoint['race_lanes']['http']['retry_at']==retry.isoformat()
+        assert first.site_access_retry_not_before is None  # healthy lane stays live
+        ctx.checkpoint=first.next_checkpoint
+        second=await execute(ctx,{'http':http,'rss':rss})
+        assert calls=={'http':1,'rss':2} and not second.failures
+    finally:REQUESTS.reset(token)
+
+
+async def test_non_ir_race_both_cooling_preserves_failure_and_next_due():
+    retry=utc_now()+timedelta(seconds=90)
+    async def limited(cp):
+        return PollResult(site_access_deferred=True,site_access_deferred_reason='publisher_http_429',
+            site_access_retry_not_before=retry,window_done=False)
+    ctx=context()
+    result=await execute(ctx,{'http':limited,'rss':limited})
+    assert result.failures[0].error_code=='HTTP_RSS_BOTH_FAILED'
+    assert result.site_access_retry_not_before==retry
+    ctx.checkpoint=result.next_checkpoint
+    async def unexpected(cp):raise AssertionError('request before provider retry')
+    again=await execute(ctx,{'http':unexpected,'rss':unexpected})
+    assert again.site_access_retry_not_before==retry and again.failures
+
+
 async def test_fast_lane_is_committed_before_slow_lane_and_late_unique_articles_survive():
     committed = asyncio.Event()
     release = asyncio.Event()
@@ -339,7 +376,7 @@ async def test_late_invalid_http200_does_not_renew_freshness_after_good_lane(tmp
         == valid_at.isoformat()
     )
     assert (
-        store.states()[(targets[0].binding_id, unit)]["state"]["last_capture_at"]
+        observed_states(store)[(targets[0].binding_id, unit)]["state"]["last_capture_at"]
         == valid_at.isoformat()
     )
 
@@ -517,3 +554,8 @@ async def test_rejected_http200_never_gains_parser_proof_from_race_wrapper():
     assert not next(e for e in events if e.get("race_lane") == "http").get("list_validated")
     assert result.acquisition_metadata["race"]["channels"]["http"]["validated_request_ids"] == []
     assert len(result.acquisition_metadata["validated_request_ids"]) == 1
+
+
+def observed_states(store):
+    store.flush()
+    return store.states()

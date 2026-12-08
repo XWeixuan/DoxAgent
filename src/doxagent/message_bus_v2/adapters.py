@@ -653,6 +653,28 @@ class BenzingaNewsAdapter(_BaseAdapter):
 
 class FinnhubCompanyNewsAdapter(_BaseAdapter):
     async def poll(self, context: PollContext) -> PollResult:
+        retry=getattr(self,'_quota_retry',None)
+        if retry and retry>utc_now():
+            return PollResult(next_checkpoint=context.checkpoint,site_access_deferred=True,
+                site_access_deferred_reason='FINNHUB_RATE_LIMIT',site_access_retry_not_before=retry,
+                window_done=False)
+        try:
+            return await self._poll(context)
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code!=429:raise
+            from doxagent.content_enrichment.transport import retry_after
+            now=utc_now();headers=exc.response.headers
+            delay=retry_after(headers.get('retry-after'))
+            try:reset=datetime.fromtimestamp(float(headers.get('x-ratelimit-reset','0')),tz=UTC)
+            except (ValueError,OverflowError,OSError):reset=now
+            retry=max(now+timedelta(seconds=delay if delay is not None else 1 if reset>now else 60),reset)
+            self._quota_retry=max(getattr(self,'_quota_retry',now),retry)
+            failure=self._failure(context,'HTTP_RATE_LIMIT','Finnhub HTTP 429; account quota exhausted',
+                {'retry_not_before':self._quota_retry.isoformat(),'limit':headers.get('x-ratelimit-limit')})
+            return PollResult(next_checkpoint=context.checkpoint,failures=[failure],window_done=False,
+                site_access_retry_not_before=self._quota_retry)
+
+    async def _poll(self, context: PollContext) -> PollResult:
         token = _require(self.settings.finnhub_api_key, "FINNHUB_API_KEY")
         today = context.window_cutoff.date() if context.window_cutoff else utc_now().date()
         page_day = (

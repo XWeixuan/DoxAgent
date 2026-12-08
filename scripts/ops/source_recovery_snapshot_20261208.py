@@ -2,6 +2,7 @@
 import collections
 from datetime import datetime, timezone
 import json
+import re
 
 from doxagent.message_bus_v2.collection_plane.observability import store_from_environment
 
@@ -12,6 +13,7 @@ def main():
         if row.get('required',0)<=0 or row['unit'].startswith('TAIL:'):continue
         h=json.loads(row['head_json']);sid=row['binding_id'].split(':',1)[1]
         summary[sid][h.get('status')]+=1
+        h['last_error_message']=re.sub(r'(?i)([?&](?:token|api_key|apikey)=)[^&\s\x27\x22]+',r'\1[REDACTED]',h.get('last_error_message')or'') or None
         heads.append({'binding':row['binding_id'],'source':sid,'unit':row['unit'],
             **{k:h.get(k)for k in ['status','last_attempt_at','last_success_at','last_error_code',
                  'last_error_message','last_latency_ms','http_timing','ir_endpoint','coverage_plan',
