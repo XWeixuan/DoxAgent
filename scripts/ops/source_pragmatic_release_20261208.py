@@ -7,6 +7,7 @@ from source_recovery_release_20261208 import OWNER,OWNER_SHA
 if __name__=='__main__':
     role=sys.argv.pop(1)
     files={
+      'api':('v2-api',['source_catalog.json','retired_sources.py','space_sources.py','fly_sources.py','hims_sources.py']),
       'body':('v2-content-enrichment',['hims_sources.py']),
       'collector':('v2-message-collector',['hims_sources.py','hims_parsers.py','fly_sources.py','space_sources.py','retired_sources.py','source_catalog.json']),
     }
