@@ -65,7 +65,7 @@ def entry_book_ready(quote, max_age):
     if not all(valid_quote_side(quote, side, max_age) for side in ("BUY", "SELL")):
         return False
     bid, ask = decimal(quote["bid"]), decimal(quote["ask"])
-    return bid <= ask and (ask - bid) / ((ask + bid) / 2) < Decimal(".03")
+    return bid <= ask and (ask - bid) / ((ask + bid) / 2) < Decimal(".05")
 
 
 def validate_exit_pricing(value):

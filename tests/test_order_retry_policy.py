@@ -69,20 +69,23 @@ def test_all_prices_are_half_percent_of_this_attempt_and_exit_is_unbounded(sessi
         assert order_type(attempts, session, "EXIT") == "LMT"
 
 
-def test_book_is_strictly_under_three_percent_and_both_sides_are_fresh(monkeypatch):
+def test_book_is_strictly_under_five_percent_and_both_sides_are_fresh(monkeypatch):
     monkeypatch.setattr(time, "time", lambda: 500)
     value = dict(
-        bid="98.5",
-        ask="101.5",
+        bid="97.5",
+        ask="102.5",
         bid_size="1",
         ask_size="1",
         bid_received_at=500,
         ask_received_at=500,
         market_data_type=1,
     )
-    assert not entry_book_ready(value, 5)  # Exactly 3% fails.
-    value["bid"] = "98.51"
+    assert not entry_book_ready(value, 5)  # Exactly 5% fails.
+    value["bid"] = "97.51"
     assert entry_book_ready(value, 5)
+    assert entry_book_ready({**value, "bid": "98", "ask": "102"}, 5)  # 4% now passes.
+    assert entry_book_ready({**value, "bid": "98.5", "ask": "101.5"}, 5)  # 3% passes.
+    assert not entry_book_ready({**value, "bid": "97.49"}, 5)  # Over 5% fails.
     for mutation in (
         {"bid": None},
         {"ask": 0},
@@ -118,7 +121,7 @@ def test_non_rth_window_submits_as_soon_as_book_passes_and_order_wait_is_separat
     assert not broker.sent
     tick(executor, clock, 20)
     assert not broker.sent
-    book["bid"] = 99
+    book["bid"] = 97  # 3.0457%: passes the new gate in all non-RTH sessions.
     tick(executor, clock, 0.2)
     assert len(broker.sent) == 1
     assert repo.require("jobs", "trade:A:entry")["entry_book_started_at"] == start
