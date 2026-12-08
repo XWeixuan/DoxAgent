@@ -3927,3 +3927,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-09 生产短窗补修：修复Worker ensure/ownership等异步Registry路径缺少模块级registry_io导入导致NameError；新增真实ensure版本门禁回归，保留异步读取及原身份排他语义。
 2026-12-09 真实读取验收补修：ReadStore serving_fields白名单遗漏新增的冻结处理时钟，导致Bus已有时钟而目录processing样本为零。仅保留两个必要标量，仍删除claim等技术状态；新增真实ReadStore.ingest回归。
 2026-12-09 自然Chrome长尾补修：Newsfile首次观察在page.content文档切换时抛Playwright Error，触发17.23秒旧尝试+整路线重跑。仅对明确导航/上下文切换错误在原期限内继续当前现场，保留真正关闭、取消与其他错误；回归验证同次访问继续取FULL。辅助写锁正常让行不再逐批打印异常栈，仍计丢弃。新增有界CDC时钟投影补送工具，不重放Stream或清检查点。
+
+2026-12-09 ENTRY盘口门槛调整：按用户授权将盘前/盘后/夜盘首次下单前的相对价差上限从严格小于3%改为严格小于5%；30秒观察、有效双侧报价、通过后不重复准入、LMT±0.5%、三次ENTRY及EXIT规则保持。更新5%边界、3%/4%通过、无效报价及三盘外时段执行回归；沿原发布owner只更新Executor strategy.py，保留其他线上修复，不重放历史意图或发送测试订单。
