@@ -17,6 +17,14 @@ WRITE_ADMISSION = ContextVar("bus_write_admission", default=False)
 WRITE_TIMINGS = ContextVar("bus_write_timings", default=None)
 
 
+def acceptance_active():
+    import os
+    from datetime import datetime
+    until=os.getenv('DOXAGENT_SOURCE_ACCEPTANCE_UNTIL')
+    try:return bool(until and time.time()<datetime.fromisoformat(until).timestamp())
+    except (ValueError,TypeError):return False
+
+
 class WriteAdmissionBusy(Exception):
     """BEGIN failed before any mutation; safe to release the lane and retry."""
 
@@ -178,6 +186,14 @@ class StorageLane:
             finally:
                 self.metrics['prepare_work_s'] += time.monotonic() - started
                 self.metrics['prepare_calls'] += 1
+                elapsed=time.monotonic()-started
+                if elapsed>.5 and self.metrics['sampled_prepare_slow']<100:
+                    if acceptance_active():
+                        self.metrics['sampled_prepare_slow']+=1
+                        identity=args[0] if args and isinstance(args[0],dict) else {}
+                        logging.getLogger(__name__).warning('bus_prepare_slow operation=%s queue_ms=%d work_ms=%d id=%s',
+                            getattr(operation,'__qualname__',type(operation).__name__),int((started-queued)*1000),
+                            int(elapsed*1000),identity.get('capture_id',identity.get('article_key','')))
 
     async def call(self, operation: Callable[..., Any], *args, _lane_priority=1, **kwargs):
         queued_at = time.monotonic()

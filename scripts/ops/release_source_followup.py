@@ -105,10 +105,11 @@ def main():
             if not backup.exists():backup.write_bytes((ROOT/name).read_bytes());backup.chmod(0o600)
         stopped=[]
         try:
-            if args.phase=='collector':
+            if args.phase in {'bus','collector'}:
                 from datetime import datetime,timezone,timedelta
-                component=manifest['components']['v2-message-collector']
-                component.setdefault('environment',{})['DOXAGENT_SOURCE_ACCEPTANCE_UNTIL']=(datetime.now(timezone.utc)+timedelta(minutes=21)).isoformat()
+                role='v2-message-bus' if args.phase=='bus' else 'v2-message-collector'
+                component=manifest['components'][role]
+                component.setdefault('environment',{})['DOXAGENT_SOURCE_ACCEPTANCE_UNTIL']=(datetime.now(timezone.utc)+timedelta(minutes=30 if args.phase=='bus' else 21)).isoformat()
             owner.reconcile=lambda *_:{'deferred':'normal resource timer owns unrelated cleanup'}
             for role in selected:
                 owner.deploy(ROOT,state,{**manifest,'components':{role:manifest['components'][role]}})

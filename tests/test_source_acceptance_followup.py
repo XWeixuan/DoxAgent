@@ -184,3 +184,9 @@ async def test_real_live_regex_publication_does_not_wait_or_duplicate_model(tmp_
             assert db.execute('SELECT count(*) FROM stream_items').fetchone()[0]==1
     finally:
         await worker.close();await hub.close();repo.close()
+
+
+def test_optional_diagnostic_deadline_cannot_block_business(monkeypatch):
+    from doxagent.message_bus_v2.storage_lane import acceptance_active
+    monkeypatch.setenv('DOXAGENT_SOURCE_ACCEPTANCE_UNTIL','invalid')
+    assert acceptance_active() is False

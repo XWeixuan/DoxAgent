@@ -9,7 +9,8 @@ import os
 import time
 
 _until = os.getenv('DOXAGENT_SOURCE_ACCEPTANCE_UNTIL','')
-_until = datetime.fromisoformat(_until).timestamp() if _until else 0
+try:_until = datetime.fromisoformat(_until).timestamp() if _until else 0
+except (ValueError,TypeError):_until=0
 _samples = {}
 _count = 0
 _started = False

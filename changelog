@@ -3931,3 +3931,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-09 消息源剩余阻塞修复：接纳/发布准备复用只读连接，移出准备阶段准入写入；分发缓存缩小锁范围，CPU匹配隔离；正常CAS竞争短重试保留判定；by_distribution正则与Decision Model并行任一通过即发布，取消无用模型后续工作；保持身份、FULL、去重和可靠交付合同。
 2026-12-09 配套性能治理：Crawler显式Site容量生效；Collector统计flush分块公平推进、普通网络刷新不重发未变材料；公共HTTP选择已批准出口的可用机会并保留节奏/冷却；Chrome紧凑观察减少完整DOM传输；技术HTTP补齐现有执行时钟。
 2026-12-09 补充验收实现：Decision Model的16题分批结果及时回调，不等待无关慢批；沿用现有pipeline_trace记录判定阶段时钟；Collector仅在显式绝对截止前进行有界内存轮询采样。正式Owner保留显式内存限制字段，支持已批准Chrome余量调整。
+2026-12-09 验收期诊断仅在绝对截止前复用原pipeline_trace记录接纳排队/启动时钟，慢准备日志最多100条；截止后自动退出，不新增SQL或执行账本。
+2026-12-09 回归测试校准既有合同：304基线以已验证digest为证，负判定读取紧凑逻辑事实；未改变Massive业务规则或生产抓取策略。

@@ -7,7 +7,8 @@ import json
 import logging
 
 from ..admission import AdmissionContext
-from ..schema import RawMessageInput
+from ..schema import RawMessageInput, utc_now
+from ..storage_lane import acceptance_active
 from .store import consumer_store, path_for
 
 log = logging.getLogger(__name__)
@@ -27,6 +28,8 @@ class CaptureBridge:
             self.task = asyncio.create_task(self.run())
 
     def prepare(self, row):
+        if row.get('_prepare_queued_at'):
+            row['_prepare_started_at']=utc_now().isoformat()
         with self.repo.connection_scope(readonly=True):
             return self._prepare(row)
 
@@ -54,7 +57,8 @@ class CaptureBridge:
             "pipeline_trace":{**m.get("metadata",{}).get("pipeline_trace",{}),
                 "capture_id":row["capture_id"],"listing_received_at":row["observed_at"],
                 "poll_due_at":row.get("poll_due_at"),
-                "capture_committed_at":row["committed_at"]}}}) for m in payload["result"]["messages"]]
+                "capture_committed_at":row["committed_at"],
+                **{"bridge"+k:row[k] for k in ("_prepare_queued_at","_prepare_started_at") if row.get(k)}}}}) for m in payload["result"]["messages"]]
         from ..schema import PollResult
         from ..google_news_rules import filter_google_news_result
         filtered = filter_google_news_result(source_id, PollResult(messages=messages))
@@ -70,6 +74,8 @@ class CaptureBridge:
 
     async def deliver(self, row):
         try:
+            if acceptance_active():
+                row['_prepare_queued_at']=utc_now().isoformat()
             prepared = await self.bus.storage.prepare(self.prepare, row)
             await self.bus.storage.call(self.commit, row, prepared, _lane_priority=0)
             await asyncio.to_thread(self.store.acknowledge, row["capture_id"])

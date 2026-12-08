@@ -120,7 +120,7 @@ async def test_304_preserves_checkpoint_and_bad_feed_does_not_become_empty_succe
     source=initial_sources()[0]
     source.default_parameters['discovery_mode']='rss'
     context=SharedPollContext(run_id='test',source=source,acquisition_unit='TEST:WIRE:all',
-        checkpoint={'etag':'old','seen':{'article':'hash'}},request_permit=permit)
+        checkpoint={'digest':'0'*64,'etag':'old','seen':{'article':'hash'}},request_permit=permit)
     result=await adapter.poll_shared(context)
     assert result.next_checkpoint==context.checkpoint and not result.messages
     client.status=200
@@ -242,7 +242,8 @@ async def test_massive_recovery_and_model_cache_cannot_bypass_regex(tmp_path, re
             row.update(decision_digest=row['body_digest'],jev_result=0.99,regex_result=False)
             await worker.process(row)
         with repo._connect() as db:
-            assert db.execute("SELECT state FROM live_deliveries WHERE article_key=?",(rows[0]['key'],)).fetchone()[0]=='IRRELEVANT'
+            from doxagent.message_bus_v2.dispatch_store import DispatchStore
+            assert DispatchStore.article(db,rows[0]['key'])['MU']['state']=='IRRELEVANT'
             assert db.execute('SELECT count(*) FROM test_publications').fetchone()[0]==0
     finally:await hub.close()
 
