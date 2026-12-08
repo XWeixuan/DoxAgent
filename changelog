@@ -3934,3 +3934,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-09 验收期诊断仅在绝对截止前复用原pipeline_trace记录接纳排队/启动时钟，慢准备日志最多100条；截止后自动退出，不新增SQL或执行账本。
 2026-12-09 回归测试校准既有合同：304基线以已验证digest为证，负判定读取紧凑逻辑事实；未改变Massive业务规则或生产抓取策略。
 2026-12-09 ENTRY盘口门槛调整：按用户授权将盘前/盘后/夜盘首次下单前的相对价差上限从严格小于3%改为严格小于5%；30秒观察、有效双侧报价、通过后不重复准入、LMT±0.5%、三次ENTRY及EXIT规则保持。更新5%边界、3%/4%通过、无效报价及三盘外时段执行回归；沿原发布owner只更新Executor strategy.py，保留其他线上修复，不重放历史意图或发送测试订单。
+
+2026-12-09 消息源真实验收补修：Collector的Work健康deferred不再传入旧规划PollState枚举，保留延期时间、游标及原健康状态，修复配置刷新反复失败；Collector/并行OR定向32项通过，不清空业务状态。

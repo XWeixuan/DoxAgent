@@ -367,7 +367,11 @@ class Collector:
             binding_id=binding.binding_id, source_id=binding.source_id, ticker=binding.ticker
         )
         units = {
-            u: {k: v for k, v in r["state"].items() if k in PollState.model_fields}
+            # Admission deferral is current Work health, not a legacy poll
+            # result. Preserve its due time/cursor without feeding an unknown
+            # enum into the shared scheduler's planning-only PollState.
+            u: {k: v for k, v in r["state"].items() if k in PollState.model_fields
+                and not (k == "status" and v == "deferred")}
             for (bid, u), r in self.states.items()
             if bid == binding.binding_id and (
                 r.get("required", 0) >= 0

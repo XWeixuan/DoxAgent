@@ -54,6 +54,29 @@ def setup_plane(tmp_path):
     return repo, bus, worker, adapter, store
 
 
+async def test_deferred_work_does_not_block_configuration_refresh(tmp_path):
+    from doxagent.message_bus_v2.schema import PollState
+    repo, _, worker, _, store = setup_plane(tmp_path)
+    try:
+        await worker.refresh(seeds=True)
+        binding = next(iter(worker.config.bindings.values()))
+        due = utc_now() + timedelta(seconds=5)
+        checkpoint = {"cursor": "keep-me"}
+        worker.states[(binding.binding_id, "HEAD")]["state"].update(
+            status="deferred", next_dispatch_at=due, checkpoint=checkpoint)
+        await worker.refresh()
+        state = worker.binding_state(binding)
+        unit = PollState.model_validate({**state.model_dump(), **state.units["HEAD"], "units": {}})
+        assert unit.checkpoint == checkpoint
+        assert unit.next_dispatch_at == due
+        assert worker.states[(binding.binding_id, "HEAD")]["state"]["status"] == "deferred"
+        assert worker.desired
+    finally:
+        worker._configuration_reader.shutdown(wait=True)
+        store.close()
+        repo.close()
+
+
 def test_production_switch_is_loaded_from_the_compose_environment(monkeypatch):
     from doxagent.settings import DoxAgentSettings
     monkeypatch.setenv('DOXAGENT_MESSAGE_BUS_V2_COLLECTION_PLANE_ENABLED','true')
