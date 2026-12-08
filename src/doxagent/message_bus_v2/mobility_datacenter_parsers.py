@@ -142,9 +142,9 @@ def parse_listing(recipe, spec, raw, now):
                     # The English page contains regional Romanian translations.
                     if not link.upper().endswith("-RO.HTML"):
                         add(link, text(heads[0]), card.get("data-posted"))
-        elif p in {"md_teamsters", "md_nd"}:
+        elif p == "md_teamsters":
             for card in doc.xpath("//article"):
-                if p == "md_teamsters" and "campaigns-ab-316" not in card.get("class", "").split():
+                if "campaigns-ab-316" not in card.get("class", "").split():
                     continue
                 links = card.xpath(".//h2/a | .//h3/a")
                 if links:

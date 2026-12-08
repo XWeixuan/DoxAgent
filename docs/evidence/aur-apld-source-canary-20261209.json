@@ -489,7 +489,8 @@
       "cache-control": null,
       "last-modified": null
     },
-    "error": "ValueError:HTTP 403"
+    "error": "ValueError:HTTP 403",
+    "excluded_by_user": true
   },
   {
     "source": "apld_customer_news",
@@ -543,7 +544,7 @@
   },
   {
     "source": "apld_local_projects",
-    "entry": 1,
+    "entry": 0,
     "at": "2026-12-08T16:35:47.425268+00:00",
     "status": 200,
     "cache": {
@@ -569,7 +570,8 @@
     "body_outcome": "FULL",
     "body_reason": null,
     "body_chars": 2131,
-    "body_time": "2026-12-03T04:57:51.880000+00:00"
+    "body_time": "2026-12-03T04:57:51.880000+00:00",
+    "original_probe_entry": 1
   },
   {
     "source": "corporate_ir_press_releases",

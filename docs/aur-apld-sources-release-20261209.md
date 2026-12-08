@@ -2,7 +2,7 @@
 
 ## 实现范围
 
-新增13个外部行业源、21个内部HTTP/API入口；现有企业IR集合新增 `aur.press`、`aur.newsroom`、`apld.press` 三个20秒子入口。没有新增常驻Chrome、独立调度服务或消息处理链路。继续使用现有FEED/BODY隔离、统一去重、正文质量门禁、相关性判断及Message Bus。
+新增13个外部行业源、20个内部HTTP/API入口；现有企业IR集合新增 `aur.press`、`aur.newsroom`、`apld.press` 三个20秒子入口。没有新增常驻Chrome、独立调度服务或消息处理链路。继续使用现有FEED/BODY隔离、统一去重、正文质量门禁、相关性判断及Message Bus。
 
 |外部源|实际发现入口与范围|订阅|
 |---|---|---|
@@ -18,7 +18,7 @@
 |FERC / News Releases & Headlines|固定US HTTP，By Ticker逻辑订阅，公共FEED仅物理采集一次；文档型Headline补读官方PDF|APLD、NBIS、BE、CEG|
 |Bisnow / Data Center|指定栏目HTTP；订阅文章保留subscription_required|APLD、NBIS、BE、CEG|
 |APLD Customer News|CoreWeave/MDU/Oracle官方Q4 API、Babcock指定IR列表、Macquarie Asset Management实际前端search API，5个独立FEED|仅APLD|
-|APLD Local Project News|North Dakota Monitor能源环境HTTP入口（当前Challenge阻塞）、WBRC栏目原生Arc API；两入口独立|仅APLD|
+|APLD Local Project News|WBRC栏目原生Arc API；North Dakota Monitor按用户指示放弃，未发布该入口|仅APLD|
 
 AUMOVIO不按页面顺序截止：扫描全部卡片，剔除显式Romanian重复译文，再按真实`data-posted`排序。Aurora Corporate Newsroom使用正常页面公开Algolia search配置与其实际newsPage索引，不采用只含4条旧Featured消息的SSR壳页；公司IR链接使用原始IR URL统一去重，排除外部媒体转载与活动时间冒充发布时间。未使用CMS preview凭据。
 
@@ -33,13 +33,13 @@ AUMOVIO不按页面顺序截止：扫描全部卡片，剔除显式Romanian重�
 
 ## 抓取及正文实测
 
-生产网络下隔离canary覆盖全部24个内部入口（不写Bus、不调研判模型）。最终23个入口成功解析；22个入口的代表文章取得FULL/SHORT_FULL，包括Federal Register完整约4.1万字节文本、FERC两页官方PDF及三个公司IR入口。该数据是入口抽样结果，不能推断长期正文成功率。
+生产网络下隔离canary初测24个内部入口（不写Bus、不调研判模型）；按用户指示移除ND Monitor后最终发布23个入口，23个入口均成功解析；22个入口的代表文章取得FULL/SHORT_FULL，包括Federal Register完整约4.1万字节文本、FERC两页官方PDF及三个公司IR入口。该数据是入口抽样结果，不能推断长期正文成功率。
 
 已修复实测问题：FreightWaves单篇WP API反复超时，正文改用真实HTTP文章页，获得4267字符完整正文；FERC第一条不是短新闻而是PDF落地页，按页面主内容明确的Download Document链接读取；Aurora公司正文精确限定文章主栏，移除其他推荐文章日期。
 
 仍存在的明确限制：
 
-1. North Dakota Monitor：栏目、官方RSS、原生WP API均被Cloudflare阻塞；正常HTTP路线对照未发现可用入口。保留真实失败，不用其他媒体或错误页面替代。WBRC仍能独立成功。本轮未新建Chrome身份。
+1. North Dakota Monitor：栏目、官方RSS、原生WP API均被Cloudflare阻塞；正常HTTP路线对照未发现可用入口。用户明确不允许Chrome并要求不行即放弃：已从实现、卡片和调度中移除该入口，WBRC保留。本轮未新建Chrome身份。
 2. Bisnow：列表可公开读取；测试文章在真实BODY链路被判subscription_required，不能作为FULL，也没有自动绕过付费限制。
 
 原始结构化抽样：[canary evidence](evidence/aur-apld-source-canary-20261209.json)。没有将媒体全文或浏览器凭据保存到仓库。

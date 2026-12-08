@@ -35,7 +35,7 @@ CASES = [
     ("apld_customer_news", 2, "mdu-q4-2.json"),
     ("apld_customer_news", 3, "mac-api-5.json"),
     ("apld_customer_news", 4, "oracle-q4-2.json"),
-    ("apld_local_projects", 1, "wbrc-api-4.json"),
+    ("apld_local_projects", 0, "wbrc-api-4.json"),
 ]
 
 
@@ -211,3 +211,10 @@ async def test_ferc_by_ticker_physically_shares_one_feed_for_four_targets(tmp_pa
     await worker.refresh(seeds=True)
     jobs = [job for key, job in worker.desired.items() if key[0] == "ferc_news"]
     assert len(jobs) == 1 and len(jobs[0][1]) == 4
+
+
+def test_user_abandoned_monitor_is_not_scheduled_or_a_body_host():
+    spec = SOURCES["apld_local_projects"]
+    assert len(spec.urls) == 1 and "wbrc.com" in spec.urls[0]
+    assert len(listing_recipes()[spec.source_id]) == 1
+    assert not spec.accepts("https://northdakotamonitor.com/2026/12/08/news/")

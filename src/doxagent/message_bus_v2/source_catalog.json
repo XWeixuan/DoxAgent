@@ -4194,9 +4194,8 @@
       ]
     },
     "apld_local_projects": {
-      "description": "APLD专用：North Dakota Monitor能源环境栏目及WBRC Data Center Projects；内部独立轮询。ND Monitor当前Cloudflare阻塞保留失败状态，不拖累WBRC。",
+      "description": "APLD专用：WBRC Data Center Projects原生Arc API列表与按需HTTP正文；North Dakota Monitor按用户指示放弃，不保留阻塞轮询，不使用Chrome。",
       "entry_points": [
-        "https://northdakotamonitor.com/category/energy-environment/",
         "https://www.wbrc.com/news/investigate/data-center-projects/"
       ],
       "listing": {

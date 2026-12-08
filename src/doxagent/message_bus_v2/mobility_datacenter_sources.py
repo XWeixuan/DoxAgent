@@ -181,12 +181,12 @@ CATALOG = (
     ),
     AviationSource(
         "apld_local_projects",
-        "APLD Local Project News / North Dakota Monitor & WBRC (APLD)",
-        "northdakotamonitor.com",
-        ("https://northdakotamonitor.com/category/energy-environment/", WBRC_PAGE),
+        "APLD Local Project News / WBRC Data Center Projects (APLD)",
+        "wbrc.com",
+        (WBRC_PAGE,),
         ("APLD",),
         parser="md_local",
-        domains=("northdakotamonitor.com", "wbrc.com"),
+        domains=("wbrc.com",),
     ),
 )
 SOURCES = {s.source_id: s for s in CATALOG}
@@ -266,9 +266,7 @@ def listing_recipes():
                 elif i == 3:
                     url = MAC_API
             elif s.source_id == "apld_local_projects":
-                parser = ("md_nd", "md_wbrc")[i]
-                if i == 1:
-                    url = WBRC_API
+                parser, url = "md_wbrc", WBRC_API
             entries.append(
                 Listing(
                     feed,
