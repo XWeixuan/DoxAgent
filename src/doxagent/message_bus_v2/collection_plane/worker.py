@@ -768,7 +768,7 @@ class Collector:
                 last_latency_ms=round((time.monotonic() - started) * 1000),
                 last_error_code=reason,
                 status=(
-                    "succeeded" if valid else "failed"
+                    "succeeded" if valid else "deferred" if reason == 'identity_control_busy' else "failed"
                     if reason in {"HTTP_LISTING_FAILED_RSS_FALLBACK", "HTTP_LISTING_FAILED", "HTTP_RSS_BOTH_FAILED"}
                     else "partial" if page_committed else "failed"
                 ),

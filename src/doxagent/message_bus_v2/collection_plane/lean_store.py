@@ -607,6 +607,7 @@ class AcquisitionStore:
                 and (
                     "deferred" in reason.lower()
                     or "recovery" in reason.lower()
+                    or reason == "identity_control_busy"
                     or reason.startswith("COLLECTION_")
                 )
             )
