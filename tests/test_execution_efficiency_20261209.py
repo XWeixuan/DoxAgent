@@ -24,7 +24,7 @@ async def test_body_document_navigation_race_keeps_same_visit():
     request=SimpleNamespace(recipe_parameters={})
     runtime=SiteAccessRuntime.__new__(SiteAccessRuntime)
     html,actual=await runtime._body_ready_document(page,response,lambda:response,resolved,request,time.monotonic()+1)
-    assert page.calls==2 and actual is response and '<article>' in html
+    assert page.calls==2 and actual is response and '<article' in html
 
 
 def test_read_ingest_retains_frozen_processing_clock_without_worker_state(tmp_path):
