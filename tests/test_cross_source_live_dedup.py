@@ -352,7 +352,8 @@ async def test_shared_article_body_preserves_each_tickers_publication(pipeline):
         assert db.execute('SELECT count(*) FROM live_articles').fetchone()[0] == 1
     assert len(pipeline[2].calls) == 1
 
-async def test_concurrent_runtime_evidence_survives_known_article_update(pipeline):
+@pytest.mark.parametrize('native_without_completion',[False,True])
+async def test_concurrent_runtime_evidence_survives_known_article_update(pipeline,native_without_completion):
     repo,bus,extractor=pipeline
     capture(pipeline,'finnhub_company_news',input_message(980,'https://publisher.test/original',body=BODY))
     await drain(pipeline)
@@ -366,6 +367,11 @@ async def test_concurrent_runtime_evidence_survives_known_article_update(pipelin
     live=bus.live_queue.repository;worker=LiveDeliveryWorker(bus)
     row=live.deliveries('PENDING')[0]
     msg,source,binding,_=worker._prepare(row)
+    if native_without_completion:
+        # A native producer need not carry the optional BODY fingerprint. Its
+        # strong match is found after ordinary raw-material normalization.
+        msg=msg.model_copy(update={'metadata':{k:v for k,v in msg.metadata.items() if k!='v2_body_completion'}})
+        row=live.deliveries('PENDING')[0]  # durable input before cached lookup
     prepared=live.prepare_publication(bus,row,source,binding,msg)
     assert prepared['known'] and not prepared['unchanged']
     current=repo.get_raw(raw_id)

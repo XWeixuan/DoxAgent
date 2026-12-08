@@ -1247,17 +1247,6 @@ class LiveRepository:
             known = self.bus.get_raw(row['raw_id'])
         else:
             known, checked = self.bus.publication_match(binding, message, fingerprint=lookup_fingerprint)
-        known_head = None
-        if known:
-            # Use one database snapshot for the expected SQL version and its
-            # model. A cached lookup may predate a concurrent material upgrade.
-            with self.bus._connect() as db:
-                head = db.execute('SELECT raw_message_id,content_hash,raw_hash,revision,data_json FROM raw_messages WHERE raw_message_id=?',
-                    (known.raw_message_id,)).fetchone()
-            if head:
-                from .schema import RawMessage
-                known_head = tuple(head)
-                known = RawMessage.model_validate_json(head[4])
         from .schema import RawMessageInput
 
         original_input = RawMessageInput.model_validate(self.load(row["input_ref"]))
@@ -1285,6 +1274,17 @@ class LiveRepository:
         if not known and fingerprint and fingerprint != lookup_fingerprint:
             known, extra_checked = self.bus.publication_match(binding, raw, fingerprint=fingerprint)
             checked.update(extra_checked)
+        known_head = None
+        if known:
+            # Use one database snapshot for the expected SQL version and its
+            # model. A cached lookup may predate a concurrent material upgrade.
+            with self.bus._connect() as db:
+                head = db.execute('SELECT raw_message_id,content_hash,raw_hash,revision,data_json FROM raw_messages WHERE raw_message_id=?',
+                    (known.raw_message_id,)).fetchone()
+            if head:
+                from .schema import RawMessage
+                known_head = tuple(head)
+                known = RawMessage.model_validate_json(head[4])
         if known:
             if source.source_id == 'ibkr_news' and not raw.title and known.title:
                 raw = raw.model_copy(update={'title': known.title})
