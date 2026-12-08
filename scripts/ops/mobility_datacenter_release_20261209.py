@@ -6,6 +6,7 @@ import dynamic_ownership_release as release
 from source_recovery_release_20261208 import OWNER, OWNER_SHA
 
 COMMON = [
+    "execution_capacity.py",
     "mobility_datacenter_sources.py",
     "mobility_datacenter_parsers.py",
     "mobility_datacenter_http.py",
