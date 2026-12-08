@@ -7,7 +7,7 @@ import math
 import os
 import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -57,18 +57,13 @@ class SecHttp:
         ua = settings.sec_user_agent
         if not ua or "@" not in ua or "example.com" in ua:
             raise ValueError("SEC_USER_AGENT requires an actual operator contact")
-        self.client = client or httpx.AsyncClient(
-            headers={"User-Agent": ua, "Accept-Encoding": "gzip, deflate"},
-            trust_env=False,
-            follow_redirects=False,
-            timeout=httpx.Timeout(15, connect=5),
-            limits=httpx.Limits(max_connections=4 if lane == "discovery" else 2, max_keepalive_connections=2),
-        )
-        self.owns_client = client is None
-        if self.owns_client:
-            from ..poll_trace import httpx_request
-            self.client.event_hooks['request'].append(httpx_request)
         self.lane = lane
+        self._headers = {"User-Agent": ua, "Accept-Encoding": "gzip, deflate"}
+        self.client = client or self._new_client()
+        self.owns_client = client is None
+        self._active = {}
+        self._retired = set()
+        self._closing = set()
         self.root = Path(
             rate_root
             or os.environ.get("SEC_RATE_DIR")
@@ -80,6 +75,53 @@ class SecHttp:
         )
         self.root.mkdir(parents=True, exist_ok=True)
         self.slots = asyncio.Semaphore(4 if lane == "discovery" else 2)
+
+    def _new_client(self):
+        client = httpx.AsyncClient(
+            headers=self._headers,
+            trust_env=False,
+            follow_redirects=False,
+            timeout=httpx.Timeout(15, connect=5),
+            limits=httpx.Limits(max_connections=4 if self.lane == "discovery" else 2, max_keepalive_connections=2),
+        )
+        from ..poll_trace import httpx_request
+        client.event_hooks['request'].append(httpx_request)
+        return client
+
+    @asynccontextmanager
+    async def _lease(self):
+        client = self.client
+        if client is None:
+            client = self.client = self._new_client()
+        self._active[client] = self._active.get(client, 0) + 1
+        try:
+            yield client
+        except httpx.PoolTimeout:
+            # Lane slots already bound concurrent streams to the physical pool.
+            # Exhaustion here means this generation cannot provide its promised
+            # capacity. Retire it for the next poll; do not retry or reset rates.
+            if self.owns_client and self.client is client:
+                self.client = None
+                self._retired.add(client)
+                log.warning('SEC HTTP pool retired after PoolTimeout lane=%s', self.lane)
+            raise
+        finally:
+            self._active[client] -= 1
+            if not self._active[client]:
+                del self._active[client]
+                if client in self._retired:
+                    self._retired.remove(client)
+                    task = asyncio.create_task(self._close_client(client))
+                    self._closing.add(task)
+                    task.add_done_callback(self._closing.discard)
+
+    @staticmethod
+    async def _close_client(client):
+        try:
+            async with asyncio.timeout(8):
+                await client.aclose()
+        except Exception:
+            log.exception('SEC retired HTTP client cleanup failed')
 
     def _write_state(self, state):
         # The separate rate.lock remains held across replace; locking the JSON
@@ -140,8 +182,8 @@ class SecHttp:
         async with self.slots:
             await asyncio.sleep(await asyncio.to_thread(self._reserve))
             from ..schema import utc_now
-            async with asyncio.timeout(20):
-                async with self.client.stream("GET", url, headers=headers or {}) as response:
+            async with self._lease() as client, asyncio.timeout(20):
+                async with client.stream("GET", url, headers=headers or {}) as response:
                     event=response.request.extensions.get('_bus_poll_event')
                     if response.status_code in {403, 429}:
                         delay = max(60, retry_after(response.headers.get("retry-after")) or 0)
@@ -171,4 +213,7 @@ class SecHttp:
 
     async def close(self):
         if self.owns_client:
-            await self.client.aclose()
+            if self.client is not None:
+                await self.client.aclose()
+            if self._closing:
+                await asyncio.gather(*self._closing)
