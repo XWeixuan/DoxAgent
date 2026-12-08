@@ -150,13 +150,14 @@ flowchart TD
 |---|---:|---:|---|
 | 普通 Collector HTTP Role | 24 | **512** | 普通网络请求开始至响应/取消清理；联合授予，不预占 |
 | Source 普通 HTTP 自适应 | 多数 ceiling1–4 | **floor4、ceiling64、目标利用率0.70** | 按实际 Source/lane 的需求×真实服务时间；不再继承通用保守固定1 |
-| Barron's 工程 Source / 每出口 | 4 / ≥1s | **16 / 0.4s**；4个独立健康出口 | 保留源级总计数，各出口节奏在联合授予时更新 |
+| Barron's 工程 Source / 每出口 | 4 / ≥1s | **16 / 0.4s**；正式先使用3个独立健康出口 | 保留源级总计数，各出口节奏在联合授予时更新 |
 | 普通 Publisher Client / Curl / HTTPX 池 | 2 / 2 / 2 | **16 / 16 / 16** | 每真实 Client key（含出口/scope）；最大执行连接16，HTTPX空闲保留4 |
 | HTTP TAIL/后台子限额 | 实际无总限额 | **总128、每Client8** | 同时取得普通 Role512/Client16 和后台子限额；不是独占分池 |
 | Yahoo Collector RSS / GraphQL role | 1 / 1 | **16 / 16** | Yahoo 独立 loop 的明确子预算，不误当普通512跨loop共享 |
 | Yahoo RSS / GraphQL scope、物理池 | 4 / 1 | **各16** | 默认与每出口 route session 同步；仅 Collector公共采集 |
 | BODY Hub | 8且代码钳制≤8 | **64** | 包括最多8个正在物化的引用、执行、未完成清理；不把未退出任务计为空槽 |
 | Publisher FETCHING 生命周期上限 | 每原始hostname2 | **删除** | 只保留领取轮次的简单轮转，不做最终Publisher精确映射 |
+| Site Access公开HTTP列表Role | 2 | **64** | 不经过Chrome/Identity资格；Client物理并发16、原合法访问与拒绝处理保留 |
 | BODY 直接HTTP / Site HTTP正文Role | 2 / 2 | **32 / 32** | 两条实际路线各自进程预算，不重复叠加成同一请求两份 |
 | BODY HTTP Client与实际池 | 2 | **16** | 同主机/出口限制，和role32协同 |
 | BODY物化 | 串行整批返回 | **8** | claim后独立物化，完成即执行；从claim开始续租 |
@@ -263,9 +264,9 @@ Hub以收到的有效提示生成原 `not_before`；不重置first_task/deadline
 
 ### 5.4 Barron's工程出口容量
 
-当前40×3通道/20秒=6 req/s，3出口各≥1秒仅约3 req/s，即使Role512也不能满足。修改 `barrons_listing.py::ordered_routes/exit_permit`：允许2–4个不同已批准出口；正式采用**4个健康独立出口、每出口400ms最小开始间隔、Source16、Client16**。保持原3个通道、每Ticker工作身份、稳定路由选择及已有失败冷却；不增加每轮重复抓取。
+当前40×3通道/20秒=6 req/s，3出口各≥1秒仅约3 req/s，即使Role512也不能满足。修改 `barrons_listing.py::ordered_routes/exit_permit`：允许2–4个不同已批准出口；正式采用**DE/TR/JP三个已验证健康独立出口、每出口400ms最小开始间隔、Source16、Client16**。保持原3个通道、每Ticker工作身份、稳定路由选择及已有失败冷却；不增加每轮重复抓取。
 
-出口清单基于现有已批准 SG/DE/TR及JP目录选择4个实际不同出口，开发验收必须解析实际proxy标识/出口，避免4个别名实际同一IP。采用acquire时运行容量/路由覆盖，不通过修改Source query_plan_override制造Work generation变化。按需诊断同时显示effective路由。此处明确降低的是旧工程节奏，不宣称网站授权了10 req/s；必须保留站点真实限制，不能因429自动继续轮换更多出口。
+出口清单支持现有已批准SG/DE/TR及JP，但2026-12-08发布前实测SG存在TLS连接失败，正式profile先启用DE/TR/JP三个不同IP；合计7.5 req/s高于40×3/20=6 req/s需求，不把失效出口计入容量。SG修复属于独立网络治理，不在本轮绕过拒绝或更换节点。开发验收必须核实实际proxy/出口，避免别名实际同一IP。采用acquire时运行容量/路由覆盖，不通过修改Source query_plan_override制造Work generation变化。按需诊断同时显示effective路由。此处明确降低的是旧工程节奏，不宣称网站授权了10 req/s；必须保留站点真实限制，不能因429自动继续轮换更多出口。
 
 上线前证明4出口健康是该配置的实际前提；若实际只有3个，按实际capacity报不满足40包络，不能给40规模虚假通过，也不能静默改轮询频率。当前方案阶段没有主动网站压测。
 
@@ -308,7 +309,7 @@ Worker总上限32、managed12/external20只是容许按需持有，不预启满�
 
 在 `live_repository.py::claim_candidates/claim` 及仍服务冻结任务的等价领取入口，删除“有效FETCHING同publisher>=2就排除/拒绝”两处逻辑；保留 test publisher cooldown、测试单槽、租约CAS和任务本身资格。不能只去掉SELECT限制却在写事务中继续拒绝。
 
-继续用原publisher列做简单候选轮转和诊断，不解析最终Publisher建新资源映射。每轮每publisher先取最多4个，候选按现有due/年龄排序，复用进程内 `_claim_round` 轮转起点；有剩余容量再从全部合格候选填满，单publisher也可占用可用Hub64。这是领取公平性，不是生命周期上限；不为公平保留空槽，不产生数据库游标或等待状态。
+继续用原publisher列做简单候选轮转和诊断，不解析最终Publisher建新资源映射。每轮按物化空位数与可领取publisher数分配简单份额，单publisher可直接填满当轮8个空位；候选按现有due/年龄排序，复用进程内 `_claim_round` 轮转起点；有剩余容量再从全部合格候选填满，单publisher也可占用可用Hub64。这是领取公平性，不是生命周期上限；不为公平保留空槽，不产生数据库游标或等待状态。
 
 Google同原始hostname的独立发布者必须能一起推进。真实访问保护由Resolver、HTTP Client和Site/Identity负责。公平性也覆盖持续到来的高频源与老任务，避免原候选LIMIT总被一个publisher填满导致其他组永远不可见；使用有界多组候选读取或已有可索引字段轮转，EXPLAIN确认活动索引，不扫描历史完成行。
 

@@ -97,6 +97,13 @@ async def test_cancelled_viewer_waiter_does_not_clear_existing_profile_owner():
         with pytest.raises(asyncio.CancelledError):await waiting
     assert owner._maintenance_profile=='human'
 
+
+async def test_site_public_http_has_real_expanded_role_capacity(monkeypatch):
+    from doxagent.message_bus_v2 import execution_capacity,publisher_http
+    monkeypatch.setattr(execution_capacity,'ENABLED',True)
+    assert publisher_http.http_budget('site_crawler')._value==64
+    assert publisher_http.http_budget('site_body')._value==32
+
 async def test_public_http_nested_reader_has_one_role_and_charges_real_execution():
     from doxagent.monitoring.media_enrichment import DomainFetchController
     from doxagent.message_bus_v2 import publisher_http as ph

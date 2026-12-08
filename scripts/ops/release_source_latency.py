@@ -10,6 +10,7 @@ ENV['v2-site-access'].update(DOXAGENT_SITE_ACCESS_BROWSER_MAX_PAGES='16',DOXAGEN
     DOXAGENT_SITE_ACCESS_BODY_BROWSER_MAX_PAGES='8',DOXAGENT_SITE_ACCESS_BODY_BROWSER_BORROW='true')
 ENV['v2-content-enrichment']['DOXAGENT_CONTENT_ENRICHMENT_MAX_CONCURRENCY']='64'
 ENV['v2-message-collector']['IBKR_NEWS_ARTICLE_CONCURRENCY']='12'
+ENV['v2-message-collector']['DOXAGENT_SOURCE_BARRONS_HTTP_ROUTES']='de-standard-1,tr-standard-1,jp-standard-6'
 
 def run(args):return subprocess.check_output(args,text=True).strip()
 def git(commit,path):return subprocess.check_output(['sudo','-u','ubuntu','git','-C',str(REPO),'show',commit+':'+path])

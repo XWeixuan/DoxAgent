@@ -2057,7 +2057,9 @@ class GlobalPollScheduler:
         current = self._limiters.get(key)
         from .execution_capacity import ENABLED
         constraints = source.scheduler_constraints
-        if ENABLED and source.source_id not in {'sec_edgar','x_stream','ibkr_news'}:
+        if ENABLED and source.source_id == 'barrons_ticker_news':
+            constraints = constraints.model_copy(update={'max_concurrency':16,'minimum_request_gap_seconds':0})
+        elif ENABLED and source.source_id not in {'sec_edgar','x_stream','ibkr_news'}:
             from math import ceil
             demand = getattr(self,'_limiter_demand',{}).get(key,self._source_demand.get(source.source_id,0))
             desired = max(4,min(64,ceil(demand*(current[1].cost.seconds if current else 1)/.70)))

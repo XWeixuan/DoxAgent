@@ -243,7 +243,7 @@ def http_budget(role):
         "yahoo_graphql_collector": sized(1, 16),
         "sweep": 1,
         "yahoo_sweep": 1,
-        "site_crawler": 2,
+        "site_crawler": sized(2, 64),
         "body": sized(2, 32),
         "site_body": sized(2, 32),
         "background": 128,
