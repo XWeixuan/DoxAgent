@@ -32,7 +32,7 @@ def role_files(commit,role):
         return [p for p in paths if ('/message_bus_v2/' in p and '/collection_plane/' not in p)
                 or '/content_enrichment/' in p or p.endswith('/v2_read/outbox.py')]
     if role=='v2-api':return [p for p in paths if '/api_v2/' in p]
-    if role=='v2-projector':return [p for p in paths if '/v2_read/' in p]
+    if role=='v2-projector':return [p for p in paths if '/v2_read/' in p]+['src/doxagent/v2_read/serving_fields.py']
     return []
 
 def main():
@@ -100,7 +100,8 @@ def main():
         phases={'web':['v2-web'],'site':['v2-site-access'],
                 'body':['v2-message-bus','v2-content-enrichment'],
                 'collector':['v2-message-collector'],'read':['v2-projector','v2-api']}
-        selected=phases[args.phase]
+        selected=[role for role in phases[args.phase] if role in manifest['components']]
+        assert selected,'Manifest has no selected phase component'
         infos={role:json.loads(run(['docker','inspect','doxagent-v2-'+role+'-1']))[0] for role in selected}
         for role,info in infos.items():
             assert info['Image'] in {manifest['baselines'][role],manifest['components'][role]['image']},'Concurrent role release'

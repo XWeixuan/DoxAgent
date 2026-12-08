@@ -7,6 +7,21 @@ from types import SimpleNamespace
 import pytest
 
 
+def test_read_ingest_retains_frozen_processing_clock_without_worker_state(tmp_path):
+    from doxagent.v2_read.repository import ReadStore
+    store=ReadStore(tmp_path/'read.db');store.migrate()
+    clock='2026-12-09T01:00:00+00:00'
+    store.ingest('bus','processing-clock',[{'kind':'native:live_deliveries','ticker':'MU',
+        'id':'article:MU','parent':'article','source_id':'news','data':{
+            'standard_id':'s','first_discovered_at':clock,'consumable_at':clock,
+            'processing_started_at':clock,'processing_input_revision':2,'claim_token':'must-drop'}}])
+    with store.connect() as db:
+        import json
+        data=json.loads(db.execute("SELECT payload FROM object_current WHERE kind='native:live_deliveries' AND ticker='MU' AND id='article:MU'").fetchone()[0])
+    assert data['processing_started_at']==clock and data['processing_input_revision']==2
+    assert 'claim_token' not in data
+
+
 async def test_real_worker_ensure_reads_registry_before_revision_gate():
     from doxagent.site_strategy.worker_manager import IdentityWorkerManager,IdentityOperationError
     manager=IdentityWorkerManager.__new__(IdentityWorkerManager)
