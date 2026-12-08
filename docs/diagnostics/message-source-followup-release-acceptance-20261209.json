@@ -30002,5 +30002,30 @@
         "file_bytes": 37163
       }
     ]
+  },
+  "synchronization": {
+    "head": "dc16d46448cddff4e5a6ba031fa7a8cf05df6cb8",
+    "prior": "4e10f307141bf7ef1bde673e5d2f1c01d44bf4c8",
+    "modified_preserved_exact": {
+      "docs/23h-trading-sweep-lean-execution-plan-20261207.md": true,
+      "docs/message-source-execution-efficiency-optimization-plan-20261209.md": true,
+      "docs/message-source-failure-review-and-plan-20261207.md": true,
+      "src/doxagent/w3_backtest/__main__.py": true,
+      "src/doxagent/w3_backtest/cli.py": true,
+      "src/doxagent/w3_backtest/context.py": true,
+      "src/doxagent/w3_backtest/decision_runner.py": true,
+      "src/doxagent/w3_backtest/runner.py": true
+    },
+    "deletions_preserved": 2233,
+    "untracked_preserved": 19718,
+    "identical_untracked_now_tracked": [
+      "docs/diagnostics/message-source-acceptance-followup-20261209.json",
+      "docs/message-source-acceptance-followup-investigation-and-optimization-plan-20261209.md"
+    ],
+    "changelog_user_prefix_lines": 3910,
+    "changelog_user_suffix_lines": 12,
+    "index_clean": true,
+    "backup": "D:\\DoxAgentInvestigations\\source-followup-release-20261209\\root-final-sync-backup",
+    "following_commit_is_receipt_only": true
   }
 }

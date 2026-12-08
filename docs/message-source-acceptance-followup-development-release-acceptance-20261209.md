@@ -250,10 +250,16 @@ Collector/Bus/BODY日志中配置刷新错误、退休任务异常和database-is
 
 ## 8. 版本同步、证据及回退
 
-版本同步在真实验收完成后进行，先合入并行项目origin/main，保留root既有W3/eval修改、2233项跟踪删除及未跟踪文件。changelog以当前主干为基底合并原有用户前后缀，其他8个修改文件逐字节散列复核。不得用干净工作树覆盖用户root。最终main/远端SHA及保护回执见同步段补充。
+版本同步在真实验收完成后进行，先合入并行项目origin/main，保留root既有W3/eval修改、2233项跟踪删除及未跟踪文件。changelog以当前主干为基底合并原有用户前后缀，其他8个修改文件逐字节散列复核。不得用干净工作树覆盖用户root。实际同步结果见8.1；报告记录业务提交，最终文档HEAD由交付回复给出。
 
 Owner校核：本轮实际仅补mem_limit/memswap_limit保留项，未整体替换生产Owner。Git既有Owner还包含event-library schema6及transport-maintenance的额外发布保护，而现场Owner缺这段既有增量；两者其余差异已核对。保留主干较新的保护，不为追求文件相同反向删除，也不夹带Runtime维护角色发布。后续涉及这些角色时需先收口该既有运维差异。
 
 无不可逆数据迁移。若出现业务回归，沿现有Owner以各角色发布前准确镜像回退；不回退并行Executor/Native/Gateway，不清空已接纳Capture、BODY成功Spool或Stream。Chrome热调上限可独立恢复原10GiB和11GiB总Swap值，无需删除Profile。由于业务已产生新消息，不用旧数据库文件覆盖运行库。
 
 有界临时诊断到期自动停止；代码默认关闭，不新增永久定时任务。详细本地原证据位于`D:/DoxAgentInvestigations/source-followup-release-20261209`，生产回执位于`/var/lib/doxagent/releases/source-followup-*`。仓库随附JSON仅保留统计、必要时钟、镜像及散列核验，不包含完整环境变量、认证token或消息全文。
+
+### 8.1 实际同步与保护回执
+
+首轮已同步到`dc16d46448cddff4e5a6ba031fa7a8cf05df6cb8`，包含最终业务提交`bb47910dbc1f688cce775f0da84295b32c5632f3`及并行交易项目`4e10f307141bf7ef1bde673e5d2f1c01d44bf4c8`。本报告随后仅追加同步回执，不变更已验收产品或重启生产角色；最终文档提交随本地主干及origin/main再次共同快进，最终HEAD在交付回复列出。
+
+主工作树8个其他修改文件逐字节相符、2233项原有跟踪删除保留、19718个其余未跟踪文件保留；2个内容完全相同的本轮方案/证据文件由未跟踪转为跟踪，其原字节副本已保存。changelog保留用户原3910行前缀、12行后缀并加入本轮已提交记录。未暂存用户W3/eval修改，索引保持干净。备份及完整回执位于`D:/DoxAgentInvestigations/source-followup-release-20261209/root-final-sync-backup`和`root-sync-receipt.json`。
