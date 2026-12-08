@@ -1,6 +1,7 @@
 """Opt-in Google search hits must pass the existing article relevance path."""
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
+import asyncio
 
 import httpx
 import pytest
@@ -46,6 +47,10 @@ async def test_google_default_publish_vs_opt_in_regex_and_semantic_routing(enabl
                               title="Intel Xeon launch" if company else "Football recruiting intel")
     worker = object.__new__(LiveDeliveryWorker)
     worker.bus = SimpleNamespace(storage=SimpleNamespace(call=AsyncMock()))
+    async def prepare(operation, *args, **kwargs):
+        return operation(*args, **kwargs)
+    worker.bus.storage.prepare = prepare
+    worker._cpu_slots = asyncio.Semaphore(4)
     worker.repository = SimpleNamespace(decision=object())
     worker.publish = AsyncMock()
     await worker.process(row, (message, source, binding, (1, terms)))

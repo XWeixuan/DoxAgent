@@ -13,6 +13,10 @@ def hub():
     value._last_recheck_pump = time.monotonic()
     value._outcome_task = None
     value._flush_outcomes = AsyncMock()
+    value._stranded = {}
+    value._materializing = set()
+    value._fill_wake = asyncio.Event()
+    value.live = None
     return value
 
 
