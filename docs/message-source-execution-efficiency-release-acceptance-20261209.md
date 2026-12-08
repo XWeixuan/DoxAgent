@@ -164,7 +164,7 @@ Site诊断是best-effort回执，可能在辅助锁繁忙时丢弃；这里的Ch
 
 采样复用既有容器/日志/时钟，每约30秒一个临时快照，窗口结束退出；数据库只读、小范围按发现时间索引及文章主键点查，单次采集SQL耗时见JSON，不做生产大范围扫描。未增加永久诊断写入。
 
-七个发布角色的运行、restart、OOM与短队列快照单独汇总于证据。39次快照未出现OOM或自动重启；离散采样捕获的Inbox最大14、BODY待处理最大2，结束均0；约32秒的采样间隔会漏短峰，不能当真实最大值或没有瞬时拥堵的证明。Bus CPU峰值约204%、Site约233%，主要角色没有Docker CPU quota/cpuset硬限制；Bus最大RSS约239MiB、BODY约394MiB、Collector约997MiB、Site约4.38GiB。Supervisor后续另一次快照约8.17GiB/10GiB，仍需保留实际驻留余量观察。没有发生OOM，没有为了指标盲目扩容。
+七个发布角色的运行、restart、OOM与短队列快照单独汇总于证据。39次快照未出现OOM或自动重启；离散采样捕获的Inbox最大14、BODY待处理最大2，结束均0；约32秒的采样间隔会漏短峰，不能当真实最大值或没有瞬时拥堵的证明。Bus CPU峰值约204%、Site约233%，主要角色没有Docker CPU quota/cpuset硬限制；采样容器内存用量（Docker MemUsage）最大为Bus约239MiB、BODY约394MiB、Collector约997MiB、Site约4.38GiB，不冒充进程RSS/PSS。Supervisor后续另一次快照约8.17GiB/10GiB，仍需保留实际驻留余量观察。没有发生OOM，没有为了指标盲目扩容。
 
 CPU和内存不是时效通过条件。另10秒进程CPU抽样：Site父进程约0.355核，Identity Worker约0.477核、Driver约0.230核、该容器Managed Chrome约0.047核；不含Supervisor中的External Chrome，不外推成全天成本占比。该事实也说明Site自身执行开销仍存在，不能把全部CPU笼统称作源站JS。
 
