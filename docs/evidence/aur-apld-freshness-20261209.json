@@ -1,0 +1,62 @@
+[
+  {
+    "run": ".private-freshness.jsonl",
+    "observations": 72,
+    "first": "2026-12-08T16:16:04.706680+00:00",
+    "last": "2026-12-08T16:21:46.707365+00:00",
+    "errors": 3,
+    "new_after_baseline": [],
+    "baseline_counts": [
+      {
+        "site": "freightwaves",
+        "lane": "api",
+        "count": 30
+      },
+      {
+        "site": "techcrunch",
+        "lane": "html",
+        "count": 30
+      },
+      {
+        "site": "freightwaves",
+        "lane": "html",
+        "count": 20
+      },
+      {
+        "site": "techcrunch",
+        "lane": "api",
+        "count": 30
+      }
+    ]
+  },
+  {
+    "run": ".private-freshness2.jsonl",
+    "observations": 72,
+    "first": "2026-12-08T16:35:24.827625+00:00",
+    "last": "2026-12-08T16:41:06.189402+00:00",
+    "errors": 1,
+    "new_after_baseline": [],
+    "baseline_counts": [
+      {
+        "site": "freightwaves",
+        "lane": "api",
+        "count": 30
+      },
+      {
+        "site": "techcrunch",
+        "lane": "html",
+        "count": 30
+      },
+      {
+        "site": "techcrunch",
+        "lane": "api",
+        "count": 30
+      },
+      {
+        "site": "freightwaves",
+        "lane": "html",
+        "count": 20
+      }
+    ]
+  }
+]

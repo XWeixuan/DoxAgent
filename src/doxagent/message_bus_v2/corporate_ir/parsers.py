@@ -55,7 +55,10 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
     url = url or spec.entry_url
     rows = []
     next_url = None
-    if spec.parser_ref == 'quantum':
+    if spec.parser_ref == "mobility_datacenter":
+        from ..mobility_datacenter_parsers import ir_rows
+        rows = ir_rows(spec, raw)
+    elif spec.parser_ref == 'quantum':
         from .quantum import rows as quantum_rows
         rows = quantum_rows(spec, raw)
     elif spec.parser_ref == 'biopharma':
@@ -236,7 +239,7 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
         link = urljoin(url, link or "")
         if not title or urlsplit(link).hostname not in spec.allowed_article_hosts:
             raise IrContractError("IR article identity/host missing")
-        stamp, basis = ((None, "UNKNOWN_FIRST_SEEN") if date is None and spec.parser_ref == "quantum"
+        stamp, basis = ((None, "UNKNOWN_FIRST_SEEN") if date is None and spec.parser_ref in {"quantum", "mobility_datacenter"}
                         else publication(date, spec.date_timezone, exact=exact))
         messages[link] = RawMessageInput(
             external_id=link,

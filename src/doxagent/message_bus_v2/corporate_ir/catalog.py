@@ -257,6 +257,18 @@ def initial_endpoints():
         parser_parameters={"http_route": "us-standard-5"},
     ))
     specs=[s.model_copy(update={"target_interval_seconds":20,"parser_parameters":{**s.parser_parameters,**({"http_route":"us-standard-5"} if s.endpoint_id=="hims.press" else {})}}) if s.owner_ticker=="HIMS" else s for s in specs]
+    specs.extend([
+        IrEndpointSpec(endpoint_id="aur.press", owner_ticker="AUR", display_name="Aurora IR Press Releases",
+            entry_url="https://ir.aurora.tech/news-events/press-releases", method="html", parser_ref="mobility_datacenter",
+            allowed_article_hosts=["ir.aurora.tech"], target_interval_seconds=20),
+        IrEndpointSpec(endpoint_id="aur.newsroom", owner_ticker="AUR", display_name="Aurora Corporate Newsroom",
+            entry_url="https://aurora.tech/newsroom/", method="json", parser_ref="mobility_datacenter",
+            allowed_article_hosts=["aurora.tech", "ir.aurora.tech"], target_interval_seconds=20,
+            parser_parameters={"publication_date_only": True}),
+        IrEndpointSpec(endpoint_id="apld.press", owner_ticker="APLD", display_name="Applied Digital Press Releases",
+            entry_url="https://ir.applieddigital.com/news-events/press-releases", method="html", parser_ref="mobility_datacenter",
+            allowed_article_hosts=["ir.applieddigital.com"], target_interval_seconds=20),
+    ])
     return [s.model_copy(update={
         'parser_parameters': {**s.parser_parameters, 'http_rss_race': True},
         'revision': max(3, s.revision),

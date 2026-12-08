@@ -57,6 +57,18 @@ class TechnologyBodyReader:
         if spec.source_id=="fda_release" and "/regulatory-information/search-fda-guidance-documents/" in record.url:
             from .hims_body import fda_guidance
             return await fda_guidance(self.http,spec,job,record)
+        from .mobility_datacenter_sources import SOURCES as md_sources, body_spec as md_body_spec
+        if spec.source_id in md_sources:
+            spec = md_body_spec(spec, record.url)
+            if spec.source_id == "federal_register_transport":
+                from .mobility_datacenter_body import public_inspection_body
+                return await public_inspection_body(self.http, spec, job, record)
+            if spec.source_id == "techcrunch_transportation":
+                from .nuclear_health_body import wordpress_body
+                return await wordpress_body(self.http, spec, job, record)
+            if urlsplit(record.url).path.lower().endswith(".pdf"):
+                from .fintech_body import document_body
+                return await document_body(self.http, spec, record)
         from .nuclear_health_sources import SOURCES as nh_sources, body_spec as nh_body_spec
         if spec.source_id in nh_sources:
             spec = nh_body_spec(spec, record.url)
@@ -177,6 +189,11 @@ class TechnologyBodyReader:
                 ],
                 diagnostics={"outcome": "UNAVAILABLE", "body_source": "technology_http"},
             )
+        if spec.source_id == "ferc_news":
+            from .mobility_datacenter_body import ferc_document_body
+            document_result = await ferc_document_body(self.http, spec, record, capture.text)
+            if document_result is not None:
+                return document_result
         inspector=inspect_html
         if spec.source_id in {"genomeweb_news","nucnet_news","interfax_rosatom","cms_medicare_coverage","leu_nuclear_partners","ntra_customer_news"}:
             from functools import partial
@@ -229,6 +246,12 @@ class TechnologyBodyReader:
             info.subscription_article=True
         if spec.source_id == "cms_newsroom" and job.message.publication_time_basis == "DATE":
             info.publisher_published_at=None
+        if spec.source_id in {"aur_partner_news", "apld_customer_news"}:
+            stamp = info.publisher_published_at
+            # Q4 local-clock JSON-LD disagrees with the public list by an hour;
+            # no timezone conversion is asserted until publisher evidence resolves it.
+            if job.message.raw_payload.get("provider_version") or (stamp and "T00:00:00" in stamp):
+                info.publisher_published_at = None
         publisher_title = None
         if spec.domain == "siliconangle.com" and not title_match(
             info.headline, job.message.title or ""

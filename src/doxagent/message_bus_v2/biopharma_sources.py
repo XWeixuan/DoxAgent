@@ -254,6 +254,9 @@ def subscription_ids(sources, ticker):
     import json
     from pathlib import Path
 
+    if ticker in {"AUR", "APLD"}:
+        from .mobility_datacenter_sources import subscription_ids as md_subscriptions
+        return md_subscriptions(sources, ticker)
     if ticker in {"LEU","TEM","NTRA"}:
         from .nuclear_health_sources import subscription_ids as nh_subscriptions
         return nh_subscriptions(sources,ticker)

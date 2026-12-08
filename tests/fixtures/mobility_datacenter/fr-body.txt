@@ -1,0 +1,711 @@
+DEPARTMENT OF TRANSPORTATION
+National Highway Traffic Safety Administration
+[Docket No. NHTSA-2026-2608]
+Denial of Motor Vehicle Defect Petition, DP23002
+AGENCY: National Highway Traffic Safety Administration (NHTSA), Department of Transportation.
+ACTION: Defect Petition DP23002 is denied.
+SUMMARY: This notice sets forth the reasons for the denial of a defect petition submitted by Dr. Ronald
+A. Belt (Petitioner) to NHTSA’s Office of Defects Investigation (ODI) requesting that the Agency
+reconsider its denial of DP20001, which requested the recall of all Tesla Model S, Model X, and Model 3
+vehicles produced from 2013 to the present due to alleged sudden unintended acceleration. Petitioner
+asserted reconsideration was warranted based on new information enclosed with his Petition. The Agency
+denied DP20001 because it found no evidence that the subject vehicle accelerator pedal assemblies, motor
+control systems, or brake systems contributed to the incidents evaluated, and instead found evidence
+indicating that driver pedal misapplication caused the incidents in question. Having reviewed the
+information submitted by Petitioner and by Tesla, as well as data within its own files, NHTSA denies the
+petition because the conditions described therein do not indicate the presence of a safety defect in the
+subject vehicles.
+FOR FURTHER INFORMATION CONTACT: Tariq Bond, Vehicle Defects Division – D, Office of
+Defects Investigation, NHTSA, 1200 New Jersey Ave. SE, Washington, DC 20590; Email:
+tariq.bond@dot.gov
+SUPPLEMENTARY INFORMATION:
+1.0
+
+Introduction
+Interested persons may petition NHTSA requesting that the Agency initiate an investigation to
+
+determine whether a motor vehicle or an item of replacement equipment does not comply with an
+applicable motor vehicle safety standard or contains a defect that relates to motor vehicle safety.
+
+49 U.S.C. § 30162(a)(2); 49 CFR Part 552. Upon receipt of a properly-filed petition, the Agency conducts
+a technical review of the petition. 49 CFR 552.6. The technical review may consist solely of a review of
+information already in the possession of the Agency or it may include the collection of information from
+the motor vehicle manufacturer and other sources. After conducting the technical review and considering
+appropriate factors, which may include, but are not limited to, the nature of the complaint, allocation of
+Agency resources, Agency priorities, the likelihood of uncovering sufficient evidence to establish the
+existence of a defect, and the likelihood of success in any necessary enforcement litigation, the Agency
+will grant or deny the petition.
+2.0
+
+Background Information
+Dr. Ronald Belt submitted a petition to NHTSA’s Office of Defects Investigation (ODI) on May
+
+12, 2023, and supplemented the petition on May 19, 2023 and June 5, 2023, prompting NHTSA to open
+DP23002 to evaluate the petition on June 29, 2023. The Petitioner submitted additional materials to ODI
+throughout 2024 and 2025. The Petition and related submissions are available for review on the NHTSA
+website.1
+The Petitioner requested that the Agency revisit its denial of DP20001, which was opened to
+evaluate another petitioner’s request that the Agency “recall all Tesla Model S, Model X, and Model 3
+vehicles produced from 2013 to the present” due to sudden unintended acceleration (SUA). As explained
+in its DP20001 denial, the Agency found no evidence that the subject vehicle accelerator pedal
+assemblies, motor control systems, or brake systems contributed to the alleged SUA incidents evaluated;
+instead, NHTSA found substantial evidence indicating pedal misapplication2 by the driver.3 In the present
+petition, the Petitioner claimed that NHTSA erred in attributing the alleged SUA incidents of DP20001 to
+driver pedal misapplication.
+The Petitioner further requested that the Agency open an investigation to evaluate new
+hypotheses positing that the crashes in question were caused not by pedal misapplication but rather by
+
+1 Dr. Belt’s petition and supporting submissions are designated ODI ID 11528471 and can be found at
+
+https://www.nhtsa.gov/?nhtsaId=11528471.
+2 Pedal misapplication occurs when a driver intending to press the brake pedal mistakenly presses the accelerator
+pedal instead.
+3 The Agency’s denial in DP20001 can be found online at https://static.nhtsa.gov/odi/inv/2020/INCLA-DP200016158.PDF.
+
+intermittent changes in the behavior of the vehicle control electronics in a way that may misrepresent low
+or zero accelerator pedal inputs as plausible high or full acceleration signals to the vehicle control system.
+To evaluate the new petition, ODI:
+•
+
+Reviewed the contents of the petition and its supporting materials, including each supplement;
+
+•
+
+Re-examined DP20001 and its supporting materials;
+
+•
+
+Requested and received information from Tesla pertinent to relevant crashes and potential SUA
+allegations, including those occurring since the denial of DP20001; and
+
+•
+3.0
+
+Conducted two technical reviews with Tesla.
+Previous Action: ODI Denied Petition DP20001
+On December 19, 2019, ODI received a petition from Mr. Brian Sparks requesting that the
+
+Agency “recall all Tesla Model S, Model X, and Model 3 vehicles produced from 2013 to the present”
+due to SUA. NHTSA opened DP200014 to consider that petition.
+Having conducted a thorough analysis of the allegations in that petition, ODI concluded that it
+was unable to identify evidence that would support opening a defect investigation into SUA in the subject
+vehicles and denied DP200015 on January 13, 2021.
+Specifically, ODI found that most events alleged to have been the result of SUA were due to
+pedal misapplication by the vehicle driver. ODI based this conclusion on its analysis of event data
+recorder (EDR)6 data and vehicle log data from 118 crashes referenced in the petition and determined
+there was insufficient evidence of a vehicle-based cause of SUA or ineffective brake system performance
+in the subject vehicles. The EDR and vehicle log data showed that vehicles responded as expected to
+driver accelerator and brake pedal inputs: they accelerated when the accelerator pedal was applied,
+slowed when the accelerator pedal was released, and slowed or stopped more rapidly when the brake was
+
+4 The DP20-001 public file can be reviewed by visiting https://www.nhtsa.gov/?nhtsaId=DP20001.
+5 In addition to publication on the Agency’s website, NHTSA’s denial of DP20001 was published in the Federal
+
+Register on January 13, 2021 and can be reviewed at https://www.federalregister.gov/documents/2021/01/13/202100501/denial-of-motor-vehicle-defect-petition.
+6 An EDR is a device installed in a motor vehicle as part of the restraint control module to record technical vehicle
+and occupant information for a brief period (seconds, not minutes) before, during and after a crash. For the purposes
+of this denial, ODI examined pre-crash vehicle speed, driver inputs, and restraint usage/deployment status.
+
+applied. The rate at which each vehicle slowed was affected by battery state-of-charge, which controls the
+driver had selected for regenerative braking, and the driver’s use of one-pedal driving. In the incidents
+reviewed, ODI did not identify any contradictions between accelerations or motor torque and accelerator
+pedal application. In the few cases where the brake and accelerator pedal were applied at the same time,
+the brake override logic performed as designed and cut motor torque.
+Accordingly, the data pointed to pedal misapplication by the driver as the cause of the alleged
+SUA crashes. Analysis of log data showed that the accelerator pedal was applied to 85 percent or greater
+in 97 percent of the crashes reviewed. Peak accelerator pedal applications were initiated within two
+seconds of the collisions in 97 percent of the SUA events. Furthermore, analysis of brake data showed no
+braking in 90 percent of alleged SUA crashes and late braking initiated less than one second before
+impact in the remaining 10 percent. The pre-crash event data and driver statements indicate that the
+allegedly SUA crashes resulted largely from drivers mistakenly applying the accelerator pedal when they
+intended to apply the brake pedal, confirming pedal misapplication.
+Additionally, approximately 51 percent of reviewed crashes occurred within the first six months
+of ownership, a trend associated with driver inexperience with the vehicle.
+ODI analysis of the braking system confirmed that the subject vehicles are all equipped with
+pedal-actuated hydraulic brake systems that are independent of the motor control system, which provide
+an independent source of vehicle braking capability even in the presence of a hypothetical accelerator
+pedal or power delivery system malfunction. Further, no common fault was identified or postulated that
+would cause simultaneous malfunctions of the brake and motor control systems in the subject vehicles.
+Brake power assist is provided either electro-mechanically or from a dedicated vacuum pump. In addition,
+all subject vehicles contain Tesla’s brake override logic, which will cut motor torque if the brake and
+accelerator are applied at the same time. If the accelerator pedal is pressed before the brake pedal, motor
+torque is reduced to zero. If the brake pedal is adequately pressed and then the accelerator pedal is applied
+later, the driver should be able to hold the vehicle stationary regardless of accelerator pedal position.
+Based on the extensive reviews and for the reasons explained above, ODI established that there
+was no basis to open a formal safety defect investigation in DP20001.
+
+4.0
+
+DP23002 Petition
+The extant petition, dated May 12, 2023, posited that a momentary voltage dip in the subject
+
+vehicle’s low voltage system may cause an erroneous accelerator pedal position signal that the vehicle
+interprets as a request for more motor torque than intended by the driver. The petition attributed the
+majority of alleged SUA crashes identified in DP20001 to this condition, asserted that ODI erred in its
+denial of DP20001, and requested a reopening of that technical review. Petitioner introduced his
+hypothesis in a paper7 enclosed with the petition, and restated it in submissions dated May 19, 2023, June
+1, 20238, and June 5, 2023. The Petitioner’s hypothesis focused on the electronics that translate analog
+pedal sensor readings into digital readings used by the vehicle computer systems to command electric
+motor torque and propel the vehicle. The Petitioner based his hypothesis on his assessment of third-party
+teardowns9 of a Tesla Model 3. In summary, Petitioner’s hypothesis is comprised of the following
+assertions:
+•
+
+Activation of a high-electrical-demand component, such as electric power steering, at low vehicle
+speeds creates an inrush current10;
+
+•
+
+The inrush current causes a brief voltage dip, or brownout, on the 12VDC power supply bus;
+
+•
+
+If the voltage dip coincides with an analog to digital converter (ADC11) recalibration, the
+reference voltage available for that recalibration may be too low;
+
+•
+
+The resulting low ADC calibration voltage may multiply the actual accelerator pedal position
+(APP) sensor’s analog voltage outputs to a digitized value of 1 to 6 times its appropriate level.
+
+7 R. Belt (2023),
+
+“Tesla Model 3 Susceptibility to Sudden Unintended Acceleration”,
+https://static.nhtsa.gov/odi/inv/2023/INBC-DP23002-18862P1.pdf.
+8 R. Belt (2023), “EDR Accelerator Pedal Data Can Be Wrong With This Cause of Sudden Acceleration”,
+https://static.nhtsa.gov/odi/inv/2023/INBC-DP23002-12812P1.pdf.
+9 Belt (2023): Page 2: “Details of Tesla's Model 3 inverter design have been revealed by an Irish electronics engineer
+named Damien Maguire, who publishes under the pseudonym of Jack Bauer. His results are
+documented in the forum entitled "Tesla Model 3 Rear Drive Unit Hacking" on the website
+Openinverter.org and in the following three YouTube videos:
+1. Tesla Model 3 Rear Drive Unit Inverter Reverse Engineering Part 1 (43:05), March 14, 2020
+2. Tesla Model 3 Drive Unit Hacking Update (33:01), July 28, 2020, and
+3. Tesla Model 3 Drive Unit Inverter Reverse Engineering Marathon (1:39:14), Nov 28, 2020”
+10 An inrush current is a transient electrical current demand by an electrical device such as a motor in excess of its
+steady state operating demand that occurs immediately after activation of that device.
+11 An ADC generally converts analog signals received into digital outputs for further processing.
+
+•
+
+At zero accelerator application, the APP analog sensors register non-zero voltage outputs,
+meaning that even a zero pedal application scenario may lead to a multiplied accelerator pedal
+signal; and
+
+•
+
+Vehicle control systems accept this erroneous signal as an authentic torque request. In parallel,
+the system sets no alerts and registers the signal on EDR and vehicle data logs as an accelerator
+application by the driver.
+Petitioner notes that he did not replicate this teardown work “because of the cost involved with
+
+acquiring the needed Tesla Model 3 inverter [printed wire board (“PWB”)].”12
+Appendix A of the Petitioner’s May 1, 2023, paper compared accelerator pedal position traces
+from two separate pedal misapplication incidents13 and attributed similarities of the two incident traces to
+his hypothesis.
+4.1
+
+Additional Petitioner Submissions to DP23002
+After the May 2023 Petition and accompanying submissions through August 2023, Petitioner
+
+submitted additional material for NHTSA’s consideration five times between May 2024 and April 2025.
+
+4.1.1
+
+June 5, 2023: Additional Information
+On June 5, 2023, the Petitioner submitted information restating the main points underpinning
+
+Petitioner’s “brownout” hypothesis. He also referenced his June 1, 2023 submission, which recited much
+of the material submitted with the petition.
+4.1.2
+
+August 4, 2023: Additional Information
+The Petitioner submitted additional information dated August 4, 2023, restating the main points
+
+underpinning Petitioner’s brownout hypothesis. This submission additionally cited behavior observed in a
+
+12 PWB (printed wire board) and PCB (printed circuit board) are two terms used to describe circuit boards.
+13 Belt (2023) Appendix A Figure A1: “EDR data for a female driver approaching a garage on a level driveway”
+
+(reported to NHTSA as a VOQ) (https://www.nhtsa.gov/?nhtsaId=11206155); Belt (2023) Appendix A Figure A2:
+“EDR data for a male driver going down-hill in a parking ramp” (media story, no VOQ),
+(https://www.youtube.com/watch?v=ukxaG3DzEpw).
+
+2012 Exponent report14 as “new information” that an induced electrical fault caused an unrequested
+internal combustion engine (ICE) throttle opening. Petitioner characterized this behavior as supportive of
+Petitioner’s hypothesis. The submission included a listing of collision incidents largely from 2020 and
+earlier or outside the United States, citations of driver accounts, and speculation on how the brownout
+hypothesis might account for them.
+The Petitioner questioned why EDR logs for alleged SUA incidents did not show the brake pedal
+applied before the accelerator pedal data increased. Refuting NHTSA’s assessment of driver pedal
+confusion, the Petitioner raised a “stiction” hypothesis wherein the brake light switch sticks and the signal
+is delayed such that the brake is actually applied 2 to 3 seconds earlier than shown in the EDR data.
+4.1.3
+
+Petitioner Submission, July 20, 2024: A Cause of Sudden Unintended Acceleration Common
+
+to All Vehicles with Electric Throttles
+On July 20, 2024, the Petitioner submitted additional information for consideration within
+NHTSA’s Technical Review of DP23002. This submission expanded on the brownout hypothesis by
+giving detailed descriptions of the origins, impacts, and solutions to voltage dips in ICE and battery
+electric vehicles (BEV), focused in detail on power regulators supplying ADC, and cited examples from
+prior research15 to support his original hypothesis.
+This submission additionally hypothesized that voltage dips may affect ADC readings in BEV
+traction motor controllers such that they might mischaracterize the actual magnetic flux in the electric
+motor and supply more motor torque than desired by the vehicle driver.
+Rather than add new evidence about the vehicles subject to the Petition, the Petitioner used this
+submission to address earlier unrelated SUA analyses and generally disputed NHTSA’s reliance on EDR
+
+14 Exponent (2012) “Analysis of Toyota ETCS-I System Hardware and Software” p. 125-126: ("[I]f the supply
+
+voltage for the circuit generating VTA1 and VTA2 [the analog outputs produced by the two APP sensors] drops due
+to a series resistance fault, then since the Hall effect sensors are ratiometric, a drop in the supply voltage to the
+sensors results in a drop in [the analog sensor outputs] VTA1 and VTA2. The algorithm in the ECM compensates by
+opening the throttle further."), https://pressroom.toyota.com/exponent-report-on-etcs-i/
+15 Exponent (2012) “Evaluation of the Effects of Electromagnetic Fields On the Behavior of Electronic Throttle
+Control Technology Used in Toyota Vehicles”, https://pressroom.toyota.com/exponent-emi-report-with-appendices/;
+Zhang and Hubing (2015) "Comparison of the Accelerator-Pedal-to-Engine-Control-Module Interfaces on Vehicles
+With Low and High Reported Rates of Unintended Acceleration",
+https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=7124409; O’Flynn (2021) “Finding a $Billion Dollar
+Fault Mode”, https://circuitcellar.com/research-design-hub/design-solutions/finding-a-billion-dollar-fault-mode/.
+
+data to evaluate SUA allegations in vehicles outside the scope of DP23002.
+
+4.1.4
+
+Petitioner Submission, December 3, 2024: Additional Information
+On December 3, 2024, Petitioner submitted materials16 disputing the findings of NHTSA’s 1989
+
+study17 of SUA by hypothesizing how drivers perceive brake failure during sudden acceleration incidents
+even when the brakes are found to be operable after that incident. The Petitioner asserted that NHTSA
+used incorrect test procedures, specifically alleging that the agency conducted brake performance testing
+solely under normal engine operation with no evaluation during an induced condition of increased torque
+or decreased engine RPM while the transmission was in the lowest gear. This submission also sought to
+differentiate ICE and BEV vehicles by comparing ICE and BEV torque curves and transmission
+responsiveness. The Petitioner used this submission as a basis to request that NHTSA re-evaluate all SUA
+petitions considered since 1989.
+4.1.5
+
+Petitioner Submission, April 14, 2025: Additional Information
+On April 14, 2025, Petitioner submitted additional materials18 hypothesizing that overheating of
+
+the Power Management Integrated Circuit (PMIC19) may present either a low voltage condition providing
+the same effects as the brownout hypothesis or lead to missing digital accelerator pedal position values
+that then are replaced by older values already present in the control system memory. The Petitioner based
+this hypothesis on interpretations of log data published from the collision described in Vehicle Owner
+Questionnaire (VOQ) 11206155, which was cited in the DP20001 denial notice, as well as data that he
+first published in a 2018 paper20. The Petitioner attributed PMIC overheating to its proximity to resistors
+
+Belt (2024) “How Brakes Can Fail During a Sudden Acceleration Incident”,
+https://static.nhtsa.gov/odi/inv/2023/INBC-DP23002-12813P1.pdf
+17 Pollard and Sussman (1989): “An Examination of Sudden Acceleration”,
+https://rosap.ntl.bts.gov/view/dot/8617/dot_8617_DS1.pdf
+18 Belt (2025) “LOG Data Confirms Tesla Unintended Acceleration”, https://static.nhtsa.gov/odi/inv/2023/INBCDP23002-11756P1.pdf.
+19 Petitioner states “Tesla Model 3 uses an Infineon TLF35584QVVS2 PMIC device as the voltage source for all the
+5V, 3.3V, and 1.2V supplies on the Model 3 inverter electronics board.”
+20 Belt (2018) “Tesla’s Sudden Acceleration Log Data– What It Shows”, https://www.autosafety.org/wpcontent/uploads/2015/03/Teslas-Sudden-Acceleration-Log-Data-What-It-Shows.pdf.
+associated with regenerative braking on the inverter board and argued that could explain the prevalence of
+SUA at low speeds.
+The Petitioner explained that once it exceeds 85oC, the PMIC shuts down for periods of one
+second or more and that when it restarts, it repowers its 1.2V, 3.3V, and 5V outputs successively in that
+order, suggesting that this succession both explains missing accelerator pedal position data and sets a
+condition in which the ADC might operate without the 5V reference voltage available.
+4.1.6
+
+Petitioner Submission, April 24, 2025: Additional Information
+The Petitioner submitted his assessment21 of a third-party Master’s Thesis22 performed under the
+
+sponsorship of a company that performs design, development, and prototyping services concerning
+automotive-grade traction inverters for automotive electric drives. The Thesis centered on development of
+an inverter board considered by Petitioner to be comparable to the Model 3 inverter board that he
+examined. Petitioner applied the Thesis’ thermal analysis of the PMIC to the Model 3 inverter board and
+asserted that the subject Tesla PMIC likely operates within 20O C of its thermal reset level of 150O C and
+that minor condition changes such as heat from the regenerative braking resistor or warmer than desired
+coolant might cause PMIC thermal resets. The Petitioner went on to compare the heat dissipation
+provisions on the Model 3 inverter board to those on a newer Model Y inverter board, which does not
+include a regenerative braking resistor.
+5.0
+
+ODI’s Requests to Tesla
+ODI communicated with Tesla on multiple occasions to request technical information related to
+
+Petitioner’s allegations and supporting data for subject vehicle collisions. Tesla submitted all materials
+with accompanying requests for confidential treatment. Interactions included:
+•
+
+July 27, 2023: Technical meeting
+
+•
+
+October 18, 2023: Technical meeting
+
+•
+
+April 22, 2024: Incident data provided
+
+21 Belt (2025) “Motor Vehicle Defect Petition to Recall All Tesla Vehicles Due to Sudden Unintended
+
+Acceleration”, https://static.nhtsa.gov/odi/inv/2023/INBC-DP23002-11758P1.pdf.
+22 Montangero (2024) “Control Board Design for Dual Voltage Source Inverters in Automotive
+Applications”, https://webthesis.biblio.polito.it/33127/
+
+•
+
+September 24, 2024: Incident data provided
+
+•
+
+December 18, 2024: Incident data provided
+
+•
+
+May 12, 2025: Incident data provided
+
+•
+
+May 16, 2025: Tesla written assessment
+
+6.0
+
+ODI Analysis and Scope
+ODI reviewed and considered all materials furnished by the Petitioner, the petition and
+
+subsequent Petitioner submissions, the DP20001 file, Tesla’s responses to ODI requests, and other data
+available to NHTSA.
+Given that the petition’s main concern is SUA in vehicles manufactured by Tesla, ODI’s analysis
+considers data and material only pertaining to Tesla and the subject vehicles. ODI restricted its analysis to
+SUA23 incidents reported for subject vehicles operated in a manual driving mode, excluding partial
+driving automation systems such as Autopilot and FSD24.
+
+6.1 Tesla’s Response to the Petitioner’s Brownout Hypothesis of the Tesla Accelerator System
+The Petitioner posited that inrush currents cause intermittent brownouts that produce an erroneous
+digital signal requesting drive torque independent of the driver’s accelerator pedal application. The
+Petitioner based this hypothesis primarily on third party articles, vehicle teardown videos, behaviors of
+non-Tesla vehicles, and considerable speculation.
+At ODI’s request, Tesla assessed this hypothesis. After experimentation and testing in July 2023,
+Tesla informed the agency that:
+•
+
+“Accel supply 5V fault triggers after 200 ms of fault injection and shuts down torque production.
+This gets recorded in vehicle logs.”
+
+•
+
+“ADC ref. diagnostic gets triggered and recorded in vehicle logs.”
+
+23 An SUA or UA is a sudden, unintended, unexpected, high-power acceleration, primarily from a stationary
+
+position or a very low initial speed accompanied by an apparent loss of braking effectiveness.
+24 FSD is an acronym for Tesla’s Full Self-Driving (Supervised) partial driving automation system, which requires a
+fully attentive driver and will display a series of escalating warnings requiring driver response. The system requires
+the driver to remain attentive and ready to always take over while it is engaged.
+
+•
+
+“Other FW systems trigger various faults due to incorrect current sensor scaling and other
+impacted signals. This gets recorded in vehicle logs.”
+
+6.2
+
+The Two Crashes Cited in Petitioner’s May 1, 2023 Submission Appendix A Do Not
+
+Support the Brownout Hypothesis
+The Petitioner included EDR accelerator pedal position curves from two collisions in Appendix A
+of his May 1, 2023 submission. He posited that the two curves were similar despite originating from two
+different circumstances and attributed this similarity to characteristics of the vehicle electrical system.
+Figure A1 represented data from the incident described in VOQ 11206155, and the incident represented in
+Figure A2 was a March 2021 collision of a 2019 Model 3 in an urban parking garage reported in local
+media.
+ODI reviewed incident topography, circumstances, and vehicle data and found that, in both cases,
+the drivers used “one-pedal” driving and relied on regenerative braking to navigate the final turns. To
+reach this conclusion, ODI examined vehicle data showing that drive torque, accelerator applications, and
+steering inputs corresponded to reported road features. Both vehicles were descending during the last few
+seconds to impact, with the Figure A1 vehicle transitioning from a descending grade to the level driveway
+and the Figure A2 vehicle transitioning from a level parking garage landing to a new downgrade. Neither
+driver performed a meaningful brake application until collision. Vehicle log data from both incidents,
+submitted under a request for confidential treatment, showed no signs of the low voltage condition
+expected to accompany the brownout hypothesis. ODI concludes that both vehicles responded
+appropriately to recorded driver inputs, no meaningful brake applications by the drivers took place in the
+last 30 seconds preceding the collisions, and that the incidents are more similar in detail than they appear
+at face value.
+6.3
+
+The Subject Vehicles Do Not Exhibit Signs of the Hypothesized Brake Light Switch Stiction
+In his August 2023 submission, the Petitioner questioned the discrepancy between EDR data and
+
+driver testimony by hypothesizing that “stiction” in the brake light switch might record a brake
+application 2 – 3 seconds after the pedal was applied.
+
+ODI examined vehicle log data from multiple subject incidents and determined that the brake
+master cylinder pressure would jump from its resting value within a fraction of a second of the brake light
+switch engaging, indicating that the brake system was promptly responding to driver pedal applications.
+These findings comport with ODI’s reviews of hundreds of EDR reports in DP20001 and DP23002 in
+which the vehicle decelerates after a brake application occurring more than a second prior to the
+collision.25
+6.4
+
+The Petitioner’s PMIC Overheat Hypothesis does not Contribute to SUA in the Subject
+
+Vehicles.
+The Petitioner posited that PMIC overheating could provide an alternative pathway to ADC
+multiplication of the analog accelerator pedal signal via the brownout hypothesis. Tesla’s testing provided
+in response to the brownout hypothesis reported that an Accel (accelerator pedal position sensor) supply
+5V fault triggers after 200ms of fault injection and shuts down torque production.
+The Petitioner identified periods of null values for the DP20001 Figure 1 Accelerator Pedal
+position in the vehicle log data and highlighted apparent discrepancies between that data and the EDR
+data. Tesla log data report accelerator pedal position values to the control history log only when they
+change, meaning that the last reported value is the current value until a change occurs and writes to the
+log. The log data file for this collision shows consistent vehicle behavior (negative motor torque while
+descending the grade before the driveway), indicating a properly functioning drive system.
+ODI did not further evaluate the other collision reported by the Petitioner as it relies on a
+telephone transcript and lacks the additional information (VIN, location, circumstances) needed for a
+complete assessment.
+6.5
+
+Subject Vehicle SUA Collisions Reported to ODI Indicate Driver Pedal Misapplication
+ODI assessed SUA VOQs submitted under DP20001 and since its January 2021 denial date to
+
+find similar circumstances and signs of driver pedal misapplication. When coupled with reported
+circumstances from the complaint narratives and police accident reports, vehicle data showed the subject
+
+25 Charts 3 (Driver Brake Apply) and 4 (Master Cylinder Pressure) of Figure 1 in the DP2001 denial notice illustrate
+
+this condition, https://static.nhtsa.gov/odi/inv/2020/INCLA-DP20001-6158.PDF.
+
+vehicles responding to driver control inputs- accelerating when the accelerator pedal was depressed,
+decelerating when it was released, and decelerating faster when the brake was applied.
+
+6.5.1
+
+Collision Circumstances Show that SUA Crashes Occur in Low-Speed Conditions
+ODI identified 336 VOQs reporting alleged SUA in MY 2013-2023 Tesla models received
+
+between January 2021 and August 2026, 250 of which also reported collisions. The circumstances
+described in these reports show that collisions allegedly caused by SUA occur primarily in out-of-traffic
+scenarios that require braking, such as parking, queuing in line, and maneuvering through parking
+garages.
+
+Category (Scenario)
+
+DP20001
+(n=217)
+85%
+
+DP23002
+(n=250)
+77%
+
+Braking required (e.g. parking, queuing)
+Moderate Braking required—Slow-in-traffic
+13%
+19%
+(e.g. traffic light, city, stop sign, merge)
+Limited to no braking required (e.g. Highway)
+2%
+0%
+Undisclosed / Omitted
+0%
+4%
+Total
+100%
+100%
+Table 1: SUA Crash Circumstances
+
+6.5.2
+
+Total Crashes
+(n=467)
+81%
+16%
+1%
+2%
+100%
+
+Vehicle Data Show Similar Pedal Usage between DP20001 and DP23002
+ODI obtained and examined vehicle data (EDR or vehicle log data) from 61 alleged SUA
+
+collisions reported during DP23002 and identified similar conditions to those identified in the 118
+collisions for which ODI obtained vehicle log data.
+Observation
+DP20001 (n=118)
+DP23002 (n=61)
+Accelerator pedal applied to >=85% in last 5
+97%
+85%
+seconds
+Peak accelerator pedal application within 2
+97%
+93%
+seconds of collision
+No braking reported
+90%
+90%
+Table 2: DP20001 Vehicle Data Claims Compared to DP23002
+Data for six of the 61 incidents showed pre-collision brake applications. In two of these incidents,
+the brakes were applied in the last instant before impact, which was too late to affect vehicle speed. Data
+for four incidents showed braking more than one second prior to impact. EDR data for three out of four
+
+incidents showed three or four consecutive time increments with the brakes applied. In each of the three
+incidents, the vehicle responded appropriately to each brake application by either remaining stationary or
+decelerating at over 0.3g. In the fourth incident where braking occurred more than one second prior to
+impact, the data showed that the driver applied the brakes briefly at the beginning of the incident and then
+transferred to the accelerator pedal. That vehicle then accelerated to 50 mph before impact.
+Over half (38) of the 61 incidents included statements by the drivers that reported brake
+applications prior to the collisions with no corresponding brake applications recorded in the EDR or
+vehicle log data. Vehicle data for all but five of these incidents additionally recorded 95% or greater
+accelerator application for one or more of the six pre-crash time increments.
+Eight of the 61 incidents exhibit signs of intervention by Tesla’s Pedal Misapplication Mitigation
+(PMM) software. Vehicle data indicated that these incidents started at or below 10 mph. Considering the
+amount of time spent with 95% or greater accelerator application, the vehicle would have been traveling
+at over 40 mph. However, in these incidents, the speed did not increase or increased minimally, indicating
+intervention by the PMM software.
+6.5.3
+
+Fatal Collisions
+
+6.5.3.1 Fatal Crash (Rancho Palos Verdes, CA)
+On August 1, 2023, ODI received VOQ 11535764 reporting an August 30, 2022 single-vehicle
+collision in which a 2021 Model Y struck a utility pole in a residential neighborhood, causing fatal
+injuries to the driver.
+NHTSA obtained additional information related to the incident, including vehicle data from Tesla
+and a police accident report. Based on this information, NHTSA concluded that the subject vehicle failed
+to adequately negotiate a curve, which caused the vehicle to leave the road and strike a utility pole at high
+speed, eventually coming to rest in a residential front yard. The driver operated the vehicle for two and a
+half minutes, and the vehicle log data showed driver accelerator and brake pedal applications with
+appropriate vehicle responses. In the final portion of the drive cycle, the subject vehicle descended a
+grade using regenerative braking, approached a curve in the road where a driver likely would have
+applied brakes, and then heavily applied the accelerator. Steering torque (a driver of electrical demand)
+
+was minimal during the drive cycle. These circumstances point to pedal misapplication during one-pedal
+operation as the likely cause of the collision.
+6.5.3.2 Fatal Crash (Conroe, TX—Parking Garage)
+On September 11, 2023, ODI received VOQ 11543898, which reported an August 23, 2023,
+single-vehicle collision in a commercial parking garage in which a 2021 Model 3 struck a concrete wall,
+and then adjacent vehicles, causing fatal injuries to both the driver of the Model 3 and another vehicle’s
+occupants.
+ODI obtained a copy of the law enforcement’s initial accident report, an updated police incident
+report summary, and a death and injury claim Tesla submitted pursuant to 49 CFR Part 579, Subpart C.
+No vehicle data was available from the EDR or Tesla vehicle logs, and ODI was unable to obtain further
+information from the VOQ submitter. According to the police accident report, the subject vehicle traveled
+west on the second floor of a parking garage when the driver lost control of the vehicle and accelerated
+westbound to strike a concrete wall at a high rate of speed. After striking the wall, the vehicle continued
+in a northeasterly direction to strike two unoccupied parked vehicles. Both subject vehicle occupants
+suffered fatal injuries from the crash. The incident report summary concluded that probable cause of the
+crash was driver error wherein the driver believed the brake pedal was applied but instead applied the
+accelerator, which is similar to other pedal misapplication events.
+6.6
+
+SUA Reports Frequently Result from Pedal Misapplication
+A vehicle-based cause of SUA would require simultaneous faults in the vehicle accelerator and
+
+brake systems, supplying the unrequested drive torque and inhibiting available brake torque. ODI has
+considerable experience reviewing available circumstances and data from alleged SUA incidents to
+identify these simultaneous faults. After completing the analysis, the evidence most often supports the
+conclusion that driver pedal misapplication and unintended acceleration events occur when a driver
+mistakenly depresses the accelerator pedal while fully intending to engage the brake. BEVs add
+
+capabilities26 that, when coupled with driver habits inherited from operating ICE vehicles, likely
+exacerbate pedal misapplication.
+6.6.1
+
+Pedal Misapplication Science
+Pedal misapplication, which includes pressing the wrong pedal or experiencing foot slippage, is a
+
+widely recognized and extensively studied issue. Cognitive, physical, environmental, and sensorimotor
+factors have been found to lead to a driver mistakenly pressing the accelerator pedal when fully intending
+to press the brake. One study found that “[p]edal misapplication events are 15 times more likely” to occur
+at under 15 mph, and 78% of the observed pedal misapplication incidents occurred when under 25 mph.27
+That study also assessed contributing factors to pedal misapplication crashes and found that 57% were
+related to distracted or negligent driving.28
+Another technical paper analyzed vehicle data from alleged SUA events and concluded, “For UA
+[unintended acceleration] incidents specifically, vehicle-based causes are often alleged, but numerous
+comprehensive scientific and governmental studies have concluded that there is no plausible mechanical,
+electrical, or software malfunction that would result in such a phenomenon. Instead, human factors are
+repeatedly found to be the predominant cause of accidents: over 90% of traffic accidents can be attributed
+to some type of human error. In the case of UA incidents, drivers are thought to commit pedal errors, in
+which they press the accelerator pedal when they intended to press the brake pedal.” 29 Data from EDRs
+confirms that such incidents often involve depression of the accelerator pedal while the brake status is
+recorded as OFF. Many automakers have added software to detect operational errors and control vehicle
+acceleration in the instance of pedal misapplication scenarios.
+6.6.2
+
+Pedal Misapplication and BEV “One-Pedal” Driving
+
+26 Unique BEV capabilities believed to exacerbate pedal misapplication include “one-pedal” regenerative braking in
+
+which the driver uses a reduced accelerator application to decelerate; vehicle hold capabilities that permit a BEV to
+remain stationary with no brake input; and silent powertrains that deliver rapid acceleration upon demand.
+27 Padmanaban, Fitzgerald, Marsh (2013) "Pedal Misapplication: Crash Characteristics and Contributing Factors,"
+SAE Int. https://doi.org/10.4271/2013-01-0446.
+28 Id.
+29 Jonas, Crump, Brinkerhoff, Krake, et al. (2018) "Variability in Circumstances Underlying Pedal Errors: An
+Investigation Using the National Motor Vehicle Crash Causation Survey,", https://doi.org/10.4271/2018-01-0493.
+
+Regenerative braking causes a vehicle to actively decelerate when the driver releases the
+accelerator pedal. Unlike ICE-powered vehicles, drivers will not receive the traditional feedback of
+“coasting.” BEV drivers must instead maintain foot position on the accelerator longer to prevent braking
+feedback and to manage distance and speed. This shift in the driving task can alter driver foot behavior,
+introducing prolonged periods where the foot hovers over or moves between pedals also known as
+“wagging foot.”30 Combining the operational shift of “one-pedal” driving with internal and external
+distractions or a panic scenario increases the likelihood of pedal misapplication.
+7.0
+
+Discussion
+The Petitioner advanced two major hypotheses centered on the vehicle accelerator system, a
+
+supporting argument based on two incidents, a hypothesis about delayed brake light switch functions, and
+cited many additional unrelated documents and isolated incidents in an effort to explain SUA incidents in
+the subject vehicles. ODI’s reviews of these hypotheses, the Petitioner’s submissions, field data, and
+information collected from Tesla have found that:
+•
+
+The Petitioner’s hypotheses do not reflect the operation of the subject vehicles;
+
+•
+
+The Petitioner’s hypotheses rely on fragments of information taken out of context;
+
+•
+
+The Petitioner’s hypotheses focus primarily on the accelerator system and omit any
+realistic risk of simultaneous brake failure;
+
+•
+
+Circumstances and field data collected from subject vehicles reporting SUA show
+expected responses to driver pedal input; and
+
+•
+
+BEV one-pedal driving and regenerative braking are recurring pre-crash conditions in
+reports of SUA incidents caused by pedal misapplication.
+
+8.0
+
+Conclusion
+Having reviewed all relevant and available information, ODI has not found evidence of a safety-
+
+related defect in Tesla vehicles as described in the petition. The hypotheses advanced in the petition and
+its enclosures represent incomplete knowledge of and many assumptions about the subject vehicle
+
+30 “Rundus, McGehee, Schwarz (2023) "Analyzing Driver Foot Behavior between Regenerative and Service
+
+Braking," SAE Int., https://doi.org/10.4271/09-11-01-0001.
+
+hardware. As in DP20001, the evidence shows that the SUA crashes cited by the petition were caused by
+pedal misapplication. ODI has identified no evidence of a hardware design defect that contributed to any
+of the cited SUA incidents. ODI has not identified evidence that would support opening a defect
+investigation into the issues raised in the petition. Accordingly, the Agency is denying the petition. As
+with all potential motor vehicle safety risks, NHTSA will continue to review any new information or
+incidents brought to the Agency’s attention.
+Authority: 49 U.S.C. 30162(d) and 49 CFR part 552; delegations of authority at 49 CFR 1.95(a).31
+Eileen Sullivan,
+Associate Administrator, Enforcement.
+BILLING CODE 4910-59-P
+
+[FR Doc. 2026-24892 Filed: 12/8/2026 8:45 am; Publication Date: 12/9/2026]
+
+31 The authority to determine whether to approve or deny defect petitions under 49 U.S.C. 30162(d) and 49 CFR
+
+part 552 has been further delegated to the Associate Administrator for Enforcement.
+
+

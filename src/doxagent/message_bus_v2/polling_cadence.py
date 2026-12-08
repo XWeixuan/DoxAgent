@@ -90,6 +90,9 @@ SOURCE_INTERVALS.update({s.source_id:20 for s in SECURITIES_CATALOG})
 IR_INTERVALS['secz.press'] = 20
 from .materials_sources import CATALOG as MATERIALS_CATALOG
 SOURCE_INTERVALS.update({s.source_id:20 for s in MATERIALS_CATALOG})
+from .mobility_datacenter_sources import CATALOG as MD_CATALOG
+SOURCE_INTERVALS.update({s.source_id:20 for s in MD_CATALOG})
+IR_INTERVALS.update({key:20 for key in ("aur.press","aur.newsroom","apld.press")})
 from .nuclear_health_sources import CATALOG as NH_CATALOG
 SOURCE_INTERVALS.update({s.source_id:20 for s in NH_CATALOG})
 IR_INTERVALS.update({t.lower()+".press":20 for t in ("LEU","TEM","NTRA")})

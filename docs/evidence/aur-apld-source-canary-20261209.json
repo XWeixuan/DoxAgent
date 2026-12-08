@@ -1,0 +1,644 @@
+[
+  {
+    "source": "federal_register_transport",
+    "entry": 0,
+    "at": "2026-12-08T16:35:29.516604+00:00",
+    "status": 200,
+    "cache": {
+      "age": "0",
+      "cache-control": "no-store, no-cache, must-revalidate, private",
+      "last-modified": null
+    },
+    "count": 2,
+    "head": [
+      {
+        "url": "https://www.federalregister.gov/public-inspection/2026-24892/motor-vehicle-defect-petitions-denials",
+        "title": "Motor Vehicle Defect Petitions; Denials",
+        "time": "2026-12-08T13:45:00+00:00",
+        "basis": "EXACT"
+      },
+      {
+        "url": "https://www.federalregister.gov/public-inspection/2026-24959/agency-information-collection-activities-proposals-submissions-and-approvals-financial",
+        "title": "Agency Information Collection Activities; Proposals, Submissions, and Approvals: Financial Responsibility for Motor Carriers of Passengers and Motor Carriers of Property",
+        "time": "2026-12-08T13:45:00+00:00",
+        "basis": "EXACT"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 41446,
+    "body_time": "2026-12-08T13:45:00+00:00"
+  },
+  {
+    "source": "techcrunch_transportation",
+    "entry": 0,
+    "at": "2026-12-08T16:35:31.032395+00:00",
+    "status": 200,
+    "cache": {
+      "age": null,
+      "cache-control": "max-age=60",
+      "last-modified": null
+    },
+    "count": 30,
+    "head": [
+      {
+        "url": "https://techcrunch.com/2026/12/07/wing-and-doordash-ramp-up-as-drone-delivery-goes-mainstream/",
+        "title": "Wing and DoorDash ramp up as drone delivery goes mainstream",
+        "time": "2026-12-07T18:39:09+00:00",
+        "basis": "EXACT"
+      },
+      {
+        "url": "https://techcrunch.com/2026/12/07/tesla-spacex-call-off-merger-over-disagreements-on-valuation/",
+        "title": "Tesla, SpaceX call off merger over disagreements on valuation",
+        "time": "2026-12-07T14:09:15+00:00",
+        "basis": "EXACT"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 2567,
+    "body_time": null
+  },
+  {
+    "source": "transport_topics_autonomous",
+    "entry": 0,
+    "at": "2026-12-08T16:35:33.395378+00:00",
+    "status": 200,
+    "cache": {
+      "age": "2178",
+      "cache-control": "max-age=3600, public",
+      "last-modified": "Tue, 08 Dec 2026 15:59:15 GMT"
+    },
+    "count": 9,
+    "head": [
+      {
+        "url": "https://www.ttnews.com/articles/samsara-autonomous-trucks",
+        "title": "Samsara enters autonomous truck space",
+        "time": "2026-12-08T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://www.ttnews.com/articles/waymo-share-sale-140b-value",
+        "title": "Waymo share sale could value it at about $140 billion",
+        "time": "2026-12-03T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 3625,
+    "body_time": "2026-12-08T10:43:13-05:00"
+  },
+  {
+    "source": "trucking_dive",
+    "entry": 0,
+    "at": "2026-12-08T16:35:33.342714+00:00",
+    "status": 200,
+    "cache": {
+      "age": "129",
+      "cache-control": "public, max-age=14400",
+      "last-modified": "Tue, 08 Dec 2026 16:33:24 GMT"
+    },
+    "count": 30,
+    "head": [
+      {
+        "url": "https://www.truckingdive.com/news/fixing-motus-glitches-a-focus-for-new-mid-west-truckers-association-ceo/876509/",
+        "title": "Fixing Motus glitches a focus for new Mid-West Truckers Association CEO",
+        "time": "2026-12-08T16:35:34.492032+00:00",
+        "basis": "UNKNOWN_FIRST_SEEN"
+      },
+      {
+        "url": "https://www.truckingdive.com/news/nmfta-evaluates-potential-mixed-freight-rule-update/876185/",
+        "title": "NMFTA evaluates potential mixed-freight rule update",
+        "time": "2026-12-08T16:35:34.492032+00:00",
+        "basis": "UNKNOWN_FIRST_SEEN"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 2304,
+    "body_time": null
+  },
+  {
+    "source": "teamsters_driverless",
+    "entry": 0,
+    "at": "2026-12-08T16:35:35.624854+00:00",
+    "status": 200,
+    "cache": {
+      "age": "414145",
+      "cache-control": "public, max-age=604800",
+      "last-modified": null
+    },
+    "count": 12,
+    "head": [
+      {
+        "url": "https://teamster.org/2026/08/teamsters-california-sues-dmv-to-protect-public-from-driverless-truck-dangers/",
+        "title": "Teamsters California Sues DMV to Protect Public from Driverless Truck Dangers",
+        "time": "2026-08-05T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://teamster.org/2026/04/illinois-teamsters-demand-lawmakers-reject-anti-worker-waymo-bill/",
+        "title": "Illinois Teamsters Demand Lawmakers Reject Anti-Worker Waymo Bill",
+        "time": "2026-04-15T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 3362,
+    "body_time": "2026-08-05T17:29:59+00:00"
+  },
+  {
+    "source": "aur_partner_news",
+    "entry": 0,
+    "at": "2026-12-08T16:35:35.744204+00:00",
+    "status": 200,
+    "cache": {
+      "age": null,
+      "cache-control": "max-age=60",
+      "last-modified": "Tue, 08 Dec 2026 16:35:36 GMT"
+    },
+    "count": 10,
+    "head": [
+      {
+        "url": "https://www.volvoautonomoussolutions.com/en-en/news-and-insights/insights/articles/2026/nov/balancing-the-hype.html",
+        "title": "Balancing the hype",
+        "time": "2026-11-25T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://www.volvoautonomoussolutions.com/en-en/news-and-insights/insights/articles/2026/oct/extreme-weather-how-we-keep-our-autonomous-trucks-running.html",
+        "title": "Extreme weather: how we keep our autonomous trucks running",
+        "time": "2026-10-29T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 5493,
+    "body_time": null
+  },
+  {
+    "source": "aur_partner_news",
+    "entry": 1,
+    "at": "2026-12-08T16:35:36.960868+00:00",
+    "status": 200,
+    "cache": {
+      "age": "1529",
+      "cache-control": "public, stale-while-revalidate=1800",
+      "last-modified": "Tue, 08 Dec 2026 13:42:35 GMT"
+    },
+    "count": 115,
+    "head": [
+      {
+        "url": "https://www.aumovio.com/en/company/press/press-releases/20261207-india.html",
+        "title": "AUMOVIO to build new plant near Gurgaon as India’s automotive market grows",
+        "time": "2026-12-07T07:00:00+00:00",
+        "basis": "EXACT"
+      },
+      {
+        "url": "https://www.aumovio.com/en/company/press/press-releases/usa/20261124-co-paces-startup-challenge.html",
+        "title": "AUMOVIO startup organization, co-pace, accelerates automotive AI innovation through collaboration",
+        "time": "2026-12-03T08:30:00+00:00",
+        "basis": "EXACT"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 3982,
+    "body_time": null
+  },
+  {
+    "source": "landline_news",
+    "entry": 0,
+    "at": "2026-12-08T16:35:35.431495+00:00",
+    "status": 200,
+    "cache": {
+      "age": "1528",
+      "cache-control": "max-age=0",
+      "last-modified": "Tue, 08 Dec 2026 15:05:50 GMT"
+    },
+    "count": 25,
+    "head": [
+      {
+        "url": "https://landline.media/truckers-want-restroom-access-is-a-senator-standing-in-their-way/",
+        "title": "Truckers want restroom access. Is a senator standing in their way?",
+        "time": "2026-12-07T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://landline.media/can-feds-fix-truckings-cargo-theft-problem/",
+        "title": "Can feds fix trucking’s cargo theft problem?",
+        "time": "2026-12-07T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 2304,
+    "body_time": "2026-12-07T19:31:51+00:00"
+  },
+  {
+    "source": "aur_state_dmv",
+    "entry": 0,
+    "at": "2026-12-08T16:35:37.355468+00:00",
+    "status": 200,
+    "cache": {
+      "age": "513277",
+      "cache-control": "public, max-age=604800",
+      "last-modified": null
+    },
+    "count": 25,
+    "head": [
+      {
+        "url": "https://txdmv.blogs.govdelivery.com/texas-begins-enforcement-of-commercial-automated-vehicle-requirements/",
+        "title": "Texas Begins Enforcement of Commercial Automated Vehicle Requirements",
+        "time": "2026-06-02T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://txdmv.blogs.govdelivery.com/texas-agencies-to-announce-updates-to-texas-driving-with-disability-program/",
+        "title": "Texas Agencies to Announce Updates to Texas Driving with Disability Program",
+        "time": "2026-05-14T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 2292,
+    "body_time": null
+  },
+  {
+    "source": "aur_partner_news",
+    "entry": 2,
+    "at": "2026-12-08T16:35:37.087521+00:00",
+    "status": 200,
+    "cache": {
+      "age": null,
+      "cache-control": "public,max-age=10, stale-if-error=86400, stale-while-revalidate=86400",
+      "last-modified": null
+    },
+    "count": 30,
+    "head": [
+      {
+        "url": "https://investors.paccar.com/financial-news/news-details/2026/PACCAR-Achieves-Excellent-Quarterly-Revenues-and-Profits/default.aspx",
+        "title": "PACCAR Achieves Excellent Quarterly Revenues and Profits",
+        "time": "2026-10-27T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://investors.paccar.com/financial-news/news-details/2026/PACCAR-Launches-PACCAR-Connect-for-Peterbilt-and-Kenworth-Trucks/default.aspx",
+        "title": "PACCAR Launches PACCAR Connect for Peterbilt and Kenworth Trucks",
+        "time": "2026-10-19T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 12278,
+    "body_time": null
+  },
+  {
+    "source": "aur_state_dmv",
+    "entry": 1,
+    "at": "2026-12-08T16:35:38.916019+00:00",
+    "status": 200,
+    "cache": {
+      "age": null,
+      "cache-control": "max-age=261, must-revalidate",
+      "last-modified": "Tue, 08 Dec 2026 16:35:01 GMT"
+    },
+    "count": 60,
+    "head": [
+      {
+        "url": "https://www.dmv.ca.gov/portal/news-and-media/dmv-launches-digital-process-for-customers-who-want-to-change-their-name/",
+        "title": "DMV Launches Digital Process for Customers Who Want to Change Their Name",
+        "time": "2026-12-01T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://www.dmv.ca.gov/portal/news-and-media/bakersfield-southwest-dmv-office-reopening-postponed/",
+        "title": "Bakersfield Southwest DMV Office Reopening Postponed",
+        "time": "2026-11-23T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 2544,
+    "body_time": null
+  },
+  {
+    "source": "bisnow_datacenter",
+    "entry": 0,
+    "at": "2026-12-08T16:35:41.534357+00:00",
+    "status": 200,
+    "cache": {
+      "age": "128",
+      "cache-control": "max-age=0, must-revalidate, public, s-maxage=3300",
+      "last-modified": null
+    },
+    "count": 30,
+    "head": [
+      {
+        "url": "https://www.bisnow.com/news/national/data-center-development/the-missing-middle-of-the-data-center-industry-is-poised-for-a-comeback",
+        "title": "The 'Missing Middle' Of The Data Center Industry Is Poised For A Comeback",
+        "time": "2026-12-07T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://www.bisnow.com/news/london/data-center-capital-markets/exclusive-bgo-makes-data-centre-splash-with-pound750m-plus-london-project",
+        "title": "EXCLUSIVE: GreenOak Enters European Data Centre Fray With £750M London Project",
+        "time": "2026-12-07T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "UNAVAILABLE",
+    "body_reason": "subscription_required",
+    "body_chars": 0,
+    "body_time": "2026-12-07T19:40:06-05:00"
+  },
+  {
+    "source": "apld_customer_news",
+    "entry": 1,
+    "at": "2026-12-08T16:35:42.838793+00:00",
+    "status": 200,
+    "cache": {
+      "age": null,
+      "cache-control": "no-cache, must-revalidate",
+      "last-modified": null
+    },
+    "count": 16,
+    "head": [
+      {
+        "url": "https://www.babcock.com/home/about/corporate/news/babcock-and-wilcox-enterprises-reports-third-quarter-2026-results",
+        "title": "Babcock & Wilcox Enterprises Reports Third Quarter 2026 Results",
+        "time": "2026-11-09T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://www.babcock.com/home/about/corporate/news/babcock-and-wilcox-sets-third-quarter-2026-conference-call-and-webcast-for-monday-november-9-2026-at-5-pm-et",
+        "title": "Babcock & Wilcox Sets Third Quarter 2026 Conference Call and Webcast for Monday, November 9, 2026 at 5 p.m. ET",
+        "time": "2026-10-26T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 39782,
+    "body_time": "2026-11-09T00:00:00+00:00"
+  },
+  {
+    "source": "apld_customer_news",
+    "entry": 0,
+    "at": "2026-12-08T16:35:42.573983+00:00",
+    "status": 200,
+    "cache": {
+      "age": null,
+      "cache-control": "public,max-age=10, stale-if-error=86400, stale-while-revalidate=86400",
+      "last-modified": null
+    },
+    "count": 30,
+    "head": [
+      {
+        "url": "https://investors.coreweave.com/news/news-details/2026/CoreWeave-Advances-Financing-Strategy-to-Fund-Existing-Backlog-Through-2027/default.aspx",
+        "title": "CoreWeave Advances Financing Strategy to Fund Existing Backlog Through 2027",
+        "time": "2026-12-07T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://investors.coreweave.com/news/news-details/2026/CoreWeave-Announces-the-Pricing-of-a-3-0-Billion-Equity-Offering/default.aspx",
+        "title": "CoreWeave Announces the Pricing of a $3.0 Billion Equity Offering",
+        "time": "2026-12-07T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 7537,
+    "body_time": "2026-12-07T07:39:00+00:00"
+  },
+  {
+    "source": "apld_customer_news",
+    "entry": 3,
+    "at": "2026-12-08T16:35:45.429010+00:00",
+    "status": 200,
+    "cache": {
+      "age": null,
+      "cache-control": "max-age=0, no-cache, no-store",
+      "last-modified": null
+    },
+    "count": 30,
+    "head": [
+      {
+        "url": "https://www.macquarie.com/us/en/about/news/2026/macquarie-asset-management-led-consortium-to-acquire-telcabo.html",
+        "title": "Macquarie Asset Management-led consortium to acquire Telcabo",
+        "time": "2026-12-04T09:26:00+00:00",
+        "basis": "EXACT"
+      },
+      {
+        "url": "https://www.macquarie.com/us/en/about/news/2026/macquarie-announces-retirement-of-stuart-green-and-nicole-sorbara-and-changes-to-executive-committee.html",
+        "title": "Macquarie announces retirement of Stuart Green and Nicole Sorbara and changes to Executive Committee",
+        "time": "2026-11-26T20:26:00+00:00",
+        "basis": "EXACT"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 4030,
+    "body_time": null
+  },
+  {
+    "source": "apld_customer_news",
+    "entry": 2,
+    "at": "2026-12-08T16:35:45.291330+00:00",
+    "status": 200,
+    "cache": {
+      "age": null,
+      "cache-control": "public,max-age=10, stale-if-error=86400, stale-while-revalidate=86400",
+      "last-modified": null
+    },
+    "count": 30,
+    "head": [
+      {
+        "url": "https://investor.mdu.com/news/news-details/2026/WBI-Energy-Files-FERC-Application-for-Bakken-East-Pipeline-Project/default.aspx",
+        "title": "WBI Energy Files FERC Application for Bakken East Pipeline Project",
+        "time": "2026-12-03T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://investor.mdu.com/news/news-details/2026/MDU-Resources-Group-Announces-Increased-Capital-Investment-Plan-for-2027-2031/default.aspx",
+        "title": "MDU Resources Group Announces Increased Capital Investment Plan for 2027-2031",
+        "time": "2026-11-16T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 6369,
+    "body_time": "2026-12-03T15:30:00+00:00"
+  },
+  {
+    "source": "apld_local_projects",
+    "entry": 0,
+    "at": "2026-12-08T16:35:45.742496+00:00",
+    "status": 403,
+    "cache": {
+      "age": null,
+      "cache-control": null,
+      "last-modified": null
+    },
+    "error": "ValueError:HTTP 403"
+  },
+  {
+    "source": "apld_customer_news",
+    "entry": 4,
+    "at": "2026-12-08T16:35:45.602773+00:00",
+    "status": 200,
+    "cache": {
+      "age": null,
+      "cache-control": "public,max-age=10, stale-if-error=86400, stale-while-revalidate=86400",
+      "last-modified": null
+    },
+    "count": 30,
+    "head": [
+      {
+        "url": "https://investor.oracle.com/investor-news/news-details/2026/Oracle-Sets-the-Date-for-its-Second-Quarter-Fiscal-Year-2027-Earnings-Announcement/default.aspx",
+        "title": "Oracle Sets the Date for its Second Quarter Fiscal Year 2027 Earnings Announcement",
+        "time": "2026-12-07T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://investor.oracle.com/investor-news/news-details/2026/ORACLES-ANNUAL-MEETING-OF-STOCKHOLDERS-TO-BE-HELD-NOVEMBER-18-2026/default.aspx",
+        "title": "Oracle's Annual Meeting of Stockholders to be held November 18, 2026",
+        "time": "2026-11-06T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 1149,
+    "body_time": null
+  },
+  {
+    "source": "corporate_ir_press_releases",
+    "endpoint": "aur.press",
+    "status": 200,
+    "count": 10,
+    "title": "Aurora Announces Third Quarter 2026 Results",
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 6967
+  },
+  {
+    "source": "corporate_ir_press_releases",
+    "endpoint": "apld.press",
+    "status": 200,
+    "count": 10,
+    "title": "Applied Digital Announces Proposed Offering of $1.49 Billion of Senior Secured Notes to Fund a data center at Delta Forge 1",
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 8081
+  },
+  {
+    "source": "apld_local_projects",
+    "entry": 1,
+    "at": "2026-12-08T16:35:47.425268+00:00",
+    "status": 200,
+    "cache": {
+      "age": null,
+      "cache-control": "max-age=119",
+      "last-modified": "Tue, 08 Dec 2026 16:35:48 GMT"
+    },
+    "count": 50,
+    "head": [
+      {
+        "url": "https://www.wbrc.com/2026/12/03/environmental-group-neighbors-sue-stop-proposed-data-center-fairfield/",
+        "title": "Environmental group, neighbors sue to stop proposed data center in Fairfield",
+        "time": "2026-12-03T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://www.wbrc.com/2026/11/18/irondale-city-council-sets-rules-data-centers/",
+        "title": "Irondale City Council sets rules for data centers",
+        "time": "2026-11-18T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 2131,
+    "body_time": "2026-12-03T04:57:51.880000+00:00"
+  },
+  {
+    "source": "corporate_ir_press_releases",
+    "endpoint": "aur.newsroom",
+    "status": 200,
+    "count": 27,
+    "title": "Helping our Heroes: How the Aurora Driver Puts First Responders First",
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 5216
+  },
+  {
+    "source": "ferc_news",
+    "entry": 0,
+    "at": "2026-12-08T16:40:16.960527+00:00",
+    "status": 200,
+    "cache": {
+      "age": "6193",
+      "cache-control": "public, max-age=31536000",
+      "last-modified": "Tue, 08 Dec 2026 14:57:03 GMT"
+    },
+    "count": 10,
+    "head": [
+      {
+        "url": "https://www.ferc.gov/news-events/news/november-2026-highlights-ferc-insight-volume-11",
+        "title": "November 2026 Highlights | FERC insight | Volume 11",
+        "time": "2026-11-23T12:00:00+00:00",
+        "basis": "DATE"
+      },
+      {
+        "url": "https://www.ferc.gov/news-events/news/summaries-november-2026-commission-meeting",
+        "title": "Summaries | November 2026 Commission Meeting",
+        "time": "2026-11-19T12:00:00+00:00",
+        "basis": "DATE"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 1888,
+    "body_time": null
+  },
+  {
+    "source": "freightwaves_news",
+    "entry": 0,
+    "at": "2026-12-08T16:42:03.253161+00:00",
+    "status": 200,
+    "cache": {
+      "age": null,
+      "cache-control": "max-age=60",
+      "last-modified": null
+    },
+    "count": 30,
+    "head": [
+      {
+        "url": "https://www.freightwaves.com/news/trucker-faces-up-to-10-years-after-border-patrol-finds-31-migrants-aboard",
+        "title": "Trucker faces up to 10 years after Border Patrol finds 31 migrants aboard",
+        "time": "2026-12-08T16:14:05+00:00",
+        "basis": "EXACT"
+      },
+      {
+        "url": "https://www.freightwaves.com/news/seasonal-freight-capacity-produce-imports-and-peak-shipping-months",
+        "title": "Seasonal Freight Capacity: Produce, Imports, and Peak Shipping Months",
+        "time": "2026-12-08T14:01:00+00:00",
+        "basis": "EXACT"
+      }
+    ],
+    "body_outcome": "FULL",
+    "body_reason": null,
+    "body_chars": 4267,
+    "body_time": "2026-12-08T16:14:05+00:00"
+  }
+]
