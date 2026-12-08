@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import sqlite3
 from .storage import registry_io
 
 
@@ -43,8 +44,10 @@ class DiagnosticEvents:
                     await registry_io(self.repository.append_events,events)
                 for operation,args in (v for v in batch if isinstance(v,tuple)):
                     await registry_io(self.repository.diagnostic_work,operation,*args)
-            except Exception:
+            except Exception as exc:
                 self.dropped += len(batch)
+                if isinstance(exc,sqlite3.OperationalError) and str(exc)=='registry_auxiliary_busy':
+                    continue  # Expected core-writer priority; no traceback flood.
                 logging.getLogger(__name__).exception(
                     "Site diagnostic batch not persisted; evidence remains unproven"
                 )

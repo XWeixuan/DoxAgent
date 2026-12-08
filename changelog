@@ -3926,3 +3926,4 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-09 执行效率发布准备：合入最新origin/main并保留并行来源修复；新增基于实际角色镜像及已安装Owner的窄覆盖发布入口，显式加列/索引及Newsfile条件配置迁移，依赖顺序Web→Site→Bus/BODY→Collector→Projector/API。未改变其他角色与订阅，生产结果另记验收报告。
 2026-12-09 生产短窗补修：修复Worker ensure/ownership等异步Registry路径缺少模块级registry_io导入导致NameError；新增真实ensure版本门禁回归，保留异步读取及原身份排他语义。
 2026-12-09 真实读取验收补修：ReadStore serving_fields白名单遗漏新增的冻结处理时钟，导致Bus已有时钟而目录processing样本为零。仅保留两个必要标量，仍删除claim等技术状态；新增真实ReadStore.ingest回归。
+2026-12-09 自然Chrome长尾补修：Newsfile首次观察在page.content文档切换时抛Playwright Error，触发17.23秒旧尝试+整路线重跑。仅对明确导航/上下文切换错误在原期限内继续当前现场，保留真正关闭、取消与其他错误；回归验证同次访问继续取FULL。辅助写锁正常让行不再逐批打印异常栈，仍计丢弃。新增有界CDC时钟投影补送工具，不重放Stream或清检查点。

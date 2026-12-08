@@ -2260,7 +2260,20 @@ class SiteAccessRuntime:
             latest = observed()
             if latest is not None and latest.url == page.url:
                 response = latest
-            html = await page.content()
+            try:
+                html = await page.content()
+            except Exception as exc:
+                # Verification can replace the committed document during a read.
+                # Continue the same visit instead of reopening the whole route.
+                message = str(exc).casefold()
+                if not page.is_closed() and any(reason in message for reason in (
+                    'page is navigating and changing the content',
+                    'execution context was destroyed',
+                    'cannot find context with specified id',
+                )):
+                    await asyncio.sleep(min(.1,max(0,deadline-time.monotonic())))
+                    continue
+                raise
             if len(html.encode('utf-8')) > getattr(request,'max_response_bytes',8_000_000):
                 return html,response
             if html != previous:
