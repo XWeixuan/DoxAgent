@@ -3915,3 +3915,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-09 AUR/APLD release smoke: include the existing execution_capacity helper as an explicit overlay dependency for older accepted API/Bus role bases; preserve role ENV and capacity opt-in. Candidate import smoke caught the missing module before any production replacement.
 
 2026-12-09 AUR/APLD release dependency check: include current retired_sources.py in each role overlay so older Bus/BODY bases cannot reintroduce the three previously retired sources during default registration. Offline source-count comparison exposed the drift before deployment.
+
+2026-12-09 AUR/APLD seed compatibility: carry the already accepted Space/FLY/HIMS source catalogs with the narrow role overlays, retaining Synspective removal and approved Ro/Lilly routes when the shared registry imports are refreshed on older Bus/BODY bases. No corresponding browser/runtime services are changed.
