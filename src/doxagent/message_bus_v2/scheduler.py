@@ -2198,6 +2198,14 @@ class GlobalPollScheduler:
             )
             gap = 0 if source.kind.value=='crawler' else source.scheduler_constraints.minimum_request_gap_seconds
             ceiling = source.scheduler_constraints.max_concurrency
+            from .execution_capacity import ENABLED
+            effective = [constraints for key, (constraints, _) in self._limiters.items()
+                         if key == source.source_id or key.startswith(source.source_id+':')]
+            if ENABLED and effective:
+                # Runtime sizing deliberately does not rewrite Source versions.
+                # Its engineering alert must use the limits actually in force.
+                ceiling = max(item.max_concurrency for item in effective)
+                gap = min(item.minimum_request_gap_seconds for item in effective)
             costs = [
                 limiter.cost.seconds
                 for key, (_, limiter) in self._limiters.items()

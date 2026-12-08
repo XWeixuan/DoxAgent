@@ -104,6 +104,21 @@ async def test_site_public_http_has_real_expanded_role_capacity(monkeypatch):
     assert publisher_http.http_budget('site_crawler')._value==64
     assert publisher_http.http_budget('site_body')._value==32
 
+
+def test_capacity_alert_uses_effective_profile_not_old_source_record(monkeypatch):
+    from doxagent.message_bus_v2 import execution_capacity,pressure
+    from doxagent.message_bus_v2.scheduler import GlobalPollScheduler
+    from doxagent.message_bus_v2.manifests import initial_sources
+    monkeypatch.setattr(execution_capacity,'ENABLED',True)
+    monkeypatch.setattr(pressure,'background_allowed',lambda:True)
+    source=next(s for s in initial_sources() if s.source_id=='finnhub_company_news')
+    owner=object.__new__(GlobalPollScheduler);alerts=[];resolved=[]
+    owner.repository=SimpleNamespace(list_sources=lambda:[source],upsert_alert=alerts.append,resolve_alert=resolved.append)
+    owner._source_demand={source.source_id:10}
+    owner._limiters={source.source_id:(source.scheduler_constraints.model_copy(update={'max_concurrency':64,'minimum_request_gap_seconds':0}),SimpleNamespace(cost=SimpleNamespace(seconds=1)))}
+    owner._write_capacity_alerts([(source,SimpleNamespace(polling=SimpleNamespace(target_interval_seconds=20)))])
+    assert not alerts and 'scheduler_capacity:'+source.source_id in resolved
+
 async def test_public_http_nested_reader_has_one_role_and_charges_real_execution():
     from doxagent.monitoring.media_enrichment import DomainFetchController
     from doxagent.message_bus_v2 import publisher_http as ph

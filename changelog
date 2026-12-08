@@ -3883,3 +3883,4 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-08 消息源时效优化开发：独立工作树基于实际生产002d34e39保留LEU/TEM/NTRA/Fierce改动，删除离线Soft Claim、贯通浏览器延期提示；角色容量与真实池协同扩展、SEC独立节奏；BODY按物化空位滚动接管、一次/15秒首次能力等待；分发编译对象复用、独立文章/CPU执行与LIMIT前排除；Bridge/IBKR滚动补位、Profile按身份隔离。保持原业务门禁与单Writer，正在测试，尚未发布。
 2026-12-08 时效优化复核：修复按Profile隔离后人工Viewer等待取消可能清除既有维护Owner的竞态；仅在取得本Profile协调锁后短暂预留全局人工资格，不增加持久状态或阻塞独立业务。新增取消回归。
 2026-12-08 容量对齐：补齐Site Access公开HTTP列表独立角色2→64，BODY仍32，客户端真实并发16；生产只启用DE/TR/JP三个已实测独立健康的Barrons HTTP出口（SG当时TLS连接失败），三出口7.5 req/s足以覆盖40Ticker×3通道/20秒的6 req/s，不通过拒绝响应轮换或改监测频率。
+2026-12-08 轻量统计校正：Scheduler容量告警在profile启用时读取实际Limiter约束，避免沿旧Source记录的1/2槽上限继续报假性容量不足；不改控制、轮询或Source版本。
