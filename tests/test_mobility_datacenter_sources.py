@@ -145,6 +145,8 @@ def test_configuration_is_idempotent_and_does_not_activate_tickers(tmp_path):
 
     repo, bus = _bus(tmp_path / "bus.db")
     states = {t: repo.get_ticker_state(t) for t in ("AUR", "APLD", "NBIS", "BE", "CEG")}
+    from doxagent.message_bus_v2.schema import UpdateActor
+    bus.configure_binding(ticker="AUR", source_id="reuters_site_search", actor=UpdateActor.SYSTEM)
     before_ir = bus.require_source("corporate_ir_press_releases").default_parameters["endpoints"]
     configure(bus)
     saved = [b.model_dump(mode="json") for t in states for b in repo.list_bindings(ticker=t)]
@@ -153,6 +155,11 @@ def test_configuration_is_idempotent_and_does_not_activate_tickers(tmp_path):
         b.model_dump(mode="json") for t in states for b in repo.list_bindings(ticker=t)
     ]
     assert states == {t: repo.get_ticker_state(t) for t in states}
+    assert repo.get_binding("AUR:reuters_site_search") is None
+    assert (
+        repo.get_binding("AUR:reuters_site_search", include_tombstoned=True).tombstoned_at
+        is not None
+    )
     assert repo.get_binding("AUR:corporate_ir_press_releases").source_parameters[
         "endpoint_ids"
     ] == ["aur.press", "aur.newsroom"]

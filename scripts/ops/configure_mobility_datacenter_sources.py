@@ -72,6 +72,14 @@ def configure(bus, tickers=TICKERS):
                 IR, {"default_parameters": params}, actor=UpdateActor.USER, reason=REASON
             )
         for ticker in touched:
+            # An older initialization candidate may already contain the generic
+            # Reuters default. The user's AUR exclusion must survive promotion.
+            if ticker == "AUR" and repo.get_binding("AUR:reuters_site_search"):
+                bus.delete_binding(
+                    "AUR:reuters_site_search",
+                    actor=UpdateActor.USER,
+                    reason="User explicitly excluded Reuters from AUR",
+                )
             approved = subscription_ids(repo.list_sources(), ticker)
             deferred = []
             for sid in sorted(approved):
