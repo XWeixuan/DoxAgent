@@ -528,14 +528,16 @@ class ProfileUseCoordinator:
     async def recover_maintenance(
         self, profile_id: str, session_id: str, *, timeout_seconds: float = 20
     ) -> BrowserProfile:
-        async with self._condition:
-            if self._maintenance_profile not in {None, profile_id}:
-                raise ProfileUnavailableError('another_profile_is_in_maintenance')
-            self._maintenance_profile = profile_id
+        reserved = False
         try:
             async with self._profile_condition(profile_id):
-                if self._maintenance_profile not in {None, profile_id}:
-                    raise ProfileUnavailableError("another_profile_is_in_maintenance")
+                # Reserve only after owning this Profile's coordination lock.
+                # A cancelled waiter must not clear an existing human session.
+                async with self._condition:
+                    if self._maintenance_profile not in {None, profile_id}:
+                        raise ProfileUnavailableError("another_profile_is_in_maintenance")
+                    self._maintenance_profile = profile_id
+                    reserved = True
                 profile = (await registry_io(self.repository.get_profile, profile_id))
                 if profile is None:
                     raise KeyError(profile_id)
@@ -586,7 +588,7 @@ class ProfileUseCoordinator:
                 return updated
 
         except BaseException:
-            if self._maintenance_profile == profile_id:
+            if reserved and self._maintenance_profile == profile_id:
                 self._maintenance_profile = None
             raise
 

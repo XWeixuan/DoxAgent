@@ -85,6 +85,18 @@ async def test_slow_profile_db_does_not_hold_another_profiles_condition(tmp_path
     release.set();await task
     assert not owner._active
 
+
+async def test_cancelled_viewer_waiter_does_not_clear_existing_profile_owner():
+    from doxagent.site_strategy.service import ProfileUseCoordinator
+    owner=ProfileUseCoordinator(SimpleNamespace())
+    owner._maintenance_profile='human'
+    async with owner._profile_condition('human'):
+        waiting=asyncio.create_task(owner.recover_maintenance('human','new-viewer'))
+        await asyncio.sleep(0)
+        waiting.cancel()
+        with pytest.raises(asyncio.CancelledError):await waiting
+    assert owner._maintenance_profile=='human'
+
 async def test_public_http_nested_reader_has_one_role_and_charges_real_execution():
     from doxagent.monitoring.media_enrichment import DomainFetchController
     from doxagent.message_bus_v2 import publisher_http as ph

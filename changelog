@@ -3881,3 +3881,4 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-08 Fierce复测补齐：生产第二次条件请求暴露hims_fierce返回304时缺少listing_captures的旧分支异常；按真实Capture兜底处理304/403，并对三个Quartz协议取消Fronts条件请求，使60秒节点元数据复核不会被永远304的仅ID前端列表跳过。每轮仍只读小列表，复用已有有界瘦元数据，不引入新状态层；新增304/403回归。
 
 2026-12-08 消息源时效优化开发：独立工作树基于实际生产002d34e39保留LEU/TEM/NTRA/Fierce改动，删除离线Soft Claim、贯通浏览器延期提示；角色容量与真实池协同扩展、SEC独立节奏；BODY按物化空位滚动接管、一次/15秒首次能力等待；分发编译对象复用、独立文章/CPU执行与LIMIT前排除；Bridge/IBKR滚动补位、Profile按身份隔离。保持原业务门禁与单Writer，正在测试，尚未发布。
+2026-12-08 时效优化复核：修复按Profile隔离后人工Viewer等待取消可能清除既有维护Owner的竞态；仅在取得本Profile协调锁后短暂预留全局人工资格，不增加持久状态或阻塞独立业务。新增取消回归。
