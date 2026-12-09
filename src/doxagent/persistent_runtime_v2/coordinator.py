@@ -540,6 +540,18 @@ class RuntimeCoordinator:
 
                     self._public_futures[ticker] = self._background.submit(prepare_public)
                     self._public_next[ticker] = now + 30
+                    fast_config = getattr(self.runtime, 'fast_lane_config', None)
+                    if fast_config and fast_config.enabled and ticker in fast_config.tickers:
+                        for branch in ('A', 'B'):
+                            fast_key = ticker + ':fast:' + branch
+                            previous_fast = self._public_futures.get(fast_key)
+                            if previous_fast is None or previous_fast.done():
+                                def prepare_fast(branch=branch, ticker=ticker):
+                                    try:
+                                        self.runtime._v4_execution().prepare_public(ticker, fast_branch=branch)
+                                    except Exception as exc:
+                                        self.journal.gap('fast-public-prepare', ticker, type(exc).__name__, str(exc)[:1000])
+                                self._public_futures[fast_key] = self._background.submit(prepare_fast)
             maintenance = getattr(self.runtime, "maintain_w3_threads", None)
             if (
                 maintenance

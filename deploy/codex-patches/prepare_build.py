@@ -42,6 +42,8 @@ def manifest(source, patch, output):
         w3_persistent_fork_cache_affinity_v1=True,
         w3_lean_harness_v1=True,
         w3_business_guidance_v2=True,
+        fast_lane_openrouter_v1=True,
+        fast_lane_patch_sha256=digest(patch.with_name("fast-lane-openrouter-0.172.0.patch")),
         business_guidance_patch_sha256=digest(patch.with_name("w3-business-guidance-v2-0.172.0.patch")),
         lean_harness_patch_sha256=digest(patch.with_name("w3-lean-harness-0.172.0.patch")),
         cache_affinity_patch_sha256=digest(patch.with_name("persistent-fork-cache-0.172.0.patch")),

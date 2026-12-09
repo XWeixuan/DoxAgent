@@ -43,6 +43,10 @@ def execution_profile(case, *, model="gpt-6-luna", effort="max", provider=None, 
 
 def preparation_profile(case, **kwargs):
     """One Sol public prefix, independent of the frozen business turn model."""
+    if case.frozen_inputs.get("fast_lane_branch"):
+        profile = dict(case.frozen_inputs["w3_execution_profile"])
+        profile.pop("service_tier", None)
+        return profile
     return dict(model="gpt-6.2-sol", effort="high",
                 provider=execution_profile(case, **kwargs).get("provider"),
                 service_tier="default")

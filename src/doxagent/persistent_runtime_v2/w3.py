@@ -1296,6 +1296,7 @@ class CodexW3AgentRunner:
         from .worker_receipts import ReceiptWorker
 
         assets = case.frozen_inputs["w3_assets"]
+        deepseek_fast = case.frozen_inputs.get("fast_lane_branch") == "B"
         new_entry = self.entry_enabled(case)
         lean_harness = case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile") in PROFILES
         if is_pin_watch_contract(case.w3_contract_version) and not new_entry:
@@ -1417,7 +1418,9 @@ class CodexW3AgentRunner:
                         "Print one text body; follow next_cursor for incomplete relevant content."
                     ),
                 )
-                if phase != "w3_template":
+                if deepseek_fast:
+                    task["instruction"] = "Use inherited business rules, inline input and actual Web Search. Research MCP and Code Mode are unavailable."
+                if phase != "w3_template" and not deepseek_fast:
                     frozen_key = case.case_id + ":" + phase
                     binding = await read_io(self._journal.get, "w3_context_v2", frozen_key)
                     if binding is None:
@@ -1801,7 +1804,7 @@ class CodexW3AgentRunner:
                     else self.environment.data_mcp_enabled,
                     # Existing shared HTTP MCP: expose the same static contracts at Root.
                     # Root has no context_ref and never performs a business read.
-                    research_assets_mcp_enabled=new_entry and (phase != "w3_template" or lean_harness),
+                    research_assets_mcp_enabled=new_entry and not deepseek_fast and (phase != "w3_template" or lean_harness),
                     w3_entry_version=case.frozen_inputs.get("w3_contracts", {}).get("w3_entry_version") if new_entry else None,
                     allow_subagents=False,
                     max_subagents=0,

@@ -79,6 +79,7 @@ class W3ReadySlots:
             if (
                 config.get("active_public", True)
                 and old != key
+                and previous['profile'].get('inventory_group', 'ordinary') == config['profile'].get('inventory_group', 'ordinary')
                 and previous.get("active_public", True)
                 and previous.get("w3_entry_version", ENTRY) == config.get("w3_entry_version", ENTRY)
             ):
@@ -135,6 +136,8 @@ class W3ReadySlots:
         self.tasks[identity] = asyncio.create_task(replenish())
 
     def target(self, config):
+        if config['profile'].get('inventory_group') in {'fast_sol', 'fast_deepseek'}:
+            return 1
         return (self.settings.w3_ready_sol if config["profile"]["model"] in
                 {"gpt-6-sol", "gpt-6.1-sol", "gpt-6.2-sol"} else self.settings.w3_ready_luna)
 
@@ -142,6 +145,7 @@ class W3ReadySlots:
         if not config.get("active_public", True):
             return
         target = self.target(config)
+        group = config['profile'].get('inventory_group', 'ordinary')
         with closing(self.jobs.store.connect()) as db, db:
             count, building = db.execute(
                 "SELECT count(*),coalesce(max(state='BUILDING' AND case_id IS NULL),0) "
@@ -152,10 +156,11 @@ class W3ReadySlots:
             # Retiring public residents still consume capacity during a model switch.
             public_count = db.execute(
                 "SELECT count(*) FROM w3_ready_slots WHERE case_id IS NULL "
-                "AND state IN ('READY','BUILDING')"
+                "AND state IN ('READY','BUILDING') AND coalesce(json_extract(config,'$.profile.inventory_group'),'ordinary')=?", (group,)
             ).fetchone()[0]
             retiring = db.execute(
-                "SELECT id,thread_id FROM w3_ready_slots WHERE case_id IS NULL AND state='RETIRING'"
+                "SELECT id,thread_id FROM w3_ready_slots WHERE case_id IS NULL AND state='RETIRING' "
+                "AND coalesce(json_extract(config,'$.profile.inventory_group'),'ordinary')=?", (group,)
             ).fetchall()
             pool = getattr(self.jobs._runtime, "pool", None)
             if pool is None:
@@ -166,7 +171,7 @@ class W3ReadySlots:
                 public_count += sum(thread in live or (identity in self.tasks and not self.tasks[identity].done())
                                     for identity, thread in retiring)
             if public_count >= max((self.target(c) for c in self.configs.values()
-                                    if c.get("active_public", True)), default=target):
+                                    if c.get("active_public", True) and c['profile'].get('inventory_group', 'ordinary') == group), default=target):
                 return
             if count >= target or building:
                 return
@@ -245,7 +250,7 @@ class W3ReadySlots:
             profile = config["profile"] | {
                 "ticker": "GLOBAL",
                 "data_mcp_enabled": "false",
-                "research_assets_mcp_enabled": "true",
+                "research_assets_mcp_enabled": config["profile"].get("research_assets_mcp_enabled", "true"),
                 **({"w3_harness_profile": config["w3_harness_profile"]} if config.get("w3_harness_profile") else {}),
                 "w3_entry_version": config.get("w3_entry_version",ENTRY),
                 "web_search_mode": config.get("web_search_mode", "live"),
@@ -336,7 +341,7 @@ class W3ReadySlots:
                             effort=profile["effort"],
                             read_only=True,
                             data_mcp_enabled=False,
-                            research_assets_mcp_enabled=True,
+                            research_assets_mcp_enabled=profile.get("research_assets_mcp_enabled") == "true",
                             w3_harness_profile=profile.get("w3_harness_profile"),
                             w3_entry_version=profile["w3_entry_version"],
                             web_search_mode=profile["web_search_mode"],

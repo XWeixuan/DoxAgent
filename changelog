@@ -3938,3 +3938,7 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-09 消息源真实验收补修：Collector的Work健康deferred不再传入旧规划PollState枚举，保留延期时间、游标及原健康状态，修复配置刷新反复失败；Collector/并行OR定向32项通过，不清空业务状态。
 
 2026-12-09 真实验收补修：可选浏览器origin-fetch异常与无效返回统一进入原有正常导航路径，沿用同一次访问预算、身份和文档校验；取消不被吞掉，避免复用页失败直接放大为外层整次重试。Site/执行效率/并行OR回归40项通过、1项跳过。
+
+2026-12-10 Fast Lane 开发中：新增默认关闭的REALTIME/LIGHTWEIGHT资格和W1/W4直达分支；所有Fast输出强制写独立shadow namespace，不进入普通执行意图。尚未完成异构模型/预热/发布验收。
+2026-12-10 Fast Lane 开发中：READY按ordinary/fast_sol/fast_deepseek隔离，保留普通6及专属1+1，准备/恢复可显式禁用Research；新增独立分支完成通知原语。尚未接入生产赛马、DeepSeek能力Profile或发布。
+2026-12-10 Fast Lane 开发中：接入独立Root/Thread的增量赛马、赢家影子输出、两支尾收与Sol线程Luna Operations；加入DeepSeek模型元数据配置及仅命名OpenRouter provider的局部请求兼容补丁。集成/真实Web/资源与发布验收仍在进行。

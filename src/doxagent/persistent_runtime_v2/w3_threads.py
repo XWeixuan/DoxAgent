@@ -217,7 +217,7 @@ class W3ThreadRegistry:
             (prepared, thread_id, worker_job_id, case_id, phase),
         )
 
-    def commit_stage(self, db, case_id, phase, disposition=None):
+    def commit_stage(self, db, case_id, phase, disposition=None, *, release_others=True):
         assert_write_lease(db)
         row = db.execute("SELECT worker_job_id,thread_id FROM runtime_v2_w3_stages WHERE case_id=? AND phase=?",
                          (case_id, phase)).fetchone()
@@ -225,7 +225,7 @@ class W3ThreadRegistry:
         release = []
         if phase == 'post_decision_operations' and acknowledgements:
             release.extend(acknowledgements)
-        elif phase == 'trade_decision' and row and row[1]:
+        elif phase == 'trade_decision' and row and row[1] and release_others:
             # A synthetic consensus has no representative Job ID. Physical
             # ownership follows the selected Thread, including that case.
             release = [r[0] for r in db.execute(

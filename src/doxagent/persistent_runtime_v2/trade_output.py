@@ -157,6 +157,20 @@ class TradeOutputService:
         db=None,
         disposition_override: str | None = None,
     ) -> str:
+        from .fast_lane import is_fast, expired
+        if is_fast(case):
+            identity = f"trade:{case.case_id}"
+            with self.journal.transaction() if db is None else nullcontext(db) as db:
+                assert_write_lease(db)
+                old = db.execute("SELECT payload FROM runtime_values WHERE namespace='fast_lane_shadow_intents' AND key=?", (identity,)).fetchone()
+                if old:
+                    return str(json.loads(old[0])['status'])
+                now = self.journal.clock()
+                status = 'FAST_LANE_EXPIRED' if expired(case, now) else 'FAST_LANE_SHADOW'
+                value = dict(intent_id=identity, case_id=case.case_id, ticker=case.ticker,
+                             status=status, created_at=now.isoformat(), trade=trade.model_dump(mode='json'))
+                db.execute("INSERT INTO runtime_values VALUES('fast_lane_shadow_intents',?,?)", (identity, encode(value)))
+            return status
         if case.runtime_mode == "CLOSED" and selection_id is None:
             candidate_day = None
             if case.frozen_inputs.get('closed235'):

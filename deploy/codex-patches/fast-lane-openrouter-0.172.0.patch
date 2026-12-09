@@ -1,0 +1,32 @@
+--- a/codex-rs/codex-api/src/endpoint/responses.rs
++++ b/codex-rs/codex-api/src/endpoint/responses.rs
+@@ -97,8 +97,27 @@
+             tool_results,
+             turn_state,
+         } = options;
+-        let body = EncodedJsonBody::encode(&request)
+-            .map_err(|e| ApiError::Stream(format!("failed to encode responses request: {e}")))?;
++        let body = if self.session.provider().name == "DoxAgent OpenRouter BaseTen Fast" {
++            let mut value = serde_json::to_value(&request)
++                .map_err(|e| ApiError::Stream(format!("encode Fast Lane request: {e}")))?;
++            let body = value.as_object_mut()
++                .ok_or_else(|| ApiError::Stream("Fast Lane request must be an object".into()))?;
++            body.insert("provider".into(), serde_json::json!({"only":["baseten/fast"],"allow_fallbacks":false}));
++            for key in ["include", "prompt_cache_key", "service_tier"] { body.remove(key); }
++            if let Some(text) = body.remove("text") {
++                if let Some(schema) = text.pointer("/format/schema") {
++                    let previous = body.get("instructions").and_then(Value::as_str).unwrap_or("");
++                    let instructions = format!("{previous}\nReturn only a JSON object matching this contract: {schema}");
++                    body.insert("instructions".into(), Value::String(instructions));
++                }
++            }
++            if body.get("tools").and_then(Value::as_array).is_some_and(|tools| !tools.is_empty()) {
++                body.insert("tools".into(), serde_json::json!([{"type":"openrouter:web_search"}]));
++            }
++            EncodedJsonBody::encode(&value)
++        } else {
++            EncodedJsonBody::encode(&request)
++        }.map_err(|e| ApiError::Stream(format!("failed to encode responses request: {e}")))?;
+ 
+         on_encoded(body.shared_bytes());
+         let mut headers = extra_headers;

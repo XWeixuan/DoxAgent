@@ -1,0 +1,69 @@
+"""Small, frozen REALTIME/LIGHTWEIGHT route; outputs are always shadow-only."""
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+
+@dataclass(frozen=True)
+class FastLaneConfig:
+    enabled: bool = False
+    tickers: frozenset[str] = frozenset()
+    source_ids: frozenset[str] = frozenset()
+    max_age_seconds: float | None = None
+
+    @classmethod
+    def from_settings(cls, settings):
+        return cls(
+            settings.fast_lane_enabled,
+            frozenset(s.strip().upper() for s in settings.fast_lane_tickers.split(',') if s.strip()),
+            frozenset(s.strip() for s in settings.fast_lane_source_ids.split(',') if s.strip()),
+            settings.fast_lane_max_age_seconds,
+        )
+
+    def admits(self, ticker, source_id, running_mode, runtime_mode):
+        return (self.enabled and running_mode == 'LIGHTWEIGHT' and runtime_mode == 'REALTIME'
+                and ticker.upper() in self.tickers and source_id in self.source_ids)
+
+    def freeze(self, published_at):
+        return {'shadow_only': True, 'deadline_at': (
+            (published_at + timedelta(seconds=self.max_age_seconds)).isoformat()
+            if self.max_age_seconds is not None else None)}
+
+
+def is_fast(case):
+    return bool(case.frozen_inputs.get('fast_lane'))
+
+
+def expired(case, now):
+    deadline = case.frozen_inputs.get('fast_lane', {}).get('deadline_at')
+    return bool(deadline and now >= datetime.fromisoformat(deadline))
+
+
+def default_new():
+    from .schema import W1NoveltyResult
+    return W1NoveltyResult(result='NEW', confidence='normal', reference_ids=[],
+        reason='FAST_LANE_TRUSTED_SOURCE_DEFAULT_NEW: 实时可信消息源，宿主默认视为新消息；'
+               '未调用W1。Surprise及交易时效由W3独立判断。')
+
+
+TICKERS = 'CGEM,GPCR,PRAX,RGNX,XENE,ABSI,IVA,KOD'
+
+
+def branch_case(case, label, provider=None):
+    from copy import deepcopy
+    result = deepcopy(case)
+    profile = (dict(model='gpt-6.2-sol', effort='high', provider=provider,
+                    service_tier='fast', inventory_group='fast_sol',
+                    research_assets_mcp_enabled='true') if label == 'A' else
+               dict(model='deepseek/deepseek-v4.1-flash-1017', effort='high',
+                    provider='dox_openrouter_fast', inventory_group='fast_deepseek',
+                    research_assets_mcp_enabled='false'))
+    result.frozen_inputs['fast_lane_branch'] = label
+    result.frozen_inputs['w3_execution_profile'] = profile
+    if label == 'B':
+        assets = result.frozen_inputs['w3_assets']
+        if 'w3/trade.md' in assets:
+            assets['w3/trade.md'] = assets['w3/trade.md'].split('## 工具操作约定')[0] + (
+                '\n本分支仅开放Web Search和当前内联消息及背景。'
+                'Research MCP、内部D1/D2读取、Code Mode及文件工具均不可用。\n')
+    return result

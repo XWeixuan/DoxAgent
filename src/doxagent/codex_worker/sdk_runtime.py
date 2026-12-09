@@ -769,6 +769,26 @@ class OpenAICodexRuntime:
             require_native(self._config.codex_bin, request.w3_harness_profile)
             sdk_config.update(CONFIG)
             sdk_config["experimental_w3_business_guidance_v2"] = request.w3_harness_profile == PROFILE
+        if request.model_provider == 'dox_openrouter_fast':
+            # This resident belongs exclusively to DeepSeek; ordinary clients/configs stay unchanged.
+            manifest = Path(self._config.codex_bin).with_name('manifest.json') if self._config.codex_bin else None
+            if manifest is None or not json.loads(manifest.read_text()).get('fast_lane_openrouter_v1'):
+                raise RuntimeError('Fast Lane requires the paired OpenRouter transport capability')
+            sdk_config.update({
+                'model_catalog_json': str(Path(__file__).with_name('deepseek_model.json').resolve()),
+                'model_providers.dox_openrouter_fast.name': 'DoxAgent OpenRouter BaseTen Fast',
+                'model_providers.dox_openrouter_fast.base_url': 'https://openrouter.ai/api/v1',
+                'model_providers.dox_openrouter_fast.env_key': 'DOXAGENT_OPENROUTER_API_KEY',
+                'model_providers.dox_openrouter_fast.wire_api': 'responses',
+                'model_providers.dox_openrouter_fast.request_max_retries': 0,
+                'model_providers.dox_openrouter_fast.stream_max_retries': 0,
+                'model_providers.dox_openrouter_fast.supports_websockets': False,
+                'model_providers.dox_openrouter_fast.capabilities.external_web_access': True,
+                'model_providers.dox_openrouter_fast.capabilities.remote_compaction': 'unsupported',
+                'mcp_servers.w3_research.url': self._settings.w3_research_mcp_url,
+                'mcp_servers.w3_research.enabled': False,
+                'web_search': 'live',
+            })
         shared_w3_turn = request.w3_entry_version == "w3-entry-v6" and execution_model in {"gpt-6-luna", "gpt-6.2-sol"}
         scope = (
             str(cwd),

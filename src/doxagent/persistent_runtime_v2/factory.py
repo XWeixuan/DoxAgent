@@ -25,6 +25,7 @@ from doxagent.workflows.codex_document3.repository import (
     SQLiteDocument3PolicyRepository,
 )
 
+from .fast_lane import FastLaneConfig
 from .projection import RuntimeV2ProjectionOutbox
 from .providers import (
     Document3RuntimePolicyProvider,
@@ -293,6 +294,7 @@ def build_persistent_runtime_v2_service(
         projection_outbox=projection_outbox,
         w3_agent=w3_agent,
         w3_lease_seconds=settings.persistent_runtime_v2_w3_lease_seconds,
+        fast_lane_config=FastLaneConfig.from_settings(settings),
     )
     if journal:
         from .coordinator import RuntimeCoordinator

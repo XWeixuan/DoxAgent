@@ -72,7 +72,7 @@ class W3Execution:
     def agent(self):
         return self.service._w3_agent
 
-    def prepare_public(self, ticker):
+    def prepare_public(self, ticker, *, fast_branch=None):
         """Publication/startup preparation, never a business Case or trade turn."""
         from types import SimpleNamespace
 
@@ -117,7 +117,7 @@ class W3Execution:
         )
         from .w3 import research_pin_key
 
-        if not new_public or not self.journal.get("w3_research_v2", research_pin_key(asset_case)):
+        if fast_branch != "B" and (not new_public or not self.journal.get("w3_research_v2", research_pin_key(asset_case))):
             self.agent.prepare_public_assets(asset_case)
         initializing = False
         for model, effort in (("gpt-6.2-sol", "high"),):
@@ -137,6 +137,12 @@ class W3Execution:
                     w3_execution_profile=profile,
                 ),
             )
+            if fast_branch:
+                from .fast_lane import branch_case
+                # Public templates use the same branch projection and capability identity as Cases.
+                case = branch_case(case, fast_branch, getattr(self.agent, '_model_provider', None))
+                profile = preparation_profile(case)
+                assets = instruction_assets(case.frozen_inputs['w3_assets'])
             environment = self.agent.environment
             capabilities = (
                 [environment.web_search_mode, environment.compatibility()]
@@ -186,7 +192,7 @@ class W3Execution:
                 prepared = self.agent.configure_ready(case, template)
                 if prepared and not prepared.get("ready"):
                     initializing = True
-        if not initializing:
+        if not initializing and not fast_branch:
             if self.journal.get("w3_public_preparation", ticker) != identity:
                 self.journal.set("w3_public_preparation", ticker, identity)
             if new_public and self.journal.get("w3_entry_active", ticker) != active:
@@ -405,6 +411,9 @@ class W3Execution:
 
     @observed("case.trade")
     def trade(self, case):
+        if case.frozen_inputs.get("fast_lane"):
+            from .fast_execution import FastW3Execution
+            return FastW3Execution(self).trade(case)
         pending = None
         bundle = self._register_entry(case) if (is_pin_watch_contract(case.w3_contract_version)
                   and getattr(self.agent, 'entry_enabled', lambda c: False)(case)) else None
@@ -799,7 +808,7 @@ class W3Execution:
                             self.service.repository.save_daily_record_in_transaction(db,table,value,encoded)
                     else:
                         getattr(self.service.repository, {'runtime_v2_archives':'save_archive','runtime_v2_badcases':'save_badcase','runtime_v2_w3_coverage_gaps':'save_w3_coverage_gap'}[table])(value)
-                acknowledgements = self.registry.commit_stage(db, case.case_id, TRADE_PHASE, outcome)
+                acknowledgements = (self.registry.commit_stage(db, case.case_id, TRADE_PHASE, outcome, release_others=False) if case.frozen_inputs.get("fast_lane") else self.registry.commit_stage(db, case.case_id, TRADE_PHASE, outcome))
                 if case.frozen_inputs.get('w3_trade_mode') == 'dual_consensus':
                     db.execute('UPDATE runtime_v2_w3_threads SET owner_case_id=NULL,lease_until=NULL WHERE owner_case_id=? AND record_id!=?',
                                (case.case_id,record['record_id']))
@@ -819,7 +828,8 @@ class W3Execution:
                     payload = dict(route_payload, resolved_route=case.resolved_route.model_dump(mode='json'),
                                    operations_status=case.w3_operations_status)
                     repository.save_w3_case_in_transaction(db, route, encode(payload))
-                self._enqueue_in_transaction(db, operations)
+                if not case.frozen_inputs.get("fast_lane"):
+                    self._enqueue_in_transaction(db, operations)
                 return acknowledgements
         acknowledgements = self._write_result(commit)
         from doxagent.w3_timing import identify
@@ -991,8 +1001,11 @@ class W3Execution:
         trade_stage = self.registry.stage(case.case_id, TRADE_PHASE)
         if not trade_stage or trade_stage["status"] != "COMMITTED":
             raise W3Error("w3_trade_not_committed", "Operations require a committed trade decision")
+        fast = bool(case.frozen_inputs.get("fast_lane"))
+        sol_record = self.registry.bound(case.case_id, TRADE_PHASE + ":A") if fast else None
+        operations_thread = sol_record["thread_id"] if sol_record else trade_stage["thread_id"]
         stage = self.registry.begin_stage(
-            case.case_id, OPERATIONS_PHASE, thread_id=trade_stage["thread_id"]
+            case.case_id, OPERATIONS_PHASE, thread_id=operations_thread
         )
         if stage["status"] == "COMMITTED":
             case.w3_operations_result = stage["result_json"]
@@ -1001,8 +1014,8 @@ class W3Execution:
             self._sync_route_case(case, {"thread_id": stage["thread_id"]})
             self.registry.release(case.case_id)
             return
-        record = self.registry.bound(case.case_id) or self.registry.owned(case.case_id)
-        if not record or record["thread_id"] != trade_stage["thread_id"]:
+        record = sol_record if fast else (self.registry.bound(case.case_id) or self.registry.owned(case.case_id))
+        if not record or record["thread_id"] != operations_thread:
             raise W3Error("w3_case_thread_missing", "Cannot replace the Case thread for operations")
         if stage["result_json"] is None:
             self._recover_result(case, OPERATIONS_PHASE, record)

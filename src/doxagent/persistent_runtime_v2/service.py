@@ -297,7 +297,10 @@ class PersistentRuntimeV2Service:
         w4_enabled: bool = False,
         w4_reasoning_effort: str = "xhigh",
         lightweight_w3_sol: bool = False,
+        fast_lane_config=None,
     ) -> None:
+        from .fast_lane import FastLaneConfig
+        self.fast_lane_config = fast_lane_config or FastLaneConfig()
         self.w4_enabled = w4_enabled
         self.w4_reasoning_effort = w4_reasoning_effort
         self.lightweight_w3_sol = lightweight_w3_sol
@@ -819,6 +822,8 @@ class PersistentRuntimeV2Service:
             case.orchestration_revision = 3
             case.w2_contract_version = None
             case.frozen_inputs.pop("w2_contracts", None)
+        if self.fast_lane_config.admits(case.ticker, case.source.source_id, case.running_mode, mode):
+            case.frozen_inputs['fast_lane'] = self.fast_lane_config.freeze(case.source.published_at)
         if self.journal and hasattr(self.repository, 'save_admitted_case') and self.repository.path.resolve() == self.journal.path.resolve():
             case = self.repository.save_admitted_case(case, ControlRepository(self.journal))
         else:
@@ -897,6 +902,19 @@ class PersistentRuntimeV2Service:
                     "legacy_snapshot_missing", "Cannot reconstruct an immutable legacy Case"
                 ),
             )
+        from .fast_lane import is_fast, default_new
+        if is_fast(case):
+            case.w1_final = default_new()
+            case.w4_status = 'SKIPPED_SOURCE'
+            case.w4_exemption = dict(policy='fast-lane-v1', source_id=case.source.source_id,
+                                     basis='realtime_trusted_source')
+            case.route = RuntimeRouteDecision(primary_route=RuntimePrimaryRoute.W3,
+                side_effects=[RuntimeSideEffect.ROUTE_TO_W3], reason='FAST_LANE_DEFAULT_NEW')
+            case.status = RuntimeCaseStatus.PENDING_W3
+            self._enqueue_route_effects(case, '')
+            if self._dispatch_effects:
+                self._wake_effects()
+            return case
         if case.running_mode is RunningMode.LIGHTWEIGHT:
             return self._resume_lightweight(case, None, phase=phase)
         index = KnownEventIndexSnapshot.model_validate(case.frozen_inputs["index"])

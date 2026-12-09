@@ -33,6 +33,8 @@ RUN mkdir -p /opt/v8-prebuilt \
 ENV RUSTY_V8_ARCHIVE=/opt/v8-prebuilt/v8.a.gz
 ENV RUSTY_V8_SRC_BINDING_PATH=/opt/v8-prebuilt/binding.rs
 FROM build-env AS build
+COPY fast-lane-openrouter-0.172.0.patch /tmp/fast-lane-openrouter-0.172.0.patch
+RUN git -C /source apply --check /tmp/fast-lane-openrouter-0.172.0.patch && git -C /source apply /tmp/fast-lane-openrouter-0.172.0.patch
 ARG CARGO_BUILD_JOBS=2
 ENV CARGO_PROFILE_RELEASE_DEBUG=0
 ENV CARGO_NET_GIT_FETCH_WITH_CLI=true
