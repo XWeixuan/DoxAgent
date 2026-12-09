@@ -138,7 +138,8 @@ async def test_ready_groups_preserve_six_plus_one_plus_one(tmp_path):
 
 @pytest.mark.parametrize('deferred', [False, True])
 @pytest.mark.parametrize('a,b,first', [('NO_TRADE','SHORT','A'), ('LONG','SHORT','B'), ('LONG','NO_TRADE','A'),
-    ('ROOT_ERROR','LONG','A'), ('SHORT','ROOT_ERROR','B')])
+    ('ROOT_ERROR','LONG','A'), ('SHORT','ROOT_ERROR','B'),
+    ('ROOT_LONG','SHORT','B'), ('LONG','ROOT_SHORT','A')])
 def test_real_w3_race_commits_before_tail_and_keeps_winner(tmp_path,a,b,first,deferred):
     import asyncio
     import threading
@@ -155,19 +156,30 @@ def test_real_w3_race_commits_before_tail_and_keeps_winner(tmp_path,a,b,first,de
     thread.start()
     tail=threading.Event()
     original=agent.run_phase
+    operations_threads=[]
     async def phase(**kwargs):
         label=kwargs['case'].frozen_inputs.get('fast_lane_branch')
         if kwargs['phase']=='w3_template' and (a if label=='A' else b)=='ROOT_ERROR':
             raise RuntimeError('injected independent Root failure')
+        if kwargs['phase']=='w3_template' and (a if label=='A' else b) in {'ROOT_LONG','ROOT_SHORT'}:
+            while not tail.is_set(): await asyncio.sleep(.005)
         if kwargs['phase']=='trade_decision':
             if label != first:
                 while not tail.is_set(): await asyncio.sleep(.005)
             _,job=original(**kwargs)
-            return W3DirectionDecision.model_validate(direction(a if label=='A' else b)),job
+            return W3DirectionDecision.model_validate(direction((a if label=='A' else b).removeprefix('ROOT_'))),job
         result,job=original(**kwargs)
         if kwargs['phase']=='w3_template':
             job.thread_id='root-'+kwargs['record']['record_id']
         return result,job
+    def observed(**kwargs):
+        if kwargs['phase']=='post_decision_operations':
+            operations_threads.append(kwargs['record']['thread_id'])
+            from doxagent.persistent_runtime_v2.w3_models import execution_profile
+            assert execution_profile(kwargs['case'],phase=kwargs['phase'])['model']=='gpt-6-luna'
+            assert execution_profile(kwargs['case'],phase=kwargs['phase'])['effort']=='max'
+        return original(**kwargs)
+    agent.run_phase=observed
     agent._run_phase=phase
     agent._wait_v4=lambda coro,**kw: asyncio.run_coroutine_threadsafe(coro,loop).result(timeout=5)
     if deferred:
@@ -216,11 +228,13 @@ def test_real_w3_race_commits_before_tail_and_keeps_winner(tmp_path,a,b,first,de
             if decision=='ROOT_ERROR':
                 assert saved_stage['status']=='FAILED'
             else:
-                assert saved_stage['result_json']['decision']==decision
+                assert saved_stage['result_json']['decision']==decision.removeprefix('ROOT_')
         service.process_pending_effects()
         saved=service.repository.get_case(case.case_id)
         assert saved.w3_operations_status==('FAILED' if a=='ROOT_ERROR' else 'COMMITTED')
         assert saved.w3_trade_decision['decision']==expected
+        if a!='ROOT_ERROR':
+            assert operations_threads==[registry.stage(case.case_id,'trade_decision:A')['thread_id']]
     finally:
         tail.set();service.close();loop.call_soon_threadsafe(loop.stop);thread.join();loop.close()
 
@@ -318,3 +332,19 @@ async def test_fast_provider_failure_cannot_pause_the_other_or_ordinary_workflow
     worker.error=None
     assert (await ReceiptWorker(worker,journal,'fast-A',case_id='A',isolated_provider=True).run(request)).status=='succeeded'
     assert journal.get('w3_provider_pause','codex')==pause
+
+
+@pytest.mark.parametrize('branch',['A','B'])
+def test_full_mode_does_not_prepare_fast_roots(tmp_path,branch):
+    from dataclasses import replace
+    from doxagent.running_mode import RunningMode
+    from doxagent.persistent_runtime_v2.w3_execution import W3Execution
+    from tests.test_lightweight_runtime import light_runtime
+    service,journal,clock=light_runtime(tmp_path)
+    original=service.input_snapshot_loader
+    service.input_snapshot_loader=lambda ticker:replace(original(ticker),running_mode=RunningMode.FULL)
+    try:
+        W3Execution(service).prepare_public('MU',fast_branch=branch)
+        assert not service._w3_agent.calls
+    finally:
+        service.close()

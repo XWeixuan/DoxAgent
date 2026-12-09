@@ -1,28 +1,15 @@
-# Fast Lane 开发进度（未完成，未发布）
+# Fast Lane 开发与验收进度
 
-2026-12-10。独立工作树：`codex/fast-lane-upgrade-20261210`，基线934a378ac。
+2026-12-10，工作树 `codex/fast-lane-upgrade-20261210`。本文件仅记录当前进度，不代表完成验收。
 
-## 已完成的本地基础改动
+已接入真实 Runtime 的双分支增量续接、独立 Root/Thread、首个 LONG/SHORT 原子提交、败支继续执行、Sol Thread 的 Luna/max/default Operations。Fast 意图仅进入 `fast_lane_shadow_intents`；普通 `trade_intents`、执行 claims 和交易执行入口没有接入 Fast。
 
-- 修订执行方案，Operations维持Luna/max/default，只允许REALTIME与LIGHTWEIGHT。
-- 默认关闭的新Ticker/来源配置；合成NEW并绕过W1/W4，覆盖ALL和W4任务入口。
-- Fast结果强制写入独立`fast_lane_shadow_intents`，不写普通`trade_intents`、不参与事件交易claims；截止线不改变模型判断。
-- 原READY机制按ordinary/fast_sol/fast_deepseek分组；原有普通目标不变，Fast每组目标1，配置不互退，准备/恢复允许禁用Research。
-- 独立异步分支完成通知原语；一支初始化失败或一直等待不会阻塞另一支结果通知；该原语尚未接入真实W3赛马。
-- 所有重要代码修改已追加changelog。
+现有普通全局 6 READY 的目标不变，Fast 预留 Sol/DeepSeek 各 1。DeepSeek 没有 Research MCP 或 Code Mode 依赖，保留 Web Search；使用每 Thread 的模型能力目录及命名 Provider 的局部 Native 请求兼容补丁，共享现有 SDK 宿主。Fast 分支不读写普通 Codex 配额暂停状态。
 
-## 验证范围与限制
+准入配置文件 `deploy/fast-lane-shadow.env` 已填写 CGEM、GPCR、PRAX、RGNX、XENE、ABSI、IVA、KOD；来源为 corporate_ir_press_releases、sec_edgar、synoptic_prnewswire、ibkr_broadtape_press。只适用 REALTIME/LIGHTWEIGHT，截止线默认关闭。没有增加来源开发或发行主体识别。
 
-准入、影子输出、直接路由、READY分组、分支独立通知以及现有快单/共识测试已有通过结果。新增41项组合通过；更广的READY/轻量组此前57通过、1失败。失败项`test_light_o2_maintenance_reuses_receipt_and_never_dispatches_o3`在未修改桌面基线同样复现KeyError revision_id，未修改相关维护代码。最终组合回归：91通过，1项上述基线失败测试明确排除，1条warning；未执行真实API测试。
+回归组合 151 项通过、1 项已证实的原基线失败明确排除、1 条 warning；后续缩小热路径的改动另有 26 项 Fast 测试通过。实际 0.172 SDK + 旧配对 Native 的离线探针已经证明 DeepSeek Root/Fork 身份与 direct Web 工具配置可生效。新 Native 在本机编译，待完成后验证 BaseTen 路由和 hosted Web 转换，再执行最多 15 次真实请求。
 
-差异空白检查、修改模块编译检查通过。新模块和新增测试的F/I检查通过。
+生产仅完成只读检查：普通 READY 实际 6，运行/排队 Job 为 0，安全等级 NORMAL；Worker 内相关进程 PSS 约 1142 MiB。尚未发布或启用新能力；真实模型测试请求累计 0 次。
 
-## 尚未完成，禁止作为发布验收
-
-- 异构Root/Template/Provider/READY初始化及真实W3逐分支owner续接；首个有效交易的原子赢家提交与败支完整收尾。
-- DeepSeek SDK模型能力Profile、禁用Research后的提示词投影、真实Web能力验证。
-- Sol分支Thread承接现有Luna Operations；赢家不等败支及Sol资源不被提前释放。
-- 专属READY实际创建/接入、物理资源占用和普通工作流性能实测。
-- 生产发布、最多15次真实上游请求、全链路性能验收、实测后二次调试。
-
-目前Fast开关保持默认关闭，开发代码尚不构成完整Fast Lane能力，不应启用或部署。真实模型请求次数为0。仅只读检查生产容器状态，未修改生产代码、配置、来源、账户、意图或订单。
+仍需完成：新 Native 零付费契约测试、真实 Web 与完整异构赛马、完整本地工作流性能和普通路径影响验证、现有发布 Owner 下的发布切换、物理 6+1+1 及补货资源验收，以及实测问题修复。

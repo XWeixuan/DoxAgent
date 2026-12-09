@@ -71,6 +71,8 @@ def main():
             assert native['w3_lean_harness_v1'] is True
             assert native['w3_business_guidance_v2'] is True
             assert native['fast_lane_openrouter_v1'] is True
+            assert native['fast_lane_patch_sha256'] == hashlib.sha256(git(
+                'show', args.commit + ':deploy/codex-patches/fast-lane-openrouter-0.172.0.patch')).hexdigest()
             assert native['business_guidance_patch_sha256'] == hashlib.sha256(git(
                 'show', args.commit + ':deploy/codex-patches/w3-business-guidance-v2-0.172.0.patch')).hexdigest()
             assert native['lean_harness_patch_sha256'] == hashlib.sha256(git(

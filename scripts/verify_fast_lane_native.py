@@ -78,7 +78,14 @@ async def verify(binary, *, profile_only=False):
         def redirected(function):
             async def invoke(*args, **kwargs):
                 cfg = kwargs.setdefault('config', {})
-                cfg['model_providers.dox_openrouter_fast.base_url'] = f'http://127.0.0.1:{server.server_port}/v1'
+                if kwargs.get('model_provider')=='dox_openrouter_fast':
+                    cfg['model_providers.dox_openrouter_fast.base_url'] = f'http://127.0.0.1:{server.server_port}/v1'
+                cfg.update({'model_providers.offline_sol.name':'Offline ordinary control',
+                    'model_providers.offline_sol.base_url':f'http://127.0.0.1:{server.server_port}/v1',
+                    'model_providers.offline_sol.wire_api':'responses',
+                    'model_providers.offline_sol.requires_openai_auth':False,
+                    'model_providers.offline_sol.supports_websockets':False,
+                    'model_providers.offline_sol.capabilities.external_web_access':True})
                 return await function(*args, **kwargs)
             return invoke
 
@@ -121,7 +128,14 @@ async def verify(binary, *, profile_only=False):
                     assert tools == ['web_search'], tools
                 rows.append(dict(model=body['model'], tools=tools,
                                  provider=body.get('provider'), reasoning=body.get('reasoning')))
-            print(json.dumps(dict(passed=True, profile_only=profile_only, paid_requests=0,
+            ordinary = request.model_copy(update=dict(model='gpt-6.2-sol',model_provider='offline_sol',w3_service_tier='default'))
+            handle = await runtime.start(ordinary, workspace)
+            result = await asyncio.wait_for(handle.run(), 30)
+            assert result.status=='completed', result.error_message
+            body=server.requests[-1]
+            assert body['model']=='gpt-6.2-sol' and 'provider' not in body
+            assert 'text' in body  # ordinary structured-output transport remains untouched
+            print(json.dumps(dict(passed=True, ordinary_after_deepseek=True, profile_only=profile_only, paid_requests=0,
                                   root_and_fork_requests=rows)), flush=True)
         finally:
             await runtime.close()

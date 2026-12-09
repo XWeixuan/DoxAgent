@@ -102,6 +102,8 @@ class W3Execution:
                 runtime_projection_version=snapshot.projection.policy_set_version if snapshot.projection else None,
                 provisional_snapshot_version=0,
             )
+        if fast_branch and str(pin.running_mode) != 'LIGHTWEIGHT':
+            return
         identity = digest([active, pin.model_dump(mode="json"), "instructions-only-v1"])
         new_public = bundle.get("contracts", {}).get("w3_entry_version") in {ENTRY, "w3-entry-v6"}
         business_contract = (
@@ -842,7 +844,7 @@ class W3Execution:
             self._sync_route_case(case, record)
         self.service._wake_effects()
         self._queue_ack(acknowledgements)
-        if getattr(self.agent, "entry_enabled", lambda c: False)(case):
+        if not case.frozen_inputs.get("fast_lane") and getattr(self.agent, "entry_enabled", lambda c: False)(case):
             # This is resource cleanup after the durable decision, not a barrier
             # for consuming it or launching Operations. The prepared deadline
             # already bounds cleanup if the best-effort notification is lost.

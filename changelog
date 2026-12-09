@@ -3955,3 +3955,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-10 User scope change before binding activation: both press streams are Massive Distribution, using dedicated Massive regex only, with Jev disabled. Migrate any provisional source definitions, validate existing Massive terms without copying distribution rules, and preconfigure/defer missing terms while preserving initialization.
 
 2026-12-10 Fast Lane 开发续修：Root冷等待改为只读循环，历史/全局输入共用原阶段注册事务；移除热路径重复READY配置RPC。Fast模型分支不读写普通Codex配额暂停状态；DeepSeek禁用Research后的READY不再等MCP tools/list。新增Root故障独立性、现有Effect异步续接、禁用Research物理READY标记和配额隔离回归；准备8个Ticker及现有4个来源影子配置，尚未发布。真实Native旧配对二进制+0.172 SDK离线证明Root/Fork的DeepSeek身份、direct Web工具生效，无需独立SDK宿主。
+
+2026-12-10 Fast Lane 验证续修：准备阶段也明确排除FULL；Fast提交后不启动从未创建的market收尾任务。新增Root持续未就绪时另一分支照常提交、Operations固定Sol Thread/Luna max及配额隔离检查。100次隔离原生正文/Capture/Bus/Coordinator/Runtime测试已完成，模型边界使用替身，未调用真实模型；本地非模型P50约318ms、P95约396ms，首有效结果至意图P95约42ms。新增测试脚本仅进程内运行，未引入生产服务或预算门禁，发布与真实模型验收待完成。
