@@ -12,7 +12,7 @@ from .schema import RuntimeEffect, RuntimeSideEffect, W3ContextVersionPin
 from .w3 import W3Error, W3PreparedContext
 from .w3_context import build_case_payload, case_labels, global_snapshot
 from .w3_contracts import OPERATIONS_PHASE, TRADE_PHASE, contract_models
-from .w3_v6 import freeze_recent_trade
+from .w3_v6 import prepare_recent_trade
 
 
 class FastW3Execution:
@@ -43,7 +43,7 @@ class FastW3Execution:
         if owned is None:
             key = digest([None if new_entry else case.ticker, compatibility, layout])
             template, acquired = await self._call(self.registry.template, case.ticker, key, compatibility)
-            if template['status'] != 'READY':
+            while template['status'] != 'READY':
                 if acquired:
                     try:
                         _, job = await self._phase(case=case, record=template, phase='w3_template',
@@ -62,11 +62,18 @@ class FastW3Execution:
                         await self._call(failed)
                         raise
                 else:
-                    # A single existing initialization owns this Root. Other branch is independent.
-                    await asyncio.sleep(.05)
-                    return await self._thread(case, phase)
-            if hasattr(self.agent, 'configure_ready'):
-                await self._call(self.agent.configure_ready, case, template, active_public=True)
+                    # Await the existing owner with reads only; neither recursion nor writer polling.
+                    await asyncio.sleep(.1)
+                    def read_template():
+                        with self.journal.transaction(write=False) as db:
+                            return dict(db.execute(
+                                'SELECT * FROM runtime_v2_w3_threads WHERE record_id=?',
+                                (template['record_id'],)).fetchone())
+                    template = await self._call(read_template)
+                    if template['status'] == 'FAILED':
+                        raise W3Error('fast_root_failed', 'Existing Root initialization failed')
+                    if template.get('lease_until') and template['lease_until'] <= self.journal.clock().isoformat():
+                        template, acquired = await self._call(self.registry.template, case.ticker, key, compatibility)
             stage = await self._call(self.registry.stage, case.case_id, phase)
             owned = await self._call(self.registry.create_case, ticker=case.ticker,
                 case_id=case.case_id, compatibility=compatibility, parent_id=template['thread_id'],
@@ -103,16 +110,29 @@ class FastW3Execution:
         states = getattr(self.agent, '_fast_races', None)
         if states is None:
             states = self.agent._fast_races = {}
+        from .fencing import effect_owner_token
+        owner = effect_owner_token()
         state = states.get(case.case_id)
+        if state is not None and state.get('owner') != owner:
+            # Reattach original paid Jobs through their existing branch records.
+            state = None
         if state is None:
-            self.registry.begin_stage(case.case_id, TRADE_PHASE)
-            for label in ('A', 'B'):
-                self.registry.begin_stage(case.case_id, TRADE_PHASE + ':' + label)
-            freeze_recent_trade(self.journal, self.execution.service.repository, case)
-            with self.journal.transaction(write=False) as db:
-                global_state = global_snapshot(db, case.ticker, self.journal.clock())
-            state = states[case.case_id] = dict(records={})
-            state['global'] = global_state
+            recent = self.journal.get('w3_recent_filled_snapshot', case.case_id)
+            if recent is None:
+                recent = prepare_recent_trade(self.journal, self.execution.service.repository, case)
+            global_state = self.journal.get('w3_global_input', case.case_id)
+            now = self.journal.clock()
+            if global_state is None:
+                with self.journal.transaction(write=False) as db:
+                    global_state = global_snapshot(db, case.ticker, now)
+            _, _, frozen = self.registry.register_trade_bundle(case_id=case.case_id, ticker=case.ticker,
+                phases=(TRADE_PHASE + ':A', TRADE_PHASE + ':B'), template=None, compatibility='',
+                frozen=dict(w3_recent_filled_snapshot=recent, w3_global_input=global_state,
+                    w3_time_awareness=dict(case_id=case.case_id, started_at_utc=now.isoformat())),
+                accepted_at=now, create_threads=False)
+            case.frozen_inputs['w3_time_awareness'] = frozen['w3_time_awareness']
+            state = states[case.case_id] = dict(records={}, owner=owner)
+            state['global'] = frozen['w3_global_input']
         return self._next(case, state)
 
     def _next(self, case, state):
@@ -135,6 +155,10 @@ class FastW3Execution:
         for label, value in reader():
             phase = TRADE_PHASE + ':' + label
             if isinstance(value, Exception):
+                from .journal import LeaseLost, RuntimeStopping
+                if isinstance(value, (LeaseLost, RuntimeStopping)):
+                    self.agent._fast_races.pop(case_id, None)
+                    raise value
                 def fail_branch():
                     with self.journal.transaction() as db:
                         db.execute("UPDATE runtime_v2_w3_stages SET status='FAILED',error=? "

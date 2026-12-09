@@ -111,7 +111,7 @@ class W3ThreadRegistry:
 
     @observed('stage.register_trade_bundle')
     def register_trade_bundle(self, *, case_id, ticker, phases, template, compatibility,
-                              frozen, accepted_at):
+                              frozen, accepted_at, create_threads=True):
         prepared = [(ns, encode(value)) for ns, value in frozen.items()]
         identities = {phase: uuid4().hex for phase in phases}
         now = self.journal.clock()
@@ -127,6 +127,8 @@ class W3ThreadRegistry:
             for ns, payload in prepared:
                 db.execute("INSERT OR IGNORE INTO runtime_values VALUES(?,?,?)", (ns, case_id, payload))
             for phase in phases:
+                if not create_threads:
+                    continue
                 stage = db.execute("SELECT input_refs FROM runtime_v2_w3_stages WHERE case_id=? "
                                    "AND phase=?", (case_id, phase)).fetchone()
                 refs = json.loads(stage[0]) if stage[0] else {}

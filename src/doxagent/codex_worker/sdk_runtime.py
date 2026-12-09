@@ -778,7 +778,7 @@ class OpenAICodexRuntime:
                 'model_catalog_json': str(Path(__file__).with_name('deepseek_model.json').resolve()),
                 'model_providers.dox_openrouter_fast.name': 'DoxAgent OpenRouter BaseTen Fast',
                 'model_providers.dox_openrouter_fast.base_url': 'https://openrouter.ai/api/v1',
-                'model_providers.dox_openrouter_fast.env_key': 'DOXAGENT_OPENROUTER_API_KEY',
+                'model_providers.dox_openrouter_fast.env_key': 'OPENROUTER_API_KEY',
                 'model_providers.dox_openrouter_fast.wire_api': 'responses',
                 'model_providers.dox_openrouter_fast.request_max_retries': 0,
                 'model_providers.dox_openrouter_fast.stream_max_retries': 0,

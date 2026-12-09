@@ -44,6 +44,9 @@ def freeze_mode(case, journal):
     from .w3_contracts import is_unified_contract
 
     if "w3_trade_mode" not in case.frozen_inputs:
+        if case.frozen_inputs.get('fast_lane'):
+            case.frozen_inputs['w3_trade_mode'] = 'fast_race'
+            return 'fast_race'
         if journal is None:
             case.frozen_inputs["w3_trade_mode"] = "single"
             return "single"

@@ -136,15 +136,18 @@ async def test_ready_groups_preserve_six_plus_one_plus_one(tmp_path):
         await slots.close()
 
 
-@pytest.mark.parametrize('a,b,first', [('NO_TRADE','SHORT','A'), ('LONG','SHORT','B'), ('LONG','NO_TRADE','A')])
-def test_real_w3_race_commits_before_tail_and_keeps_winner(tmp_path,a,b,first):
+@pytest.mark.parametrize('deferred', [False, True])
+@pytest.mark.parametrize('a,b,first', [('NO_TRADE','SHORT','A'), ('LONG','SHORT','B'), ('LONG','NO_TRADE','A'),
+    ('ROOT_ERROR','LONG','A'), ('SHORT','ROOT_ERROR','B')])
+def test_real_w3_race_commits_before_tail_and_keeps_winner(tmp_path,a,b,first,deferred):
     import asyncio
     import threading
     import time
+
+    from doxagent.persistent_runtime_v2.w3_contracts import W3DirectionDecision
     from tests.test_lightweight_runtime import light_runtime
     from tests.test_persistent_runtime_v2 import _source
     from tests.test_w3_v5_contracts import direction
-    from doxagent.persistent_runtime_v2.w3_contracts import W3DirectionDecision
     service,journal,clock=light_runtime(tmp_path)
     agent=service._w3_agent
     loop=asyncio.new_event_loop()
@@ -154,6 +157,8 @@ def test_real_w3_race_commits_before_tail_and_keeps_winner(tmp_path,a,b,first):
     original=agent.run_phase
     async def phase(**kwargs):
         label=kwargs['case'].frozen_inputs.get('fast_lane_branch')
+        if kwargs['phase']=='w3_template' and (a if label=='A' else b)=='ROOT_ERROR':
+            raise RuntimeError('injected independent Root failure')
         if kwargs['phase']=='trade_decision':
             if label != first:
                 while not tail.is_set(): await asyncio.sleep(.005)
@@ -165,37 +170,151 @@ def test_real_w3_race_commits_before_tail_and_keeps_winner(tmp_path,a,b,first):
         return result,job
     agent._run_phase=phase
     agent._wait_v4=lambda coro,**kw: asyncio.run_coroutine_threadsafe(coro,loop).result(timeout=5)
+    if deferred:
+        from doxagent.persistent_runtime_v2.w3 import CodexW3AgentRunner, W3ExecutionEnvironment
+        agent._loop=loop
+        agent._journal=journal
+        agent._closed=False
+        agent._pending_v4={}
+        agent._pending_v4_lock=threading.Lock()
+        agent._timeout_seconds=5
+        agent.environment=W3ExecutionEnvironment()
+        agent._wait_v4=CodexW3AgentRunner._wait_v4.__get__(agent)
     service.fast_lane_config=FastLaneConfig(True,frozenset({'MU'}),frozenset({_source().source_id}))
     errors=[]
     try:
         case=service.execute_message(_source().model_copy(update={'message_bus_event_time':clock[0]}))
         def execute():
-            try: service.process_pending_effects()
+            try:
+                service.dispatch_pending_effects() if deferred else service.process_pending_effects()
             except Exception as exc: errors.append(exc)
         worker=threading.Thread(target=execute);worker.start()
-        if (a if first=='A' else b) != 'NO_TRADE':
+        if (a if first=='A' else b) not in {'NO_TRADE','ROOT_ERROR'}:
             until=time.monotonic()+3
             while time.monotonic()<until and not journal.values('fast_lane_shadow_intents'): time.sleep(.01)
             assert len(journal.values('fast_lane_shadow_intents'))==1, errors
-            assert worker.is_alive()
+            assert service.realtime_w3_active() if deferred else worker.is_alive()
         else:
             time.sleep(.1)
             assert not journal.values('fast_lane_shadow_intents')
         tail.set();worker.join(6)
+        if deferred:
+            until=time.monotonic()+6
+            while service.realtime_w3_active() and time.monotonic()<until: time.sleep(.01)
+            assert not service.realtime_w3_active()
         assert not worker.is_alive() and not errors
         assert not journal.values('trade_intents')
         outputs=journal.values('fast_lane_shadow_intents')
         assert len(outputs)==1
         expected=(a if first=='A' else b)
-        if expected=='NO_TRADE':expected=b if first=='A' else a
+        if expected in {'NO_TRADE','ROOT_ERROR'}:expected=b if first=='A' else a
         assert outputs[0]['trade']['decision']==expected
         from doxagent.persistent_runtime_v2.w3_execution import W3Execution
         registry=W3Execution(service).registry
-        assert registry.stage(case.case_id,'trade_decision:A')['result_json']['decision']==a
-        assert registry.stage(case.case_id,'trade_decision:B')['result_json']['decision']==b
+        for label,decision in [('A',a),('B',b)]:
+            saved_stage=registry.stage(case.case_id,'trade_decision:'+label)
+            if decision=='ROOT_ERROR':
+                assert saved_stage['status']=='FAILED'
+            else:
+                assert saved_stage['result_json']['decision']==decision
         service.process_pending_effects()
         saved=service.repository.get_case(case.case_id)
-        assert saved.w3_operations_status=='COMMITTED'
+        assert saved.w3_operations_status==('FAILED' if a=='ROOT_ERROR' else 'COMMITTED')
         assert saved.w3_trade_decision['decision']==expected
     finally:
         tail.set();service.close();loop.call_soon_threadsafe(loop.stop);thread.join();loop.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('phase', ['w3_template','trade_decision'])
+async def test_deepseek_sdk_identity_tools_and_provider_are_explicit(tmp_path, monkeypatch, phase):
+    import json
+    from pathlib import Path
+
+    from openai_codex import CodexConfig
+
+    from tests.test_w3_ibkr_permissions import (
+        CodexPersistentRuntimeAgentRole,
+        CodexPersistentRuntimeNode,
+        DoxAgentSettings,
+        OpenAICodexRuntime,
+        WorkerRunRequest,
+        _AsyncSdkClient,
+    )
+    sdk=_AsyncSdkClient()
+    monkeypatch.setattr('doxagent.codex_worker.sdk_runtime.AsyncCodex',lambda *a,**kw:sdk)
+    (tmp_path/'manifest.json').write_text(json.dumps(dict(w3_lean_harness_v1=True,
+        w3_business_guidance_v2=True,fast_lane_openrouter_v1=True)))
+    runtime=OpenAICodexRuntime(config=CodexConfig(codex_bin=str(tmp_path/'codex')),
+        settings=DoxAgentSettings(_env_file=None),capability_secret='s'*32,container_isolated=True)
+    request=WorkerRunRequest(workflow_version='persistent_runtime_w3_v1',research_lane='persistent_runtime',
+        run_id='fast',ticker='IVA',node=CodexPersistentRuntimeNode.W3,
+        agent_role=CodexPersistentRuntimeAgentRole.W3,attempt_id='test',prompt='test',
+        output_schema={'type':'object'},task_phase=phase,model='deepseek/deepseek-v4.1-flash-1017',
+        model_provider='dox_openrouter_fast',effort='high',read_only=True,
+        data_mcp_enabled=False,research_assets_mcp_enabled=False,web_search_mode='live',
+        w3_harness_profile='w3-lean-v2',w3_entry_version='w3-entry-v6',allow_subagents=False,max_subagents=0)
+    await runtime.start(request,tmp_path)
+    cfg=sdk.thread_start_kwargs['config']
+    assert sdk.thread_start_kwargs['model']==request.model
+    assert sdk.thread_start_kwargs['model_provider']==request.model_provider
+    assert cfg['web_search']=='live' and cfg['mcp_servers.w3_research.enabled'] is False
+    assert not cfg['features.fast_mode'] and cfg['service_tier']=='default'
+    catalog=json.loads(Path(cfg['model_catalog_json']).read_text())
+    assert catalog['models'][0]['slug']==request.model
+    assert catalog['models'][0]['tool_mode']=='direct'
+
+
+@pytest.mark.asyncio
+async def test_deepseek_ready_does_not_wait_for_disabled_research(tmp_path):
+    import asyncio
+    from contextlib import closing
+    from types import SimpleNamespace
+
+    from doxagent.codex_worker.job_store import JobStore
+    from doxagent.codex_worker.thread_lifecycle import WorkerThreadLifecycle
+    from doxagent.codex_worker.w3_ready import W3ReadySlots
+    from doxagent.codex_worker.workspace_store import LocalWorkspaceStore
+
+    resident=SimpleNamespace(thread_id='child', identity='deepseek-capsule',healthy=True,process=SimpleNamespace(returncode=None))
+    class Runtime:
+        pool=[resident]
+        async def prepare_fork(self,request,cwd,parent):
+            assert request.research_assets_mcp_enabled is False
+            assert request.model_provider=='dox_openrouter_fast'
+            return 'child'
+    workspace=LocalWorkspaceStore(tmp_path)
+    jobs=SimpleNamespace(store=JobStore(tmp_path),_runtime=Runtime(),_startup=asyncio.Semaphore(3))
+    jobs.thread_lifecycle=WorkerThreadLifecycle(jobs,workspace)
+    with closing(jobs.store.connect()) as db,db:
+        db.execute("INSERT INTO w3_thread_registry VALUES('parent','TEMPLATE',NULL,'mother','ACTIVE')")
+    slots=W3ReadySlots(jobs,workspace,SimpleNamespace(w3_ready_sol=6,w3_ready_luna=6),SimpleNamespace(ready={}))
+    try:
+        key=await slots.configure(dict(parent_thread_id='parent',instructions={},profile=dict(
+            model='deepseek/deepseek-v4.1-flash-1017',provider='dox_openrouter_fast',effort='high',
+            inventory_group='fast_deepseek',research_assets_mcp_enabled='false')))
+        while slots.tasks:
+            await asyncio.gather(*list(slots.tasks.values()))
+        with closing(jobs.store.connect()) as db:
+            assert tuple(db.execute("SELECT state,capsule_id FROM w3_ready_slots WHERE scope=?",(key,)).fetchone())==('READY','deepseek-capsule')
+        assert resident.ready_slot
+    finally:
+        await slots.close()
+        await jobs.thread_lifecycle.close()
+
+
+@pytest.mark.asyncio
+async def test_fast_provider_failure_cannot_pause_the_other_or_ordinary_workflow(tmp_path):
+    from datetime import timedelta
+
+    from doxagent.persistent_runtime_v2.worker_receipts import ReceiptWorker
+    from tests.test_w3_provider_recovery import fixture
+    now,journal,worker,request=fixture(tmp_path)
+    pause=dict(job_id='ordinary-pause',until=(now[0]+timedelta(seconds=900)).isoformat())
+    journal.set('w3_provider_pause','codex',pause)
+    worker.error='usage_limit_exceeded'
+    failed=await ReceiptWorker(worker,journal,'fast-B',case_id='B',isolated_provider=True).run(request)
+    assert failed.status=='failed'
+    worker.error=None
+    assert (await ReceiptWorker(worker,journal,'fast-A',case_id='A',isolated_provider=True).run(request)).status=='succeeded'
+    assert journal.get('w3_provider_pause','codex')==pause

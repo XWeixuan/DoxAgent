@@ -63,7 +63,9 @@ def branch_case(case, label, provider=None):
     if label == 'B':
         assets = result.frozen_inputs['w3_assets']
         if 'w3/trade.md' in assets:
-            assets['w3/trade.md'] = assets['w3/trade.md'].split('## 工具操作约定')[0] + (
+            assets['w3/trade.md'] = assets['w3/trade.md'].split('## 工具操作约定')[0].replace(
+                '需要追加研究时，优先使用 Web Search；确需特定内部基线且已知定位时，可以直接定向读取 D1/D2。',
+                '需要追加研究时，使用本轮实际开放的 Web Search。') + (
                 '\n本分支仅开放Web Search和当前内联消息及背景。'
                 'Research MCP、内部D1/D2读取、Code Mode及文件工具均不可用。\n')
     return result

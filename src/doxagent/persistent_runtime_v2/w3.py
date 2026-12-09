@@ -726,6 +726,10 @@ class CodexW3AgentRunner:
             provider=self._model_provider,
             override=self._execution_model_override,
         )
+        branch = case.frozen_inputs.get('fast_lane_branch')
+        if branch:
+            profile = dict(profile, inventory_group='fast_sol' if branch == 'A' else 'fast_deepseek',
+                           research_assets_mcp_enabled='true' if branch == 'A' else 'false')
         assets = case.frozen_inputs["w3_assets"]
         return dict(
             parent_thread_id=template["thread_id"],
@@ -748,6 +752,10 @@ class CodexW3AgentRunner:
     async def _claim_ready(self, case, record, profile):
         from .w3_models import preparation_profile
         profile = preparation_profile(case, provider=profile.get("provider"))
+        branch = case.frozen_inputs.get('fast_lane_branch')
+        if branch:
+            profile = dict(profile, inventory_group='fast_sol' if branch == 'A' else 'fast_deepseek',
+                           research_assets_mcp_enabled='true' if branch == 'A' else 'false')
         request = dict(
             case_id=case.case_id,
             record_id=record["record_id"],
@@ -1767,10 +1775,11 @@ class CodexW3AgentRunner:
             if phase == "w3_template" and not case.case_id.startswith("public-")
             else None,
             on_update=(lambda job: self._observe_phase_job(case, phase, job,
-                       record.get('stage_key') if shared_trade is not None else None))
+                       record.get('stage_key') if shared_trade is not None or case.frozen_inputs.get('fast_lane_branch') else None))
             if phase == "trade_decision" else None,
             repair_output=phase == OPERATIONS_PHASE,
             ready_binding=record.get("_pending_ready_binding"),
+            isolated_provider=bool(case.frozen_inputs.get("fast_lane") or case.frozen_inputs.get("fast_lane_branch")),
             on_recovery=getattr(self, '_recovery_notifier', None),
             replace_failed_model=bool(self._execution_model_override)
             and "w3_execution_profile" not in case.frozen_inputs,
@@ -1849,6 +1858,9 @@ class CodexW3AgentRunner:
                 result = parse_w3_trade_decision(
                     job.final_response, version=case.w3_contract_version or W3_LEGACY_CONTRACT
                 )
+                if (case.frozen_inputs.get('fast_lane') and
+                        result.reason.strip().casefold() in {'placeholder', 'w3_template_ready', 'test'}):
+                    raise ValueError('placeholder cannot be submitted as a Fast Lane decision')
                 if (case.frozen_inputs.get("w3_contracts", {}).get("w3_harness_profile") in PROFILES
                         and result.reason == "W3_TEMPLATE_READY"):
                     raise ValueError("template acknowledgement cannot be submitted as a Trade decision")

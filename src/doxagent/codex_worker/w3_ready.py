@@ -410,27 +410,28 @@ class W3ReadySlots:
                         await resume()
                 capsule = next(c for c in runtime.pool if c.thread_id == thread_id)
             if capsule:
-                # tools/list must come from this resident SDK, not a second client.
-                def bound_deadline():
-                    with closing(self.jobs.store.connect()) as db:
-                        bound_deadline = db.execute(
-                            "SELECT prepare_deadline_at FROM w3_ready_slots WHERE id=?", (identity,)
-                        ).fetchone()[0]
-                    return bound_deadline
+                if profile.get('research_assets_mcp_enabled') == 'true':
+                    # tools/list must come from this resident SDK, not a second client.
+                    def bound_deadline():
+                        with closing(self.jobs.store.connect()) as db:
+                            bound_deadline = db.execute(
+                                "SELECT prepare_deadline_at FROM w3_ready_slots WHERE id=?", (identity,)
+                            ).fetchone()[0]
+                        return bound_deadline
 
-                bound_deadline = await read_io(bound_deadline)
-                wait_ready = getattr(self.mcp, "wait_ready", None)
-                if wait_ready:
-                    timeout = min(5, max(0, float(bound_deadline) - time.time() - 15)) if bound_deadline else 5
-                    await wait_ready(capsule.identity, timeout)
-                for _ in range(1 if wait_ready else 100):
-                    if capsule.identity in self.mcp.ready:
-                        break
-                    if bound_deadline and time.time() >= float(bound_deadline) - 15:
-                        raise TimeoutError("bound MCP readiness budget exhausted")
-                    await asyncio.sleep(0.05)
-                else:
-                    raise RuntimeError("research MCP tools not ready in prepared capsule")
+                    bound_deadline = await read_io(bound_deadline)
+                    wait_ready = getattr(self.mcp, "wait_ready", None)
+                    if wait_ready:
+                        timeout = min(5, max(0, float(bound_deadline) - time.time() - 15)) if bound_deadline else 5
+                        await wait_ready(capsule.identity, timeout)
+                    for _ in range(1 if wait_ready else 100):
+                        if capsule.identity in self.mcp.ready:
+                            break
+                        if bound_deadline and time.time() >= float(bound_deadline) - 15:
+                            raise TimeoutError("bound MCP readiness budget exhausted")
+                        await asyncio.sleep(0.05)
+                    else:
+                        raise RuntimeError("research MCP tools not ready in prepared capsule")
                 capsule.ready_slot = True
                 capsule.ready_profile = profile["model"]
                 capsule.ready_scope = sha(compact([config["parent_thread_id"], config["profile"], config.get("w3_entry_version", ENTRY)]))

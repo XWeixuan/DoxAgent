@@ -33,9 +33,11 @@ class ReceiptWorker:
         on_recovery=None,
         ready_binding=None,
         retry_failed: bool = True,
+        isolated_provider: bool = False,
     ) -> None:
         self.worker, self.journal, self.scope = worker, journal, scope
         self.retry_failed = retry_failed
+        self.isolated_provider = isolated_provider
         self.allow_new_dispatch = True
         self.case_id = case_id
         self.source_case_id = source_case_id
@@ -286,7 +288,7 @@ class ReceiptWorker:
         if request.task_phase is not None:
             if self._failure_kind(job) == 'rate_limit':
                 await read_io(self._rate_wait, job, retry_at=invocation.get('provider_retry_at'))
-            if invocation['provider_outcome'] == 'usage_limit':
+            if not self.isolated_provider and invocation['provider_outcome'] == 'usage_limit':
                 self._paused(await read_io(self.journal.get,'w3_provider_pause','codex',{}))
         await self._recover_o3_patch(identity, frozen, job)
         return WorkerJob.model_validate(job)
@@ -358,7 +360,7 @@ class ReceiptWorker:
         from doxagent.codex_runtime.client import dispatch_job_id
         from .fencing import assert_write_lease
         owner = dispatch_job_id(request)
-        pause = await read_io(self.journal.get, 'w3_provider_pause', 'codex', {})
+        pause = {} if self.isolated_provider else await read_io(self.journal.get, 'w3_provider_pause', 'codex', {})
         settled_probe = False
         legacy_released = False
         now = self.journal.clock()
@@ -402,7 +404,7 @@ class ReceiptWorker:
                 ControlRepository(self.journal).dispatch_in_transaction(
                     db, request.idempotency_key, request.ticker, case_id=self.case_id)
                 row = db.execute("SELECT payload FROM runtime_values WHERE namespace='w3_provider_pause' "
-                                 "AND key='codex'").fetchone()
+                                 "AND key='codex'").fetchone() if not self.isolated_provider else None
                 current = json.loads(row[0]) if row else {}
                 recovered = False
                 if legacy_released and (current.get('job_id'),current.get('probe_owner')) == (
@@ -454,6 +456,8 @@ class ReceiptWorker:
                        "AND json_extract(payload,'$.job_id')=? AND json_extract(payload,'$.probe_owner')=?",probe)
 
     def _provider_outcome(self, db, job, probe, invocation, *, fresh):
+        if self.isolated_provider:
+            return False
         if not probe and not (fresh and invocation['provider_outcome'] == 'usage_limit'):
             return False
         row = db.execute("SELECT payload FROM runtime_values WHERE namespace='w3_provider_pause' "

@@ -9,6 +9,10 @@ def lightweight_profile(provider=None):
 
 def freeze_case_profile(case, *, provider=None, fast_source_ids=()):
     saved = case.frozen_inputs.get("w3_execution_profile")
+    if saved is None and case.frozen_inputs.get('fast_lane'):
+        saved = dict(model='gpt-6.2-sol', effort='high', provider=provider, service_tier='fast')
+        case.frozen_inputs['w3_execution_profile'] = saved
+        case.frozen_inputs['w3_model_route'] = dict(route='fast_lane', source_id=case.source.source_id)
     if saved is None:
         light_sol = (getattr(case, "running_mode", None) == "LIGHTWEIGHT"
                      and case.frozen_inputs.get("models", {}).get("lightweight_w3_sol", False))
@@ -43,10 +47,9 @@ def execution_profile(case, *, model="gpt-6-luna", effort="max", provider=None, 
 
 def preparation_profile(case, **kwargs):
     """One Sol public prefix, independent of the frozen business turn model."""
-    if case.frozen_inputs.get("fast_lane_branch"):
-        profile = dict(case.frozen_inputs["w3_execution_profile"])
-        profile.pop("service_tier", None)
-        return profile
+    if case.frozen_inputs.get("fast_lane_branch") == 'B':
+        saved = case.frozen_inputs['w3_execution_profile']
+        return dict(model=saved['model'], effort=saved['effort'], provider=saved['provider'])
     return dict(model="gpt-6.2-sol", effort="high",
                 provider=execution_profile(case, **kwargs).get("provider"),
                 service_tier="default")
