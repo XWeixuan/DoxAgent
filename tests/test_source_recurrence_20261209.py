@@ -88,3 +88,17 @@ async def test_persistence_cancellation_keeps_admission_until_thread_finishes():
  release.set()
  with pytest.raises(asyncio.CancelledError):await task
  assert not owner._store_admission.locked()
+
+def test_health_flush_survives_brief_existing_writer_contention(tmp_path):
+ import threading,json,time
+ from doxagent.message_bus_v2.collection_plane.lean_store import AcquisitionStore
+ store=AcquisitionStore(tmp_path/'acquisition.db',initialize=True)
+ with store.connect(write=True)as d:d.execute("INSERT INTO collector_work(work_id,source_id,unit,plan_id,state_json)VALUES('work','source','HEAD','plan','{}')")
+ store._observations['work']={'status':'succeeded'};entered=threading.Event()
+ def held_writer():
+  with store._writer:entered.set();time.sleep(.03)
+ thread=threading.Thread(target=held_writer);thread.start();entered.wait()
+ try:
+  store.flush()
+  with store.connect()as d:assert json.loads(d.execute("SELECT health_json FROM collector_work WHERE work_id='work'").fetchone()[0])['status']=='succeeded'
+ finally:thread.join();store.close()

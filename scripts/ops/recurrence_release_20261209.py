@@ -9,6 +9,7 @@ if __name__=='__main__':
  name,paths={
  'body':('v2-content-enrichment',['publisher_http.py','technology_sources.py','biopharma_sources.py','biopharma_body.py','sec_edgar/http.py']),
  'collector':('v2-message-collector',['collection_plane/worker.py','collection_plane/lean_store.py','publisher_http.py','technology_sources.py','biopharma_sources.py','premium_publishers.py','mobility_datacenter_parsers.py','sec_edgar/http.py']),
+ 'wire':('v2-message-collector',['newswire_listing.py']),
  }[role]
  assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==SHA
  original=release.git
