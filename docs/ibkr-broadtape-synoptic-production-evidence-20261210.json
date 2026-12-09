@@ -1,0 +1,170 @@
+{
+  "collector_commit": "bddb0ed53a3dbbd6fd424a730a8ab951a354fade",
+  "release": {
+    "owner_sha256": "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb",
+    "roles": {
+      "v2-api": {
+        "image": "sha256:2582ba7ed7d74fcb6ae564fa87d65b71399cfc006cac8b61cda3fff68bcc8a83",
+        "owner_match": true,
+        "running": true,
+        "restarts": 0,
+        "hash_count": 9,
+        "all_hashes_match": true
+      },
+      "v2-message-collector": {
+        "image": "sha256:314b34786e454e39870b81e13633b3e3cd43859a7597aa5ae5e1fe01dec82cc6",
+        "owner_match": true,
+        "running": true,
+        "restarts": 0,
+        "hash_count": 10,
+        "all_hashes_match": true
+      },
+      "v2-message-bus": {
+        "image": "sha256:e9bea1116e9d1b6c9a5a786261ce6909ef1c2d5e0eb9d84a78dc29232ec8a7b3",
+        "owner_match": true,
+        "running": true,
+        "restarts": 0,
+        "hash_count": 9,
+        "all_hashes_match": true
+      },
+      "v2-content-enrichment": {
+        "image": "sha256:849712c9e7a71dfb1b4b41860a420c405d76c0df689ab84ed4014558aad53075",
+        "owner_match": true,
+        "running": true,
+        "restarts": 0,
+        "hash_count": 11,
+        "all_hashes_match": true
+      }
+    }
+  },
+  "runtime": {
+    "at": "2026-12-10T05:53:49.883605+08:00",
+    "sources": {
+      "ibkr_broadtape_press": {
+        "mode": "massive_distribution",
+        "jev_enabled": false,
+        "binding_count": 35,
+        "enabled_binding_count": 35,
+        "state": "CONNECTED",
+        "active_count": 34,
+        "session_received": 13,
+        "last_capture_at": "2026-12-10T05:50:25.413815+08:00",
+        "articles": [
+          {
+            "state": "READY",
+            "outcome": "FULL",
+            "n": 8
+          },
+          {
+            "state": "READY",
+            "outcome": "SHORT_FULL",
+            "n": 5
+          }
+        ],
+        "origins": 10,
+        "deliveries": [],
+        "cold_negative_targets": {
+          "IRRELEVANT": 272
+        },
+        "examples": [
+          {
+            "title": "Press Release: BOSTON PIZZA ROYALTIES INCOME FUND ANNOUNCES NOVEMBER 2026 DISTRIBUTION",
+            "state": "READY",
+            "outcome": "FULL",
+            "first_seen_at": "2026-12-10T05:50:25.413738+08:00",
+            "fetch_total": 0,
+            "full_total": 0,
+            "last_error": null
+          },
+          {
+            "title": "Press Release: BOSTON PIZZA ROYALTIES INCOME FUND ANNOUNCES NOVEMBER 2026 DISTRIBUTION",
+            "state": "READY",
+            "outcome": "FULL",
+            "first_seen_at": "2026-12-10T05:50:25.129073+08:00",
+            "fetch_total": 0,
+            "full_total": 0,
+            "last_error": null
+          },
+          {
+            "title": "Moody's Ratings Assigns Mig 1 To East Meadow Ufsd, Ny's 2026 Notes",
+            "state": "READY",
+            "outcome": "SHORT_FULL",
+            "first_seen_at": "2026-12-10T05:48:31.229748+08:00",
+            "fetch_total": 0,
+            "full_total": 0,
+            "last_error": null
+          }
+        ],
+        "pending_captures": 0,
+        "capture_errors": []
+      },
+      "synoptic_prnewswire": {
+        "mode": "massive_distribution",
+        "jev_enabled": false,
+        "binding_count": 35,
+        "enabled_binding_count": 35,
+        "state": "CONNECTED",
+        "active_count": 34,
+        "session_received": 31,
+        "last_capture_at": "2026-12-10T05:52:03.148381+08:00",
+        "articles": [
+          {
+            "state": "READY",
+            "outcome": "FULL",
+            "n": 3
+          }
+        ],
+        "origins": 33,
+        "deliveries": [],
+        "cold_negative_targets": {
+          "IRRELEVANT": 102
+        },
+        "examples": [
+          {
+            "title": "Architecture in Common and the Boston Society of Architects Launch The Speculative City, a Design Ideas Competition for New Visions for Boston's Future",
+            "state": "READY",
+            "outcome": "FULL",
+            "first_seen_at": "2026-12-10T05:52:03.148381+08:00",
+            "fetch_total": 1,
+            "full_total": 1,
+            "last_error": null
+          },
+          {
+            "title": "Arte Museum New York Welcomes the Holidays with WOOLLY JOLLY HOLIDAY",
+            "state": "READY",
+            "outcome": "FULL",
+            "first_seen_at": "2026-12-10T05:42:07.852931+08:00",
+            "fetch_total": 1,
+            "full_total": 1,
+            "last_error": null
+          },
+          {
+            "title": "Palm Ice Arena Announces Major Gifts and the Naming of the Facility and Rinks",
+            "state": "READY",
+            "outcome": "FULL",
+            "first_seen_at": "2026-12-10T05:42:04.252448+08:00",
+            "fetch_total": 1,
+            "full_total": 1,
+            "last_error": null
+          }
+        ],
+        "pending_captures": 0,
+        "capture_errors": []
+      }
+    },
+    "existing_ibkr": {
+      "enabled": true,
+      "mode": "by_ticker",
+      "binding_count": 35
+    }
+  },
+  "core_commit": "638650915227725cd7db4dcbd12c3b8deadba8d2",
+  "preservation": {
+    "old_ibkr_bindings_unchanged": true,
+    "old_ibkr_source_unchanged": true,
+    "default_entries": [
+      "ibkr_broadtape_press",
+      "synoptic_prnewswire"
+    ]
+  }
+}
