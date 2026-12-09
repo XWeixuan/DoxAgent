@@ -301,13 +301,9 @@ flowchart LR
 | L3 | B跳过Research manifest/bind；A独立进行既有bind | 人为延迟A的bind，B仍发出；反向READY MISS亦然 |
 | L4 | 两支READY claim/materialize并行，各自就绪即send；预热在关键路径外 | 双HIT发送偏差及claim→send，不设置发送屏障 |
 | L5 | next-completion续接替代Fast外层gather，赢家一次短提交 | 败支永不完成的测试替身下，已有效赢家仍立即有意图 |
-| L6 | 原生完整正文在Live接纳处复用验证结果，省去无网络BODY调度 | 与原链路正文/身份/去重结果逐项一致，发布只一次 |
+| L6 | 修订后不实施共享原生全文短路径改造，沿用现有BODY/去重/发布 | 实测既有完整正文路径；仅定位证据明确的专线交接开销 |
 
-L6具体实现：`LiveRepository.prepare_input()`在事务外调用从`content_enrichment/native.py`及当前原生分支提取的**同一个纯校验函数**，仅对已经具有原生正文且按原规则可认定FULL的输入返回已验证结果。复用目前`native_post`的“输入已完成→READY/target PENDING”结构，让`accept()`在原事务写入相同body evidence/result引用；以小的共享helper复用`commit_result()`的必要结果写入，不把整个异步ContentEnrichmentHub塞进Bus事务。
-
-只改变专线候选ticker/source目标的已验证原生FULL交接；共享文章可复用同一已验证正文，普通目标原相关性和发布逻辑不变。Bus侧最多知道配置的ticker/source候选集合，不查询Runtime激活状态，不持久化Fast资格；真正LIGHTWEIGHT准入仍只在Runtime判定。若文章已有BODY owner则沿原owner完成，禁止另起竞争处理者。缺正文、SHORT_FULL/flash、需要网络补正文、SEC附件等保持原路径，不新设Fast完整正文门禁。
-
-如果复用native结果必须复制大段`commit_result`或改变普通结果合同，则缩减L6为原Hub完成BODY后直接唤醒现有Live delivery pump（进程内Event，复用原run循环），不为不足一秒的收益重构Bus状态模型。L6验收要求是“消除有证据的交接/重复处理且合同一致”，不是强制合并所有写入。
+L6按修订意见收敛：本轮不提取新的共享正文校验/结果写入helper，不改Live/BODY状态流，不让Bus感知Fast准入。优先减少Fast专线内部的W1/W4调用、重复注册、READY配置RPC和等待屏障。现有原生全文去重和BODY交接完整保留。
 
 ### 7.3 明确保留的工作与等待
 
@@ -329,8 +325,8 @@ IVA上游回调前约13秒在本轮来源不变的范围内不能承诺改善。
 | S2 模型兼容 | `w3_models.py/w3.py`、`sdk_runtime.py/w3_harness.py/schema.py/thread_lifecycle.py`、Native补丁 | 两Root身份正确，B禁Research、真Web、四字段宿主校验；先零模型假endpoint验证 |
 | S3 READY | `w3_ready.py/capsules.py/w3_execution.py` | ordinary6+1+1、group隔离、配置不互退、原补货、无额外通用warm |
 | S4 赛马输出 | `w3.py/w3_execution.py/w3_threads.py/w3_consensus.py/trade_output.py` | 逐支续接；首交易不等败支；一次赢家；截止线；不提前release Sol |
-| S5 Operations | `w3_execution.operations/_resume_result`、`w3_models.execution_profile` | 两支终态后用A Thread、Sol/default，输入赢家而非A原意见；只运行一次 |
-| S6 非模型精简 | S1–S4已有路径，`live_repository.py/live.py/content_enrichment/native.py` | L1–L5确定实现；L6以复用为限，实测分段，无新Bus状态机 |
+| S5 Operations | `w3_execution.operations/_resume_result`、`w3_models.execution_profile` | 两支终态后用A Thread、GPT 6 Luna/max/default，输入赢家而非A原意见；只运行一次 |
+| S6 非模型精简 | S1–S4已有Fast专线路径 | L1–L5精简；L6共享基础设施改造取消，实测分段，无新Bus状态机 |
 | S7 隔离验收 | 扩展现有测试与一个薄实验入口 | 零网络机制测试完成，≤15真实请求预算内小样本验收，报告资源/质量/时效与限制 |
 
 每个重要代码修改完成后按仓库要求追加`changelog`简记；不覆盖当前已有尾部。文档记录机制和验收结果，不复制所有运行日志。正式交付应附代码差异、离线检查结果、真实请求计数和一份验收报告；本轮设计文档不代替这些实施交付。
@@ -357,7 +353,7 @@ IVA上游回调前约13秒在本轮来源不变的范围内不能承诺改善。
 - 完整返回矩阵、近同时相反方向、NO_TRADE先到、单支无效/失败、截止线、同Case重入。用可控Future阻塞败支时，赢家仍已持久化，route Effect还在收尾。
 - 赢家提交不等另一支stage存在完整result；后到不覆盖；ACK/普通清理不会杀未结束支或释放Sol；Operations来自A、使用主阶段赢家并只运行一次。
 - 一个必要恢复检查：在赢家提交后重启恢复原effect，取回原Job/paid receipt、保留已生效结果、完成另一支，不重复模型任务/意图。复用原租约机制，不新增恢复协议。
-- 原生FULL短路径与原BODY结果/发布去重一致，正文未完成走旧路径；模拟A绑定慢不挡B、B准备慢不挡A。
+- 原生全文沿用现有BODY与发布去重；模拟A绑定慢不挡B、B准备慢不挡A。
 
 质量与时间控制用确定性替身测试，不付费穷举边缘组合。普通回归仅运行影响到的Runtime/Worker/Live/SDK组，不跑会消费真实API的标记测试。
 
@@ -407,9 +403,9 @@ IVA上游回调前约13秒在本轮来源不变的范围内不能承诺改善。
 
 开发在独立checkout进行；若基于当前main创建分支，使用`codex/`前缀并保留用户所有已有工作。先完成S1–S6的零模型验证和Native配对构建，再进行预算内隔离真实测试。不得在生产宿主编译Rust、抢占生产资源，或为了验证空闲位重启生产Worker。
 
-本轮不修改生产env、来源定义/绑定、W4豁免表、全局dual_consensus开关、执行配置或账户预算；不启动生产影子流，不将候选代码部署为生产。生产保持默认关闭时不创建两个Fast READY，也不自动迁移普通Root/库存。
+本轮按用户修订授权，可以通过现有发布Owner部署并启用Fast影子流。只修改必要角色的代码/Native及Fast专属准入env；来源定义/绑定、全局W4豁免、dual_consensus、账户预算和真实执行配置沿用原机制。默认关闭时不创建Fast READY；启用后保持普通6与Fast1+1。
 
-后续若另行推进执行接入，才处理真实Delivery唤醒、Executor门禁/发单、截止线最终检查及Broker回执；需要单独记录`intent_commit→execution_admit→order_send→broker_ack`。这不属于本方案第一阶段实施，也不借本次方案自动获得发布/交易权限。
+后续另行推进执行接入时，再处理真实Delivery唤醒、Executor门禁/发单、最终截止检查及Broker回执。当前发布授权仅限影子能力，Fast输出不得进入真实执行链路。
 
 最终应交付：实现代码与必要Native补丁、针对性回归结果、≤15次真实请求的计数及原有回执索引、隔离验收报告、changelog简记。无需新的运营控制台、长期原始SSE档案、独立调度器或额外恢复服务。
 
@@ -424,7 +420,7 @@ IVA上游回调前约13秒在本轮来源不变的范围内不能承诺改善。
 - 业务截止线不充当Worker取消deadline；两支完整运行，后到不改判。
 - 非模型提速来自少步骤、少重复和少交接；普通路径未通过降优先级付费。
 - 真实请求含Root/续轮/重试总计≤15；没有把小样本变成长尾或下单SLA证明。
-- 全部输出限隔离库；本轮设计不实施、不上线、不接执行。
+- 本轮按修订方案实施并可发布；Fast只写影子输出，真实执行接入另行推进。
 
 ## 2026-12-10 开发前修订（优先于上文旧建议）
 
@@ -436,3 +432,5 @@ IVA上游回调前约13秒在本轮来源不变的范围内不能承诺改善。
 - 普通6+专属1+1，检查物理Capsule、补货及现有资源上限，不放宽全局限制。
 - 非模型callback→影子意图目标P50≤1s、P95≤2s；原生正文就绪→实际请求亚秒；额外并行启动趋近零。保留原100ms与普通性能目标，均不是业务门禁。
 - 本轮允许开发、回归、发布和≤15次真实上游请求测试；Fast结果只能写独立影子namespace，严禁进入trade_intents/Delivery/Executor；普通执行不变。
+
+2026-12-10 实测兼容性补充：SDK每回合Fast请求使用Native 0.172模型目录的标准ID `priority`；业务Profile仍为 `fast`，默认回合及Operations仍为 `default`。已有Native假端点已实际验证wire请求携带priority。历史质量样本使用原有冻结回放规则、关闭实时Web，实时Web能力另以独立探针验证，避免截点后信息污染。

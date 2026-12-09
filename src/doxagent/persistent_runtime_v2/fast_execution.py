@@ -70,7 +70,7 @@ class FastW3Execution:
                                 'SELECT * FROM runtime_v2_w3_threads WHERE record_id=?',
                                 (template['record_id'],)).fetchone())
                     template = await self._call(read_template)
-                    if template['status'] == 'FAILED':
+                    if template['status'] == 'FAILED' and not template.get('lease_until'):
                         raise W3Error('fast_root_failed', 'Existing Root initialization failed')
                     if template.get('lease_until') and template['lease_until'] <= self.journal.clock().isoformat():
                         template, acquired = await self._call(self.registry.template, case.ticker, key, compatibility)

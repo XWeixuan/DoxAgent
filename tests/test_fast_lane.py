@@ -337,8 +337,9 @@ async def test_fast_provider_failure_cannot_pause_the_other_or_ordinary_workflow
 @pytest.mark.parametrize('branch',['A','B'])
 def test_full_mode_does_not_prepare_fast_roots(tmp_path,branch):
     from dataclasses import replace
-    from doxagent.running_mode import RunningMode
+
     from doxagent.persistent_runtime_v2.w3_execution import W3Execution
+    from doxagent.running_mode import RunningMode
     from tests.test_lightweight_runtime import light_runtime
     service,journal,clock=light_runtime(tmp_path)
     original=service.input_snapshot_loader
@@ -348,3 +349,14 @@ def test_full_mode_does_not_prepare_fast_roots(tmp_path,branch):
         assert not service._w3_agent.calls
     finally:
         service.close()
+
+
+def test_deepseek_tool_projection_keeps_following_business_sections():
+    from types import SimpleNamespace
+
+    from doxagent.persistent_runtime_v2.fast_lane import branch_case
+    case=SimpleNamespace(frozen_inputs={'w3_assets':{'w3/trade.md':
+        'business before\n## 工具操作约定\nResearch MCP command\n# Later business\nkeep this as-of rule\n'}})
+    projected=branch_case(case,'B').frozen_inputs['w3_assets']['w3/trade.md']
+    assert 'business before' in projected and 'keep this as-of rule' in projected
+    assert 'Research MCP command' not in projected

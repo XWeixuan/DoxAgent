@@ -46,10 +46,8 @@ def default_new():
                '未调用W1。Surprise及交易时效由W3独立判断。')
 
 
-TICKERS = 'CGEM,GPCR,PRAX,RGNX,XENE,ABSI,IVA,KOD'
-
-
 def branch_case(case, label, provider=None):
+    import re
     from copy import deepcopy
     result = deepcopy(case)
     profile = (dict(model='gpt-6.2-sol', effort='high', provider=provider,
@@ -63,7 +61,7 @@ def branch_case(case, label, provider=None):
     if label == 'B':
         assets = result.frozen_inputs['w3_assets']
         if 'w3/trade.md' in assets:
-            assets['w3/trade.md'] = assets['w3/trade.md'].split('## 工具操作约定')[0].replace(
+            assets['w3/trade.md'] = re.sub(r'(?ms)^## 工具操作约定[^\n]*\n.*?(?=^#{1,2}\s|\Z)', '', assets['w3/trade.md']).replace(
                 '需要追加研究时，优先使用 Web Search；确需特定内部基线且已知定位时，可以直接定向读取 D1/D2。',
                 '需要追加研究时，使用本轮实际开放的 Web Search。') + (
                 '\n本分支仅开放Web Search和当前内联消息及背景。'

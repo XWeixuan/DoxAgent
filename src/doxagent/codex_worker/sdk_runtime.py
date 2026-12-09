@@ -504,7 +504,9 @@ class OpenAICodexRuntime:
                 # actual speed to each newly started turn independently.
                 # fast_mode enables that resident capability; default turns
                 # stay standard-speed, including ordinary lightweight Sol.
-                turn_service_tier = tier
+                # 0.172 per-turn overrides are catalog IDs; legacy 'fast' is
+                # filtered out by ModelInfo.service_tier_for_request (priority is canonical).
+                turn_service_tier = 'priority' if tier == 'fast' else tier
                 sdk_config["service_tier"] = "default"
                 sdk_config["features.fast_mode"] = True
             else:
@@ -787,7 +789,7 @@ class OpenAICodexRuntime:
                 'model_providers.dox_openrouter_fast.capabilities.remote_compaction': 'unsupported',
                 'mcp_servers.w3_research.url': self._settings.w3_research_mcp_url,
                 'mcp_servers.w3_research.enabled': False,
-                'web_search': 'live',
+                'web_search': request.web_search_mode or 'live',
             })
         shared_w3_turn = request.w3_entry_version == "w3-entry-v6" and execution_model in {"gpt-6-luna", "gpt-6.2-sol"}
         scope = (

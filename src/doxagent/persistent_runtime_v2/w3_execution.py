@@ -92,6 +92,8 @@ class W3Execution:
                 return
         else:
             snapshot = self.service.input_snapshot_loader(ticker)
+            if fast_branch and str(snapshot.running_mode) != 'LIGHTWEIGHT':
+                return
             pin = RuntimeVersionPin(
                 running_mode=snapshot.running_mode,
                 event_library_root=snapshot.event_library_root,
