@@ -33,8 +33,8 @@ def configure(bus, tickers=None):
                         actor=UpdateActor.USER,
                         reason="User changed press sources to Massive Distribution",
                     )
-        from doxagent.message_bus_v2.monitoring_terms import MonitoringTermsService
         from doxagent.message_bus_v2.massive_relevance import massive_configured
+        from doxagent.message_bus_v2.monitoring_terms import MonitoringTermsService
 
         waiting = []
         for ticker in tickers:

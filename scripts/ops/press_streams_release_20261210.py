@@ -1,6 +1,7 @@
 """Overlay shared press-stream code onto accepted role images, retain canonical Owner."""
 
 import hashlib
+import sys
 from pathlib import Path
 
 import dynamic_ownership_release as release
@@ -39,5 +40,11 @@ if __name__ == "__main__":
         "src/doxagent/content_enrichment/native.py",
         "src/doxagent/content_enrichment/extractor.py",
     ]
+    if "--collector-only" in sys.argv:
+        sys.argv.remove("--collector-only")
+        release.ROLES = ["v2-message-collector"]
+        release.FILES_BY_ROLE = {
+            "v2-message-collector": ["src/doxagent/message_bus_v2/press_streams.py"]
+        }
     release.main()
     assert hashlib.sha256(OWNER.read_bytes()).hexdigest() == SHA

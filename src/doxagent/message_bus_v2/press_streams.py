@@ -101,6 +101,7 @@ def synoptic_message(post):
         },
         metadata={
             "provider": "synoptic",
+            "language": "en",
             "company_name": fields.get("companyName"),
             "synoptic_created_at": post["createdAt"],
             "preview_delay_seconds": 10,
