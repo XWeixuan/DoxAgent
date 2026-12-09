@@ -532,13 +532,6 @@ class AcquisitionStore:
                     "JOIN collector_plan p USING(plan_id) WHERE w.work_id=?",
                     (work,),
                 ).fetchone()
-            if source.source_id in {'financial_times_massive','sec_edgar','fiercebiotech_biotech'}:
-                import logging
-                key=(source.source_id,unit,bool(row),bool(row and row['generation']==generation))
-                seen=getattr(self,'_finish_probe',set())
-                if key not in seen:
-                    logging.getLogger(__name__).warning('source_finish_probe source=%s unit=%s row=%s generation_match=%s members=%s',*key,len(self._members))
-                    seen.add(key);self._finish_probe=seen
             if not row or row["generation"] != generation:
                 # Captured messages remain valid input, but stale progress cannot overwrite a new plan.
                 if capture_payloads:
@@ -638,14 +631,14 @@ class AcquisitionStore:
         import copy
         import time
         for _ in range(4):
-            if not self._writer.acquire(blocking=False):return
+            if not self._writer.acquire(timeout=0.1):return
             try:
                 hours={key:tuple(value) for key,value in list(self._hours.items())[:128]}
                 observations=copy.deepcopy(dict(list(self._observations.items())[:128]))
             finally:self._writer.release()
             if not hours and not observations:return
             encoded=[(canonical_json(value),key) for key,value in observations.items()]
-            if not self._writer.acquire(blocking=False):return
+            if not self._writer.acquire(timeout=0.1):return
             try:
                 with self.connect(write=True) as db:
                     db.executemany('UPDATE collector_work SET health_json=? WHERE work_id=?',encoded)

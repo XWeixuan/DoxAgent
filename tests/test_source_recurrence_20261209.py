@@ -60,3 +60,31 @@ async def test_curl_post_send_no_response_two_timeouts_retire_but_short_cancel_d
     with pytest.raises(TimeoutError):await session._request_once(method='GET',url='https://example.org/',timeout=8)
    assert session.broken is expected
  finally:await session.close()
+
+@pytest.mark.asyncio
+async def test_store_waiters_do_not_consume_dns_executor_threads():
+ from concurrent.futures import ThreadPoolExecutor
+ import threading
+ from doxagent.message_bus_v2.collection_plane.worker import Collector
+ loop=asyncio.get_running_loop();pool=ThreadPoolExecutor(max_workers=2);previous=loop._default_executor;loop.set_default_executor(pool)
+ owner=object.__new__(Collector);owner._store_admission=asyncio.Semaphore(1);entered=threading.Event();release=threading.Event()
+ def slow():entered.set();release.wait(3)
+ jobs=[asyncio.create_task(owner.persist(slow))for _ in range(8)]
+ try:
+  while not entered.is_set():await asyncio.sleep(.001)
+  assert await asyncio.wait_for(asyncio.to_thread(lambda:'DNS can run'),.25)=='DNS can run'
+ finally:
+  release.set();await asyncio.gather(*jobs);loop._default_executor=previous;pool.shutdown(wait=True)
+
+@pytest.mark.asyncio
+async def test_persistence_cancellation_keeps_admission_until_thread_finishes():
+ import threading
+ from doxagent.message_bus_v2.collection_plane.worker import Collector
+ owner=object.__new__(Collector);owner._store_admission=asyncio.Semaphore(1);entered=threading.Event();release=threading.Event()
+ def commit():entered.set();release.wait(2)
+ task=asyncio.create_task(owner.persist(commit))
+ while not entered.is_set():await asyncio.sleep(.001)
+ task.cancel();await asyncio.sleep(.01);assert owner._store_admission.locked()
+ release.set()
+ with pytest.raises(asyncio.CancelledError):await task
+ assert not owner._store_admission.locked()
