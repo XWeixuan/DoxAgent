@@ -378,6 +378,7 @@ class PublisherSession(AsyncSession):
         token = _LEASE.set(lease)
         started = time.monotonic()
         body = None
+        response_received = False
         if not kwargs.get("stream") and not kwargs.get("content_callback"):
             body = bytearray()
 
@@ -390,6 +391,7 @@ class PublisherSession(AsyncSession):
             kwargs["content_callback"] = receive
         try:
             response = await super()._request_once(**kwargs)
+            response_received = True
             if body is not None:
                 response.content = bytes(body)
             response.bus_request_event = lease["event"]
@@ -404,11 +406,14 @@ class PublisherSession(AsyncSession):
         finally:
             timeout = kwargs.get("timeout", 8)
             timeout = float(timeout) if isinstance(timeout, (int, float)) else 8
-            if not lease["sent_at"] and time.monotonic() - started >= 0.9 * timeout:
+            # A reused connection can accept a send yet never return headers.
+            # Two exhausted execution budgets without a response retire this
+            # publisher generation; parser failures and short cancels do not.
+            if not response_received and time.monotonic() - started >= 0.9 * timeout:
                 self._silent_timeouts = getattr(self, "_silent_timeouts", 0) + 1
                 if not lease.get("curl") or self._silent_timeouts >= 2:
                     self.broken = True
-            elif lease["sent_at"]:
+            elif response_received:
                 self._silent_timeouts = 0
             # set_curl_options is outside upstream's finally. Streams retain
             # their own callback lifetime; non-stream setup errors need us here.

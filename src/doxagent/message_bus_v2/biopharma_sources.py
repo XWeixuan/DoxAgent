@@ -77,7 +77,7 @@ CATALOG = (
         ("https://www.fiercebiotech.com/biotech", "https://www.fiercehealthcare.com/telehealth",
          "https://www.fiercebiotech.com/medtech", "https://www.fiercehealthcare.com/ai-and-machine-learning"),
         TICKERS,
-        route="direct",
+        route="sg-standard-1",
         parser="bio_fierce",
     ),
     BiopharmaSource(
@@ -237,7 +237,7 @@ def listing_recipes():
                     u,
                     url,
                     parser,
-                    "direct" if parser in {"hims_fierce", "nh_fierce"} else s.route,
+                    s.route,
                     s.transport,
                     method=method,
                     fresh_query=s.source_id == 'fda_release' and i in {0,1,3},

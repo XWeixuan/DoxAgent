@@ -317,11 +317,11 @@ def test_portfolio_survives_initialization_defaults_without_starting_tickers(tmp
         bus.update_source(sid, {"delivery_mode": "production"}, actor=UpdateActor.SYSTEM)
     first = configure(bus)
     assert {t: r["binding_count"] for t, r in first.items()} == {
-        "XENE": 18,
-        "RGNX": 18,
-        "PRAX": 17,
-        "CGEM": 19,
-        "SMMT": 20,
+        "XENE": 15,
+        "RGNX": 15,
+        "PRAX": 14,
+        "CGEM": 16,
+        "SMMT": 17,
     }
     for ticker in TICKERS:
         bus.materialize_default_bindings(ticker)

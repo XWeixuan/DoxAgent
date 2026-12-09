@@ -45,6 +45,12 @@ def parse_listing(recipe, spec, raw, now):
     p = recipe.parser
     if p == "md_fr":
         data = json.loads(raw)
+        # Official midnight-to-opening response explicitly omits results.
+        # Accept only the documented empty/unavailable state, not arbitrary JSON.
+        if (data.get("count") == 0 and "results" not in data
+                and isinstance(data.get("meta"), dict)
+                and data["meta"].get("pil_unavailability_message")):
+            return []
         if not isinstance(data.get("results"), list) or "count" not in data:
             raise ValueError("federal_register_public_inspection_contract_changed")
         # Exact agencies, NOT every child agency of DOT (e.g. FAA).
