@@ -114,10 +114,12 @@ def initial_sources() -> list[SourceDefinition]:
         "ticker_pages": {"type": "object", "additionalProperties": {"type": "string"}},
         "exchange": {"type": "string", "enum": ["NASDAQ", "NYSE", "AMEX"]},
     }
+    from .press_streams import initial_sources as press_sources
     from .x_official import initial_source as x_source
     from .polling_cadence import RETIRED_SOURCES, source_defaults
     sources = [
         x_source(),
+        *press_sources(),
         initial_sec_source(),
         *defense_sources(),
         *technology_sources(),

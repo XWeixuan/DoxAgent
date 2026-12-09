@@ -184,14 +184,20 @@ class SharedContentExtractor:
             thelec_public = (record.source_id == 'thelec_semiconductors_rss'
                 and urlparse(record.fetch_url or '').hostname in {'thelec.kr','www.thelec.kr'})
             if ((record.source_id and record.source_id.endswith("_massive")
-                    and record.source_id != "bloomberg_massive" or thelec_public)
+                    and record.source_id != "bloomberg_massive" or record.source_id == "synoptic_prnewswire" or thelec_public)
                     and self._pipeline is not None):
-                if (record.source_id in {'businesswire_massive','prnewswire_massive','tmx_newsfile_massive'}
+                if (record.source_id in {'businesswire_massive','prnewswire_massive','tmx_newsfile_massive','synoptic_prnewswire'}
                         and version == 'body_v2.2' and self._pipeline_enabled
                         and self._managed_pipeline is not None
                         and urlparse(record.fetch_url or '').hostname not in self._disabled_hosts):
                     # These restored publisher policies own their HTTP/browser
                     # cascade. Other working wires retain their public routes.
+                    if record.source_id == "synoptic_prnewswire":
+                        from dataclasses import replace
+                        # Same publisher, reuse its existing governed access policy.
+                        result = await self._managed_pipeline.extract(replace(record, source_id="prnewswire_massive"))
+                        return replace(result, record=record, diagnostics={**result.diagnostics,
+                            "reused_source_policy": "prnewswire_massive"})
                     return await self._managed_pipeline.extract(record)
                 # These public sources use the same body/quality pipeline,
                 # without borrowing browser identities from existing subscriptions.

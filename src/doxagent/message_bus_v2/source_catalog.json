@@ -4215,6 +4215,46 @@
         "L1-01",
         "L1-03"
       ]
+    },
+    "ibkr_broadtape_press": {
+      "description": "NEWS DJ:N_PRL / 86710292，mdoff,292长连接；复用既有新闻socket与reqNewsArticle正文，不改变按ticker新闻订阅。",
+      "entry_points": [
+        "ibkr://DJ:N_PRL"
+      ],
+      "listing": {
+        "primary": [
+          "API"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "API"
+        ],
+        "fallback": []
+      },
+      "applicability": "GLOBAL",
+      "sector_ids": []
+    },
+    "synoptic_prnewswire": {
+      "description": "免费WebSocket Preview推送，15分钟正常重连；最近30条REST补漏，不承诺全历史恢复。正文不足时沿用PR Newswire正文链路。",
+      "entry_points": [
+        "https://api.synoptic.com/v1/streams/01M59VCCSSSPX869ABKCDDNW1Z/preview"
+      ],
+      "listing": {
+        "primary": [
+          "API"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "GLOBAL",
+      "sector_ids": []
     }
   }
 }

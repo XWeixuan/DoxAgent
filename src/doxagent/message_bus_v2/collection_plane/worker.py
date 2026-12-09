@@ -180,7 +180,7 @@ class Collector:
                 continue
             if not b.polling.active_at(now):
                 continue
-            if s.source_id == "x_official_posts":
+            if s.source_id in {"x_official_posts", "ibkr_broadtape_press", "synoptic_prnewswire"}:
                 continue  # Dedicated shared long connection, never a polling work unit.
             if s.source_id == "corporate_ir_press_releases":
                 from ..corporate_ir.schema import endpoints
@@ -428,6 +428,8 @@ class Collector:
         maintenance = asyncio.create_task(self._maintenance_loop())
         from ..x_official import OfficialStream
         stream = asyncio.create_task(OfficialStream(self).run(stop))
+        from ..press_streams import BroadTapeStream, SynopticStream
+        press_streams = [asyncio.create_task(cls(self).run(stop)) for cls in (BroadTapeStream, SynopticStream)]
 
         try:
             while not stop.is_set():
@@ -464,9 +466,11 @@ class Collector:
             refresh.cancel()
             maintenance.cancel()
             stream.cancel()
+            for task in press_streams:
+                task.cancel()
             for t in self.inflight.values():
                 t.cancel()
-            await asyncio.gather(refresh, maintenance, stream, *self.inflight.values(), return_exceptions=True)
+            await asyncio.gather(refresh, maintenance, stream, *press_streams, *self.inflight.values(), return_exceptions=True)
             if isinstance(self.config_loader, ConfigurationLoader):
                 await asyncio.get_running_loop().run_in_executor(self._configuration_reader, self.config_loader.close)
             self._configuration_reader.shutdown(wait=True)

@@ -647,6 +647,12 @@ class MessageBusV2Service:
                 legacy_default_profile=True,
             )
         self._ensure_sec_bindings(normalized)
+        from .press_streams import IDS
+        for sid in IDS:
+            if self.repository.get_source(sid) and self.repository.get_binding(
+                    f"{normalized}:{sid}", include_tombstoned=True) is None:
+                self.configure_binding(ticker=normalized, source_id=sid, actor=actor,
+                    reason="shared press-release stream default for all tickers")
         return profile
 
     def set_ticker_status(
