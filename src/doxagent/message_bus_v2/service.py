@@ -635,11 +635,19 @@ class MessageBusV2Service:
             ):
                 continue
             source = self.require_source(entry.source_id)
+            press_enabled = {}
+            if entry.source_id in {"ibkr_broadtape_press", "synoptic_prnewswire"}:
+                from .massive_relevance import massive_configured
+                from .monitoring_terms import MonitoringTermsService
+                found = MonitoringTermsService(self.repository).get(normalized)
+                press_enabled = {"enabled": self.repository.get_ticker_state(normalized) is None
+                    or massive_configured(found[1] if found else None, "en")}
             self.configure_binding(
+                **press_enabled,
                 ticker=normalized,
                 source_id=entry.source_id,
                 source_parameters=entry.source_parameters,
-                polling=entry.polling.model_dump(),
+                polling={**entry.polling.model_dump(), **press_enabled},
                 streaming=entry.streaming.model_dump(),
                 actor=actor,
                 reason=f"materialized from {profile.profile_id}@{profile.version}",
@@ -651,8 +659,12 @@ class MessageBusV2Service:
         for sid in IDS:
             if self.repository.get_source(sid) and self.repository.get_binding(
                     f"{normalized}:{sid}", include_tombstoned=True) is None:
-                self.configure_binding(ticker=normalized, source_id=sid, actor=actor,
-                    reason="shared press-release stream default for all tickers")
+                from .massive_relevance import massive_configured
+                from .monitoring_terms import MonitoringTermsService
+                found = MonitoringTermsService(self.repository).get(normalized)
+                ready = self.repository.get_ticker_state(normalized) is None or massive_configured(found[1] if found else None, "en")
+                self.configure_binding(ticker=normalized, source_id=sid, actor=actor, enabled=ready,
+                    polling={"enabled": ready}, reason="shared Massive press-release stream default for all tickers")
         return profile
 
     def set_ticker_status(

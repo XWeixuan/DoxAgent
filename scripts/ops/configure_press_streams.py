@@ -16,35 +16,56 @@ def configure(bus, tickers=None):
         for source in initial_sources():
             if repo.get_source(source.source_id) is None:
                 bus.register_source(source)
-            elif not repo.get_source(source.source_id).enabled:
-                bus.update_source(
-                    source.source_id,
-                    {"enabled": True},
-                    actor=UpdateActor.USER,
-                    reason="Enable requested press stream",
-                )
+            else:
+                current = repo.get_source(source.source_id)
+                desired = {
+                    "enabled": True,
+                    "acquisition_mode": source.acquisition_mode.value,
+                    "distribution_policy": source.distribution_policy.model_dump(mode="json"),
+                }
+                patch = {
+                    k: v for k, v in desired.items() if current.model_dump(mode="json")[k] != v
+                }
+                if patch:
+                    bus.update_source(
+                        source.source_id,
+                        patch,
+                        actor=UpdateActor.USER,
+                        reason="User changed press sources to Massive Distribution",
+                    )
+        from doxagent.message_bus_v2.monitoring_terms import MonitoringTermsService
+        from doxagent.message_bus_v2.massive_relevance import massive_configured
+
+        waiting = []
         for ticker in tickers:
+            terms = MonitoringTermsService(repo).get(ticker)
+            ready = massive_configured(terms[1] if terms else None, "en")
+            preparing = repo.get_ticker_state(ticker) is None
+            enabled = ready or preparing
+            if not ready:
+                waiting.append(ticker)
             for sid in IDS:
                 b = repo.get_binding(ticker + ":" + sid)
                 if b is None:
                     bus.configure_binding(
                         ticker=ticker,
                         source_id=sid,
-                        enabled=True,
-                        actor=UpdateActor.USER,
-                        reason="User requested global press-release streams",
+                        enabled=enabled,
+                        polling={"enabled": enabled},
+                        actor=UpdateActor.SYSTEM,
+                        reason="User requested shared Massive press-release streams",
                     )
-                elif not b.enabled or not b.polling.enabled:
+                elif b.enabled != enabled or b.polling.enabled != enabled:
                     bus.update_binding(
                         b.binding_id,
                         {
-                            "enabled": True,
-                            "polling": b.polling.model_copy(update={"enabled": True}).model_dump(
+                            "enabled": enabled,
+                            "polling": b.polling.model_copy(update={"enabled": enabled}).model_dump(
                                 mode="json"
                             ),
                         },
                         actor=UpdateActor.USER,
-                        reason="Enable requested global press stream",
+                        reason="Massive rules readiness for press streams",
                     )
         profile = repo.get_default_profile()
         missing = IDS - {e.source_id for e in profile.entries}
@@ -60,7 +81,12 @@ def configure(bus, tickers=None):
                 )
             )
         assert before == {t.ticker: t for t in repo.list_ticker_states()}
-    return {"tickers": tickers, "sources": sorted(IDS), "binding_count": len(tickers) * 2}
+    return {
+        "tickers": tickers,
+        "sources": sorted(IDS),
+        "binding_count": len(tickers) * 2,
+        "waiting_for_massive_terms": waiting,
+    }
 
 
 if __name__ == "__main__":

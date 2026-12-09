@@ -36,12 +36,12 @@ def initial_sources():
             source_id=sid,
             display_name=name,
             kind=SourceKind.API,
-            acquisition_mode=AcquisitionMode.BY_DISTRIBUTION,
+            acquisition_mode=AcquisitionMode.MASSIVE_DISTRIBUTION,
             content_language="en",
             adapter_ref="builtin:press_stream@1",
             entry_url=url,
             scheduler_group=sid,
-            distribution_policy=DistributionPolicy(jev_enabled=True, require_complete_body=True),
+            distribution_policy=DistributionPolicy(jev_enabled=False, require_complete_body=True),
         )
         for sid, name, url in [
             (IBKR, "IBKR / BroadTape Press Releases", "ibkr://DJ:N_PRL"),

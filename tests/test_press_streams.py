@@ -154,9 +154,9 @@ def test_global_binding_configuration_idempotent_without_lifecycle_or_term_mutat
 
     repo, bus = _bus(tmp_path / "bus.db")
     before = repo.list_ticker_states()
-    first = configure(bus)
+    first = configure(bus, ["AUR"])
     saved = [b.model_dump(mode="json") for b in repo.list_bindings()]
-    configure(bus)
+    configure(bus, ["AUR"])
     assert saved == [b.model_dump(mode="json") for b in repo.list_bindings()]
     assert before == repo.list_ticker_states()
     for t in first["tickers"]:
@@ -190,6 +190,7 @@ async def test_synoptic_reuses_governed_prn_policy_without_changing_source_ident
 
     extractor = object.__new__(SharedContentExtractor)
     import asyncio
+
     extractor.start = AsyncMock()
     extractor._session = object()
     extractor._semaphore = asyncio.Semaphore(1)
@@ -235,3 +236,45 @@ def test_stream_health_reports_connection_not_fake_poll_latency(monkeypatch):
     state = obs.binding_states(["AUR"])["AUR:" + SYNOPTIC]
     assert state["status"] == "succeeded" and state["last_latency_ms"] is None
     assert state["observation_basis"] == "PUSH_CONNECTION"
+
+
+def test_massive_mode_uses_only_massive_rules_and_defers_running_missing_terms(tmp_path):
+    from doxagent.message_bus_v2.schema import AcquisitionMode, TickerMonitoringState
+    from doxagent.message_bus_v2.massive_relevance import uses_massive_rules
+    from scripts.ops.configure_press_streams import configure
+    from tests.fixtures.message_bus_v2 import _bus
+
+    repo, bus = _bus(tmp_path / "bus.db")
+    repo.save_ticker_state(TickerMonitoringState(ticker="MU", profile_version=1))
+    result = configure(bus, ["MU"])
+    assert result["waiting_for_massive_terms"] == ["MU"]
+    for sid in (IBKR, SYNOPTIC):
+        source = repo.get_source(sid)
+        assert source.acquisition_mode is AcquisitionMode.MASSIVE_DISTRIBUTION
+        assert uses_massive_rules(source) and not source.distribution_policy.jev_enabled
+        assert not repo.get_binding("MU:" + sid).enabled
+
+
+def test_provisional_distribution_source_is_migrated_to_massive(tmp_path):
+    from doxagent.message_bus_v2.schema import AcquisitionMode, UpdateActor
+    from scripts.ops.configure_press_streams import configure
+    from tests.fixtures.message_bus_v2 import _bus
+
+    repo, bus = _bus(tmp_path / "bus.db")
+    bus.update_source(IBKR, {"acquisition_mode": "by_distribution"}, actor=UpdateActor.USER)
+    configure(bus, ["AUR"])
+    assert repo.get_source(IBKR).acquisition_mode is AcquisitionMode.MASSIVE_DISTRIBUTION
+    before = repo.get_binding("AUR:" + IBKR).version
+    configure(bus, ["AUR"])
+    assert repo.get_binding("AUR:" + IBKR).version == before
+
+
+def test_future_ticker_defaults_preconfigure_massive_without_starting_monitoring(tmp_path):
+    from doxagent.message_bus_v2.schema import UpdateActor
+    from tests.fixtures.message_bus_v2 import _bus
+
+    repo, bus = _bus(tmp_path / "bus.db")
+    bus.materialize_default_bindings("NEW", actor=UpdateActor.SYSTEM)
+    assert repo.get_ticker_state("NEW") is None
+    for sid in (IBKR, SYNOPTIC):
+        assert repo.get_binding("NEW:" + sid) is not None

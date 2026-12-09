@@ -2,7 +2,7 @@
 
 ## 实现
 
-两个独立外部源，均By Distribution、GLOBAL。复用Collector长连接、既有capture_stream和CaptureBridge，不创建独立处理服务/队列/数据库；所有消息进入现有统一监测词、正文与去重链路。保留并兼容IBKR by-ticker。
+两个独立外部源，均Massive Distribution、GLOBAL。复用Collector长连接、既有capture_stream和CaptureBridge，不创建独立处理服务/队列/数据库；所有消息进入现有Massive专用正则、正文与去重链路；不走decision model/Jev。保留并兼容IBKR by-ticker。
 
 - `ibkr_broadtape_press`：复用AdapterRegistry的IbkrNewsAdapter和同一gateway/socket，NEWS合约DJ:N_PRL，conId86710292，exchange DJ，generic ticks `mdoff,292`。BroadTape是独立订阅键，不影响股票合约；用原reqNewsArticle、共享下载缓存和DJ provider article identity。BroadTape正文并发限制2，原共享正文槽维持原值。未获得正文的回调保留并重试；其余消息独立推进。
 - `synoptic_prnewswire`：免费WebSocket入口，固定stream ID。每870秒正常重连；连接建立后立即REST Preview，12秒后再作一次重叠补漏，覆盖免费10秒延迟带来的可见性窗口。最多只缓存4096个已提交指纹，持久化去重仍由现有captured inputs和Bus承担。REST失败不终止正常WebSocket。
@@ -22,6 +22,6 @@ Synoptic createdAt是平台入库时间，不能当作PR Newswire官方发布时
 
 免费Synoptic REST返回items及delaySeconds10；WebSocket返回ack/sub_ack/keep-alive及真实stream.post.created。新样本createdAt→收到约9–10秒，这是平台投递延迟，不是官方发布延迟。一次长连接实测持续809秒后以1006关闭（不能认定为正常15分钟到期），期间收到真实推送；关闭后REST Preview可读，最新30条中与现场推送重叠18条。实现对异常断线与870秒主动重连使用相同恢复逻辑。最终生产回执后续追加。
 
-75项相关回归通过；14项定向测试覆盖字段、正文截断、跨源缓存、REST/WS重放、持久提交失败、NEWS和STK合约并存、DJ共享身份、默认绑定幂等及870秒重连。
+需求变更前75项相关回归通过；Massive变更后定向测试覆盖字段、正文截断、跨源缓存、REST/WS重放、持久提交失败、NEWS和STK合约并存、DJ共享身份、默认绑定幂等及870秒重连。
 
 官方依据：[Synoptic REST Preview](https://docs.synoptic.com/s/rest/api-reference.md)、[Synoptic WebSocket](https://docs.synoptic.com/s/websocket/subscribe-to-posts)。不将HTTP执行耗时或连接成功等同于消息完整度/实际发现时效。

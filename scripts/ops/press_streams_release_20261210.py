@@ -9,6 +9,8 @@ OWNER = Path("/var/lib/doxagent/releases/storage_release.py")
 SHA = "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb"
 COMMON = [
     "press_streams.py",
+    "adapters.py",
+    "x_official.py",
     "ibkr_news.py",
     "ibkr_identity.py",
     "manifests.py",
@@ -25,7 +27,7 @@ if __name__ == "__main__":
     release.ROLES = ["v2-api", "v2-message-collector", "v2-message-bus", "v2-content-enrichment"]
     extra = {
         "v2-api": [],
-        "v2-message-collector": ["adapters.py", "collection_plane/worker.py", "x_official.py"],
+        "v2-message-collector": ["collection_plane/worker.py"],
         "v2-message-bus": [],
         "v2-content-enrichment": [],
     }
