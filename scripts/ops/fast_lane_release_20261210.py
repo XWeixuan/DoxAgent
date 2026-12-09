@@ -100,7 +100,9 @@ def main():
                         content = archive.extractfile(archive.getmembers()[0]).read()
                     target = context / path
                     target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_bytes(content)
+                    # Some accepted overlays contain CRLF Python files. Normalize
+                    # copied candidate sources so the reviewed LF patch can apply.
+                    target.write_bytes(content.replace(b'\r\n', b'\n'))
                 (context / 'change.patch').write_bytes(patch)
                 subprocess.run(['git', 'apply', '--check', 'change.patch'], cwd=context, check=True)
                 subprocess.run(['git', 'apply', 'change.patch'], cwd=context, check=True)
