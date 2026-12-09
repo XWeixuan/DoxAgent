@@ -532,6 +532,13 @@ class AcquisitionStore:
                     "JOIN collector_plan p USING(plan_id) WHERE w.work_id=?",
                     (work,),
                 ).fetchone()
+            if source.source_id in {'financial_times_massive','sec_edgar','fiercebiotech_biotech'}:
+                import logging
+                key=(source.source_id,unit,bool(row),bool(row and row['generation']==generation))
+                seen=getattr(self,'_finish_probe',set())
+                if key not in seen:
+                    logging.getLogger(__name__).warning('source_finish_probe source=%s unit=%s row=%s generation_match=%s members=%s',*key,len(self._members))
+                    seen.add(key);self._finish_probe=seen
             if not row or row["generation"] != generation:
                 # Captured messages remain valid input, but stale progress cannot overwrite a new plan.
                 if capture_payloads:
