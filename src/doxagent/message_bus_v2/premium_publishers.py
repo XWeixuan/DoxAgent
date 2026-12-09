@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 from dataclasses import replace
 from html import escape
 from pathlib import Path
@@ -117,7 +118,7 @@ def parse_feed(sid, raw, now, *, authenticated=False, diagnostics=None):
             sid == "financial_times_massive"
             and parts.scheme == "https"
             and parts.hostname in {"www.ft.com", "ft.com"}
-            and (parts.path.startswith("/reports/") or parts.path.rstrip('/') == '/ft-seasonal-appeal')
+            and (parts.path.startswith("/reports/") or parts.path.rstrip('/') == '/ft-seasonal-appeal' or bool(re.fullmatch(r'/video/[a-fA-F0-9-]{36}', parts.path)))
         ):
             # Observed FT Wealth issue indexes are collections, not article bodies.
             # Keep this visible without making their presence fail every news item.
@@ -125,7 +126,7 @@ def parse_feed(sid, raw, now, *, authenticated=False, diagnostics=None):
                 diagnostics.setdefault("non_article_entries", []).append(
                     {
                         "url": urlunsplit(("https", "www.ft.com", parts.path, "", "")),
-                        "kind": "report_collection" if parts.path.startswith('/reports/') else 'campaign_landing',
+                        "kind": "report_collection" if parts.path.startswith('/reports/') else 'video' if bool(re.fullmatch(r'/video/[a-fA-F0-9-]{36}', parts.path)) else 'campaign_landing',
                     }
                 )
             continue

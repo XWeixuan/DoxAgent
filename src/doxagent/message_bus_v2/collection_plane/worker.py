@@ -100,6 +100,7 @@ class SnapshotGate:
 class Collector:
     def __init__(self, settings, adapters, *, store=None, config_loader=load):
         self.settings, self.adapters = settings, adapters
+        self._store_admission = asyncio.Semaphore(1)
         self._owns_store = store is None
         self.store = store or AcquisitionStore(path_for(settings.message_bus_v2_sqlite_path), keep_wal=True)
         self.config_loader = ConfigurationLoader() if config_loader is load else config_loader
@@ -123,6 +124,13 @@ class Collector:
         p._intake_backlogged = False
         p.repository = SimpleNamespace(list_sources=lambda: list(self.config.sources.values()))
 
+    async def persist(self, operation, *args, **kwargs):
+        # The store already has one writer. Queue its callers as coroutines,
+        # not default-executor threads also needed by HTTPX DNS and SEC pacing.
+        async with self._store_admission:
+            from ..storage_lane import StorageLane
+            return await StorageLane._execute(operation, args, kwargs)
+
     async def refresh(self, *, seeds=False):
         from functools import partial
         try:
@@ -139,7 +147,7 @@ class Collector:
         self._active_config_scope=scope
         self.config = config
         if seeds:
-            self.states = await asyncio.to_thread(self.store.states)
+            self.states = await self.persist(self.store.states)
         p = self.planner
         streaming = getattr(self.adapters, "set_streaming_bindings", None)
         if streaming is not None:
@@ -172,7 +180,7 @@ class Collector:
                 continue
             if not b.polling.active_at(now):
                 continue
-            if s.source_id == "x_official_posts":
+            if s.source_id in {"x_official_posts", "ibkr_broadtape_press", "synoptic_prnewswire"}:
                 continue  # Dedicated shared long connection, never a polling work unit.
             if s.source_id == "corporate_ir_press_releases":
                 from ..corporate_ir.schema import endpoints
@@ -320,19 +328,19 @@ class Collector:
                     "required": options.get('coverage_required', not unit.startswith("TAIL:")),
                 }
                 self.states[(b.binding_id, unit)] = state
-            await asyncio.to_thread(self.store.configure_work, s, targets, unit, generation,
+            await self.persist(self.store.configure_work, s, targets, unit, generation,
                                     self.states, physical_key=key)
         # Reconcile persisted units too: after restart self.desired is empty,
         # while old query hashes can still be marked required in the owner DB.
         expected = {(b.binding_id, unit) for _, targets, unit, _ in desired.values() for b in targets}
         for (binding_id, unit), record in self.states.items():
             if record.get('required', 0) >= 0 and (binding_id, unit) not in expected:
-                await asyncio.to_thread(self.store.disable_unit, binding_id, unit, at=now)
+                await self.persist(self.store.disable_unit, binding_id, unit, at=now)
                 record['required'] = -1
         self.desired = desired
         p._source_demand, p._group_demand = dict(rates), dict(groups)
         p._limiter_demand=dict(limiter_rates)
-        await asyncio.to_thread(
+        await self.persist(
             self.store.meta,
             "configuration",
             {
@@ -414,12 +422,14 @@ class Collector:
             executor.shutdown(wait=False, cancel_futures=True)
 
     async def run(self, stop):
-        await asyncio.to_thread(self.store.recover_previous_owner)
+        await self.persist(self.store.recover_previous_owner)
         await self.refresh(seeds=True)
         refresh = asyncio.create_task(self._refresh_loop())
         maintenance = asyncio.create_task(self._maintenance_loop())
         from ..x_official import OfficialStream
         stream = asyncio.create_task(OfficialStream(self).run(stop))
+        from ..press_streams import BroadTapeStream, SynopticStream
+        press_streams = [asyncio.create_task(cls(self).run(stop)) for cls in (BroadTapeStream, SynopticStream)]
 
         try:
             while not stop.is_set():
@@ -456,9 +466,11 @@ class Collector:
             refresh.cancel()
             maintenance.cancel()
             stream.cancel()
+            for task in press_streams:
+                task.cancel()
             for t in self.inflight.values():
                 t.cancel()
-            await asyncio.gather(refresh, maintenance, stream, *self.inflight.values(), return_exceptions=True)
+            await asyncio.gather(refresh, maintenance, stream, *press_streams, *self.inflight.values(), return_exceptions=True)
             if isinstance(self.config_loader, ConfigurationLoader):
                 await asyncio.get_running_loop().run_in_executor(self._configuration_reader, self.config_loader.close)
             self._configuration_reader.shutdown(wait=True)
@@ -525,7 +537,7 @@ class Collector:
                 if observed_at
                 else utc_now().isoformat()
             )
-            messages = await asyncio.to_thread(
+            messages = await self.persist(
                 self.store.normalize_unknown, source.source_id, messages, observed
             )
             self.add_payload(
@@ -540,7 +552,7 @@ class Collector:
             )
             for index, (payload, input_key, captured_at) in enumerate(pages):
                 payload["generation"] = generation
-                await asyncio.to_thread(
+                await self.persist(
                     self.store.capture_page,
                     source,
                     targets,
@@ -556,7 +568,7 @@ class Collector:
                 page_committed = True
             if checkpoint is not None:
                 if not pages:
-                    await asyncio.to_thread(self.store.capture_page, source, targets, unit,
+                    await self.persist(self.store.capture_page, source, targets, unit,
                         {'result': {'messages': []}, 'generation': generation}, None, observed,
                         run_id, events, checkpoint=checkpoint, generation=generation)
                 committed_checkpoint=copy.deepcopy(checkpoint)
@@ -686,7 +698,7 @@ class Collector:
                         )
                         if head and head["state"].get("checkpoint", {}) == checkpoint:
                             head["state"]["checkpoint"] = result.next_checkpoint
-                            await asyncio.to_thread(
+                            await self.persist(
                                 self.store.save_unit,
                                 source,
                                 b,
@@ -795,7 +807,7 @@ class Collector:
                         next_dispatch_at=dispatch.isoformat(), last_attempt_at=now.isoformat()
                     )
             try:
-                await asyncio.to_thread(
+                await self.persist(
                     self.store.finish,
                     source,
                     targets,

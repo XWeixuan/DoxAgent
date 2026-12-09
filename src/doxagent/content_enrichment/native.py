@@ -34,6 +34,8 @@ def native_article(message: RawMessageInput) -> Candidate | None:
         # Compare the business text derived from the original SDK payload.
         raw = content.body
         complete_sdk_article = bool(story_id(message) and content.complete)
+    elif provider == "synoptic" and payload.get("synoptic_complete"):
+        raw = payload.get("synoptic_body")
     elif provider == "benzinga" and payload.get("id"):
         raw = payload.get("body")
     else:

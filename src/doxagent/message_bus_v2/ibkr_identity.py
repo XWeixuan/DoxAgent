@@ -10,7 +10,7 @@ DJ_CHANNELS = ('DJ-N', 'DJ-RT', 'DJ-RTA', 'DJ-RTE', 'DJ-RTG', 'DJ-RTPRO')
 
 
 def story_id(message, source_id='ibkr_news'):
-    if source_id != 'ibkr_news' or message.metadata.get('provider') != 'ibkr':
+    if source_id not in {'ibkr_news', 'ibkr_broadtape_press'} or message.metadata.get('provider') != 'ibkr':
         return None
     payload = message.raw_payload
     code = payload.get('providerCode') or message.metadata.get('provider_code')

@@ -96,14 +96,14 @@ class SecHttp:
         self._active[client] = self._active.get(client, 0) + 1
         try:
             yield client
-        except httpx.PoolTimeout:
-            # Lane slots already bound concurrent streams to the physical pool.
-            # Exhaustion here means this generation cannot provide its promised
-            # capacity. Retire it for the next poll; do not retry or reset rates.
+        except (httpx.TimeoutException, TimeoutError, asyncio.CancelledError) as exc:
+            # Include the enclosing execution deadline: outer cancellation can
+            # preempt HTTPX PoolTimeout, leaving the old recovery branch unused.
+            # Keep lane slots/rate state and never retry the interrupted request.
             if self.owns_client and self.client is client:
                 self.client = None
                 self._retired.add(client)
-                log.warning('SEC HTTP pool retired after PoolTimeout lane=%s', self.lane)
+                log.warning('SEC HTTP generation retired after %s lane=%s', type(exc).__name__, self.lane)
             raise
         finally:
             self._active[client] -= 1

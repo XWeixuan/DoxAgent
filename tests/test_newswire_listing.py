@@ -454,3 +454,19 @@ async def test_newsfile_feed_has_no_age_gate_and_requires_real_baseline(status):
     finally:
         engine.clients.clear()
         await engine.close()
+
+@pytest.mark.parametrize("sid,name", [("prnewswire_massive","prnewswire"),("globenewswire_massive","gn"),("access_newswire_massive","access"),("businesswire_massive","bw")])
+async def test_bounded_valid_scan_advances_baseline_without_false_failure(monkeypatch,sid,name):
+    page=json.dumps(bw_packet()) if name=='bw' else fixture(name)
+    now=NOW if name!='bw' else datetime(2026,11,9,22,0,tzinfo=UTC)
+    monkeypatch.setitem(RECIPES,sid,{**RECIPES[sid],"max_pages":1,"size":3})
+    adapter=SimpleNamespace(listing_request=AsyncMock(return_value=(response(page),"direct")),poll_feed=AsyncMock())
+    ctx=context(sid).model_copy(update={"requested_at":now})
+    first=await poll_listing(adapter,ctx)
+    assert first.messages and not first.failures and first.window_coverage=='PARTIAL'
+    assert first.acquisition_metadata['page_budget_reached']
+    assert first.next_checkpoint['seen']
+    second=await poll_listing(adapter,ctx.model_copy(update={"checkpoint":first.next_checkpoint}))
+    assert not second.failures and not second.messages
+    assert not second.acquisition_metadata['page_budget_reached']
+    adapter.poll_feed.assert_not_called()

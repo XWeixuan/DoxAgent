@@ -157,7 +157,7 @@ def test_portfolios_and_shared_cadence():
         source_defaults(s).default_polling_config.target_interval_seconds == 20
         for s in initial_sources()
     )
-    assert all(r.route == "direct" for r in RECIPES["fiercebiotech_biotech"])
+    assert all(r.route == "sg-standard-1" for r in RECIPES["fiercebiotech_biotech"])
     assert RECIPES["fda_release"][-1].method == "POST"
     assert len(RECIPES["fda_release"]) == 9 and len(RECIPES["fiercebiotech_biotech"]) == 4
 

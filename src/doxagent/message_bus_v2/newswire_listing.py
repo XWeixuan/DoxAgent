@@ -200,6 +200,7 @@ async def poll_listing(adapter, context):
     events = REQUESTS.get()
     offset = len(events or [])
     caches, rows, rss_results = [], {}, []
+    page_budget_reached = False
     started = time.monotonic()
     cutoff = context.requested_at - timedelta(minutes=30)
     try:
@@ -236,7 +237,9 @@ async def poll_listing(adapter, context):
                 if all(r.url in old for r in parsed) or max(r.published_at for r in parsed) <= cutoff or len(parsed) < recipe["size"]:
                     break
             else:
-                raise ValueError("wire_listing_window_overflow:no_overlap_within_page_budget")
+                # A bounded scan is already PARTIAL coverage. Retain its useful
+                # rows and baseline so a burst does not fail every later poll.
+                page_budget_reached = True
         seen = dict(old)
         delta = []
         for row in rows.values():
@@ -251,6 +254,7 @@ async def poll_listing(adapter, context):
                           window_done=True, window_coverage="PARTIAL", acquisition_metadata={
                               "method": "http_listing", "request_seconds": round(time.monotonic()-started, 3),
                               "pages": len(caches), "feed_items": len(rows), "delta_items": len(delta),
+                              "page_budget_reached": page_budget_reached,
                               "route": route, "cache": caches,
                               "freshness_degraded": any(c.get('freshness_warning') for c in caches),
                               "newest_visible_at": max((r.published_at for r in rows.values()),default=None).isoformat() if rows else None,

@@ -289,13 +289,18 @@ class IbkrNewsGateway:
             return False
         from ibapi.contract import Contract
 
-        conid = self._conid(app, ticker)
         request_id = self._request_id()
         contract = Contract()
-        contract.conId, contract.symbol, contract.secType = conid, ticker, "STK"
-        contract.exchange, contract.currency = "SMART", "USD"
-        codes = "+".join(code for code, _ in app.providers)
-        generic = "mdoff,292" + (f":{codes}" if codes else "")
+        if ticker == "__broadtape__":
+            contract.conId, contract.symbol, contract.secType = 86710292, "DJ:N_PRL", "NEWS"
+            contract.exchange = "DJ"
+            generic = "mdoff,292"
+        else:
+            conid = self._conid(app, ticker)
+            contract.conId, contract.symbol, contract.secType = conid, ticker, "STK"
+            contract.exchange, contract.currency = "SMART", "USD"
+            codes = "+".join(code for code, _ in app.providers)
+            generic = "mdoff,292" + (f":{codes}" if codes else "")
         self._subscriptions[ticker] = request_id
         app.reqMktData(request_id, contract, generic, False, False, [])
         return True
@@ -334,7 +339,8 @@ class IbkrNewsGateway:
                     self._articles.popitem(last=False)
         return result
 
-    def poll(self, ticker, since, until):
+    def connect(self):
+        """Reuse this gateway's routed news socket, including for BroadTape."""
         from doxagent.ibkr_data_sources import router
 
         def connect(source):
@@ -355,6 +361,10 @@ class IbkrNewsGateway:
         # LIVE socket another ticker is using.
         with self._routing_lock:
             name = router(self.settings).run('news', connect)
+        return name
+
+    def poll(self, ticker, since, until):
+        name = self.connect()
         rows, metadata = self._poll(ticker, since, until)
         metadata['data_source'] = name
         return rows, metadata

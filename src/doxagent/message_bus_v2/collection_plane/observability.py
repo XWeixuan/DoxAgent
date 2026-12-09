@@ -30,7 +30,22 @@ def binding_states(tickers=None):
     if store is None:
         return None
     rows = [r for r in store.head_rows(tickers=tickers) if r['required'] != 0]
-    return states_from_heads(rows, store.get_meta("configuration", {}).get("at"))
+    result = states_from_heads(rows, store.get_meta("configuration", {}).get("at"))
+    from datetime import datetime, timedelta
+    from ..schema import utc_now
+    for sid in ("ibkr_broadtape_press", "synoptic_prnewswire"):
+        health = store.get_meta(sid + ":stream", {})
+        fresh = bool(health.get("at") and utc_now() - datetime.fromisoformat(health["at"]) < timedelta(seconds=180))
+        for bid in health.get("bindings", []):
+            if tickers and bid.split(":", 1)[0] not in tickers:
+                continue
+            active = bid in health.get("active_bindings", [])
+            result[bid] = dict(collection_active=active, status="disabled" if not active else "succeeded" if fresh and health.get("state") == "CONNECTED" else "failed",
+                collection_observed_at=health.get("at"), last_capture_at=health.get("last_capture_at"),
+                last_success_at=health.get("at") if fresh and health.get("state") == "CONNECTED" else None,
+                last_latency_ms=None, last_error_code=health.get("state") if health.get("state") != "CONNECTED" else None,
+                checkpoint={"stream": health}, observation_basis="PUSH_CONNECTION")
+    return result
 
 
 def states_from_heads(rows, observed):

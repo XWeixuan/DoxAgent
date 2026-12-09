@@ -1,0 +1,557 @@
+{
+  "scope": "read-only counter deltas from actual production; cycles are not unique HTTP requests; no full article text or credentials",
+  "primary_window": {
+    "from": "2026-12-09T13:57:14.627125+00:00",
+    "to": "2026-12-09T14:09:50.129859+00:00",
+    "sources": [
+      {
+        "source": "bankingdive_fintech",
+        "cycles": 38,
+        "failures": 0,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "businesswire_massive",
+        "cycles": 25,
+        "failures": 10,
+        "current": {
+          "failed": 34
+        }
+      },
+      {
+        "source": "calcalist_search",
+        "cycles": 38,
+        "failures": 29,
+        "current": {
+          "succeeded": 3
+        }
+      },
+      {
+        "source": "cftc_press_releases",
+        "cycles": 39,
+        "failures": 0,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "cftc_trading_rules",
+        "cycles": 77,
+        "failures": 1,
+        "current": {
+          "succeeded": 2
+        }
+      },
+      {
+        "source": "cms_medicare_coverage",
+        "cycles": 38,
+        "failures": 0,
+        "current": {
+          "succeeded": 2
+        }
+      },
+      {
+        "source": "cms_newsroom",
+        "cycles": 39,
+        "failures": 0,
+        "current": {
+          "succeeded": 2
+        }
+      },
+      {
+        "source": "corporate_ir_press_releases",
+        "cycles": 10281,
+        "failures": 2,
+        "current": {
+          "succeeded": 45
+        }
+      },
+      {
+        "source": "federal_register_transport",
+        "cycles": 40,
+        "failures": 0,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "ferc_news",
+        "cycles": 37,
+        "failures": 37,
+        "current": {
+          "failed": 4
+        }
+      },
+      {
+        "source": "fiercebiotech_biotech",
+        "cycles": 153,
+        "failures": 0,
+        "current": {
+          "succeeded": 44
+        }
+      },
+      {
+        "source": "financial_times_massive",
+        "cycles": 40,
+        "failures": 0,
+        "current": {
+          "succeeded": 34
+        }
+      },
+      {
+        "source": "hunterbrook_hims",
+        "cycles": 38,
+        "failures": 6,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "medtech_dive_diagnostics",
+        "cycles": 40,
+        "failures": 1,
+        "current": {
+          "succeeded": 2
+        }
+      },
+      {
+        "source": "quantum_zeitgeist",
+        "cycles": 64,
+        "failures": 1,
+        "current": {
+          "succeeded": 15
+        }
+      },
+      {
+        "source": "sec_edgar",
+        "cycles": 1889,
+        "failures": 0,
+        "current": {
+          "succeeded": 34
+        }
+      },
+      {
+        "source": "trucking_dive",
+        "cycles": 40,
+        "failures": 0,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "utility_dive",
+        "cycles": 40,
+        "failures": 0,
+        "current": {
+          "succeeded": 3
+        }
+      }
+    ]
+  },
+  "wire_followup_window": {
+    "from": "2026-12-09T14:15:13.894957+00:00",
+    "to": "2026-12-09T14:17:59.030100+00:00",
+    "sources": [
+      {
+        "source": "bankingdive_fintech",
+        "cycles": 9,
+        "failures": 0,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "businesswire_massive",
+        "cycles": 5,
+        "failures": 2,
+        "current": {
+          "succeeded": 34
+        }
+      },
+      {
+        "source": "calcalist_search",
+        "cycles": 7,
+        "failures": 7,
+        "current": {
+          "failed": 3
+        }
+      },
+      {
+        "source": "cftc_press_releases",
+        "cycles": 8,
+        "failures": 0,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "cftc_trading_rules",
+        "cycles": 17,
+        "failures": 0,
+        "current": {
+          "succeeded": 2
+        }
+      },
+      {
+        "source": "cms_medicare_coverage",
+        "cycles": 9,
+        "failures": 0,
+        "current": {
+          "succeeded": 2
+        }
+      },
+      {
+        "source": "cms_newsroom",
+        "cycles": 8,
+        "failures": 0,
+        "current": {
+          "succeeded": 2
+        }
+      },
+      {
+        "source": "corporate_ir_press_releases",
+        "cycles": 2019,
+        "failures": 2,
+        "current": {
+          "succeeded": 45
+        }
+      },
+      {
+        "source": "federal_register_transport",
+        "cycles": 8,
+        "failures": 0,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "ferc_news",
+        "cycles": 8,
+        "failures": 8,
+        "current": {
+          "failed": 4
+        }
+      },
+      {
+        "source": "fiercebiotech_biotech",
+        "cycles": 34,
+        "failures": 0,
+        "current": {
+          "succeeded": 44
+        }
+      },
+      {
+        "source": "financial_times_massive",
+        "cycles": 9,
+        "failures": 0,
+        "current": {
+          "succeeded": 34
+        }
+      },
+      {
+        "source": "hunterbrook_hims",
+        "cycles": 9,
+        "failures": 1,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "medtech_dive_diagnostics",
+        "cycles": 8,
+        "failures": 0,
+        "current": {
+          "succeeded": 2
+        }
+      },
+      {
+        "source": "quantum_zeitgeist",
+        "cycles": 13,
+        "failures": 0,
+        "current": {
+          "succeeded": 15
+        }
+      },
+      {
+        "source": "sec_edgar",
+        "cycles": 414,
+        "failures": 0,
+        "current": {
+          "succeeded": 34
+        }
+      },
+      {
+        "source": "trucking_dive",
+        "cycles": 9,
+        "failures": 0,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "utility_dive",
+        "cycles": 8,
+        "failures": 0,
+        "current": {
+          "succeeded": 3
+        }
+      }
+    ]
+  },
+  "images": {
+    "v2-message-collector": "sha256:cecf3ffbff49ba7a7c6a260c05b392712e054314e6783000d1acac3968827127",
+    "v2-content-enrichment": "sha256:f2834f11442fe63ab02c4229e5ecce12caf7c26f617b40225bc1ddb892b7d6e6",
+    "v2-message-bus": "sha256:464d563d874f3858c9b472af531378fe5b49bdf55639ac573c4a4bd8958e718b",
+    "v2-site-access": "sha256:ea6586da27ee9201b249f56b46a7dc0870d83fb010c5dcbdbd4848889496e2a1",
+    "v2-chrome-supervisor": "sha256:cd702848e268c502dfa3a602a72aa7c43ccc66b0f679534548874ab5d0b0cc09"
+  },
+  "ft_existing_identity_body_validation": [
+    {
+      "http": 200,
+      "outcome": "FULL",
+      "characters": 3416
+    },
+    {
+      "http": 200,
+      "outcome": "FULL",
+      "characters": 5913
+    }
+  ],
+  "natural_body_sample_at_approximately_1414_utc": {
+    "since": "2026-12-09T13:57:14Z",
+    "financial_times_massive": {
+      "READY_FULL": 2
+    },
+    "fiercebiotech_biotech": {
+      "READY_FULL": 3
+    }
+  },
+  "ferc_paths": [
+    {
+      "route": "direct",
+      "transport": "curl",
+      "status": 403,
+      "items": 0,
+      "url": "https://ferc.gov/news-events/news/news-releases-headlines",
+      "sample": null
+    },
+    {
+      "route": "us-standard-5",
+      "transport": "urllib",
+      "status": 403,
+      "items": 0,
+      "url": "https://www.ferc.gov/news-events/news/news-releases-headlines",
+      "sample": null
+    },
+    {
+      "route": "direct",
+      "transport": "urllib",
+      "status": 403,
+      "items": 0,
+      "url": "https://www.ferc.gov/news-events/news/news-releases-headlines",
+      "sample": null
+    },
+    {
+      "route": "us-standard-5",
+      "transport": "curl",
+      "status": 403,
+      "items": 0,
+      "url": "https://ferc.gov/news-events/news/news-releases-headlines",
+      "sample": null
+    },
+    {
+      "route": "us-standard-5",
+      "transport": "curl",
+      "status": 403,
+      "items": 0,
+      "url": "https://www.ferc.gov/news-events/news/news-releases-headlines?page=0",
+      "sample": null
+    }
+  ],
+  "wire_settled_window": {
+    "from": "2026-12-09T14:16:54.963633+00:00",
+    "to": "2026-12-09T14:20:08.094060+00:00",
+    "sources": [
+      {
+        "source": "bankingdive_fintech",
+        "cycles": 9,
+        "failures": 0,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "businesswire_massive",
+        "cycles": 7,
+        "failures": 1,
+        "current": {
+          "succeeded": 34
+        }
+      },
+      {
+        "source": "calcalist_search",
+        "cycles": 9,
+        "failures": 9,
+        "current": {
+          "failed": 3
+        }
+      },
+      {
+        "source": "cftc_press_releases",
+        "cycles": 9,
+        "failures": 0,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "cftc_trading_rules",
+        "cycles": 18,
+        "failures": 0,
+        "current": {
+          "succeeded": 2
+        }
+      },
+      {
+        "source": "cms_medicare_coverage",
+        "cycles": 9,
+        "failures": 0,
+        "current": {
+          "succeeded": 2
+        }
+      },
+      {
+        "source": "cms_newsroom",
+        "cycles": 9,
+        "failures": 0,
+        "current": {
+          "succeeded": 2
+        }
+      },
+      {
+        "source": "corporate_ir_press_releases",
+        "cycles": 2784,
+        "failures": 0,
+        "current": {
+          "succeeded": 45
+        }
+      },
+      {
+        "source": "federal_register_transport",
+        "cycles": 9,
+        "failures": 0,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "ferc_news",
+        "cycles": 9,
+        "failures": 9,
+        "current": {
+          "failed": 4
+        }
+      },
+      {
+        "source": "fiercebiotech_biotech",
+        "cycles": 36,
+        "failures": 0,
+        "current": {
+          "succeeded": 44
+        }
+      },
+      {
+        "source": "financial_times_massive",
+        "cycles": 10,
+        "failures": 0,
+        "current": {
+          "succeeded": 34
+        }
+      },
+      {
+        "source": "hunterbrook_hims",
+        "cycles": 9,
+        "failures": 1,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "medtech_dive_diagnostics",
+        "cycles": 9,
+        "failures": 0,
+        "current": {
+          "succeeded": 2
+        }
+      },
+      {
+        "source": "quantum_zeitgeist",
+        "cycles": 15,
+        "failures": 0,
+        "current": {
+          "succeeded": 15
+        }
+      },
+      {
+        "source": "sec_edgar",
+        "cycles": 455,
+        "failures": 0,
+        "current": {
+          "succeeded": 34
+        }
+      },
+      {
+        "source": "trucking_dive",
+        "cycles": 9,
+        "failures": 0,
+        "current": {
+          "succeeded": 1
+        }
+      },
+      {
+        "source": "utility_dive",
+        "cycles": 8,
+        "failures": 0,
+        "current": {
+          "succeeded": 3
+        }
+      }
+    ]
+  },
+  "wire_success_observations": [
+    {
+      "at": "2026-12-09T14:18:50.118126+00:00",
+      "heads": [
+        {
+          "status": "succeeded",
+          "last_attempt_at": "2026-12-09T14:18:15.434973+00:00",
+          "last_success_at": "2026-12-09T14:18:16.711065+00:00",
+          "last_error_code": null,
+          "last_error_message": null,
+          "version": 821,
+          "pages": 1,
+          "page_budget_reached": false,
+          "overlap": 10
+        }
+      ]
+    },
+    {
+      "at": "2026-12-09T14:19:17.129136+00:00",
+      "heads": [
+        {
+          "status": "succeeded",
+          "last_attempt_at": "2026-12-09T14:18:45.585079+00:00",
+          "last_success_at": "2026-12-09T14:18:46.714960+00:00",
+          "last_error_code": null,
+          "last_error_message": null,
+          "version": 821,
+          "pages": 2,
+          "page_budget_reached": false,
+          "overlap": 17
+        }
+      ]
+    }
+  ]
+}

@@ -181,4 +181,8 @@ class OfficialStream:
 
 class StreamOnlyAdapter:
     async def poll(self,context):
-        raise RuntimeError('X official posts use the Collector Filtered Stream; manual polling is not supported')
+        raise RuntimeError('Push sources use the Collector long connection; manual polling is not supported')
+
+
+# Shared push sources expose the same explicit no-poll contract.
+StreamOnlyAdapter.poll_shared = StreamOnlyAdapter.poll

@@ -631,14 +631,14 @@ class AcquisitionStore:
         import copy
         import time
         for _ in range(4):
-            if not self._writer.acquire(blocking=False):return
+            if not self._writer.acquire(timeout=0.1):return
             try:
                 hours={key:tuple(value) for key,value in list(self._hours.items())[:128]}
                 observations=copy.deepcopy(dict(list(self._observations.items())[:128]))
             finally:self._writer.release()
             if not hours and not observations:return
             encoded=[(canonical_json(value),key) for key,value in observations.items()]
-            if not self._writer.acquire(blocking=False):return
+            if not self._writer.acquire(timeout=0.1):return
             try:
                 with self.connect(write=True) as db:
                     db.executemany('UPDATE collector_work SET health_json=? WHERE work_id=?',encoded)
