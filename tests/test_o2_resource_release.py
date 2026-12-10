@@ -55,6 +55,21 @@ def test_job_and_event_rollback_as_one_transaction(tmp_path, monkeypatch):
     assert store.events(job.job_id,-1)==[]
 
 
+@pytest.mark.asyncio
+async def test_repeated_identity_does_not_write_or_notify(tmp_path, monkeypatch):
+    manager=WorkerJobManager(Runtime(),LocalWorkspaceStore(tmp_path));req=o2_request()
+    job=WorkerJob(job_id='job',run_id=req.run_id,attempt_id=req.attempt_id,
+        request_sha256='frozen',status='running',thread_id='same-thread')
+    manager.store.save(job,req)
+    def unexpected(*a,**kw):raise AssertionError('duplicate state must not be persisted')
+    monkeypatch.setattr(manager.store,'save',unexpected)
+    revision=manager._event_revision
+    await manager._update(job.job_id,thread_id='same-thread')
+    assert manager._event_revision==revision
+    assert manager.store.get(job.job_id).updated_at==job.updated_at
+    await manager.close()
+
+
 def test_twelve_counts_starting_idle_and_quarantine_but_reuses_thread(tmp_path):
     runtime=CapsuleRuntime(tmp_path)
     runtime.pool=[SimpleNamespace(o2_owner=True,cleanup_state=None,busy=True,

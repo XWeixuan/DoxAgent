@@ -1106,14 +1106,18 @@ class WorkerJobManager:
                 job = old.model_copy(update={**updates, "updated_at": utc_now()})
                 if old.resource_receipt.get('w3_case_phase'):
                     job.resource_receipt = {**job.resource_receipt, 'w3_case_phase': old.resource_receipt['w3_case_phase']}
+                if all(getattr(old, key) == getattr(job, key) for key in updates):
+                    return old, False
                 self.store.save(job, event=(f"job.{job.status}", job.model_dump(
                     mode="json", exclude={"telemetry", "final_response"})))
             if job.status in {'succeeded', 'failed', 'cancelled'}:
                 from doxagent.w3_timing import mark
                 mark('worker.terminal_commit_return', job_id=job_id)
-            return job
+            return job, True
 
-        job = await write_io(self.store.path, update_record, priority=0, retry=True)
+        job, changed = await write_io(self.store.path, update_record, priority=0, retry=True)
+        if not changed:
+            return
         async with self._condition:
             self._event_revision += 1
             self._condition.notify_all()

@@ -3974,3 +3974,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-10 Fast Lane main integration and service recovery: preserve dirty primary-worktree state in a verified recovery ref/ZIP, merge latest source main with all changelog entries, pass 87 focused regressions, and synchronize origin/main plus local main. Restore original Worker/Scheduler without config/limit/image changes; confirm 6+1+1 READY and ordinary workflow progress. Record natural O2 per-capsule PSS and retain peak-resource acceptance limits; Fast stays shadow-only. See docs/fast-lane-main-integration-and-service-recovery-20261210.md.
 
 2026-12-10 O2资源释放修复开发：先释放执行所有者再提交终态，取消释放前CLEANING落盘；Job与event合为原FIFO单事务，退役Runtime Maintain重复审计镜像和每轮safety数据库副本。现有reaper独立运行，owner关闭记录复用有界诊断drain，进程检查/信号使用单个小型cleanup executor，最多3个并行关闭。O2固定12个驻留额度，容量等待保留queued且不消耗启动超时；不引入3GiB门禁，不改全局资源限额。保留首份付费回执，O2最终仅telemetry丰富化不重复fsync；Fast B持久提交后独立释放，维护prompt恢复不重复写相同文件。开发与定向回归中，尚未发布。
+
+2026-12-10 O2资源释放验证续修：相同thread/turn等字段回报跳过无变化的Job/event写入和通知；补充无重复事务回归。Linux候选隔离验证在诊断写阻塞时约2秒确认受控进程退出，无关进程保持；最终生产切换待执行。
