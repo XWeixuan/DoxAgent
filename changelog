@@ -3976,3 +3976,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-10 O2资源释放修复开发：先释放执行所有者再提交终态，取消释放前CLEANING落盘；Job与event合为原FIFO单事务，退役Runtime Maintain重复审计镜像和每轮safety数据库副本。现有reaper独立运行，owner关闭记录复用有界诊断drain，进程检查/信号使用单个小型cleanup executor，最多3个并行关闭。O2固定12个驻留额度，容量等待保留queued且不消耗启动超时；不引入3GiB门禁，不改全局资源限额。保留首份付费回执，O2最终仅telemetry丰富化不重复fsync；Fast B持久提交后独立释放，维护prompt恢复不重复写相同文件。开发与定向回归中，尚未发布。
 
 2026-12-10 O2资源释放验证续修：相同thread/turn等字段回报跳过无变化的Job/event写入和通知；补充无重复事务回归。Linux候选隔离验证在诊断写阻塞时约2秒确认受控进程退出，无关进程保持；最终生产切换待执行。
+
+2026-12-10 O2资源释放生产发布：00ed139fd已按正式Owner仅切换Worker/Scheduler，21个无关容器及全部资源限额保持。最终160项回归通过；Linux候选在诊断阻塞下2.009秒确认受控进程退出且不误杀。线上12驻留额度、6+1+1 READY、原全局28/30GiB机制保持；MU自然W3首样本非模型1.977秒。下一完整O2峰值尚待自然验收，不新增3GiB门禁或付费历史重放。详见docs/o2-resource-release-production-acceptance-20261210.md。

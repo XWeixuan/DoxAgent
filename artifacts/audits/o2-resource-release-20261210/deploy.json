@@ -1,0 +1,40 @@
+{
+  "commit": "00ed139fda06dbbcfaba2e37017901f72322b51f",
+  "roles": {
+    "/doxagent-v2-v2-scheduler-1": {
+      "before": {
+        "id": "78197f5527c715da0b34d12ef81ddf9bb1fb3589126303b0e67f2c4827182d09",
+        "image": "sha256:6b95ba12a82976442f607f713ec0eaddbe33dc745af1d9bf4f4d51447ee47113",
+        "status": "running",
+        "memory": 8589934592,
+        "swap": 9663676416
+      },
+      "after": {
+        "id": "4a5f86f3dd6d14b2d82c72d6b60b239012630daaa7df708cec6a704236686403",
+        "image": "sha256:3ae7c2008ff90d085a73977ae1a3eef16c701cbee0fa5abb61bca526050bdf95",
+        "status": "running",
+        "memory": 8589934592,
+        "swap": 9663676416
+      }
+    },
+    "/doxagent-v2-codex-worker-1": {
+      "before": {
+        "id": "5f004c69d7faec1269929dd340d319b8b28b8228f5fe218c516ec7bb5e4e3ca0",
+        "image": "sha256:03045e0417b3abdd9eacb1f51701f85895b4cad1175b3d62daaa04002f6a6e4f",
+        "status": "running",
+        "memory": 21474836480,
+        "swap": 22548578304
+      },
+      "after": {
+        "id": "3d32eadd4d3fdb41b3e5a516f3b3b03d1495713626b132f49964f9b3df47717d",
+        "image": "sha256:67bb518e7e059d514f42774338c85d6d3300a7f1b3bc0392dcdbb8fb2f4757dd",
+        "status": "running",
+        "memory": 21474836480,
+        "swap": 22548578304
+      }
+    }
+  },
+  "unrelated_unchanged": 21,
+  "resource_limits_unchanged": true,
+  "at": 1796900041.7709916
+}

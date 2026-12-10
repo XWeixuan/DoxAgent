@@ -1,0 +1,39 @@
+{
+  "commit": "00ed139fda06dbbcfaba2e37017901f72322b51f",
+  "roles": {
+    "codex-worker": {
+      "image": "sha256:67bb518e7e059d514f42774338c85d6d3300a7f1b3bc0392dcdbb8fb2f4757dd",
+      "baseline": "sha256:03045e0417b3abdd9eacb1f51701f85895b4cad1175b3d62daaa04002f6a6e4f",
+      "hashes": {
+        "src/doxagent/codex_worker/capsule_child.py": "335dda4340d5a0812f6e4f38be68f2302420939d58772b45736e494a4a3ce24b",
+        "src/doxagent/codex_worker/capsules.py": "72d8a59d9f8c9966cf9db452a6bb777f128cd37baeda44f315a471057ecc1f0f",
+        "src/doxagent/codex_worker/job_store.py": "1e22a78ac3e4b0a4c8f3feab486a798cd446003c202f9d421df37445cfa37f88",
+        "src/doxagent/codex_worker/jobs.py": "3ac5f0162bda9240cb7a43129dd09970d5dbbe17b0a1398a20b13188a98b68f6",
+        "src/doxagent/codex_worker/process_tree.py": "b4b59d41d14254dc756fd47c230801569facf0336327a920027120ac4d09947d",
+        "src/doxagent/codex_worker/result_receipt.py": "692b7fa45b1d6dab5333f0795f22d3c36b4844e2404b3f6399b0f6ce98365989",
+        "src/doxagent/codex_worker/startup_admission.py": "17acfc0b23c8a1fa14b0c85c7febabdb0bda1cb71cee7d448212a03d57784e01",
+        "src/doxagent/codex_worker/thread_lifecycle.py": "49c023b306372cc29e08e827cb291eda6347c4dc2d1c3bc12f219ec86c3b574f",
+        "src/doxagent/resource_safety.py": "ff66437225e13c134d982050c5d176f24a93f2bf9ddecbb9b847e5ef791e71db"
+      },
+      "smoke": {
+        "o2_limit": 12,
+        "physical_close_seconds": 2.008798349999779,
+        "unrelated_process_preserved": true,
+        "diagnostic_stall_did_not_block": true,
+        "models_called": 0
+      }
+    },
+    "v2-scheduler": {
+      "image": "sha256:3ae7c2008ff90d085a73977ae1a3eef16c701cbee0fa5abb61bca526050bdf95",
+      "baseline": "sha256:6b95ba12a82976442f607f713ec0eaddbe33dc745af1d9bf4f4d51447ee47113",
+      "hashes": {
+        "src/doxagent/persistent_runtime_v2/fast_execution.py": "516ac4724d77163c5c50b6b76085ab0feb208bdc395d3f8ca4c1e7ad0b014ffd",
+        "src/doxagent/persistent_runtime_v2/maintenance.py": "03bdc0a27ed7f4fd1ce65921bad24d4b371c731d876ea932d6bfe389332bc995"
+      },
+      "smoke": {
+        "scheduler_imports": true,
+        "models_called": 0
+      }
+    }
+  }
+}
