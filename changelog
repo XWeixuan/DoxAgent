@@ -3979,3 +3979,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-10 O2资源释放验证续修：相同thread/turn等字段回报跳过无变化的Job/event写入和通知；补充无重复事务回归。Linux候选隔离验证在诊断写阻塞时约2秒确认受控进程退出，无关进程保持；最终生产切换待执行。
 
 2026-12-10 O2资源释放生产发布：00ed139fd已按正式Owner仅切换Worker/Scheduler，21个无关容器及全部资源限额保持。最终160项回归通过；Linux候选在诊断阻塞下2.009秒确认受控进程退出且不误杀。线上12驻留额度、6+1+1 READY、原全局28/30GiB机制保持；MU自然W3首样本非模型1.977秒。下一完整O2峰值尚待自然验收，不新增3GiB门禁或付费历史重放。详见docs/o2-resource-release-production-acceptance-20261210.md。
+
+2026-12-10 Fast Lane final concurrency check: acknowledge a race completion by removing only its own entry, preserving a concurrent append by the async model loop. No lock, polling or new state; retain the existing bounded two-result queue and commit/restart contract.

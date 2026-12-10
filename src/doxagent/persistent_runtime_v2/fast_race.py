@@ -33,7 +33,12 @@ class TradeRace:
     def acknowledge(self, label):
         # Keep a completion until its existing durable stage/output commit
         # succeeds. A transient writer failure must not discard a paid result.
-        self.completed[:] = [(key, value) for key, value in self.completed if key != label]
+        # The async loop may append the other branch while the Effect thread
+        # consumes this one. Remove only this entry, never replace the list.
+        for item in self.completed:
+            if item[0] == label:
+                self.completed.remove(item)
+                break
 
     @property
     def finished(self):
