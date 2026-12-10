@@ -15,6 +15,24 @@ from .w3_contracts import OPERATIONS_PHASE, TRADE_PHASE, contract_models
 from .w3_v6 import prepare_recent_trade
 
 
+def retryable_failure(error):
+    """Preserve the existing Effect retry policy across the race boundary."""
+    import httpx
+
+    from doxagent.v2_control.repository import ControlError
+
+    from .journal import is_sqlite_contention
+
+    return (isinstance(error, (httpx.RequestError, ControlError))
+            or isinstance(error, httpx.HTTPStatusError)
+            and (error.response.status_code >= 500 or error.response.status_code in {408, 429})
+            or is_sqlite_contention(error)
+            or getattr(error, 'code', None) in {
+                'w3_dispatch_unknown', 'w3_template_initializing', 'w3_prepare_pending',
+                'w3_provider_paused',
+            })
+
+
 class FastW3Execution:
     def __init__(self, execution):
         self.execution = execution
@@ -159,6 +177,12 @@ class FastW3Execution:
                 if isinstance(value, (LeaseLost, RuntimeStopping)):
                     self.agent._fast_races.pop(case_id, None)
                     raise value
+                if retryable_failure(value):
+                    # Let the other branch commit immediately if valid. The
+                    # original Effect retries infrastructure with paid identities.
+                    state['retry_error'] = value
+                    state['race'].acknowledge(label)
+                    continue
                 def fail_branch():
                     with self.journal.transaction() as db:
                         db.execute("UPDATE runtime_v2_w3_stages SET status='FAILED',error=? "
@@ -186,6 +210,9 @@ class FastW3Execution:
             state['race'].acknowledge(label)
         if not state['race'].finished or state['race'].completed:
             return self._next(case, state)
+        if state.get('retry_error') is not None:
+            self.agent._fast_races.pop(case_id, None)
+            raise state['retry_error']
         main = self.registry.stage(case_id, TRADE_PHASE)
         if main['status'] != 'COMMITTED':
             branches = [self.registry.stage(case_id, TRADE_PHASE + ':' + k) for k in ('A', 'B')]
