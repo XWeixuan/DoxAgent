@@ -29,3 +29,21 @@ TDnet滚动读取两天，长于两天的停服不保证全历史补齐；季度
 发布前发现生产SEC Latest/Priority镜像已运行，而Owner.current仍为旧基底；核对Compose解析镜像==运行镜像、旧镜像层是新镜像前缀、四角色无/app/src热改后，在原Owner锁内备份并登记实际运行基底。仅覆盖本轮提交相对1e6203c89的增量，保留各角色既有路由差异及SEC新增目录项；未替换Owner、容量、环境或其他子系统。
 
 生产回执与订阅结果在发布后追加。
+## 最终生产回执（北京时间 2026-12-11 04:07）
+
+业务镜像提交为`3cdbf7d4df864a16617ccc3ec2be195d567f9b40`，配置工具补修提交为`516919407`，均已同步origin/main。API/Collector为healthy，Bus/BODY为running（无healthcheck）；四角色restart=0，29个目标文件哈希全部匹配，运行镜像与Owner一致、原有基底层及SEC Latest目录项保留。其他子系统未因本轮发布重启。
+
+| Ticker | 绑定总数 | 已启用配置 | 待词绑定 | 专用源 | IR内部渠道 |
+|---|---:|---:|---:|---|---|
+| ANNX | 25 | 9 | 16 | EMA / CHMP Meeting Highlights | annx.press |
+| ORKA | 24 | 8 | 16 | 无额外专用源 | orka.press |
+| MNOV | 25 | 9 | 16 | JPX / TDnet 4875 | mnov.press |
+| BIOA | 24 | 8 | 16 | 无额外专用源 | bioa.press |
+
+共98个绑定，均不含四个排除源。两专用源没有绑定到其他三家；仅追加四个IR渠道，所有原有IR spec逐项一致，四个新渠道的端点周期均20秒。当前四ticker均NOT_STARTED、词表为空，没有进行中初始化候选；未替用户创建或启动初始化。故没有自然轮询运行或相关消息发布的验收数据；已启用配置不是提前运行监测。待用户提供词表并正式激活后，再启用规则所需绑定并验收真实发现→Bus时延。
+
+安装版BODY容器的六入口只读验收再次全部FULL，内容哈希与发布前样本相同，两个专用列表无失败。TDnet当前两天没有4875公告，其14页历史PDF仅用于验证全文抽取，不充当自然新消息。源码、回归通过、生产健康和真实新稿时效分别报告，不混为一个成功率。
+
+配置工具首轮已成功写入live绑定，但枚举初始化候选时漏传SQL四个参数；已修复，补充真实CLI/控制库/幂等回执测试，专用测试10项通过。重复配置成功，状态和词表保持不变；该修正仅更新ops脚本，无需重启业务镜像。
+
+证据目录：[research/biopharma-annx-20261211/](research/biopharma-annx-20261211/)。`deployment.json`记录镜像/哈希，`configuration.json`记录绑定与保留校验，`activation.json`记录配置/候选回执，`installed-canary.jsonl`记录实际安装版列表与正文结果。未保存凭据、Cookie或整篇正文到Git。
