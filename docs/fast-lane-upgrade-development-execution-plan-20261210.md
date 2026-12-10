@@ -6,7 +6,7 @@
 
 在现有 LIGHTWEIGHT Runtime 中增加一条明确的 Fast Lane 分支：**Ticker 白名单与来源名单命中 → 构造合成 W1 NEW → 跳过 W4/W1 → 复用 W3 输入准备 → Sol、DeepSeek 独立热线程并行 Trade → 首个有效 LONG/SHORT 原子输出 → 两支均完成后由 Sol Thread 执行一次 Operations**。
 
-不新建 Runtime、Worker 服务、仲裁服务或事件级去重。沿用现有 Case、Effect、W3 主阶段与 A/B 分支阶段、Worker Job/receipt、一次性交易输出和 READY 补货。普通路径的来源豁免、模型路由和工作流保持现状。新版功能默认关闭，只在隔离测试实例开启。
+不新建 Runtime、Worker 服务、仲裁服务或事件级去重。沿用现有 Case、Effect、W3 主阶段与 A/B 分支阶段、Worker Job/receipt、一次性交易输出和 READY 补货。普通路径的来源豁免、模型路由和工作流保持现状。配置默认关闭；按后续修订授权，本轮生产启用的范围仅为Fast影子流。
 
 三个需要在开发前明确的技术事实：
 
@@ -267,9 +267,9 @@ Root、READY Fork、恢复Resume、Trade都显式传相同profile。当前`w3_re
 3. `target()`对ordinary沿原设置，Fast两组固定1，不再把DeepSeek套进luna target=6。不新增两个可随意调大的env target。
 4. `_fill()`把当前“全局public_count < max(target)”改为组内计数及组内上限；ordinary上限仍6，Fast各1。retiring但仍活着的resident计入所属组，保留原模型迁移安全性，不阻断别组补货。
 5. `w3_ready_targets`按scope写入6/1/1，`capsules.reap_idle()`沿原baseline/内存规则保护。专属代表不能被普通认领，不代表物理内存不足时可以跳过既有资源保护。
-6. Root和两组配置在现有Worker资产准备/维护入口完成；认领后调用现有`_schedule_fill()`。不为Fast新建timer、常驻watcher或补货进程；disabled时不创建Fast READY，清理未占用位沿现有retire入口。
+6. Root和两组配置在现有Worker资产准备/维护入口完成。实测二次修订：Fast组认领/构建后不即时投机补货，复用`prepare_assets`原30秒循环；现有realtime Job活跃时只推迟Fast库存fill。当前Case私有冷认领/构建及普通组的即时补货均不变。不新建timer、常驻watcher、持久标记或补货进程；disabled时不创建Fast READY，清理未占用位沿现有retire入口。
 
-“8个”是目标空闲READY，不包括Root及正在处理Case的resident。Fast触发时2个BOUND实例加补货可有短时额外资源；这不是极端并发设计，而是现有补货自然行为，必须在隔离测试记录实际PSS/RSS。功能关闭时普通库存仍6，不能自动回收普通READY为DeepSeek腾位置。
+“8个”是目标空闲READY，不包括Root及正在处理Case的resident。认领后Fast空闲位可以短暂为0，待原维护循环空闲补齐，低消息量下不要求在当前Case旁同时多起两个投机Capsule。仍保留原冷认领能力，库存空缺不是业务门禁。隔离测试记录实际PSS/RSS；功能关闭时普通库存仍6，不回收普通READY为DeepSeek腾位置。
 
 ## 7. 消息到意图的非模型精简
 
@@ -337,7 +337,7 @@ IVA上游回调前约13秒在本轮来源不变的范围内不能承诺改善。
 
 复用现有W3 aligned/DecisionReplayRunner、Worker/本地实验容器、IVA原始消息与版本pin；补一个薄Fast Lane入口，让测试从实际`execute_message→route effect→race→TradeOutputService`进入。**不能只跑W3回放就称测了Bus全链路。** Bus段另用现有Live/Collector录制输入，经独立Bus DB实际发布到隔离Runtime。
 
-所有可写DB、workspace和Worker目录位于同一隔离测试根，不使用生产数据库/队列/checkpoint。隔离journal可沿现有测试fixture的无执行控制配置记录`trade_intents`，用已有`LocalTradeSink`消费或仅检查持久化；不启动Delivery/ExecutionIntake/Executor，不注入Broker凭据或账户绑定。避免新生产shadow模式/新输出状态机，也不写生产意图再靠暂停Delivery防下单。
+所有测试可写DB、workspace和Worker目录位于隔离根，不使用生产数据库/队列/checkpoint。按修订后的发布授权，Fast无论隔离测试或生产均在原TradeOutput入口固定写`fast_lane_shadow_intents`，不写普通`trade_intents`；不新增状态机或执行消费者。普通路径性能对照可在无执行控制的隔离fixture中使用原普通命名空间。测试不启动Delivery/ExecutionIntake/Executor，不注入Broker凭据或账户绑定，不靠暂停Delivery隔离Fast。
 
 真实新闻优先使用已有捕获的原始消息/正文和事件时点；实时新闻只读复制后进入隔离库。保持时效基准：旧消息回放不能以今天时间直接判断过期，也不能用原冻结历史时钟测“实时发单”。分别报告固定输入回放与按真实墙钟的隔离研判，使用真实Web时明确排除历史回放未来信息。
 
@@ -434,3 +434,5 @@ IVA上游回调前约13秒在本轮来源不变的范围内不能承诺改善。
 - 本轮允许开发、回归、发布和≤15次真实上游请求测试；Fast结果只能写独立影子namespace，严禁进入trade_intents/Delivery/Executor；普通执行不变。
 
 2026-12-10 实测兼容性补充：SDK每回合Fast请求使用Native 0.172模型目录的标准ID `priority`；业务Profile仍为 `fast`，默认回合及Operations仍为 `default`。已有Native假端点已实际验证wire请求携带priority。历史质量样本使用原有冻结回放规则、关闭实时Web，实时Web能力另以独立探针验证，避免截点后信息污染。
+
+2026-12-10 实施落定：SDK已支持每Thread模型目录，实际复用现有Lean v2与命名Provider，未新增Harness名称/Worker/Client框架。Native局部补丁仅处理已证实的OpenRouter请求不兼容及hosted Web转换。公共快照复用一次阶段登记；两支因Research能力不同各自构造原有payload并独立准备，未增加共享上下文缓存或让B等待A。具体实现、15次真实请求、发布和性能证据见`fast-lane-upgrade-release-and-acceptance-20261210.md`。
