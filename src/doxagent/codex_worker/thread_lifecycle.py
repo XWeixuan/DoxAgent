@@ -80,7 +80,7 @@ class AppServerThreads:
                 )
                 client = AsyncCodexClient(config)
                 self.identities[client] = {"identity": identity, "generation": self.generation}
-                self._record(client, "CREATED")
+                await read_io(self._record, client, "CREATED")
                 try:
 
                     async def initialize():
@@ -88,9 +88,9 @@ class AppServerThreads:
                             await client.start()
                             proc = getattr(getattr(client, "_sync", None), "_proc", None)
                             if proc is not None:
-                                from .process_tree import pid_start_ticks
+                                from .process_tree import pid_start_ticks, process_io
 
-                                started = await asyncio.to_thread(pid_start_ticks, proc.pid)
+                                started = await process_io(pid_start_ticks, proc.pid)
                                 self.identities[client].update(
                                     pid=proc.pid, start_ticks=started
                                 )
@@ -149,16 +149,14 @@ class AppServerThreads:
             value["returncode"] = None
         if self.root is not None:
             directory = Path(self.root) / "lifecycle-owners"
-            try:
+            from .capsules import _write_owner_record
+            target = directory / (value['identity'] + '.json')
+            if stage != 'CREATED':
+                from doxagent.control_io import diagnostic_call
+                diagnostic_call(_write_owner_record, target, dict(value))
+            else:
                 directory.mkdir(exist_ok=True, parents=True)
-                target = directory / (value["identity"] + ".json")
-                temporary = target.with_suffix(".tmp")
-                temporary.write_text(json.dumps(value), encoding="utf-8")
-                temporary.replace(target)
-                if stage == "CLOSED":
-                    target.replace(target.with_suffix(".closed"))
-            except OSError:
-                pass
+                _write_owner_record(target, dict(value))
 
     async def _close_client(self, client):
         task = self._closing.get(client)
@@ -215,14 +213,14 @@ class AppServerThreads:
         if time.monotonic() < self._quarantine_check_at:
             return
         self._quarantine_check_at = time.monotonic() + 30
-        from .process_tree import owned_processes
+        from .process_tree import owned_processes, process_io
 
         for client, value in list(self.identities.items()):
             if value.get("stage") != "QUARANTINED":
                 continue
             proc = self._closing_processes.get(client)
             gone = (
-                not await asyncio.to_thread(owned_processes, value["identity"])
+                not await process_io(owned_processes, value["identity"])
                 if os.name == "posix"
                 else proc is not None and proc.poll() is not None
             )

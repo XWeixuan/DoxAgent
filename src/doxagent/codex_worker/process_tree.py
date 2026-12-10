@@ -7,11 +7,21 @@ import os
 import signal
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
 _snapshot = {}
 _sampled_at = 0.0
 _snapshot_lock = threading.Lock()
+_cleanup_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="owned-process-cleanup")
+
+
+async def process_io(function, *args, **kwargs):
+    """Only /proc and signals; never queue behind workspace/SQL I/O."""
+    return await asyncio.get_running_loop().run_in_executor(
+        _cleanup_executor, partial(function, *args, **kwargs)
+    )
 
 
 def pid_start_ticks(pid):
@@ -116,8 +126,8 @@ async def terminate_owned(process, identity: str, *, kill_group=True) -> None:
     for sig, deadline in ((signal.SIGTERM, 5.0), (signal.SIGKILL, 5.0)):
         end = asyncio.get_running_loop().time() + deadline
         while True:
-            owned = await asyncio.to_thread(owned_processes, identity)
-            await asyncio.to_thread(signal_owned, owned, sig)
+            owned = await process_io(owned_processes, identity)
+            await process_io(signal_owned, owned, sig)
             if (
                 kill_group
                 and process is not None

@@ -175,6 +175,12 @@ class FastW3Execution:
             else:
                 self.execution._write_result(lambda: self.registry.save_result(
                     case_id, phase, result, thread_id=job.thread_id, worker_job_id=job.job_id))
+            if label == 'B':
+                # B has no Operations continuation. Its committed receipt is
+                # sufficient to release it even while A is still executing.
+                self.journal.set('w3_resident_release', job.job_id, True)
+                self.journal.set('w3_ack_pending', job.job_id, {'case_id': case_id})
+                self.execution._queue_ack([job.job_id])
         if not state['race'].finished or state['race'].completed:
             return self._next(case, state)
         main = self.registry.stage(case_id, TRADE_PHASE)

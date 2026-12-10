@@ -297,8 +297,10 @@ class RuntimeMaintenance:
                 continue
             target = prompt_root / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            if target.exists() and target.read_text(encoding="utf-8") != content:
-                raise ValueError("immutable maintenance prompt content changed")
+            if target.exists():
+                if target.read_text(encoding="utf-8") != content:
+                    raise ValueError("immutable maintenance prompt content changed")
+                continue
             target.write_text(content, encoding="utf-8")
         operation, o2 = "o2-execute", None
         try:

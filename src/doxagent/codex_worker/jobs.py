@@ -207,9 +207,12 @@ class WorkerJobManager:
             wait_reason="LAUNCH_RAMP",
         )
         # Persist before the first await: duplicate HTTP submissions cannot dispatch twice.
-        (await write_io(self.store.path, self.store.save, job, request, retry=True))
+        await write_io(self.store.path, self.store.save, job, request,
+                       event=("job.queued", {"node": request.node.value}), retry=True)
         await blocking(self._persist, job)
-        await self._emit(job.job_id, "job.queued", {"node": request.node.value})
+        async with self._condition:
+            self._event_revision += 1
+            self._condition.notify_all()
         await self._schedule()
         self.start()
         return job.model_copy(deep=True)
@@ -325,20 +328,12 @@ class WorkerJobManager:
                 self._observation_gc_task.add_done_callback(self._observation_done)
                 self._observation_gc_at = time.monotonic() + 3600
             snapshot = self.safety.read()
-            (
-                await write_io(
-                    self.store.path,
-                    self.store.metadata,
-                    "safety",
-                    {
-                        "level": snapshot.level.value,
-                        "observed_at": snapshot.observed_at,
-                        "reasons": list(snapshot.reasons),
-                        "stale": snapshot.stale,
-                    },
-                    retry=True,
-                )
-            )
+            # One process-owned loop keeps reclaiming while the dispatcher waits
+            # for durable SQL. Safety is already exposed from its original file.
+            if self._reaper is None or self._reaper.done():
+                if self._reaper is not None and not self._reaper.cancelled():
+                    self._reaper.exception()
+                self._reaper = asyncio.create_task(self._reap_loop())
             if snapshot.level is not SafetyLevel.CRITICAL:
                 self._critical_intervened = False
             if (
@@ -367,16 +362,6 @@ class WorkerJobManager:
                     self._critical_intervened = True
                     self._forced_reason[victim] = "WORKER_RESOURCE_CRITICAL"
                     self._tasks[victim].cancel()
-            reap = getattr(self._runtime, "reap_idle", None)
-            if reap is not None and (self._reaper is None or self._reaper.done()):
-                if self._reaper is not None:
-                    error = None if self._reaper.cancelled() else self._reaper.exception()
-                    if error:
-                        self._reap_error = type(error).__name__
-                kwargs = {"all_idle": snapshot.level is SafetyLevel.CRITICAL}
-                if getattr(self._runtime, "manages_startup_capacity", False):
-                    kwargs["pressure"] = snapshot.level is SafetyLevel.PRESSURE
-                self._reaper = asyncio.create_task(reap(**kwargs))
             warm = getattr(self._runtime, "warm", None)
             if warm is not None and snapshot.level is SafetyLevel.NORMAL:
                 await warm(self.launch_wave_size, self._startup, self.launch_interval_seconds)
@@ -396,6 +381,23 @@ class WorkerJobManager:
             self._dispatcher_retry_at = None
             self._dispatch_failures = 0
             await asyncio.sleep(0.25)
+
+    async def _reap_loop(self):
+        while not self._closed:
+            try:
+                reap = getattr(self._runtime, "reap_idle", None)
+                if reap is not None:
+                    snapshot = self.safety.read()
+                    kwargs = {"all_idle": snapshot.level is SafetyLevel.CRITICAL}
+                    if getattr(self._runtime, "manages_startup_capacity", False):
+                        kwargs["pressure"] = snapshot.level is SafetyLevel.PRESSURE
+                    await reap(**kwargs)
+                    self._reap_error = None
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                self._reap_error = type(exc).__name__
+            await asyncio.sleep(1)
 
     async def _schedule(self) -> None:
         async with self._schedule_lock:
@@ -472,34 +474,34 @@ class WorkerJobManager:
             identity = effective_thread or f"{request.run_id}:{request.attempt_id}"
             if identity in set(self._active.values()):
                 continue
-            await write_io(
-                self.store.path,
-                self.store.save,
-                job.model_copy(
-                    update={
+            effective = request.model_copy(update={
+                "allow_subagents": bool(effective_subagents),
+                "max_subagents": effective_subagents, "thread_id": effective_thread})
+            reserve = getattr(self._runtime, 'reserve_o2', lambda _: True)
+            abandon = getattr(self._runtime, 'abandon_o2_start', lambda _: None)
+            if not reserve(effective):
+                await self._mark_waiting([job_id], 'O2_RESIDENT_CAPACITY')
+                continue
+            try:
+                await write_io(
+                    self.store.path, self.store.save,
+                    job.model_copy(update={
                         "wait_reason": None,
-                        "resource_receipt": {
-                            **job.resource_receipt,
+                        "resource_receipt": {**job.resource_receipt,
                             "execution_lane": lane,
-                            "dispatch_safety_level": snapshot.level.value,
-                        },
-                    }
-                ),
-                retry=True,
-            )
-            effective = request.model_copy(
-                update={
-                    "allow_subagents": bool(effective_subagents),
-                    "max_subagents": effective_subagents,
-                    "thread_id": effective_thread,
-                }
-            )
+                            "dispatch_safety_level": snapshot.level.value}}),
+                    retry=True,
+                )
+            except BaseException:
+                abandon(effective)
+                raise
             self._active[job_id] = identity
             self._active_lanes[job_id] = lane
             task = asyncio.create_task(self._execute(job_id, effective))
             self._tasks[job_id] = task
             self._starting.add(job_id)
             task.add_done_callback(partial(self._task_done, job_id))
+            task.add_done_callback(lambda _, request=effective, release=abandon: release(request))
             launched += int(not warm and not realtime_w3)
         if launched:
             self._next_launch_at = now + self.launch_interval_seconds
@@ -607,31 +609,39 @@ class WorkerJobManager:
     async def _settle_execution(self, job_id, request):
         try:
             cleanup_started = time.monotonic()
-            planned_finish = self._pending_finish.get(job_id, {})
-            retain = getattr(self._runtime, "retains_w3_resident", None)
-            if not (planned_finish.get("status") == "succeeded" and retain and retain(request)):
-                try:
-                    await self._update(job_id, execution_phase="CLEANING")
-                except Exception:
-                    logging.getLogger(__name__).warning("Cleaning marker failed for %s", job_id)
+            # The paid completion receipt precedes this point. No status, audit
+            # or SQL read may stand between that result and releasing its owner.
+            release_started_at = utc_now().isoformat()
             cleanup = getattr(self._runtime, "release", None)
             cleanup_ok = True
+            release_result = None
             if callable(cleanup):
                 try:
-                    await cleanup(request)
+                    release_result = await cleanup(request)
                 except Exception as exc:
                     cleanup_ok = False
                     logging.getLogger(__name__).warning("Job %s cleanup: %s", job_id, exc)
+            release_ms = round((time.monotonic() - cleanup_started) * 1000, 3)
+            release_finished_at = utc_now().isoformat()
             finish = dict(
                 self._pending_finish.get(
                     job_id, {"status": "failed", "error_code": "WORKER_INTERRUPTED"}
                 )
             )
+            if finish.get('status') != 'succeeded':
+                from .result_receipt import completed_result
+                recovered = await read_io(completed_result, self._workspaces.root, request)
+                if recovered is not None:
+                    finish = dict(status='succeeded', thread_id=recovered['thread_id'],
+                        turn_id=recovered['turn_id'], final_response=recovered.get('final_response'),
+                        telemetry=WorkerTurnTelemetry.model_validate(recovered['telemetry'])
+                        if recovered.get('telemetry') else None,
+                        _execution_timing=recovered.get('execution_timing'))
             planned = finish.pop("_settlement_planned", False)
             if finish.get("error_code") == "CAPSULE_CLEANUP_QUARANTINED":
                 cleanup_ok = False
             forced = self._forced_reason.pop(job_id, None)
-            if forced:
+            if forced and finish.get("status") != "succeeded":
                 finish = {"status": "failed", "error_code": forced}
             if not cleanup_ok and finish.get("status") != "succeeded":
                 finish = {
@@ -709,6 +719,15 @@ class WorkerJobManager:
                     **({"execution_timing": execution_timing} if execution_timing else {}),
                     **({"w3_observation": observation} if observation is not None else {}),
                     "cleanup_ms": int((time.monotonic() - cleanup_started) * 1000),
+                    "release_started_at": release_started_at,
+                    "release_finished_at": release_finished_at,
+                    "release_ms": release_ms,
+                    **({"release_kind": release_result} if isinstance(release_result, str) else {}),
+                    **({"physical_exit_confirmed_at": release_finished_at}
+                       if cleanup_ok and isinstance(release_result, str)
+                       and release_result in {'EXIT_CONFIRMED', 'ABSENT'} else {}),
+                    **({"idle_handoff_at": release_finished_at}
+                       if release_result == 'IDLE_HANDOFF' else {}),
                 },
             )
             if cleanup_ok:
@@ -717,9 +736,10 @@ class WorkerJobManager:
             self._pending_finish.pop(job_id, None)
             self._settle_retries.pop(job_id, None)
             try:
-                await blocking(
-                    self._persist_telemetry, request, (await read_io(self.store.get, job_id))
-                )
+                if not request.run_id.startswith('runtime-maintain-'):
+                    await blocking(
+                        self._persist_telemetry, request, (await read_io(self.store.get, job_id))
+                    )
             except Exception:
                 logging.getLogger(__name__).warning("Terminal job telemetry failed for %s", job_id)
         except Exception as exc:
@@ -738,25 +758,32 @@ class WorkerJobManager:
             await asyncio.gather(self._lag_task, return_exceptions=True)
         self._closed = True
         self._dispatcher_state = "STOPPED"
-        if self._observation_gc_task is not None:
-            self._observation_gc_task.cancel()
-            await asyncio.gather(self._observation_gc_task, return_exceptions=True)
+        # Physical owners must not wait for a cancelled SQL writer/reader to
+        # return. The original settlement tasks retain durable finalization.
         if self._pump is not None:
             self._pump.cancel()
-            await asyncio.gather(self._pump, return_exceptions=True)
         for key, task in list(self._tasks.items()):
-            if (await read_io(self.store.get, key)).execution_phase != "CLEANING":
+            if key not in self._settling:
                 task.cancel()
-        await asyncio.gather(*list(self._tasks.values()), return_exceptions=True)
-        await self.thread_lifecycle.close()
         if self._reaper is not None:
+            self._reaper.cancel()
             await asyncio.gather(self._reaper, return_exceptions=True)
         close = getattr(self._runtime, "close", None)
         if close is not None:
             await close()
+        if self._observation_gc_task is not None:
+            self._observation_gc_task.cancel()
+            await asyncio.gather(self._observation_gc_task, return_exceptions=True)
+        if self._pump is not None:
+            await asyncio.gather(self._pump, return_exceptions=True)
+        await asyncio.gather(*list(self._tasks.values()), return_exceptions=True)
+        await self.thread_lifecycle.close()
 
     def get(self, job_id: str) -> WorkerJob | None:
         job = self.store.get(job_id)
+        settlement = self._settling.get(job_id)
+        if job and job.status == 'running' and settlement is not None and not settlement.done():
+            job = job.model_copy(update={'execution_phase': 'CLEANING'})
         return job.model_copy(deep=True) if job else None
 
     def resources(self) -> dict[str, object]:
@@ -799,6 +826,7 @@ class WorkerJobManager:
                 "stale": snapshot.stale,
             },
             "startup_admission": {
+                "o2": getattr(self._runtime, 'o2_usage', lambda: None)(),
                 "cold_active": getattr(cold, "active", False),
                 "cold_waiters": len(getattr(cold, "waiters", [])),
                 "cold_owner": cold.snapshot() if cold is not None else None,
@@ -821,7 +849,7 @@ class WorkerJobManager:
             return job.model_copy(deep=True)
         task = self._tasks.get(job_id)
         if task is not None:
-            if job.execution_phase != "CLEANING":
+            if job_id not in self._settling:
                 task.cancel()
             await asyncio.gather(task, return_exceptions=True)
             if (await read_io(self.store.get, job_id)).status == "queued":
@@ -1016,34 +1044,9 @@ class WorkerJobManager:
         except TimeoutError:
             # Completion is authoritative even if RUNNING/event persistence or
             # pipe delivery crossed the caller's deadline. Never repeat that turn.
-            def completed_receipt():
-                path = receipt_path(self._workspaces.root, request)
-                if not path.is_file():
-                    return None
-                data = json.loads(path.read_text(encoding="utf8"))
-                timing = data.get("execution_timing") or {}
-                before_deadline = (
-                    timing.get("sdk_completed_monotonic") is not None
-                    and timing.get("sdk_deadline_monotonic") is not None
-                    and timing["sdk_completed_monotonic"] <= timing["sdk_deadline_monotonic"]
-                )
-                return (
-                    data
-                    if data.get("status") in {"completed", "succeeded", "success"}
-                    and before_deadline
-                    else None
-                )
-
-            recovered = await read_io(completed_receipt)
+            from .result_receipt import completed_result
+            recovered = await read_io(completed_result, self._workspaces.root, request)
             if recovered is not None:
-                current = await read_io(self.store.get, job_id)
-                await self._update(
-                    job_id,
-                    resource_receipt={
-                        **current.resource_receipt,
-                        "execution_timing": recovered.get("execution_timing", {}),
-                    },
-                )
                 await self._finish(
                     job_id,
                     status="succeeded",
@@ -1053,6 +1056,7 @@ class WorkerJobManager:
                     telemetry=WorkerTurnTelemetry.model_validate(recovered["telemetry"])
                     if recovered.get("telemetry")
                     else None,
+                    _execution_timing=recovered.get('execution_timing', {}),
                 )
                 return
             active_handle = self._handles.get(job_id)
@@ -1102,28 +1106,22 @@ class WorkerJobManager:
                 job = old.model_copy(update={**updates, "updated_at": utc_now()})
                 if old.resource_receipt.get('w3_case_phase'):
                     job.resource_receipt = {**job.resource_receipt, 'w3_case_phase': old.resource_receipt['w3_case_phase']}
-                self.store.save(job)
+                self.store.save(job, event=(f"job.{job.status}", job.model_dump(
+                    mode="json", exclude={"telemetry", "final_response"})))
             if job.status in {'succeeded', 'failed', 'cancelled'}:
                 from doxagent.w3_timing import mark
                 mark('worker.terminal_commit_return', job_id=job_id)
             return job
 
         job = await write_io(self.store.path, update_record, priority=0, retry=True)
+        async with self._condition:
+            self._event_revision += 1
+            self._condition.notify_all()
         if job.status in {"succeeded", "failed", "cancelled"}:
-            # The durable result is consumable now; audit-file I/O must not hold
-            # the terminal notification behind a second copy of that result.
-            async with self._condition:
-                self._event_revision += 1
-                self._condition.notify_all()
             from doxagent.w3_timing import mark
             mark('worker.terminal_notify', job_id=job_id)
         with span('worker.audit_mirror'):
             await blocking(self._persist, job)
-        await self._emit(
-            job_id,
-            f"job.{job.status}",
-            job.model_dump(mode="json", exclude={"telemetry", "final_response"}),
-        )
 
     async def _finish(self, job_id: str, **updates: object) -> None:
         self._pending_finish[job_id] = updates
@@ -1137,7 +1135,7 @@ class WorkerJobManager:
             self._condition.notify_all()
 
     def _persist(self, job: WorkerJob) -> None:
-        if job.resource_receipt.get('w3_case_phase'):
+        if job.resource_receipt.get('w3_case_phase') or job.run_id.startswith('runtime-maintain-'):
             return  # JobStore, paid receipt and Native thread history remain authoritative.
         relative = f"audit/jobs/{job.job_id}.json"
         self._workspaces.write_text(
@@ -1147,6 +1145,8 @@ class WorkerJobManager:
         )
 
     def _persist_telemetry(self, request: WorkerRunRequest, job: WorkerJob) -> None:
+        if request.run_id.startswith('runtime-maintain-'):
+            return  # The original terminal Job retains paid usage; no duplicate audit files.
         telemetry = job.telemetry
         if telemetry is None:
             return
@@ -1222,9 +1222,8 @@ class WorkerJobManager:
                             else None,
                         }
                     )
-                    self._jobs[job_id] = job
+                    self.store.save(job, event=("job.result_recovered", {"status": job.status}))
                     self._persist(job)
-                    self.store.event(job_id, "job.result_recovered", {"status": job.status})
                     continue
                 except (OSError, ValueError, KeyError, TypeError):
                     pass  # Incomplete evidence does not assert successful execution.
@@ -1245,5 +1244,4 @@ class WorkerJobManager:
                     }
                 )
                 self._persist(job)
-            self._jobs[job.job_id] = job
-            self.store.event(job.job_id, "job.recovered", {"status": job.status})
+            self.store.save(job, event=("job.recovered", {"status": job.status}))

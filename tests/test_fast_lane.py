@@ -206,6 +206,17 @@ def test_real_w3_race_commits_before_tail_and_keeps_winner(tmp_path,a,b,first,de
             while time.monotonic()<until and not journal.values('fast_lane_shadow_intents'): time.sleep(.01)
             assert len(journal.values('fast_lane_shadow_intents'))==1, errors
             assert service.realtime_w3_active() if deferred else worker.is_alive()
+            if first=='B':
+                from doxagent.persistent_runtime_v2.w3_execution import W3Execution
+                registry=W3Execution(service).registry
+                until=time.monotonic()+2
+                while time.monotonic()<until:
+                    saved=registry.stage(case.case_id,'trade_decision:B')
+                    if saved.get('worker_job_id') and journal.get('w3_resident_release',saved['worker_job_id']):
+                        break
+                    time.sleep(.01)
+                assert journal.get('w3_resident_release',saved['worker_job_id']) is True
+                assert not tail.is_set()  # A is still blocked, B is already releasable.
         else:
             time.sleep(.1)
             assert not journal.values('fast_lane_shadow_intents')

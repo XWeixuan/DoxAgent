@@ -119,8 +119,10 @@ async def main() -> None:
                 }
             )
             from .turn_deadline import run_with_deadline
+            saved_completion = None
 
             async def save_completed_fact(completed):
+                nonlocal saved_completion
                 if getattr(handle, "sdk_completed_monotonic", float("inf")) > deadline:
                     return
                 from doxagent.control_io import read_io
@@ -139,6 +141,7 @@ async def main() -> None:
                     sdk_deadline_monotonic=deadline,
                 )
                 await read_io(commit, Path(payload["receipt_path"]), data)
+                saved_completion = data
 
             handle.sdk_completion_callback = save_completed_fact
             result = await run_with_deadline(handle, deadline)
@@ -161,7 +164,9 @@ async def main() -> None:
 
             from .result_receipt import commit
 
-            await read_io(commit, Path(payload["receipt_path"]), data)
+            from .result_receipt import needs_final_commit
+            if needs_final_commit(payload['request']['node'], saved_completion, data):
+                await read_io(commit, Path(payload["receipt_path"]), data)
             send({"type": "result", "result": data})
         except Exception as exc:
             send(

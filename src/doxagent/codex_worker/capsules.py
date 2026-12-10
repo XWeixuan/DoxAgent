@@ -16,11 +16,32 @@ from doxagent.codex_runtime.schema import CodexAgentRole, ResearchLane
 from doxagent.w3_timing import observed, span
 
 from .cleanup import await_owned
-from .process_tree import owned_processes, pid_start_ticks, signal_owned, terminate_owned
+from .process_tree import owned_processes, pid_start_ticks, signal_owned, terminate_owned, process_io
 from .result_receipt import receipt_path
 from .schema import WorkerRunRequest, WorkerTurnTelemetry
 from .sdk_runtime import WorkerTurnResult
 from .startup_admission import StartupAdmission, progress, remaining, startup_scope
+
+
+def _write_owner_record(target, snapshot):
+    """Best-effort lifecycle projection; the creation identity remains authoritative."""
+    try:
+        original = json.loads(target.read_text()) if target.exists() else {}
+        value = {**(original if isinstance(original, dict) else {}), **snapshot}
+        if target.parent.is_dir():
+            temporary = target.with_suffix('.tmp')
+            temporary.write_text(json.dumps(value), encoding='utf-8')
+            temporary.replace(target)
+            if value.get('cleanup_state') == 'CLOSED' or value.get('stage') == 'CLOSED':
+                target.replace(target.with_suffix('.closed'))
+    except (OSError, ValueError):
+        pass
+
+
+def _create_owner(directory, identity):
+    directory.mkdir(parents=True)
+    (directory / 'owner.json').write_text(json.dumps(dict(identity=identity, pid=None,
+        pgid=None, start_ticks=None)), encoding='utf-8')
 
 
 class CapsuleError(RuntimeError):
@@ -63,7 +84,10 @@ class Capsule:
     @observed("capsule.spawn")
     async def launch(self) -> None:
         directory = self.root / "capsules" / self.identity
-        directory.mkdir(parents=True)
+        from doxagent.control_io import read_io, diagnostic_call
+        # Establish the recoverable identity before allocating a Native. Even a
+        # stalled creation write cannot hold an already-spawned execution here.
+        await read_io(_create_owner, directory, self.identity)
         with span("capsule.process_start"):
             self.process = await asyncio.create_subprocess_exec(
                 sys.executable,
@@ -84,18 +108,10 @@ class Capsule:
             )
         self._stderr_task = asyncio.create_task(self._drain_stderr())
         with span("capsule.process_identity"):
-            started = await asyncio.to_thread(pid_start_ticks, self.process.pid)
-        (directory / "owner.json").write_text(
-            json.dumps(
-                {
-                    "pid": self.process.pid,
-                    "identity": self.identity,
-                    "pgid": self.process.pid if os.name == "posix" else None,
-                    "start_ticks": started,
-                }
-            ),
-            encoding="utf-8",
-        )
+            started = await process_io(pid_start_ticks, self.process.pid)
+        diagnostic_call(_write_owner_record, directory / 'owner.json', dict(
+            pid=self.process.pid, identity=self.identity,
+            pgid=self.process.pid if os.name == 'posix' else None, start_ticks=started))
         await progress("BOOTING", capsule_id=self.identity)
         self.boot_timing = dict(
             capsule_id=self.identity, pid=self.process.pid, stage="PROCESS_STARTED"
@@ -197,29 +213,11 @@ class Capsule:
         await await_owned(self._cleanup_task)
 
     def _record_cleanup(self):
-        # Reuse the small owner record. Diagnostics must never prevent a kill.
+        from doxagent.control_io import diagnostic_call
         target = self.root / "capsules" / self.identity / "owner.json"
-        try:
-            value = (
-                json.loads(target.read_text())
-                if target.exists()
-                else {"identity": self.identity, "pid": getattr(self.process, "pid", None)}
-            )
-            if not isinstance(value, dict):
-                value = {"identity": self.identity, "pid": getattr(self.process, "pid", None)}
-            value.update(
-                cleanup_state=self.cleanup_state,
-                cleanup_error=self.cleanup_error,
-                close_reason=self.close_reason,
-            )
-            if target.parent.is_dir():
-                temporary = target.with_suffix(".tmp")
-                temporary.write_text(json.dumps(value), encoding="utf-8")
-                temporary.replace(target)
-                if self.cleanup_state == "CLOSED":
-                    target.replace(target.with_suffix(".closed"))
-        except (OSError, ValueError):
-            pass
+        diagnostic_call(_write_owner_record, target, dict(identity=self.identity,
+            pid=getattr(self.process, 'pid', None), cleanup_state=self.cleanup_state,
+            cleanup_error=self.cleanup_error, close_reason=self.close_reason))
 
     async def _close_owned(self):
         self._record_cleanup()
@@ -261,6 +259,7 @@ class Capsule:
 
 class CapsuleRuntime:
     manages_startup_capacity = True
+    O2_RESIDENT_LIMIT = 12
 
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -277,6 +276,37 @@ class CapsuleRuntime:
         self.prepare_timeout = 45
         self.handoff_seconds = 90
         self._failures = {}
+        self._o2_starting = set()
+
+    @staticmethod
+    def is_o2(request):
+        return str(request.node) == 'event_library_o2_maintain'
+
+    def o2_usage(self):
+        return dict(limit=self.O2_RESIDENT_LIMIT,
+                    resident=sum(bool(getattr(c, 'o2_owner', False)) and
+                                 getattr(c, 'cleanup_state', None) != 'CLOSED' for c in self.pool),
+                    starting=len(getattr(self, '_o2_starting', ())))
+
+    def reserve_o2(self, request):
+        if not self.is_o2(request):
+            return True
+        key = self.key(request)
+        if key in self._o2_starting or key in self.active:
+            return True
+        if any(c.thread_id == request.thread_id and request.thread_id is not None
+               and getattr(c, 'o2_owner', False) and not c.busy and self.live(c)
+               for c in self.pool):
+            return True
+        usage = self.o2_usage()
+        if usage['resident'] + usage['starting'] >= usage['limit']:
+            return False
+        self._o2_starting.add(key)
+        return True
+
+    def abandon_o2_start(self, request):
+        if hasattr(self, '_o2_starting'):
+            self._o2_starting.discard(self.key(request))
 
     async def recover(self) -> None:
         import signal
@@ -293,11 +323,11 @@ class CapsuleRuntime:
                 continue
             pending[value["identity"]] = (owner, value)
         for _ in range(6):
-            snapshot = await asyncio.to_thread(process_owners, refresh=True)
+            snapshot = await process_io(process_owners, refresh=True)
             for identity, (owner, value) in tuple(pending.items()):
                 remaining = snapshot.get(identity, {})
                 if remaining:
-                    await asyncio.to_thread(signal_owned, remaining, signal.SIGKILL)
+                    await process_io(signal_owned, remaining, signal.SIGKILL)
                 else:
                     value["cleanup_state"] = "CLOSED"
                     owner.write_text(json.dumps(value), encoding="utf-8")
@@ -356,13 +386,16 @@ class CapsuleRuntime:
     async def _dispose_batch(self, selected):
         remaining_batch = list(selected)
         errors = []
-        try:
-            for capsule in selected:
+        gate = asyncio.Semaphore(3)
+        async def dispose(capsule):
+            async with gate:
                 remaining_batch.remove(capsule)
                 try:
                     await self._dispose(capsule)
                 except Exception as exc:
                     errors.append(exc)
+        try:
+            await asyncio.gather(*(dispose(c) for c in selected))
         finally:
             for capsule in remaining_batch:
                 if capsule in self.pool and not getattr(capsule, "cleanup_state", None):
@@ -415,18 +448,27 @@ class CapsuleRuntime:
                 return unbound
         return None
 
-    async def _take(self, thread_id: str | None, *, w3_profile=False) -> Capsule:
+    async def _take(self, thread_id: str | None, *, w3_profile=False, o2_key=None) -> Capsule:
         capsule = await self._reserve(thread_id, w3_profile=w3_profile)
         if capsule is not None:
+            if o2_key is not None:
+                capsule.o2_owner = True
+                self._o2_starting.discard(o2_key)
             return capsule
         async with self.admission.boot():
             capsule = await self._reserve(thread_id, w3_profile=w3_profile)
             if capsule is not None:
+                if o2_key is not None:
+                    capsule.o2_owner = True
+                    self._o2_starting.discard(o2_key)
                 return capsule
             capsule = Capsule(self.root)
             capsule.w3_profile = w3_profile
+            capsule.o2_owner = o2_key is not None
             capsule.boot_timeout = self.boot_timeout
             self.pool.append(capsule)
+            if o2_key is not None:
+                self._o2_starting.discard(o2_key)
             try:
                 await progress("BOOT_ATTEMPT", capsule_id=getattr(capsule, "identity", None))
                 await capsule.launch()
@@ -541,13 +583,19 @@ class CapsuleRuntime:
 
     async def start(self, request: WorkerRunRequest, cwd: Path) -> Capsule:
         realtime = str(request.node) == 'persistent_runtime_w3' and request.execution_lane != 'background'
-        with startup_scope(key=self.key(request), priority=0 if realtime else 1, realtime=realtime):
-            return await self._start_owned(request, cwd)
+        with startup_scope(key=self.key(request), priority=0 if realtime else 1,
+                           realtime=realtime, o2=self.is_o2(request)):
+            try:
+                return await self._start_owned(request, cwd)
+            finally:
+                self.abandon_o2_start(request)
 
     async def _start_owned(self, request: WorkerRunRequest, cwd: Path) -> Capsule:
         try:
             with span("capsule.acquire"):
-                capsule = await self._take(request.thread_id, w3_profile=str(request.node) == "persistent_runtime_w3")
+                capsule = await self._take(request.thread_id,
+                    w3_profile=str(request.node) == "persistent_runtime_w3",
+                    o2_key=self.key(request) if self.is_o2(request) else None)
         except BaseException as exc:
             self._failures[self.key(request)] = {
                 **getattr(exc, "startup_receipt", {}),
@@ -596,10 +644,10 @@ class CapsuleRuntime:
             and getattr(capsule, "last_result_status", None) == "completed"
         )
 
-    async def release(self, request: WorkerRunRequest) -> None:
+    async def release(self, request: WorkerRunRequest) -> str:
         capsule = self.active.get(self.key(request))
         if capsule is None:
-            return
+            return 'ABSENT'
         # C4 retains its persisted conversation, but must reload attempt-scoped
         # MCP credentials and observation destinations on the next turn.
         shared_c4 = (
@@ -627,6 +675,7 @@ class CapsuleRuntime:
                 else 0
             )
         self.active.pop(self.key(request), None)
+        return 'IDLE_HANDOFF' if capsule in self.pool else 'EXIT_CONFIRMED'
 
     async def reap_idle(self, *, all_idle: bool = False, pressure: bool = False) -> int:
         async with self._lock:
