@@ -24,6 +24,7 @@ RUNTIME_FILES = [
         "fast_execution",
         "fast_lane",
         "fast_race",
+        "openai_platform",
         "service",
         "trade_output",
         "w3",

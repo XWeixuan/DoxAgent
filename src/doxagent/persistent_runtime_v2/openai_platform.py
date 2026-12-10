@@ -127,7 +127,10 @@ class OpenAIPlatformClient:
                     if kind=="response.output_text.delta":pieces.append(event["delta"])
                     if isinstance(event.get("response"),dict):response = event["response"]
                     if kind=="error":
-                        raise RuntimeResponsesError("provider_stream_failed", "OpenAI stream returned an error",retryable=True,usage=receipt())
+                        error = event.get("error") if isinstance(event.get("error"),dict) else event
+                        detail = (f"code={error.get('code') or 'unknown'}; "
+                                  f"{str(error.get('message') or 'unspecified error')[:500]}")
+                        raise RuntimeResponsesError("provider_stream_failed", "OpenAI stream error: "+detail,retryable=True,usage=receipt())
         except RuntimeResponsesError:raise
         except httpx.TimeoutException as exc:
             raise RuntimeResponsesError("provider_timeout","OpenAI request timed out",retryable=True,usage=receipt()) from exc
