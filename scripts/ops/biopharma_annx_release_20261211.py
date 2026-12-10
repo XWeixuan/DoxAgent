@@ -1,6 +1,7 @@
 """Publish only this expansion's reviewed deltas over each role's existing files."""
 
 import hashlib
+import json
 import subprocess
 import tempfile
 from pathlib import Path
@@ -39,6 +40,21 @@ def transform(role, path, desired):
     current = subprocess.check_output(
         ["docker", "exec", "doxagent-v2-" + role + "-1", "cat", "/app/" + path]
     )
+    if path.endswith("/source_catalog.json"):
+        baseline, target, live = (json.loads(v) for v in (base.stdout, desired, current))
+        for sid, definition in target["sources"].items():
+            before = baseline["sources"].get(sid)
+            if before == definition:
+                continue
+            if before is None:
+                assert sid not in live["sources"] or live["sources"][sid] == definition
+                live["sources"][sid] = definition
+            else:
+                for field, value in definition.items():
+                    if value != before.get(field):
+                        assert live["sources"][sid].get(field) == before.get(field)
+                        live["sources"][sid][field] = value
+        return (json.dumps(live, ensure_ascii=False, indent=2) + "\n").encode()
     with tempfile.TemporaryDirectory(dir=release.ROOT, prefix="bio-delta-") as temporary:
         target = Path(temporary) / path
         target.parent.mkdir(parents=True)
