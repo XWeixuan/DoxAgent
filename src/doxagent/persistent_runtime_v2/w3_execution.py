@@ -750,7 +750,7 @@ class W3Execution:
         payload = result.model_dump(mode='json') if hasattr(result, 'model_dump') else result
         return [(phase, SimpleNamespace(job_id=job.job_id, thread_id=thread_id), payload, encode(payload), None)]
 
-    def _save_pending_results(self, db, case_id, pending):
+    def _save_pending_results(self, db, case_id, pending, *, release_fast_resident=False):
         for key, job, payload, encoded, refs in pending or ():
             old = db.execute("SELECT result_json,worker_job_id FROM runtime_v2_w3_stages WHERE case_id=? AND phase=?", (case_id,key)).fetchone()
             if old and old[0] is not None and (json.loads(old[0]) != payload or old[1] != job.job_id):
@@ -759,6 +759,9 @@ class W3Execution:
                                                     thread_id=job.thread_id, worker_job_id=job.job_id)
             if refs is not None:
                 db.execute("UPDATE runtime_v2_w3_stages SET input_refs=? WHERE case_id=? AND phase=?", (refs,case_id,key))
+            if release_fast_resident and key == TRADE_PHASE + ':B':
+                db.execute("INSERT OR IGNORE INTO runtime_values VALUES('w3_resident_release',?,'true')", (job.job_id,))
+                db.execute("INSERT OR IGNORE INTO runtime_values VALUES('w3_ack_pending',?,?)", (job.job_id, encode({'case_id': case_id})))
 
     def _commit_trade(self, case, record, decision, *, consensus=None, pending=None):
         case.w3_trade_decision = decision.model_dump(mode="json")
@@ -779,7 +782,8 @@ class W3Execution:
         def commit():
             with self.journal.transaction() as db:
                 assert_write_lease(db)
-                self._save_pending_results(db, case.case_id, pending)
+                self._save_pending_results(db, case.case_id, pending,
+                                           release_fast_resident=bool(case.frozen_inputs.get('fast_lane')))
                 if consensus is not None:
                     representative, expected = consensus
                     rows = db.execute('SELECT phase,result_json,worker_job_id,thread_id FROM runtime_v2_w3_stages WHERE case_id=?', (case.case_id,)).fetchall()

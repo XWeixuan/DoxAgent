@@ -28,8 +28,12 @@ class TradeRace:
                 return []
             self.ready.clear()
             await self.ready.wait()
-        values, self.completed = self.completed, []
-        return values
+        return list(self.completed)
+
+    def acknowledge(self, label):
+        # Keep a completion until its existing durable stage/output commit
+        # succeeds. A transient writer failure must not discard a paid result.
+        self.completed[:] = [(key, value) for key, value in self.completed if key != label]
 
     @property
     def finished(self):

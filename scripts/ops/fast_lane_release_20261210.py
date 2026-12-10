@@ -1,4 +1,4 @@
-"""Publish the Fast Lane shadow delta on accepted images through the existing release owner."""
+"""Publish the Fast Lane delta on accepted images through the existing release owner."""
 
 import argparse
 import copy
@@ -66,6 +66,8 @@ def main():
     parser.add_argument("--commit", required=True)
     parser.add_argument("--base", required=True)
     parser.add_argument("--runtime", type=Path, required=True)
+    parser.add_argument("--enable-trading", action="store_true",
+                        help="Enable real intent output for new Fast Cases after acceptance")
     args = parser.parse_args()
     os.umask(0o077)
     directory = ROOT / ("fast-lane-" + args.commit[:12])
@@ -222,12 +224,12 @@ def main():
                 candidate["image"] = image
                 candidate.setdefault("environment", {})["DOXAGENT_W3_READY_SOL"] = "6"
                 if role == "v2-scheduler":
-                    # Enable only after isolated acceptance. No model test or execution on build.
-                    candidate["environment"].update(
-                        DOXAGENT_FAST_LANE_ENABLED="false",
-                        DOXAGENT_FAST_LANE_TICKERS="CGEM,GPCR,PRAX,RGNX,XENE,ABSI,IVA,KOD",
-                        DOXAGENT_FAST_LANE_SOURCE_IDS="corporate_ir_press_releases,sec_edgar,synoptic_prnewswire,ibkr_broadtape_press",
-                    )
+                    # Preserve admission; explicit accepted cutover affects new Cases only.
+                    candidate["environment"].setdefault("DOXAGENT_FAST_LANE_ENABLED", "false")
+                    candidate["environment"].setdefault("DOXAGENT_FAST_LANE_TICKERS", "CGEM,GPCR,PRAX,RGNX,XENE,ABSI,IVA,KOD")
+                    candidate["environment"].setdefault("DOXAGENT_FAST_LANE_SOURCE_IDS", "corporate_ir_press_releases,sec_edgar,synoptic_prnewswire,ibkr_broadtape_press")
+                    if args.enable_trading:
+                        candidate["environment"]["DOXAGENT_FAST_LANE_SHADOW_ONLY"] = "false"
                 candidate["checks"] = [
                     ["docker", "exec", "doxagent-v2-" + role + "-1", "python", "-c", check]
                 ]

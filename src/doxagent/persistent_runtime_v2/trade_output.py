@@ -158,7 +158,7 @@ class TradeOutputService:
         disposition_override: str | None = None,
     ) -> str:
         from .fast_lane import is_fast, expired
-        if is_fast(case):
+        if is_fast(case) and case.frozen_inputs['fast_lane'].get('shadow_only', True):
             identity = f"trade:{case.case_id}"
             with self.journal.transaction() if db is None else nullcontext(db) as db:
                 assert_write_lease(db)
@@ -171,6 +171,8 @@ class TradeOutputService:
                              status=status, created_at=now.isoformat(), trade=trade.model_dump(mode='json'))
                 db.execute("INSERT INTO runtime_values VALUES('fast_lane_shadow_intents',?,?)", (identity, encode(value)))
             return status
+        if is_fast(case) and expired(case, self.journal.clock()):
+            disposition_override = 'FAST_LANE_EXPIRED'
         if case.runtime_mode == "CLOSED" and selection_id is None:
             candidate_day = None
             if case.frozen_inputs.get('closed235'):

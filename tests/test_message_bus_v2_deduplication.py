@@ -396,19 +396,28 @@ async def test_pending_claim_uses_latest_content_and_retry_keeps_frozen_input(bu
     assert repo.latest_stream_offset("MU") == 1
 
 
-async def test_prepare_failure_does_not_claim_or_mutate_pending_task(bus, tmp_path):
+async def test_prepare_failure_preserves_inputs_and_retries_existing_claim(bus, tmp_path):
     from doxagent.persistent_runtime_v2.journal import RuntimeJournal
     repo, _ = bus
-    journal = RuntimeJournal(tmp_path / "runtime.sqlite3", clock=lambda: NOW)
+    at = [NOW]
+    journal = RuntimeJournal(tmp_path / "runtime.sqlite3", clock=lambda: at[0])
     inputs = {"mode": "REALTIME", "source": {"body": "original"}}
     journal.put_task("case:1", "MU", "CASE", inputs)
     def fail(_):
         raise LookupError("temporarily missing stream")
-    with pytest.raises(LookupError):
-        journal.claim("case:1", prepare_inputs=fail)
+    # Production claims first, prepares outside the writer lock, and routes
+    # preparation failures through the coordinator's existing fail/retry path.
+    claimed = journal.claim("case:1")
+    with pytest.raises(LookupError) as error:
+        journal.prepare_claimed(claimed, fail)
+    journal.fail(claimed, error.value)
     task = journal.get_task("case:1")
-    assert task["status"] == "PENDING" and task["token"] == 0
+    assert task["status"] == "PENDING" and task["token"] == 1
     assert task["inputs"] == inputs
+    at[0] += timedelta(seconds=6)
+    retry = journal.claim("case:1", prepare_inputs=lambda value: {**value, "ready": True})
+    assert retry["token"] == 2 and retry["inputs"]["ready"]
+    assert retry["receipt"]["inputs_ready"]
 
 
 async def test_same_transport_payload_can_refresh_body_without_republishing(bus):

@@ -1,4 +1,4 @@
-"""No network: route scope and the hard boundary against real execution."""
+"""No network: route scope, frozen output permission and independent model racing."""
 
 from datetime import timedelta
 
@@ -63,6 +63,7 @@ async def test_race_yields_before_other_branch_initializes():
         return 'SHORT'
     race = TradeRace({'A': sol, 'B': deepseek})
     assert await asyncio.wait_for(race.next_results(), 1) == [('A', 'LONG')]
+    race.acknowledge('A')
     assert not race.finished
     tail.set()
     assert await asyncio.wait_for(race.next_results(), 1) == [('B', 'SHORT')]
@@ -137,10 +138,12 @@ async def test_ready_groups_preserve_six_plus_one_plus_one(tmp_path):
 
 
 @pytest.mark.parametrize('deferred', [False, True])
+@pytest.mark.parametrize('shadow', [True, False])
 @pytest.mark.parametrize('a,b,first', [('NO_TRADE','SHORT','A'), ('LONG','SHORT','B'), ('LONG','NO_TRADE','A'),
     ('ROOT_ERROR','LONG','A'), ('SHORT','ROOT_ERROR','B'),
-    ('ROOT_LONG','SHORT','B'), ('LONG','ROOT_SHORT','A')])
-def test_real_w3_race_commits_before_tail_and_keeps_winner(tmp_path,a,b,first,deferred):
+    ('ROOT_LONG','SHORT','B'), ('LONG','ROOT_SHORT','A'),
+    ('NO_TRADE','NO_TRADE','A'), ('ROOT_ERROR','NO_TRADE','A')])
+def test_real_w3_race_commits_before_tail_and_keeps_winner(tmp_path,a,b,first,deferred,shadow):
     import asyncio
     import threading
     import time
@@ -192,7 +195,8 @@ def test_real_w3_race_commits_before_tail_and_keeps_winner(tmp_path,a,b,first,de
         agent._timeout_seconds=5
         agent.environment=W3ExecutionEnvironment()
         agent._wait_v4=CodexW3AgentRunner._wait_v4.__get__(agent)
-    service.fast_lane_config=FastLaneConfig(True,frozenset({'MU'}),frozenset({_source().source_id}))
+    service.fast_lane_config=FastLaneConfig(True,frozenset({'MU'}),frozenset({_source().source_id}),shadow_only=shadow)
+    namespace = 'fast_lane_shadow_intents' if shadow else 'trade_intents'
     errors=[]
     try:
         case=service.execute_message(_source().model_copy(update={'message_bus_event_time':clock[0]}))
@@ -203,24 +207,25 @@ def test_real_w3_race_commits_before_tail_and_keeps_winner(tmp_path,a,b,first,de
         worker=threading.Thread(target=execute);worker.start()
         if (a if first=='A' else b) not in {'NO_TRADE','ROOT_ERROR'}:
             until=time.monotonic()+3
-            while time.monotonic()<until and not journal.values('fast_lane_shadow_intents'): time.sleep(.01)
-            assert len(journal.values('fast_lane_shadow_intents'))==1, errors
+            while time.monotonic()<until and not journal.values(namespace): time.sleep(.01)
+            assert len(journal.values(namespace))==1, errors
             assert service.realtime_w3_active() if deferred else worker.is_alive()
         else:
             time.sleep(.1)
-            assert not journal.values('fast_lane_shadow_intents')
+            assert not journal.values(namespace)
         tail.set();worker.join(6)
         if deferred:
             until=time.monotonic()+6
             while service.realtime_w3_active() and time.monotonic()<until: time.sleep(.01)
             assert not service.realtime_w3_active()
         assert not worker.is_alive() and not errors
-        assert not journal.values('trade_intents')
-        outputs=journal.values('fast_lane_shadow_intents')
-        assert len(outputs)==1
+        assert not journal.values('trade_intents' if shadow else 'fast_lane_shadow_intents')
+        outputs=journal.values(namespace)
         expected=(a if first=='A' else b)
         if expected in {'NO_TRADE','ROOT_ERROR'}:expected=b if first=='A' else a
-        assert outputs[0]['trade']['decision']==expected
+        assert len(outputs)==(0 if expected=='NO_TRADE' else 1)
+        if outputs:
+            assert outputs[0]['trade']['decision']==expected
         from doxagent.persistent_runtime_v2.w3_execution import W3Execution
         registry=W3Execution(service).registry
         for label,decision in [('A',a),('B',b)]:
@@ -233,6 +238,8 @@ def test_real_w3_race_commits_before_tail_and_keeps_winner(tmp_path,a,b,first,de
         saved=service.repository.get_case(case.case_id)
         assert saved.w3_operations_status==('FAILED' if a=='ROOT_ERROR' else 'COMMITTED')
         assert saved.w3_trade_decision['decision']==expected
+        if a=='ROOT_ERROR':
+            assert registry.owned(case.case_id) is None
         if a!='ROOT_ERROR':
             assert operations_threads==[registry.stage(case.case_id,'trade_decision:A')['thread_id']]
     finally:

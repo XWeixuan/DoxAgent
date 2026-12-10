@@ -1,4 +1,4 @@
-"""Small, frozen REALTIME/LIGHTWEIGHT route; outputs are always shadow-only."""
+"""Small REALTIME/LIGHTWEIGHT route with output permission frozen per Case."""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -10,6 +10,7 @@ class FastLaneConfig:
     tickers: frozenset[str] = frozenset()
     source_ids: frozenset[str] = frozenset()
     max_age_seconds: float | None = None
+    shadow_only: bool = True
 
     @classmethod
     def from_settings(cls, settings):
@@ -18,6 +19,7 @@ class FastLaneConfig:
             frozenset(s.strip().upper() for s in settings.fast_lane_tickers.split(',') if s.strip()),
             frozenset(s.strip() for s in settings.fast_lane_source_ids.split(',') if s.strip()),
             settings.fast_lane_max_age_seconds,
+            settings.fast_lane_shadow_only,
         )
 
     def admits(self, ticker, source_id, running_mode, runtime_mode):
@@ -25,7 +27,7 @@ class FastLaneConfig:
                 and ticker.upper() in self.tickers and source_id in self.source_ids)
 
     def freeze(self, published_at):
-        return {'shadow_only': True, 'deadline_at': (
+        return {'shadow_only': self.shadow_only, 'deadline_at': (
             (published_at + timedelta(seconds=self.max_age_seconds)).isoformat()
             if self.max_age_seconds is not None else None)}
 

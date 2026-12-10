@@ -165,16 +165,25 @@ class FastW3Execution:
                                    "WHERE case_id=? AND phase=? AND result_json IS NULL",
                                    (str(value)[:1000], case_id, phase))
                 self.execution._write_result(fail_branch)
+                state['race'].acknowledge(label)
                 continue
             result, job = value
             main = self.registry.stage(case_id, TRADE_PHASE)
             pending = self.execution._prepare_result(phase, result, job, job.thread_id)
-            if main['status'] != 'COMMITTED' and result.decision in {'LONG', 'SHORT'}:
+            committed = main['status'] != 'COMMITTED' and result.decision in {'LONG', 'SHORT'}
+            if committed:
                 pending += self.execution._prepare_result(TRADE_PHASE, result, job, job.thread_id)
                 self.execution._commit_trade(case, state['records'][label], result, pending=pending)
             else:
-                self.execution._write_result(lambda: self.registry.save_result(
-                    case_id, phase, result, thread_id=job.thread_id, worker_job_id=job.job_id))
+                def save_branch():
+                    with self.journal.transaction() as db:
+                        self.execution._save_pending_results(db, case_id, pending, release_fast_resident=True)
+                self.execution._write_result(save_branch)
+            if label == 'B' and not committed:
+                # DeepSeek has no Operations handoff. Release its completed
+                # resident via the existing ACK path without waiting for Sol.
+                self.execution._queue_ack([job.job_id])
+            state['race'].acknowledge(label)
         if not state['race'].finished or state['race'].completed:
             return self._next(case, state)
         main = self.registry.stage(case_id, TRADE_PHASE)
@@ -198,11 +207,10 @@ class FastW3Execution:
             case.w3_operations_status = 'FAILED'
             case.w3_operations_error = 'Sol branch has no recoverable Thread'
             self.execution.service.repository.save_case(case)
-        for label in ('A', 'B'):
+            self.registry.release(case_id)
+        for label in ('A',):
             stage = self.registry.stage(case_id, TRADE_PHASE + ':' + label)
             if stage.get('worker_job_id'):
-                if label == 'B':
-                    self.journal.set('w3_resident_release', stage['worker_job_id'], True)
                 self.journal.set('w3_ack_pending', stage['worker_job_id'], {'case_id': case_id})
                 self.execution._queue_ack([stage['worker_job_id']])
         self.agent._fast_races.pop(case_id, None)
