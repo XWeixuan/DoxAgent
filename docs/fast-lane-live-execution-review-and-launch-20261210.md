@@ -15,6 +15,8 @@ Fast 首个有效 LONG/SHORT 可以复用现有 Trade Intent → Delivery → In
 
 未改变普通工作流业务编排、Delivery 调度周期、Executor 风控、仓位组、资金控制或 Broker 连接；未增加进程、资源池、定时器、审计表、事件级去重或额外状态读取循环。
 
+并行维护于 18:52–18:53 已发布 O2 资源释放修复，也初步提前了 DeepSeek 分支 ACK。本轮首次构建因该生产基线差异而被 `git apply --check` 拦截，未发布旧候选。随后合入已发布的 `018086f80` 全部维护成果，保留其 Worker/maintenance/资源修复；Fast 分支采用本轮同目的的原事务内释放，消除额外两次 set。合并后相关 Fast/live/O2 回归 **77 项全部通过**。未把其他维护改动覆盖回旧版。
+
 ## 2. 交易衔接与正确性边界
 
 代码入口：`persistent_runtime_v2/fast_execution.py::_consume`、`w3_execution.py::_commit_trade`、`trade_output.py::record`，以及既有 Delivery/ExecutionIntake/ExecutionRepository/Executor。
@@ -101,4 +103,14 @@ Fast 首个有效 LONG/SHORT 可以复用现有 Trade Intent → Delivery → In
 
 按现有 Release Owner 构建 Scheduler 单角色补丁镜像；基于当前生产镜像应用必要文件差异，保留生产已有设置和其他维护改动。继续使用现有配对 Native 0.172.0，不重建 Rust、不重启 Worker/Executor/Broker。Scheduler 仅通过已有 stop-if-idle 安全切换，忙时保留原服务后重试。
 
-生产切换结果将在完成后追加本节。上线后的自然 Fast 交易稀少，配置/链路验收不等同于已经观察到首笔自然成交，更不构成 Publish→下单 20 秒保证。
+### 实际上线
+
+- 发布提交：`ba577db25b12781f7f8de8cbe8fefbeb784706e8`；基线为已发布 O2 维护 `018086f80`。
+- 19:04:14 Scheduler 启动，19:04:45 Release Owner 完成检查；镜像 `sha256:703768b737081454a17b6caf17938901696a5533a24cb625d0899bd20afc66fa`。
+- Owner 仅切换 `v2-scheduler`。上线前后容器 ID 比较仅该角色变化；Worker、Executor、Broker 及其他容器原 ID 保持。Scheduler 仍为原 8GiB/原 swap 配置，其他资源额度不变。
+- 新版加载配置：enabled=true、指定 8 个 Ticker/4 个来源、shadow_only=false、deadline=null；用实际生产 Settings 构造的新冻结权限为 false，REALTIME/LIGHTWEIGHT 可准入，CLOSED 不准入。该验证没有创建人工生产 Case。
+- 旧 ABSI Case 仍为 shadow_only=true，影子意图仍为 0，没有迁移或补发。Delivery/Executor heartbeat 与既有 LIVE profile CONNECTED 状态正常。
+- Worker 没有在途 Job，READY=ordinary 6、fast_sol 1、fast_deepseek 1；资源 NORMAL、settlements_pending=0、cleanup quarantine=0，O2 原驻留额度 12 保持。
+- 镜像内必要六个文件与构建回执一致，配对 Native/SDK 检查通过；生产既有四项 settings 上限差异随补丁保留，没有整体覆盖该文件。
+
+上线后的自然 Fast 交易稀少，配置/链路验收不等同于已经观察到首笔自然成交，更不构成 Publish→下单 20 秒保证。验收窗口未出现新 Fast Case，未投放人工生产订单。
