@@ -405,7 +405,7 @@
       ]
     },
     "corporate_ir_press_releases": {
-      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。 新增 ACHR / Archer 官方 IR 独立 HTTP 渠道，仅绑定 ACHR。 ASTS 增加官方Issuer Direct/QuoteMedia公司公告及官方自定义公告两个HTTP子渠道，沿用同一个IR聚合源。 新增FLY官方IR；FLY明确接受asts.press/asts.custom，其他ticker授权范围不变。 新增LEU/Centrus、TEM/Tempus、NTRA/Natera专属HTTP渠道，按ticker隔离绑定。 新增AUR官方IR及Corporate Newsroom、APLD官方IR专属HTTP子渠道，20秒轮询，各自ticker隔离。",
+      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。 新增 ACHR / Archer 官方 IR 独立 HTTP 渠道，仅绑定 ACHR。 ASTS 增加官方Issuer Direct/QuoteMedia公司公告及官方自定义公告两个HTTP子渠道，沿用同一个IR聚合源。 新增FLY官方IR；FLY明确接受asts.press/asts.custom，其他ticker授权范围不变。 新增LEU/Centrus、TEM/Tempus、NTRA/Natera专属HTTP渠道，按ticker隔离绑定。 新增AUR官方IR及Corporate Newsroom、APLD官方IR专属HTTP子渠道，20秒轮询，各自ticker隔离。 新增ANNX/Annexon、ORKA/Oruka、MNOV/MediciNova、BIOA/BioAge各自专属HTTP新闻稿渠道，20秒轮询，固定既有美国出口，各ticker仅绑定自身内部渠道。",
       "entry_points": [
         "https://www.coinbase.com/blog/landing",
         "https://investor.coinbase.com/news/default.aspx",
@@ -431,7 +431,11 @@
         "https://investor.natera.com/news/default.aspx",
         "https://ir.aurora.tech/news-events/press-releases",
         "https://aurora.tech/newsroom/",
-        "https://ir.applieddigital.com/news-events/press-releases"
+        "https://ir.applieddigital.com/news-events/press-releases",
+        "https://ir.annexonbio.com/news-releases/",
+        "https://ir.orukatx.com/news-events/press-releases",
+        "https://investors.medicinova.com/news-releases",
+        "https://ir.bioagelabs.com/news-events/press-releases"
       ],
       "listing": {
         "primary": [
@@ -4255,6 +4259,50 @@
       },
       "applicability": "GLOBAL",
       "sector_ids": []
+    },
+    "tdnet_medicinova": {
+      "description": "MNOV 专用。日本 JPX TDnet 仅接纳证券代码4875（列表48750）的MediciNova公告；按日本日期读取当日及前一日全部可见分页，HTTP提取完整PDF，不匹配标题中提及的其他公司。",
+      "entry_points": [
+        "https://www.release.tdnet.info/inbs/I_main_00.html"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-06"
+      ]
+    },
+    "ema_chmp_highlights": {
+      "description": "ANNX 专用。EMA News固定Meeting Highlights及CHMP责任机构筛选，只监测CHMP Meeting Highlights，保留正式发布日期，不将会议日期当发布时间。",
+      "entry_points": [
+        "https://www.ema.europa.eu/en/news?f%5B0%5D=keyword%3AMeeting%20Highlights&f%5B1%5D=responsible_body%3A100002"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-06"
+      ]
     }
   }
 }

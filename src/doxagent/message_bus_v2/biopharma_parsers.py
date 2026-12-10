@@ -55,6 +55,9 @@ def calendar_entry_current(row, now):
 
 def parse_listing(recipe, raw, now):
     spec = next(s for s in SOURCES.values() if recipe.feed in s.urls)
+    if recipe.parser in {"bio_tdnet", "bio_ema_chmp"}:
+        from .biopharma_disclosures import parse_tdnet, parse_ema
+        return (parse_tdnet if recipe.parser == "bio_tdnet" else parse_ema)(recipe, raw, spec, now)
     doc = (
         None
         if recipe.parser in {"bio_fda_calendar", "bio_aes"} or raw.lstrip().startswith("{")

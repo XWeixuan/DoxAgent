@@ -165,6 +165,18 @@ def initial_endpoints():
         for k, t, n, u, m, p, h in rows
     ]
     specs.extend([
+        IrEndpointSpec(endpoint_id=t.lower()+".press", owner_ticker=t, display_name=name,
+                       entry_url=url, method="html", parser_ref="nir", allowed_article_hosts=[host],
+                       target_interval_seconds=20,
+                       parser_parameters={"http_route":"us-standard-5", "http_method":"POST"})
+        for t,name,url,host in [
+            ("ANNX","Annexon News Releases","https://ir.annexonbio.com/news-releases/","ir.annexonbio.com"),
+            ("ORKA","Oruka Therapeutics Press Releases","https://ir.orukatx.com/news-events/press-releases","ir.orukatx.com"),
+            ("MNOV","MediciNova News Releases","https://investors.medicinova.com/news-releases","investors.medicinova.com"),
+            ("BIOA","BioAge Labs Press Releases","https://ir.bioagelabs.com/news-events/press-releases","ir.bioagelabs.com"),
+        ]
+    ])
+    specs.extend([
         IrEndpointSpec(endpoint_id=t.lower()+'.press', owner_ticker=t, display_name=n,
                        entry_url=u, method='html', parser_ref='nir', allowed_article_hosts=[h],
                        target_interval_seconds=2,

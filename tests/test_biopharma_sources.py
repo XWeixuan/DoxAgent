@@ -63,7 +63,7 @@ def test_date_window_controls_real_collection_even_when_market_is_closed():
 
 def test_only_two_sources_have_dates_and_entries_stay_grouped():
     sources = initial_sources()
-    assert len(sources) == 9
+    assert len(sources) == 11
     assert {s.source_id for s in sources if s.activation_window} == {
         "ash_cullinan",
         "aes_abstract_search",

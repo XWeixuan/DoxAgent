@@ -149,11 +149,11 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
                 if dates and links and re.fullmatch(r'[A-Z][a-z]+ \d{1,2}, \d{4}', text(dates[0])):
                     rows.append((text(links[0]), links[0].get('href'), text(dates[0]), False, '', '', None))
         elif spec.parser_ref == 'nir':
-            cards=doc.xpath('//article[contains(@class,"node--type-nir-news")]|//div[contains(concat(" ",@class," ")," news-item ")][not(ancestor::article)]|//tr[td[contains(@class,"nir-widget--news--date-time")]]')
+            cards=doc.xpath('//article[contains(@class,"node--type-nir-news")]|//div[contains(concat(" ",@class," ")," news-item ")][not(ancestor::article)]|//tr[td[contains(@class,"nir-widget--news--date-time")]]|//div[contains(concat(" ",@class," ")," announce ")]')
             for card in cards:
                 links=card.xpath('.//a[contains(@href,"/news-releases/news-release-details/")]')
                 names=card.xpath('.//*[contains(@class,"nir-widget--news--headline")]')
-                dates=card.xpath('.//*[contains(@class,"nir-widget--news--date-time")]|.//*[contains(concat(" ",@class," ")," label ")]')
+                dates=card.xpath('.//*[contains(@class,"nir-widget--news--date-time")]|.//*[contains(concat(" ",@class," ")," label ")]|./p[contains(concat(" ",@class," ")," date ")]')
                 if not dates and card.xpath('.//span[@class="press-date"]'):
                     days = card.xpath('.//span[@class="press-date"]')
                     years = card.xpath('.//span[@class="press-year"]')
@@ -164,7 +164,7 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
                     continue
                 if links and dates:
                     name=text(names[0]) if names else next((text(n) for n in links if text(n)), '')
-                    rows.append((name,links[0].get('href'),text(dates[0]),False,'','',None))
+                    rows.append((name,links[0].get('href'),text(dates[0]).strip(' |'),False,'','',None))
             nexts=doc.xpath('//a[@rel="next"]/@href|//li[contains(@class,"pager__item--next")]/a/@href')
             next_url=urljoin(url,nexts[0]) if nexts else None
         elif spec.parser_ref == "micron":

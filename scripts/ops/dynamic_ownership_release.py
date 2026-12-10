@@ -21,6 +21,7 @@ FILES += ['src/doxagent/exit_strategy/schema.py','src/doxagent/api_v2/wire_schem
 COPY_ROOTS = ()  # Optional package copies avoid a separate image layer per module.
 FILES_BY_ROLE = {}  # Optional smaller overlays when components have different bases.
 ENV_BY_ROLE = {}  # Explicit component-local environment increments, recorded in manifest.
+SOURCE_TRANSFORM = None  # Optional reviewed delta over an accepted role's actual file.
 
 
 def run(args):
@@ -76,7 +77,9 @@ def main():
                 else:
                     role_files = FILES_BY_ROLE.get(role, FILES)
                     for path in role_files:
-                        raw=git(commit,path);target=context/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw)
+                        raw=git(commit,path)
+                        if SOURCE_TRANSFORM is not None:raw=SOURCE_TRANSFORM(role,path,raw)
+                        target=context/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw)
                         hashes[path]=hashlib.sha256(raw).hexdigest()
                         if not any(path.startswith(root+'/') for root in COPY_ROOTS):
                             recipe+=['COPY --chmod=0644 '+path+' /app/'+path]

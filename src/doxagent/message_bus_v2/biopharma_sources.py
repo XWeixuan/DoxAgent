@@ -43,7 +43,13 @@ class BiopharmaSource(TechnologySource):
         return super().accepts(url)
 
 
+from .biopharma_disclosures import EMA, TDNET
+
 CATALOG = (
+    BiopharmaSource("tdnet_medicinova", "JPX / TDnet — MediciNova 4875 (MNOV)", "release.tdnet.info",
+                    (TDNET + "I_main_00.html",), ("MNOV",), language="ja", parser="bio_tdnet", mode=AcquisitionMode.BY_TICKER),
+    BiopharmaSource("ema_chmp_highlights", "EMA / CHMP Meeting Highlights (ANNX)", "ema.europa.eu",
+                    (EMA,), ("ANNX",), parser="bio_ema_chmp", mode=AcquisitionMode.BY_TICKER),
     BiopharmaSource(
         "fda_release",
         "FDA / Approvals, Biologics, Advisory Calendar & Safety",
@@ -173,7 +179,7 @@ def initial_sources():
                 adapter_ref="builtin:technology_public@1",
                 kind=SourceKind.CRAWLER,
                 acquisition_mode=s.mode,
-                content_language="en",
+                content_language=s.language,
                 entry_url=s.urls[0],
                 scheduler_group="technology." + s.domain,
                 scheduler_constraints=SchedulerConstraints(
@@ -223,6 +229,8 @@ def listing_recipes():
                 else:
                     host,front = ("fiercebiotech.com","51701") if i == 2 else ("fiercehealthcare.com","3991")
                     url,parser = "https://www."+host+"/api/v1/fronts/"+front+"?page=1&noHeroArticles=false", "nh_fierce"
+            elif s.source_id == "ema_chmp_highlights":
+                method = "POST"
             elif s.source_id in {
                 "endpoints_biopharma",
                 "stat_biotech_trials",
@@ -254,6 +262,9 @@ def subscription_ids(sources, ticker):
     import json
     from pathlib import Path
 
+    from .biopharma_disclosures import TICKERS as DISCLOSURE_TICKERS, subscription_ids as disclosure_ids
+    if ticker in DISCLOSURE_TICKERS:
+        return disclosure_ids(sources, ticker)
     if ticker in {"AUR", "APLD"}:
         from .mobility_datacenter_sources import subscription_ids as md_subscriptions
         return md_subscriptions(sources, ticker)

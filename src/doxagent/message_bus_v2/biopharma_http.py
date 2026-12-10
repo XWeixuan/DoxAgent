@@ -23,6 +23,9 @@ def hidden_fields(raw):
 
 
 async def fetch_listing(adapter, recipe, spec, headers, context):
+    if recipe.parser == "bio_tdnet":
+        from .biopharma_disclosures import fetch_tdnet
+        return await fetch_tdnet(adapter, recipe, spec, headers, context)
     if recipe.parser == "bio_fierce":
         public_header = await fierce_headers(adapter, adapter._fetch, spec, context.requested_at)
         native_headers = {**headers, **public_header}

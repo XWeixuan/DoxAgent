@@ -41,7 +41,7 @@ class TechnologyBodyReader:
         if job.source.source_id=='fiercebiotech_biotech':
             from .biopharma_body import fierce_body
             return await fierce_body(self,self.sources[job.source.source_id],job,record)
-        if (job.source.source_id in {'sec_crypto_newsroom','sifma_advocacy_press'} and urlsplit(record.url).path.lower().endswith('.pdf')) or job.source.source_id == 'hkex_akeso' or (job.source.source_id=='fda_release'
+        if (job.source.source_id in {'sec_crypto_newsroom','sifma_advocacy_press'} and urlsplit(record.url).path.lower().endswith('.pdf')) or job.source.source_id in {'hkex_akeso', 'tdnet_medicinova'} or (job.source.source_id=='fda_release'
                                                    and (urlsplit(record.url).path.lower().endswith('.pdf')
                                                         or re.fullmatch(r'/media/\d+/download',urlsplit(record.url).path))):
             from .fintech_body import document_body
