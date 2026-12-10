@@ -25,3 +25,15 @@ Synoptic createdAt是平台入库时间，不能当作PR Newswire官方发布时
 需求变更前75项相关回归通过；Massive变更后定向测试覆盖字段、正文截断、跨源缓存、REST/WS重放、持久提交失败、NEWS和STK合约并存、DJ共享身份、默认绑定幂等及870秒重连。
 
 官方依据：[Synoptic REST Preview](https://docs.synoptic.com/s/rest/api-reference.md)、[Synoptic WebSocket](https://docs.synoptic.com/s/websocket/subscribe-to-posts)。不将HTTP执行耗时或连接成功等同于消息完整度/实际发现时效。
+
+## 生产发布与验收（北京时间 2026-12-10 05:54）
+
+实现已提交 origin/main。核心发布 `638650915227725cd7db4dcbd12c3b8deadba8d2` 覆盖 API、Collector、Message Bus、Content Enrichment；Collector 的英文跨源缓存元数据修正 `bddb0ed53a3dbbd6fd424a730a8ab951a354fade` 单独发布。四角色运行中、restart=0，镜像与现有发布 Owner 台账一致；39 项角色文件哈希全部符合当前部署，Owner 本身未修改。
+
+两个源均为 `massive_distribution`，Jev=false，生产模式。已给现有35个监测ticker分别绑定并启用，共70条绑定，全部具有既有英文Massive正则，无词表缺口；同时进入新ticker默认源配置。既有SMMT暂停控制保持生效，当前每源实际运行34个目标。没有修改统一监测词、ticker生命周期或原IBKR By Ticker源；原IBKR源与35条绑定对发布前备份逐项比较相同。
+
+约13分钟生产观察中，两源持续CONNECTED；最后快照BroadTape当前session收到13条输入，Synoptic当前session收到31条（含REST补漏重放，不能当作唯一新闻数）。持久化事实：BroadTape13篇处于READY，8篇FULL、5篇SHORT_FULL；Synoptic名下3篇READY/FULL，其中均完成实际HTTP正文补全，其他跨源重合记录可复用已有文章。两源capture_inbox待处理均为0、last_error均无记录。BroadTape与Synoptic分别有272和102个已结算IRRELEVANT目标事实；该计数为文章×ticker目标，不是唯一文章量。
+
+已证明推送/补漏输入可通过持久采集、Bus接纳、完整正文和Massive正则结算链路。当前尚未观察到自然正则命中后新发布的本源消息，未使用合成输入、临时放宽词表或强制重放来制造发布回执；因此“自然相关消息最终发布”与长期稳定性仍待正常运行样本验证。预先REST导入的旧消息及跨源重放不作为真实发现时效样本；本轮没有足够证据量化官方发布时间→Bus的稳态延迟。Synoptic观测到的平台10秒延迟与最新30条恢复限制继续明确保留。
+
+相关回归：需求变更前75项；Massive及既有链路31通过/1跳过；最后完整专用测试17通过。新文件Ruff及修改文件致命错误检查通过。证据见 [生产快照](ibkr-broadtape-synoptic-production-evidence-20261210.json)。快照为北京时间，时间戳保留偏移。

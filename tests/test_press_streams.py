@@ -170,7 +170,10 @@ def test_synoptic_and_direct_prn_reuse_the_same_body_cache_identity():
     from doxagent.message_bus_v2.body_results import article_key
 
     message = synoptic_message(post())
-    assert article_key(message, SYNOPTIC) == article_key(message, "prnewswire_massive")
+    direct = message.model_copy(
+        update={"metadata": {"language": "en", "identity_evidence": {"url_kind": "article"}}}
+    )
+    assert article_key(message, SYNOPTIC) == article_key(direct, "prnewswire_massive")
 
 
 @pytest.mark.asyncio
@@ -239,8 +242,8 @@ def test_stream_health_reports_connection_not_fake_poll_latency(monkeypatch):
 
 
 def test_massive_mode_uses_only_massive_rules_and_defers_running_missing_terms(tmp_path):
-    from doxagent.message_bus_v2.schema import AcquisitionMode, TickerMonitoringState
     from doxagent.message_bus_v2.massive_relevance import uses_massive_rules
+    from doxagent.message_bus_v2.schema import AcquisitionMode, TickerMonitoringState
     from scripts.ops.configure_press_streams import configure
     from tests.fixtures.message_bus_v2 import _bus
 
