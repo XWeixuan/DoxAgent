@@ -25,7 +25,7 @@ def page(day="20261210", code="48750", extra=""):
         f'<div id="kaiji-date-1">{date}</div><table id="main-list-table"><tr>'
         f'<td class="kjTime">08:00</td><td class="kjCode">{code}</td>'
         '<td class="kjTitle"><a href="140120261112575868.pdf">'
-        f'2026年12月期 第3四半期決算短信</a></td></tr></table>{extra}'
+        f"2026年12月期 第3四半期決算短信</a></td></tr></table>{extra}"
     )
 
 
@@ -144,3 +144,36 @@ def test_configuration_is_idempotent_waits_for_terms_and_preserves_lifecycle(tmp
     configure(bus)
     assert versions == {s.source_id: s.version for s in repo.list_sources()}
     assert repo.get_ticker_state("ANNX") == before and repo.get_ticker_state("ORKA") is None
+
+
+def test_cli_reads_initialization_registry_and_writes_idempotent_receipt(tmp_path, monkeypatch):
+    import sqlite3
+
+    from scripts.ops import configure_biopharma_annx_sources as cli
+
+    repo, _ = _bus(tmp_path / "cli.sqlite3")
+    repo.close()
+    control = tmp_path / "initialization.sqlite3"
+    with sqlite3.connect(control) as db:
+        db.executescript(
+            "CREATE TABLE initialization_runs(id TEXT,ticker TEXT);"
+            "CREATE TABLE ticker_operations(run_id TEXT);"
+            "INSERT INTO initialization_runs VALUES('other','INTC');"
+            "INSERT INTO ticker_operations VALUES('other');"
+        )
+    monkeypatch.setattr(
+        cli,
+        "DoxAgentSettings",
+        lambda: SimpleNamespace(
+            message_bus_v2_sqlite_path=tmp_path / "cli.sqlite3",
+            ticker_initialization_control_path=control,
+        ),
+    )
+    receipt = tmp_path / "receipt.json"
+    monkeypatch.setattr("sys.argv", ["configure", "--apply", "--receipt", str(receipt)])
+    cli.main()
+    value = json.loads(receipt.read_text())
+    assert set(value["live"]) == {"ANNX", "ORKA", "MNOV", "BIOA"}
+    assert value["candidates"] == {}
+    cli.main()
+    assert json.loads(receipt.read_text())["live"] == value["live"]

@@ -172,6 +172,7 @@ def main():
                     "SELECT r.id,r.ticker FROM initialization_runs r "
                     "JOIN ticker_operations o ON o.run_id=r.id "
                     "WHERE r.ticker IN (?,?,?,?)",
+                    EXPANSION_TICKERS,
                 ).fetchall()
             for iid, ticker in runs:
                 candidate = CandidateConfiguration(repo.path, iid, ticker)
