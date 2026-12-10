@@ -21,7 +21,12 @@ NOW = datetime(2026, 12, 11, 0, tzinfo=UTC)
 
 def page(day="20261210", code="48750", extra=""):
     date = datetime.strptime(day, "%Y%m%d").strftime("%Y年%m月%d日")
-    return f'<div id="kaiji-date-1">{date}</div><table id="main-list-table"><tr><td class="kjTime">08:00</td><td class="kjCode">{code}</td><td class="kjTitle"><a href="140120261112575868.pdf">2026年12月期 第3四半期決算短信</a></td></tr></table>{extra}'
+    return (
+        f'<div id="kaiji-date-1">{date}</div><table id="main-list-table"><tr>'
+        f'<td class="kjTime">08:00</td><td class="kjCode">{code}</td>'
+        '<td class="kjTitle"><a href="140120261112575868.pdf">'
+        f'2026年12月期 第3四半期決算短信</a></td></tr></table>{extra}'
+    )
 
 
 @pytest.mark.parametrize("ticker", ["ANNX", "ORKA", "MNOV", "BIOA"])
