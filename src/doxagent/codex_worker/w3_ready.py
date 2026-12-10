@@ -102,6 +102,12 @@ class W3ReadySlots:
         return key
 
     async def fill(self, key):
+        config = self.configs.get(key)
+        if config and config['profile'].get('inventory_group') in {'fast_sol', 'fast_deepseek'}:
+            # Only speculative stock waits. Claim/build for a live Case remains
+            # independent. The existing prepare_assets loop retries this refill.
+            if 'realtime' in getattr(self.jobs, '_active_lanes', {}).values():
+                return
         admission = getattr(self.jobs._runtime, "admission", None)
         if admission is not None and not admission.allow_baseline():
             return
@@ -526,7 +532,8 @@ class W3ReadySlots:
                 self.tasks[identity] = asyncio.create_task(resume_build())
             elif not self.closed:
                 key = sha(compact([config["parent_thread_id"], config["profile"], config.get("w3_entry_version",ENTRY)]))
-                self._schedule_fill(key)
+                if config['profile'].get('inventory_group') not in {'fast_sol', 'fast_deepseek'}:
+                    self._schedule_fill(key)
 
     async def retire(self, *, dry_run=False):
         if not getattr(self.jobs, "_processes_recovered", True):
@@ -705,7 +712,8 @@ class W3ReadySlots:
         # Join the existing preparation owner; repeated claims must not create
         # a 100ms write/reconcile loop ahead of an already-ready live Case.
         # Public replenishment remains in build.finally / prepare_assets.
-        self._schedule_fill(key)
+        if config['profile'].get('inventory_group') not in {'fast_sol', 'fast_deepseek'}:
+            self._schedule_fill(key)
         task = self.tasks.get(result['slot_id'])
         if wait and not result['thread_id'] and task is not None:
             await asyncio.wait({task}, timeout=20)

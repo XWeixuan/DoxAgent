@@ -3961,3 +3961,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-10 Fast Lane 实测修复：Native 0.172的每回合tier需标准ID priority；旧fast字符串被模型目录过滤，改为SDK传参处规范化，保持原路由/default/Operations模型配置。新增实际Native wire契约证明priority生效、默认结构化传输不受DeepSeek补丁影响。DeepSeek遵循请求显式Web关闭以支持原有离线回放环境，生产Live仍开启；工具指令投影仅删除目标章节，保留后续业务规则。已完成真实DeepSeek Root/Web及一组功能赛马（含一次BaseTen429），质量/物理READY/发布验收仍在推进。
 
 2026-12-10 Fast Lane 发布构建修复：仅对候选镜像复制的目标源文件统一LF换行，再执行原git apply --check；兼容现有CRLF发布文件，不覆盖其他生产变更。
+
+2026-12-10 Fast Lane 实测二次优化：配对普通路径测试定位到专属READY即时补货与活跃交易阶段争用启动CPU。Fast组认领/构建后不再即时投机补货，复用原30秒prepare_assets循环，并在已有realtime Job活跃时仅推迟Fast库存fill；当前Case私有冷认领、普通6 READY及补货完全沿用。无新增后台循环、数据库查询/状态或全局资源上限。增加空闲补货恢复和冷认领不受阻回归；发布脚本仅覆盖实际变更角色及文件。

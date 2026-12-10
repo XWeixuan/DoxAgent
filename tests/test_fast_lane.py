@@ -360,3 +360,56 @@ def test_deepseek_tool_projection_keeps_following_business_sections():
     projected=branch_case(case,'B').frozen_inputs['w3_assets']['w3/trade.md']
     assert 'business before' in projected and 'keep this as-of rule' in projected
     assert 'Research MCP command' not in projected
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('group',['fast_sol','fast_deepseek'])
+async def test_only_speculative_fast_stock_waits_for_realtime_jobs(tmp_path,group):
+    from contextlib import closing
+    from types import SimpleNamespace
+
+    from doxagent.codex_worker.job_store import JobStore
+    from doxagent.codex_worker.w3_ready import W3ReadySlots
+    from doxagent.codex_worker.workspace_store import LocalWorkspaceStore
+    jobs=SimpleNamespace(store=JobStore(tmp_path),_runtime=SimpleNamespace(),_active_lanes={'normal':'realtime'})
+    slots=W3ReadySlots(jobs,LocalWorkspaceStore(tmp_path),SimpleNamespace(w3_ready_sol=6,w3_ready_luna=6),None)
+    slots._start_build=lambda *args:None
+    try:
+        config=dict(parent_thread_id='root',instructions={},profile=dict(model='gpt-6.2-sol',effort='high',provider=None,inventory_group=group))
+        key=await slots.configure(config)
+        await slots.configure({**config,'profile':{**config['profile'],'inventory_group':'ordinary'}})
+        with closing(jobs.store.connect()) as db:
+            assert db.execute('SELECT count(*) FROM w3_ready_slots WHERE scope=?',(key,)).fetchone()[0]==0
+            assert db.execute('SELECT count(*) FROM w3_ready_slots').fetchone()[0]==1
+        jobs._active_lanes.clear()
+        await slots.fill(key)  # The existing maintenance retry restores the exclusive target.
+        with closing(jobs.store.connect()) as db:
+            assert db.execute('SELECT count(*) FROM w3_ready_slots WHERE scope=?',(key,)).fetchone()[0]==1
+    finally:
+        await slots.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('group',['ordinary','fast_sol','fast_deepseek'])
+async def test_live_cold_claim_never_waits_for_speculative_refill(tmp_path,group):
+    from types import SimpleNamespace
+
+    from doxagent.codex_worker.job_store import JobStore
+    from doxagent.codex_worker.w3_ready import W3ReadySlots
+    from doxagent.codex_worker.workspace_store import LocalWorkspaceStore
+    jobs=SimpleNamespace(store=JobStore(tmp_path),_runtime=SimpleNamespace(),_active_lanes={'normal':'realtime'})
+    slots=W3ReadySlots(jobs,LocalWorkspaceStore(tmp_path),SimpleNamespace(),None)
+    config=dict(profile=dict(inventory_group=group))
+    built=[];refilled=[]
+    slots._completed_binding=lambda *args:None
+    slots._claim=lambda *args:({'thread_id':None,'slot_id':'private','status':'CREATING'},config)
+    slots._start_build=lambda *args:built.append(args)
+    slots._schedule_fill=lambda key:refilled.append(key)
+    async def handoff(*args):pass
+    slots._handoff_private=handoff
+    try:
+        result=await slots.claim(dict(parent_thread_id='root',profile=config['profile']))
+        assert result['status']=='CREATING' and len(built)==1
+        assert len(refilled)==(1 if group=='ordinary' else 0)
+    finally:
+        await slots.close()
