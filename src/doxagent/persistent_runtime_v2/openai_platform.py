@@ -112,13 +112,13 @@ class OpenAIPlatformClient:
                     try:error = json.loads(stream.read()).get("error") or {}
                     except (ValueError,TypeError):error = {}
                     status = stream.status_code
-                    code = ("provider_balance_unavailable" if error.get("code")=="insufficient_quota" or status==402 else
+                    code = ("provider_balance_unavailable" if error.get("code") in {"insufficient_quota","credit_balance_exhausted"} or status==402 else
                         "provider_auth_failed" if status in {401,403} else
                         "provider_rate_limited" if status==429 else "provider_request_failed")
                     try:retry_after = max(0,float(stream.headers.get("retry-after",0)))
                     except ValueError:retry_after = 0
                     raise RuntimeResponsesError(code,f"OpenAI request failed: HTTP {status}; code={error.get('code') or error.get('type') or 'unknown'}",
-                        retryable=status==429 or status>=500,retry_after_seconds=retry_after,usage=receipt())
+                        retryable=code!="provider_balance_unavailable" and (status==429 or status>=500),retry_after_seconds=retry_after,usage=receipt())
                 for line in stream.iter_lines():
                     if not line.startswith("data:"):continue
                     raw = line[5:].strip()
@@ -130,7 +130,9 @@ class OpenAIPlatformClient:
                         error = event.get("error") if isinstance(event.get("error"),dict) else event
                         detail = (f"code={error.get('code') or 'unknown'}; "
                                   f"{str(error.get('message') or 'unspecified error')[:500]}")
-                        raise RuntimeResponsesError("provider_stream_failed", "OpenAI stream error: "+detail,retryable=True,usage=receipt())
+                        balance = error.get('code') in {'insufficient_quota','credit_balance_exhausted'}
+                        raise RuntimeResponsesError("provider_balance_unavailable" if balance else "provider_stream_failed",
+                            "OpenAI stream error: "+detail,retryable=not balance,usage=receipt())
         except RuntimeResponsesError:raise
         except httpx.TimeoutException as exc:
             raise RuntimeResponsesError("provider_timeout","OpenAI request timed out",retryable=True,usage=receipt()) from exc
