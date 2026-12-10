@@ -113,4 +113,8 @@ Fast 首个有效 LONG/SHORT 可以复用现有 Trade Intent → Delivery → In
 - Worker 没有在途 Job，READY=ordinary 6、fast_sol 1、fast_deepseek 1；资源 NORMAL、settlements_pending=0、cleanup quarantine=0，O2 原驻留额度 12 保持。
 - 镜像内必要六个文件与构建回执一致，配对 Native/SDK 检查通过；生产既有四项 settings 上限差异随补丁保留，没有整体覆盖该文件。
 
-上线后的自然 Fast 交易稀少，配置/链路验收不等同于已经观察到首笔自然成交，更不构成 Publish→下单 20 秒保证。验收窗口未出现新 Fast Case，未投放人工生产订单。
+最终跨线程检查将完成队列确认改为只删除对应元素，避免整列表替换覆盖异步循环刚追加的另一结果；无新增锁或状态。Fast/live **66 项复验通过**。随后仅更新 `fast_race.py`：提交 `875a383714ade91f4d76198ffc998215a17611c0`，Scheduler 于 **19:09:08** 启动、19:09:45 Owner 完成收尾，最终镜像 `sha256:9b3d168c14afd07697a61bc61728afe35b18a9f1e9c2c2f167980479f116c17e`。19:09–19:10 核对六个实际文件哈希、原历史 Case 无实时意图、34 个正常准入 Ticker 的首轮 poll、全部 8 个 LIVE 配置与 CONNECTED profile 均正常；新 Scheduler 的有界启动日志无 ERROR/Traceback。原清单另外 **22 个容器 ID/镜像不变**（包含原已退出的一次性 guardian），全部资源限制保持。
+
+代码及报告已同步 origin/main，并在保护原本地主工作树改动后合入 main。保护留存 Git 恢复 ref 和原文件 ZIP，原有 9 个修改文件、2233 项删除、19945 个未跟踪文件未被清理；changelog 按三方合并保留原内容。
+
+上线后的自然 Fast 交易稀少，配置/链路验收不等同于已经观察到首笔自然成交，更不构成 Publish→下单 20 秒保证。截至 19:10 验收窗口未出现新 Fast Case，未投放人工生产订单。
