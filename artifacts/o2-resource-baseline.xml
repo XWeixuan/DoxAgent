@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="8" time="5.170" timestamp="2026-12-10T18:36:00.626270+08:00" hostname="DESKTOP-BQ2H2TD"><testcase classname="tests.test_runtime_oom_repair" name="test_eight_blocked_background_effects_do_not_queue_realtime" time="0.429"><failure message="assert 7 == 8&#10; +  where 7 = dispatch_pending_effects(limit=20)&#10; +    where dispatch_pending_effects = &lt;doxagent.persistent_runtime_v2.service.PersistentRuntimeV2Service object at 0x0000029F7F9714D0&gt;.dispatch_pending_effects">tests\test_runtime_oom_repair.py:49: in test_eight_blocked_background_effects_do_not_queue_realtime
+    assert service.dispatch_pending_effects(limit=20) == 8
+E   assert 7 == 8
+E    +  where 7 = dispatch_pending_effects(limit=20)
+E    +    where dispatch_pending_effects = &lt;doxagent.persistent_runtime_v2.service.PersistentRuntimeV2Service object at 0x0000029F7F9714D0&gt;.dispatch_pending_effects</failure></testcase><testcase classname="tests.test_runtime_oom_repair" name="test_terminal_unused_release_fences_late_post_but_preserves_accepted_job[False]" time="0.338"><failure message="AttributeError: 'types.SimpleNamespace' object has no attribute 'node'">tests\test_runtime_oom_repair.py:153: in test_terminal_unused_release_fences_late_post_but_preserves_accepted_job
+    store.save(job, fake)
+src\doxagent\codex_worker\job_store.py:82: in save
+    if request is not None and str(request.node) == 'persistent_runtime_w3' and request.task_phase in {'trade_decision', 'post_decision_operations'}:
+                                   ^^^^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute 'node'</failure></testcase><testcase classname="tests.test_runtime_oom_repair" name="test_terminal_unused_release_fences_late_post_but_preserves_accepted_job[True]" time="0.339" /><testcase classname="tests.test_runtime_oom_repair" name="test_checkpoint_native_io_never_owns_writer_and_publishes_gc_header" time="0.134"><failure message="AssertionError: assert {'event_libra...un_id': 'run'} == {'event_libra...un_id': 'run'}&#10;  &#10;  Omitting 3 identical items, use -vv to show&#10;  Left contains 1 more item:&#10;  {'event_versions': [3]}&#10;  Use -v to get more diff">tests\test_runtime_oom_repair.py:247: in test_checkpoint_native_io_never_owns_writer_and_publishes_gc_header
+    assert raw["_gc_owner"] == dict(
+E   AssertionError: assert {'event_libra...un_id': 'run'} == {'event_libra...un_id': 'run'}
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Left contains 1 more item:
+E     {'event_versions': [3]}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_runtime_oom_repair" name="test_timing_diagnostics_yield_busy_business_writer" time="0.073"><failure message="AssertionError: assert []&#10; +  where [] = list(&lt;generator object Path.glob at 0x0000029F7F956350&gt;)&#10; +    where &lt;generator object Path.glob at 0x0000029F7F956350&gt; = glob('*.json')&#10; +      where glob = (WindowsPath('D:/DoxO2Resources20261210/.tmp/pytest-of-WEIXUANXIE/pytest-3/test_timing_diagnostics_yield_0') / 'boundary-timing').glob">tests\test_runtime_oom_repair.py:412: in test_timing_diagnostics_yield_busy_business_writer
+    assert list((tmp_path / "boundary-timing").glob("*.json"))
+E   AssertionError: assert []
+E    +  where [] = list(&lt;generator object Path.glob at 0x0000029F7F956350&gt;)
+E    +    where &lt;generator object Path.glob at 0x0000029F7F956350&gt; = glob('*.json')
+E    +      where glob = (WindowsPath('D:/DoxO2Resources20261210/.tmp/pytest-of-WEIXUANXIE/pytest-3/test_timing_diagnostics_yield_0') / 'boundary-timing').glob</failure></testcase><testcase classname="tests.test_runtime_oom_repair" name="test_terminal_short_writer_goes_before_waiting_ordinary_writes" time="0.021"><failure message="AssertionError: assert 0 == 'terminal'">tests\test_runtime_oom_repair.py:643: in test_terminal_short_writer_goes_before_waiting_ordinary_writes
+    assert order[0] == 'terminal'
+E   AssertionError: assert 0 == 'terminal'</failure></testcase><testcase classname="tests.test_runtime_oom_repair" name="test_static_phase_binding_precedes_physical_ready_claim[False]" time="0.312"><failure message="ValueError: Case READY identity changed before dispatch">tests\test_runtime_oom_repair.py:805: in test_static_phase_binding_precedes_physical_ready_claim
+    run()
+tests\test_runtime_oom_repair.py:799: in run
+    return runner.run_phase(case=case,record=record,phase='trade_decision',payload={},context=context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\doxagent\persistent_runtime_v2\w3.py:1186: in run_phase
+    return self._wait_v4(
+src\doxagent\persistent_runtime_v2\w3.py:908: in _wait_v4
+    return pending.result(timeout=self._timeout_seconds + 90)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\.uv-python\cpython-3.11-windows-x86_64-none\Lib\concurrent\futures\_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+C:\Users\WEIXUANXIE\Desktop\DoxAgent\.uv-python\cpython-3.11-windows-x86_64-none\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+src\doxagent\persistent_runtime_v2\w3.py:1203: in _run_phase
+    return await self._run_phase_materialized(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\doxagent\persistent_runtime_v2\w3.py:1787: in _run_phase_materialized
+    job = await measured(
+src\doxagent\w3_timing.py:261: in measured
+    return await awaitable
+           ^^^^^^^^^^^^^^^
+src\doxagent\persistent_runtime_v2\worker_receipts.py:206: in run
+    probe = await self._admit(dispatched_request, updates, replace_request=generation_updates is not None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\doxagent\persistent_runtime_v2\worker_receipts.py:447: in _admit
+    token, recovered = await write_io(self.journal.path, admit, priority=0, retry=True)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\doxagent\control_io.py:205: in write_io
+    return await settled(asyncio.wrap_future(future))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\doxagent\control_io.py:155: in settled
+    return await asyncio.shield(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\doxagent\control_io.py:145: in run
+    future.set_result(context.run(owned_call))
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+src\doxagent\control_io.py:140: in owned_call
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+src\doxagent\persistent_runtime_v2\worker_receipts.py:402: in admit
+    self._bind_ready(db)
+src\doxagent\persistent_runtime_v2\worker_receipts.py:357: in _bind_ready
+    raise ValueError('Case READY identity changed before dispatch')
+E   ValueError: Case READY identity changed before dispatch</failure></testcase><testcase classname="tests.test_runtime_oom_repair" name="test_static_phase_binding_precedes_physical_ready_claim[True]" time="0.231" /></testsuite></testsuites>

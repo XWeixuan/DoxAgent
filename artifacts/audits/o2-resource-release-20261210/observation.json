@@ -1,0 +1,2636 @@
+[
+  {
+    "at": 1796900039.6723592,
+    "memory": {
+      "MemAvailable": "13625476 kB",
+      "SwapFree": "1009304 kB",
+      "Dirty": "23376 kB",
+      "Writeback": "0 kB",
+      "AnonPages": "16631384 kB"
+    },
+    "psi": {
+      "cpu": "some avg10=50.63 avg60=28.72 avg300=16.24 total=1268426980\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "memory": "some avg10=0.15 avg60=0.04 avg300=0.00 total=6180495\nfull avg10=0.00 avg60=0.01 avg300=0.00 total=5151682\n",
+      "io": "some avg10=1.46 avg60=2.17 avg300=0.94 total=179182789\nfull avg10=0.16 avg60=0.96 avg300=0.45 total=107951021\n"
+    },
+    "aggregate": {
+      "memory.high": "30064771072",
+      "memory.max": "32212254720",
+      "memory.swap.max": "1073741824",
+      "memory.current": "26030575616",
+      "memory.events": "low 0\nhigh 1197\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 2646",
+      "memory.pressure": "some avg10=0.18 avg60=0.03 avg300=0.00 total=2239914\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1511665"
+    },
+    "active_jobs": [],
+    "active_runtime": [],
+    "current_ready": null,
+    "worker_api": {
+      "resources": {
+        "dispatcher": "elastic",
+        "event_loop_lag": {
+          "current_ms": 0.0,
+          "max_ms": 6.0,
+          "over_250ms": 0
+        },
+        "diagnostics": {
+          "queued": 0,
+          "dropped": 0,
+          "failed": 0
+        },
+        "active_executions": 0,
+        "cold_starts": 0,
+        "active_by_lane": {
+          "realtime": 0,
+          "background": 0
+        },
+        "queued": 0,
+        "queued_by_lane": {},
+        "oldest_queue_wait_seconds": {
+          "realtime": 0.0,
+          "background": 0.0
+        },
+        "launch_ramp": {
+          "wave_size": 3,
+          "interval_seconds": 2.0,
+          "startup_concurrency": 3
+        },
+        "safety": {
+          "level": "NORMAL",
+          "observed_at": 1796900039.5000188,
+          "reasons": [],
+          "stale": false
+        },
+        "startup_admission": {
+          "o2": {
+            "limit": 12,
+            "resident": 0,
+            "starting": 0
+          },
+          "cold_active": false,
+          "cold_waiters": 0,
+          "cold_owner": {
+            "condition_locked": false,
+            "queued": 0,
+            "oldest_wait_seconds": 0.0,
+            "owner_alive": false,
+            "owner_label": null,
+            "held_seconds": null
+          },
+          "cold_quarantined_owners": [],
+          "startup_pressure": false,
+          "reap_error": null
+        },
+        "dispatcher_running": true,
+        "dispatcher_status": {
+          "ready": true,
+          "running": true,
+          "state": "RUNNING",
+          "processes_recovered": true,
+          "last_progress_age_seconds": 0.20176457299930917,
+          "last_error": null,
+          "retry_at": null,
+          "settlements_pending": 0
+        },
+        "cleanup": {
+          "closing": 0,
+          "quarantined": 0,
+          "oldest_seconds": 0,
+          "owners": []
+        },
+        "lifecycle": {
+          "gate": {
+            "condition_locked": false,
+            "queued": 0,
+            "oldest_wait_seconds": 0.0,
+            "owner_alive": false,
+            "owner_label": null,
+            "held_seconds": null
+          },
+          "quarantined": false,
+          "closing": 0,
+          "owners": [
+            {
+              "identity": "lifecycle-e4399397402743d4aa31c09673d94483",
+              "pid": 77,
+              "stage": "SDK_READY",
+              "cleanup_error": null
+            }
+          ],
+          "oldest_cleanup_seconds": 0.0
+        },
+        "generation": "55f0755b91d54688aca200ffb9036aa5"
+      },
+      "w3/readiness": {
+        "ready": true,
+        "profiles": {
+          "deepseek/deepseek-v4.1-flash-1017": 1,
+          "gpt-6.2-sol": 6
+        },
+        "mcp_calls": 0,
+        "market": {
+          "enabled": false,
+          "case_tasks": 0,
+          "fixed_tasks": 0,
+          "requests": 0,
+          "tools": [
+            "catalog",
+            "search",
+            "read"
+          ]
+        },
+        "dispatcher": {
+          "ready": true,
+          "running": true,
+          "state": "RUNNING",
+          "processes_recovered": true,
+          "last_progress_age_seconds": 0.2070634699994116,
+          "last_error": null,
+          "retry_at": null,
+          "settlements_pending": 0
+        },
+        "retirement": {
+          "pending": 688,
+          "oldest_created_at": "2026-10-19T09:42:37.835485+00:00",
+          "scanned": 4,
+          "retired": 0,
+          "deferred": 4,
+          "scanned_unowned_creating": 4,
+          "scanned_needs_confirmation": 4
+        }
+      }
+    },
+    "recent_cases": [
+      {
+        "id": "case_356b1c48d6ce446cb3d299a4b484e1d5",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:50:40.293121Z",
+        "non_model": 2.2269400000000026
+      },
+      {
+        "id": "case_0c23b806e5864f4db6517cda0d8ad0e3",
+        "ticker": "QUBT",
+        "sort_key": "2026-12-10T10:50:40.651326Z",
+        "non_model": 2.101589999999998
+      },
+      {
+        "id": "case_efcd010a25184e9ebaafe669971ad243",
+        "ticker": "LAES",
+        "sort_key": "2026-12-10T10:50:40.372093Z",
+        "non_model": null
+      },
+      {
+        "id": "case_02f65f88dc67407ca74fbf6d36f4b7c0",
+        "ticker": "ONDS",
+        "sort_key": "2026-12-10T10:47:14.980819Z",
+        "non_model": 1.2113819999999969
+      },
+      {
+        "id": "case_37960b85d8224d5d90b7ee891422e65a",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:42:13.044976Z",
+        "non_model": 1.4988829999999993
+      },
+      {
+        "id": "case_f618a1ecb4444912a899b8058e038d1b",
+        "ticker": "QUBT",
+        "sort_key": "2026-12-10T10:42:22.064129Z",
+        "non_model": 1.9924569999999981
+      },
+      {
+        "id": "case_8d01c18da4964801952cc19d29f6d6a9",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:42:48.572999Z",
+        "non_model": null
+      },
+      {
+        "id": "case_2f80f8daf58d443289d18f704a8d6688",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:42:48.965669Z",
+        "non_model": null
+      },
+      {
+        "id": "case_bfbce5c3024b4f06943fd23ac68da2b3",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:42:48.438521Z",
+        "non_model": null
+      },
+      {
+        "id": "case_2f601c2606e0450bad2616d0c62b4cc7",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:42:48.732796Z",
+        "non_model": null
+      },
+      {
+        "id": "case_e610b1abd7224ff2ab4df5f222ff5837",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:42:21.601969Z",
+        "non_model": null
+      },
+      {
+        "id": "case_53206810f78a4e86954aaffa45a3905e",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:42:05.362498Z",
+        "non_model": null
+      },
+      {
+        "id": "case_99705bc617aa4fb5b5daba995d5c74fa",
+        "ticker": "LAES",
+        "sort_key": "2026-12-10T10:37:41.644384Z",
+        "non_model": 2.012647000000001
+      },
+      {
+        "id": "case_cbb6c98b5e9843de9559d3e0e5ad0991",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:35:50.800841Z",
+        "non_model": null
+      },
+      {
+        "id": "case_b821c91bf8e14e2795b024e14cc34e12",
+        "ticker": "XENE",
+        "sort_key": "2026-12-10T10:35:50.034786Z",
+        "non_model": null
+      },
+      {
+        "id": "case_fdd3918a36bd494a9fb3524a7031dad9",
+        "ticker": "KOD",
+        "sort_key": "2026-12-10T10:34:48.760217Z",
+        "non_model": 1.7318680000000022
+      },
+      {
+        "id": "case_6e8c719822244139ae8197236697fc44",
+        "ticker": "ACHR",
+        "sort_key": "2026-12-10T10:34:06.556220Z",
+        "non_model": 1.5386299999999995
+      },
+      {
+        "id": "case_03ea9c57b7134b85be7d3bbd0b01db12",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:34:22.462944Z",
+        "non_model": null
+      },
+      {
+        "id": "case_4793b854831b425798f21b21aede8539",
+        "ticker": "ACHR",
+        "sort_key": "2026-12-10T10:34:07.574493Z",
+        "non_model": 1.6986709999999992
+      },
+      {
+        "id": "case_f933b350b09d4fdea2bd2ea043df80c4",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:32:48.152178Z",
+        "non_model": 1.7545929999999998
+      },
+      {
+        "id": "case_f9b726ad38ca4a7aba1d1c66512606db",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:33:40.415536Z",
+        "non_model": null
+      },
+      {
+        "id": "case_ebe97411008544e8a7ba94d0fbd9dcd5",
+        "ticker": "LAES",
+        "sort_key": "2026-12-10T10:33:40.503584Z",
+        "non_model": null
+      },
+      {
+        "id": "case_4cfa0090c19d443f940c100144ce89ea",
+        "ticker": "QUBT",
+        "sort_key": "2026-12-10T10:33:41.320826Z",
+        "non_model": null
+      },
+      {
+        "id": "case_32425a70affa4379a4f7cdd551fe6a2c",
+        "ticker": "APLD",
+        "sort_key": "2026-12-10T10:32:48.060262Z",
+        "non_model": 1.6767280000000007
+      },
+      {
+        "id": "case_e1cf9f4e4fe14cd3b14b20395062108c",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:33:11.673542Z",
+        "non_model": null
+      },
+      {
+        "id": "case_d636a4939b524866a2e4dc12c9b2ee67",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:32:49.822367Z",
+        "non_model": null
+      },
+      {
+        "id": "case_68c639eb27b9428a9356afa49ac137cc",
+        "ticker": "SECZ",
+        "sort_key": "2026-12-10T10:32:00.323440Z",
+        "non_model": 1.2343139999999977
+      },
+      {
+        "id": "case_e116c718f4584b72a5ffa991a275f476",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:31:58.773135Z",
+        "non_model": null
+      },
+      {
+        "id": "case_692f2b0d7de8404b92d270e072530a2c",
+        "ticker": "LEU",
+        "sort_key": "2026-12-10T10:30:04.456756Z",
+        "non_model": 2.0942860000000003
+      },
+      {
+        "id": "case_af308da2d936482db93a4e7339f3ad68",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:04.368974Z",
+        "non_model": 1.8865569999999998
+      },
+      {
+        "id": "case_955c53cb3ccd4d43a7c6cf289fec5f27",
+        "ticker": "LEU",
+        "sort_key": "2026-12-10T10:30:03.377505Z",
+        "non_model": 1.6647700000000007
+      },
+      {
+        "id": "case_c0507609316245ed946090f9a5711d9e",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:03.302772Z",
+        "non_model": 1.8628029999999995
+      },
+      {
+        "id": "case_fa0e0126fb5a45a4b29e85f9aac4a5ac",
+        "ticker": "APLD",
+        "sort_key": "2026-12-10T10:30:33.503205Z",
+        "non_model": null
+      },
+      {
+        "id": "case_e014f32dfab64d62ae2a2d065febd435",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:21.426132Z",
+        "non_model": null
+      },
+      {
+        "id": "case_dbeb520cc5fa4376b257d0d711373756",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:06.152640Z",
+        "non_model": null
+      },
+      {
+        "id": "case_9238e08ad4f849e7b4f7b3421278d764",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:05.227529Z",
+        "non_model": null
+      },
+      {
+        "id": "case_d9a8495f99fc459e870a1b0b6cde3473",
+        "ticker": "ONDS",
+        "sort_key": "2026-12-10T10:26:44.020673Z",
+        "non_model": 1.1289179999999988
+      },
+      {
+        "id": "case_0d4c937ae5e947508ef4afcc86ec5aa0",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:23:23.601725Z",
+        "non_model": 3.0648669999999996
+      },
+      {
+        "id": "case_4305b230d6b948519c280005f29e8d26",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:23:22.176606Z",
+        "non_model": 3.869602999999998
+      },
+      {
+        "id": "case_1bbcbea669204858b546bfd69e4b4fe7",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:23:21.921513Z",
+        "non_model": 3.0860969999999988
+      },
+      {
+        "id": "case_08cd66f458ae44bcae4213c231a48d6a",
+        "ticker": "COHR",
+        "sort_key": "2026-12-10T10:23:23.213908Z",
+        "non_model": 3.819740999999997
+      },
+      {
+        "id": "case_0fa12c681a30421483df97f14d93a017",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:23:21.779255Z",
+        "non_model": 2.470865
+      },
+      {
+        "id": "case_04d3015c5a234f74a0e7658f01952c55",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:22:06.481939Z",
+        "non_model": 1.7729510000000026
+      },
+      {
+        "id": "case_f9697ecbdb5b47ad82619b8f69483dc2",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:22:06.404899Z",
+        "non_model": 1.9457790000000017
+      },
+      {
+        "id": "case_586bf27e792644928def6e5893736039",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:21:00.497540Z",
+        "non_model": 1.0379889999999996
+      },
+      {
+        "id": "case_224109ebd81d48e283b497f9a33dc023",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:18:52.645715Z",
+        "non_model": null
+      },
+      {
+        "id": "case_ab1db0fa1f5c42b49d3365944cbddff7",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:18:34.849537Z",
+        "non_model": null
+      },
+      {
+        "id": "case_ef2ad3d4f94a4cad9861eb4103e4ac84",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:18:09.897358Z",
+        "non_model": null
+      },
+      {
+        "id": "case_c9a4f5880b2249348dc5bc8be5fa9f91",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:15:44.352152Z",
+        "non_model": 1.3548909999999985
+      },
+      {
+        "id": "case_368b1f996c71484ead48677a7da82cce",
+        "ticker": "ALM",
+        "sort_key": "2026-12-10T10:15:24.647603Z",
+        "non_model": 1.3422160000000005
+      },
+      {
+        "id": "case_86851d7023f8411b94750f8ea9c6d53f",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:12:28.286504Z",
+        "non_model": 2.0536679999999983
+      },
+      {
+        "id": "case_0d917cc09bf94897a3a74b30a646fb8c",
+        "ticker": "APLD",
+        "sort_key": "2026-12-10T10:12:28.201107Z",
+        "non_model": 1.8647030000000004
+      },
+      {
+        "id": "case_6cc6918e62bc4df1b463695142b2afd5",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:12:28.690738Z",
+        "non_model": null
+      },
+      {
+        "id": "case_0497f53231684e2980f204bb7be23eb0",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:09:20.705286Z",
+        "non_model": null
+      },
+      {
+        "id": "case_be4a0ae1d70f403092dd7210a93d27bf",
+        "ticker": "HIMS",
+        "sort_key": "2026-12-10T10:05:47.524171Z",
+        "non_model": 1.3176800000000028
+      },
+      {
+        "id": "case_f939dfb4e7d64a93a6a0643338178a91",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:05:39.106541Z",
+        "non_model": null
+      },
+      {
+        "id": "case_42678781722a4980977a403346b1f955",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:05:27.978020Z",
+        "non_model": null
+      },
+      {
+        "id": "case_bfd19c7e47c444e68ec07713a01f5059",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:05:23.721474Z",
+        "non_model": null
+      },
+      {
+        "id": "case_dd452c102018428d91911f45ee99cdc1",
+        "ticker": "COHR",
+        "sort_key": "2026-12-10T10:01:32.700786Z",
+        "non_model": 2.9845399999999955
+      },
+      {
+        "id": "case_46ba55eed6cd445ba8dd6383c8599f51",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:01:34.364260Z",
+        "non_model": 2.8026230000000005
+      },
+      {
+        "id": "case_ed37c394601345ba975cf844bfb4904f",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:01:32.800614Z",
+        "non_model": 3.1930479999999974
+      },
+      {
+        "id": "case_37f4a9af485b4ba4b2480340ab85ef5c",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:01:32.971375Z",
+        "non_model": 3.5182199999999995
+      },
+      {
+        "id": "case_f53beb243fb64c8898eef2bbca1776f3",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:01:33.351833Z",
+        "non_model": 2.693405000000002
+      },
+      {
+        "id": "case_53bc1c89221a4fd1aa28be9c9c2a8be1",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:01:18.321514Z",
+        "non_model": 1.86308
+      },
+      {
+        "id": "case_f1cd28d78d35482b867b21b5b1b1b91a",
+        "ticker": "KOD",
+        "sort_key": "2026-12-10T10:00:48.784578Z",
+        "non_model": null
+      },
+      {
+        "id": "case_de77c83633744188a4760250293113a6",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:00:14.075844Z",
+        "non_model": null
+      },
+      {
+        "id": "case_067e93464c7d48fa8557a4cc75730b1b",
+        "ticker": "SNOW",
+        "sort_key": "2026-12-10T09:55:09.796514Z",
+        "non_model": null
+      },
+      {
+        "id": "case_22a0752329e94b0fbebfc0b04f1f2c09",
+        "ticker": "SNOW",
+        "sort_key": "2026-12-10T09:55:11.829314Z",
+        "non_model": null
+      },
+      {
+        "id": "case_b25d7da2211d4d2b80bfbfec606555a3",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T09:52:48.315420Z",
+        "non_model": 1.7606479999999998
+      },
+      {
+        "id": "case_9c92f6e3d88e47afbd78dc113d1f6a86",
+        "ticker": "COHR",
+        "sort_key": "2026-12-10T09:52:44.006418Z",
+        "non_model": 2.472908000000002
+      },
+      {
+        "id": "case_fc6988b360724924b7eeda8b8abe74b9",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T09:52:43.390664Z",
+        "non_model": 1.8336560000000013
+      },
+      {
+        "id": "case_97a736086f464de69b203c30211d82dc",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T09:52:43.287531Z",
+        "non_model": 2.152790999999997
+      },
+      {
+        "id": "case_1c5078b7fbca42fba5185f268b733062",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T09:52:18.429109Z",
+        "non_model": null
+      },
+      {
+        "id": "case_19008d8086a045f4af3c8aa6f1cb71ac",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T09:50:46.575013Z",
+        "non_model": null
+      },
+      {
+        "id": "case_320904cd586e44ab83a677f862e3a969",
+        "ticker": "SNOW",
+        "sort_key": "2026-12-10T09:48:49.142264Z",
+        "non_model": null
+      },
+      {
+        "id": "case_52d59addccd54b4396b067f818561e82",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T09:48:42.132923Z",
+        "non_model": null
+      },
+      {
+        "id": "case_132b3a114c8c4d6692e84988ab7206b8",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T09:44:42.404633Z",
+        "non_model": 13.608072
+      },
+      {
+        "id": "case_160d558c6a6940009c661e15d673cd33",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T09:44:40.631134Z",
+        "non_model": 13.441665
+      },
+      {
+        "id": "case_4f245c0eb8c14591a16a90cc47d44c26",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T09:44:20.391805Z",
+        "non_model": 26.850113
+      },
+      {
+        "id": "case_a11031928f1446ad9e936ffa78db4ee0",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T09:44:48.097611Z",
+        "non_model": 10.336818000000001
+      }
+    ]
+  },
+  {
+    "at": 1796900080.3962376,
+    "memory": {
+      "MemAvailable": "11942964 kB",
+      "SwapFree": "1010264 kB",
+      "Dirty": "24620 kB",
+      "Writeback": "0 kB",
+      "AnonPages": "18032116 kB"
+    },
+    "psi": {
+      "cpu": "some avg10=22.07 avg60=26.32 avg300=17.24 total=1277874613\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "memory": "some avg10=0.00 avg60=0.02 avg300=0.00 total=6181190\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=5151845\n",
+      "io": "some avg10=0.17 avg60=1.24 avg300=0.86 total=179492515\nfull avg10=0.01 avg60=0.51 avg300=0.40 total=108125051\n"
+    },
+    "aggregate": {
+      "memory.high": "30064771072",
+      "memory.max": "32212254720",
+      "memory.swap.max": "1073741824",
+      "memory.current": "27678834688",
+      "memory.events": "low 0\nhigh 1197\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 2646",
+      "memory.pressure": "some avg10=0.00 avg60=0.01 avg300=0.00 total=2240597\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1511828"
+    },
+    "active_jobs": [
+      {
+        "id": "5a33609b35855349fa4793d12ebce932cb25e3ef11269358a71b033f0cbb46e7",
+        "status": "running"
+      }
+    ],
+    "active_runtime": [],
+    "current_ready": [
+      {
+        "scope": "0492bbaa3ba71fc75b4c7e860f5e7095f855a31f0b8fe3a21a840692663d8698",
+        "count": 1
+      },
+      {
+        "scope": "147e8880e327a892e866190f62bebfe425fd79f1990b430532ebb6515f40311e",
+        "count": 1
+      },
+      {
+        "scope": "422bc7a7cd2395b87c035aebadfb614c6eb6a5c573abc955264c311fa13e78a4",
+        "count": 6
+      }
+    ],
+    "worker_api": {
+      "resources": {
+        "dispatcher": "elastic",
+        "event_loop_lag": {
+          "current_ms": 1.0,
+          "max_ms": 6.0,
+          "over_250ms": 0
+        },
+        "diagnostics": {
+          "queued": 0,
+          "dropped": 0,
+          "failed": 0
+        },
+        "active_executions": 1,
+        "cold_starts": 0,
+        "active_by_lane": {
+          "realtime": 1,
+          "background": 0
+        },
+        "queued": 0,
+        "queued_by_lane": {},
+        "oldest_queue_wait_seconds": {
+          "realtime": 0.0,
+          "background": 0.0
+        },
+        "launch_ramp": {
+          "wave_size": 3,
+          "interval_seconds": 2.0,
+          "startup_concurrency": 3
+        },
+        "safety": {
+          "level": "NORMAL",
+          "observed_at": 1796900079.5253124,
+          "reasons": [],
+          "stale": false
+        },
+        "startup_admission": {
+          "o2": {
+            "limit": 12,
+            "resident": 0,
+            "starting": 0
+          },
+          "cold_active": false,
+          "cold_waiters": 0,
+          "cold_owner": {
+            "condition_locked": false,
+            "queued": 0,
+            "oldest_wait_seconds": 0.0,
+            "owner_alive": false,
+            "owner_label": null,
+            "held_seconds": null
+          },
+          "cold_quarantined_owners": [],
+          "startup_pressure": false,
+          "reap_error": null
+        },
+        "dispatcher_running": true,
+        "dispatcher_status": {
+          "ready": true,
+          "running": true,
+          "state": "RUNNING",
+          "processes_recovered": true,
+          "last_progress_age_seconds": 0.15224484200007282,
+          "last_error": null,
+          "retry_at": null,
+          "settlements_pending": 0
+        },
+        "cleanup": {
+          "closing": 0,
+          "quarantined": 0,
+          "oldest_seconds": 0,
+          "owners": []
+        },
+        "lifecycle": {
+          "gate": {
+            "condition_locked": false,
+            "queued": 0,
+            "oldest_wait_seconds": 0.0,
+            "owner_alive": false,
+            "owner_label": null,
+            "held_seconds": null
+          },
+          "quarantined": false,
+          "closing": 0,
+          "owners": [
+            {
+              "identity": "lifecycle-e4399397402743d4aa31c09673d94483",
+              "pid": 77,
+              "stage": "SDK_READY",
+              "cleanup_error": null
+            }
+          ],
+          "oldest_cleanup_seconds": 0.0
+        },
+        "generation": "55f0755b91d54688aca200ffb9036aa5"
+      },
+      "w3/readiness": {
+        "ready": true,
+        "profiles": {
+          "deepseek/deepseek-v4.1-flash-1017": 1,
+          "gpt-6.2-sol": 6
+        },
+        "mcp_calls": 0,
+        "market": {
+          "enabled": false,
+          "case_tasks": 0,
+          "fixed_tasks": 0,
+          "requests": 0,
+          "tools": [
+            "catalog",
+            "search",
+            "read"
+          ]
+        },
+        "dispatcher": {
+          "ready": true,
+          "running": true,
+          "state": "RUNNING",
+          "processes_recovered": true,
+          "last_progress_age_seconds": 0.1546840360006172,
+          "last_error": null,
+          "retry_at": null,
+          "settlements_pending": 0
+        },
+        "retirement": {
+          "pending": 688,
+          "oldest_created_at": "2026-10-19T09:42:37.835485+00:00",
+          "scanned": 4,
+          "retired": 0,
+          "deferred": 4,
+          "scanned_unowned_creating": 3,
+          "scanned_needs_confirmation": 4
+        }
+      }
+    },
+    "recent_cases": [
+      {
+        "id": "case_5791e2bbd483470492fe1282abd9b19c",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:54:12.575438Z",
+        "non_model": null
+      },
+      {
+        "id": "case_356b1c48d6ce446cb3d299a4b484e1d5",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:50:40.293121Z",
+        "non_model": 2.2269400000000026
+      },
+      {
+        "id": "case_0c23b806e5864f4db6517cda0d8ad0e3",
+        "ticker": "QUBT",
+        "sort_key": "2026-12-10T10:50:40.651326Z",
+        "non_model": 2.101589999999998
+      },
+      {
+        "id": "case_efcd010a25184e9ebaafe669971ad243",
+        "ticker": "LAES",
+        "sort_key": "2026-12-10T10:50:40.372093Z",
+        "non_model": null
+      },
+      {
+        "id": "case_02f65f88dc67407ca74fbf6d36f4b7c0",
+        "ticker": "ONDS",
+        "sort_key": "2026-12-10T10:47:14.980819Z",
+        "non_model": 1.2113819999999969
+      },
+      {
+        "id": "case_37960b85d8224d5d90b7ee891422e65a",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:42:13.044976Z",
+        "non_model": 1.4988829999999993
+      },
+      {
+        "id": "case_f618a1ecb4444912a899b8058e038d1b",
+        "ticker": "QUBT",
+        "sort_key": "2026-12-10T10:42:22.064129Z",
+        "non_model": 1.9924569999999981
+      },
+      {
+        "id": "case_8d01c18da4964801952cc19d29f6d6a9",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:42:48.572999Z",
+        "non_model": null
+      },
+      {
+        "id": "case_2f80f8daf58d443289d18f704a8d6688",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:42:48.965669Z",
+        "non_model": null
+      },
+      {
+        "id": "case_bfbce5c3024b4f06943fd23ac68da2b3",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:42:48.438521Z",
+        "non_model": null
+      },
+      {
+        "id": "case_2f601c2606e0450bad2616d0c62b4cc7",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:42:48.732796Z",
+        "non_model": null
+      },
+      {
+        "id": "case_e610b1abd7224ff2ab4df5f222ff5837",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:42:21.601969Z",
+        "non_model": null
+      },
+      {
+        "id": "case_53206810f78a4e86954aaffa45a3905e",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:42:05.362498Z",
+        "non_model": null
+      },
+      {
+        "id": "case_99705bc617aa4fb5b5daba995d5c74fa",
+        "ticker": "LAES",
+        "sort_key": "2026-12-10T10:37:41.644384Z",
+        "non_model": 2.012647000000001
+      },
+      {
+        "id": "case_cbb6c98b5e9843de9559d3e0e5ad0991",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:35:50.800841Z",
+        "non_model": null
+      },
+      {
+        "id": "case_b821c91bf8e14e2795b024e14cc34e12",
+        "ticker": "XENE",
+        "sort_key": "2026-12-10T10:35:50.034786Z",
+        "non_model": null
+      },
+      {
+        "id": "case_fdd3918a36bd494a9fb3524a7031dad9",
+        "ticker": "KOD",
+        "sort_key": "2026-12-10T10:34:48.760217Z",
+        "non_model": 1.7318680000000022
+      },
+      {
+        "id": "case_6e8c719822244139ae8197236697fc44",
+        "ticker": "ACHR",
+        "sort_key": "2026-12-10T10:34:06.556220Z",
+        "non_model": 1.5386299999999995
+      },
+      {
+        "id": "case_03ea9c57b7134b85be7d3bbd0b01db12",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:34:22.462944Z",
+        "non_model": null
+      },
+      {
+        "id": "case_4793b854831b425798f21b21aede8539",
+        "ticker": "ACHR",
+        "sort_key": "2026-12-10T10:34:07.574493Z",
+        "non_model": 1.6986709999999992
+      },
+      {
+        "id": "case_f933b350b09d4fdea2bd2ea043df80c4",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:32:48.152178Z",
+        "non_model": 1.7545929999999998
+      },
+      {
+        "id": "case_f9b726ad38ca4a7aba1d1c66512606db",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:33:40.415536Z",
+        "non_model": null
+      },
+      {
+        "id": "case_ebe97411008544e8a7ba94d0fbd9dcd5",
+        "ticker": "LAES",
+        "sort_key": "2026-12-10T10:33:40.503584Z",
+        "non_model": null
+      },
+      {
+        "id": "case_4cfa0090c19d443f940c100144ce89ea",
+        "ticker": "QUBT",
+        "sort_key": "2026-12-10T10:33:41.320826Z",
+        "non_model": null
+      },
+      {
+        "id": "case_32425a70affa4379a4f7cdd551fe6a2c",
+        "ticker": "APLD",
+        "sort_key": "2026-12-10T10:32:48.060262Z",
+        "non_model": 1.6767280000000007
+      },
+      {
+        "id": "case_e1cf9f4e4fe14cd3b14b20395062108c",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:33:11.673542Z",
+        "non_model": null
+      },
+      {
+        "id": "case_d636a4939b524866a2e4dc12c9b2ee67",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:32:49.822367Z",
+        "non_model": null
+      },
+      {
+        "id": "case_68c639eb27b9428a9356afa49ac137cc",
+        "ticker": "SECZ",
+        "sort_key": "2026-12-10T10:32:00.323440Z",
+        "non_model": 1.2343139999999977
+      },
+      {
+        "id": "case_e116c718f4584b72a5ffa991a275f476",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:31:58.773135Z",
+        "non_model": null
+      },
+      {
+        "id": "case_692f2b0d7de8404b92d270e072530a2c",
+        "ticker": "LEU",
+        "sort_key": "2026-12-10T10:30:04.456756Z",
+        "non_model": 2.0942860000000003
+      },
+      {
+        "id": "case_af308da2d936482db93a4e7339f3ad68",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:04.368974Z",
+        "non_model": 1.8865569999999998
+      },
+      {
+        "id": "case_955c53cb3ccd4d43a7c6cf289fec5f27",
+        "ticker": "LEU",
+        "sort_key": "2026-12-10T10:30:03.377505Z",
+        "non_model": 1.6647700000000007
+      },
+      {
+        "id": "case_c0507609316245ed946090f9a5711d9e",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:03.302772Z",
+        "non_model": 1.8628029999999995
+      },
+      {
+        "id": "case_fa0e0126fb5a45a4b29e85f9aac4a5ac",
+        "ticker": "APLD",
+        "sort_key": "2026-12-10T10:30:33.503205Z",
+        "non_model": null
+      },
+      {
+        "id": "case_e014f32dfab64d62ae2a2d065febd435",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:21.426132Z",
+        "non_model": null
+      },
+      {
+        "id": "case_dbeb520cc5fa4376b257d0d711373756",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:06.152640Z",
+        "non_model": null
+      },
+      {
+        "id": "case_9238e08ad4f849e7b4f7b3421278d764",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:05.227529Z",
+        "non_model": null
+      },
+      {
+        "id": "case_d9a8495f99fc459e870a1b0b6cde3473",
+        "ticker": "ONDS",
+        "sort_key": "2026-12-10T10:26:44.020673Z",
+        "non_model": 1.1289179999999988
+      },
+      {
+        "id": "case_0d4c937ae5e947508ef4afcc86ec5aa0",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:23:23.601725Z",
+        "non_model": 3.0648669999999996
+      },
+      {
+        "id": "case_4305b230d6b948519c280005f29e8d26",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:23:22.176606Z",
+        "non_model": 3.869602999999998
+      },
+      {
+        "id": "case_1bbcbea669204858b546bfd69e4b4fe7",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:23:21.921513Z",
+        "non_model": 3.0860969999999988
+      },
+      {
+        "id": "case_08cd66f458ae44bcae4213c231a48d6a",
+        "ticker": "COHR",
+        "sort_key": "2026-12-10T10:23:23.213908Z",
+        "non_model": 3.819740999999997
+      },
+      {
+        "id": "case_0fa12c681a30421483df97f14d93a017",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:23:21.779255Z",
+        "non_model": 2.470865
+      },
+      {
+        "id": "case_04d3015c5a234f74a0e7658f01952c55",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:22:06.481939Z",
+        "non_model": 1.7729510000000026
+      },
+      {
+        "id": "case_f9697ecbdb5b47ad82619b8f69483dc2",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:22:06.404899Z",
+        "non_model": 1.9457790000000017
+      },
+      {
+        "id": "case_586bf27e792644928def6e5893736039",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:21:00.497540Z",
+        "non_model": 1.0379889999999996
+      },
+      {
+        "id": "case_224109ebd81d48e283b497f9a33dc023",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:18:52.645715Z",
+        "non_model": null
+      },
+      {
+        "id": "case_ab1db0fa1f5c42b49d3365944cbddff7",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:18:34.849537Z",
+        "non_model": null
+      },
+      {
+        "id": "case_ef2ad3d4f94a4cad9861eb4103e4ac84",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:18:09.897358Z",
+        "non_model": null
+      },
+      {
+        "id": "case_c9a4f5880b2249348dc5bc8be5fa9f91",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:15:44.352152Z",
+        "non_model": 1.3548909999999985
+      },
+      {
+        "id": "case_368b1f996c71484ead48677a7da82cce",
+        "ticker": "ALM",
+        "sort_key": "2026-12-10T10:15:24.647603Z",
+        "non_model": 1.3422160000000005
+      },
+      {
+        "id": "case_86851d7023f8411b94750f8ea9c6d53f",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:12:28.286504Z",
+        "non_model": 2.0536679999999983
+      },
+      {
+        "id": "case_0d917cc09bf94897a3a74b30a646fb8c",
+        "ticker": "APLD",
+        "sort_key": "2026-12-10T10:12:28.201107Z",
+        "non_model": 1.8647030000000004
+      },
+      {
+        "id": "case_6cc6918e62bc4df1b463695142b2afd5",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:12:28.690738Z",
+        "non_model": null
+      },
+      {
+        "id": "case_0497f53231684e2980f204bb7be23eb0",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:09:20.705286Z",
+        "non_model": null
+      },
+      {
+        "id": "case_be4a0ae1d70f403092dd7210a93d27bf",
+        "ticker": "HIMS",
+        "sort_key": "2026-12-10T10:05:47.524171Z",
+        "non_model": 1.3176800000000028
+      },
+      {
+        "id": "case_f939dfb4e7d64a93a6a0643338178a91",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:05:39.106541Z",
+        "non_model": null
+      },
+      {
+        "id": "case_42678781722a4980977a403346b1f955",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:05:27.978020Z",
+        "non_model": null
+      },
+      {
+        "id": "case_bfd19c7e47c444e68ec07713a01f5059",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:05:23.721474Z",
+        "non_model": null
+      },
+      {
+        "id": "case_dd452c102018428d91911f45ee99cdc1",
+        "ticker": "COHR",
+        "sort_key": "2026-12-10T10:01:32.700786Z",
+        "non_model": 2.9845399999999955
+      },
+      {
+        "id": "case_46ba55eed6cd445ba8dd6383c8599f51",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:01:34.364260Z",
+        "non_model": 2.8026230000000005
+      },
+      {
+        "id": "case_ed37c394601345ba975cf844bfb4904f",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:01:32.800614Z",
+        "non_model": 3.1930479999999974
+      },
+      {
+        "id": "case_37f4a9af485b4ba4b2480340ab85ef5c",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:01:32.971375Z",
+        "non_model": 3.5182199999999995
+      },
+      {
+        "id": "case_f53beb243fb64c8898eef2bbca1776f3",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:01:33.351833Z",
+        "non_model": 2.693405000000002
+      },
+      {
+        "id": "case_53bc1c89221a4fd1aa28be9c9c2a8be1",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:01:18.321514Z",
+        "non_model": 1.86308
+      },
+      {
+        "id": "case_f1cd28d78d35482b867b21b5b1b1b91a",
+        "ticker": "KOD",
+        "sort_key": "2026-12-10T10:00:48.784578Z",
+        "non_model": null
+      },
+      {
+        "id": "case_de77c83633744188a4760250293113a6",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:00:14.075844Z",
+        "non_model": null
+      },
+      {
+        "id": "case_067e93464c7d48fa8557a4cc75730b1b",
+        "ticker": "SNOW",
+        "sort_key": "2026-12-10T09:55:09.796514Z",
+        "non_model": null
+      },
+      {
+        "id": "case_22a0752329e94b0fbebfc0b04f1f2c09",
+        "ticker": "SNOW",
+        "sort_key": "2026-12-10T09:55:11.829314Z",
+        "non_model": null
+      },
+      {
+        "id": "case_b25d7da2211d4d2b80bfbfec606555a3",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T09:52:48.315420Z",
+        "non_model": 1.7606479999999998
+      },
+      {
+        "id": "case_9c92f6e3d88e47afbd78dc113d1f6a86",
+        "ticker": "COHR",
+        "sort_key": "2026-12-10T09:52:44.006418Z",
+        "non_model": 2.472908000000002
+      },
+      {
+        "id": "case_fc6988b360724924b7eeda8b8abe74b9",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T09:52:43.390664Z",
+        "non_model": 1.8336560000000013
+      },
+      {
+        "id": "case_97a736086f464de69b203c30211d82dc",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T09:52:43.287531Z",
+        "non_model": 2.152790999999997
+      },
+      {
+        "id": "case_1c5078b7fbca42fba5185f268b733062",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T09:52:18.429109Z",
+        "non_model": null
+      },
+      {
+        "id": "case_19008d8086a045f4af3c8aa6f1cb71ac",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T09:50:46.575013Z",
+        "non_model": null
+      },
+      {
+        "id": "case_320904cd586e44ab83a677f862e3a969",
+        "ticker": "SNOW",
+        "sort_key": "2026-12-10T09:48:49.142264Z",
+        "non_model": null
+      },
+      {
+        "id": "case_52d59addccd54b4396b067f818561e82",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T09:48:42.132923Z",
+        "non_model": null
+      },
+      {
+        "id": "case_132b3a114c8c4d6692e84988ab7206b8",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T09:44:42.404633Z",
+        "non_model": 13.608072
+      },
+      {
+        "id": "case_160d558c6a6940009c661e15d673cd33",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T09:44:40.631134Z",
+        "non_model": 13.441665
+      },
+      {
+        "id": "case_4f245c0eb8c14591a16a90cc47d44c26",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T09:44:20.391805Z",
+        "non_model": 26.850113
+      }
+    ]
+  },
+  {
+    "at": 1796900131.9249604,
+    "memory": {
+      "MemAvailable": "12146056 kB",
+      "SwapFree": "1010472 kB",
+      "Dirty": "28048 kB",
+      "Writeback": "36 kB",
+      "AnonPages": "17683644 kB"
+    },
+    "psi": {
+      "cpu": "some avg10=15.52 avg60=16.95 avg300=16.06 total=1284483588\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=6200465\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=5167622\n",
+      "io": "some avg10=5.03 avg60=1.77 avg300=1.01 total=180692887\nfull avg10=2.95 avg60=0.96 avg300=0.50 total=108935368\n"
+    },
+    "aggregate": {
+      "memory.high": "30064771072",
+      "memory.max": "32212254720",
+      "memory.swap.max": "1073741824",
+      "memory.current": "27511934976",
+      "memory.events": "low 0\nhigh 1197\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 2646",
+      "memory.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=2252046\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1520001"
+    },
+    "active_jobs": [],
+    "active_runtime": [
+      {
+        "id": "inbox:MU:std_live_a52a7289c05c8caeeae96b6b31273a0d",
+        "ticker": "MU",
+        "kind": "CASE",
+        "status": "RUNNING"
+      },
+      {
+        "id": "inbox:MU:std_live_746b484adc08e9ae1cefa4c442dd4d35",
+        "ticker": "MU",
+        "kind": "CASE",
+        "status": "RUNNING"
+      }
+    ],
+    "current_ready": [
+      {
+        "scope": "0492bbaa3ba71fc75b4c7e860f5e7095f855a31f0b8fe3a21a840692663d8698",
+        "count": 1
+      },
+      {
+        "scope": "147e8880e327a892e866190f62bebfe425fd79f1990b430532ebb6515f40311e",
+        "count": 1
+      },
+      {
+        "scope": "422bc7a7cd2395b87c035aebadfb614c6eb6a5c573abc955264c311fa13e78a4",
+        "count": 6
+      }
+    ],
+    "worker_api": {
+      "resources": {
+        "dispatcher": "elastic",
+        "event_loop_lag": {
+          "current_ms": 1.0,
+          "max_ms": 6.0,
+          "over_250ms": 0
+        },
+        "diagnostics": {
+          "queued": 0,
+          "dropped": 0,
+          "failed": 0
+        },
+        "active_executions": 0,
+        "cold_starts": 0,
+        "active_by_lane": {
+          "realtime": 0,
+          "background": 0
+        },
+        "queued": 0,
+        "queued_by_lane": {},
+        "oldest_queue_wait_seconds": {
+          "realtime": 0.0,
+          "background": 0.0
+        },
+        "launch_ramp": {
+          "wave_size": 3,
+          "interval_seconds": 2.0,
+          "startup_concurrency": 3
+        },
+        "safety": {
+          "level": "NORMAL",
+          "observed_at": 1796900137.5547705,
+          "reasons": [],
+          "stale": false
+        },
+        "startup_admission": {
+          "o2": {
+            "limit": 12,
+            "resident": 0,
+            "starting": 0
+          },
+          "cold_active": false,
+          "cold_waiters": 0,
+          "cold_owner": {
+            "condition_locked": false,
+            "queued": 0,
+            "oldest_wait_seconds": 0.0,
+            "owner_alive": false,
+            "owner_label": null,
+            "held_seconds": null
+          },
+          "cold_quarantined_owners": [],
+          "startup_pressure": false,
+          "reap_error": null
+        },
+        "dispatcher_running": true,
+        "dispatcher_status": {
+          "ready": true,
+          "running": true,
+          "state": "RUNNING",
+          "processes_recovered": true,
+          "last_progress_age_seconds": 0.060360702000252786,
+          "last_error": null,
+          "retry_at": null,
+          "settlements_pending": 0
+        },
+        "cleanup": {
+          "closing": 0,
+          "quarantined": 0,
+          "oldest_seconds": 0,
+          "owners": []
+        },
+        "lifecycle": {
+          "gate": {
+            "condition_locked": false,
+            "queued": 0,
+            "oldest_wait_seconds": 0.0,
+            "owner_alive": false,
+            "owner_label": null,
+            "held_seconds": null
+          },
+          "quarantined": false,
+          "closing": 0,
+          "owners": [
+            {
+              "identity": "lifecycle-e4399397402743d4aa31c09673d94483",
+              "pid": 77,
+              "stage": "SDK_READY",
+              "cleanup_error": null
+            }
+          ],
+          "oldest_cleanup_seconds": 0.0
+        },
+        "generation": "55f0755b91d54688aca200ffb9036aa5"
+      },
+      "w3/readiness": {
+        "ready": true,
+        "profiles": {
+          "deepseek/deepseek-v4.1-flash-1017": 1,
+          "gpt-6.2-sol": 6
+        },
+        "mcp_calls": 0,
+        "market": {
+          "enabled": false,
+          "case_tasks": 0,
+          "fixed_tasks": 0,
+          "requests": 0,
+          "tools": [
+            "catalog",
+            "search",
+            "read"
+          ]
+        },
+        "dispatcher": {
+          "ready": true,
+          "running": true,
+          "state": "RUNNING",
+          "processes_recovered": true,
+          "last_progress_age_seconds": 0.06307397199998377,
+          "last_error": null,
+          "retry_at": null,
+          "settlements_pending": 0
+        },
+        "retirement": {
+          "pending": 686,
+          "oldest_created_at": "2026-10-19T09:42:37.835485+00:00",
+          "scanned": 4,
+          "retired": 0,
+          "deferred": 4,
+          "scanned_unowned_creating": 3,
+          "scanned_needs_confirmation": 3
+        }
+      }
+    },
+    "recent_cases": [
+      {
+        "id": "case_347cee233cf045a59b4d87657f753b59",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:55:31.303897Z",
+        "non_model": null
+      },
+      {
+        "id": "case_5791e2bbd483470492fe1282abd9b19c",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:54:12.575438Z",
+        "non_model": 1.9765239999999977
+      },
+      {
+        "id": "case_356b1c48d6ce446cb3d299a4b484e1d5",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:50:40.293121Z",
+        "non_model": 2.2269400000000026
+      },
+      {
+        "id": "case_0c23b806e5864f4db6517cda0d8ad0e3",
+        "ticker": "QUBT",
+        "sort_key": "2026-12-10T10:50:40.651326Z",
+        "non_model": 2.101589999999998
+      },
+      {
+        "id": "case_efcd010a25184e9ebaafe669971ad243",
+        "ticker": "LAES",
+        "sort_key": "2026-12-10T10:50:40.372093Z",
+        "non_model": null
+      },
+      {
+        "id": "case_02f65f88dc67407ca74fbf6d36f4b7c0",
+        "ticker": "ONDS",
+        "sort_key": "2026-12-10T10:47:14.980819Z",
+        "non_model": 1.2113819999999969
+      },
+      {
+        "id": "case_37960b85d8224d5d90b7ee891422e65a",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:42:13.044976Z",
+        "non_model": 1.4988829999999993
+      },
+      {
+        "id": "case_f618a1ecb4444912a899b8058e038d1b",
+        "ticker": "QUBT",
+        "sort_key": "2026-12-10T10:42:22.064129Z",
+        "non_model": 1.9924569999999981
+      },
+      {
+        "id": "case_8d01c18da4964801952cc19d29f6d6a9",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:42:48.572999Z",
+        "non_model": null
+      },
+      {
+        "id": "case_2f80f8daf58d443289d18f704a8d6688",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:42:48.965669Z",
+        "non_model": null
+      },
+      {
+        "id": "case_bfbce5c3024b4f06943fd23ac68da2b3",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:42:48.438521Z",
+        "non_model": null
+      },
+      {
+        "id": "case_2f601c2606e0450bad2616d0c62b4cc7",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:42:48.732796Z",
+        "non_model": null
+      },
+      {
+        "id": "case_e610b1abd7224ff2ab4df5f222ff5837",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:42:21.601969Z",
+        "non_model": null
+      },
+      {
+        "id": "case_53206810f78a4e86954aaffa45a3905e",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:42:05.362498Z",
+        "non_model": null
+      },
+      {
+        "id": "case_99705bc617aa4fb5b5daba995d5c74fa",
+        "ticker": "LAES",
+        "sort_key": "2026-12-10T10:37:41.644384Z",
+        "non_model": 2.012647000000001
+      },
+      {
+        "id": "case_cbb6c98b5e9843de9559d3e0e5ad0991",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:35:50.800841Z",
+        "non_model": null
+      },
+      {
+        "id": "case_b821c91bf8e14e2795b024e14cc34e12",
+        "ticker": "XENE",
+        "sort_key": "2026-12-10T10:35:50.034786Z",
+        "non_model": null
+      },
+      {
+        "id": "case_fdd3918a36bd494a9fb3524a7031dad9",
+        "ticker": "KOD",
+        "sort_key": "2026-12-10T10:34:48.760217Z",
+        "non_model": 1.7318680000000022
+      },
+      {
+        "id": "case_6e8c719822244139ae8197236697fc44",
+        "ticker": "ACHR",
+        "sort_key": "2026-12-10T10:34:06.556220Z",
+        "non_model": 1.5386299999999995
+      },
+      {
+        "id": "case_03ea9c57b7134b85be7d3bbd0b01db12",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:34:22.462944Z",
+        "non_model": null
+      },
+      {
+        "id": "case_4793b854831b425798f21b21aede8539",
+        "ticker": "ACHR",
+        "sort_key": "2026-12-10T10:34:07.574493Z",
+        "non_model": 1.6986709999999992
+      },
+      {
+        "id": "case_f933b350b09d4fdea2bd2ea043df80c4",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:32:48.152178Z",
+        "non_model": 1.7545929999999998
+      },
+      {
+        "id": "case_f9b726ad38ca4a7aba1d1c66512606db",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:33:40.415536Z",
+        "non_model": null
+      },
+      {
+        "id": "case_ebe97411008544e8a7ba94d0fbd9dcd5",
+        "ticker": "LAES",
+        "sort_key": "2026-12-10T10:33:40.503584Z",
+        "non_model": null
+      },
+      {
+        "id": "case_4cfa0090c19d443f940c100144ce89ea",
+        "ticker": "QUBT",
+        "sort_key": "2026-12-10T10:33:41.320826Z",
+        "non_model": null
+      },
+      {
+        "id": "case_32425a70affa4379a4f7cdd551fe6a2c",
+        "ticker": "APLD",
+        "sort_key": "2026-12-10T10:32:48.060262Z",
+        "non_model": 1.6767280000000007
+      },
+      {
+        "id": "case_e1cf9f4e4fe14cd3b14b20395062108c",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:33:11.673542Z",
+        "non_model": null
+      },
+      {
+        "id": "case_d636a4939b524866a2e4dc12c9b2ee67",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:32:49.822367Z",
+        "non_model": null
+      },
+      {
+        "id": "case_68c639eb27b9428a9356afa49ac137cc",
+        "ticker": "SECZ",
+        "sort_key": "2026-12-10T10:32:00.323440Z",
+        "non_model": 1.2343139999999977
+      },
+      {
+        "id": "case_e116c718f4584b72a5ffa991a275f476",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:31:58.773135Z",
+        "non_model": null
+      },
+      {
+        "id": "case_692f2b0d7de8404b92d270e072530a2c",
+        "ticker": "LEU",
+        "sort_key": "2026-12-10T10:30:04.456756Z",
+        "non_model": 2.0942860000000003
+      },
+      {
+        "id": "case_af308da2d936482db93a4e7339f3ad68",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:04.368974Z",
+        "non_model": 1.8865569999999998
+      },
+      {
+        "id": "case_955c53cb3ccd4d43a7c6cf289fec5f27",
+        "ticker": "LEU",
+        "sort_key": "2026-12-10T10:30:03.377505Z",
+        "non_model": 1.6647700000000007
+      },
+      {
+        "id": "case_c0507609316245ed946090f9a5711d9e",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:03.302772Z",
+        "non_model": 1.8628029999999995
+      },
+      {
+        "id": "case_fa0e0126fb5a45a4b29e85f9aac4a5ac",
+        "ticker": "APLD",
+        "sort_key": "2026-12-10T10:30:33.503205Z",
+        "non_model": null
+      },
+      {
+        "id": "case_e014f32dfab64d62ae2a2d065febd435",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:21.426132Z",
+        "non_model": null
+      },
+      {
+        "id": "case_dbeb520cc5fa4376b257d0d711373756",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:06.152640Z",
+        "non_model": null
+      },
+      {
+        "id": "case_9238e08ad4f849e7b4f7b3421278d764",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:05.227529Z",
+        "non_model": null
+      },
+      {
+        "id": "case_d9a8495f99fc459e870a1b0b6cde3473",
+        "ticker": "ONDS",
+        "sort_key": "2026-12-10T10:26:44.020673Z",
+        "non_model": 1.1289179999999988
+      },
+      {
+        "id": "case_0d4c937ae5e947508ef4afcc86ec5aa0",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:23:23.601725Z",
+        "non_model": 3.0648669999999996
+      },
+      {
+        "id": "case_4305b230d6b948519c280005f29e8d26",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:23:22.176606Z",
+        "non_model": 3.869602999999998
+      },
+      {
+        "id": "case_1bbcbea669204858b546bfd69e4b4fe7",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:23:21.921513Z",
+        "non_model": 3.0860969999999988
+      },
+      {
+        "id": "case_08cd66f458ae44bcae4213c231a48d6a",
+        "ticker": "COHR",
+        "sort_key": "2026-12-10T10:23:23.213908Z",
+        "non_model": 3.819740999999997
+      },
+      {
+        "id": "case_0fa12c681a30421483df97f14d93a017",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:23:21.779255Z",
+        "non_model": 2.470865
+      },
+      {
+        "id": "case_04d3015c5a234f74a0e7658f01952c55",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:22:06.481939Z",
+        "non_model": 1.7729510000000026
+      },
+      {
+        "id": "case_f9697ecbdb5b47ad82619b8f69483dc2",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:22:06.404899Z",
+        "non_model": 1.9457790000000017
+      },
+      {
+        "id": "case_586bf27e792644928def6e5893736039",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:21:00.497540Z",
+        "non_model": 1.0379889999999996
+      },
+      {
+        "id": "case_224109ebd81d48e283b497f9a33dc023",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:18:52.645715Z",
+        "non_model": null
+      },
+      {
+        "id": "case_ab1db0fa1f5c42b49d3365944cbddff7",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:18:34.849537Z",
+        "non_model": null
+      },
+      {
+        "id": "case_ef2ad3d4f94a4cad9861eb4103e4ac84",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:18:09.897358Z",
+        "non_model": null
+      },
+      {
+        "id": "case_c9a4f5880b2249348dc5bc8be5fa9f91",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:15:44.352152Z",
+        "non_model": 1.3548909999999985
+      },
+      {
+        "id": "case_368b1f996c71484ead48677a7da82cce",
+        "ticker": "ALM",
+        "sort_key": "2026-12-10T10:15:24.647603Z",
+        "non_model": 1.3422160000000005
+      },
+      {
+        "id": "case_86851d7023f8411b94750f8ea9c6d53f",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:12:28.286504Z",
+        "non_model": 2.0536679999999983
+      },
+      {
+        "id": "case_0d917cc09bf94897a3a74b30a646fb8c",
+        "ticker": "APLD",
+        "sort_key": "2026-12-10T10:12:28.201107Z",
+        "non_model": 1.8647030000000004
+      },
+      {
+        "id": "case_6cc6918e62bc4df1b463695142b2afd5",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:12:28.690738Z",
+        "non_model": null
+      },
+      {
+        "id": "case_0497f53231684e2980f204bb7be23eb0",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:09:20.705286Z",
+        "non_model": null
+      },
+      {
+        "id": "case_be4a0ae1d70f403092dd7210a93d27bf",
+        "ticker": "HIMS",
+        "sort_key": "2026-12-10T10:05:47.524171Z",
+        "non_model": 1.3176800000000028
+      },
+      {
+        "id": "case_f939dfb4e7d64a93a6a0643338178a91",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:05:39.106541Z",
+        "non_model": null
+      },
+      {
+        "id": "case_42678781722a4980977a403346b1f955",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:05:27.978020Z",
+        "non_model": null
+      },
+      {
+        "id": "case_bfd19c7e47c444e68ec07713a01f5059",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:05:23.721474Z",
+        "non_model": null
+      },
+      {
+        "id": "case_dd452c102018428d91911f45ee99cdc1",
+        "ticker": "COHR",
+        "sort_key": "2026-12-10T10:01:32.700786Z",
+        "non_model": 2.9845399999999955
+      },
+      {
+        "id": "case_46ba55eed6cd445ba8dd6383c8599f51",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:01:34.364260Z",
+        "non_model": 2.8026230000000005
+      },
+      {
+        "id": "case_ed37c394601345ba975cf844bfb4904f",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:01:32.800614Z",
+        "non_model": 3.1930479999999974
+      },
+      {
+        "id": "case_37f4a9af485b4ba4b2480340ab85ef5c",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:01:32.971375Z",
+        "non_model": 3.5182199999999995
+      },
+      {
+        "id": "case_f53beb243fb64c8898eef2bbca1776f3",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:01:33.351833Z",
+        "non_model": 2.693405000000002
+      },
+      {
+        "id": "case_53bc1c89221a4fd1aa28be9c9c2a8be1",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:01:18.321514Z",
+        "non_model": 1.86308
+      },
+      {
+        "id": "case_f1cd28d78d35482b867b21b5b1b1b91a",
+        "ticker": "KOD",
+        "sort_key": "2026-12-10T10:00:48.784578Z",
+        "non_model": null
+      },
+      {
+        "id": "case_de77c83633744188a4760250293113a6",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:00:14.075844Z",
+        "non_model": null
+      },
+      {
+        "id": "case_067e93464c7d48fa8557a4cc75730b1b",
+        "ticker": "SNOW",
+        "sort_key": "2026-12-10T09:55:09.796514Z",
+        "non_model": null
+      },
+      {
+        "id": "case_22a0752329e94b0fbebfc0b04f1f2c09",
+        "ticker": "SNOW",
+        "sort_key": "2026-12-10T09:55:11.829314Z",
+        "non_model": null
+      },
+      {
+        "id": "case_b25d7da2211d4d2b80bfbfec606555a3",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T09:52:48.315420Z",
+        "non_model": 1.7606479999999998
+      },
+      {
+        "id": "case_9c92f6e3d88e47afbd78dc113d1f6a86",
+        "ticker": "COHR",
+        "sort_key": "2026-12-10T09:52:44.006418Z",
+        "non_model": 2.472908000000002
+      },
+      {
+        "id": "case_fc6988b360724924b7eeda8b8abe74b9",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T09:52:43.390664Z",
+        "non_model": 1.8336560000000013
+      },
+      {
+        "id": "case_97a736086f464de69b203c30211d82dc",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T09:52:43.287531Z",
+        "non_model": 2.152790999999997
+      },
+      {
+        "id": "case_1c5078b7fbca42fba5185f268b733062",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T09:52:18.429109Z",
+        "non_model": null
+      },
+      {
+        "id": "case_19008d8086a045f4af3c8aa6f1cb71ac",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T09:50:46.575013Z",
+        "non_model": null
+      },
+      {
+        "id": "case_320904cd586e44ab83a677f862e3a969",
+        "ticker": "SNOW",
+        "sort_key": "2026-12-10T09:48:49.142264Z",
+        "non_model": null
+      },
+      {
+        "id": "case_52d59addccd54b4396b067f818561e82",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T09:48:42.132923Z",
+        "non_model": null
+      },
+      {
+        "id": "case_132b3a114c8c4d6692e84988ab7206b8",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T09:44:42.404633Z",
+        "non_model": 13.608072
+      },
+      {
+        "id": "case_160d558c6a6940009c661e15d673cd33",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T09:44:40.631134Z",
+        "non_model": 13.441665
+      }
+    ]
+  },
+  {
+    "at": 1796900193.631017,
+    "memory": {
+      "MemAvailable": "12142944 kB",
+      "SwapFree": "1009868 kB",
+      "Dirty": "43996 kB",
+      "Writeback": "0 kB",
+      "AnonPages": "17815784 kB"
+    },
+    "psi": {
+      "cpu": "some avg10=12.00 avg60=23.66 avg300=19.20 total=1305424280\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=6236591\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=5199403\n",
+      "io": "some avg10=4.56 avg60=1.72 avg300=1.07 total=181826481\nfull avg10=3.20 avg60=1.02 avg300=0.55 total=109608690\n"
+    },
+    "aggregate": {
+      "memory.high": "30064771072",
+      "memory.max": "32212254720",
+      "memory.swap.max": "1073741824",
+      "memory.current": "27312447488",
+      "memory.events": "low 0\nhigh 1197\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 2646",
+      "memory.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=2256982\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1522172"
+    },
+    "active_jobs": [
+      {
+        "id": "c0a7f4c44e6e49d0880902a7a5b162dc6eb96270ea93b14643fe29b3960fafa6",
+        "status": "running"
+      }
+    ],
+    "active_runtime": [],
+    "current_ready": [
+      {
+        "scope": "0492bbaa3ba71fc75b4c7e860f5e7095f855a31f0b8fe3a21a840692663d8698",
+        "count": 1
+      },
+      {
+        "scope": "147e8880e327a892e866190f62bebfe425fd79f1990b430532ebb6515f40311e",
+        "count": 1
+      },
+      {
+        "scope": "422bc7a7cd2395b87c035aebadfb614c6eb6a5c573abc955264c311fa13e78a4",
+        "count": 6
+      }
+    ],
+    "worker_api": {
+      "resources": {
+        "dispatcher": "elastic",
+        "event_loop_lag": {
+          "current_ms": 0.0,
+          "max_ms": 10.0,
+          "over_250ms": 0
+        },
+        "diagnostics": {
+          "queued": 0,
+          "dropped": 0,
+          "failed": 0
+        },
+        "active_executions": 0,
+        "cold_starts": 0,
+        "active_by_lane": {
+          "realtime": 0,
+          "background": 0
+        },
+        "queued": 0,
+        "queued_by_lane": {},
+        "oldest_queue_wait_seconds": {
+          "realtime": 0.0,
+          "background": 0.0
+        },
+        "launch_ramp": {
+          "wave_size": 3,
+          "interval_seconds": 2.0,
+          "startup_concurrency": 3
+        },
+        "safety": {
+          "level": "NORMAL",
+          "observed_at": 1796900199.5857189,
+          "reasons": [],
+          "stale": false
+        },
+        "startup_admission": {
+          "o2": {
+            "limit": 12,
+            "resident": 0,
+            "starting": 0
+          },
+          "cold_active": false,
+          "cold_waiters": 0,
+          "cold_owner": {
+            "condition_locked": false,
+            "queued": 0,
+            "oldest_wait_seconds": 0.0,
+            "owner_alive": false,
+            "owner_label": null,
+            "held_seconds": null
+          },
+          "cold_quarantined_owners": [],
+          "startup_pressure": false,
+          "reap_error": null
+        },
+        "dispatcher_running": true,
+        "dispatcher_status": {
+          "ready": true,
+          "running": true,
+          "state": "RUNNING",
+          "processes_recovered": true,
+          "last_progress_age_seconds": 0.20897538200006238,
+          "last_error": null,
+          "retry_at": null,
+          "settlements_pending": 0
+        },
+        "cleanup": {
+          "closing": 0,
+          "quarantined": 0,
+          "oldest_seconds": 0,
+          "owners": []
+        },
+        "lifecycle": {
+          "gate": {
+            "condition_locked": false,
+            "queued": 0,
+            "oldest_wait_seconds": 0.0,
+            "owner_alive": false,
+            "owner_label": null,
+            "held_seconds": null
+          },
+          "quarantined": false,
+          "closing": 0,
+          "owners": [
+            {
+              "identity": "lifecycle-e4399397402743d4aa31c09673d94483",
+              "pid": 77,
+              "stage": "SDK_READY",
+              "cleanup_error": null
+            }
+          ],
+          "oldest_cleanup_seconds": 0.0
+        },
+        "generation": "55f0755b91d54688aca200ffb9036aa5"
+      },
+      "w3/readiness": {
+        "ready": true,
+        "profiles": {
+          "deepseek/deepseek-v4.1-flash-1017": 1,
+          "gpt-6.2-sol": 6
+        },
+        "mcp_calls": 0,
+        "market": {
+          "enabled": false,
+          "case_tasks": 0,
+          "fixed_tasks": 0,
+          "requests": 0,
+          "tools": [
+            "catalog",
+            "search",
+            "read"
+          ]
+        },
+        "dispatcher": {
+          "ready": true,
+          "running": true,
+          "state": "RUNNING",
+          "processes_recovered": true,
+          "last_progress_age_seconds": 0.21740358500028378,
+          "last_error": null,
+          "retry_at": null,
+          "settlements_pending": 0
+        },
+        "retirement": {
+          "pending": 686,
+          "oldest_created_at": "2026-10-19T09:42:37.835485+00:00",
+          "scanned": 4,
+          "retired": 0,
+          "deferred": 4,
+          "scanned_unowned_creating": 3,
+          "scanned_needs_confirmation": 4
+        }
+      }
+    },
+    "recent_cases": [
+      {
+        "id": "case_e6b8314f8fb040aaa07d465bdcbcc129",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:55:31.616813Z",
+        "non_model": 2.353684000000001
+      },
+      {
+        "id": "case_347cee233cf045a59b4d87657f753b59",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:55:31.303897Z",
+        "non_model": 2.6200750000000035
+      },
+      {
+        "id": "case_5791e2bbd483470492fe1282abd9b19c",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:54:12.575438Z",
+        "non_model": 1.9765239999999977
+      },
+      {
+        "id": "case_356b1c48d6ce446cb3d299a4b484e1d5",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:50:40.293121Z",
+        "non_model": 2.2269400000000026
+      },
+      {
+        "id": "case_0c23b806e5864f4db6517cda0d8ad0e3",
+        "ticker": "QUBT",
+        "sort_key": "2026-12-10T10:50:40.651326Z",
+        "non_model": 2.101589999999998
+      },
+      {
+        "id": "case_efcd010a25184e9ebaafe669971ad243",
+        "ticker": "LAES",
+        "sort_key": "2026-12-10T10:50:40.372093Z",
+        "non_model": null
+      },
+      {
+        "id": "case_02f65f88dc67407ca74fbf6d36f4b7c0",
+        "ticker": "ONDS",
+        "sort_key": "2026-12-10T10:47:14.980819Z",
+        "non_model": 1.2113819999999969
+      },
+      {
+        "id": "case_37960b85d8224d5d90b7ee891422e65a",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:42:13.044976Z",
+        "non_model": 1.4988829999999993
+      },
+      {
+        "id": "case_f618a1ecb4444912a899b8058e038d1b",
+        "ticker": "QUBT",
+        "sort_key": "2026-12-10T10:42:22.064129Z",
+        "non_model": 1.9924569999999981
+      },
+      {
+        "id": "case_8d01c18da4964801952cc19d29f6d6a9",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:42:48.572999Z",
+        "non_model": null
+      },
+      {
+        "id": "case_2f80f8daf58d443289d18f704a8d6688",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:42:48.965669Z",
+        "non_model": null
+      },
+      {
+        "id": "case_bfbce5c3024b4f06943fd23ac68da2b3",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:42:48.438521Z",
+        "non_model": null
+      },
+      {
+        "id": "case_2f601c2606e0450bad2616d0c62b4cc7",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:42:48.732796Z",
+        "non_model": null
+      },
+      {
+        "id": "case_e610b1abd7224ff2ab4df5f222ff5837",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:42:21.601969Z",
+        "non_model": null
+      },
+      {
+        "id": "case_53206810f78a4e86954aaffa45a3905e",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:42:05.362498Z",
+        "non_model": null
+      },
+      {
+        "id": "case_99705bc617aa4fb5b5daba995d5c74fa",
+        "ticker": "LAES",
+        "sort_key": "2026-12-10T10:37:41.644384Z",
+        "non_model": 2.012647000000001
+      },
+      {
+        "id": "case_cbb6c98b5e9843de9559d3e0e5ad0991",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:35:50.800841Z",
+        "non_model": null
+      },
+      {
+        "id": "case_b821c91bf8e14e2795b024e14cc34e12",
+        "ticker": "XENE",
+        "sort_key": "2026-12-10T10:35:50.034786Z",
+        "non_model": null
+      },
+      {
+        "id": "case_fdd3918a36bd494a9fb3524a7031dad9",
+        "ticker": "KOD",
+        "sort_key": "2026-12-10T10:34:48.760217Z",
+        "non_model": 1.7318680000000022
+      },
+      {
+        "id": "case_6e8c719822244139ae8197236697fc44",
+        "ticker": "ACHR",
+        "sort_key": "2026-12-10T10:34:06.556220Z",
+        "non_model": 1.5386299999999995
+      },
+      {
+        "id": "case_03ea9c57b7134b85be7d3bbd0b01db12",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:34:22.462944Z",
+        "non_model": null
+      },
+      {
+        "id": "case_4793b854831b425798f21b21aede8539",
+        "ticker": "ACHR",
+        "sort_key": "2026-12-10T10:34:07.574493Z",
+        "non_model": 1.6986709999999992
+      },
+      {
+        "id": "case_f933b350b09d4fdea2bd2ea043df80c4",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:32:48.152178Z",
+        "non_model": 1.7545929999999998
+      },
+      {
+        "id": "case_f9b726ad38ca4a7aba1d1c66512606db",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:33:40.415536Z",
+        "non_model": null
+      },
+      {
+        "id": "case_ebe97411008544e8a7ba94d0fbd9dcd5",
+        "ticker": "LAES",
+        "sort_key": "2026-12-10T10:33:40.503584Z",
+        "non_model": null
+      },
+      {
+        "id": "case_4cfa0090c19d443f940c100144ce89ea",
+        "ticker": "QUBT",
+        "sort_key": "2026-12-10T10:33:41.320826Z",
+        "non_model": null
+      },
+      {
+        "id": "case_32425a70affa4379a4f7cdd551fe6a2c",
+        "ticker": "APLD",
+        "sort_key": "2026-12-10T10:32:48.060262Z",
+        "non_model": 1.6767280000000007
+      },
+      {
+        "id": "case_e1cf9f4e4fe14cd3b14b20395062108c",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:33:11.673542Z",
+        "non_model": null
+      },
+      {
+        "id": "case_d636a4939b524866a2e4dc12c9b2ee67",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:32:49.822367Z",
+        "non_model": null
+      },
+      {
+        "id": "case_68c639eb27b9428a9356afa49ac137cc",
+        "ticker": "SECZ",
+        "sort_key": "2026-12-10T10:32:00.323440Z",
+        "non_model": 1.2343139999999977
+      },
+      {
+        "id": "case_e116c718f4584b72a5ffa991a275f476",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:31:58.773135Z",
+        "non_model": null
+      },
+      {
+        "id": "case_692f2b0d7de8404b92d270e072530a2c",
+        "ticker": "LEU",
+        "sort_key": "2026-12-10T10:30:04.456756Z",
+        "non_model": 2.0942860000000003
+      },
+      {
+        "id": "case_af308da2d936482db93a4e7339f3ad68",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:04.368974Z",
+        "non_model": 1.8865569999999998
+      },
+      {
+        "id": "case_955c53cb3ccd4d43a7c6cf289fec5f27",
+        "ticker": "LEU",
+        "sort_key": "2026-12-10T10:30:03.377505Z",
+        "non_model": 1.6647700000000007
+      },
+      {
+        "id": "case_c0507609316245ed946090f9a5711d9e",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:03.302772Z",
+        "non_model": 1.8628029999999995
+      },
+      {
+        "id": "case_fa0e0126fb5a45a4b29e85f9aac4a5ac",
+        "ticker": "APLD",
+        "sort_key": "2026-12-10T10:30:33.503205Z",
+        "non_model": null
+      },
+      {
+        "id": "case_e014f32dfab64d62ae2a2d065febd435",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:21.426132Z",
+        "non_model": null
+      },
+      {
+        "id": "case_dbeb520cc5fa4376b257d0d711373756",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:06.152640Z",
+        "non_model": null
+      },
+      {
+        "id": "case_9238e08ad4f849e7b4f7b3421278d764",
+        "ticker": "CEG",
+        "sort_key": "2026-12-10T10:30:05.227529Z",
+        "non_model": null
+      },
+      {
+        "id": "case_d9a8495f99fc459e870a1b0b6cde3473",
+        "ticker": "ONDS",
+        "sort_key": "2026-12-10T10:26:44.020673Z",
+        "non_model": 1.1289179999999988
+      },
+      {
+        "id": "case_0d4c937ae5e947508ef4afcc86ec5aa0",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:23:23.601725Z",
+        "non_model": 3.0648669999999996
+      },
+      {
+        "id": "case_4305b230d6b948519c280005f29e8d26",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:23:22.176606Z",
+        "non_model": 3.869602999999998
+      },
+      {
+        "id": "case_1bbcbea669204858b546bfd69e4b4fe7",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:23:21.921513Z",
+        "non_model": 3.0860969999999988
+      },
+      {
+        "id": "case_08cd66f458ae44bcae4213c231a48d6a",
+        "ticker": "COHR",
+        "sort_key": "2026-12-10T10:23:23.213908Z",
+        "non_model": 3.819740999999997
+      },
+      {
+        "id": "case_0fa12c681a30421483df97f14d93a017",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:23:21.779255Z",
+        "non_model": 2.470865
+      },
+      {
+        "id": "case_04d3015c5a234f74a0e7658f01952c55",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:22:06.481939Z",
+        "non_model": 1.7729510000000026
+      },
+      {
+        "id": "case_f9697ecbdb5b47ad82619b8f69483dc2",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:22:06.404899Z",
+        "non_model": 1.9457790000000017
+      },
+      {
+        "id": "case_586bf27e792644928def6e5893736039",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:21:00.497540Z",
+        "non_model": 1.0379889999999996
+      },
+      {
+        "id": "case_224109ebd81d48e283b497f9a33dc023",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T10:18:52.645715Z",
+        "non_model": null
+      },
+      {
+        "id": "case_ab1db0fa1f5c42b49d3365944cbddff7",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:18:34.849537Z",
+        "non_model": null
+      },
+      {
+        "id": "case_ef2ad3d4f94a4cad9861eb4103e4ac84",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:18:09.897358Z",
+        "non_model": null
+      },
+      {
+        "id": "case_c9a4f5880b2249348dc5bc8be5fa9f91",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:15:44.352152Z",
+        "non_model": 1.3548909999999985
+      },
+      {
+        "id": "case_368b1f996c71484ead48677a7da82cce",
+        "ticker": "ALM",
+        "sort_key": "2026-12-10T10:15:24.647603Z",
+        "non_model": 1.3422160000000005
+      },
+      {
+        "id": "case_86851d7023f8411b94750f8ea9c6d53f",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:12:28.286504Z",
+        "non_model": 2.0536679999999983
+      },
+      {
+        "id": "case_0d917cc09bf94897a3a74b30a646fb8c",
+        "ticker": "APLD",
+        "sort_key": "2026-12-10T10:12:28.201107Z",
+        "non_model": 1.8647030000000004
+      },
+      {
+        "id": "case_6cc6918e62bc4df1b463695142b2afd5",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:12:28.690738Z",
+        "non_model": null
+      },
+      {
+        "id": "case_0497f53231684e2980f204bb7be23eb0",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:09:20.705286Z",
+        "non_model": null
+      },
+      {
+        "id": "case_be4a0ae1d70f403092dd7210a93d27bf",
+        "ticker": "HIMS",
+        "sort_key": "2026-12-10T10:05:47.524171Z",
+        "non_model": 1.3176800000000028
+      },
+      {
+        "id": "case_f939dfb4e7d64a93a6a0643338178a91",
+        "ticker": "IVA",
+        "sort_key": "2026-12-10T10:05:39.106541Z",
+        "non_model": null
+      },
+      {
+        "id": "case_42678781722a4980977a403346b1f955",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:05:27.978020Z",
+        "non_model": null
+      },
+      {
+        "id": "case_bfd19c7e47c444e68ec07713a01f5059",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:05:23.721474Z",
+        "non_model": null
+      },
+      {
+        "id": "case_dd452c102018428d91911f45ee99cdc1",
+        "ticker": "COHR",
+        "sort_key": "2026-12-10T10:01:32.700786Z",
+        "non_model": 2.9845399999999955
+      },
+      {
+        "id": "case_46ba55eed6cd445ba8dd6383c8599f51",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T10:01:34.364260Z",
+        "non_model": 2.8026230000000005
+      },
+      {
+        "id": "case_ed37c394601345ba975cf844bfb4904f",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T10:01:32.800614Z",
+        "non_model": 3.1930479999999974
+      },
+      {
+        "id": "case_37f4a9af485b4ba4b2480340ab85ef5c",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T10:01:32.971375Z",
+        "non_model": 3.5182199999999995
+      },
+      {
+        "id": "case_f53beb243fb64c8898eef2bbca1776f3",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T10:01:33.351833Z",
+        "non_model": 2.693405000000002
+      },
+      {
+        "id": "case_53bc1c89221a4fd1aa28be9c9c2a8be1",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:01:18.321514Z",
+        "non_model": 1.86308
+      },
+      {
+        "id": "case_f1cd28d78d35482b867b21b5b1b1b91a",
+        "ticker": "KOD",
+        "sort_key": "2026-12-10T10:00:48.784578Z",
+        "non_model": null
+      },
+      {
+        "id": "case_de77c83633744188a4760250293113a6",
+        "ticker": "COIN",
+        "sort_key": "2026-12-10T10:00:14.075844Z",
+        "non_model": null
+      },
+      {
+        "id": "case_067e93464c7d48fa8557a4cc75730b1b",
+        "ticker": "SNOW",
+        "sort_key": "2026-12-10T09:55:09.796514Z",
+        "non_model": null
+      },
+      {
+        "id": "case_22a0752329e94b0fbebfc0b04f1f2c09",
+        "ticker": "SNOW",
+        "sort_key": "2026-12-10T09:55:11.829314Z",
+        "non_model": null
+      },
+      {
+        "id": "case_b25d7da2211d4d2b80bfbfec606555a3",
+        "ticker": "BE",
+        "sort_key": "2026-12-10T09:52:48.315420Z",
+        "non_model": 1.7606479999999998
+      },
+      {
+        "id": "case_9c92f6e3d88e47afbd78dc113d1f6a86",
+        "ticker": "COHR",
+        "sort_key": "2026-12-10T09:52:44.006418Z",
+        "non_model": 2.472908000000002
+      },
+      {
+        "id": "case_fc6988b360724924b7eeda8b8abe74b9",
+        "ticker": "NBIS",
+        "sort_key": "2026-12-10T09:52:43.390664Z",
+        "non_model": 1.8336560000000013
+      },
+      {
+        "id": "case_97a736086f464de69b203c30211d82dc",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T09:52:43.287531Z",
+        "non_model": 2.152790999999997
+      },
+      {
+        "id": "case_1c5078b7fbca42fba5185f268b733062",
+        "ticker": "INTC",
+        "sort_key": "2026-12-10T09:52:18.429109Z",
+        "non_model": null
+      },
+      {
+        "id": "case_19008d8086a045f4af3c8aa6f1cb71ac",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T09:50:46.575013Z",
+        "non_model": null
+      },
+      {
+        "id": "case_320904cd586e44ab83a677f862e3a969",
+        "ticker": "SNOW",
+        "sort_key": "2026-12-10T09:48:49.142264Z",
+        "non_model": null
+      },
+      {
+        "id": "case_52d59addccd54b4396b067f818561e82",
+        "ticker": "IONQ",
+        "sort_key": "2026-12-10T09:48:42.132923Z",
+        "non_model": null
+      },
+      {
+        "id": "case_132b3a114c8c4d6692e84988ab7206b8",
+        "ticker": "MU",
+        "sort_key": "2026-12-10T09:44:42.404633Z",
+        "non_model": 13.608072
+      }
+    ]
+  }
+]

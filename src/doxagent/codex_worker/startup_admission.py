@@ -12,9 +12,9 @@ _scope = ContextVar("startup_scope", default=None)
 
 
 @contextmanager
-def startup_scope(*, key, priority=0, deadline=None, progress=None, realtime=False):
+def startup_scope(*, key, priority=0, deadline=None, progress=None, realtime=False, o2=False):
     token = _scope.set(
-        dict(key=key, priority=priority, deadline=deadline, progress=progress, realtime=realtime)
+        dict(key=key, priority=priority, deadline=deadline, progress=progress, realtime=realtime, o2=o2)
     )
     try:
         yield
@@ -146,6 +146,8 @@ class StartupAdmission:
         if not self.safety:
             return True
         snapshot = self.safety.read()
+        if getattr(snapshot, 'stale', False):
+            return False  # Speculative resident inventory only.
         level = getattr(snapshot.level, "value", snapshot.level)
         if level == "CRITICAL":
             return False
@@ -156,7 +158,9 @@ class StartupAdmission:
                                   "cgroup_near_hard_boundary", "host_available_critical"}
                        for reason in snapshot.reasons)
 
-    def allow_speculation(self):
+    def allow_speculation(self, *, required_work=False):
+        if self.safety and getattr(self.safety.read(), 'stale', False) and not required_work:
+            return False
         if self.memory_level() != "NORMAL":
             return False
         now = time.monotonic()
@@ -200,7 +204,7 @@ class StartupAdmission:
             lambda: (
                 not self.quarantined
                 and self.memory_level() != "CRITICAL"
-                and (rank() == 0 or (self.allow_baseline() if str(scope.get("key", "")).startswith("w3-slot-fork:") else self.allow_speculation()))
+                and (rank() == 0 or (self.allow_baseline() if str(scope.get("key", "")).startswith("w3-slot-fork:") else self.allow_speculation(required_work=bool(scope.get('o2')))))
             ),
             remaining(180),
             label=scope.get("key"),

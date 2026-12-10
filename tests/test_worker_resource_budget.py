@@ -150,7 +150,11 @@ async def test_burst_20_has_no_fixed_active_capacity_and_queue_is_durable(tmp_pa
         launch_interval_seconds=60,
     )
     try:
+        # Hold the first ramp until the concurrent submissions are all durable.
+        manager._next_launch_at = time.monotonic() + 60
         jobs = await asyncio.gather(*(manager.submit(request(i)) for i in range(20)))
+        manager._next_launch_at = 0
+        await manager._schedule()
         await settle()
         assert runtime.peak == 3
         assert len(runtime.started) == 3

@@ -78,7 +78,7 @@ class JobStore:
             row = db.execute("SELECT payload FROM jobs WHERE id=?", (job_id,)).fetchone()
         return WorkerJob.model_validate_json(row[0]) if row else None
 
-    def save(self, job: WorkerJob, request: WorkerRunRequest | None = None) -> None:
+    def save(self, job: WorkerJob, request: WorkerRunRequest | None = None, *, event=None) -> None:
         if request is not None and str(request.node) == 'persistent_runtime_w3' and request.task_phase in {'trade_decision', 'post_decision_operations'}:
             job.resource_receipt = {**job.resource_receipt, 'w3_case_phase': request.task_phase}
         payload = job.model_dump_json()
@@ -125,6 +125,8 @@ class JobStore:
                     ),
                 ),
             )
+            if event is not None:
+                self._event(db, job.job_id, *event)
 
     def request(self, job_id: str) -> WorkerRunRequest | None:
         with closing(self.connect()) as db:
@@ -299,11 +301,15 @@ class JobStore:
     def event(self, job_id: str, kind: str, payload: dict[str, Any]) -> None:
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            seq = db.execute(
-                "SELECT COALESCE(MAX(sequence),-1)+1 FROM events WHERE job_id=?", (job_id,)
-            ).fetchone()[0]
-            event = WorkerEvent(sequence=seq, event_type=kind, payload=payload)
-            db.execute("INSERT INTO events VALUES(?,?,?)", (job_id, seq, event.model_dump_json()))
+            self._event(db, job_id, kind, payload)
+
+    @staticmethod
+    def _event(db, job_id, kind, payload):
+        seq = db.execute(
+            "SELECT COALESCE(MAX(sequence),-1)+1 FROM events WHERE job_id=?", (job_id,)
+        ).fetchone()[0]
+        event = WorkerEvent(sequence=seq, event_type=kind, payload=payload)
+        db.execute("INSERT INTO events VALUES(?,?,?)", (job_id, seq, event.model_dump_json()))
 
     def events(self, job_id: str, after: int) -> list[WorkerEvent]:
         with closing(self.connect()) as db:
