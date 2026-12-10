@@ -252,3 +252,27 @@ Native Rust 编译在本地完成，不是在 15:00 于生产服务器编译。�
 不建议用固定砍低全局并发、调大容器上限、扩容或定期重启作为本轮根因修复。这些操作既没有解释 IVA 已完成后继续持有资源 14 分钟，也没有解释两个 READY 是否有异常成本。
 
 **仍缺的关键证据只有明确的一类：事故前、同一时点、带 Capsule/模块归属的物理内存样本。** 当前可以确认 O2 边界突增、持续回收/I/O、结算与回收阻塞的时间与机制关系，且有可精简的代码阻塞点；不能据此给出最初增长每一 GiB 的分摊。此前仅覆盖空闲与隔离赛马的验收未覆盖日维护高峰，本轮应将 **Fast Lane 峰值资源验收保留为尚未完成、待验证**，而不是补写“资源充足”结论。
+
+## 11. 恢复服务后的自然 O2 补证（17:49–17:55）
+
+用户随后授权在余量允许时恢复服务。17:42:51 启动原 Worker，17:43:52 启动原 Scheduler，未改镜像、配置、并发或资源限制。恢复后旧 O2 按原机制继续推进，普通 Case 的 Trade/Operations 也出现 COMMITTED。**第 9 节是 17:20 的历史快照，不再表示当前仍暂停。**
+
+17:49:12 对自然负载做一次有界的 `/proc/<pid>/smaps_rollup` 采样，按 `DOXAGENT_CAPSULE_ID` 关联到 Job，而非进行压力测试：
+
+| 归属 | PSS |
+|---|---:|
+| 4 组 O2 相关进程 | 每组约 974–1,208MiB，即约 0.95–1.18GiB；合计约 4,260MiB |
+| 与 8 个 READY 对应的 8 组小进程 | 每组约 104–114MiB；合计约 883MiB |
+| Worker 主进程 | 约 226MiB |
+| 共享 lifecycle Native | 约 72MiB |
+| Worker 全部进程 | 约 5,440MiB |
+
+O2 单组具体包含 Python Capsule 约 110MiB、Native 约 654–896MiB、`doxagent.mcp.data_server` 约 107MiB、`doxagent.mcp.source_capture_server` 约 80MiB，以及约 14–15MiB Code Mode host，个别还存在短期 Shell/find 工具进程。17:51:39 的 4 个活动 O2 为 NBIS、MU、COIN、INTC；样本中的阶段切换会使某组在前一次 active 查询瞬间未出现，后续已与 Job 对应。
+
+这给出此前缺失的**实际进程量级**：O2 活跃执行并不是一个百 MB 的 READY；每组接近 1GiB，若有多组同时持有足以显著挤压整机余量。也说明当时 Worker 的主要进程内存位于 O2/Native/工具链，**不是把八个 READY 全部算成大执行进程，更不是两个 Fast READY 就占 7GB**。
+
+但这仍是恢复后的自然样本，不是 15:00 的逐 PID 历史。它支持对重启后 7 组 O2 与约 7.9GiB 总占用作数量级解释，不能将当时每一 GiB 直接反向分摊。Native 大头内部究竟是必要工作集还是可精简的初始化/缓存，仍需后续专项定位；两个 MCP 的必要性也应按 O2 实际工具合同核对，不在恢复任务中直接关闭。
+
+17:51 的 Worker PSS 约 5,573MiB；17:54 的 Docker working-set 约 6.264GiB。主机可用内存约 8,539MiB，内存 PSI avg10=0，安全等级先前采样为 NORMAL；恢复后 swap 已上升约 1GiB，**不能继续声称恢复后一直 swap=0**。短窗内没有新增 Worker cgroup high/max/OOM kill，旧的 7 个 CLEANING 已不再作为失联执行滞留，但维护工作尚未全部结束。
+
+补证原件：`D:/DoxAgentBacktest/fast-lane-main-integration-20261210/worker-process-snapshot-1751.json`、`worker-process-snapshot-1752.json`、`runtime-progress-bounded.txt` 及资源快照。未新增常驻采样任务。正式恢复与代码同步回执见 [服务恢复及 main 合入记录](fast-lane-main-integration-and-service-recovery-20261210.md)。
