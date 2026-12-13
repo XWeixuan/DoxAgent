@@ -673,7 +673,9 @@ class WorkerJobManager:
                 "WORKER_RESTARTED",
                 "WORKER_MCP_UNAVAILABLE",
             }
-            if infrastructure and cleanup_ok and not self._closed and not planned:
+            if infrastructure and cleanup_ok and not self._closed and not planned and not (
+                request.deadline_at and str(request.node) == "persistent_runtime_w3"
+            ):
                 retry_limit = (
                     1
                     if startup_failure is not None
@@ -948,6 +950,8 @@ class WorkerJobManager:
             phase = "START_THREAD"
             cold_start_started = time.monotonic()
             try:
+                if request.deadline_at and str(request.node) == "persistent_runtime_w3" and utc_now() >= request.deadline_at:
+                    raise TimeoutError
                 managed = getattr(self._runtime, "manages_startup_capacity", False)
                 direct = str(request.node) == 'persistent_runtime_w3' and _execution_lane(request) == 'realtime'
                 with span("worker.startup_wait"):
@@ -1002,6 +1006,8 @@ class WorkerJobManager:
                 if deadline
                 else request.timeout_seconds
             )
+            if request.deadline_at and str(request.node) == "persistent_runtime_w3":
+                remaining = min(remaining, (request.deadline_at - utc_now()).total_seconds())
             async with asyncio.timeout(remaining):
                 result = await handle.run()
             execution_timing = getattr(result, "execution_timing", None)

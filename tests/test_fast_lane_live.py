@@ -26,7 +26,7 @@ def live_case(tmp_path):
 def test_cutover_does_not_promote_old_shadow_case(tmp_path):
     service, journal, _, case, _ = live_case(tmp_path)
     try:
-        case.frozen_inputs['fast_lane'] = FastLaneConfig(shadow_only=True).freeze(case.source.published_at)
+        case.frozen_inputs['fast_lane'] = FastLaneConfig(shadow_only=True).freeze(case.source.published_at, journal.clock())
         trade, _ = W3Execution(service)._trade_record(case, W3DirectionDecision.model_validate(direction('LONG')))
         output = TradeOutputService(journal)
         assert output.record(case, trade) == 'FAST_LANE_SHADOW'
@@ -34,7 +34,7 @@ def test_cutover_does_not_promote_old_shadow_case(tmp_path):
         assert output.record(case, trade) == 'FAST_LANE_SHADOW'
         assert not journal.values('trade_intents')
         assert len(journal.values('fast_lane_shadow_intents')) == 1
-        assert service.fast_lane_config.freeze(case.source.published_at)['shadow_only'] is False
+        assert service.fast_lane_config.freeze(case.source.published_at, journal.clock())['shadow_only'] is False
     finally:
         service.close()
 

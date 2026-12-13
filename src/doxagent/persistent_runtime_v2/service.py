@@ -823,7 +823,7 @@ class PersistentRuntimeV2Service:
             case.w2_contract_version = None
             case.frozen_inputs.pop("w2_contracts", None)
         if self.fast_lane_config.admits(case.ticker, case.source.source_id, case.running_mode, mode):
-            case.frozen_inputs['fast_lane'] = self.fast_lane_config.freeze(case.source.published_at)
+            case.frozen_inputs['fast_lane'] = self.fast_lane_config.freeze(case.source.published_at, case.created_at)
         if self.journal and hasattr(self.repository, 'save_admitted_case') and self.repository.path.resolve() == self.journal.path.resolve():
             case = self.repository.save_admitted_case(case, ControlRepository(self.journal))
         else:
@@ -2492,6 +2492,7 @@ class PersistentRuntimeV2Service:
             next_attempt = effect.attempt_count + 1
             retryable = not isinstance(exc, RuntimeResponsesError) and next_attempt < 3
             if getattr(exc, "code", None) in {
+                "fast_no_valid_result",
                 "w3_operations_expired",
                 "w3_case_thread_missing",
                 "w3_output_repair_exhausted",
@@ -2573,7 +2574,18 @@ class PersistentRuntimeV2Service:
 
     def _execute_effect(self, effect: RuntimeEffect) -> None:
         case = self.repository.get_case(effect.case_id)
-        if case is None or case.w1_final is None or (case.running_mode is RunningMode.FULL and case.w2_final is None) or case.route is None:
+        if case is None or case.route is None:
+            raise RuntimeInputUnavailable("case_unavailable", "Routed Runtime Case is unavailable")
+        closed_drop = (
+            effect.effect_type is RuntimeSideEffect.ARCHIVE_MESSAGE
+            and case.runtime_mode == "CLOSED" and case.running_mode is RunningMode.LIGHTWEIGHT
+            and case.frozen_inputs.get("closed235") and case.w4_status == "OK"
+            and case.w4_result is not None and case.w4_result.decision == "DROP"
+            and case.route.primary_route is RuntimePrimaryRoute.ARCHIVE
+            and case.route.reason == "w4=DROP"
+            and case.route.side_effects == [RuntimeSideEffect.ARCHIVE_MESSAGE]
+        )
+        if (case.w1_final is None and not closed_drop) or (case.running_mode is RunningMode.FULL and case.w2_final is None):
             raise RuntimeInputUnavailable("case_unavailable", "Routed Runtime Case is unavailable")
         if self.journal and self.journal.get("invalid_admissions", case.source.source_message_id):
             raise RuntimeInputUnavailable(

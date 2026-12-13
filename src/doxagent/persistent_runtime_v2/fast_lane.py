@@ -11,6 +11,7 @@ class FastLaneConfig:
     source_ids: frozenset[str] = frozenset()
     max_age_seconds: float | None = None
     shadow_only: bool = True
+    decision_seconds: float = 25
 
     @classmethod
     def from_settings(cls, settings):
@@ -20,16 +21,18 @@ class FastLaneConfig:
             frozenset(s.strip() for s in settings.fast_lane_source_ids.split(',') if s.strip()),
             settings.fast_lane_max_age_seconds,
             settings.fast_lane_shadow_only,
+            settings.fast_lane_decision_seconds,
         )
 
     def admits(self, ticker, source_id, running_mode, runtime_mode):
         return (self.enabled and running_mode == 'LIGHTWEIGHT' and runtime_mode == 'REALTIME'
                 and ticker.upper() in self.tickers and source_id in self.source_ids)
 
-    def freeze(self, published_at):
-        return {'shadow_only': self.shadow_only, 'deadline_at': (
-            (published_at + timedelta(seconds=self.max_age_seconds)).isoformat()
-            if self.max_age_seconds is not None else None)}
+    def freeze(self, published_at, received_at=None):
+        deadline = (received_at or published_at) + timedelta(seconds=self.decision_seconds)
+        if self.max_age_seconds is not None:
+            deadline = min(deadline, published_at + timedelta(seconds=self.max_age_seconds))
+        return {'shadow_only': self.shadow_only, 'deadline_at': deadline.isoformat()}
 
 
 def is_fast(case):

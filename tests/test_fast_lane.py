@@ -290,6 +290,10 @@ async def test_deepseek_sdk_identity_tools_and_provider_are_explicit(tmp_path, m
     cfg=sdk.thread_start_kwargs['config']
     assert sdk.thread_start_kwargs['model']==request.model
     assert sdk.thread_start_kwargs['model_provider']==request.model_provider
+    provider = 'model_providers.dox_openrouter_fast.'
+    assert cfg[provider+'wire_api'] == 'responses'
+    assert cfg[provider+'request_max_retries'] == cfg[provider+'stream_max_retries'] == 0
+    assert cfg[provider+'base_url'] == 'https://openrouter.ai/api/v1'
     assert cfg['web_search']=='live' and cfg['mcp_servers.w3_research.enabled'] is False
     assert not cfg['features.fast_mode'] and cfg['service_tier']=='default'
     catalog=json.loads(Path(cfg['model_catalog_json']).read_text())

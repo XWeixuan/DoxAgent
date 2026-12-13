@@ -5,7 +5,8 @@ from datetime import datetime
 from functools import partial
 from types import SimpleNamespace
 
-from .fast_lane import branch_case
+from .fencing import assert_write_lease
+from .fast_lane import branch_case, expired
 from .fast_race import TradeRace
 from .journal import digest
 from .schema import RuntimeEffect, RuntimeSideEffect, W3ContextVersionPin
@@ -16,14 +17,14 @@ from .w3_v6 import prepare_recent_trade
 
 
 def retryable_failure(error):
-    """Preserve the existing Effect retry policy across the race boundary."""
+    """Retry transport loss once with the same durable identity."""
     import httpx
 
-    from doxagent.v2_control.repository import ControlError
+    from doxagent.codex_runtime.errors import WorkerUnavailable
 
     from .journal import is_sqlite_contention
 
-    return (isinstance(error, (httpx.RequestError, ControlError))
+    return (isinstance(error, (httpx.RequestError, WorkerUnavailable))
             or isinstance(error, httpx.HTTPStatusError)
             and (error.response.status_code >= 500 or error.response.status_code in {408, 429})
             or is_sqlite_contention(error)
@@ -71,7 +72,7 @@ class FastW3Execution:
                                          job.thread_id, template['lease_token'])
                         template['thread_id'] = job.thread_id
                         template['status'] = 'READY'
-                    except Exception:
+                    except (Exception, asyncio.CancelledError):
                         def failed():
                             with self.journal.transaction() as db:
                                 db.execute("UPDATE runtime_v2_w3_threads SET status='FAILED',lease_until=NULL "
@@ -99,6 +100,17 @@ class FastW3Execution:
         return await self._call(self.execution._prepared_thread, case, owned, profile, phase)
 
     async def _branch(self, case, label, state):
+        try:
+            return await self._attempt(case, label, state)
+        except Exception as exc:
+            if not retryable_failure(exc) or expired(case, self.journal.clock()):
+                raise
+            main = await self._call(self.registry.stage, case.case_id, TRADE_PHASE)
+            if main['status'] == 'COMMITTED':
+                raise
+            return await self._attempt(case, label, state)
+
+    async def _attempt(self, case, label, state):
         phase = TRADE_PHASE + ':' + label
         branch = branch_case(case, label, getattr(self.agent, '_model_provider', None))
         saved = await self._call(self.registry.stage, case.case_id, phase)
@@ -108,6 +120,10 @@ class FastW3Execution:
                 job_id=saved['worker_job_id'], thread_id=saved['thread_id'])
         if saved['status'] == 'FAILED':
             raise W3Error('fast_branch_failed', saved.get('error') or 'Original branch failed')
+        if state.get('already_committed'):
+            raise W3Error('fast_already_committed', 'Recovered committed decision')
+        if expired(case, self.journal.clock()):
+            raise TimeoutError('fast_decision_deadline')
         # B has no internal research dependency. A's context readiness cannot delay B.
         if label == 'B':
             pin = {k: v for k, v in case.version_pin.model_dump().items()
@@ -143,7 +159,7 @@ class FastW3Execution:
             if global_state is None:
                 with self.journal.transaction(write=False) as db:
                     global_state = global_snapshot(db, case.ticker, now)
-            _, _, frozen = self.registry.register_trade_bundle(case_id=case.case_id, ticker=case.ticker,
+            stages, _, frozen = self.registry.register_trade_bundle(case_id=case.case_id, ticker=case.ticker,
                 phases=(TRADE_PHASE + ':A', TRADE_PHASE + ':B'), template=None, compatibility='',
                 frozen=dict(w3_recent_filled_snapshot=recent, w3_global_input=global_state,
                     w3_time_awareness=dict(case_id=case.case_id, started_at_utc=now.isoformat())),
@@ -151,13 +167,17 @@ class FastW3Execution:
             case.frozen_inputs['w3_time_awareness'] = frozen['w3_time_awareness']
             state = states[case.case_id] = dict(records={}, owner=owner)
             state['global'] = frozen['w3_global_input']
+            state['already_committed'] = stages[TRADE_PHASE]['status'] == 'COMMITTED'
         return self._next(case, state)
 
     def _next(self, case, state):
         async def next_results():
             if 'race' not in state:
-                state['race'] = TradeRace({label: partial(self._branch, case, label, state)
-                                          for label in ('A', 'B')})
+                deadline = case.frozen_inputs['fast_lane'].get('deadline_at')
+                end = datetime.fromisoformat(deadline) if deadline else None
+                state['race'] = TradeRace(
+                    {label: partial(self._branch, case, label, state) for label in ('A', 'B')},
+                    remaining=(lambda: (end - self.journal.clock()).total_seconds()) if end else None)
             return await state['race'].next_results()
         try:
             results = self.agent._wait_v4(next_results(), key=case.case_id + ':fast-next')
@@ -177,30 +197,41 @@ class FastW3Execution:
                 if isinstance(value, (LeaseLost, RuntimeStopping)):
                     self.agent._fast_races.pop(case_id, None)
                     raise value
-                if retryable_failure(value):
-                    # Let the other branch commit immediately if valid. The
-                    # original Effect retries infrastructure with paid identities.
-                    state['retry_error'] = value
-                    state['race'].acknowledge(label)
-                    continue
+                job_id = getattr(value, 'fast_job_id', None)
                 def fail_branch():
                     with self.journal.transaction() as db:
+                        assert_write_lease(db)
                         db.execute("UPDATE runtime_v2_w3_stages SET status='FAILED',error=? "
                                    "WHERE case_id=? AND phase=? AND result_json IS NULL",
                                    (str(value)[:1000], case_id, phase))
+                        if job_id:
+                            db.execute("INSERT OR IGNORE INTO runtime_values VALUES('w3_ack_pending',?,'true')", (job_id,))
+                            if label == 'B':
+                                db.execute("INSERT OR IGNORE INTO runtime_values VALUES('w3_resident_release',?,'true')", (job_id,))
                 self.execution._write_result(fail_branch)
+                if job_id:
+                    self.execution._queue_ack([job_id])
                 state['race'].acknowledge(label)
                 continue
             result, job = value
             main = self.registry.stage(case_id, TRADE_PHASE)
             pending = self.execution._prepare_result(phase, result, job, job.thread_id)
-            committed = main['status'] != 'COMMITTED' and result.decision in {'LONG', 'SHORT'}
+            committed = (main['status'] != 'COMMITTED' and result.decision in {'LONG', 'SHORT'}
+                         and not expired(case, self.journal.clock()))
             if committed:
                 pending += self.execution._prepare_result(TRADE_PHASE, result, job, job.thread_id)
-                self.execution._commit_trade(case, state['records'][label], result, pending=pending)
-            else:
+                try:
+                    self.execution._commit_trade(case, state['records'][label], result, pending=pending)
+                except TimeoutError as exc:
+                    if str(exc) != 'fast_decision_deadline':
+                        raise
+                    case = self.execution.service.repository.get_case(case_id)
+                    committed = False
+                    pending = self.execution._prepare_result(phase, result, job, job.thread_id)
+            if not committed:
                 def save_branch():
                     with self.journal.transaction() as db:
+                        assert_write_lease(db)
                         self.execution._save_pending_results(db, case_id, pending, release_fast_resident=True)
                 self.execution._write_result(save_branch)
             if label == 'B' and not committed:
@@ -210,25 +241,26 @@ class FastW3Execution:
             state['race'].acknowledge(label)
         if not state['race'].finished or state['race'].completed:
             return self._next(case, state)
-        if state.get('retry_error') is not None:
-            self.agent._fast_races.pop(case_id, None)
-            raise state['retry_error']
         main = self.registry.stage(case_id, TRADE_PHASE)
         if main['status'] != 'COMMITTED':
             branches = [self.registry.stage(case_id, TRADE_PHASE + ':' + k) for k in ('A', 'B')]
-            selected = next((k for k, s in zip(('A', 'B'), branches) if s['result_json']), None)
+            selected = next((k for k, s in zip(('A', 'B'), branches)
+                             if s['result_json'] and s['result_json']['decision'] == 'NO_TRADE'), None)
             if selected is None:
                 self.agent._fast_races.pop(case_id, None)
                 raise W3Error('fast_no_valid_result', 'Neither branch returned a valid decision')
             saved = self.registry.stage(case_id, TRADE_PHASE + ':' + selected)
             result = contract_models(case.w3_contract_version)[0].model_validate(saved['result_json'])
             job = SimpleNamespace(job_id=saved['worker_job_id'], thread_id=saved['thread_id'])
-            self.execution._commit_trade(case, state['records'][selected], result,
+            record = state['records'].get(selected) or self.registry.bound(case_id, saved['phase'])
+            self.execution._commit_trade(case, record, result,
                 pending=self.execution._prepare_result(TRADE_PHASE, result, job, job.thread_id))
-        if state['records'].get('A'):
+        sol = state['records'].get('A') or self.registry.bound(case_id, TRADE_PHASE + ':A')
+        if sol and sol.get('thread_id'):
             effect = RuntimeEffect(case_id=case_id, effect_type=RuntimeSideEffect.W3_POST_DECISION,
                                    idempotency_key=f'{case_id}:W3:{OPERATIONS_PHASE}')
             with self.journal.transaction() as db:
+                assert_write_lease(db)
                 self.execution._enqueue_in_transaction(db, effect)
         else:
             case.w3_operations_status = 'FAILED'

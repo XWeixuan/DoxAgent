@@ -321,6 +321,7 @@ class HttpCodexWorkerClient:
         observed_status = None
         cursor = -1
         post_started = False
+        fast = request.deadline_at and str(request.node) == "persistent_runtime_w3"
 
         async def observe(current):
             nonlocal observed_status
@@ -355,7 +356,7 @@ class HttpCodexWorkerClient:
                             from doxagent.w3_timing import mark
                             mark('worker.http_request_started', method='GET', job_id=job.job_id)
                         response = await self._client.get(f'/v1/jobs/{job.job_id}')
-                    if response.status_code == 429:
+                    if response.status_code == 429 and not fast:
                         # Admission wait is not a failed execution, even for a full queue.
                         await asyncio.sleep(5)
                         continue
@@ -376,7 +377,7 @@ class HttpCodexWorkerClient:
                         else:
                             await asyncio.sleep(self._poll_seconds)
                 except (httpx.TransportError, httpx.HTTPStatusError) as exc:
-                    if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
+                    if fast or isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
                         raise
                     unavailable_since = unavailable_since or time.monotonic()
                     if time.monotonic() - unavailable_since >= 1800:
@@ -400,7 +401,7 @@ class HttpCodexWorkerClient:
             return job
         except asyncio.CancelledError as exc:
             exc.job_not_submitted = job is None and not post_started
-            if job is not None and original_request.idempotency_key is None:
+            if job is not None and (fast or original_request.idempotency_key is None):
                 await asyncio.shield(self.cancel(job.job_id))
             raise
         except httpx.HTTPError as exc:

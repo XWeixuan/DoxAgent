@@ -911,6 +911,8 @@ class OpenAICodexRuntime:
             mark("sdk.turn_parameters", task_phase=request.task_phase,
                  turn_service_tier=turn_service_tier or sdk_config.get("service_tier"),
                  model=execution_model, effort=request.effort)
+        if request.deadline_at and str(request.node) == "persistent_runtime_w3" and datetime.now(UTC) >= request.deadline_at:
+            raise TimeoutError
         handle = await measured(
             "sdk.turn_start",
             thread.turn(

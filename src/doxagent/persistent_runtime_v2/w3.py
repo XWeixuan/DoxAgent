@@ -1822,13 +1822,20 @@ class CodexW3AgentRunner:
                     model_provider=profile["provider"],
                     effort=profile["effort"],
                     w3_service_tier=profile.get("service_tier"),
+                    deadline_at=(case.frozen_inputs.get("fast_lane", {}).get("deadline_at")
+                                 if phase in ("trade_decision", "w3_template") else None),
                     execution_lane="background"
                     if phase == 'w3_template' or case.runtime_mode == 'CLOSED'
                     else "realtime",
                 )
             ),
         )
-        return await self._validate_phase_job(case,phase,job,context,worker)
+        try:
+            return await self._validate_phase_job(case,phase,job,context,worker)
+        except W3Error as exc:
+            if phase == "trade_decision" and case.frozen_inputs.get("fast_lane_branch"):
+                exc.fast_job_id = job.job_id
+            raise
 
     @observed('phase.validate')
     async def _validate_phase_job(self, case, phase, job, context, worker):

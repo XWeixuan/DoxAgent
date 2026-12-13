@@ -59,6 +59,11 @@ def test_closed_w4_precedes_w1_and_each_case_can_route_immediately(tmp_path, dec
         assert calls == ["W4"]
         if decision == "DROP":
             assert case.status == RuntimeCaseStatus.ADJUDICATED and case.w1_final is None
+            service.process_pending_effects()
+            assert service.repository.get_case(case.case_id).status == RuntimeCaseStatus.COMPLETED
+            assert calls == ["W4"]
+            with journal.transaction(write=False) as db:
+                assert db.execute("SELECT count(*) FROM runtime_v2_archives WHERE case_id=?", (case.case_id,)).fetchone()[0] == 1
         else:
             case = service.execute_message(source, mode="CLOSED")
             assert calls == ["W4", "W1"]

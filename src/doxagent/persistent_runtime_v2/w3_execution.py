@@ -838,6 +838,10 @@ class W3Execution:
                     repository.save_w3_case_in_transaction(db, route, encode(payload))
                 if not case.frozen_inputs.get("fast_lane"):
                     self._enqueue_in_transaction(db, operations)
+                elif decision.decision in {"LONG", "SHORT"}:
+                    from .fast_lane import expired
+                    if expired(case, self.journal.clock()):
+                        raise TimeoutError("fast_decision_deadline")
                 return acknowledgements
         acknowledgements = self._write_result(commit)
         from doxagent.w3_timing import identify

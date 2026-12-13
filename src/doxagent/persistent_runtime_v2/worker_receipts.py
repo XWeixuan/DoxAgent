@@ -62,6 +62,7 @@ class ReceiptWorker:
                 diagnostic_warning(__name__, 'Effect recovery wake deferred: %s',type(exc).__name__)
 
     async def run(self, request: WorkerRunRequest) -> WorkerJob:
+        fast = self.isolated_provider and request.task_phase in {"trade_decision", "w3_template"}
         # O3 has one maintenance turn; its native attempt counter may advance on resume.
         phase = (
             request.task_phase
@@ -123,7 +124,7 @@ class ReceiptWorker:
             raise ValueError("WORKER_REQUEST_RETIRED_REBUILD_FROM_PINNED_ARTIFACTS")
         generation_updates = None
         if request.task_phase is not None:
-            if receipt is not None and self._failure_kind(job) == "rate_limit":
+            if not fast and receipt is not None and self._failure_kind(job) == "rate_limit":
                 await read_io(self._rate_wait, job)
             if receipt is None and existing_job is None:
                 existing_job = await self._lookup(WorkerRunRequest.model_validate(frozen))
@@ -136,6 +137,9 @@ class ReceiptWorker:
         if rejected or (receipt is not None and str(job.status) in {"failed", "cancelled"}):
             # Only a confirmed terminal failure may mint a new remote dispatch key.
             generation = (await read_io(self.journal.get, "worker_generation", identity, 0)) + 1
+            if fast:
+                if generation > 1 or not self._fast_retry(request, job):
+                    return job
             updates = []
             if rejected and self.repair_output:
                 from doxagent.codex_runtime.errors import W3PreparationError
@@ -247,7 +251,7 @@ class ReceiptWorker:
             provider_outcome=self._failure_kind(job) if request.task_phase is not None else None,
         )
         failed_at = job.finished_at or self.journal.clock()
-        if invocation['provider_outcome']:
+        if invocation['provider_outcome'] and not fast:
             invocation["provider_retry_at"] = (failed_at + timedelta(
                 seconds=900 if invocation["provider_outcome"] == "usage_limit" else 60
             )).isoformat()
@@ -285,6 +289,10 @@ class ReceiptWorker:
         mark('worker.receipt_saved', job_id=job.job_id)
         if recovered:
             self._notify_recovery()
+        if fast:
+            if invocation["ordinal"] == 1 and self._fast_retry(dispatched_request, job):
+                return await self.run(request)
+            return job
         if request.task_phase is not None:
             if self._failure_kind(job) == 'rate_limit':
                 await read_io(self._rate_wait, job, retry_at=invocation.get('provider_retry_at'))
@@ -292,6 +300,18 @@ class ReceiptWorker:
                 self._paused(await read_io(self.journal.get,'w3_provider_pause','codex',{}))
         await self._recover_o3_patch(identity, frozen, job)
         return WorkerJob.model_validate(job)
+
+    def _fast_retry(self, request, job):
+        if (request.task_phase != "trade_decision" or job.status != "failed"
+                or not request.deadline_at or self.journal.clock() >= request.deadline_at):
+            return False
+        # OpenRouter has zero native retries. Sol may already have retried.
+        message = (job.error_message or "").lower()
+        if request.model_provider != "dox_openrouter_fast" and "exceeded retry limit" in message:
+            return False
+        return self._failure_kind(job) == "rate_limit" or any(
+            s in message for s in ("overloaded", "temporarily unavailable", "capacity")
+        )
 
     @staticmethod
     def _failure_kind(job):
@@ -399,6 +419,14 @@ class ReceiptWorker:
         def admit():
             with self.journal.transaction(operation='w3.quota_admit', expand=False) as db:
                 assert_write_lease(db)
+                if self.isolated_provider and request.deadline_at:
+                    if self.journal.clock() >= request.deadline_at:
+                        raise TimeoutError("fast_decision_deadline")
+                    if replace_request and db.execute(
+                        "SELECT 1 FROM runtime_v2_w3_stages WHERE case_id=? AND phase='trade_decision' "
+                        "AND status='COMMITTED'", (self.case_id,)
+                    ).fetchone():
+                        raise RuntimeError("Fast decision already committed")
                 self._bind_ready(db)
                 from doxagent.v2_control.repository import ControlRepository
                 ControlRepository(self.journal).dispatch_in_transaction(

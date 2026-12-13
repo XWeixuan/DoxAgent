@@ -157,7 +157,7 @@ class TradeOutputService:
         db=None,
         disposition_override: str | None = None,
     ) -> str:
-        from .fast_lane import is_fast, expired
+        from .fast_lane import is_fast, expired as fast_expired
         if is_fast(case) and case.frozen_inputs['fast_lane'].get('shadow_only', True):
             identity = f"trade:{case.case_id}"
             with self.journal.transaction() if db is None else nullcontext(db) as db:
@@ -166,13 +166,11 @@ class TradeOutputService:
                 if old:
                     return str(json.loads(old[0])['status'])
                 now = self.journal.clock()
-                status = 'FAST_LANE_EXPIRED' if expired(case, now) else 'FAST_LANE_SHADOW'
+                status = 'FAST_LANE_EXPIRED' if fast_expired(case, now) else 'FAST_LANE_SHADOW'
                 value = dict(intent_id=identity, case_id=case.case_id, ticker=case.ticker,
                              status=status, created_at=now.isoformat(), trade=trade.model_dump(mode='json'))
                 db.execute("INSERT INTO runtime_values VALUES('fast_lane_shadow_intents',?,?)", (identity, encode(value)))
             return status
-        if is_fast(case) and expired(case, self.journal.clock()):
-            disposition_override = 'FAST_LANE_EXPIRED'
         if case.runtime_mode == "CLOSED" and selection_id is None:
             candidate_day = None
             if case.frozen_inputs.get('closed235'):
@@ -235,6 +233,8 @@ class TradeOutputService:
             if old:
                 return str(json.loads(old[0])["status"])
             prepared_at = self.journal.clock()
+            if is_fast(case) and fast_expired(case, prepared_at):
+                disposition_override = 'FAST_LANE_EXPIRED'
             audit = self.audit_context(db, case, decision_at=prepared_at.isoformat())
             if selection_id:
                 candidate = db.execute("SELECT payload FROM runtime_values WHERE namespace='candidates' AND key=?", (f"candidate:{case.case_id}",)).fetchone()
@@ -412,8 +412,11 @@ class TradeOutputService:
                 intent["trading_config"] = execution_pin.get("trading_config", {})
                 intent["configuration_revision"] = execution_pin.get("configuration_revision")
 
+            encoded = encode(intent)
+            if status == 'READY' and is_fast(case) and fast_expired(case, self.journal.clock()):
+                raise TimeoutError("fast_decision_deadline")
             db.execute(
-                "INSERT INTO runtime_values VALUES('trade_intents',?,?)", (identity, encode(intent))
+                "INSERT INTO runtime_values VALUES('trade_intents',?,?)", (identity, encoded)
             )
         return status
 

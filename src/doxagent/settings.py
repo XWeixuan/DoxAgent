@@ -35,6 +35,7 @@ class DoxAgentSettings(BaseSettings):
     fast_lane_tickers: str = Field(default="", validation_alias="DOXAGENT_FAST_LANE_TICKERS")
     fast_lane_source_ids: str = Field(default="", validation_alias="DOXAGENT_FAST_LANE_SOURCE_IDS")
     fast_lane_max_age_seconds: float | None = Field(default=None, gt=0, validation_alias="DOXAGENT_FAST_LANE_MAX_AGE_SECONDS")
+    fast_lane_decision_seconds: float = Field(default=25, gt=0, allow_inf_nan=False, validation_alias="DOXAGENT_FAST_LANE_DECISION_SECONDS")
     w3_hide_w2_context: bool = Field(default=False, validation_alias="DOXAGENT_W3_HIDE_W2_CONTEXT")
     w3_ready_luna: int = Field(default=6, ge=0, le=16, validation_alias="DOXAGENT_W3_READY_LUNA")
     w3_boot_timeout_seconds: int = Field(
