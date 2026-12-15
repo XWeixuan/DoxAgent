@@ -1,5 +1,6 @@
 """Fault boundaries for physical release; no Native executable or model calls."""
 import asyncio
+from datetime import UTC, datetime
 import json
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
@@ -70,10 +71,10 @@ async def test_repeated_identity_does_not_write_or_notify(tmp_path, monkeypatch)
     await manager.close()
 
 
-def test_twelve_counts_starting_idle_and_quarantine_but_reuses_thread(tmp_path):
+def test_ten_counts_starting_idle_and_quarantine_but_reuses_thread(tmp_path):
     runtime=CapsuleRuntime(tmp_path)
     runtime.pool=[SimpleNamespace(o2_owner=True,cleanup_state=None,busy=True,
-        thread_id=str(i),healthy=True,process=SimpleNamespace(returncode=None)) for i in range(12)]
+        thread_id=str(i),healthy=True,process=SimpleNamespace(returncode=None)) for i in range(10)]
     assert not runtime.reserve_o2(o2_request())
     runtime.pool[0].busy=False
     assert runtime.reserve_o2(o2_request().model_copy(update={'thread_id':'0'}))
@@ -161,14 +162,14 @@ async def test_capacity_wait_stays_queued_then_progresses_without_failure(tmp_pa
         async def wait_until(predicate):
             async with asyncio.timeout(5):
                 while not predicate():await asyncio.sleep(.02)
-        await wait_until(lambda:len(runtime.started)==12)
+        await wait_until(lambda:len(runtime.started)==10)
         await asyncio.sleep(.3)
         waiting=manager.store.get(jobs[-1].job_id)
         assert waiting.status=='queued' and waiting.wait_reason=='O2_RESIDENT_CAPACITY'
         assert waiting.started_at is None and waiting.infra_recovery_count==0
         runtime.gate.set()
         await wait_until(lambda:all(manager.store.get(j.job_id).status=='succeeded' for j in jobs))
-        assert len(runtime.started)==13 and runtime.peak<=12
+        assert len(runtime.started)==13 and runtime.peak<=10
     finally:
         runtime.gate.set();await manager.close()
 
@@ -207,3 +208,160 @@ async def test_process_cleanup_does_not_queue_behind_default_disk_executor():
         if previous is not None:loop.set_default_executor(previous)
         else:loop._default_executor=None
         executor.shutdown()
+
+
+def test_o2_continuations_only_reorder_undated_o2_slots(tmp_path):
+    store = JobStore(tmp_path)
+    requests = [
+        o2_request(0), request(1), o2_request(2).model_copy(update={"thread_id": "live"}),
+        o2_request(3).model_copy(update={"deadline_at": datetime.now(UTC)}),
+    ]
+    for i, req in enumerate(requests):
+        store.save(WorkerJob(job_id=str(i), run_id=req.run_id, attempt_id=req.attempt_id,
+                             request_sha256="frozen", status="queued"), req)
+    assert store.queued(lane="background") == ["3", "0", "1", "2"]
+    assert store.queued(lane="background", idle_o2={"live"}) == ["3", "2", "1", "0"]
+
+
+@pytest.mark.asyncio
+async def test_claim_survives_idle_reap_and_is_released_on_abandon(tmp_path, monkeypatch):
+    runtime = CapsuleRuntime(tmp_path)
+    req = o2_request().model_copy(update={"thread_id": "same"})
+    c = SimpleNamespace(o2_owner=True, thread_id="same", busy=False, healthy=True,
+                        idle_at=-100, prepared=False, ready_slot=False, cleanup_state=None)
+    runtime.pool.append(c)
+    disposed = []
+
+    async def dispose(items):
+        disposed.extend(items)
+
+    monkeypatch.setattr(runtime, "_dispose_batch", dispose)
+    assert runtime.reserve_o2(req)
+    assert await runtime.reap_idle() == 0
+    assert await runtime._take("same", o2_key=runtime.key(req)) is c
+    c.busy = False
+    runtime.abandon_o2_start(req)
+    assert await runtime.reap_idle() == 1
+    assert disposed == [c]
+
+
+@pytest.mark.asyncio
+async def test_o2_same_request_callback_and_targeted_wait(tmp_path):
+    class Capture(Runtime):
+        receipt_callback = None
+
+        async def start(self, req, cwd):
+            await self.receipt_callback(req, "native-thread", "native-turn")
+            return await super().start(req, cwd)
+
+    runtime = Capture()
+    manager = WorkerJobManager(runtime, LocalWorkspaceStore(tmp_path))
+    try:
+        job = await manager.submit(o2_request())
+        async with asyncio.timeout(5):
+            while manager.get(job.job_id).execution_phase != "RUNNING":
+                await asyncio.sleep(.01)
+        assert not manager._o2_starts
+        events = manager.store.events(job.job_id, -1)
+        assert any(e.payload.get("turn_id") == "native-turn" for e in events)
+        assert (await manager.wait_for_change(job.job_id, "queued/QUEUED")).status == "running"
+        wait = asyncio.create_task(manager.wait_for_change(job.job_id, "running/RUNNING"))
+        await asyncio.sleep(.05)
+        assert not wait.done()
+        wait.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await wait
+        assert not manager._job_changes
+        runtime.gate.set()
+        async with asyncio.timeout(3):
+            result = await manager.wait_for_change(job.job_id, "running/RUNNING")
+            while result.status == "running":
+                result = await manager.wait_for_change(job.job_id, f"running/{result.execution_phase}")
+        assert result.status == "succeeded"
+        assert not manager._job_changes
+    finally:
+        runtime.gate.set()
+        await manager.close()
+
+
+@pytest.mark.asyncio
+async def test_o2_bulk_detail_inventory_preserves_resume_checks(tmp_path, monkeypatch):
+    from doxagent.workflows.codex_event_library import remote_runner as rr
+    from tests.test_codex_event_library_initialization import AsyncLocalWorkspace
+
+    runner = object.__new__(rr.RemoteEventLibraryInitializer)
+    runner.workspace = AsyncLocalWorkspace(tmp_path / "remote")
+    runner.prompt_root = tmp_path
+    calls = []
+
+    async def query(run_id, paths):
+        calls.append(len(paths))
+        return runner.workspace.store.inventory_query(run_id, paths=paths)
+
+    runner.workspace.inventory_query = query
+    monkeypatch.setattr(rr, "build_attempt_assets", lambda **kw: {})
+    monkeypatch.setattr(runner, "_required_frozen_paths", lambda **kw: [])
+    ids = [f"ev-{i}" for i in range(117)]
+    (tmp_path / "events").mkdir()
+    for name in ids:
+        (tmp_path / "events" / f"{name}.json").write_text("{}")
+    args = dict(run_id="run", manifest=SimpleNamespace(), attempt_id="edit",
+                stage=rr.EventLibraryRunStage.RECONSTRUCT_AND_EDIT, skill_asset="skill",
+                assigned_delta_ids=[], prior_attempt_paths=[], frozen_root=tmp_path,
+                allowed_event_detail_ids=ids + ids[:1])
+    await runner._seed_attempt(**args)
+    await runner._seed_attempt(**args)
+    assert calls == [117, 1, 117, 1]
+    (tmp_path / "events" / "ev-0.json").write_text('{"changed":true}')
+    with pytest.raises(ValueError, match="immutable O2 input mismatch"):
+        await runner._seed_attempt(**args)
+
+
+@pytest.mark.asyncio
+async def test_lost_o2_claim_cannot_consume_unbound_slot(tmp_path):
+    from doxagent.codex_worker.capsules import CapsuleError
+
+    runtime = CapsuleRuntime(tmp_path)
+    req = o2_request().model_copy(update={"thread_id": "original"})
+    owner, spare = Capsule(tmp_path), Capsule(tmp_path)
+    owner.busy = spare.busy = False
+    owner.healthy = spare.healthy = True
+    owner.thread_id = "original"
+    owner.o2_owner = True
+    runtime.pool.extend([owner, spare])
+    assert runtime.reserve_o2(req)
+    owner.healthy = False
+    with pytest.raises(CapsuleError, match="owner exited"):
+        await runtime._take("original", o2_key=runtime.key(req))
+    assert not spare.busy
+    runtime.abandon_o2_start(req)
+
+
+@pytest.mark.asyncio
+async def test_o2_wait_resumes_existing_job_without_post(monkeypatch):
+    import httpx
+    from doxagent.codex_runtime.client import HttpCodexWorkerClient
+
+    request = o2_request()
+    job = WorkerJob(job_id="one", run_id=request.run_id, attempt_id=request.attempt_id,
+                    request_sha256="frozen", status="queued")
+    calls = []
+
+    def respond(req):
+        calls.append((req.method, req.url.path, req.url.params.get("observed")))
+        if len(calls) == 1:
+            raise httpx.ReadError("lost connection")
+        result = job.model_copy(update={"status": "succeeded", "execution_phase": "SETTLED"})
+        return httpx.Response(200, json=result.model_dump(mode="json"))
+
+    async def instant(_):
+        return None
+
+    client = HttpCodexWorkerClient("http://localhost", "test")
+    await client._client.aclose()
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond),
+                                 base_url="http://localhost") as transport:
+        client._client = transport
+        monkeypatch.setattr(asyncio, "sleep", instant)
+        assert (await client.resume_job(request, job)).status == "succeeded"
+    assert calls == [("GET", "/v1/jobs/one", "queued/QUEUED")] * 2

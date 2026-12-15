@@ -259,7 +259,7 @@ class Capsule:
 
 class CapsuleRuntime:
     manages_startup_capacity = True
-    O2_RESIDENT_LIMIT = 12
+    O2_RESIDENT_LIMIT = 10
 
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -277,6 +277,11 @@ class CapsuleRuntime:
         self.handoff_seconds = 90
         self._failures = {}
         self._o2_starting = set()
+        self._o2_claims = {}
+
+    def idle_o2_threads(self):
+        return {c.thread_id for c in self.pool if getattr(c, 'o2_owner', False)
+                and c.thread_id and not c.busy and self.live(c)}
 
     @staticmethod
     def is_o2(request):
@@ -294,9 +299,9 @@ class CapsuleRuntime:
         key = self.key(request)
         if key in self._o2_starting or key in self.active:
             return True
-        if any(c.thread_id == request.thread_id and request.thread_id is not None
-               and getattr(c, 'o2_owner', False) and not c.busy and self.live(c)
-               for c in self.pool):
+        if request.thread_id and request.thread_id in self.idle_o2_threads():
+            # No await between checking ownership and pinning through preflight.
+            self._o2_claims[key] = request.thread_id
             return True
         usage = self.o2_usage()
         if usage['resident'] + usage['starting'] >= usage['limit']:
@@ -306,7 +311,9 @@ class CapsuleRuntime:
 
     def abandon_o2_start(self, request):
         if hasattr(self, '_o2_starting'):
-            self._o2_starting.discard(self.key(request))
+            key = self.key(request)
+            self._o2_starting.discard(key)
+            self._o2_claims.pop(key, None)
 
     async def recover(self) -> None:
         import signal
@@ -442,6 +449,9 @@ class CapsuleRuntime:
                 if match is not None:
                     match.busy = True
                     return match
+                if thread_id in self._o2_claims.values():
+                    # A warm claim does not reserve capacity for a replacement.
+                    raise CapsuleError("WORKER_PROCESS_EXITED", "O2 owner exited before handoff")
             unbound = next((c for c in idle if c.thread_id is None and c.healthy), None)
             if unbound is not None:
                 unbound.busy = True
@@ -618,12 +628,17 @@ class CapsuleRuntime:
                     "receipt_path": str(receipt_path(self.root, request)),
                 }
             )
+            captured = None
             while True:
                 data = await capsule.receive()
                 if data["type"] in {"identity", "started"}:
                     capsule.thread_id, capsule.turn_id = data["thread_id"], data.get("turn_id")
-                    if self.receipt_callback is not None:
-                        await self.receipt_callback(request, capsule.thread_id, capsule.turn_id)
+                    identity = (capsule.thread_id, capsule.turn_id)
+                    if self.receipt_callback is not None and (
+                        not self.is_o2(request) or identity != captured
+                    ):
+                        await self.receipt_callback(request, *identity)
+                        captured = identity
                 if data["type"] == "started":
                     capsule.sdk_deadline = data.get("sdk_deadline")
                     capsule.sdk_dispatched_at = data.get("sdk_dispatched_at")
@@ -698,6 +713,8 @@ class CapsuleRuntime:
                 )
                 or (
                     not c.busy
+                    and (all_idle or not self.live(c) or
+                         c.thread_id not in self._o2_claims.values())
                     and getattr(c, "handoff_until", 0) <= time.monotonic()
                     and (
                         all_idle

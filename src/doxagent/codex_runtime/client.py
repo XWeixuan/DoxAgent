@@ -355,7 +355,13 @@ class HttpCodexWorkerClient:
                         if str(request.node) == 'persistent_runtime_w3':
                             from doxagent.w3_timing import mark
                             mark('worker.http_request_started', method='GET', job_id=job.job_id)
-                        response = await self._client.get(f'/v1/jobs/{job.job_id}')
+                        path = f"/v1/jobs/{job.job_id}"
+                        if str(request.node) == "event_library_o2_maintain":
+                            response = await self._client.get(
+                                path, params={"observed": f"{job.status}/{job.execution_phase}"}
+                            )
+                        else:
+                            response = await self._client.get(path)
                     if response.status_code == 429 and not fast:
                         # Admission wait is not a failed execution, even for a full queue.
                         await asyncio.sleep(5)

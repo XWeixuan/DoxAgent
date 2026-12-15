@@ -3994,3 +3994,6 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-13 KOD Fast Lane release 62af17f5284c. Bounded branch-local retry with Baseten direct and OpenRouter fallback, configurable 25s decision deadline and transaction rollback fence. Narrow CLOSED W4 DROP archive exception. Repaired and verified 292 historical Cases including 3 KOD with no replay. Worker and Scheduler deployed via idle cutover. Offline 225 passed, one baseline O2 maintenance test still fails. See docs/kod-fast-lane-investigation-20261213.md.
 
 2026-12-13 Fast Lane SDK restoration 69a5c629d75c supersedes 62af17f5284c. Removed HTTP bypass and direct credential. Restored Codex SDK + OpenRouter Baseten Fast, live search and same-thread one-retry budget. Official Responses hosted search failed compatibility probes. Kept deadline, isolation and CLOSED fixes. Verified READY 6+1+1 and 292 historical archives. Offline 221 passed, one known baseline O2 failure excluded. See docs/kod-fast-lane-investigation-20261213.md.
+
+2026-12-15 O2 Maintain 资源修复（工作区，未上线）
+将 O2 驻留上限从 12 调到 10，同页续跑优先并保护进程交接。按阶段批查输入、复用页内波次数、按 Job 等待状态变化、直接定位启动回执，减少 SDK 恢复回传及父进程重复注册。保留冻结、到期复核、工具权限、发布和重试语义。新增离线回归，无生产采样或额外持久化。

@@ -688,9 +688,13 @@ async def test_sdk_runtime_reapplies_native_web_search_when_resuming_o2_thread(
     )
     assert sdk.thread_resume_id == "thread-existing"
     assert sdk.thread_resume_kwargs is not None
+    assert sdk.thread_resume_kwargs["include_turns"] is False
+    assert runtime._data_contracts is None
     sdk_config = sdk.thread_resume_kwargs["config"]
     assert isinstance(sdk_config, dict)
     assert sdk_config["web_search"] == "live"
+    assert sdk_config["mcp_servers.data.required"]
+    assert len(sdk_config["mcp_servers.data.enabled_tools"]) == 2
 
 
 @pytest.mark.asyncio

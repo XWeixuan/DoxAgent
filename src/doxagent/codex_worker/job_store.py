@@ -262,6 +262,7 @@ class JobStore:
         *,
         lane: str | None = None,
         prefer_runtime: bool | None = None,
+        idle_o2: set[str] | None = None,
     ) -> list[str]:
         del prefer_runtime  # Compatibility only; lane policy owns ordering now.
         lane_expression = self._lane_expression()
@@ -275,10 +276,21 @@ class JobStore:
             "json_extract(request,'$.deadline_at'),sequence"
         )
         with closing(self.connect()) as db:
-            return [
-                r[0]
-                for r in db.execute(f"SELECT id FROM jobs WHERE {where} ORDER BY {order}", values)
-            ]
+            if not idle_o2:
+                return [r[0] for r in db.execute(
+                    f"SELECT id FROM jobs WHERE {where} ORDER BY {order}", values)]
+            rows = db.execute(
+                "SELECT id, json_extract(request,'$.node'), json_extract(request,'$.thread_id'), "
+                "json_extract(request,'$.deadline_at') "
+                f"FROM jobs WHERE {where} ORDER BY {order}", values
+            ).fetchall()
+        # Only reorder undated O2 slots. Preserve all other queue positions.
+        ids = [r[0] for r in rows]
+        slots = [i for i, r in enumerate(rows)
+                 if r[1] == 'event_library_o2_maintain' and r[3] is None]
+        for i, j in zip(slots, sorted(slots, key=lambda j: rows[j][2] not in idle_o2)):
+            ids[i] = rows[j][0]
+        return ids
 
     def queued_counts(self) -> dict[str, int]:
         expression = self._lane_expression()

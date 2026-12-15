@@ -92,6 +92,9 @@ class WorkerJobManager:
         self.background_aging_seconds = max(1, background_aging_seconds)
         self.generation = uuid4().hex
         self._active: dict[str, str] = {}
+        self._o2_starts: dict[int, str] = {}
+        self._o2_continuations = 0
+        self._job_changes: dict[str, set[asyncio.Event]] = {}
         self._active_lanes: dict[str, str] = {}
         self._pending_finish: dict[str, dict[str, object]] = {}
         self.startup_concurrency = max(1, startup_concurrency)
@@ -150,6 +153,12 @@ class WorkerJobManager:
     async def _capture_identity(
         self, request: WorkerRunRequest, thread: str, turn: str | None
     ) -> None:
+        if str(getattr(request, "node", "")) == "event_library_o2_maintain":
+            # CapsuleRuntime calls back with the exact request passed to start.
+            key = self._o2_starts.get(id(request))
+            if key is not None and key in self._active:
+                await self._update(key, thread_id=thread, turn_id=turn)
+            return
         # Disk reads yield to the dispatcher, which can add/remove active jobs.
         for key in tuple(self._active):
             job = await read_io(self.store.get, key)
@@ -409,7 +418,11 @@ class WorkerJobManager:
         now = time.monotonic()
         snapshot = self.safety.read()
         realtime = await read_io(self.store.queued, lane="realtime")
-        background = await read_io(self.store.queued, lane="background")
+        idle_o2 = getattr(self._runtime, "idle_o2_threads", set)()
+        background = await read_io(
+            self.store.queued, lane="background",
+            idle_o2=idle_o2 if self._o2_continuations < 2 else None,
+        )
         if snapshot.level in {SafetyLevel.CRITICAL, SafetyLevel.PRESSURE}:
             await self._mark_waiting(background, "SAFETY_PRESSURE")
             queued = realtime
@@ -495,6 +508,11 @@ class WorkerJobManager:
             except BaseException:
                 abandon(effective)
                 raise
+            if str(request.node) == "event_library_o2_maintain":
+                if effective_thread in idle_o2:
+                    self._o2_continuations += 1
+                else:
+                    self._o2_continuations = 0
             self._active[job_id] = identity
             self._active_lanes[job_id] = lane
             task = asyncio.create_task(self._execute(job_id, effective))
@@ -788,6 +806,24 @@ class WorkerJobManager:
             job = job.model_copy(update={'execution_phase': 'CLEANING'})
         return job.model_copy(deep=True) if job else None
 
+    async def wait_for_change(self, job_id: str, observed: str) -> WorkerJob | None:
+        # Register before reading so a commit cannot race the transition to wait.
+        changed = asyncio.Event()
+        waiters = self._job_changes.setdefault(job_id, set())
+        waiters.add(changed)
+        try:
+            job = await read_io(self.get, job_id)
+            if (job is None or job.status not in {"queued", "running"}
+                    or observed != f"{job.status}/{job.execution_phase}"):
+                return job
+            with suppress(TimeoutError):
+                await asyncio.wait_for(changed.wait(), timeout=10)
+            return await read_io(self.get, job_id)
+        finally:
+            waiters.discard(changed)
+            if not waiters:
+                self._job_changes.pop(job_id, None)
+
     def resources(self) -> dict[str, object]:
         from doxagent.control_io import diagnostic_status
 
@@ -962,7 +998,12 @@ class WorkerJobManager:
                         async with asyncio.timeout(
                             max(0.001, min(120, request.timeout_seconds) - (15 if managed else 0))
                         ):
-                            handle = await self._runtime.start(request, run_root)
+                            if str(request.node) == "event_library_o2_maintain":
+                                self._o2_starts[id(request)] = job_id
+                            try:
+                                handle = await self._runtime.start(request, run_root)
+                            finally:
+                                self._o2_starts.pop(id(request), None)
                 finally:
                     if not managed and not direct:
                         self._startup.release()
@@ -1124,6 +1165,8 @@ class WorkerJobManager:
         job, changed = await write_io(self.store.path, update_record, priority=0, retry=True)
         if not changed:
             return
+        for waiter in self._job_changes.get(job_id, ()):
+            waiter.set()
         async with self._condition:
             self._event_revision += 1
             self._condition.notify_all()

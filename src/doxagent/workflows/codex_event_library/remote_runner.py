@@ -194,6 +194,7 @@ class RemoteEventLibraryInitializer:
                     thread_id=thread_id,
                     completed=completed,
                 )
+        wave_count = len(self._plan_waves(batch))
         self._save_run(
             run_id=run_id,
             manifest=manifest,
@@ -204,7 +205,7 @@ class RemoteEventLibraryInitializer:
             ),
             thread_id=thread_id,
             completed=completed,
-            wave_count=len(self._plan_waves(batch)),
+            wave_count=wave_count,
         )
 
         inventory_paths = [
@@ -249,7 +250,7 @@ class RemoteEventLibraryInitializer:
                         stage=pre_stage,
                         thread_id=thread_id,
                         completed=completed,
-                        wave_count=len(self._plan_waves(batch)),
+                        wave_count=wave_count,
                     )
             candidate_detail_ids = await self._candidate_detail_ids(
                 run_id=run_id,
@@ -285,7 +286,7 @@ class RemoteEventLibraryInitializer:
                     stage=EventLibraryRunStage.FAILED,
                     thread_id=thread_id,
                     completed=completed,
-                    wave_count=len(self._plan_waves(batch)),
+                    wave_count=wave_count,
                     metadata={
                         "failed_attempt_id": attempt_id,
                         "error_code": "INVALID_O2_RUN_RESULT",
@@ -304,7 +305,7 @@ class RemoteEventLibraryInitializer:
                 stage=phase["stage"],
                 thread_id=thread_id,
                 completed=completed,
-                wave_count=len(self._plan_waves(batch)),
+                wave_count=wave_count,
             )
 
         if latest_bundle_prefix is None:
@@ -320,7 +321,7 @@ class RemoteEventLibraryInitializer:
             stage=EventLibraryRunStage.BUNDLE_VALIDATE,
             thread_id=thread_id,
             completed=completed,
-            wave_count=len(self._plan_waves(batch)),
+            wave_count=wave_count,
         )
         try:
             bundle_dir, outcome, thread_id = await self._validate_with_repairs(
@@ -341,7 +342,7 @@ class RemoteEventLibraryInitializer:
                 stage=EventLibraryRunStage.FAILED,
                 thread_id=thread_id,
                 completed=completed,
-                wave_count=len(self._plan_waves(batch)),
+                wave_count=wave_count,
                 metadata={
                     "error_code": "BUNDLE_VALIDATION_FAILED",
                     "error_message": str(exc),
@@ -357,7 +358,7 @@ class RemoteEventLibraryInitializer:
             stage=EventLibraryRunStage.ARTIFACT_PROMOTED,
             thread_id=thread_id,
             completed=completed,
-            wave_count=len(self._plan_waves(batch)),
+            wave_count=wave_count,
             bundle_path=promoted_prefix,
             bundle_hash=digest,
             validator_status=outcome.status.value,
@@ -808,13 +809,16 @@ class RemoteEventLibraryInitializer:
         if allowed:
             if frozen_root is None:
                 raise ValueError("allowed Event Details require a local Frozen View")
+            detail_paths = {event_id: f"{prefix}/event_details/{event_id}.json"
+                            for event_id in allowed}
+            existing = await self._existing_inputs(run_id, detail_paths.values())
             for event_id in allowed:
                 source = frozen_root / "events" / f"{event_id}.json"
                 if not source.is_file():
                     raise ValueError(f"allowed Event Detail does not exist: {event_id}")
-                relative = f"{prefix}/event_details/{event_id}.json"
-                detail_paths[event_id] = relative
-                await self._write_immutable(run_id, relative, source.read_text(encoding="utf-8"))
+                await self._write_immutable(
+                    run_id, detail_paths[event_id], source.read_text(encoding="utf-8"), existing
+                )
         task_metadata = {
             "required_frozen_paths": self._required_frozen_paths(
                 manifest=manifest,
@@ -875,17 +879,9 @@ class RemoteEventLibraryInitializer:
         )
         # Remote Worker uses the provider-strict schema variant.
         assets["output_schema.json"] = _json_text(O2_RUN_RESULT_SCHEMA)
-        inventory = await self.workspace.inventory(run_id)
-        existing = {item.relative_path: item for item in inventory.files}
+        existing = await self._existing_inputs(run_id, [f"{prefix}/{name}" for name in assets])
         for name, content in assets.items():
-            relative = f"{prefix}/{name}"
-            item = existing.get(relative)
-            if item is not None:
-                current = await self.workspace.read_text(run_id, relative)
-                if current.content != content:
-                    raise ValueError(f"immutable O2 input mismatch on resume: {relative}")
-                continue
-            await self.workspace.write_text(run_id, relative, content)
+            await self._write_immutable(run_id, f"{prefix}/{name}", content, existing)
 
     def _wave_runtime_context(
         self,
@@ -1001,9 +997,17 @@ class RemoteEventLibraryInitializer:
             },
         }
 
-    async def _write_immutable(self, run_id: str, relative: str, content: str) -> None:
-        inventory = await self.workspace.inventory(run_id)
-        existing = {item.relative_path for item in inventory.files}
+    async def _existing_inputs(self, run_id, paths) -> set[str]:
+        query = getattr(self.workspace, "inventory_query", None)
+        inventory = (await query(run_id, paths=list(paths)) if query
+                     else await self.workspace.inventory(run_id))
+        return {item.relative_path for item in inventory.files}
+
+    async def _write_immutable(
+        self, run_id: str, relative: str, content: str, existing: set[str] | None = None
+    ) -> None:
+        if existing is None:
+            existing = await self._existing_inputs(run_id, [relative])
         if relative in existing:
             current = await self.workspace.read_text(run_id, relative)
             if current.content != content:
@@ -1486,13 +1490,14 @@ class RemoteEventLibraryInitializer:
     ]:
         self.operation = "o2-publish"
         loaded = RevisionBundleIO.load_tolerant(bundle_dir)
+        wave_count = len(self._plan_waves(batch))
         self._save_run(
             run_id=run_id,
             manifest=manifest,
             stage=EventLibraryRunStage.IMPORT_WORKING,
             thread_id=thread_id,
             completed=completed,
-            wave_count=len(self._plan_waves(batch)),
+            wave_count=wave_count,
         )
         validation_context = self._validation_context(
             manifest, review_only=manifest.pending_delta_count == 0
@@ -1508,7 +1513,7 @@ class RemoteEventLibraryInitializer:
             stage=EventLibraryRunStage.PUBLISH_VN,
             thread_id=thread_id,
             completed=completed,
-            wave_count=len(self._plan_waves(batch)),
+            wave_count=wave_count,
             validator_status=outcome.status.value,
             metadata={"published_library_version": result.published_library_version},
         )
@@ -1530,7 +1535,7 @@ class RemoteEventLibraryInitializer:
             stage=EventLibraryRunStage.PUBLISHED,
             thread_id=thread_id,
             completed=completed,
-            wave_count=len(self._plan_waves(batch)),
+            wave_count=wave_count,
             validator_status=outcome.status.value,
             metadata={"published_library_version": result.published_library_version},
         )

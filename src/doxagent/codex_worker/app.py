@@ -514,10 +514,11 @@ def create_worker_app(
     @app.get(
         "/v1/jobs/{job_id}", response_model=WorkerJob, dependencies=[Depends(require_service_auth)]
     )
-    async def get_job(job_id: str) -> WorkerJob:
+    async def get_job(job_id: str, observed: str | None = None) -> WorkerJob:
         from doxagent.control_io import read_io
 
-        job = await read_io(jobs.get, job_id)
+        job = (await jobs.wait_for_change(job_id, observed) if observed
+               else await read_io(jobs.get, job_id))
         if job is None:
             raise HTTPException(status_code=404, detail="job not found")
         return job

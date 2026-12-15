@@ -562,7 +562,12 @@ class OpenAICodexRuntime:
                 self._data_capabilities = DataCapabilityCodec(self._capability_secret)
                 self._data_policy = DataToolPolicyRegistry()
             contract_node = "w3" if request.node == CodexPersistentRuntimeNode.W3 else "default"
-            if self._contract_node != contract_node:
+            allowed_data_tools = self._data_policy.allowed_tools(request.node, request.agent_role)
+            # O2 with no grants only exposes GUIDE and READ, neither needs a
+            # second full registry in the parent. The MCP server owns its catalog.
+            if self._contract_node != contract_node and (
+                allowed_data_tools or str(request.node) != "event_library_o2_maintain"
+            ):
                 if contract_node == "w3":
                     from doxagent.tools.w3_factory import w3_tool_registry as factory
                 else:
@@ -570,7 +575,6 @@ class OpenAICodexRuntime:
                 self._data_contracts = build_data_tool_contracts(factory(self._settings))
                 self._contract_node = contract_node
             sdk_config["mcp_servers.data.enabled"] = True
-            allowed_data_tools = self._data_policy.allowed_tools(request.node, request.agent_role)
             capability = self._data_capabilities.issue(
                 workflow_version=request.workflow_version,
                 research_lane=request.research_lane,
@@ -847,9 +851,11 @@ class OpenAICodexRuntime:
                     sandbox=sandbox,
                     approval_mode=ApprovalMode.deny_all,
                     config=sdk_config,
-                    # W3 consumes only the ID. Excluding response history does
+                    # W3 and O2 consume only the ID. Excluding response history does
                     # not alter the stored conversation or the model's context.
-                    **({'include_turns':False} if str(request.node)=='persistent_runtime_w3' else {}),
+                    **({'include_turns':False} if str(request.node) in {
+                        'persistent_runtime_w3', 'event_library_o2_maintain'
+                    } else {}),
                 ),
             )
         else:
