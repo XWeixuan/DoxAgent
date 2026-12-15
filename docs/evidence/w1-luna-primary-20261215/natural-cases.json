@@ -1,0 +1,100 @@
+{
+  "checked_at": "2026-12-15T13:24:16.566091+00:00",
+  "active_bundle": "e8587bd416a0b7f88492d7bfdd4ee85d7ce9748365be7ec2f3c034dc14cce7ae",
+  "cases": [
+    {
+      "case_id": "case_3685135af9d143dc99617e8ef50b72ae",
+      "created_at": "2026-12-15T13:24:06.826640+00:00",
+      "execution_bundle_id": "e8587bd416a0b7f88492d7bfdd4ee85d7ce9748365be7ec2f3c034dc14cce7ae",
+      "turns": [
+        {
+          "lane": "W1",
+          "round_name": "R1",
+          "attempt_number": 1,
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "default",
+          "status": "OK",
+          "error_code": null,
+          "actual": {
+            "response_model": "gpt-6-luna",
+            "service_tier": "default",
+            "response_status": "completed"
+          }
+        },
+        {
+          "lane": "W1",
+          "round_name": "R2",
+          "attempt_number": 1,
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "fast",
+          "status": "OK",
+          "error_code": null,
+          "actual": {
+            "response_model": "gpt-6-luna",
+            "service_tier": "fast",
+            "response_status": "completed"
+          }
+        },
+        {
+          "lane": "W4",
+          "round_name": "R1",
+          "attempt_number": 1,
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "xhigh",
+          "service_tier": "fast",
+          "status": "OK",
+          "error_code": null,
+          "actual": {
+            "response_model": "gpt-6-luna",
+            "service_tier": "fast",
+            "response_status": "completed"
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "case_73e90d2be84848968cfe04d09400a03a",
+      "created_at": "2026-12-15T13:23:51.540151+00:00",
+      "execution_bundle_id": "e8587bd416a0b7f88492d7bfdd4ee85d7ce9748365be7ec2f3c034dc14cce7ae",
+      "turns": [
+        {
+          "lane": "W1",
+          "round_name": "R1",
+          "attempt_number": 1,
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "default",
+          "status": "OK",
+          "error_code": null,
+          "actual": {
+            "response_model": "gpt-6-luna",
+            "service_tier": "default",
+            "response_status": "completed"
+          }
+        },
+        {
+          "lane": "W1",
+          "round_name": "R2",
+          "attempt_number": 1,
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "reasoning_effort": "high",
+          "service_tier": "fast",
+          "status": "OK",
+          "error_code": null,
+          "actual": {
+            "response_model": "gpt-6-luna",
+            "service_tier": "fast",
+            "response_status": "completed"
+          }
+        }
+      ]
+    }
+  ]
+}

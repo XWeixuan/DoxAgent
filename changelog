@@ -3997,3 +3997,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 
 2026-12-15 O2 Maintain 资源修复（工作区，未上线）
 将 O2 驻留上限从 12 调到 10，同页续跑优先并保护进程交接。按阶段批查输入、复用页内波次数、按 Job 等待状态变化、直接定位启动回执，减少 SDK 恢复回传及父进程重复注册。保留冻结、到期复核、工具权限、发布和重试语义。新增离线回归，无生产采样或额外持久化。
+
+2026-12-15 W1 production routing: explicitly disable W1_HAIKU_PRIMARY for API/Scheduler server roles, restoring gpt-6-luna first and OpenRouter Haiku 5.5 high fallback in R1/R2/R3. Preserve Luna high/default, high/fast and medium/default respectively, plus W2/W4 and frozen historical Cases. Existing targeted regressions: 85 passed, 2 skipped. Configuration-only Owner rollout and acceptance are recorded in docs/w1-luna-primary-release-20261215.md.

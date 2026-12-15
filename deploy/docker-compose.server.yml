@@ -35,6 +35,8 @@ services:
     image: ${DOXAGENT_V2_IMAGE:-doxagent-v2:server}
   v2-api:
     <<: *cgroup-boundary
+    environment:
+      DOXAGENT_PERSISTENT_RUNTIME_V2_W1_HAIKU_PRIMARY: "false"
     extra_hosts: ["host.docker.internal:host-gateway"]
     mem_limit: 4g
     memswap_limit: 5g
@@ -131,6 +133,7 @@ services:
     pids_limit: 384
     # Existing W3 Cases retain provenance; execution uses the approved GPT-6 tier.
     environment:
+      DOXAGENT_PERSISTENT_RUNTIME_V2_W1_HAIKU_PRIMARY: "false"
       DOXAGENT_PERSISTENT_RUNTIME_V2_W3_EXECUTION_MODEL_OVERRIDE: gpt-6-luna
     image: ${DOXAGENT_V2_IMAGE:-doxagent-v2:server}
     extra_hosts: ["host.docker.internal:host-gateway"]

@@ -1,0 +1,232 @@
+{
+  "action": "apply",
+  "commit": "7c4a3d463feafe51d9a5dafe61b85e539d92d0d7",
+  "roles": [
+    "v2-api",
+    "v2-scheduler"
+  ],
+  "changed_environment_keys": [
+    "DOXAGENT_PERSISTENT_RUNTIME_V2_W1_HAIKU_PRIMARY"
+  ],
+  "from_value": "true",
+  "to_value": "false",
+  "old_bundle": "b065602063a6b5ef2315e3714087a52d358742350945c90b8270f83716018bd7",
+  "same_images": true,
+  "rounds": {
+    "W1:R1": {
+      "reasoning_effort": "high",
+      "model": "gpt-6-luna",
+      "provider": "openai",
+      "provider_endpoint": "https://api.openai.com/v1/responses",
+      "cache_ttl": "12h",
+      "provisional_cache_batch_size": 5,
+      "transport": "responses_json_schema",
+      "service_tier": "default",
+      "timeout_seconds": 120
+    },
+    "W1:R2": {
+      "model": "gpt-6-luna",
+      "provider": "openai",
+      "transport": "responses_json_schema",
+      "provider_endpoint": "https://api.openai.com/v1/responses",
+      "reasoning_effort": "high",
+      "timeout_seconds": 300,
+      "cache_ttl": "30m",
+      "output_contract": "case-output-invariants.v1",
+      "case_cache_layout": "case-static-prefix.v1",
+      "service_tier": "fast"
+    },
+    "W1:R3": {
+      "model": "gpt-6-luna",
+      "provider": "openai",
+      "transport": "responses_json_schema",
+      "provider_endpoint": "https://api.openai.com/v1/responses",
+      "reasoning_effort": "medium",
+      "timeout_seconds": 300,
+      "cache_ttl": "30m",
+      "output_contract": "case-output-invariants.v1",
+      "case_cache_layout": "case-static-prefix.v1",
+      "service_tier": "default"
+    }
+  },
+  "at": "2026-12-15T13:18:05.021808+00:00",
+  "new_bundle": "e8587bd416a0b7f88492d7bfdd4ee85d7ce9748365be7ec2f3c034dc14cce7ae",
+  "models": {
+    "w12_model": "qwen3.8-flash",
+    "w12_effort": "medium",
+    "w12_timeout_seconds": 120,
+    "rounds": {
+      "W1:R1": {
+        "reasoning_effort": "high",
+        "model": "gpt-6-luna",
+        "provider": "openai",
+        "provider_endpoint": "https://api.openai.com/v1/responses",
+        "cache_ttl": "12h",
+        "provisional_cache_batch_size": 5,
+        "transport": "responses_json_schema",
+        "service_tier": "default",
+        "timeout_seconds": 120
+      },
+      "W2:R1": {
+        "model": "gpt-6-luna",
+        "reasoning_effort": "high",
+        "timeout_seconds": 180,
+        "provider": "openai",
+        "provider_endpoint": "https://api.openai.com/v1/responses",
+        "cache_ttl": "12h",
+        "transport": "responses_json_schema",
+        "service_tier": "fast"
+      },
+      "W2:R3": {
+        "reasoning_effort": "high",
+        "model": "gpt-6-luna",
+        "provider": "openai",
+        "transport": "responses_json_schema",
+        "provider_endpoint": "https://api.openai.com/v1/responses",
+        "timeout_seconds": 300,
+        "cache_ttl": "30m",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1",
+        "service_tier": "fast"
+      },
+      "W1:R2": {
+        "model": "gpt-6-luna",
+        "provider": "openai",
+        "transport": "responses_json_schema",
+        "provider_endpoint": "https://api.openai.com/v1/responses",
+        "reasoning_effort": "high",
+        "timeout_seconds": 300,
+        "cache_ttl": "30m",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1",
+        "service_tier": "fast"
+      },
+      "W1:R3": {
+        "model": "gpt-6-luna",
+        "provider": "openai",
+        "transport": "responses_json_schema",
+        "provider_endpoint": "https://api.openai.com/v1/responses",
+        "reasoning_effort": "medium",
+        "timeout_seconds": 300,
+        "cache_ttl": "30m",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1",
+        "service_tier": "default"
+      },
+      "W2:R2": {
+        "model": "gpt-6-luna",
+        "provider": "openai",
+        "transport": "responses_json_schema",
+        "provider_endpoint": "https://api.openai.com/v1/responses",
+        "reasoning_effort": "high",
+        "timeout_seconds": 300,
+        "cache_ttl": "30m",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1",
+        "service_tier": "fast"
+      }
+    },
+    "w1_r1_input_view": "provisional-md-v1",
+    "recall_fallback": {
+      "W1:R1": {
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "openrouter",
+        "provider_endpoint": "google-vertex/global",
+        "reasoning_effort": "high",
+        "timeout_seconds": 120,
+        "transport": "chat_completions_json_schema",
+        "cache_ttl": "1h",
+        "provisional_cache_batch_size": 5
+      },
+      "W2:R1": {
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "openrouter",
+        "provider_endpoint": "google-vertex/global",
+        "reasoning_effort": "high",
+        "timeout_seconds": 180,
+        "transport": "chat_completions_json_schema",
+        "cache_ttl": "1h",
+        "provisional_cache_batch_size": null
+      }
+    },
+    "case_fallback": {
+      "W2:R3": {
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "openrouter",
+        "provider_endpoint": "google-vertex/global",
+        "reasoning_effort": "high",
+        "transport": "chat_completions_json_schema",
+        "timeout_seconds": 300,
+        "cache_ttl": "1h",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1"
+      },
+      "W1:R2": {
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "openrouter",
+        "provider_endpoint": "google-vertex/global",
+        "reasoning_effort": "high",
+        "transport": "chat_completions_json_schema",
+        "timeout_seconds": 300,
+        "cache_ttl": "1h",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1"
+      },
+      "W1:R3": {
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "openrouter",
+        "provider_endpoint": "google-vertex/global",
+        "reasoning_effort": "high",
+        "transport": "chat_completions_json_schema",
+        "timeout_seconds": 300,
+        "cache_ttl": "1h",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1"
+      },
+      "W2:R2": {
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "openrouter",
+        "provider_endpoint": "google-vertex/global",
+        "reasoning_effort": "high",
+        "transport": "chat_completions_json_schema",
+        "timeout_seconds": 300,
+        "cache_ttl": "1h",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1"
+      }
+    },
+    "w1_r2_input_view": "w1-r2-fact-view-v1",
+    "w3_model": "gpt-6-luna",
+    "w3_effort": "max",
+    "codex_model": "gpt-6-luna",
+    "codex_effort": "max",
+    "codex_provider": null
+  },
+  "w4": {
+    "model": "gpt-6-luna",
+    "reasoning_effort": "xhigh",
+    "provider": "openai",
+    "provider_endpoint": "https://api.openai.com/v1/responses",
+    "transport": "responses_json_schema",
+    "service_tier": "fast",
+    "cache_ttl": "30m",
+    "timeout_seconds": 300
+  },
+  "only_three_w1_swaps": true,
+  "non_model_assets_unchanged": true,
+  "other_containers_unchanged": true,
+  "resources_unchanged": true,
+  "owner_compose_live_match": true,
+  "roles_status": {
+    "v2-api": {
+      "image": "sha256:43dcf580fa865a7a8c6e99004fff8d58ef14678587ede19d0c03f1892351cdbd",
+      "running": true,
+      "restart_count": 0
+    },
+    "v2-scheduler": {
+      "image": "sha256:3eb420ee464b862a18d349d75d11b8ffd5ecf8fa8fb4db7a833fe67ce53eaa05",
+      "running": true,
+      "restart_count": 0
+    }
+  }
+}
