@@ -4013,3 +4013,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-16 高保证金 SHORT 主仓降额。新 v3 保证金组冻结可配置的 2000 USD 触发门槛和 700 USD 上限，按原 WhatIf 对应股数比例估算后判定资金。同事务收缩主仓授权、预留、对冲计划及待发数量。保留原对冲硬上限、部分成交对账和订单时效。
 
 2026-12-17 O2 capacity: lower the Worker O2 resident allowance from 10 to 8 at user request. Existing capacity receipts, admission waiting, physical-exit accounting and same-thread reuse use the shared limit. Adjust boundary and queue-drain tests. No scheduling, retry or maintenance-content changes.
+
+2026-12-17 Fast Lane Massive newswire source allowlist: append access_newswire_massive, businesswire_massive, globenewswire_massive and prnewswire_massive to the existing four production sources. Use the same Scheduler image through the cooperative Release Owner cutover. Keep the twelve ticker gates, REALTIME/LIGHTWEIGHT scope and 25-second decision budget. Update the shadow deployment example and include the narrow release script. See docs/fast-lane-newswire-allowlist-20261217.md.
