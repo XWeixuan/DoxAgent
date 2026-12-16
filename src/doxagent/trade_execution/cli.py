@@ -73,6 +73,11 @@ def parser() -> Any:
     cmd.add_argument("--profile", required=True)
     cmd.add_argument("--max-concurrent-tickers", type=int, required=True)
     cmd.add_argument("--reason", required=True)
+    cmd = sub.add_parser("set-short-margin-limit")
+    cmd.add_argument("--profile", required=True)
+    cmd.add_argument("--threshold-usd", required=True)
+    cmd.add_argument("--cap-usd", required=True)
+    cmd.add_argument("--reason", required=True)
     cmd = sub.add_parser("set-main-limit")
     cmd.add_argument("--profile", required=True)
     cmd.add_argument("--amount", required=True)
@@ -280,6 +285,12 @@ def main() -> Any:
                 fee_kind=args.fee_kind,
                 execution_id=args.execution_id,
             )
+    elif args.command == "set-short-margin-limit":
+        from .capital import CapitalLedger
+        output = CapitalLedger(repo).set_short_margin_limit(
+            repo.profile(args.profile).expected_account_id, args.threshold_usd,
+            args.cap_usd, args.reason,
+        )
     elif args.command == "set-main-limit":
         from .capital import CapitalLedger
         output = CapitalLedger(repo).set_main_limit(

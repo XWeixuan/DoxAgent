@@ -245,9 +245,15 @@ class ExecutionRepository:
                 value["budget_ticker_limit"] = CapitalLedger.ticker_limit(db, value)
                 if profile.account_type == "MARGIN":
                     from .capital import get
-                    limit = get(db, "execution_account_limits", account, {}).get(
-                        "margin_main_limit_usd", "1500"
-                    )
+                    limits = get(db, "execution_account_limits", account, {})
+                    limit = limits.get("margin_main_limit_usd", "1500")
+                    if intent["trade"]["decision"] == "SHORT":
+                        threshold = decimal(limits.get("short_margin_threshold_usd", "2000"))
+                        cap = decimal(limits.get("short_margin_cap_usd", "700"))
+                        if min(threshold, cap) <= 0:
+                            raise ValueError("INVALID_SHORT_MARGIN_LIMIT")
+                        value.update(short_margin_threshold_usd=str(threshold),
+                                     short_margin_cap_usd=str(cap))
                     if decimal(limit) <= 0:
                         raise ValueError("INVALID_MAIN_LIMIT")
                     value.update(
@@ -584,9 +590,13 @@ class ExecutionRepository:
                     return None, str(exc)
                 if prepared is None:
                     return None, reason
-                return (
-                    self._prepare_attempt_in(db, current, prepared, broker_next_id, client_id), None
-                )
+                attempt = self._prepare_attempt_in(db, current, prepared, broker_next_id, client_id)
+                if role == "MAIN" and execution.get("short_margin_cap_usd") and (
+                    decimal(execution["plan"]["main_cap"]) > decimal(execution["short_margin_cap_usd"])
+                ):
+                    # Transient inputs only. Do not persist or send the context.
+                    attempt["_short_context"] = (execution, filled_qty, spent)
+                return attempt, None
 
             if not execution.get("budget_usd"):
                 slot_equity = decimal(cycle["equity"]) / CapitalLedger.ticker_limit(db, execution)
@@ -977,13 +987,54 @@ class ExecutionRepository:
     def event(self, account: str, kind: str, payload: dict[str, Any]) -> None:
         # Off-loop broker callbacks retain the durable write window.
         with self.journal.transaction(hot=True) as db:
-            db.execute(
-                "INSERT INTO te_events(account,kind,payload,created_at) VALUES(?,?,?,?)",
-                (account, kind, encode(payload), self.journal.clock().isoformat()),
-            )
-
+            self._event_in(db, account, kind, payload)
         if wake := getattr(self, "wake_events", None):
             wake()
+
+    def _event_in(self, db, account, kind, payload):
+        db.execute(
+            "INSERT INTO te_events(account,kind,payload,created_at) VALUES(?,?,?,?)",
+            (account, kind, encode(payload), self.journal.clock().isoformat()),
+        )
+
+    def apply_short_margin(self, attempt, context, updates, decision):
+        """Commit the reduced grant and order together with the existing decision."""
+        original, filled, used = context
+        denied = bool(decision.get("reason"))
+        with self.transaction() as db:
+            row = db.execute(
+                "SELECT a.payload,j.payload,e.payload FROM te_attempts a "
+                "JOIN te_jobs j ON j.id=a.job_id JOIN te_executions e ON e.id=j.execution_id "
+                "WHERE a.id=? AND a.state='PREPARED' AND j.state NOT IN ('DONE','FAILED')",
+                (attempt["id"],),
+            ).fetchone()
+            if not row:
+                return None
+            current, job, execution = map(json.loads, row)
+            if (current["quantity"] != attempt["quantity"]
+                    or execution["plan"]["main_cap"] != original["plan"]["main_cap"]):
+                return None
+            if denied:
+                current["state"] = "NOT_SENT"
+                job["reserved_open_usd"] = "0"
+                updates["plan"]["main_quantity"] = filled
+                updates["plan"].pop("hedge_quantity", None)
+            else:
+                current["quantity"] = decision["proposed_quantity"]
+            if not denied or filled:
+                execution.update(updates)
+                job["grant_usd"] = updates["plan"]["main_cap"]
+                if not denied:
+                    job["reserved_open_usd"] = str(decimal(job["grant_usd"]) - used)
+                db.execute("UPDATE te_executions SET payload=? WHERE id=?",
+                           (encode(execution), execution["id"]))
+            groups.save_job(db, job)
+            db.execute("UPDATE te_attempts SET state=?,payload=? WHERE id=?",
+                       (current["state"], encode(current), current["id"]))
+            self._event_in(db, current["account"], "margin_decision", decision)
+        if wake := getattr(self, "wake_events", None):
+            wake()
+        return current
 
     def apply_order(self, account: str, event: dict[str, Any]) -> bool | None:
         with self.transaction() as db:

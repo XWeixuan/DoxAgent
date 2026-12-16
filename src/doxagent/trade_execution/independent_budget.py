@@ -44,8 +44,9 @@ def increment(main, ratio, cap, price, spent=ZERO):
     raise AllocationError("HEDGE_UNREPRESENTABLE_AFTER_PARTIAL")
 
 
-def pair(main_cap, hedge_cap, ratio, main_price, hedge_price):
-    for qty in range(int(main_cap // main_price), 0, -1):
+def pair(main_cap, hedge_cap, ratio, main_price, hedge_price, *, maximum=None):
+    start = int(main_cap // main_price)
+    for qty in range(start if maximum is None else min(start, maximum), 0, -1):
         try:
             hedge = increment(qty * main_price, ratio, hedge_cap, hedge_price)
         except AllocationError:
@@ -99,6 +100,46 @@ def capacity(ledger, db, execution, equity):
     return max(ZERO, min(limit, equity - locked - fee))
 
 
+def fee_reserve(limit, hard, ratio, has_hedge):
+    nominal = limit + (min(ratio * limit, hard) if has_hedge else ZERO)
+    return max(D(2 if has_hedge else 1), nominal * D(".001"))
+
+
+def downsize_short(attempt, execution, filled, used, minimum):
+    """Reprice only quantities, using this reservation's inputs, never another quote."""
+    cap = decimal(execution["short_margin_cap_usd"])
+    price = decimal(attempt["sizing_price"])
+    ratio = decimal(execution["trading_config"]["hedge_ratio"])
+    hard = decimal(execution["hedge_hard_cap_usd"])
+    reference = execution["plan"].get("hedge_price")
+    hedge = min(hard, (ratio + D(".10")) * cap) if reference else ZERO
+    fee = fee_reserve(cap, hard, ratio, bool(reference))
+    qty = min(attempt["quantity"], int(max(ZERO, cap - used) // price))
+    plan = dict(main_cap=str(cap), main_quantity=filled + qty)
+    reason = None
+    if not qty:
+        reason = "PORTFOLIO_CAPACITY_EXHAUSTED" if filled else "BELOW_ONE_SHARE"
+    if reference:
+        plan["hedge_price"] = reference
+        try:
+            if filled:
+                plan["hedge_quantity"] = increment(used + qty * price, ratio, hedge, decimal(reference))
+            elif qty:
+                plan.update(pair(cap, hedge, ratio, price, decimal(reference), maximum=qty))
+                qty = plan["main_quantity"]
+        except AllocationError as exc:
+            # A historical planning price is not an admission veto on a partial retry.
+            if not filled:
+                reason = str(exc)
+    if not filled and not reason and qty * price < cap * minimum:
+        reason = "PORTFOLIO_CAPACITY_EXHAUSTED"
+    grant = cap + fee
+    updates = dict(plan=plan, fee_reserve_usd=str(fee), grant_budget_usd=str(grant),
+                   budget_usd=str(max(cap, used) + fee), hedge_grant_usd=str(hedge),
+                   nominal_budget_usd=str(cap + hedge))
+    return updates, qty, reason
+
+
 def prepare(repo, db, execution, job, data, cycle):
     from . import groups
     from .capital import CapitalLedger
@@ -108,10 +149,7 @@ def prepare(repo, db, execution, job, data, cycle):
     if not execution.get("budget_usd"):
         limit = decimal(execution["main_limit_usd"])
         hard = decimal(execution["hedge_hard_cap_usd"])
-        fee = max(
-            D(2 if has_hedge else 1),
-            (limit + (min(ratio * limit, hard) if has_hedge else ZERO)) * D(".001"),
-        )
+        fee = fee_reserve(limit, hard, ratio, has_hedge)
         execution["fee_reserve_usd"] = str(fee)
         main_cap = capacity(CapitalLedger(repo), db, execution, decimal(cycle["equity"]))
         hc = (
@@ -141,6 +179,8 @@ def prepare(repo, db, execution, job, data, cycle):
             * repo.profile(execution["profile_revision"]).strategy.min_entry_notional_ratio
         ):
             raise AllocationError("PORTFOLIO_CAPACITY_EXHAUSTED")
+        if has_hedge and execution.get("short_margin_cap_usd"):
+            plan["hedge_price"] = data["hedge_plan"]["sizing_price"]
         execution.update(
             plan=plan,
             budget_usd=str(main_cap + fee),

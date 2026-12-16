@@ -52,6 +52,10 @@ def gross_exposure(snapshot: dict[str, Any]) -> tuple[Decimal, dict[str, Decimal
 def margin_after(
     funds: dict[str, Decimal], what_if: dict[str, Any], equity: Decimal
 ) -> tuple[Decimal, Decimal]:
+    return funds_after(funds, validated_margin_change(what_if), equity)
+
+
+def validated_margin_change(what_if: dict[str, Any]) -> Decimal:
     if what_if.get("status") != "VALIDATED":
         raise ValueError("MARGIN_CHECK_UNAVAILABLE")
     rows = what_if.get("rows") or []
@@ -66,9 +70,19 @@ def margin_after(
         and any(word in message for word in ("below", "less than", "must exceed"))
     ):
         raise ValueError("INSUFFICIENT_MARGIN")
-    if row.get("reject_reason"):
+    if row.get("reject_reason") or str(row.get("status")).lower() == "rejected":
         raise ValueError("MARGIN_CHECK_UNAVAILABLE")
-    change = decimal(row["initial_margin_change"])
+    from decimal import InvalidOperation
+    try:
+        change = decimal(row.get("initial_margin_change"))
+    except (InvalidOperation, ValueError) as exc:
+        raise ValueError("MARGIN_CHECK_UNAVAILABLE") from exc
+    if abs(change) == Decimal("1.7976931348623157E308"):
+        raise ValueError("MARGIN_CHECK_UNAVAILABLE")
+    return change
+
+
+def funds_after(funds, change, equity):
     after = funds["AvailableFunds"] - change
     look_ahead = funds["LookAheadAvailableFunds"] - change
     if min(after, look_ahead) < equity * Decimal("0.20"):

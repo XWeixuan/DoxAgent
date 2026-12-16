@@ -63,6 +63,19 @@ class CapitalLedger:
             put(db, "execution_account_limits", account, value)
         return value
 
+    def set_short_margin_limit(self, account, threshold, cap, reason, *, actor="local-admin"):
+        threshold, cap = decimal(threshold), decimal(cap)
+        if min(threshold, cap) <= 0 or not reason.strip():
+            raise ValueError("positive margin threshold, cap and reason required")
+        with self.repo.transaction() as db:
+            value = get(db, "execution_account_limits", account, {})
+            value.update(
+                short_margin_threshold_usd=str(threshold), short_margin_cap_usd=str(cap),
+                reason=reason, actor=actor, changed_at=self.repo.journal.clock().isoformat(),
+            )
+            put(db, "execution_account_limits", account, value)
+        return value
+
     def set_ticker_limit(self, account, limit, reason, *, actor="local-admin"):
         if type(limit) is not int or limit < 1 or not reason.strip():
             raise ValueError("positive integer ticker limit and reason required")

@@ -18,7 +18,7 @@ from . import groups
 from .data_session import MarketDataUnavailable
 from .ibkr_session import IbkrSession
 from .ownership import PositionReconcilePending
-from .portfolio import account_funds, margin_after
+from .portfolio import account_funds, funds_after, validated_margin_change
 from .recovery import (
     ENTRY_ABANDONED,
     ENTRY_FAILURE_LIMIT,
@@ -1114,6 +1114,9 @@ class Executor:
                         repo, job, execution, broker, strategy, attempt, entry
                     )
                     return
+                context = attempt.pop("_short_context", None)
+                reduction = None
+                decision = {"attempt_id": attempt["id"]}
                 try:
                     funds = account_funds(sync)
                     preview = await asyncio.to_thread(
@@ -1126,17 +1129,36 @@ class Executor:
                         order_type=kind,
                         session=session,
                     )
-                    after, look_ahead = margin_after(funds, preview, decimal(cycle["equity"]))
-                    repo.event(
-                        job["account"],
-                        "margin_decision",
-                        {
-                            "attempt_id": attempt["id"],
-                            "what_if": preview,
-                            "available_after": str(after),
-                            "look_ahead_after": str(look_ahead),
-                        },
-                    )
+                    change = validated_margin_change(preview)
+                    decision["what_if"] = preview
+                    if context and change > decimal(context[0]["short_margin_threshold_usd"]):
+                        from .independent_budget import downsize_short
+
+                        reduction, quantity, reason = downsize_short(
+                            attempt, *context, strategy.min_entry_notional_ratio
+                        )
+                        decision.update(
+                            original_quantity=attempt["quantity"],
+                            proposed_quantity=0 if reason else quantity,
+                            original_cap=context[0]["plan"]["main_cap"],
+                            reduced_cap=reduction["plan"]["main_cap"],
+                        )
+                        if reason:
+                            decision["reason"] = reason
+                        else:
+                            if quantity != attempt["quantity"]:
+                                change = change * quantity / attempt["quantity"]
+                            decision.update(margin_used=str(change),
+                                            estimated=quantity != attempt["quantity"])
+                    if not decision.get("reason"):
+                        try:
+                            after, look_ahead = funds_after(funds, change, decimal(cycle["equity"]))
+                        except ValueError as exc:
+                            if not reduction or str(exc) != "INSUFFICIENT_MARGIN":
+                                raise
+                            decision["reason"] = str(exc)
+                        else:
+                            decision.update(available_after=str(after), look_ahead_after=str(look_ahead))
                 except Exception as exc:
                     repo.void_prepared_attempt(attempt)
                     detail = str(exc).lower()
@@ -1174,6 +1196,17 @@ class Executor:
                             error=reason,
                         )
                     return
+                if reduction:
+                    updated = repo.apply_short_margin(attempt, context, reduction, decision)
+                    if updated is None:
+                        repo.void_prepared_attempt(attempt, if_prepared=True)
+                        return
+                    if decision.get("reason"):
+                        repo.finish(job, decision["reason"])
+                        return
+                    attempt = updated
+                else:
+                    repo.event(job["account"], "margin_decision", decision)
                 submitted = await self._submit_prepared(
                     repo, job, execution, broker, strategy, attempt, entry
                 )
@@ -1210,9 +1243,10 @@ class Executor:
                 for s in ("BUY", "SELL")
             )
         if current["state"] in {"DONE", "FAILED"} or invalid_quote:
-            repo.void_prepared_attempt(attempt, if_prepared=True)
-            if current["state"] not in {"DONE", "FAILED"}:
-                repo.update_job(current, state="READY", delay=0, error="FRESH_QUOTE_REQUIRED")
+            if repo.void_prepared_attempt(attempt, if_prepared=True):
+                current = repo.require("jobs", job["id"])
+                if current["state"] not in {"DONE", "FAILED"}:
+                    repo.update_job(current, state="READY", delay=0, error="FRESH_QUOTE_REQUIRED")
             return False
         if entry:
             current = repo.require("jobs", job["id"])
