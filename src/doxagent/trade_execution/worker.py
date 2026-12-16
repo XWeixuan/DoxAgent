@@ -272,6 +272,7 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
     # without enabling ibapi's request/tick logs or changing configured handlers.
     logging.basicConfig()
     logging.getLogger("doxagent.trade_execution.data_session").setLevel(logging.INFO)
+    logging.getLogger("doxagent.trade_execution.ibkr_session").setLevel(logging.INFO)
     from doxagent.exit_strategy.runner import ExitRunner
 
     from .acceptance import tick_suites
