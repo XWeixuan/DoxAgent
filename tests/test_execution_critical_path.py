@@ -120,7 +120,7 @@ def test_funds_maintenance_refreshes_without_full_history():
     session.resident_account=True
     session.connect()
     session.account_stream_valid=True
-    session.account_checked=time.monotonic()-166
+    session.account_checked=time.monotonic()-186
     session.account_values={"AccountReady":"true"}
     request=session.app.reqAccountUpdates
     def account_request(subscribe, account):
@@ -189,3 +189,13 @@ def test_fee_failure_rolls_back_fee_and_replay_can_refresh(tmp_path,monkeypatch)
     monkeypatch.setattr(books,"refresh_books",old)
     assert repo.apply_fee(j["account"],fee)
     assert not repo.apply_fee(j["account"],fee)
+
+
+def test_normal_native_three_minute_interval_does_not_resubscribe():
+    session,calls,_=snapshot_session()
+    session.resident_account=True
+    session.connect()
+    session.account_stream_valid=True
+    session.account_checked=time.monotonic()-181
+    session.refresh_account()
+    assert calls==["connect"]

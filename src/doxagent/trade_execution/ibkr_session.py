@@ -548,7 +548,7 @@ class IbkrSession:
         with self.sync_lock:
             if not self.healthy or not self.resident_account or not self.account_stream_valid:
                 return
-            if time.monotonic() - self.account_checked < 165:
+            if time.monotonic() - self.account_checked < 185:
                 return
             with self.account_lock:
                 self.account_loading = {}
