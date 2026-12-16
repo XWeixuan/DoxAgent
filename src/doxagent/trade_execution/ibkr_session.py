@@ -7,6 +7,7 @@ No order methods are registered with Data MCP or any model tool registry.
 from __future__ import annotations
 
 import threading
+import logging
 import time
 from datetime import UTC, datetime
 from typing import Any
@@ -70,6 +71,12 @@ class IbkrSession:
         self.open_event = threading.Event()
         self.completed_event = threading.Event()
         self.completed_pending = False
+        self.resident_account = False
+        self.account_lock = threading.RLock()
+        self.account_checked = 0.0
+        self.account_time = None
+        self.account_loading = None
+        self.account_stream_valid = False
         self.last_sync = 0.0
         self.want_settled_cash = profile.account_type == "CASH"
         self.cash_checked_at = 0.0
@@ -135,6 +142,8 @@ class IbkrSession:
 
     def close(self) -> Any:
         self.healthy = False
+        self.account_stream_valid = False
+        self.account_loading = None
         if self.app:
             self.app.disconnect()
         if self.thread and self.thread is not threading.current_thread():
@@ -428,6 +437,7 @@ class IbkrSession:
                 )
             stages[stage] = round(time.monotonic() - before, 3)
 
+        self.account_stream_valid = False
         self.open_event.clear()
         self.position_event.clear()
         self.app.reqOpenOrders()
@@ -448,18 +458,29 @@ class IbkrSession:
                     f"generation={self.connection_generation}"
                 ) from exc
             stages["executions"] = round(time.monotonic() - before, 3)
-            self.positions = {}
+            with self.account_lock:
+                self.positions = {}
+            if self.resident_account:
+                self.app.cancelPositions()
             self.app.reqPositions()
             wait_end(self.position_event, "positions", "BROKER_POSITION_SYNC_INCOMPLETE")
-            self.app.cancelPositions()
+            if not self.resident_account:
+                self.app.cancelPositions()
             self.account_event.clear()
-            self.account_values = {}
-            self.portfolio = {}
+            with self.account_lock:
+                self.account_values = {}
+                self.portfolio = {}
+            if self.resident_account:
+                self.app.reqAccountUpdates(False, self.profile.expected_account_id)
             self.app.reqAccountUpdates(True, self.profile.expected_account_id)
             try:
                 wait_end(self.account_event, "account", "BROKER_ACCOUNT_SYNC_INCOMPLETE")
             finally:
-                self.app.reqAccountUpdates(False, self.profile.expected_account_id)
+                if not self.resident_account:
+                    self.app.reqAccountUpdates(False, self.profile.expected_account_id)
+            self.account_checked = time.monotonic()
+            logging.getLogger(__name__).info("account_snapshot_ready generation=%s resident=%s", self.connection_generation, self.resident_account)
+            self.account_stream_valid = self.resident_account and self.healthy and str(self.account_values.get("AccountReady","")).lower() in {"true","1"}
             if self.want_settled_cash:
                 if time.monotonic() - self.cash_checked_at >= 10:
                     try:
@@ -511,6 +532,36 @@ class IbkrSession:
             }
         finally:
             self.requests.pop(request, None)
+
+    def resident_snapshot(self):
+        with self.account_lock:
+            if (not self.resident_account or not self.healthy or not self.account_stream_valid
+                    or time.monotonic() - self.account_checked >= 195):
+                return None
+            return dict(positions=dict(self.positions),
+                        account_values={k: dict(v) if isinstance(v, dict) else v for k,v in self.account_values.items()},
+                        portfolio=[dict(v) for v in self.portfolio.values()],
+                        connection_generation=self.connection_generation)
+
+    def refresh_account(self):
+        """Refresh funds on the existing maintenance lane, without order history."""
+        with self.sync_lock:
+            if not self.healthy or not self.resident_account or not self.account_stream_valid:
+                return
+            if time.monotonic() - self.account_checked < 165:
+                return
+            with self.account_lock:
+                self.account_loading = {}
+            self.account_event.clear()
+            self.app.reqAccountUpdates(False, self.profile.expected_account_id)
+            self.app.reqAccountUpdates(True, self.profile.expected_account_id)
+            if not self.account_event.wait(self.profile.strategy.request_timeout_seconds):
+                self.close()
+                raise TimeoutError("BROKER_ACCOUNT_SYNC_INCOMPLETE")
+            with self.account_lock:
+                self.account_checked = time.monotonic()
+                self.account_stream_valid = self.healthy and str(self.account_values.get("AccountReady","")).lower() in {"true","1"}
+            logging.getLogger(__name__).info("account_funds_refreshed generation=%s age=0", self.connection_generation)
 
     def settled_cash(self):
         self.connect()
@@ -658,6 +709,9 @@ class IbkrSession:
                 session.accounts_ready.set()
 
             def connectionClosed(self) -> Any:
+                if session.app is not self:
+                    return
+                session.account_stream_valid = False
                 session.healthy = False
                 session._emit(
                     "connection",
@@ -676,6 +730,8 @@ class IbkrSession:
                 errorString: Any,
                 advancedOrderRejectJson: Any = "",
             ) -> Any:
+                if session.app is not self:
+                    return
                 value = {
                     "request_id": reqId,
                     "code": errorCode,
@@ -685,6 +741,8 @@ class IbkrSession:
                 }
                 session.errors.append(value)
                 del session.errors[:-100]
+                if errorCode in {1100, 1101, 1102, 1300, 504, 326, 2100, 2101}:
+                    session.account_stream_valid = False
                 if errorCode in {1100, 1300, 504, 326}:
                     session.healthy = False
                     session.connection_failures += 1
@@ -802,6 +860,8 @@ class IbkrSession:
                     request["event"].set()
 
             def openOrder(self, orderId: Any, contract: Any, order: Any, orderState: Any) -> Any:
+                if session.app is not self:
+                    return
                 if order.whatIf and orderId in session.requests:
                     session.requests[orderId]["rows"].append(
                         {
@@ -846,6 +906,8 @@ class IbkrSession:
                 whyHeld: Any,
                 mktCapPrice: Any,
             ) -> Any:
+                if session.app is not self:
+                    return
                 value = {
                     "order_id": orderId,
                     "client_id": clientId,
@@ -867,6 +929,8 @@ class IbkrSession:
                 session.completed_event.set()
 
             def execDetails(self, reqId: Any, contract: Any, execution: Any) -> Any:
+                if session.app is not self:
+                    return
                 if execution.acctNumber != session.profile.expected_account_id:
                     return
                 session._emit(
@@ -892,6 +956,8 @@ class IbkrSession:
                     session.requests[reqId]["event"].set()
 
             def commissionAndFeesReport(self, report: Any) -> Any:
+                if session.app is not self:
+                    return
                 session._emit(
                     "fees",
                     {
@@ -926,15 +992,18 @@ class IbkrSession:
             ) -> Any:
                 if accountName != session.profile.expected_account_id:
                     return
+                values = session.account_loading if session.account_loading is not None else session.account_values
                 if str(key).lower() == "accountready":
-                    session.account_values["AccountReady"] = value
+                    values["AccountReady"] = value
+                    if str(value).lower() not in {"true", "1"}:
+                        session.account_stream_valid = False
                 elif key in {
                     "NetLiquidation",
                     "AvailableFunds",
                     "LookAheadAvailableFunds",
                     "SettledCash",
                 }:
-                    session.account_values[key] = {"value": value, "currency": currency}
+                    values[key] = {"value": value, "currency": currency}
 
             def updatePortfolio(
                 self,
@@ -959,8 +1028,27 @@ class IbkrSession:
                     "market_price": str(marketPrice),
                 }
 
+            def updateAccountTime(self, timeStamp):
+                if timeStamp != session.account_time and session.account_stream_valid:
+                    session.account_checked = time.monotonic()
+                if timeStamp != session.account_time:
+                    logging.getLogger(__name__).info("account_time_update generation=%s timestamp=%s", session.connection_generation, timeStamp)
+                session.account_time = timeStamp
+
             def accountDownloadEnd(self, accountName: Any) -> Any:
                 if accountName == session.profile.expected_account_id:
+                    if session.account_loading is not None:
+                        session.account_values = session.account_loading
+                        session.account_loading = None
+                        session.account_stream_valid = session.healthy and str(session.account_values.get("AccountReady","")).lower() in {"true","1"}
                     session.account_event.set()
 
+        def guarded(method):
+            def callback(app, *args):
+                with session.account_lock:
+                    if session.app is app:
+                        return method(app, *args)
+            return callback
+        for name in ("position", "positionEnd", "updateAccountValue", "updatePortfolio", "accountDownloadEnd", "updateAccountTime"):
+            setattr(App, name, guarded(getattr(App, name)))
         return App()

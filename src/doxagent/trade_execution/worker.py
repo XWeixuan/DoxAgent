@@ -313,6 +313,25 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
     async def order_connections():
         await asyncio.to_thread(maintain_connections, executor)
         await recover_idle_accounts(executor)
+        for broker in list(executor.brokers.values()):
+            if not getattr(broker, "resident_account", False) or not broker.healthy:
+                continue
+            account = broker.profile.expected_account_id
+            if executor.recovery.state(account):
+                continue
+            try:
+                base = executor.entry_bases.get(id(broker))
+                if (not base or base[0].get("connection_generation") != broker.connection_generation
+                        or not broker.account_stream_valid):
+                    await executor._sync(broker, account, force=True)
+                    if not broker.account_stream_valid:
+                        raise ConnectionError("BROKER_ACCOUNT_NOT_READY")
+                else:
+                    await asyncio.to_thread(broker.refresh_account)
+            except Exception as exc:
+                if transient(exc):
+                    executor.recovery.fail(account, exc)
+                raise
 
     async def connections():
         # Both operations belong to the existing single-flight lane. A slow writer

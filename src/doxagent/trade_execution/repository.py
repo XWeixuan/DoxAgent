@@ -230,10 +230,8 @@ class ExecutionRepository:
                     or previous["intent"]["trade"]["decision"] != intent["trade"]["decision"]
                 ):
                     raise ValueError("immutable execution identity conflict")
-            db.execute(
-                "INSERT OR IGNORE INTO te_executions VALUES(?,?,?,?)",
-                (identity, account, intent["ticker"], encode(value)),
-            )
+            if old:
+                return {"intent_id": identity, "status": "EXECUTION_ACCEPTED"}
             if not old:
                 value["single_ticker_group"] = True
                 blocker = groups.ticker_blocker(db, value)
@@ -261,7 +259,7 @@ class ExecutionRepository:
                         hedge_hard_cap_usd=str(decimal(limit) * Decimal("1.5")),
                     )
                 db.execute(
-                    "UPDATE te_executions SET payload=? WHERE id=?", (encode(value), identity)
+                    "INSERT INTO te_executions VALUES(?,?,?,?)", (identity, account, intent["ticker"], encode(value))
                 )
                 for leg in value.get("legs", []):
                     self._put_job(
@@ -422,6 +420,42 @@ class ExecutionRepository:
         profile_revision: str | None = None,
     ) -> dict[str, Any] | None:
         # A cycle captures our realized capital, never personal broker equity.
+        with self.transaction(write=False) as db:
+            row = None if profile_revision else db.execute(
+                "SELECT payload FROM te_profiles WHERE account=? AND environment=? ORDER BY "
+                "rowid DESC LIMIT 1",
+                (account, environment),
+            ).fetchone()
+            if profile_revision:
+                row = db.execute(
+                    "SELECT payload FROM te_profiles WHERE revision=?", (profile_revision,)
+                ).fetchone()
+            profile = historical_profile(json.loads(row[0]))
+            ledger = CapitalLedger(self)
+            wallet = ledger.book(account, db=db)
+            equity = (
+                wallet["equity"]
+                if profile.account_type == "MARGIN"
+                else ledger.equity(account, profile.account_type, db=db)
+            )
+            row = db.execute(
+                "SELECT payload FROM te_account_cycles WHERE account=? AND environment=? AND "
+                "cycle_id=? AND status='ACTIVE'",
+                (account, environment, cycle_id),
+            ).fetchone()
+            if row:
+                value = json.loads(row[0])
+                # Explicit allocation changes take effect for subsequent grants.
+                principal = wallet["principal"]
+                if profile.account_type == "MARGIN" or "principal" not in value:
+                    value["equity"] = str(equity)
+                else:
+                    value["equity"] = str(
+                        decimal(value["equity"]) + principal - decimal(value["principal"])
+                    )
+                value["principal"] = str(principal)
+                if value == json.loads(row[0]):
+                    return value
         with self.transaction() as db:
             row = None if profile_revision else db.execute(
                 "SELECT payload FROM te_profiles WHERE account=? AND environment=? ORDER BY "
@@ -504,7 +538,7 @@ class ExecutionRepository:
             )
             return value
 
-    def reserve_attempt(self, job, data, cycle, broker_next_id, client_id, snapshot_at):
+    def reserve_attempt(self, job, data, cycle, broker_next_id, client_id, snapshot_at, *, allocate_preview=False):
         from .planning import hedge_quantity, integer_pair, ratio_bounds
 
         with self.transaction() as db:
@@ -546,15 +580,10 @@ class ExecutionRepository:
             ) and groups.ticker_blocker(db, execution):
                 return None, "TICKER_ACTIVE_GROUP"
             sizing = decimal(data["sizing_price"])
-            fills = [
-                f
-                for f in self._effective_fills(db, job["account"])
-                if f["attempt_id"]
-                in {
-                    r[0]
-                    for r in db.execute("SELECT id FROM te_attempts WHERE job_id=?", (job["id"],))
-                }
-            ]
+            attempt_ids = {r[0] for r in db.execute(
+                "SELECT id FROM te_attempts WHERE job_id=?", (job["id"],))}
+            account_fills = self._effective_fills(db, job["account"])
+            fills = [f for f in account_fills if f["attempt_id"] in attempt_ids]
             spent = sum((decimal(f["quantity"]) * decimal(f["price"]) for f in fills), Decimal(0))
             filled_qty = sum(int(decimal(f["quantity"])) for f in fills)
             policy_version = execution.get("allocation_policy_version", 1)
@@ -584,13 +613,16 @@ class ExecutionRepository:
             if policy_version == 3:
                 from .independent_budget import prepare
                 try:
-                    prepared, reason = prepare(self, db, execution, current, data, cycle)
+                    prepared, reason = prepare(self, db, execution, current, data, cycle, fills=account_fills, profile=profile)
                 except ValueError as exc:
                     save_diagnostic(str(exc))
                     return None, str(exc)
                 if prepared is None:
                     return None, reason
-                attempt = self._prepare_attempt_in(db, current, prepared, broker_next_id, client_id)
+                preview_id = self._allocate_order_id_in(db, job["account"], client_id, broker_next_id) if allocate_preview else None
+                attempt = self._prepare_attempt_in(db, current, prepared, preview_id + 1 if preview_id is not None else broker_next_id, client_id)
+                if preview_id is not None:
+                    attempt["_preview_id"] = preview_id
                 if role == "MAIN" and execution.get("short_margin_cap_usd") and (
                     decimal(execution["plan"]["main_cap"]) > decimal(execution["short_margin_cap_usd"])
                 ):
@@ -1036,8 +1068,28 @@ class ExecutionRepository:
             wake()
         return current
 
-    def apply_order(self, account: str, event: dict[str, Any]) -> bool | None:
-        with self.transaction() as db:
+    @staticmethod
+    def _merge_order(value, event):
+        status = event.get("status", "")
+        old = value.get("broker_status")
+        # Late Submitted must not reopen a broker terminal order.
+        if old not in TERMINAL_ORDERS or status in TERMINAL_ORDERS:
+            value["broker_status"] = status
+        if "filled" in event and (old not in TERMINAL_ORDERS or status in TERMINAL_ORDERS):
+            value["broker_filled"] = str(decimal(event["filled"]))
+        value["perm_id"] = event.get("perm_id") or value.get("perm_id")
+        value["broker_seen"] = True
+        if event.get("error"):
+            value["broker_error"] = event["error"]
+        if status == "Rejected" or (status == "Inactive" and event.get("error")):
+            value["rejection"] = value.get("rejection") or {
+                "status": status,
+                "error": event.get("error") or value.get("broker_error"),
+            }
+        return value
+
+    def apply_order(self, account, event):
+        with self.transaction(write=False) as db:
             row = db.execute(
                 "SELECT payload FROM te_attempts WHERE account=? AND "
                 "((client_id=? AND order_id=?) OR order_ref=?)",
@@ -1051,27 +1103,42 @@ class ExecutionRepository:
             if not row:
                 return
             value = json.loads(row[0])
-            previous = value.copy()
-            status = event.get("status", "")
-            old = value.get("broker_status")
-            # Late Submitted must not reopen a broker terminal order.
-            if old not in TERMINAL_ORDERS or status in TERMINAL_ORDERS:
-                value["broker_status"] = status
-            if "filled" in event and (old not in TERMINAL_ORDERS or status in TERMINAL_ORDERS):
-                value["broker_filled"] = str(decimal(event["filled"]))
-            value["perm_id"] = event.get("perm_id") or value.get("perm_id")
-            value["broker_seen"] = True
-            if event.get("error"):
-                value["broker_error"] = event["error"]
-            if status == "Rejected" or (status == "Inactive" and event.get("error")):
-                value["rejection"] = value.get("rejection") or {
-                    "status": status,
-                    "error": event.get("error") or value.get("broker_error"),
-                }
+            if self._merge_order(value.copy(), event) == value:
+                return False
+        with self.transaction() as db:
+            row = db.execute(
+                "SELECT payload FROM te_attempts WHERE account=? AND "
+                "((client_id=? AND order_id=?) OR order_ref=?)",
+                (
+                    account,
+                    event.get("client_id", -1),
+                    event.get("order_id", -1),
+                    event.get("order_ref", ""),
+                ),
+            ).fetchone()
+            if not row:
+                return
+            previous = json.loads(row[0])
+            value = self._merge_order(previous.copy(), event)
             if value == previous:
                 return False
             db.execute("UPDATE te_attempts SET payload=? WHERE id=?", (encode(value), value["id"]))
             return True
+
+    def apply_fee(self, account, value, *, refresh_unchanged=False):
+        from doxagent.exit_strategy.repository import refresh_books
+        key = account + ":" + value["exec_id"]
+        with self.transaction(write=False) as db:
+            row = db.execute("SELECT payload FROM runtime_values WHERE namespace='execution_fees' AND key=?", (key,)).fetchone()
+            if row and json.loads(row[0]) == value and not refresh_unchanged:
+                return False
+        with self.transaction() as db:
+            changed = db.execute("INSERT INTO runtime_values VALUES('execution_fees',?,?) ON CONFLICT(namespace,key) DO UPDATE SET payload=excluded.payload WHERE runtime_values.payload IS NOT excluded.payload", (key, encode(value))).rowcount
+            if changed or refresh_unchanged:
+                row = db.execute("SELECT con_id FROM te_fills WHERE account=? AND exec_id=?", (account,value["exec_id"])).fetchone()
+                if row:
+                    refresh_books(db, account, row[0], self.journal.clock)
+            return bool(changed)
 
     def apply_error(self, account: str, event: dict[str, Any]) -> None:
         with self.transaction() as db:
@@ -1573,21 +1640,25 @@ class ExecutionRepository:
         return 0
 
 
-    def allocate_order_id(self, account: Any, client_id: Any, suggested: Any) -> Any:
-        key = f"{account}:{client_id}"
+    def allocate_order_id(self, account, client_id, suggested):
         with self.transaction() as db:
-            row = db.execute(
-                "SELECT payload FROM runtime_values WHERE namespace='execution_ids' AND key=?",
-                (key,),
-            ).fetchone()
-            order_id = max(suggested, int(json.loads(row[0])) + 1 if row else suggested)
-            maximum = db.execute(
-                "SELECT MAX(order_id) FROM te_attempts WHERE account=? AND client_id=?",
-                (account, client_id),
-            ).fetchone()[0]
-            order_id = max(order_id, (maximum or 0) + 1)
-            db.execute(
-                "INSERT OR REPLACE INTO runtime_values VALUES('execution_ids',?,?)",
-                (key, encode(order_id)),
-            )
+            return self._allocate_order_id_in(db, account, client_id, suggested)
+
+    @staticmethod
+    def _allocate_order_id_in(db, account, client_id, suggested):
+        key = f"{account}:{client_id}"
+        row = db.execute(
+            "SELECT payload FROM runtime_values WHERE namespace='execution_ids' AND key=?",
+            (key,),
+        ).fetchone()
+        order_id = max(suggested, int(json.loads(row[0])) + 1 if row else suggested)
+        maximum = db.execute(
+            "SELECT MAX(order_id) FROM te_attempts WHERE account=? AND client_id=?",
+            (account, client_id),
+        ).fetchone()[0]
+        order_id = max(order_id, (maximum or 0) + 1)
+        db.execute(
+            "INSERT OR REPLACE INTO runtime_values VALUES('execution_ids',?,?)",
+            (key, encode(order_id)),
+        )
         return order_id

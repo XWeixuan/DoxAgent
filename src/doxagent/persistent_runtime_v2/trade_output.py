@@ -233,16 +233,23 @@ class TradeOutputService:
             ).fetchone()
             if old:
                 return str(json.loads(old[0])["status"])
+            if market:
+                market.calendar = market.calendar.for_transaction(db)
             prepared_at = self.journal.clock()
             if is_fast(case) and fast_expired(case, prepared_at):
                 disposition_override = 'FAST_LANE_EXPIRED'
-            audit = self.audit_context(db, case, decision_at=prepared_at.isoformat())
+            reason, execution_pin = output_permission(db, case.ticker, case.case_id)
+            audit = (dict(version=1,decision_at=prepared_at.isoformat(),
+                          exit_offset_minutes=execution_pin["profile"].get("strategy",{}).get("exit_offset_minutes",30),
+                          environment=execution_pin["profile"]["environment"],
+                          account=execution_pin["profile"]["expected_account_id"],
+                          title=case.source.snapshot.title) if execution_pin else
+                     self.audit_context(db, case, decision_at=prepared_at.isoformat()))
             if selection_id:
                 candidate = db.execute("SELECT payload FROM runtime_values WHERE namespace='candidates' AND key=?", (f"candidate:{case.case_id}",)).fetchone()
                 if candidate:
                     original = json.loads(candidate[0])
                     audit["decision_at"] = original.get("audit_context", {}).get("decision_at", original["created_at"])
-            reason, execution_pin = output_permission(db, case.ticker, case.case_id)
             if execution_pin:
                 audit["environment"] = execution_pin["profile"]["environment"]
                 audit["account"] = execution_pin["profile"]["expected_account_id"]
@@ -284,7 +291,9 @@ class TradeOutputService:
                 status = "RUNTIME_DELAY_EXCEEDED"
             from doxagent.trade_execution.configuration import active_in
 
-            active_config = active_in(db, case.ticker)
+            active_config = (dict(configuration=execution_pin.get("trading_config",{}),
+                                  applied_revision=execution_pin.get("configuration_revision"))
+                             if execution_pin else active_in(db, case.ticker))
             config = (active_config or {}).get("configuration", {})
             if (market_day or semantic_day(prepared_at)).isoformat() in config.get("banned_semantic_dates",[]):
                 status = "BANNED_TRADE_DAY"
@@ -383,6 +392,7 @@ class TradeOutputService:
                         self.journal.clock().isoformat(),
                     ),
                 )
+            intent_expires_at = (market.expires_at(market_day) if market else expires_at(day)).isoformat()
             intent = {
                 "audit_context": audit,
                 "intent_id": identity,
@@ -390,7 +400,7 @@ class TradeOutputService:
                 "case_id": case.case_id,
                 "selection_id": selection_id,
                 "release_semantic_day": day.isoformat(),
-                "expires_at": (market.expires_at(market_day) if market else expires_at(day)).isoformat(),
+                "expires_at": intent_expires_at,
                 **({"market_trade_date": market_day.isoformat(), "time_semantics_version": 3} if market_day else {}),
                 "status": status,
                 "trade": trade.model_dump(mode="json"),
@@ -447,11 +457,7 @@ class TradeOutputService:
                 continue
             identity = intent["intent_id"]
             task_id = f"delivery:{identity}"
-            if row["task_id"] is None:
-                self.journal.put_task(
-                    task_id, intent["ticker"], "DELIVERY", {"intent_id": identity}
-                )
-            task = self.journal.claim(task_id, seconds=60)
+            task = self.journal.claim_delivery(task_id, intent["ticker"], identity)
             if task is None:
                 continue
             try:
@@ -473,16 +479,11 @@ class TradeOutputService:
                         continue
                     if not (await asyncio.wait_for(adapter.readiness(), timeout=30))["ready"]:
                         raise RuntimeError("execution adapter not ready")
-                    intent["submitted"] = True
-                    intent["status"] = "UNKNOWN"
-                    self.journal.set("trade_intents", identity, intent)
+                    intent = self.journal.prepare_delivery(task, identity)
                     receipt = await asyncio.wait_for(adapter.submit(intent), timeout=30)
                 if receipt["status"] == "UNKNOWN":
                     raise RuntimeError("execution receipt unknown; reconciliation required")
-                self.journal.set("trade_receipts", identity, receipt)
-                intent["status"] = receipt["status"]
-                self.journal.set("trade_intents", identity, intent)
-                self.journal.finish(task, receipt=receipt)
+                self.journal.complete_delivery(task, intent, receipt)
                 count += 1
             except Exception as exc:
                 import sqlite3
@@ -499,10 +500,7 @@ class TradeOutputService:
                 except Exception:
                     recovered = {"status": "UNKNOWN"}
                 if recovered["status"] not in {"NOT_FOUND", "UNKNOWN"}:
-                    self.journal.set("trade_receipts", identity, recovered)
-                    intent["status"] = recovered["status"]
-                    self.journal.set("trade_intents", identity, intent)
-                    self.journal.finish(task, receipt=recovered)
+                    self.journal.complete_delivery(task, intent, recovered)
                     count += 1
                     continue
                 self.journal.fail(task, exc)

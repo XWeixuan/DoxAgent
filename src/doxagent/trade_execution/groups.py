@@ -134,6 +134,17 @@ def main_notional(repo, db, identity, account):
 
 def advance(repo, identity, *, db=None):
     if db is None:
+        with repo.transaction(write=False) as connection:
+            row = connection.execute("SELECT payload FROM te_executions WHERE id=?", (identity,)).fetchone()
+            value = json.loads(row[0]) if row else {}
+            if (value.get("allocation_policy_version") == 3 and value.get("account_type") == "MARGIN"
+                    and value.get("group_state") == "OPENING" and not value.get("budget_usd")
+                    and not value.get("exit_requested_at")
+                    and not connection.execute("SELECT 1 FROM te_jobs j JOIN te_attempts a ON a.job_id=j.id WHERE j.execution_id=? LIMIT 1", (identity,)).fetchone()
+                    and not connection.execute("SELECT 1 FROM te_lots WHERE id IN (?,?)", (identity,identity+":hedge")).fetchone()
+                    and not connection.execute("SELECT 1 FROM te_jobs WHERE execution_id=? AND (leg!='ENTRY' OR state NOT IN ('READY','WAIT_MAIN')) LIMIT 1", (identity,)).fetchone()
+                    and not connection.execute("SELECT 1 FROM te_cash_slots WHERE account=? AND ticker IS NOT NULL LIMIT 1", (value["account"],)).fetchone()):
+                return
         with repo.transaction() as connection:
             return advance(repo, identity, db=connection)
     row = db.execute("SELECT payload FROM te_executions WHERE id=?", (identity,)).fetchone()

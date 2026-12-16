@@ -22,6 +22,29 @@ class MarketCalendar:
         self._calendar_window: tuple[date, date] | None = None
         self._version: str | None = None
 
+    def for_transaction(self, db):
+        """Read each fact once from the caller's current transaction."""
+        source = self
+        missing = object()
+        facts = {}
+        derived = {}
+        class Reader:
+            def get(self, namespace, key, default=None):
+                identity = namespace, key
+                if identity not in facts:
+                    row = db.execute("SELECT payload FROM runtime_values WHERE namespace=? AND key=?", identity).fetchone()
+                    facts[identity] = json.loads(source.journal.content.text(row[0]) if hasattr(source.journal, "content") else row[0]) if row else missing
+                value = facts[identity]
+                return default if value is missing else value
+            def set(self, namespace, key, value):
+                facts[namespace, key] = value
+                derived[namespace, key] = value
+        result = copy(self)
+        result.journal = Reader()
+        result._derived = derived
+        result._source = self
+        return result
+
     def snapshot(self):
         """One fresh read for a clock calculation, never a timed authorization cache."""
         result = copy(self)
