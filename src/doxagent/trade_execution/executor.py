@@ -63,9 +63,14 @@ class Executor:
         self.recovery_locks: dict[str, asyncio.Lock] = {}
         self.sync_locks: dict[int, asyncio.Lock] = {}
         self.sync_cache: dict[int, tuple[Any, Any]] = {}
+        self.entry_bases = {}
+        self.entry_risks = {}
+        self.recent_intents = {}
         self.sync_successes: dict[str, int] = {}
         self.quote_watches = {}
         self.preparing = {}
+        with self.repository.transaction(write=False) as db:
+            self.legacy_fee_watermark = db.execute("SELECT COALESCE(MAX(id),0) FROM te_events").fetchone()[0]
 
     def _release_watch(self, job_id):
         watch = self.quote_watches.pop(job_id, None)
@@ -147,7 +152,7 @@ class Executor:
 
     def _wait_session(self, job, now):
         if (job['leg'] == 'ENTRY' and job.get('role', 'MAIN') == 'MAIN'
-                and self.sessions.market.venue(now) == 'EARLY'):
+                and self.sessions.venue(now) == 'EARLY'):
             job = self.repository.update_job(job, entry_abandoned_at=now.isoformat(),
                 entry_abandon_reason='EARLY_ENTRY_UNAVAILABLE')
             self.abandon_entry(job)
@@ -170,6 +175,9 @@ class Executor:
                     ),
                     write_guard=self.write_guard,
                 )
+            writer = self.brokers[key]
+            if isinstance(writer, IbkrSession) and self.write_guard and profile.environment == "LIVE" and profile.account_type == "MARGIN":
+                writer.resident_account = True
             if profile.account_type == "CASH":
                 self.brokers[key].want_settled_cash = True
             return self.brokers[key]
@@ -232,20 +240,12 @@ class Executor:
                     unchanged = self._apply_fill_event(row, value)
             finally:
                 if not unchanged:
+                    self.entry_risks[row["account"]] = self.entry_risks.get(row["account"], 0) + 1
                     self.sync_cache.clear()
         elif row["kind"] == "error":
             self.repository.apply_error(row["account"], value)
         elif row["kind"] == "fees":
-            self.journal.set("execution_fees", row["account"] + ":" + value["exec_id"], value)
-            from doxagent.exit_strategy.repository import refresh_books
-
-            with self.repository.transaction() as db:
-                fill = db.execute(
-                    "SELECT con_id FROM te_fills WHERE account=? AND exec_id=?",
-                    (row["account"], value["exec_id"]),
-                ).fetchone()
-                if fill:
-                    refresh_books(db, row["account"], fill[0], self.journal.clock)
+            self.repository.apply_fee(row["account"], value, refresh_unchanged=row["id"] <= self.legacy_fee_watermark)
 
     def _apply_fill_event(self, row, value):
         # Resolve offset from the pinned execution rather than the current config.
@@ -298,10 +298,10 @@ class Executor:
         # required hedges, exits and sent-order reconciliation keep their duties.
         if current.get('role', 'MAIN') == 'MAIN' and not current.get('entry_session_end'):
             origin = datetime.fromisoformat(execution['intent'].get('released_at') or execution['created_at'])
-            if self.sessions.market.venue(origin) == 'EARLY':
+            if self.sessions.market_venue(origin) == 'EARLY':
                 from datetime import timedelta
                 from doxagent.semantic_clock import boundary
-                day = self.sessions.market.trading_date(origin)
+                day = self.sessions.trading_date(origin)
                 current = repo.update_job(current, entry_session_end=boundary(day-timedelta(days=1), hour=21).isoformat())
         session_ended = (current.get('role', 'MAIN') == 'MAIN'
                          and current.get('entry_session_end')
@@ -522,6 +522,7 @@ class Executor:
         with self.repository.transaction(write=False) as db:
             fill_start = db.execute('SELECT COALESCE(MAX(rowid),0) FROM te_fills').fetchone()[0]
             adjust_start = db.execute('SELECT COALESCE(MAX(rowid),0) FROM te_lot_adjustments').fetchone()[0]
+        sync_started = self.journal.clock()
         value = await asyncio.to_thread(broker.sync)
         value['ownership_fill_start'] = fill_start
         value['ownership_adjust_start'] = adjust_start
@@ -534,8 +535,54 @@ class Executor:
             db.execute(
                 "INSERT OR REPLACE INTO te_sync_state VALUES(?,?)", (account, json.dumps(value))
             )
+        self.entry_bases[id(broker)] = (value, self.entry_risks.get(account, 0), sync_started)
         self.sync_successes[account] = self.sync_successes.get(account, 0) + 1
         return value
+
+    async def entry_snapshot(self, broker, job, *, final=False):
+        account = job["account"]
+        if not getattr(broker, "resident_account", False):
+            return await self._sync(broker, account)
+        execution = self.repository.require("executions", job["execution_id"])
+        if job.get("role", "MAIN") != "MAIN" or execution.get("allocation_policy_version") != 3:
+            return await self._sync(broker, account)
+        recent = self.recent_intents.get(account)
+        if recent is None:
+            with self.repository.transaction(write=False) as db:
+                rows = db.execute("SELECT id,json_extract(payload,'$.intent.released_at'),json_extract(payload,'$.created_at') FROM te_executions WHERE account=?", (account,)).fetchall()
+            recent = self.recent_intents[account] = sorted(
+                [(r[0], datetime.fromisoformat(r[1] or r[2])) for r in rows],
+                key=lambda x:x[1], reverse=True)[:2]
+        identity = execution["id"]
+        stamp = datetime.fromisoformat(execution["intent"].get("released_at") or execution["created_at"])
+        recent = sorted({i:t for i,t in recent + [(identity,stamp)]}.items(), key=lambda x:x[1], reverse=True)[:2]
+        self.recent_intents[account] = recent
+        async with self.sync_locks.setdefault(id(broker), asyncio.Lock()):
+            self.recovery.check(account)
+            with self.repository.transaction(write=False) as db:
+                watermark = db.execute("SELECT COALESCE(MAX(id),0) FROM te_events").fetchone()[0]
+            while self.journal.get("trade_execution", "event_cursor", 0) < watermark:
+                self.drain_events()
+                await asyncio.sleep(0)
+            base = self.entry_bases.get(id(broker))
+            stream = broker.resident_snapshot()
+            other = max((t for i,t in recent if i != identity and (self.journal.clock()-t).total_seconds() < 180), default=None)
+            valid = (base and stream and not self.recovery.state(account)
+                     and base[0].get("connection_generation") == stream["connection_generation"]
+                     and base[1] == self.entry_risks.get(account, 0)
+                     and {str(k):str(v) for k,v in base[0]["positions"].items() if decimal(v)}
+                         == {str(k):str(v) for k,v in stream["positions"].items() if decimal(v)}
+                     and (not final or other is None or base[2] >= other))
+            if valid:
+                try:
+                    account_funds(stream)
+                except ValueError:
+                    valid = False
+            if not valid:
+                value = await self._sync_fresh(broker, account)
+                self.sync_cache[id(broker)] = (getattr(broker, "connection_generation",0), value)
+                return value
+            return dict(base[0], **stream, source="STREAM", base_at=base[0]["at"], history_complete=False)
 
     async def capture_ready_cycles(self, revisions: list[str]) -> None:
         """Record the next equity as soon as all old owned positions and orders settle."""
@@ -600,7 +647,7 @@ class Executor:
     async def _prepare_streams(self, reader, job, execution, strategy, direction):
         """Only request L1. No early book admission, sizing or writer operations."""
         now = self.journal.clock()
-        venue = self.sessions.market.venue(now)
+        venue = self.sessions.market_venue(now)
         if venue == "CLOSED":
             return
         owner = "prepare:" + job["id"]
@@ -738,16 +785,25 @@ class Executor:
 
         async def account_snapshot():
             await asyncio.to_thread(broker.connect)
-            return await self._sync(broker, job["account"], force=bool(attempts))
+            if attempts:
+                return await self._sync(broker, job["account"], force=True)
+            return await self.entry_snapshot(broker, job)
 
         reader = self.data_readers.get("shared")
         if (reader and entry and not attempts
                 and not job.get("entry_abandoned_at") and not job.get("exit_requested_at")
                 and not self.recovery.state(job["account"])):
             # Join both paths even on a broker failure, before disposing their leases.
-            sync, prepared = await asyncio.gather(
+            async def qualify_writer():
+                venue = self.sessions.venue(self.journal.clock())
+                symbols = [job.get("traded_ticker", job["ticker"])]
+                if job.get("role", "MAIN") == "MAIN":
+                    symbols.extend(leg["traded_ticker"] for leg in execution.get("legs", []) if leg["role"] == "HEDGE")
+                # Warm independent contracts. The original demand boundary handles errors.
+                await asyncio.gather(*(asyncio.to_thread(broker.contract, symbol, venue) for symbol in symbols), return_exceptions=True)
+            sync, prepared, _ = await asyncio.gather(
                 account_snapshot(), self._prepare_streams(reader, job, execution, strategy, direction),
-                return_exceptions=True,
+                qualify_writer(), return_exceptions=True,
             )
             for result in (sync, prepared):
                 if isinstance(result, BaseException):
@@ -1046,7 +1102,7 @@ class Executor:
         if entry and cycle:
             async with self.account_locks.setdefault(job["account"], asyncio.Lock()):
                 try:
-                    sync = await self._sync(broker, job["account"])
+                    sync = await self.entry_snapshot(broker, job, final=True)
                     self._position_check(job, contract, sync)
                 except BaseException:
                     if keep_watch:
@@ -1089,12 +1145,14 @@ class Executor:
                         job, state="RECONCILE_REQUIRED", delay=10, error="BROKER_SUBMIT_UNCONFIRMED"
                     )
                     return
-                what_if_id = repo.allocate_order_id(
-                    job["account"], broker.profile.client_id, broker.next_id
-                )
+                merged_preview = execution.get("allocation_policy_version") == 3
+                what_if_id = None if merged_preview else repo.allocate_order_id(
+                    job["account"], broker.profile.client_id, broker.next_id)
                 attempt, reason = repo.reserve_attempt(
-                    job, data, cycle, what_if_id + 1, broker.profile.client_id, sync["at"]
-                )
+                    job, data, cycle, broker.next_id if merged_preview else what_if_id + 1,
+                    broker.profile.client_id, sync["at"], allocate_preview=merged_preview)
+                if attempt and merged_preview:
+                    what_if_id = attempt.pop("_preview_id")
                 if attempt is None:
                     if reason in {
                         "PORTFOLIO_CAPACITY_EXHAUSTED",
@@ -1114,6 +1172,8 @@ class Executor:
                         repo, job, execution, broker, strategy, attempt, entry
                     )
                     return
+                preview_risk = self.entry_risks.get(job["account"], 0)
+                preview_generation = getattr(broker, "connection_generation", 0)
                 context = attempt.pop("_short_context", None)
                 reduction = None
                 decision = {"attempt_id": attempt["id"]}
@@ -1207,6 +1267,14 @@ class Executor:
                     attempt = updated
                 else:
                     repo.event(job["account"], "margin_decision", decision)
+                if (getattr(broker, "resident_account", False)
+                        and (not broker.healthy or not broker.account_stream_valid
+                             or preview_generation != broker.connection_generation
+                             or preview_risk != self.entry_risks.get(job["account"], 0))):
+                    repo.void_prepared_attempt(attempt, if_prepared=True)
+                    repo.update_job(repo.require("jobs", job["id"]), state="RECONCILE_REQUIRED", delay=0,
+                                    error="ACCOUNT_CHANGED_DURING_PREVIEW")
+                    return
                 submitted = await self._submit_prepared(
                     repo, job, execution, broker, strategy, attempt, entry
                 )
@@ -1278,6 +1346,7 @@ class Executor:
             if entry:
                 self.abandon_entry(repo.require("jobs", job["id"]))
             return False
+        self.entry_risks[job["account"]] = self.entry_risks.get(job["account"],0) + 1
         self.sync_cache.clear()
         try:
             await asyncio.to_thread(broker.submit, attempt)

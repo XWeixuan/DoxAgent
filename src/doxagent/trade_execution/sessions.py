@@ -1,6 +1,8 @@
 """Calendar and venue hours are separate from the Runtime semantic day."""
 
 import sqlite3
+from functools import wraps
+from copy import copy
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -56,14 +58,33 @@ class _CalendarJournal:
                 raise
 
 
+def calendar_read(method):
+    @wraps(method)
+    def call(self, *args, **kwargs):
+        if getattr(self, "_calendar_view", False):
+            return method(self, *args, **kwargs)
+        with self.calendar.journal.transaction(write=False) as db:
+            local = copy(self)
+            local.calendar = self.calendar.for_transaction(db)
+            local.market = MarketClock(local.calendar)
+            local._calendar_view = True
+            result = method(local, *args, **kwargs)
+        for (namespace, key), value in local.calendar._derived.items():
+            self.calendar.journal.set(namespace, key, value)
+        return result
+    return call
+
+
 class Sessions:
     def __init__(self, journal: Any) -> None:
         self.calendar = MarketCalendar(_CalendarJournal(journal))
         self.market = MarketClock(self.calendar)
 
+    @calendar_read
     def bounds(self, day: date) -> tuple[datetime, datetime] | None:
         return self.calendar.session_bounds(day)
 
+    @calendar_read
     def classify(self, now: datetime, contract: dict[str, Any]) -> str:
         venue = self.market.venue(now)
         if venue == 'CLOSED':
@@ -86,10 +107,20 @@ class Sessions:
             return "RTH" if bounds and bounds[0] <= now < bounds[1] else "EXTENDED"
         return "CLOSED"
 
+    @calendar_read
+    def market_venue(self, now):
+        return self.market.venue(now)
+
+    @calendar_read
+    def trading_date(self, now):
+        return self.market.trading_date(now)
+
+    @calendar_read
     def venue(self, now: Any) -> Any:
         venue = self.market.venue(now)
         return "SMART" if venue == "CLOSED" else venue
 
+    @calendar_read
     def exit_at(self, fill_at: datetime, offset: int = 30) -> datetime:
         day = fill_at.astimezone(ET).date()
         bounds = self.bounds(day)
@@ -99,6 +130,7 @@ class Sessions:
         assert bounds is not None
         return bounds[1] - timedelta(minutes=offset)
 
+    @calendar_read
     def cycle_id(self, now: datetime, offset: int = 30) -> str:
         day = now.astimezone(ET).date()
         bounds = self.bounds(day)

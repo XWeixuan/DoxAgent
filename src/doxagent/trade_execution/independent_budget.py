@@ -86,15 +86,15 @@ def main_commitment(repo, db, group, fills):
     return max(decimal(group["budget_usd"]), actual + fee)
 
 
-def capacity(ledger, db, execution, equity):
+def capacity(ledger, db, execution, equity, fills=None):
     groups = ledger.groups(db, execution["account"], execution["id"])
     if any(g["ticker"] == execution["ticker"] for g in groups):
         return ZERO
     if len({g["ticker"] for g in groups}) >= ledger.ticker_limit(db, execution):
         return ZERO
-    fills = ledger.repo._effective_fills(db, execution["account"])
+    fills = ledger.repo._effective_fills(db, execution["account"]) if fills is None else fills
     locked = sum((main_commitment(ledger.repo, db, g, fills) for g in groups), ZERO)
-    equity = min(equity, ledger.equity(execution["account"], "MARGIN", db=db))
+    equity = min(equity, ledger.equity(execution["account"], "MARGIN", db=db, fills=fills))
     limit = decimal(execution["main_limit_usd"])
     fee = decimal(execution.get("fee_reserve_usd", 0))
     return max(ZERO, min(limit, equity - locked - fee))
@@ -140,7 +140,7 @@ def downsize_short(attempt, execution, filled, used, minimum):
     return updates, qty, reason
 
 
-def prepare(repo, db, execution, job, data, cycle):
+def prepare(repo, db, execution, job, data, cycle, *, fills=None, profile=None):
     from . import groups
     from .capital import CapitalLedger
 
@@ -151,7 +151,7 @@ def prepare(repo, db, execution, job, data, cycle):
         hard = decimal(execution["hedge_hard_cap_usd"])
         fee = fee_reserve(limit, hard, ratio, has_hedge)
         execution["fee_reserve_usd"] = str(fee)
-        main_cap = capacity(CapitalLedger(repo), db, execution, decimal(cycle["equity"]))
+        main_cap = capacity(CapitalLedger(repo), db, execution, decimal(cycle["equity"]), fills)
         hc = (
             min(decimal(execution["hedge_hard_cap_usd"]), (ratio + D(".10")) * main_cap)
             if has_hedge
@@ -176,7 +176,7 @@ def prepare(repo, db, execution, job, data, cycle):
             not plan["main_quantity"]
             or plan["main_quantity"] * decimal(data["sizing_price"])
             < main_cap
-            * repo.profile(execution["profile_revision"]).strategy.min_entry_notional_ratio
+            * (profile or repo.profile(execution["profile_revision"])).strategy.min_entry_notional_ratio
         ):
             raise AllocationError("PORTFOLIO_CAPACITY_EXHAUSTED")
         if has_hedge and execution.get("short_margin_cap_usd"):
@@ -189,12 +189,15 @@ def prepare(repo, db, execution, job, data, cycle):
             nominal_budget_usd=str(main_cap + hc),
             group_state="OPENING",
         )
-    actual = spent(repo, db, execution)
+    actual = spent(repo, db, execution, fills)
     role = job.get("role", "MAIN")
     price = decimal(data["sizing_price"])
     if role == "MAIN":
         cap = decimal(execution["plan"]["main_cap"])
-        filled = sum(decimal(f["quantity"]) for f in repo.fills(job["id"]))
+        ids = {r[0] for r in db.execute("SELECT id FROM te_attempts WHERE job_id=?", (job["id"],))}
+        job_fills = repo.fills(job["id"]) if fills is None else (
+            f for f in fills if f["attempt_id"] in ids)
+        filled = sum(decimal(f["quantity"]) for f in job_fills)
         quantity = min(
             execution["plan"]["main_quantity"] - int(filled),
             int(max(ZERO, cap - actual["MAIN"]) // price),

@@ -191,10 +191,10 @@ class CapitalLedger:
         quantity = sum((q for q, _ in values), ZERO)
         return sum((q * p for q, p in values), ZERO) / quantity if quantity else ZERO
 
-    def book(self, account, *, before=None, db=None):
+    def book(self, account, *, before=None, db=None, fills=None):
         if db is None:
             with self.repo.transaction(write=False) as conn:
-                return self.book(account, before=before, db=conn)
+                return self.book(account, before=before, db=conn, fills=fills)
         events = [
             dict(r)
             for r in db.execute(
@@ -213,7 +213,7 @@ class CapitalLedger:
         )
         queues = {}
         realized, cash, cash_debits = ZERO, principal + offset, ZERO
-        fills = self.repo._effective_fills(db, account)
+        fills = list(self.repo._effective_fills(db, account) if fills is None else fills)
         from .manual_finance import closes
 
         fills += list(closes(db, account))
@@ -336,11 +336,11 @@ class CapitalLedger:
             )
         return result
 
-    def equity(self, account, account_type, *, db=None):
+    def equity(self, account, account_type, *, db=None, fills=None):
         before = (
             boundary(semantic_day(self.repo.journal.clock())) if account_type == "CASH" else None
         )
-        return self.book(account, before=before, db=db)["equity"]
+        return self.book(account, before=before, db=db, fills=fills)["equity"]
 
     @staticmethod
     def groups(db, account, exclude=None):
