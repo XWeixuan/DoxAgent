@@ -61,6 +61,7 @@ class IbkrSession:
         self.quote_owners: dict[tuple, set[str]] = {}
         self.quote_refresh_after: dict[tuple, float] = {}
         self.contracts: dict[tuple[Any, ...], dict[str, Any]] = {}
+        self.qualifying = {}
         self.positions: dict[int, str] = {}
         self.account_values: dict[str, Any] = {}
         self.portfolio: dict[int, dict[str, Any]] = {}
@@ -172,6 +173,32 @@ class IbkrSession:
         key = (ticker, exchange, datetime.now(UTC).date().isoformat())
         if key in self.contracts:
             return self.contracts[key]
+        from concurrent.futures import Future
+
+        with self.request_lock:
+            if key in self.contracts:
+                return self.contracts[key]
+            pending = self.qualifying.get(key)
+            if pending is None:
+                self.qualifying[key] = pending = Future()
+                first = True
+            else:
+                first = False
+        if not first:
+            return pending.result(timeout=self.profile.strategy.request_timeout_seconds)
+        try:
+            result = self._qualify(ticker, exchange)
+            self.contracts[key] = result
+            pending.set_result(result)
+            return result
+        except BaseException as exc:
+            pending.set_exception(exc)
+            raise
+        finally:
+            with self.request_lock:
+                self.qualifying.pop(key, None)
+
+    def _qualify(self, ticker, exchange):
         from ibapi.contract import Contract  # type: ignore[import-untyped]
 
         request = self._request()
@@ -194,7 +221,6 @@ class IbkrSession:
             raise ValueError("CONTRACT_NOT_UNIQUE")
         result: dict[str, Any] = next(iter(candidates.values()))
         result["exchange"] = exchange
-        self.contracts[key] = result
         return result
 
     def market_rules(self, contract: dict[str, Any]) -> list[dict[str, Any]]:
@@ -210,10 +236,18 @@ class IbkrSession:
             request = self.rule_requests.setdefault(
                 identity, {"event": threading.Event(), "rows": [], "error": None}
             )
-        if not request["event"].is_set():
-            self.app.reqMarketRule(identity)
-        if not request["event"].wait(self.profile.strategy.request_timeout_seconds):
-            raise TimeoutError("IBKR_REQUEST_TIMEOUT: market_rule")
+            first = not request["event"].is_set() and not request.get("pending")
+            if first:
+                request["pending"] = True
+        try:
+            if first:
+                self.app.reqMarketRule(identity)
+            if not request["event"].wait(self.profile.strategy.request_timeout_seconds):
+                raise TimeoutError("IBKR_REQUEST_TIMEOUT: market_rule")
+        finally:
+            if first:
+                with self.request_lock:
+                    request.pop("pending", None)
         if request["error"]:
             raise RuntimeError(request["error"])
         return list(request["rows"])

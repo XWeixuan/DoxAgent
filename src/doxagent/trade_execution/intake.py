@@ -18,7 +18,11 @@ class ExecutionIntake:
     async def submit(self, intent: Any) -> Any:
         if not intent.get("execution_pin"):
             return await self.local.submit(intent)
-        return self.repository.admit(intent)
+        from doxagent.execution_wake import notify
+
+        receipt = self.repository.admit(intent)
+        notify(self.repository.journal, "executor")
+        return receipt
 
     async def reconcile(self, intent_id: Any) -> Any:
         if self.repository.get("executions", intent_id):

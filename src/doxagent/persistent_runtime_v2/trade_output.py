@@ -157,6 +157,7 @@ class TradeOutputService:
         db=None,
         disposition_override: str | None = None,
     ) -> str:
+        standalone = db is None
         from .fast_lane import is_fast, expired as fast_expired
         if is_fast(case) and case.frozen_inputs['fast_lane'].get('shadow_only', True):
             identity = f"trade:{case.case_id}"
@@ -418,6 +419,9 @@ class TradeOutputService:
             db.execute(
                 "INSERT INTO runtime_values VALUES('trade_intents',?,?)", (identity, encoded)
             )
+        if standalone and status == "READY":
+            from doxagent.execution_wake import notify
+            notify(self.journal, "delivery")
         return status
 
     def record_in_transaction(self, db, case, trade, **kwargs):
@@ -427,7 +431,7 @@ class TradeOutputService:
         count = 0
         with self.journal.transaction(write=False) as db:
             rows = db.execute(
-                "SELECT v.payload FROM runtime_values v LEFT JOIN runtime_tasks t "
+                "SELECT v.payload,t.id AS task_id FROM runtime_values v LEFT JOIN runtime_tasks t "
                 "ON t.id='delivery:' || v.key WHERE v.namespace='trade_intents' "
                 "AND json_extract(v.payload,'$.status') IN ('READY','UNKNOWN') "
                 "AND (t.id IS NULL OR (t.status IN ('PENDING','RUNNING') "
@@ -443,7 +447,7 @@ class TradeOutputService:
                 continue
             identity = intent["intent_id"]
             task_id = f"delivery:{identity}"
-            if self.journal.get_task(task_id) is None:
+            if row["task_id"] is None:
                 self.journal.put_task(
                     task_id, intent["ticker"], "DELIVERY", {"intent_id": identity}
                 )

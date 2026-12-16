@@ -60,6 +60,8 @@ class ReadOnlyQuotes:
         self.session = ReadOnlyDataSession(live)
         self.lock = threading.Lock()
         self.contracts = {}
+        self.resident = {}
+        self.warm_cursor = 0
 
     @property
     def connection_generation(self):
@@ -71,6 +73,37 @@ class ReadOnlyQuotes:
 
     def maintain(self):
         self.session.maintain()
+
+    def warm(self, tickers, now):
+        """One rotating qualification per maintenance tick, never a full cold sweep."""
+        sessions = self.executor.sessions
+        venue = sessions.market.venue(now)
+        desired = tickers if venue != "CLOSED" else ()
+        for symbol, contract in list(self.resident.items()):
+            if symbol not in desired or contract["exchange"] != venue:
+                self.release_quote(contract, "resident")
+                self.resident.pop(symbol)
+
+        if not desired or not self.healthy:
+            return
+        symbols = sorted(desired, key=lambda s: (s not in {"TQQQ", "SOXL"}, s))
+        symbol = symbols[self.warm_cursor % len(symbols)]
+        self.warm_cursor += 1
+        try:
+            contract = self.contract(symbol, venue)
+            old = self.resident.get(symbol)
+            eligible = sessions.classify(now, contract) != "CLOSED"
+            if old and (not eligible or old["con_id"] != contract["con_id"]):
+                self.release_quote(old, "resident")
+                del self.resident[symbol]
+            if eligible:
+                if not old or self.session.quote_snapshot(contract) is None:
+                    self.subscribe_quote(contract, "resident")
+                self.resident[symbol] = contract
+                if old is not contract:
+                    return contract
+        except MarketDataUnavailable:
+            return  # A failed background qualification cannot delay the next symbol.
 
     def _call(self, operation, *args):
         try:
@@ -178,7 +211,14 @@ class ReadOnlyQuotes:
                         code=code,
                         **details,
                     )
-                time.sleep(0.02)
+                now = time.monotonic()
+                wake_at = deadline
+                if diagnostic["reason"] in {"QUOTE_MISSING", "QUOTE_STALE"}:
+                    refresh = value.get("subscribed_mono", now) + strategy.request_timeout_seconds
+                    if now < refresh < deadline:
+                        wake_at = refresh
+                self.session.wait_quote(contract, side, strategy.quote_max_age_seconds, both,
+                                        max(0, wake_at - now))
         finally:
             self.release_quote(contract, owner)
 

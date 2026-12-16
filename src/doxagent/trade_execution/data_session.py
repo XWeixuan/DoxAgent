@@ -40,10 +40,15 @@ class ReadOnlyDataSession(IbkrSession):
         self.client_id = None
         self.subscriptions = {}
         self.rejections = {}
+        self.waiters = {}
         self.restore_pending = False
         self._last_status = None
 
     def _status(self, reason, code=None):
+        if reason != "CONNECTED":
+            with self.quote_lock:
+                for condition in self.waiters.values():
+                    condition.notify_all()
         self.failure = None if reason == "CONNECTED" else MarketDataUnavailable(reason, code=code)
         state = (reason, code, self.client_id)
         if self._last_status != state:
@@ -74,6 +79,8 @@ class ReadOnlyDataSession(IbkrSession):
             with self.quote_lock:
                 self.quotes.clear()
                 self.quote_ids.clear()
+                for condition in self.waiters.values():
+                    condition.notify_all()
         if old:
             old.disconnect()
         if self.thread and self.thread is not threading.current_thread():
@@ -157,7 +164,8 @@ class ReadOnlyDataSession(IbkrSession):
                 return
             for key, contract in list(self.subscriptions.items()):
                 owners = self.quote_owners.get(key, set())
-                if owners:
+                # Resident-only streams come back incrementally on the maintenance lane.
+                if owners and owners != {"resident"}:
                     self._cancel_quote(key)
                     super()._subscribe_quote(contract, next(iter(owners)))
                     self.quotes[key]["subscribed_mono"] = time.monotonic()
@@ -188,6 +196,26 @@ class ReadOnlyDataSession(IbkrSession):
                     super()._subscribe_quote(contract, owner)
                     self.quotes[key].setdefault("subscribed_mono", now)
 
+    def wait_quote(self, contract, side, age, both, timeout):
+        from .strategy import valid_quote_side
+
+        key = (contract["con_id"], contract["exchange"])
+        sides = ("BUY", "SELL") if both else (side,)
+        with self.quote_lock:
+            condition = self.waiters.setdefault(key, threading.Condition(self.quote_lock))
+
+            def ready():
+                value = self.quotes.get(key) or {}
+                return (not self.healthy or not value or value.get("error")
+                        or all(valid_quote_side(value, s, age) for s in sides))
+
+            try:
+                return condition.wait_for(ready, timeout)
+            finally:
+                # Conditions are only retained while a subscription exists.
+                if key not in self.quote_owners:
+                    self.waiters.pop(key, None)
+
     def release_quote(self, contract, owner):
         with self.callback_lock:
             key = (contract["con_id"], contract["exchange"])
@@ -203,6 +231,9 @@ class ReadOnlyDataSession(IbkrSession):
             super().release_quote(contract, owner)
             if key not in self.quote_owners:
                 self.subscriptions.pop(key, None)
+                with self.quote_lock:
+                    if condition := self.waiters.pop(key, None):
+                        condition.notify_all()
 
     def close(self):
         with self.connect_lock:
@@ -288,6 +319,11 @@ class ReadOnlyDataSession(IbkrSession):
                             self.quotes[key]["error_code"] = code
                             self.quotes[key]["error_mono"] = time.monotonic()
                     result = callback(*args, **kwargs)
+                    if self.waiters and name in {"tickSize", "marketDataType", "error"}:
+                        req = kwargs.get("reqId", args[0] if args else -1)
+                        with self.quote_lock:
+                            if condition := self.waiters.get(self.quote_ids.get(req)):
+                                condition.notify_all()
                     if name in {"nextValidId", "managedAccounts"}:
                         if self.ready.is_set() and self.accounts_ready.is_set():
                             self.handshake.set()

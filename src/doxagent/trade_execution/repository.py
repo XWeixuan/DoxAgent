@@ -87,7 +87,7 @@ class ExecutionRepository:
 
     def transaction(self, *, write=True, timeout=0.2):
         # A contended Runtime writer must defer, not block the shared loop for 30s.
-        return self.journal.transaction(write=write, timeout=timeout)
+        return self.journal.transaction(write=write, timeout=timeout, hot=True)
 
     def import_profile(self, profile: ExecutionProfile) -> str:
         payload = profile.model_dump(mode="json")
@@ -169,8 +169,9 @@ class ExecutionRepository:
         pin = intent.get("execution_pin")
         if not pin or intent["status"] not in {"READY", "UNKNOWN", "EXECUTION_ACCEPTED"}:
             raise ValueError("intent not eligible for broker execution")
-        profile = self.profile(pin["revision"])
-        if self.profile_payload(pin["revision"]) != pin["profile"]:
+        payload = self.profile_payload(pin["revision"])
+        profile = historical_profile(payload)
+        if payload != pin["profile"]:
             raise ValueError("profile pin mismatch")
         if legacy_entry_profile(pin["profile"]):
             raise ValueError("LEGACY_ENTRY_REMOVED")
@@ -416,7 +417,7 @@ class ExecutionRepository:
     ) -> dict[str, Any] | None:
         # A cycle captures our realized capital, never personal broker equity.
         with self.transaction() as db:
-            row = db.execute(
+            row = None if profile_revision else db.execute(
                 "SELECT payload FROM te_profiles WHERE account=? AND environment=? ORDER BY "
                 "rowid DESC LIMIT 1",
                 (account, environment),
@@ -449,6 +450,8 @@ class ExecutionRepository:
                         decimal(value["equity"]) + principal - decimal(value["principal"])
                     )
                 value["principal"] = str(principal)
+                if value == json.loads(row[0]):
+                    return value
                 db.execute(
                     "UPDATE te_account_cycles SET equity=?,payload=? WHERE account=? AND "
                     "environment=? AND cycle_id=?",
@@ -973,13 +976,16 @@ class ExecutionRepository:
 
     def event(self, account: str, kind: str, payload: dict[str, Any]) -> None:
         # Off-loop broker callbacks retain the durable write window.
-        with self.journal.transaction() as db:
+        with self.journal.transaction(hot=True) as db:
             db.execute(
                 "INSERT INTO te_events(account,kind,payload,created_at) VALUES(?,?,?,?)",
                 (account, kind, encode(payload), self.journal.clock().isoformat()),
             )
 
-    def apply_order(self, account: str, event: dict[str, Any]) -> None:
+        if wake := getattr(self, "wake_events", None):
+            wake()
+
+    def apply_order(self, account: str, event: dict[str, Any]) -> bool | None:
         with self.transaction() as db:
             row = db.execute(
                 "SELECT payload FROM te_attempts WHERE account=? AND "
@@ -994,6 +1000,7 @@ class ExecutionRepository:
             if not row:
                 return
             value = json.loads(row[0])
+            previous = value.copy()
             status = event.get("status", "")
             old = value.get("broker_status")
             # Late Submitted must not reopen a broker terminal order.
@@ -1010,7 +1017,10 @@ class ExecutionRepository:
                     "status": status,
                     "error": event.get("error") or value.get("broker_error"),
                 }
+            if value == previous:
+                return False
             db.execute("UPDATE te_attempts SET payload=? WHERE id=?", (encode(value), value["id"]))
+            return True
 
     def apply_error(self, account: str, event: dict[str, Any]) -> None:
         with self.transaction() as db:

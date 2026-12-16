@@ -842,8 +842,11 @@ class W3Execution:
                     from .fast_lane import expired
                     if expired(case, self.journal.clock()):
                         raise TimeoutError("fast_decision_deadline")
-                return acknowledgements
-        acknowledgements = self._write_result(commit)
+                return acknowledgements, outcome
+        acknowledgements, outcome = self._write_result(commit)
+        if outcome == "READY":
+            from doxagent.execution_wake import notify
+            notify(self.journal, "delivery")
         from doxagent.w3_timing import identify
         identify(decision_effective_at=datetime.now(UTC).isoformat())
         from doxagent.w3_timing import mark

@@ -26,8 +26,21 @@ def active_profile_revisions(executor: Any) -> list[str]:
             )
         }
         if tables != {"v2_ticker_control", "v2_mode_binding"}:
+            executor.warm_tickers = frozenset()
             return []
         states = [json.loads(row[0]) for row in db.execute("SELECT payload FROM v2_ticker_control")]
+        warm = {state["ticker"] for state in states
+                if state.get("status") == "RUNNING" and state.get("new_intent_allowed")}
+        mode = os.getenv("DOXAGENT_RESIDENT_QUOTES", "all").lower()
+        if warm and mode == "fast":
+            warm.intersection_update(s.strip().upper() for s in
+                                     os.getenv("DOXAGENT_FAST_LANE_TICKERS", "").split(","))
+            warm.add("TQQQ")
+        elif warm and mode == "all":
+            warm.update(("TQQQ", "SOXL"))
+        elif mode != "all":
+            warm.clear()
+        executor.warm_tickers = frozenset(warm)
         revisions = []
         for state in states:
             if state.get("status") != "RUNNING" or state.get("mode") not in {
@@ -55,13 +68,15 @@ def active_profile_revisions(executor: Any) -> list[str]:
 def maintain_connections(executor: Any) -> dict[str, str]:
     """Keep configured execution sockets ready without submitting broker commands."""
     results = {}
+    warm = getattr(executor, "warm_contract", None)
     for revision in active_profile_revisions(executor):
         account = executor.repository.profile(revision).expected_account_id
         try:
             if executor.recovery.state(account):
                 results[revision] = "RECOVERING"
             else:
-                executor.broker(revision).connect()
+                writer = executor.broker(revision)
+                writer.connect()
                 results[revision] = "CONNECTED"
         except Exception as exc:
             if transient(exc):
@@ -78,6 +93,16 @@ def maintain_connections(executor: Any) -> dict[str, str]:
         )
         if not current or current.get("status") != value["status"] or due:
             executor.journal.set("execution_connections", revision, value)
+        if (warm and results[revision] == "CONNECTED" and writer.profile.environment == "LIVE"
+                and warm["symbol"] in executor.warm_tickers):
+            # One already qualified stream per tick. Never prime orders or account data.
+            try:
+                contract = writer.contract(warm["symbol"], warm["exchange"])
+                if contract["con_id"] == warm["con_id"]:
+                    writer.market_rules(contract)
+            except (ValueError, RuntimeError, OSError):
+                pass  # Re-evaluate at the real demand boundary.
+            warm = None
     return results
 
 
@@ -92,6 +117,8 @@ def maintain_market_data(executor):
             return
         reader = executor.market_data(executor.repository.profile(revision), revision)
     reader.maintain()
+    if hasattr(reader, "warm") and hasattr(executor, "warm_tickers"):
+        return reader.warm(executor.warm_tickers, executor.journal.clock())
 
 
 async def recover_idle_accounts(executor):
@@ -171,7 +198,7 @@ class WriterLock:
             self.handle = None
 
 
-async def _periodic(name, operation, interval, stop, *, once=False):
+async def _periodic(name, operation, interval, stop, *, once=False, signal=None):
     """One in-flight operation per lane; a failed lane backs off independently."""
     failures = 0
     while not stop.is_set():
@@ -186,7 +213,11 @@ async def _periodic(name, operation, interval, stop, *, once=False):
         if once:
             return
         try:
-            await asyncio.wait_for(stop.wait(), timeout=delay)
+            if signal is not None and not failures:
+                await asyncio.wait_for(signal.wait(), timeout=delay)
+                signal.clear()
+            else:
+                await asyncio.wait_for(stop.wait(), timeout=delay)
         except TimeoutError:
             pass
 
@@ -249,7 +280,30 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
     exit_task = asyncio.create_task(exit_runner.run()) if not once else None
 
     pending: dict[tuple[Any, ...], asyncio.Task[Any]] = {}
+    queued = set()
     stop = asyncio.Event()
+    from doxagent.execution_wake import Wake
+
+    wake = Wake()
+    if not once:
+        await wake.bind(executor.journal, "executor")
+
+    events = asyncio.Event()
+    loop = asyncio.get_running_loop()
+
+    def signal_events():
+        if not events.is_set() and not stop.is_set():
+            loop.call_soon_threadsafe(events.set)
+
+    async def drain():
+        executor.drain_events()
+        if getattr(executor, "jobs_changed", False):
+            executor.jobs_changed = False
+            wake.event.set()
+
+    if not once:
+        executor.repository.wake_events = signal_events
+        executor.wake_jobs = wake.event.set
 
     async def synchronous(operation):
         # Ledger mutation stays on this loop, with short storage waits. In particular,
@@ -267,6 +321,7 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
             order_connections(), asyncio.to_thread(maintain_market_data, executor),
             return_exceptions=True,
         )
+        executor.warm_contract = None if isinstance(results[1], BaseException) else results[1]
         for result in results:
             if isinstance(result, Exception):
                 raise result
@@ -297,6 +352,11 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
             if not once:
                 # Contention defers only this ticker, never the entire queue.
                 await asyncio.sleep(2 if transient(exc) else 30)
+        finally:
+            key = (job["account"], job["ticker"])
+            if key in queued:
+                queued.remove(key)
+                wake.event.set()
 
     lanes = [
         ("configurations", configurations, 2),
@@ -306,7 +366,7 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
         ("entry_limits", lambda: synchronous(executor.enforce_entry_failure_limits), 10),
         ("cleanup_prepared", cleanup_prepared, 10),
         ("exit_recovery", executor.reconcile_failed_orders, 60),
-        ("events", lambda: synchronous(executor.drain_events), 0.2),
+        ("events", drain, 0.2),
         ("acceptance", lambda: tick_suites(executor), 30),
     ]
     maintenance = []
@@ -321,23 +381,31 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
                 for job in jobs:
                     key = (job["account"], job["ticker"])
                     if key not in pending:
-                        pending[key] = asyncio.create_task(step(job))
+                        pending[key] = asyncio.create_task(step(job), name=job["id"])
+                    elif pending[key].get_name() != job["id"]:
+                        queued.add(key)
             except Exception:
                 logging.getLogger(__name__).exception("executor_job_scan_deferred")
             # Dispatch comes first. No health write, connection probe or cycle capture
             # is a prerequisite for advancing an existing EXIT or reconciling an order.
             if not maintenance:
                 maintenance = [
-                    asyncio.create_task(_periodic(name, operation, interval, stop, once=once))
+                    asyncio.create_task(_periodic(name, operation, interval, stop, once=once,
+                                                 signal=events if name == "events" else None))
                     for name, operation, interval in lanes
                 ]
             if once:
                 await exit_runner.tick()
                 await asyncio.gather(*pending.values(), *maintenance)
                 return
-            await asyncio.sleep(0.2)
+            await wake.wait(0.2)
     finally:
+        wake.close()
         stop.set()
+        events.set()
+        if not once:
+            executor.repository.wake_events = None
+            del executor.wake_jobs
         # Do not cancel physical socket/SQLite work or release the sole writer early.
         await asyncio.gather(*pending.values(), *maintenance, return_exceptions=True)
         if exit_task:

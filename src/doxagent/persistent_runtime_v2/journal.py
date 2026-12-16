@@ -183,6 +183,7 @@ class RuntimeJournal:
         operation: str = "transaction",
         timeout: float | None = None,
         expand: bool = True,
+        hot: bool = False,
     ) -> Iterator[sqlite3.Connection]:
         from doxagent.control_io import SHORT_WRITE
 
@@ -205,13 +206,22 @@ class RuntimeJournal:
             # Calendar/history/stage scalar reads share the current short
             # thread's connection, not its snapshot. Reopening the production
             # schema on every scalar lookup is expensive under a Case burst.
-            cached = getattr(self._reads, "connection", None) if not write and timeout is None else None
-            reusable = not write and timeout is None and (cached is None or not cached.in_transaction)
-            db = cached if reusable and cached is not None else sqlite3.connect(
+            slot = "hot_write" if write else "hot_read" if hot else "connection"
+            reusable = hot or (not write and timeout is None)
+            cached = getattr(self._reads, slot, None) if reusable else None
+            if cached is not None and cached.in_transaction:
+                reusable, cached = False, None
+            db = cached or sqlite3.connect(
                 self.path, timeout=self.busy_timeout_seconds if timeout is None else timeout
             )
+            if hot and not write:
+                if cached is not None and self._reads.hot_timeout != timeout:
+                    seconds = self.busy_timeout_seconds if timeout is None else timeout
+                    db.execute("PRAGMA busy_timeout=" + str(int(seconds * 1000)))
+                if reusable:
+                    self._reads.hot_timeout = timeout
             if reusable and cached is None:
-                self._reads.connection = db
+                setattr(self._reads, slot, db)
         db.row_factory = self.content.row if expand else sqlite3.Row
         from doxagent.control_io import write_lock
 
@@ -250,6 +260,9 @@ class RuntimeJournal:
                 db.commit()
         except BaseException as exc:
             primary_code = getattr(exc, "sqlite_errorcode", 0) & 255
+            if reusable and hot:
+                setattr(self._reads, slot, None)
+                reusable = False
             db.rollback()
             raise
         finally:

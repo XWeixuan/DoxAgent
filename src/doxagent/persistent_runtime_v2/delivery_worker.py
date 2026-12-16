@@ -19,11 +19,23 @@ from .trade_output import TradeOutputService
 
 async def run(journal: RuntimeJournal, *, once: bool = False) -> None:
     service, intake = TradeOutputService(journal), ExecutionIntake(journal)
+    from doxagent.execution_wake import Wake
+
+    wake = Wake()
+    if not once:
+        await wake.bind(journal, "delivery")
+    try:
+        await _loop(journal, service, intake, wake, once)
+    finally:
+        wake.close()
+
+
+async def _loop(journal, service, intake, wake, once):
     next_heartbeat = 0.0
     failures = 0
     while True:
         try:
-            await service.deliver(intake, limit=20)
+            count = await service.deliver(intake, limit=20)
             if time.monotonic() >= next_heartbeat:
                 journal.set("v2_workers", "delivery", {"heartbeat_at": journal.clock().isoformat()})
                 next_heartbeat = time.monotonic() + 10
@@ -36,7 +48,8 @@ async def run(journal: RuntimeJournal, *, once: bool = False) -> None:
             continue
         if once:
             return
-        await asyncio.sleep(1)
+        if count != 20:
+            await wake.wait(1)
 
 
 def main() -> None:

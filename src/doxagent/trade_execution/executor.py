@@ -65,6 +65,7 @@ class Executor:
         self.sync_cache: dict[int, tuple[Any, Any]] = {}
         self.sync_successes: dict[str, int] = {}
         self.quote_watches = {}
+        self.preparing = {}
 
     def _release_watch(self, job_id):
         watch = self.quote_watches.pop(job_id, None)
@@ -109,6 +110,16 @@ class Executor:
         from .market_data import quote_diagnostic
 
         diagnostic = quote_diagnostic(quote, side, strategy.quote_max_age_seconds, both=True)
+        watch = self.quote_watches.get(job["id"])
+        waited = False
+        if (diagnostic and diagnostic["reason"] in {"QUOTE_MISSING", "QUOTE_STALE"}
+                and watch and hasattr(getattr(watch[0], "session", None), "wait_quote")):
+            elapsed = (self.journal.clock() - datetime.fromisoformat(job["entry_book_started_at"])).total_seconds()
+            waited = True
+            await asyncio.to_thread(watch[0].session.wait_quote, contract, side,
+                                    strategy.quote_max_age_seconds, True, max(0, min(.2, 30 - elapsed)))
+            quote = watch[0].quote_snapshot(contract) or quote
+            diagnostic = quote_diagnostic(quote, side, strategy.quote_max_age_seconds, both=True)
         if diagnostic is None and not entry_book_ready(quote, strategy.quote_max_age_seconds):
             diagnostic = {"reason": "ENTRY_BOOK_RISK_REJECTED", "scope": "contract",
                           "bid": quote.get("bid"), "ask": quote.get("ask")}
@@ -119,8 +130,10 @@ class Executor:
         if entry_book_ready(quote, strategy.quote_max_age_seconds):
             repo.update_job(repo.require("jobs", job["id"]), entry_book_passed_at=now.isoformat())
             return True
-        repo.update_job(repo.require("jobs", job["id"]), state="WAIT_QUOTE", delay=0.2,
+        repo.update_job(repo.require("jobs", job["id"]), state="WAIT_QUOTE", delay=0 if waited else 0.2,
                         entry_book_diagnostic=diagnostic)
+        if waited and hasattr(self, "wake_jobs"):
+            self.wake_jobs()
         return False
 
     def _book_timeout(self, job, diagnostic=None):
@@ -181,12 +194,12 @@ class Executor:
             ).fetchall()
         advanced = cursor
         for row in rows:
-            value = json.loads(row["payload"])
             try:
                 self.apply_event(row)
             except Exception as exc:
                 if transient(exc):
                     raise  # Retry the event; contention must not advance the fill cursor.
+                value = json.loads(row["payload"])
                 self.journal.set(
                     "execution_event_gaps",
                     str(row["id"]),
@@ -211,34 +224,17 @@ class Executor:
     def apply_event(self, row: Any) -> None:
         value = json.loads(row["payload"])
         if row["kind"] in {"order", "fill"}:
-            self.sync_cache.clear()
-        if row["kind"] == "order":
-            self.repository.apply_order(row["account"], value)
+            unchanged = False
+            try:
+                if row["kind"] == "order":
+                    unchanged = self.repository.apply_order(row["account"], value) is False
+                else:
+                    unchanged = self._apply_fill_event(row, value)
+            finally:
+                if not unchanged:
+                    self.sync_cache.clear()
         elif row["kind"] == "error":
             self.repository.apply_error(row["account"], value)
-        elif row["kind"] == "fill":
-            # Resolve offset from the pinned execution rather than the current config.
-            with self.repository.transaction(write=False) as db:
-                match = db.execute(
-                    "SELECT j.execution_id FROM te_attempts a "
-                    "JOIN te_jobs j ON a.job_id=j.id WHERE a.account=? "
-                    "AND ((a.order_id=? AND a.client_id=?) OR a.order_ref=?)",
-                    (
-                        row["account"],
-                        value.get("order_id", -1),
-                        value.get("client_id", -1),
-                        value.get("order_ref", ""),
-                    ),
-                ).fetchone()
-            if match:
-                execution = self.repository.require("executions", match[0])
-                strategy = self.repository.profile(execution["profile_revision"]).strategy
-                exit_at = self.sessions.exit_at(
-                    datetime.fromisoformat(value["time"]), strategy.exit_offset_minutes
-                ).isoformat()
-                self.repository.apply_fill(value, exit_at)
-            elif __import__('re').fullmatch(r'DA-[0-9a-f]{28}', value.get('order_ref', '')):
-                self.journal.set('execution_event_gaps', str(row['id']), dict(event_id=row['id'], account=row['account'], con_id=value.get('con_id'), error='UNKNOWN_STRATEGY_FILL'))
         elif row["kind"] == "fees":
             self.journal.set("execution_fees", row["account"] + ":" + value["exec_id"], value)
             from doxagent.exit_strategy.repository import refresh_books
@@ -250,6 +246,41 @@ class Executor:
                 ).fetchone()
                 if fill:
                     refresh_books(db, row["account"], fill[0], self.journal.clock)
+
+    def _apply_fill_event(self, row, value):
+        # Resolve offset from the pinned execution rather than the current config.
+        with self.repository.transaction(write=False) as db:
+            match = db.execute(
+                "SELECT j.execution_id, f.payload FROM te_attempts a "
+                "JOIN te_jobs j ON a.job_id=j.id "
+                "LEFT JOIN te_fills f ON f.account=a.account AND f.exec_id=? "
+                "AND f.attempt_id=a.id WHERE a.account=? "
+                "AND ((a.order_id=? AND a.client_id=?) OR a.order_ref=?)",
+                (
+                    value.get("exec_id"),
+                    row["account"],
+                    value.get("order_id", -1),
+                    value.get("client_id", -1),
+                    value.get("order_ref", ""),
+                ),
+            ).fetchone()
+        if match:
+            if match[1]:
+                stored = json.loads(match[1])
+                stored.pop("attempt_id", None)
+                stored.pop("exit_at", None)
+                if stored == value:
+                    return True
+            execution = self.repository.require("executions", match[0])
+            strategy = self.repository.profile(execution["profile_revision"]).strategy
+            exit_at = self.sessions.exit_at(
+                datetime.fromisoformat(value["time"]), strategy.exit_offset_minutes
+            ).isoformat()
+            if self.repository.apply_fill(value, exit_at):
+                self.jobs_changed = True
+        elif __import__('re').fullmatch(r'DA-[0-9a-f]{28}', value.get('order_ref', '')):
+            self.journal.set('execution_event_gaps', str(row['id']), dict(event_id=row['id'], account=row['account'], con_id=value.get('con_id'), error='UNKNOWN_STRATEGY_FILL'))
+        return False
 
     def abandon_entry(self, job: dict) -> bool:
         """Stop a stale entry permanently; sent orders retain their reconciliation duty."""
@@ -446,8 +477,13 @@ class Executor:
                     )
 
             finally:
-                if repo.require("jobs", job_id)["state"] in {"DONE", "FAILED"}:
+                for reader, contract, owner in self.preparing.pop(job_id, ()):
+                    reader.release_quote(contract, owner)
+                final = repo.require("jobs", job_id)
+                if final["state"] in {"DONE", "FAILED"}:
                     self._release_watch(job_id)
+                if final["state"] in {"DONE", "FAILED"} and hasattr(self, "wake_jobs"):
+                    self.wake_jobs()
 
     async def reconcile_failed_orders(self):
         # Latch remains in force. Advance existing attempts only, never _step.
@@ -561,6 +597,35 @@ class Executor:
             self.journal.clock(), profile.strategy.exit_offset_minutes
         )
 
+    async def _prepare_streams(self, reader, job, execution, strategy, direction):
+        """Only request L1. No early book admission, sizing or writer operations."""
+        now = self.journal.clock()
+        venue = self.sessions.market.venue(now)
+        if venue == "CLOSED":
+            return
+        owner = "prepare:" + job["id"]
+        leases = self.preparing[job["id"]] = []
+        legs = [(job.get("traded_ticker", job["ticker"]),
+                 job.get("side") or ("BUY" if direction == "LONG" else "SELL"), True)]
+        if job.get("role", "MAIN") == "MAIN" and not execution.get("budget_usd"):
+            legs.extend((leg["traded_ticker"], leg["side"], False)
+                        for leg in execution.get("legs", []) if leg["role"] == "HEDGE")
+
+        async def start(symbol, side, main):
+            try:
+                contract = await asyncio.to_thread(reader.contract, symbol, venue)
+                session = self.sessions.classify(self.journal.clock(), contract)
+                if session == "CLOSED":
+                    return
+                leases.append((reader, contract, owner))
+                await asyncio.to_thread(reader.watch_quote, contract, owner, side=side,
+                                        strategy=strategy, both=(main and session != "RTH"
+                                                                 and not job.get("entry_book_passed_at")))
+            except (ValueError, RuntimeError, TimeoutError):
+                pass  # Authoritative checks and diagnostics stay at the normal call site.
+
+        await asyncio.gather(*(start(*leg) for leg in legs))
+
     async def _step(self, job: Any) -> Any:
         repo = self.repository
         self.drain_events()
@@ -643,6 +708,7 @@ class Executor:
                 side = job.get("side") or ("BUY" if direction == "LONG" else "SELL")
                 if not await self._entry_book_gate(job, observed_contract, side, strategy):
                     return
+                job = repo.require("jobs", job["id"])
         # Observe working ENTRY from streaming callbacks each second. Cancellation
         # and terminal confirmation still return to the full reconciliation path.
         if entry and attempts:
@@ -669,8 +735,25 @@ class Executor:
             ):
                 await self._advance_order(job, active, broker, False)
                 return
-        await asyncio.to_thread(broker.connect)
-        sync = await self._sync(broker, job["account"], force=bool(attempts))
+
+        async def account_snapshot():
+            await asyncio.to_thread(broker.connect)
+            return await self._sync(broker, job["account"], force=bool(attempts))
+
+        reader = self.data_readers.get("shared")
+        if (reader and entry and not attempts
+                and not job.get("entry_abandoned_at") and not job.get("exit_requested_at")
+                and not self.recovery.state(job["account"])):
+            # Join both paths even on a broker failure, before disposing their leases.
+            sync, prepared = await asyncio.gather(
+                account_snapshot(), self._prepare_streams(reader, job, execution, strategy, direction),
+                return_exceptions=True,
+            )
+            for result in (sync, prepared):
+                if isinstance(result, BaseException):
+                    raise result
+        else:
+            sync = await account_snapshot()
         job = repo.require("jobs", job["id"])
         attempts = [
             a
@@ -825,75 +908,8 @@ class Executor:
         if (isinstance(quote_broker, ReadOnlyQuotes)
                 and (execution.get("manual_exit_pricing") or {}).get("mode") == "MIDPOINT"):
             quote_kwargs["both"] = True
-        quote = None
-        if entry:
-            # Re-sample the live stream after qualification and rules. Never
-            # carry a working-order watch into retry pricing.
-            watch = self.quote_watches.get(job["id"])
-            if watch:
-                try:
-                    if (
-                        not attempts and session != "RTH" and job.get("entry_book_passed_at")
-                        and watch[0] is quote_broker and isinstance(quote_broker, ReadOnlyQuotes)
-                        and watch[1]["con_id"] == quote_contract["con_id"]
-                        and watch[1]["exchange"] == quote_contract["exchange"]
-                    ):
-                        quote = quote_broker.pricing_snapshot(quote_contract, side, **quote_kwargs)
-                finally:
-                    self._release_watch(job["id"])
-        if quote is None:
-            quote = await asyncio.to_thread(quote_broker.quote, quote_contract, side, **quote_kwargs)
-        # A quote request may straddle the RTH boundary. Recompute instead of sending old MKT rules.
-        if self.sessions.classify(self.journal.clock(), contract) != session:
-            repo.update_job(job, delay=0)
-            return
-        fills = repo.fills(job["id"])
-        remaining = decimal(cycle["equity"]) if entry and cycle else None
         independent = execution.get("allocation_policy_version") == 3
-        if entry and independent:
-            remaining = decimal(
-                execution["hedge_hard_cap_usd"] if job.get("role") == "HEDGE"
-                else execution["main_limit_usd"]
-            )
-        if not entry and execution.get("manual_exit_pricing") is not None:
-            override = manual_exit_parameters(
-                execution["manual_exit_pricing"], quote, side, rules,
-                strategy.quote_max_age_seconds,
-            )
-            if override is None:
-                repo.update_job(job, state="WAIT_QUOTE", delay=1,
-                                error="MANUAL_EXIT_BOOK_UNAVAILABLE")
-                return
-            parameters = dict(override, quantity=lot["remaining_qty"])
-        else:
-            parameters = price_and_quantity(
-                side=side,
-                kind=kind,
-                retry=bool(attempts),
-                session=session,
-                quote=quote,
-                rules=rules,
-                strategy=strategy,
-                remaining_notional=remaining if entry else None,
-                remaining_qty=lot["remaining_qty"] if lot else 0,
-            )
-        if entry and independent and side == "SELL":
-            parameters["sizing_price"] = str(
-                max(decimal(parameters["sizing_price"]), decimal(quote["bid"]))
-            )
-        if parameters["quantity"] <= 0:
-            repo.finish(job, "BELOW_ONE_SHARE", complete=bool(fills))
-            return
-        data = {
-            **parameters,
-            "contract": contract,
-            "session": session,
-            "side": side,
-            "order_type": kind,
-            "quote": quote,
-            "number": len(attempts),
-            "generation": job.get("generation", 0),
-        }
+        hedge_plan = None
         if entry and cycle:
             if job.get("role", "MAIN") == "MAIN" and not execution.get("budget_usd"):
                 hedge = next(
@@ -906,9 +922,15 @@ class Executor:
                     if hedge_contract['con_id'] != peer_contracts[hedge['traded_ticker']]['con_id']:
                         raise ValueError('HEDGE_QUOTE_CONTRACT_MISMATCH')
                     try:
-                        hedge_quote = await asyncio.to_thread(
-                            quote_broker.quote, hedge_contract, hedge["side"], strategy=strategy
-                        )
+                        hedge_quote = None
+                        if isinstance(quote_broker, ReadOnlyQuotes):
+                            hedge_quote = quote_broker.pricing_snapshot(
+                                hedge_contract, hedge["side"], strategy=strategy
+                            )
+                        if hedge_quote is None:
+                            hedge_quote = await asyncio.to_thread(
+                                quote_broker.quote, hedge_contract, hedge["side"], strategy=strategy
+                            )
                         reference = decimal(hedge_quote["ask" if hedge["side"] == "BUY" else "bid"])
                         source = "LIVE_QUOTE"
                     except (ValueError, RuntimeError, TimeoutError):
@@ -937,15 +959,115 @@ class Executor:
                         planned["sizing_price"] = str(
                             max(decimal(planned["sizing_price"]), reference)
                         )
-                    data["hedge_plan"] = dict(
+                    hedge_plan = dict(
                         contract=hedge_contract,
                         sizing_price=planned["sizing_price"],
                         source=source,
                         at=self.journal.clock().isoformat(),
                     )
+        quote = None
+        keep_watch = False
+        if entry:
+            # Re-sample the live stream after qualification and rules. Never
+            # carry a working-order watch into retry pricing.
+            watch = self.quote_watches.get(job["id"])
+            if watch:
+                try:
+                    if (
+                        not attempts and session != "RTH" and job.get("entry_book_passed_at")
+                        and watch[0] is quote_broker and isinstance(quote_broker, ReadOnlyQuotes)
+                        and watch[1]["con_id"] == quote_contract["con_id"]
+                        and watch[1]["exchange"] == quote_contract["exchange"]
+                    ):
+                        quote = quote_broker.pricing_snapshot(quote_contract, side, **quote_kwargs)
+                        keep_watch = quote is not None
+                finally:
+                    if not keep_watch:
+                        self._release_watch(job["id"])
+        if quote is None and not attempts and isinstance(quote_broker, ReadOnlyQuotes):
+            quote = quote_broker.pricing_snapshot(quote_contract, side, **quote_kwargs)
+        if quote is None:
+            quote = await asyncio.to_thread(quote_broker.quote, quote_contract, side, **quote_kwargs)
+        # A quote request may straddle the RTH boundary. Recompute instead of sending old MKT rules.
+        if self.sessions.classify(self.journal.clock(), contract) != session:
+            repo.update_job(job, delay=0)
+            return
+
+        def build_order(quote):
+            remaining = decimal(cycle["equity"]) if entry and cycle else None
+            if entry and independent:
+                remaining = decimal(
+                    execution["hedge_hard_cap_usd"] if job.get("role") == "HEDGE"
+                    else execution["main_limit_usd"]
+                )
+            if not entry and execution.get("manual_exit_pricing") is not None:
+                override = manual_exit_parameters(
+                    execution["manual_exit_pricing"], quote, side, rules,
+                    strategy.quote_max_age_seconds,
+                )
+                if override is None:
+                    repo.update_job(job, state="WAIT_QUOTE", delay=1,
+                                    error="MANUAL_EXIT_BOOK_UNAVAILABLE")
+                    return None
+                parameters = dict(override, quantity=lot["remaining_qty"])
+            else:
+                parameters = price_and_quantity(
+                    side=side,
+                    kind=kind,
+                    retry=bool(attempts),
+                    session=session,
+                    quote=quote,
+                    rules=rules,
+                    strategy=strategy,
+                    remaining_notional=remaining if entry else None,
+                    remaining_qty=lot["remaining_qty"] if lot else 0,
+                )
+            if entry and independent and side == "SELL":
+                parameters["sizing_price"] = str(
+                    max(decimal(parameters["sizing_price"]), decimal(quote["bid"]))
+                )
+            if parameters["quantity"] <= 0:
+                repo.finish(job, "BELOW_ONE_SHARE", complete=bool(repo.fills(job["id"])))
+                return None
+            data = {
+                **parameters,
+                "contract": contract,
+                "session": session,
+                "side": side,
+                "order_type": kind,
+                "quote": quote,
+                "number": len(attempts),
+                "generation": job.get("generation", 0),
+            }
+            if hedge_plan:
+                data["hedge_plan"] = hedge_plan
+            return data
+
+        if entry and cycle:
             async with self.account_locks.setdefault(job["account"], asyncio.Lock()):
-                sync = await self._sync(broker, job["account"])
-                self._position_check(job, contract, sync)
+                try:
+                    sync = await self._sync(broker, job["account"])
+                    self._position_check(job, contract, sync)
+                except BaseException:
+                    if keep_watch:
+                        self._release_watch(job["id"])
+                    raise
+                # All network preparation has finished. Never wait for a quote under this lock.
+                if keep_watch or any(
+                    r is quote_broker and c["con_id"] == quote_contract["con_id"]
+                    and c["exchange"] == quote_contract["exchange"]
+                    for r, c, _ in self.preparing.get(job["id"], ())
+                ):
+                    latest = quote_broker.pricing_snapshot(quote_contract, side, **quote_kwargs)
+                    if keep_watch:
+                        self._release_watch(job["id"])
+                    if latest is None or self.sessions.classify(self.journal.clock(), contract) != session:
+                        repo.update_job(job, state="WAIT_QUOTE", delay=0, error="FRESH_QUOTE_UNAVAILABLE")
+                        return
+                    quote = latest
+                data = build_order(quote)
+                if data is None:
+                    return
                 field = "ask" if side == "BUY" else "bid"
                 side_stamp = quote.get(field + "_received_at", quote.get(field + "_at"))
                 if side_stamp and time.time() - side_stamp > strategy.quote_max_age_seconds:
@@ -1057,6 +1179,9 @@ class Executor:
                 )
                 if submitted:
                     await self._sync(broker, job["account"], force=True)
+            return
+        data = build_order(quote)
+        if data is None:
             return
         next_id = repo.allocate_order_id(job["account"], broker.profile.client_id, broker.next_id)
         attempt = repo.prepare_attempt(job, data, next_id, broker.profile.client_id)
