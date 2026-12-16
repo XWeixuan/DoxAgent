@@ -199,3 +199,90 @@ def test_normal_native_three_minute_interval_does_not_resubscribe():
     session.account_checked=time.monotonic()-181
     session.refresh_account()
     assert calls==["connect"]
+
+
+@pytest.mark.skipif(__import__("sys").platform != "linux", reason="production fork and Unix datagrams")
+def test_three_process_committed_delivery_and_executor_wake(tmp_path):
+    import multiprocessing
+    from doxagent.execution_wake import Wake, notify
+    from doxagent.persistent_runtime_v2.journal import RuntimeJournal
+    from doxagent.persistent_runtime_v2.trade_output import TradeOutputService
+    from doxagent.trade_execution.repository import ExecutionRepository
+    from doxagent.trade_execution.intake import ExecutionIntake
+    from doxagent.trade_execution.executor import Executor
+    from tests.test_trade_execution_shared_equity import PortfolioBroker
+    from tests.test_trade_execution import Clock
+    clock,repo,rev,_,_=setup_shared(tmp_path)
+    intent=dict(intent_id="trade:IPC",ticker="MU",status="READY",
+        expires_at=(clock()+timedelta(hours=1)).isoformat(),trade=dict(decision="LONG"),
+        execution_pin=dict(revision=rev,profile=repo.profile_payload(rev)))
+    path=str(repo.journal.path)
+    ctx=multiprocessing.get_context("fork")
+    results=ctx.Queue()
+    def worker(lane):
+        journal=RuntimeJournal(path,initialize=False,clock=Clock())
+        async def run():
+            wake=Wake()
+            await wake.bind(journal,lane)
+            results.put(("ready",lane))
+            try:
+                await wake.wait(3)
+                if lane=="delivery":
+                    assert await TradeOutputService(journal).deliver(ExecutionIntake(journal))==1
+                    results.put(("delivered",))
+                else:
+                    def factory(p,**kw):
+                        broker=PortfolioBroker(p,**kw)
+                        broker.clock=journal.clock
+                        send=broker.submit
+                        def submit(attempt):
+                            results.put(("sent",time.monotonic_ns(),attempt["quantity"]))
+                            return send(attempt)
+                        broker.submit=submit
+                        return broker
+                    ex=Executor(ExecutionRepository(journal,initialize=False),broker_factory=factory)
+                    await ex.step("trade:IPC:entry")
+            finally:
+                wake.close()
+        try:asyncio.run(run())
+        except BaseException as exc:
+            results.put(("error",repr(exc)))
+            raise
+    def release():
+        journal=RuntimeJournal(path,initialize=False,clock=Clock())
+        started=time.monotonic_ns()
+        journal.set("trade_intents",intent["intent_id"],intent)
+        notify(journal,"delivery")
+        results.put(("released",started))
+    children=[ctx.Process(target=worker,args=(lane,)) for lane in ("delivery","executor")]
+    try:
+        for child in children:child.start()
+        assert {results.get(timeout=5)[1] for _ in range(2)}=={"delivery","executor"}
+        writer=ctx.Process(target=release);children.append(writer);writer.start()
+        messages=[results.get(timeout=8) for _ in range(3)]
+        assert {m[0] for m in messages}=={"released","delivered","sent"}
+        for child in children:
+            child.join(5)
+            assert child.exitcode==0
+        assert repo.require("executions","trade:IPC")["intent"]["intent_id"]=="trade:IPC"
+        sent=next(m for m in messages if m[0]=="sent")
+        assert sent[2]>0
+    finally:
+        for child in children:
+            if child.is_alive():child.terminate();child.join(3)
+
+
+def test_preparation_does_not_race_other_accounts_submit_reconciliation(tmp_path):
+    clock,repo,e,b,j,admit,calls=entry(tmp_path)
+    async def run():
+        await e.entry_snapshot(b,j)
+        clock.advance(2)
+        other=admit("BE")
+        e.entry_risks[j["account"]]=1
+        b.positions[1]=1
+        await e.entry_snapshot(b,other)
+        assert len(calls)==1
+        await e._sync(b,j["account"],force=True)
+        await e.entry_snapshot(b,other,final=True)
+        assert len(calls)==2
+    asyncio.run(run())

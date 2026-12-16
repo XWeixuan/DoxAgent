@@ -569,9 +569,10 @@ class Executor:
             other = max((t for i,t in recent if i != identity and (self.journal.clock()-t).total_seconds() < 180), default=None)
             valid = (base and stream and not self.recovery.state(account)
                      and base[0].get("connection_generation") == stream["connection_generation"]
-                     and base[1] == self.entry_risks.get(account, 0)
-                     and {str(k):str(v) for k,v in base[0]["positions"].items() if decimal(v)}
-                         == {str(k):str(v) for k,v in stream["positions"].items() if decimal(v)}
+                     and (not final or base[1] == self.entry_risks.get(account, 0))
+                     and (not final or
+                          {str(k):str(v) for k,v in base[0]["positions"].items() if decimal(v)}
+                          == {str(k):str(v) for k,v in stream["positions"].items() if decimal(v)})
                      and (not final or other is None or base[2] >= other))
             if valid:
                 try:
