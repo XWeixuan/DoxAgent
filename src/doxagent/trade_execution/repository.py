@@ -409,7 +409,7 @@ class ExecutionRepository:
         )
         return value
 
-    def cycle_for_entry(
+    def cycle_for_entry_read(
         self,
         account: str,
         environment: str,
@@ -456,6 +456,22 @@ class ExecutionRepository:
                 value["principal"] = str(principal)
                 if value == json.loads(row[0]):
                     return value
+        return None
+
+    def cycle_for_entry(
+        self,
+        account: str,
+        environment: str,
+        cycle_id: str,
+        snapshot: dict[str, Any],
+        min_ratio: Decimal,
+        *,
+        profile_revision: str | None = None,
+    ) -> dict[str, Any] | None:
+        value = self.cycle_for_entry_read(account, environment, cycle_id, snapshot, min_ratio,
+                                          profile_revision=profile_revision)
+        if value is not None:
+            return value
         with self.transaction() as db:
             row = None if profile_revision else db.execute(
                 "SELECT payload FROM te_profiles WHERE account=? AND environment=? ORDER BY "

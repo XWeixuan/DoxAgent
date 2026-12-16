@@ -4024,3 +4024,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-17 Account acceptance refinement. Allow the native three-minute account push before funds-only maintenance at 185 seconds, keeping a ten-second lead over the 195-second reuse boundary. Avoid refreshing a healthy stream every 165 seconds. Add the no-resubscribe regression.
 
 2026-12-17 Serialize refresh at final account admission. Preparation can reuse a healthy streamed view while another ticker is submitting; only final account-locked admission requires its risk/position coverage. Reuse the submitter's completed reconciliation instead of starting a competing full sync.
+
+2026-12-17 Isolate unchanged-cycle accounting reads from the event loop after production read-only book probes measured 10-22ms. Keep mutation and its fresh capital recheck on the existing executor owner.

@@ -621,7 +621,7 @@ class Executor:
                     sync = await self._sync(broker, account)
                     if cycle_id != self.cycle_id(profile):
                         continue
-                    self.repository.cycle_for_entry(
+                    await self.cycle_for_entry(
                         account,
                         profile.environment,
                         cycle_id,
@@ -637,6 +637,13 @@ class Executor:
                         account,
                         {"cycle_id": cycle_id, "error": str(exc)},
                     )
+
+    async def cycle_for_entry(self, *args, **kwargs):
+        # Isolated reader closes its snapshot before yielding back to ledger mutation.
+        value = await asyncio.to_thread(self.repository.cycle_for_entry_read, *args, **kwargs)
+        if value is not None:
+            return value
+        return self.repository.cycle_for_entry(*args, **kwargs)
 
     def cycle_id(self, profile):
         if profile.account_type == "CASH":
@@ -858,7 +865,7 @@ class Executor:
         cycle = None
         if entry:
             try:
-                cycle = repo.cycle_for_entry(
+                cycle = await self.cycle_for_entry(
                     job["account"],
                     profile.environment,
                     self.cycle_id(profile),
