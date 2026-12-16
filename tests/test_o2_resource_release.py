@@ -71,10 +71,11 @@ async def test_repeated_identity_does_not_write_or_notify(tmp_path, monkeypatch)
     await manager.close()
 
 
-def test_ten_counts_starting_idle_and_quarantine_but_reuses_thread(tmp_path):
+def test_eight_counts_starting_idle_and_quarantine_but_reuses_thread(tmp_path):
     runtime=CapsuleRuntime(tmp_path)
     runtime.pool=[SimpleNamespace(o2_owner=True,cleanup_state=None,busy=True,
-        thread_id=str(i),healthy=True,process=SimpleNamespace(returncode=None)) for i in range(10)]
+        thread_id=str(i),healthy=True,process=SimpleNamespace(returncode=None)) for i in range(8)]
+    assert runtime.o2_usage() == dict(limit=8, resident=8, starting=0)
     assert not runtime.reserve_o2(o2_request())
     runtime.pool[0].busy=False
     assert runtime.reserve_o2(o2_request().model_copy(update={'thread_id':'0'}))
@@ -162,14 +163,14 @@ async def test_capacity_wait_stays_queued_then_progresses_without_failure(tmp_pa
         async def wait_until(predicate):
             async with asyncio.timeout(5):
                 while not predicate():await asyncio.sleep(.02)
-        await wait_until(lambda:len(runtime.started)==10)
+        await wait_until(lambda:len(runtime.started)==8)
         await asyncio.sleep(.3)
         waiting=manager.store.get(jobs[-1].job_id)
         assert waiting.status=='queued' and waiting.wait_reason=='O2_RESIDENT_CAPACITY'
         assert waiting.started_at is None and waiting.infra_recovery_count==0
         runtime.gate.set()
         await wait_until(lambda:all(manager.store.get(j.job_id).status=='succeeded' for j in jobs))
-        assert len(runtime.started)==13 and runtime.peak<=10
+        assert len(runtime.started)==13 and runtime.peak<=8
     finally:
         runtime.gate.set();await manager.close()
 

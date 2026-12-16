@@ -259,7 +259,7 @@ class Capsule:
 
 class CapsuleRuntime:
     manages_startup_capacity = True
-    O2_RESIDENT_LIMIT = 10
+    O2_RESIDENT_LIMIT = 8
 
     def __init__(self, root: Path) -> None:
         self.root = root

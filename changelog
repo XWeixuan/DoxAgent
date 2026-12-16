@@ -4011,3 +4011,5 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-16 交易执行延时优化第二版（开发，未发布）。READY 和执行接收提交后唤醒下游，保留持久任务补扫。并行首单行情准备和账户同步，常驻行情按交易时段增减并分批恢复，临近预留重新采样。按线程复用执行 SQLite 连接，跳过重复回报的无效更新和缓存失效。保留 WhatIf、保证金、盘口、时效、WriterLock 和强制对账。
 
 2026-12-16 高保证金 SHORT 主仓降额。新 v3 保证金组冻结可配置的 2000 USD 触发门槛和 700 USD 上限，按原 WhatIf 对应股数比例估算后判定资金。同事务收缩主仓授权、预留、对冲计划及待发数量。保留原对冲硬上限、部分成交对账和订单时效。
+
+2026-12-17 O2 capacity: lower the Worker O2 resident allowance from 10 to 8 at user request. Existing capacity receipts, admission waiting, physical-exit accounting and same-thread reuse use the shared limit. Adjust boundary and queue-drain tests. No scheduling, retry or maintenance-content changes.
