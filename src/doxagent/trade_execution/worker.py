@@ -81,6 +81,19 @@ def maintain_connections(executor: Any) -> dict[str, str]:
     return results
 
 
+def maintain_market_data(executor):
+    """Reuse the connection lane; no intent or quote request is needed to recover."""
+    if os.environ.get("IBKR_DATA_SOURCES_JSON", "[]").strip() in {"", "[]"}:
+        return
+    reader = executor.data_readers.get("shared")
+    if reader is None:
+        revision = executor.journal.get("execution_account_profiles", "LIVE")
+        if not revision:
+            return
+        reader = executor.market_data(executor.repository.profile(revision), revision)
+    reader.maintain()
+
+
 async def recover_idle_accounts(executor):
     """An idle account also recovers; active accounts are probed by their due jobs."""
     with executor.journal.transaction(write=False) as db:
@@ -224,6 +237,10 @@ def scheduler_health(executor):
 
 
 async def run_worker(executor: Any, *, once: Any = False) -> Any:
+    # Default CLI logging is WARNING. Retain low-volume quote state transitions
+    # without enabling ibapi's request/tick logs or changing configured handlers.
+    logging.basicConfig()
+    logging.getLogger("doxagent.trade_execution.data_session").setLevel(logging.INFO)
     from doxagent.exit_strategy.runner import ExitRunner
 
     from .acceptance import tick_suites
@@ -239,16 +256,34 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
         # drain_events cannot race another _sync/drain and move the cursor backwards.
         operation()
 
-    async def connections():
+    async def order_connections():
         await asyncio.to_thread(maintain_connections, executor)
         await recover_idle_accounts(executor)
+
+    async def connections():
+        # Both operations belong to the existing single-flight lane. A slow writer
+        # handshake/reconciliation must not delay independent quote recovery.
+        results = await asyncio.gather(
+            order_connections(), asyncio.to_thread(maintain_market_data, executor),
+            return_exceptions=True,
+        )
+        for result in results:
+            if isinstance(result, Exception):
+                raise result
 
     async def configurations():
         from .configuration import ExecutionConfiguration
 
-        ExecutionConfiguration(executor.journal).apply(executor.repository)
+        service = ExecutionConfiguration(executor.journal)
+        await asyncio.to_thread(service.apply, executor.repository)
         from .management import process
         await process(executor)
+
+    async def cleanup_prepared():
+        repo = executor.repository
+        candidates = await asyncio.to_thread(repo.prepared_candidates)
+        if candidates:
+            repo.cleanup_prepared(candidates)
 
     async def cycles():
         revisions = await asyncio.to_thread(active_profile_revisions, executor)
@@ -269,6 +304,7 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
         ("connections", connections, 1),
         ("cycles", cycles, 30),
         ("entry_limits", lambda: synchronous(executor.enforce_entry_failure_limits), 10),
+        ("cleanup_prepared", cleanup_prepared, 10),
         ("exit_recovery", executor.reconcile_failed_orders, 60),
         ("events", lambda: synchronous(executor.drain_events), 0.2),
         ("acceptance", lambda: tick_suites(executor), 30),

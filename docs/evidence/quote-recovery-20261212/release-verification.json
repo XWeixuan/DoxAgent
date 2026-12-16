@@ -1,0 +1,22 @@
+{
+  "commit": "f62fc3255ecf2a08961f6d568df23ffc4bd602a4",
+  "changed_components": [
+    "v2-executor"
+  ],
+  "source_hashes_match": {
+    "src/doxagent/trade_execution/data_session.py": true,
+    "src/doxagent/trade_execution/ibkr_session.py": true,
+    "src/doxagent/trade_execution/market_data.py": true,
+    "src/doxagent/trade_execution/executor.py": true,
+    "src/doxagent/trade_execution/worker.py": true
+  },
+  "ledger_unchanged": true,
+  "writer": {
+    "status": "CONNECTED",
+    "checked_at": "2026-12-11T17:06:24.999225+00:00"
+  },
+  "data_sources": [
+    "live-data"
+  ],
+  "restart_count": 0
+}

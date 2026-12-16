@@ -56,7 +56,7 @@ def create_suite(
 
 async def tick_suites(executor: Any) -> Any:
     repo = executor.repository
-    with repo.journal.transaction() as db:
+    with repo.transaction(write=False) as db:
         rows = db.execute(
             "SELECT payload FROM te_acceptance_runs WHERE state IN "
             "('WAIT_MARKET','WAIT_MARKET_DATA','READY','RUNNING') AND due_at<=?",

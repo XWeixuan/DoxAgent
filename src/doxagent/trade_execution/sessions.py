@@ -1,11 +1,15 @@
 """Calendar and venue hours are separate from the Runtime semantic day."""
 
+import sqlite3
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from doxagent.market_clock import MarketClock
 from doxagent.persistent_runtime_v2.calendar import MarketCalendar
+
+from .capital import put
+from .recovery import storage_busy
 
 ET = ZoneInfo("America/New_York")
 
@@ -30,9 +34,31 @@ def parse_hours(text: str, zone: str) -> list[tuple[datetime, datetime]]:
     return spans
 
 
+class _CalendarJournal:
+    """Only derived session facts may skip persistence on writer contention."""
+
+    def __init__(self, journal):
+        self.journal = journal
+
+    def __getattr__(self, name):
+        return getattr(self.journal, name)
+
+    def set(self, namespace, key, value):
+        if namespace not in {"calendar", "calendar_bounds"}:
+            return self.journal.set(namespace, key, value)
+        # A single venue calculation can touch the same cold day repeatedly.
+        # Do not multiply a per-write busy timeout across these optional facts.
+        try:
+            with self.journal.transaction(timeout=0, operation="value." + namespace) as db:
+                put(db, namespace, key, value)
+        except sqlite3.OperationalError as exc:
+            if not storage_busy(exc):
+                raise
+
+
 class Sessions:
     def __init__(self, journal: Any) -> None:
-        self.calendar = MarketCalendar(journal)
+        self.calendar = MarketCalendar(_CalendarJournal(journal))
         self.market = MarketClock(self.calendar)
 
     def bounds(self, day: date) -> tuple[datetime, datetime] | None:

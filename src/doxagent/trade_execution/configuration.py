@@ -99,120 +99,129 @@ class ExecutionConfiguration:
         return self.read(ticker)
 
     def apply(self, repo):
-        """One short local transaction; connectivity does not masquerade as config ACK."""
+        """Apply allocations first, then publish changed configurations atomically."""
         for environment in ("LIVE", "PAPER"):
-            desired = self.journal.get("execution_capital_desired", environment)
-            applied = self.journal.get("execution_capital_applied", environment)
-            if desired and (not applied or applied["identity"] != desired["identity"]):
-                with repo.transaction(write=False) as db:
-                    pin = account_pin(db, environment)
-                if (
-                    pin
-                    and desired.get("account", pin["profile"]["expected_account_id"])
-                    == pin["profile"]["expected_account_id"]
-                ):
-                    CapitalLedger(repo).allocate(
-                        pin["profile"]["expected_account_id"],
-                        desired["amount"],
-                        "allocation:" + desired["identity"],
-                        desired["reason"],
-                        actor=desired["actor"],
-                    )
-                    self.journal.set(
-                        "execution_capital_applied",
-                        environment,
-                        dict(
-                            identity=desired["identity"],
-                            amount=desired["amount"],
-                            applied_at=self.journal.clock().isoformat(),
-                        ),
-                    )
+            with repo.transaction(write=False) as db:
+                desired = get(db, "execution_capital_desired", environment)
+                if not desired:
+                    continue
+                applied = get(db, "execution_capital_applied", environment)
+                if applied and applied["identity"] == desired["identity"]:
+                    continue
+                pin = account_pin(db, environment)
+            if not pin:
+                continue
+            account = pin["profile"]["expected_account_id"]
+            if desired.get("account", account) != account:
+                continue
+            CapitalLedger(repo).allocate(
+                account, desired["amount"], "allocation:" + desired["identity"],
+                desired["reason"], actor=desired["actor"],
+            )
+            self.journal.set(
+                "execution_capital_applied", environment,
+                dict(identity=desired["identity"], amount=desired["amount"],
+                     applied_at=self.journal.clock().isoformat()),
+            )
+        # The snapshot is a hint only. Re-evaluate under the writer before
+        # applying anything, including changes to the account or its capital.
+        with repo.transaction(write=False) as db:
+            if next(self._changes(db), None) is None:
+                return
         with repo.transaction() as db:
-            # Bootstrap only registered binding profiles, never guess an account/port.
-            if db.execute("SELECT 1 FROM sqlite_master WHERE name='v2_mode_binding'").fetchone():
-                for (payload,) in db.execute(
-                    "SELECT payload FROM v2_mode_binding WHERE ticker='*'"
-                ).fetchall():
-                    pin = json.loads(payload)
-                    profile = pin.get("profile", {})
-                    env = profile.get("environment")
-                    if env and account_pin(db, env) is None:
-                        put(db, "execution_account_profiles", env, pin["revision"])
-            if db.execute("SELECT 1 FROM sqlite_master WHERE name='v2_ticker_control'").fetchone():
-                for (ticker,) in db.execute("SELECT ticker FROM v2_ticker_control").fetchall():
-                    if get(db, "execution_config_desired", ticker) is None:
-                        put(
-                            db,
-                            "execution_config_desired",
-                            ticker,
-                            dict(
-                                revision=1,
-                                configuration=TradingConfig().model_dump(mode="json"),
-                                actor="default",
-                                saved_at=self.journal.clock().isoformat(),
-                            ),
+            for namespace, ticker, value in self._changes(db):
+                if value is None:
+                    db.execute(
+                        "DELETE FROM runtime_values WHERE namespace=? AND key=?",
+                        (namespace, ticker),
+                    )
+                    continue
+                put(db, namespace, ticker, value)
+                if namespace == "execution_config_active":
+                    from doxagent.v2_control.repository import ControlRepository, control_in
+
+                    state = control_in(db, ticker)
+                    if state and state["mode"] != "MESSAGE_MONITORING":
+                        mode = value["configuration"]["environment"] + "_TRADING"
+                        state.update(mode=mode, requested_mode=mode, revision=state["revision"] + 1)
+                        ControlRepository(self.journal)._save(
+                            db, state, "trading.configuration.applied"
                         )
-            for ticker, payload in db.execute(
-                "SELECT key,payload FROM runtime_values WHERE namespace='execution_config_desired'"
+
+    def _changes(self, db):
+        # Apply each bootstrap record before continuing to dependent rows.
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='v2_mode_binding'").fetchone():
+            for (payload,) in db.execute(
+                "SELECT payload FROM v2_mode_binding WHERE ticker='*'"
             ).fetchall():
-                desired = json.loads(payload)
-                try:
-                    config = TradingConfig.model_validate(desired["configuration"])
+                binding = json.loads(payload)
+                env = binding.get("profile", {}).get("environment")
+                if env and account_pin(db, env) is None:
+                    yield "execution_account_profiles", env, binding["revision"]
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='v2_ticker_control'").fetchone():
+            for (ticker,) in db.execute(
+                "SELECT ticker FROM v2_ticker_control WHERE NOT EXISTS "
+                "(SELECT 1 FROM runtime_values WHERE namespace='execution_config_desired' "
+                "AND key=ticker)"
+            ).fetchall():
+                yield "execution_config_desired", ticker, dict(
+                    revision=1,
+                    configuration=TradingConfig().model_dump(mode="json"),
+                    actor="default",
+                    saved_at=self.journal.clock().isoformat(),
+                )
+
+        accounts = {}
+        rows = db.execute(
+            "SELECT d.key,d.payload,json_extract(a.payload,'$.applied_revision'),e.payload "
+            "FROM runtime_values d LEFT JOIN runtime_values a "
+            "ON a.namespace='execution_config_active' AND a.key=d.key "
+            "LEFT JOIN runtime_values e ON e.namespace='execution_config_errors' AND e.key=d.key "
+            "WHERE d.namespace='execution_config_desired'"
+        ).fetchall()
+        for ticker, payload, current, previous_error in rows:
+            desired = json.loads(payload)
+            try:
+                config = TradingConfig.model_validate(desired["configuration"])
+                if config.environment not in accounts:
                     pin = account_pin(db, config.environment)
                     if pin is None:
                         raise ValueError("ACCOUNT_NOT_CONFIGURED")
                     profile = historical_profile(pin["profile"])
-                    # New imports use the current schema. Archived pins remain EXIT-only.
                     if legacy_entry_profile(pin["profile"]):
                         raise ValueError("LEGACY_PROFILE_REQUIRES_REIMPORT")
-                    config.validate_account(profile.account_type)
-                    if not db.execute(
+                    allocated = db.execute(
                         "SELECT 1 FROM te_capital_events WHERE account=? AND kind='ALLOCATION' "
                         "LIMIT 1",
                         (profile.expected_account_id,),
-                    ).fetchone():
-                        raise ValueError("STRATEGY_CAPITAL_UNCONFIGURED")
-                    revision = digest(
-                        dict(
-                            account_revision=pin["revision"],
-                            ticker_revision=desired["revision"],
-                            plan_schema_version=SCHEMA_VERSION,
-                        )
-                    )
-                    current = active_in(db, ticker)
-                    if not current or current["applied_revision"] != revision:
-                        put(
-                            db,
-                            "execution_config_active",
-                            ticker,
-                            dict(
-                                configuration=config.model_dump(mode="json"),
-                                ticker_revision=desired["revision"],
-                                account_revision=pin["revision"],
-                                applied_revision=revision,
-                                plan_schema_version=SCHEMA_VERSION,
-                                execution_pin=pin,
-                                applied_at=self.journal.clock().isoformat(),
-                            ),
-                        )
-                        from doxagent.v2_control.repository import ControlRepository, control_in
+                    ).fetchone()
+                    accounts[config.environment] = pin, profile, allocated
+                pin, profile, allocated = accounts[config.environment]
+                config.validate_account(profile.account_type)
+                if not allocated:
+                    raise ValueError("STRATEGY_CAPITAL_UNCONFIGURED")
+            except ValueError as exc:
+                error = dict(revision=desired["revision"], error=str(exc))
+                if not previous_error or json.loads(previous_error) != error:
+                    yield "execution_config_errors", ticker, error
+                continue
 
-                        state = control_in(db, ticker)
-                        if state and state["mode"] != "MESSAGE_MONITORING":
-                            state.update(
-                                mode=config.environment + "_TRADING",
-                                requested_mode=config.environment + "_TRADING",
-                                revision=state["revision"] + 1,
-                            )
-                            ControlRepository(self.journal)._save(
-                                db, state, "trading.configuration.applied"
-                            )
-                    db.execute(
-                        "DELETE FROM runtime_values WHERE namespace='execution_config_errors' "
-                        "AND key=?",
-                        (ticker,),
-                    )
-                except ValueError as exc:
-                    error = dict(revision=desired["revision"], error=str(exc))
-                    if get(db, "execution_config_errors", ticker) != error:
-                        put(db, "execution_config_errors", ticker, error)
+            revision = digest(
+                dict(
+                    account_revision=pin["revision"],
+                    ticker_revision=desired["revision"],
+                    plan_schema_version=SCHEMA_VERSION,
+                )
+            )
+            if current != revision:
+                yield "execution_config_active", ticker, dict(
+                    configuration=config.model_dump(mode="json"),
+                    ticker_revision=desired["revision"],
+                    account_revision=pin["revision"],
+                    applied_revision=revision,
+                    plan_schema_version=SCHEMA_VERSION,
+                    execution_pin=pin,
+                    applied_at=self.journal.clock().isoformat(),
+                )
+            if previous_error:
+                yield "execution_config_errors", ticker, None

@@ -1,0 +1,53 @@
+/work/testdeps/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_real_sqlite_write_lock_defers_without_consuming_broker_failures _____
+
+setup = (<tests.test_trade_execution.Clock object at 0x79dc96237350>, <doxagent.trade_execution.repository.ExecutionRepository...de_execution.executor.Executor object at 0x79dc97307810>, <tests.test_trade_execution.Broker object at 0x79dc9623e5d0>)
+
+    def test_real_sqlite_write_lock_defers_without_consuming_broker_failures(setup):
+        clock, repo, revision, executor, broker = setup
+        admit(repo, revision)
+        # Force an actual ledger write before any broker operation.
+        clock.advance(301)
+        blocker = sqlite3.connect(repo.journal.path)
+        blocker.execute("BEGIN IMMEDIATE")
+        started = time.monotonic()
+        try:
+            with pytest.raises(sqlite3.OperationalError, match="locked"):
+                asyncio.run(executor.step("trade:A:entry"))
+>           assert time.monotonic() - started < 2
+E           assert (114874.559681921 - 114842.022200496) < 2
+E            +  where 114874.559681921 = <built-in function monotonic>()
+E            +    where <built-in function monotonic> = time.monotonic
+
+/work/tests/test_trade_worker_robustness.py:89: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  doxagent.persistent_runtime_v2.journal:control_io.py:290 runtime_transaction pid=1 operation=value.calendar write=True elapsed_ms=2125 wait_ms=2125 sqlite_code=5 hold_ms=0 commit_ms=0 db=runtime.db case_id=None effect_id=None
+WARNING  doxagent.persistent_runtime_v2.journal:control_io.py:290 runtime_transaction pid=1 operation=value.calendar write=True elapsed_ms=2123 wait_ms=2123 sqlite_code=5 hold_ms=0 commit_ms=0 db=runtime.db case_id=None effect_id=None
+WARNING  doxagent.persistent_runtime_v2.journal:control_io.py:290 runtime_transaction pid=1 operation=value.calendar write=True elapsed_ms=2121 wait_ms=2121 sqlite_code=5 hold_ms=0 commit_ms=0 db=runtime.db case_id=None effect_id=None
+WARNING  doxagent.persistent_runtime_v2.journal:control_io.py:290 runtime_transaction pid=1 operation=value.calendar write=True elapsed_ms=2003 wait_ms=2003 sqlite_code=5 hold_ms=0 commit_ms=0 db=runtime.db case_id=None effect_id=None
+WARNING  doxagent.persistent_runtime_v2.journal:control_io.py:290 runtime_transaction pid=1 operation=value.calendar write=True elapsed_ms=2005 wait_ms=2005 sqlite_code=5 hold_ms=0 commit_ms=0 db=runtime.db case_id=None effect_id=None
+WARNING  doxagent.persistent_runtime_v2.journal:control_io.py:290 runtime_transaction pid=1 operation=value.calendar write=True elapsed_ms=2000 wait_ms=2000 sqlite_code=5 hold_ms=0 commit_ms=0 db=runtime.db case_id=None effect_id=None
+WARNING  doxagent.persistent_runtime_v2.journal:control_io.py:290 runtime_transaction pid=1 operation=value.calendar write=True elapsed_ms=2125 wait_ms=2125 sqlite_code=5 hold_ms=0 commit_ms=0 db=runtime.db case_id=None effect_id=None
+WARNING  doxagent.persistent_runtime_v2.journal:control_io.py:290 runtime_transaction pid=1 operation=value.calendar write=True elapsed_ms=2124 wait_ms=2124 sqlite_code=5 hold_ms=0 commit_ms=0 db=runtime.db case_id=None effect_id=None
+WARNING  doxagent.persistent_runtime_v2.journal:control_io.py:290 runtime_transaction pid=1 operation=value.calendar write=True elapsed_ms=2119 wait_ms=2119 sqlite_code=5 hold_ms=0 commit_ms=0 db=runtime.db case_id=None effect_id=None
+WARNING  doxagent.persistent_runtime_v2.journal:control_io.py:290 runtime_transaction pid=1 operation=value.calendar write=True elapsed_ms=2122 wait_ms=2122 sqlite_code=5 hold_ms=0 commit_ms=0 db=runtime.db case_id=None effect_id=None
+WARNING  doxagent.persistent_runtime_v2.journal:control_io.py:290 runtime_transaction pid=1 operation=value.calendar write=True elapsed_ms=2127 wait_ms=2127 sqlite_code=5 hold_ms=0 commit_ms=0 db=runtime.db case_id=None effect_id=None
+WARNING  doxagent.persistent_runtime_v2.journal:control_io.py:290 runtime_transaction pid=1 operation=value.calendar write=True elapsed_ms=2124 wait_ms=2124 sqlite_code=5 hold_ms=0 commit_ms=0 db=runtime.db case_id=None effect_id=None
+WARNING  doxagent.persistent_runtime_v2.journal:control_io.py:290 runtime_transaction pid=1 operation=value.calendar write=True elapsed_ms=2002 wait_ms=2002 sqlite_code=5 hold_ms=0 commit_ms=0 db=runtime.db case_id=None effect_id=None
+=============================== warnings summary ===============================
+.venv/lib/python3.11/site-packages/anyio/pytest_plugin.py:14
+  /app/.venv/lib/python3.11/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED ../work/tests/test_trade_worker_robustness.py::test_real_sqlite_write_lock_defers_without_consuming_broker_failures
+1 failed, 1 warning in 33.44s

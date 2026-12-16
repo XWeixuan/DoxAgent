@@ -6,13 +6,16 @@ import asyncio
 import json
 import threading
 import time
+from contextlib import nullcontext
 from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
+from doxagent.control_io import short_write
 from doxagent.semantic_clock import semantic_day
 
 from . import groups
+from .data_session import MarketDataUnavailable
 from .ibkr_session import IbkrSession
 from .ownership import PositionReconcilePending
 from .portfolio import account_funds, margin_after
@@ -69,13 +72,12 @@ class Executor:
             reader, contract, owner = watch
             reader.release_quote(contract, owner)
 
-    async def _observe_quote(self, job, contract, side, strategy):
+    async def _observe_quote(self, job, contract, side, strategy, *, both=False):
         execution = self.repository.require("executions", job["execution_id"])
-        reader = self.market_data(
-            self.repository.profile(execution["profile_revision"]), execution["profile_revision"]
-        )
+        profile = self.repository.profile(execution["profile_revision"])
         owner = "execution-watch:" + job["id"]
         try:
+            reader = self.market_data(profile, execution["profile_revision"])
             if hasattr(reader, "quote_snapshot") and hasattr(reader, "subscribe_quote"):
                 old = self.quote_watches.get(job["id"])
                 if old and (old[0] is not reader or old[1] != contract):
@@ -83,14 +85,16 @@ class Executor:
                 self.quote_watches[job["id"]] = (reader, contract, owner)
                 if hasattr(reader, "watch_quote"):
                     return await asyncio.to_thread(
-                        reader.watch_quote, contract, owner, side=side, strategy=strategy
+                        reader.watch_quote, contract, owner, side=side, strategy=strategy, both=both
                     )
                 await asyncio.to_thread(reader.subscribe_quote, contract, owner)
                 return reader.quote_snapshot(contract) or {}
             # Broker test doubles and existing adapters without streaming support.
             return await asyncio.to_thread(reader.quote, contract, side, strategy=strategy)
-        except (ValueError, RuntimeError, TimeoutError):
-            return {}
+        except MarketDataUnavailable as exc:
+            return {"_diagnostic": exc.diagnostic}
+        except (ValueError, RuntimeError, TimeoutError) as exc:
+            return {"_diagnostic": {"reason": "QUOTE_OBSERVATION_FAILED", "detail": str(exc)}}
 
     async def _entry_book_gate(self, job, contract, side, strategy):
         if job.get("entry_book_passed_at"):
@@ -99,18 +103,34 @@ class Executor:
         if not job.get("entry_book_started_at"):
             job = repo.update_job(job, entry_book_started_at=now.isoformat())
         if (now - datetime.fromisoformat(job["entry_book_started_at"])).total_seconds() >= 30:
-            repo.finish(job, "ENTRY_BOOK_TIMEOUT")
+            self._book_timeout(job)
             return False
-        quote = await self._observe_quote(job, contract, side, strategy)
+        quote = await self._observe_quote(job, contract, side, strategy, both=True)
+        from .market_data import quote_diagnostic
+
+        diagnostic = quote_diagnostic(quote, side, strategy.quote_max_age_seconds, both=True)
+        if diagnostic is None and not entry_book_ready(quote, strategy.quote_max_age_seconds):
+            diagnostic = {"reason": "ENTRY_BOOK_RISK_REJECTED", "scope": "contract",
+                          "bid": quote.get("bid"), "ask": quote.get("ask")}
         now = self.journal.clock()
         if (now - datetime.fromisoformat(job["entry_book_started_at"])).total_seconds() >= 30:
-            repo.finish(job, "ENTRY_BOOK_TIMEOUT")
+            self._book_timeout(job, diagnostic)
             return False
         if entry_book_ready(quote, strategy.quote_max_age_seconds):
             repo.update_job(repo.require("jobs", job["id"]), entry_book_passed_at=now.isoformat())
             return True
-        repo.update_job(repo.require("jobs", job["id"]), state="WAIT_QUOTE", delay=0.2)
+        repo.update_job(repo.require("jobs", job["id"]), state="WAIT_QUOTE", delay=0.2,
+                        entry_book_diagnostic=diagnostic)
         return False
+
+    def _book_timeout(self, job, diagnostic=None):
+        repo = self.repository
+        diagnostic = (diagnostic or job.get("entry_book_diagnostic")
+                      or job.get("quote_diagnostic") or {"reason": "QUOTE_MISSING"})
+        job = repo.update_job(repo.require("jobs", job["id"]), entry_book_diagnostic=diagnostic)
+        repo.event(job["account"], "quote_failure", dict(job_id=job["id"],
+                   reason="ENTRY_BOOK_TIMEOUT", diagnostic=diagnostic))
+        repo.finish(job, "ENTRY_BOOK_TIMEOUT")
 
     def _wait_session(self, job, now):
         if (job['leg'] == 'ENTRY' and job.get('role', 'MAIN') == 'MAIN'
@@ -147,9 +167,10 @@ class Executor:
         if os.environ.get("IBKR_DATA_SOURCES_JSON", "[]").strip() not in {"", "[]"}:
             from .market_data import ReadOnlyQuotes
 
-            if "shared" not in self.data_readers:
-                self.data_readers["shared"] = ReadOnlyQuotes(self, profile)
-            return self.data_readers["shared"]
+            with self.broker_lock:
+                if "shared" not in self.data_readers:
+                    self.data_readers["shared"] = ReadOnlyQuotes(self, profile)
+                return self.data_readers["shared"]
         return self.broker(profile.quote_profile_revision or revision)
 
     def drain_events(self) -> Any:
@@ -178,7 +199,14 @@ class Executor:
                 )
             advanced = row["id"]
         if advanced != cursor:
-            self.journal.set("trade_execution", "event_cursor", advanced)
+            # Only diagnostic-only batches have no apply_event side effects.
+            # A busy write must still propagate to the sync watermark barrier.
+            replayable = all(
+                row["kind"] in {"connection", "sync_failure", "quote_failure", "margin_decision"}
+                for row in rows
+            )
+            with short_write() if replayable else nullcontext():
+                self.journal.set("trade_execution", "event_cursor", advanced)
 
     def apply_event(self, row: Any) -> None:
         value = json.loads(row["payload"])
@@ -296,7 +324,6 @@ class Executor:
             ]
         for job in jobs:
             self.abandon_entry(job)
-        self.repository.cleanup_prepared()
 
     async def step(self, job_id: Any) -> Any:
         repo = self.repository
@@ -336,6 +363,15 @@ class Executor:
                 repo.update_job(repo.require('jobs', job_id), state='RECONCILE_REQUIRED', delay=5, error=str(exc))
             except RecoveryDeferred:
                 return
+            except MarketDataUnavailable as exc:
+                # Quote faults do not change writer identity, account recovery or
+                # the entry failure budget. Existing deadlines still bound ENTRY.
+                current = repo.require("jobs", job_id)
+                outstanding = any(a["state"] not in {"SETTLED", "NOT_SENT"}
+                                  for a in repo.attempts(job_id))
+                repo.update_job(current,
+                    state="RECONCILE_REQUIRED" if outstanding else "WAIT_QUOTE",
+                    delay=1, error=str(exc), quote_diagnostic=exc.diagnostic)
             except Exception as exc:
                 if storage_busy(exc):
                     # No broker failure happened. Preserve attempt identity/cursor for retry.
@@ -783,11 +819,30 @@ class Executor:
         if quote_contract["con_id"] != contract["con_id"]:
             raise ValueError("QUOTE_CONTRACT_MISMATCH")
         rules = await asyncio.to_thread(broker.market_rules, contract) if kind == "LMT" else []
+        quote_kwargs = {"strategy": strategy}
+        from .market_data import ReadOnlyQuotes
+
+        if (isinstance(quote_broker, ReadOnlyQuotes)
+                and (execution.get("manual_exit_pricing") or {}).get("mode") == "MIDPOINT"):
+            quote_kwargs["both"] = True
+        quote = None
         if entry:
-            # Admission/working observers must not keep an old quote subscription
-            # alive across fresh per-attempt pricing on a quiet after-hours book.
-            self._release_watch(job["id"])
-        quote = await asyncio.to_thread(quote_broker.quote, quote_contract, side, strategy=strategy)
+            # Re-sample the live stream after qualification and rules. Never
+            # carry a working-order watch into retry pricing.
+            watch = self.quote_watches.get(job["id"])
+            if watch:
+                try:
+                    if (
+                        not attempts and session != "RTH" and job.get("entry_book_passed_at")
+                        and watch[0] is quote_broker and isinstance(quote_broker, ReadOnlyQuotes)
+                        and watch[1]["con_id"] == quote_contract["con_id"]
+                        and watch[1]["exchange"] == quote_contract["exchange"]
+                    ):
+                        quote = quote_broker.pricing_snapshot(quote_contract, side, **quote_kwargs)
+                finally:
+                    self._release_watch(job["id"])
+        if quote is None:
+            quote = await asyncio.to_thread(quote_broker.quote, quote_contract, side, **quote_kwargs)
         # A quote request may straddle the RTH boundary. Recompute instead of sending old MKT rules.
         if self.sessions.classify(self.journal.clock(), contract) != session:
             repo.update_job(job, delay=0)

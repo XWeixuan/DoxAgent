@@ -1,0 +1,10 @@
+{
+  "observed_at": "2026-12-13T03:07:32.077792+00:00",
+  "configuration_deferred_count": 49,
+  "sample_timestamps": [
+    "2026-12-12T19:01:16.085899344Z",
+    "2026-12-12T19:01:26.548290752Z",
+    "2026-12-13T01:00:48.959277745Z"
+  ],
+  "note": "Observed sqlite3.OperationalError: database is locked in configuration.apply; no change to configuration/journal in quote release."
+}

@@ -186,3 +186,20 @@ def test_startup_cleanup_voids_old_terminal_job_prepared_attempt(setup):
     assert repo.cleanup_prepared() == 1
     assert repo.require("attempts", prepared["id"])["state"] == "NOT_SENT"
     assert len(broker.sent) == 1
+
+
+def test_stale_cleanup_scan_cannot_void_reopened_job_or_submitting_attempt(setup):
+    _, repo, _, _, broker = opened(setup)
+    job = repo.require("jobs", "trade:A:exit")
+    data = repo.attempts("trade:A:entry")[0]
+    prepared = repo.prepare_attempt(job, data, broker.next_id, broker.profile.client_id)
+    job = repo.update_job(job, state="DONE")
+    rows = repo.prepared_candidates()
+    assert rows == [{"id": prepared["id"]}]
+    job = repo.update_job(job, state="READY")
+    assert repo.cleanup_prepared(rows) == 0
+    assert repo.require("attempts", prepared["id"])["state"] == "PREPARED"
+    repo.update_attempt(prepared, state="SUBMITTING")
+    repo.update_job(job, state="DONE")
+    assert repo.cleanup_prepared(rows) == 0
+    assert repo.require("attempts", prepared["id"])["state"] == "SUBMITTING"

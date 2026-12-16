@@ -774,7 +774,9 @@ class ExecutionRepository:
             else Decimal(0)
         )
 
-    def void_prepared_attempt(self, attempt: dict[str, Any], *, if_prepared: bool = False) -> None:
+    def void_prepared_attempt(
+        self, attempt: dict[str, Any], *, if_prepared: bool = False, terminal_only: bool = False
+    ) -> bool:
         with self.transaction() as db:
             row = db.execute(
                 "SELECT payload FROM te_attempts WHERE id=?", (attempt["id"],)
@@ -782,33 +784,41 @@ class ExecutionRepository:
             current = json.loads(row[0])
             if current["state"] != "PREPARED":
                 if if_prepared:
-                    return
+                    return False
                 raise ValueError("attempt is not safe to release")
-            current["state"] = "NOT_SENT"
-            db.execute(
-                "UPDATE te_attempts SET state='NOT_SENT',payload=? WHERE id=?",
-                (encode(current), current["id"]),
-            )
             job = json.loads(
                 db.execute(
                     "SELECT payload FROM te_jobs WHERE id=?", (current["job_id"],)
                 ).fetchone()[0]
             )
+            if terminal_only and job["state"] not in {"DONE", "FAILED"}:
+                return False
+            current["state"] = "NOT_SENT"
+            db.execute(
+                "UPDATE te_attempts SET state='NOT_SENT',payload=? WHERE id=?",
+                (encode(current), current["id"]),
+            )
             job["reserved_open_usd"] = "0"
             db.execute("UPDATE te_jobs SET payload=? WHERE id=?", (encode(job), job["id"]))
+            return True
 
-    def cleanup_prepared(self):
+    def prepared_candidates(self):
         with self.transaction(write=False) as db:
-            rows = [
-                json.loads(r[0])
+            return [
+                {"id": r[0]}
                 for r in db.execute(
-                    "SELECT a.payload FROM te_attempts a JOIN te_jobs j ON j.id=a.job_id "
+                    "SELECT a.id FROM te_attempts a JOIN te_jobs j ON j.id=a.job_id "
                     "WHERE a.state='PREPARED' AND j.state IN ('DONE','FAILED')"
                 )
             ]
-        for attempt in rows:
-            self.void_prepared_attempt(attempt, if_prepared=True)
-        return len(rows)
+
+    def cleanup_prepared(self, candidates=None):
+        if candidates is None:
+            candidates = self.prepared_candidates()
+        return sum(
+            self.void_prepared_attempt(attempt, if_prepared=True, terminal_only=True)
+            for attempt in candidates
+        )
 
     def mark_submitting(self, attempt: dict[str, Any], *, wait_seconds: float) -> dict | None:
         """Final atomic entry admission before the external broker call."""

@@ -1,0 +1,7 @@
+2026-12-11T16:49:10.348087066Z INFO:doxagent.trade_execution.data_session:market_data_connection status=CONNECTED ib_code=None client_id=1057005420 generation=1
+2026-12-12T05:48:26.838759571Z INFO:doxagent.trade_execution.data_session:market_data_connection status=MARKET_DATA_BACKEND_DOWN ib_code=1100 client_id=1057005420 generation=1
+2026-12-12T05:49:36.004717501Z INFO:doxagent.trade_execution.data_session:market_data_connection status=CONNECTED ib_code=1102 client_id=1057005420 generation=1
+2026-12-12T15:45:01.115630996Z INFO:doxagent.trade_execution.data_session:market_data_connection status=MARKET_DATA_SOCKET_LOST ib_code=None client_id=1057005420 generation=1
+2026-12-12T15:45:06.396061782Z INFO:doxagent.trade_execution.data_session:market_data_connection status=MARKET_DATA_HANDSHAKE_TIMEOUT ib_code=None client_id=1057005421 generation=2
+2026-12-12T15:45:12.550307113Z INFO:doxagent.trade_execution.data_session:market_data_connection status=MARKET_DATA_HANDSHAKE_TIMEOUT ib_code=None client_id=1057005422 generation=3
+2026-12-12T15:45:20.174388369Z INFO:doxagent.trade_execution.data_session:market_data_connection status=CONNECTED ib_code=None client_id=1057005423 generation=4

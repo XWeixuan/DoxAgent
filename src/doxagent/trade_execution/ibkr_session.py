@@ -221,6 +221,10 @@ class IbkrSession:
     def subscribe_quote(self, contract, owner, *, refresh=False):
         """Shared streaming L1; only socket setup runs on a background thread."""
         self.connect()
+        self._subscribe_quote(contract, owner, refresh=refresh)
+
+    def _subscribe_quote(self, contract, owner, *, refresh=False):
+        """Caller has established/fenced the socket before taking the quote lock."""
         key = (contract["con_id"], contract["exchange"])
         with self.quote_lock:
             self.quote_owners.setdefault(key, set()).add(owner)

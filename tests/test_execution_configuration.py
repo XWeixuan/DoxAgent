@@ -1,4 +1,5 @@
 import json
+import sqlite3
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -86,6 +87,51 @@ def test_unconfigured_live_draft_is_never_applied_or_routed(tmp_path):
     result = service.read("MU")
     assert result["active"]["configuration"]["environment"] == "PAPER"
     assert result["error"]["error"] == "ACCOUNT_NOT_CONFIGURED"
+
+
+def test_unchanged_config_and_existing_error_do_not_request_writer(tmp_path):
+    _, journal, repo, _, service, _ = configured(tmp_path)
+    service.apply(repo)
+    first = service.read("MU")
+    service.save("BE", {**first["configuration"], "environment": "LIVE"}, 0, "test")
+    service.apply(repo)
+    assert service.read("BE")["error"]["error"] == "ACCOUNT_NOT_CONFIGURED"
+    blocker = sqlite3.connect(journal.path)
+    try:
+        blocker.execute("BEGIN IMMEDIATE")
+        service.apply(repo)
+    finally:
+        blocker.close()
+    # A pin change and then a capital change alone must both be detected.
+    live = repo.import_profile(ExecutionProfile(
+        profile_id="live", environment="LIVE", account_type="CASH", port=4001,
+        client_id=81, expected_account_id="U_TEST",
+    ))
+    service.apply(repo)
+    assert service.read("BE")["error"]["error"] == "STRATEGY_CAPITAL_UNCONFIGURED"
+    CapitalLedger(repo).allocate("U_TEST", "4000", "new-live", "test")
+    service.apply(repo)
+    assert service.read("BE")["error"] is None
+    assert service.read("BE")["active"]["account_revision"] == live
+
+
+def test_configuration_rechecks_desired_after_read_scan(tmp_path, monkeypatch):
+    _, _, repo, _, service, _ = configured(tmp_path)
+    service.apply(repo)
+    initial = service.read("MU")
+    service.save("MU", initial["configuration"], 1, "test")
+    transaction = repo.transaction
+
+    def interleave(**kwargs):
+        if kwargs.get("write", True):
+            service.save("MU", {**initial["configuration"], "trailing_profit_enabled": True},
+                         2, "concurrent")
+        return transaction(**kwargs)
+
+    monkeypatch.setattr(repo, "transaction", interleave)
+    service.apply(repo)
+    active = service.read("MU")["active"]
+    assert active["ticker_revision"] == 3 and active["configuration"]["trailing_profit_enabled"]
 
 
 def test_account_capital_delta_does_not_reset_realized_pnl(tmp_path):

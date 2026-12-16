@@ -2,6 +2,7 @@
 
 import asyncio
 import sqlite3
+import threading
 import time
 from datetime import datetime, timedelta
 
@@ -14,6 +15,90 @@ from tests.test_trade_execution import admit, run_job
 from tests.test_trade_execution import setup as _setup_fixture
 
 setup = _setup_fixture
+
+
+def test_empty_acceptance_scan_and_cold_session_bounds_under_writer_lock(setup):
+    from doxagent.trade_execution.acceptance import tick_suites
+
+    clock, repo, _, executor, _ = setup
+    day = clock().date()
+    key = f"XNYS:{day}"
+    repo.journal.set("calendar", key, {"session": False, "version": "old"})
+    blocker = sqlite3.connect(repo.journal.path)
+    try:
+        blocker.execute("BEGIN IMMEDIATE")
+        asyncio.run(tick_suites(executor))
+        assert executor.sessions.bounds(day) is not None
+        assert repo.journal.get("calendar", key)["version"] == "old"
+        assert repo.journal.get("calendar_bounds", key) is None
+    finally:
+        blocker.close()
+    assert executor.sessions.bounds(day) is not None
+    assert repo.journal.get("calendar_bounds", key) is not None
+    repo.journal.set("calendar_overrides", key, {"is_session": False})
+    assert executor.sessions.bounds(day) is None
+
+
+def test_diagnostic_cursor_busy_propagates_then_replays_without_skipping(setup):
+    _, repo, _, executor, _ = setup
+    repo.event("DU_TEST", "connection", {})
+    blocker = sqlite3.connect(repo.journal.path)
+    try:
+        blocker.execute("BEGIN IMMEDIATE")
+        started = time.monotonic()
+        with pytest.raises(sqlite3.OperationalError, match="locked"):
+            executor.drain_events()
+        assert time.monotonic() - started < 1
+        assert not repo.journal.get("trade_execution", "event_cursor")
+    finally:
+        blocker.close()
+    executor.drain_events()
+    assert repo.journal.get("trade_execution", "event_cursor") == 1
+
+
+def test_mixed_batch_keeps_durable_cursor_write(setup, monkeypatch):
+    from doxagent.control_io import SHORT_WRITE
+
+    _, repo, _, executor, _ = setup
+    observed = []
+    save = repo.journal.set
+
+    def record(ns, key, value):
+        if key == "event_cursor":
+            observed.append(SHORT_WRITE.get())
+        return save(ns, key, value)
+
+    monkeypatch.setattr(repo.journal, "set", record)
+    repo.event("DU_TEST", "connection", {})
+    repo.event("DU_TEST", "error", {"code": 2103})
+    executor.drain_events()
+    assert observed == [False]
+
+
+def test_worker_offloads_maintenance_scans_but_keeps_cleanup_mutation_on_loop(setup, monkeypatch):
+    from doxagent.trade_execution.configuration import ExecutionConfiguration
+
+    _, repo, _, executor, _ = setup
+    loop_thread = threading.get_ident()
+    seen = []
+
+    def scan():
+        seen.append(("read", threading.get_ident() != loop_thread))
+        return [{"id": "candidate"}]
+
+    def cleanup(candidates):
+        seen.append(("cleanup", threading.get_ident() == loop_thread))
+
+    def config(self, repository):
+        seen.append(("config", threading.get_ident() != loop_thread))
+
+    monkeypatch.setattr(repo, "prepared_candidates", scan)
+    monkeypatch.setattr(repo, "cleanup_prepared", cleanup)
+    monkeypatch.setattr(ExecutionConfiguration, "apply", config)
+    executor.enforce_entry_failure_limits("DU_TEST")
+    assert not seen
+    asyncio.run(run_worker(executor, once=True))
+    assert sorted(seen) == [("cleanup", True), ("config", True), ("read", True)]
 
 
 def test_stale_zero_attempt_entry_is_terminal_after_restart_and_duplicate_intake(setup):

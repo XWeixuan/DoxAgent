@@ -1,0 +1,16 @@
+{
+  ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+  "after-state.json": "6140467eced6cfdf731a0e767e6e1a3ca36ab2e06620b1c90711747dd0a90c8e",
+  "baseline-test.txt": "692945c4530433f39e3e86f12ea5331fbe7cc40cf8beca1a5695401dd4426fb6",
+  "before-state.json": "2d3a896cd01891ce213c3af80aefe63ed581a4b75d031c9907c1a0adf09f01f5",
+  "candidate-real-smoke.txt": "ee3873b2fcee6ff6f4060442e5444a3596d1a83b6b6ab71ebce6e66f384ea05c",
+  "configuration-lock-summary.json": "6024112a20546aef7de7a2bf1d59c23fe748e48b355124f7a81d671075ce3ed2",
+  "current-writer-status.json": "d3dbe0a075388166555aa79453b334d81ab24802317b63c02c8c8f7ae6beba04",
+  "final-real-smoke.txt": "f7dded47ba222b6738b1c7f833777fe86953a3d7ea2103c18af3aaf8ee9031bb",
+  "final-tests.txt": "4f40aaeff87a1c2597b3b0f21cb9ef3231640ed54d66b29aedca4cc6dada8e78",
+  "latest-state.json": "4645d929d29760b56df42426dc0a81a2ca79e7ca6437d4d2a5078aa2f27cbab3",
+  "natural-recovery.log": "73ee95629dd3efe876f38baca39abb002ad64afcb83b141b8283e5d2fa6a1dd3",
+  "production-worker.log": "08a4a3851e9fe53ee2516542c52d8e11ae9e439a10705429b2a40333626ed2b0",
+  "release-receipt.json": "945d5b15dc6303f4a94cc242f73ee1b415836cccba078a5df408789347f6b82c",
+  "release-verification.json": "89a05ae65d9d39f22fe502963ced82424bbb9b18c18e4df76e694f64c54b5f97"
+}

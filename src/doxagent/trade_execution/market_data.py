@@ -1,14 +1,37 @@
-"""Data-only sockets may fail over; account order sockets never do."""
+"""One registered LIVE source; failures are scoped to connections or contracts."""
 
 import json
 import os
 import threading
 import time
+from datetime import UTC, datetime
 
-from doxagent.ibkr_data_sources import DataSourceRouter
-
-from .ibkr_session import IbkrSession
+from .data_session import PERSISTENT_QUOTE_ERRORS, MarketDataUnavailable, ReadOnlyDataSession
 from .strategy import valid_quote_side
+
+
+def quote_diagnostic(value, side, max_age, *, both=False):
+    if value.get("_diagnostic"):
+        return value["_diagnostic"]
+    if value.get("error"):
+        return dict(
+            reason="QUOTE_REQUEST_REJECTED",
+            scope="contract",
+            ib_code=value.get("error_code"),
+            detail=value["error"],
+        )
+    for direction in ("BUY", "SELL") if both else (side,):
+        if valid_quote_side(value, direction, max_age):
+            continue
+        field = "ask" if direction == "BUY" else "bid"
+        stamp = value.get(field + "_received_at")
+        reason = "QUOTE_MISSING"
+        if value.get("market_data_type") not in {None, 1}:
+            reason = "QUOTE_NOT_REALTIME"
+        elif stamp is not None and time.time() - stamp > max_age:
+            reason = "QUOTE_STALE"
+        return dict(reason=reason, scope="contract", side=direction)
+    return None
 
 
 class ReadOnlyQuotes:
@@ -16,128 +39,164 @@ class ReadOnlyQuotes:
 
     def __init__(self, executor, profile):
         self.executor, self.profile = executor, profile
-        self.sources = json.loads(os.environ["IBKR_DATA_SOURCES_JSON"])
-        self.router = DataSourceRouter(self.sources)
-        self.sessions, self.contracts = {}, {}
-        self.current = None
-        self.session_lock = threading.Lock()
-        self.watch_waits = {}
-
-    def _session(self, source):
-        with self.session_lock:
-            return self._session_locked(source)
-
-    def _session_locked(self, source):
-        key = source["name"]
-        if key not in self.sessions:
-            pins = self.executor.journal.values("execution_account_profiles")
-            profiles = [self.executor.repository.profile(revision) for revision in pins]
-            profile = next(
-                (p for p in profiles if p.host == source["host"] and p.port == int(source["port"])),
-                None,
-            )
-            if profile is None:
-                raise ValueError("DATA_SOURCE_ACCOUNT_UNREGISTERED")
-            # No write guard: IbkrSession refuses all place/cancel operations.
-            self.sessions[key] = IbkrSession(
-                profile.model_copy(update={"client_id": 190100 + self.sources.index(source)})
-            )
-        return self.sessions[key]
-
-    def _contract(self, source, contract):
-        broker = self._session(source)
-        other = broker.contract(contract["symbol"], contract["exchange"])
-        if other["con_id"] != contract["con_id"]:
-            raise ValueError("QUOTE_CONTRACT_MISMATCH")
-        return broker, other
+        sources = json.loads(os.environ["IBKR_DATA_SOURCES_JSON"])
+        pins = executor.journal.values("execution_account_profiles")
+        profiles = [executor.repository.profile(revision) for revision in pins] + [profile]
+        self.source, live = next(
+            (
+                (source, p)
+                for source in sources
+                for p in profiles
+                if p.environment == "LIVE"
+                and p.host == source["host"]
+                and p.port == int(source["port"])
+                and "realtime" in source.get("capabilities", [])
+            ),
+            (None, None),
+        )
+        if live is None:
+            raise MarketDataUnavailable("LIVE_DATA_SOURCE_UNREGISTERED")
+        # No write guard: inherited order operations remain fenced.
+        self.session = ReadOnlyDataSession(live)
+        self.lock = threading.Lock()
+        self.contracts = {}
 
     @property
     def connection_generation(self):
-        return (
-            0
-            if self.current is None
-            else self.current.connection_generation
-            + (list(self.sessions.values()).index(self.current) + 1) * 100000
-        )
+        return self.session.connection_generation
 
     @property
     def healthy(self):
-        return bool(self.current and self.current.healthy)
+        return self.session.healthy
+
+    def maintain(self):
+        self.session.maintain()
+
+    def _call(self, operation, *args):
+        try:
+            return operation(*args)
+        except MarketDataUnavailable as exc:
+            exc.diagnostic.setdefault("data_source", self.source["name"])
+            exc.diagnostic.setdefault("generation", self.session.connection_generation)
+            exc.diagnostic.setdefault("client_id", self.session.client_id)
+            raise
+        except (ConnectionError, TimeoutError, RuntimeError, ValueError) as exc:
+            detail = str(exc)
+            code = None
+            if detail.startswith("IBKR_"):
+                prefix = detail.split(":", 1)[0].removeprefix("IBKR_")
+                if prefix.isdigit():
+                    code = int(prefix)
+            elif detail == "CONTRACT_NOT_AVAILABLE":
+                code = 200
+            scope = "contract" if self.session.healthy else "connection"
+            raise MarketDataUnavailable(
+                "DATA_REQUEST_FAILED",
+                code=code,
+                scope=scope,
+                detail=detail,
+                data_source=self.source["name"],
+            ) from exc
 
     def contract(self, ticker, exchange="SMART"):
-        return self.router.run(
-            "reference", lambda source: self._session(source).contract(ticker, exchange)
+        return self._call(self.session.contract, ticker, exchange)
+
+    def _contract(self, contract):
+        # Qualification cache belongs to this endpoint, never to a fallback.
+        key = (contract["con_id"], contract["exchange"])
+        with self.lock:
+            actual = self.contracts.get(key)
+        if actual is None:
+            actual = self.contract(contract["symbol"], contract["exchange"])
+            if actual["con_id"] != contract["con_id"]:
+                raise MarketDataUnavailable("QUOTE_CONTRACT_MISMATCH", scope="contract")
+            with self.lock:
+                self.contracts[key] = actual
+        return actual
+
+    def pricing_snapshot(self, contract, side, *, strategy, both=False):
+        value = self.session.quote_snapshot(contract) or {}
+        if quote_diagnostic(value, side, strategy.quote_max_age_seconds, both=both):
+            return None
+        return {**value, "data_source": self.source["name"], "_diagnostic": None,
+                "captured_at": datetime.now(UTC).isoformat()}
+
+    def watch_quote(self, contract, owner, *, side, strategy, both=False, deadline=None):
+        actual = self._contract(contract)
+        self._call(self.session.subscribe_quote, actual, owner)
+        value = self.session.quote_snapshot(actual) or {}
+        if not self.session.healthy:
+            value["_diagnostic"] = self.session.diagnostic()
+        diagnostic = quote_diagnostic(value, side, strategy.quote_max_age_seconds, both=both)
+        # A quiet book may need a new initial snapshot. Refresh only this contract,
+        # after a bounded wait, shared by every owner; never cool down the source.
+        now = time.monotonic()
+        refresh = (
+            diagnostic
+            and diagnostic["reason"] in {"QUOTE_MISSING", "QUOTE_STALE"}
+            and now - value.get("subscribed_mono", now) >= strategy.request_timeout_seconds
         )
+        if value.get("error"):
+            wait = (
+                10
+                if value.get("error_code") in PERSISTENT_QUOTE_ERRORS
+                else max(1, strategy.request_timeout_seconds)
+            )
+            refresh = now - value.get("error_mono", now) >= wait
+        if refresh and (deadline is None or now < deadline):
+            self._call(lambda: self.session.subscribe_quote(actual, owner, refresh=True))
+            value = self.session.quote_snapshot(actual) or {}
+            diagnostic = quote_diagnostic(value, side, strategy.quote_max_age_seconds, both=both)
+        if diagnostic:
+            diagnostic = {
+                **diagnostic,
+                "data_source": self.source["name"],
+                "generation": self.session.connection_generation,
+                "client_id": self.session.client_id,
+            }
+        return {**value, "data_source": self.source["name"], "_diagnostic": diagnostic}
 
-    def quote(self, contract, side, *, strategy=None):
-        def invoke(source):
-            broker, actual = self._contract(source, contract)
-            value = broker.quote(actual, side, strategy=strategy)
-            self.current = broker
-            return {**value, "data_source": source["name"]}
-
-        return self.router.run("realtime", invoke)
+    def quote(self, contract, side, *, strategy=None, both=False):
+        strategy = strategy or self.profile.strategy
+        owner = "order:" + str(threading.get_ident())
+        try:
+            deadline = time.monotonic() + strategy.request_timeout_seconds
+            while True:
+                value = self.watch_quote(
+                    contract, owner, side=side, strategy=strategy, both=both, deadline=deadline
+                )
+                diagnostic = value.get("_diagnostic")
+                if not diagnostic:
+                    return {**value, "captured_at": datetime.now(UTC).isoformat()}
+                if diagnostic["reason"] == "QUOTE_REQUEST_REJECTED" or time.monotonic() >= deadline:
+                    reason = diagnostic["reason"]
+                    details = {**diagnostic, "data_source": self.source["name"]}
+                    details.pop("reason")
+                    code = details.pop("ib_code", None)
+                    raise MarketDataUnavailable(
+                        reason,
+                        code=code,
+                        **details,
+                    )
+                time.sleep(0.02)
+        finally:
+            self.release_quote(contract, owner)
 
     def subscribe_quote(self, contract, owner, refresh=False):
-        def invoke(source):
-            broker, actual = self._contract(source, contract)
-            try:
-                broker.subscribe_quote(actual, owner, refresh=refresh)
-                broker.quote(actual, "BUY")
-                broker.quote(actual, "SELL")
-            except Exception:
-                broker.release_quote(actual, owner)
-                raise
-            self.current = broker
-
-        return self.router.run("realtime", invoke)
-
-    def watch_quote(self, contract, owner, *, side, strategy):
-        """Nonblocking streaming observation; no bilateral gate on retries."""
-
-        def invoke(source):
-            broker, actual = self._contract(source, contract)
-            broker.subscribe_quote(actual, owner)
-            value = broker.quote_snapshot(actual) or {}
-            key = (source["name"], tuple(value.get("generation", ())), contract["con_id"], owner)
-            if value.get("error"):
-                broker.release_quote(actual, owner)
-                raise RuntimeError(value["error"])
-            if valid_quote_side(value, side, strategy.quote_max_age_seconds):
-                self.watch_waits.pop(key, None)
-            elif (
-                time.monotonic() - self.watch_waits.setdefault(key, time.monotonic())
-                >= strategy.request_timeout_seconds
-            ):
-                broker.release_quote(actual, owner)
-                raise TimeoutError("FRESH_QUOTE_UNAVAILABLE")
-            self.current = broker
-            return value
-
-        return self.router.run("realtime", invoke)
+        actual = self._contract(contract)
+        self._call(lambda: self.session.subscribe_quote(actual, owner, refresh=refresh))
 
     def release_quote(self, contract, owner):
-        for broker in self.sessions.values():
-            broker.release_quote(contract, owner)
-        self.watch_waits = {k: v for k, v in self.watch_waits.items() if k[-1] != owner}
+        self.session.release_quote(contract, owner)
 
     def quote_snapshot(self, contract):
-        return self.current.quote_snapshot(contract) if self.current else None
+        return self.session.quote_snapshot(contract)
 
     def atr_seed(self, contract, *args):
-        def invoke(source):
-            broker, actual = self._contract(source, contract)
-            return broker.atr_seed(actual, *args)
-
-        return self.router.run("history", invoke)
+        return self._call(self.session.atr_seed, self._contract(contract), *args)
 
     def planning_bars(self, contract):
-        def invoke(source):
-            broker, actual = self._contract(source, contract)
-            return broker.planning_bars(actual)
-
-        return self.router.run("history", invoke)
+        return self._call(self.session.planning_bars, self._contract(contract))
 
     def close(self):
-        for broker in self.sessions.values():
-            broker.close()
+        self.session.close()

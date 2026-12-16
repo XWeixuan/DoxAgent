@@ -1,0 +1,50 @@
+{
+  "phase": "before",
+  "captured_at": "2026-12-11T16:43:14.755726+00:00",
+  "source_matches_parent": {
+    "executor.py": true,
+    "ibkr_session.py": true,
+    "market_data.py": true,
+    "worker.py": true
+  },
+  "ledger": {
+    "attempts": 189,
+    "fills": 159,
+    "unsettled": 0,
+    "jobs_by_state": {
+      "DONE": 263,
+      "FAILED": 4
+    },
+    "writer_client_id": 82
+  },
+  "images": {
+    "v2-projector": "sha256:68fbb34302f0d6447d192052de28b095d630cc3e43d19033f3f5ef612d59ddaf",
+    "v2-initialization": "sha256:f35debf60df630a5957365a7599330d979ff2b0ab8305f444ff0854c1db15d60",
+    "v2-site-access": "sha256:ea6586da27ee9201b249f56b46a7dc0870d83fb010c5dcbdbd4848889496e2a1",
+    "v2-content-enrichment": "sha256:a547f5941dd91658997cc017a35d3c83c0a8189a5b36bc0cc15127c763d9f874",
+    "v2-message-bus": "sha256:8f1ad7c9701413eb2fcedd815fd5916b0c774d98e2c054c8fe89bff74f1d2758",
+    "v2-chrome-supervisor": "sha256:cd702848e268c502dfa3a602a72aa7c43ccc66b0f679534548874ab5d0b0cc09",
+    "initialization-guardian": "sha256:c38b82e5ae10eb727a26e0bfee6180638480e44ec2884096656a6dc5ffee4d7a",
+    "codex-worker": "sha256:67bb518e7e059d514f42774338c85d6d3300a7f1b3bc0392dcdbb8fb2f4757dd",
+    "v2-scheduler": "sha256:ead9f756328fa35ff87144479cf8cbd3754fe717c6bacdd8928b2b355a3f0d1b",
+    "v2-api": "sha256:43dcf580fa865a7a8c6e99004fff8d58ef14678587ede19d0c03f1892351cdbd",
+    "v2-web": "sha256:9643cc8e41e13dabae11bb29b02e130e28b90cc8f9270f86065d217a1347f163",
+    "v2-cdecr-executor": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+    "v2-o4": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+    "v2-maintenance": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+    "v2-executor": "sha256:8a4c598e6b0ff200bc911649e749d9cf96c13990427e66a2c7984b04ff43cdfa",
+    "v2-delivery": "sha256:db5483ac7d48e054ae41d08d5d0d69cf9795e97fc7e60f378083e10dbadc8eb9",
+    "v2-transport-maintenance": "sha256:fafa17154862da4cc04ccb0bbb06caa6b4e06164d401ec34bd5bb294ce2f798c",
+    "v2-control": "sha256:f679bd5c6c6cfdfaf2d009de1fb4e8a97d666a65a441314099fe28522c3149c8",
+    "v2-message-collector": "sha256:12cd95a5e0c601067415f9d02feb5ad60da73ffe944668b6eccadc62d65ffe7b",
+    "v2-migrate": "sha256:54e30f43591705b784cb60d1bf4d302decd516af8fcc51e944c66fab04c82e01",
+    "v2-agent-mcp-tunnel": "sha256:a0e7cfa0c66cd7892694a7b974282511c49e68ccb41739d3416c78814f0132d7"
+  },
+  "executor_image": "sha256:8a4c598e6b0ff200bc911649e749d9cf96c13990427e66a2c7984b04ff43cdfa",
+  "started_at": "2026-12-11T16:15:30.935999426Z",
+  "restart_count": 0,
+  "data_sources": [
+    "paper-data",
+    "live-data"
+  ]
+}
