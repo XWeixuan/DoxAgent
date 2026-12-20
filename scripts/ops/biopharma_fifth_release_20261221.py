@@ -91,6 +91,8 @@ if __name__ == "__main__":
         ]
         for r in release.ROLES
     }
+    # Merge the reviewed file tree in one layer; long-lived role bases are deep.
+    release.COPY_ROOTS = ("src/doxagent/message_bus_v2",)
     release.SOURCE_TRANSFORM = transform
     release.main()
     assert hashlib.sha256(OWNER.read_bytes()).hexdigest() == OWNER_SHA
