@@ -80,8 +80,8 @@ const reason = (v: string) => reasonNames[v] || v;
 export function RevenueAudit() {
   const { api, scope, query: cache } = useRuntime();
   const [pageId] = useState(() => crypto.randomUUID());
-  const [environment, setEnvironment] = useState<"LIVE" | "PAPER">("PAPER");
-  const [period, setPeriod] = useState<Period>("ALL");
+  const [environment, setEnvironment] = useState<"LIVE" | "PAPER">("LIVE");
+  const [period, setPeriod] = useState<Period>("TRADING_DAYS_7");
   const [mode, setMode] = useState<RevenueMode>("ACTUAL");
   const [offset, setOffset] = useState(0),
     [selected, setSelected] = useState<string | null>(null);

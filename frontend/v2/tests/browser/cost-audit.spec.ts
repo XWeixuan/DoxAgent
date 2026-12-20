@@ -6,7 +6,7 @@ for (const width of [1262, 1559]) {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto("http://127.0.0.1:5174/tests/browser/cost-audit.html");
+    await page.goto("http://127.0.0.1:5174/tests/browser/cost-audit.html?audit=COST");
     await expect(
       page.getByRole("heading", { name: "逐轮模型用量" }),
     ).toBeVisible();

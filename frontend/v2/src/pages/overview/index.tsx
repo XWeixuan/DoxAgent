@@ -82,11 +82,11 @@ export default function Overview() {
     periods.find(([value]) => value === selected)?.[0] ?? "CURRENT_TRADING_DAY";
   const run =
     filtersSupported &&
-    ["RUNNING", "INITIALIZING", "PAUSED", "STOPPED"].includes(
+    ["ALL", "RUNNING", "INITIALIZING", "PAUSED", "STOPPED"].includes(
       params.get("run") ?? "",
     )
       ? params.get("run")!
-      : "ALL";
+      : "RUNNING";
   const health =
     filtersSupported &&
     ["NORMAL", "DEGRADED", "BLOCKED", "UNKNOWN"].includes(

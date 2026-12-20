@@ -4026,3 +4026,6 @@ V2 mock verification: all 84 Case detail/message/candidate associations validate
 2026-12-17 Serialize refresh at final account admission. Preparation can reuse a healthy streamed view while another ticker is submitting; only final account-locked admission requires its risk/position coverage. Reuse the submitter's completed reconciliation instead of starting a competing full sync.
 
 2026-12-17 Isolate unchanged-cycle accounting reads from the event loop after production read-only book probes measured 10-22ms. Keep mutation and its fresh capital recheck on the existing executor owner.
+
+2026-12-21 Frontend defaults: Overview initially filters RUNNING while preserving explicit ALL and other status selections; audit initially opens revenue, LIVE, seven trading days, retaining ACTUAL mode. Reuse existing filters and requests with no backend, polling, dependency or resource-limit changes.
+Validation: production build/typecheck passed; four existing revenue/cost browser checks and Overview RUNNING/ALL/PAUSED smoke checks passed at 1262px and 1559px, with no page errors or horizontal overflow. Server release is scoped to v2-web through the existing release owner.

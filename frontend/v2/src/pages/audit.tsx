@@ -42,7 +42,7 @@ const ratio = (v: Value<string>) =>
 export default function Audit() {
   const { ticker = "" } = useParams();
   const [p, setP] = useSearchParams();
-  const revenue = p.get("audit") === "REVENUE";
+  const revenue = p.get("audit") !== "COST";
   return (
     <div className="audit-page">
       <div className="business-heading">

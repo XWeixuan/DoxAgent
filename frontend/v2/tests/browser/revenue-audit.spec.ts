@@ -6,9 +6,30 @@ for (const width of [1262, 1559]) {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.setViewportSize({ width, height: 1040 });
-    await page.goto(
-      "http://127.0.0.1:5174/tests/browser/revenue-audit.html?audit=REVENUE",
-    );
+    await page.goto("http://127.0.0.1:5174/tests/browser/revenue-audit.html");
+    await expect(
+      page.getByRole("radio", { name: "收益审计", exact: true }),
+    ).toBeChecked();
+    await expect(
+      page.getByRole("radio", { name: "LIVE", exact: true }),
+    ).toBeChecked();
+    await expect(
+      page.getByRole("radio", { name: "7天", exact: true }),
+    ).toBeChecked();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          (
+            window as unknown as { revenueAuditCalls: string[] }
+          ).revenueAuditCalls.filter((path) => path.includes("/report")),
+        ),
+      )
+      .toEqual([
+        expect.stringContaining(
+          "environment=LIVE&period=TRADING_DAYS_7&mode=ACTUAL",
+        ),
+      ]);
+    await page.getByRole("radio", { name: "PAPER", exact: true }).click();
     await expect(page.locator(".revenue-table tbody tr")).toHaveCount(3);
     await expect(page.locator(".revenue-holding")).toHaveCount(2);
     await expect(page.locator(".revenue-kpis article")).toHaveCount(7);
@@ -104,7 +125,13 @@ for (const width of [1262, 1559]) {
       page.getByRole("heading", { name: "逐轮模型用量", exact: true }),
     ).toBeVisible();
     await page.getByRole("radio", { name: "收益审计", exact: true }).click();
-    await expect(page.locator(".revenue-table tbody tr")).toHaveCount(3);
+    await expect(
+      page.getByRole("radio", { name: "LIVE", exact: true }),
+    ).toBeChecked();
+    await expect(
+      page.getByRole("radio", { name: "7天", exact: true }),
+    ).toBeChecked();
+    await expect(page.locator(".revenue-table tbody tr")).toHaveCount(0);
     expect((await calls()).filter((x) => x.includes("/refresh"))).toHaveLength(
       3,
     );
