@@ -32,8 +32,6 @@ def body_facts(result):
         "chars": len(text),
         "sha256": sha256(text.encode()).hexdigest(),
         "method": result.extraction_method,
-        "has_company_4875": "4875" in text,
-        "tail_chars": len(text[-300:]),
     }
 
 
