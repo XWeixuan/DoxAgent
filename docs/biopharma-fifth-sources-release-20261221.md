@@ -46,4 +46,22 @@ DART的ZIP文件名虽为.xml，实测内容是HTML且UTF-8字节配有过时euc
 
 官方说明：[Open DART查询](https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DE001&apiId=AE00001)、[SKBP Media](https://www.skbp.com/kor/news/list.do)、[Ono News](https://www.ono-pharma.com/ja/news)。开发工具为`scripts/ops/configure_biopharma_fifth_sources.py`和只读验收`scripts/ops/accept_biopharma_fifth.py`。
 
-生产回执在发布后追加。
+## 生产回执（北京时间2026-12-21 03:13）
+
+业务代码已提交origin/main并以`54fe4b43af2abace825d30a1afecfaa854bf1618`完成生产发布。API、Collector、Message Bus、Content Enrichment四个角色均运行中、重启计数0，实际镜像与Release Owner一致，38项角色文件哈希全部匹配。API/Collector健康检查为healthy，其余两个角色未定义容器healthcheck。保留各角色原镜像层和既有线上差异，仅切换这四个服务。
+
+首次按文件COPY构建遇到Collector既有428层基底的overlay挂载错误，发生在切换前。改用现有发布工具的COPY_ROOTS将本轮源码合并为一个COPY层后，四角色离线导入检查和正式切换均成功，Collector新镜像431层；未重启Docker、清理镜像或扁平化其他角色。
+
+| Ticker | 已绑定源数 | 配置enabled数 | 待监测词源数 | Message Bus监测状态 |
+|---|---:|---:|---:|---|
+| BHVN | 31 | 14 | 17 | NOT_STARTED |
+| TARA | 25 | 9 | 16 | NOT_STARTED |
+| TGTX | 25 | 9 | 16 | NOT_STARTED |
+| IGC | 25 | 9 | 16 | NOT_STARTED |
+| OCS | 25 | 9 | 16 | NOT_STARTED |
+
+合计131条订阅。仅BHVN具有两个新专用源及Reuters/Investing/InvestorsHub/Barron's；其余四家没有这些绑定。EMA给五家绑定，IR仅选各自一个新增渠道，全部20秒。现有IR配置逐项确认未改动，五个既有初始化候选也已同步相同订阅预配置。配置工具连续执行两次验证幂等。五家统一监测词revision均为空，未启动ticker、未绕过初始化，不将配置enabled视为已正式采集。
+
+发布后的已安装代码只读验收于03:11取得本报告前表中的全部列表与8篇正文：7篇FULL、DART一篇SHORT_FULL，列表无失败，DART B/C为官方合法空结果。该验收不向Message Bus注入历史样本，不触发研判。DART凭据确认存在且权限600，报告和回执不包含其值。
+
+证据保存在`research/biopharma-fifth-20261221/`的`deployment.json`、`configuration.json`、`activation.json`和`installed-canary.jsonl`。当前完成的是开发、发布、订阅预配置及生产环境功能验收；待用户提供词表并按正式流程激活后，再验证自然新稿覆盖率和真实发现/入Bus延迟，当前对此不宣称通过。
