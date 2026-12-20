@@ -23,6 +23,9 @@ def hidden_fields(raw):
 
 
 async def fetch_listing(adapter, recipe, spec, headers, context):
+    if recipe.parser == "bio_dart":
+        from .biopharma_fifth import fetch_dart
+        return await fetch_dart(adapter, recipe, spec, headers, context)
     if recipe.parser == "bio_tdnet":
         from .biopharma_disclosures import fetch_tdnet
         return await fetch_tdnet(adapter, recipe, spec, headers, context)

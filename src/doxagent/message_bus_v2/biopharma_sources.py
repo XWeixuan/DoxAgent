@@ -31,6 +31,9 @@ class BiopharmaSource(TechnologySource):
     def accepts(self, url):
         from urllib.parse import urlsplit
 
+        if self.source_id == "bhvn_partner_news":
+            p = urlsplit(url)
+            return p.scheme == "https" and not p.username and p.hostname in {"www.skbp.com", "www.ono-pharma.com"}
         if self.source_id == "akeso_press_releases" and urlsplit(url).hostname in {
             "prnewswire.com",
             "www.prnewswire.com",
@@ -44,12 +47,17 @@ class BiopharmaSource(TechnologySource):
 
 
 from .biopharma_disclosures import EMA, TDNET
+from .biopharma_fifth import DART_FEEDS, SKBP, ONO
 
 CATALOG = (
+    BiopharmaSource("dart_skbp", "DART / SK Biopharmaceuticals Material Disclosures (BHVN)",
+                    "fss.or.kr", DART_FEEDS, ("BHVN",), language="ko", parser="bio_dart", mode=AcquisitionMode.BY_TICKER),
+    BiopharmaSource("bhvn_partner_news", "BHVN / Partner & Sales Channel News (SKBP, Ono)",
+                    "skbp.com", (SKBP, ONO), ("BHVN",), language="ko", parser="bio_bhvn_partners", mode=AcquisitionMode.BY_TICKER),
     BiopharmaSource("tdnet_medicinova", "JPX / TDnet — MediciNova 4875 (MNOV)", "release.tdnet.info",
                     (TDNET + "I_main_00.html",), ("MNOV",), language="ja", parser="bio_tdnet", mode=AcquisitionMode.BY_TICKER),
-    BiopharmaSource("ema_chmp_highlights", "EMA / CHMP Meeting Highlights (ANNX)", "ema.europa.eu",
-                    (EMA,), ("ANNX",), parser="bio_ema_chmp", mode=AcquisitionMode.BY_TICKER),
+    BiopharmaSource("ema_chmp_highlights", "EMA / CHMP Meeting Highlights", "ema.europa.eu",
+                    (EMA,), ("ANNX", "BHVN", "TARA", "TGTX", "IGC", "OCS"), parser="bio_ema_chmp", mode=AcquisitionMode.BY_TICKER),
     BiopharmaSource(
         "fda_release",
         "FDA / Approvals, Biologics, Advisory Calendar & Safety",
@@ -177,9 +185,9 @@ def initial_sources():
                 source_id=s.source_id,
                 display_name=s.name,
                 adapter_ref="builtin:technology_public@1",
-                kind=SourceKind.CRAWLER,
+                kind=SourceKind.API if s.source_id == "dart_skbp" else SourceKind.CRAWLER,
                 acquisition_mode=s.mode,
-                content_language=s.language,
+                content_language=None if s.source_id == "bhvn_partner_news" else s.language,
                 entry_url=s.urls[0],
                 scheduler_group="technology." + s.domain,
                 scheduler_constraints=SchedulerConstraints(
@@ -262,6 +270,9 @@ def subscription_ids(sources, ticker):
     import json
     from pathlib import Path
 
+    from .biopharma_fifth import TICKERS as FIFTH_TICKERS, subscription_ids as fifth_ids
+    if ticker in FIFTH_TICKERS:
+        return fifth_ids(sources, ticker)
     from .biopharma_disclosures import TICKERS as DISCLOSURE_TICKERS, subscription_ids as disclosure_ids
     if ticker in DISCLOSURE_TICKERS:
         return disclosure_ids(sources, ticker)

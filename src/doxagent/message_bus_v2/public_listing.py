@@ -1148,8 +1148,9 @@ class ListingAdapter:
                 if seen.get(message.url) != signature or getattr(context, "force_refresh", False):
                     changed.append(message)
                 seen[message.url] = signature
-            capture_keys = {sha256_text(getattr(c,"request_method", "POST" if recipe.parser == "frontier_api" else recipe.method)
-                                       + ":" + c.url) for c in captures}
+            capture_keys = {getattr(c, "listing_request_key", None) or sha256_text(
+                getattr(c,"request_method", "POST" if recipe.parser == "frontier_api" else recipe.method)
+                + ":" + c.url) for c in captures}
             parsed_ids = [
                 e["physical_request_id"]
                 for e in (events or [])[offset:]

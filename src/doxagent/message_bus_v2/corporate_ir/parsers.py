@@ -149,7 +149,7 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
                 if dates and links and re.fullmatch(r'[A-Z][a-z]+ \d{1,2}, \d{4}', text(dates[0])):
                     rows.append((text(links[0]), links[0].get('href'), text(dates[0]), False, '', '', None))
         elif spec.parser_ref == 'nir':
-            cards=doc.xpath('//article[contains(@class,"node--type-nir-news")]|//div[contains(concat(" ",@class," ")," news-item ")][not(ancestor::article)]|//tr[td[contains(@class,"nir-widget--news--date-time")]]|//div[contains(concat(" ",@class," ")," announce ")]')
+            cards=doc.xpath('//article[contains(@class,"node--type-nir-news")]|//div[contains(concat(" ",@class," ")," news-item ")][not(ancestor::article)]|//div[contains(concat(" ",@class," ")," node--type-nir-news ")]|//tr[td[contains(@class,"nir-widget--news--date-time") or div[contains(@class,"nir-widget--news--date-time")]]]|//div[contains(concat(" ",@class," ")," announce ")]')
             for card in cards:
                 links=card.xpath('.//a[contains(@href,"/news-releases/news-release-details/")]')
                 names=card.xpath('.//*[contains(@class,"nir-widget--news--headline")]')
@@ -264,4 +264,8 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
                 "ir_body_field": field,
             },
         )
+    if spec.endpoint_id == "igc.press":
+        for m in messages.values():
+            m.metadata["identity_evidence"] = {"url_kind": "article", "id_kind": "stable_article",
+                "updated_at": m.raw_payload["updated_at"]}
     return list(messages.values()), next_url

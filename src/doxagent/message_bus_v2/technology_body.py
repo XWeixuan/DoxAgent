@@ -51,6 +51,15 @@ class TechnologyBodyReader:
 
             return await TheFlyBodyReader(self.http).extract(job, record)
         spec = self.sources[job.source.source_id]
+        if spec.source_id == "dart_skbp":
+            from .biopharma_fifth import dart_body
+            return await dart_body(self, spec, job, record)
+        if spec.source_id == "bhvn_partner_news":
+            from dataclasses import replace
+            spec = replace(spec, domain=urlsplit(record.url).hostname)
+            if urlsplit(record.url).path.lower().endswith(".pdf"):
+                from .fintech_body import document_body
+                return await document_body(self.http, spec, record)
         if (job.message.raw_payload.get("cdrh_resource_notice")
                 and urlsplit(record.url).path == "/training-and-continuing-education/cdrh-learn"):
             return MediaExtractionResult(record=record,reason="announcement_links_to_training_directory",

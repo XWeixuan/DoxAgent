@@ -20,6 +20,9 @@ EURONEXT_PAGE = "https://live.euronext.com/en/listview/company-press-release/222
 
 
 def rows(spec, raw):
+    if spec.endpoint_id == "igc.press":
+        from ..biopharma_fifth import igc_rows
+        return igc_rows(raw)
     out = []
     if spec.endpoint_id == "hims.newsroom":
         from ..hims_parsers import newsroom_rows

@@ -1,0 +1,28 @@
+[
+  {
+    "id": 12177,
+    "date_gmt": "2026-12-15T13:00:00",
+    "modified_gmt": "2026-12-15T14:58:14",
+    "link": "https://investor.igcpharma.com/reverse-stock-split-shareholder-notice/",
+    "title": {
+      "rendered": "Important Notice to IGC Pharma Shareholders: 1-for-10 Reverse Stock Split"
+    },
+    "categories": [
+      76,
+      23
+    ]
+  },
+  {
+    "id": 12160,
+    "date_gmt": "2026-12-05T00:16:46",
+    "modified_gmt": "2026-12-05T00:34:55",
+    "link": "https://investor.igcpharma.com/igc-pharma-announces-voluntary-1-for-10-reverse-stock-split/",
+    "title": {
+      "rendered": "IGC Pharma Announces Voluntary 1-for-10 Reverse Stock Split"
+    },
+    "categories": [
+      23,
+      76
+    ]
+  }
+]

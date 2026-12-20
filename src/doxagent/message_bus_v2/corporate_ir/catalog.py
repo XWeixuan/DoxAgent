@@ -170,6 +170,22 @@ def initial_endpoints():
                        target_interval_seconds=20,
                        parser_parameters={"http_route":"us-standard-5", "http_method":"POST"})
         for t,name,url,host in [
+            ("BHVN","Biohaven Press Releases","https://ir.biohaven.com/press-releases","ir.biohaven.com"),
+            ("TARA","Protara Therapeutics Press Releases","https://ir.protaratx.com/press-releases","ir.protaratx.com"),
+            ("TGTX","TG Therapeutics Press Releases","https://ir.tgtherapeutics.com/press-releases","ir.tgtherapeutics.com"),
+            ("OCS","Oculis Press Releases","https://investors.oculis.com/press-releases","investors.oculis.com"),
+        ]
+    ])
+    from ..biopharma_fifth import IGC_LIST
+    specs.append(IrEndpointSpec(endpoint_id="igc.press", owner_ticker="IGC", display_name="IGC Pharma Press Releases",
+        entry_url=IGC_LIST, method="json", parser_ref="biopharma", allowed_article_hosts=["investor.igcpharma.com"],
+        target_interval_seconds=20, parser_parameters={"http_route":"us-standard-5"}))
+    specs.extend([
+        IrEndpointSpec(endpoint_id=t.lower()+".press", owner_ticker=t, display_name=name,
+                       entry_url=url, method="html", parser_ref="nir", allowed_article_hosts=[host],
+                       target_interval_seconds=20,
+                       parser_parameters={"http_route":"us-standard-5", "http_method":"POST"})
+        for t,name,url,host in [
             ("ANNX","Annexon News Releases","https://ir.annexonbio.com/news-releases/","ir.annexonbio.com"),
             ("ORKA","Oruka Therapeutics Press Releases","https://ir.orukatx.com/news-events/press-releases","ir.orukatx.com"),
             ("MNOV","MediciNova News Releases","https://investors.medicinova.com/news-releases","investors.medicinova.com"),

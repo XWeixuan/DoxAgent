@@ -118,6 +118,9 @@ class IrBodyReader:
         if spec.parser_ref == "astspacemobile":
             from .astspacemobile import body
             return await body(self, spec, job, record)
+        if spec.endpoint_id == "igc.press":
+            from ..biopharma_fifth import igc_body
+            return await igc_body(self, spec, job, record)
         if spec.endpoint_id == 'iva.press':
             from .biopharma import inventiva_body
             return await inventiva_body(self, spec, job, record)

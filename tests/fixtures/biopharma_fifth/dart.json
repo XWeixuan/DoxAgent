@@ -1,0 +1,32 @@
+{
+  "status": "000",
+  "message": "정상",
+  "page_no": 1,
+  "page_count": 100,
+  "total_count": 2,
+  "total_page": 1,
+  "list": [
+    {
+      "corp_code": "00878696",
+      "corp_name": "에스케이바이오팜",
+      "stock_code": "326030",
+      "corp_cls": "Y",
+      "report_nm": "주주명부폐쇄기간또는기준일설정              ",
+      "rcept_no": "20261216800240",
+      "flr_nm": "에스케이바이오팜",
+      "rcept_dt": "20261216",
+      "rm": "유"
+    },
+    {
+      "corp_code": "00878696",
+      "corp_name": "에스케이바이오팜",
+      "stock_code": "326030",
+      "corp_cls": "Y",
+      "report_nm": "단기차입금증가결정              ",
+      "rcept_no": "20261126800472",
+      "flr_nm": "에스케이바이오팜",
+      "rcept_dt": "20261126",
+      "rm": "유"
+    }
+  ]
+}

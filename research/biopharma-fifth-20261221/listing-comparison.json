@@ -1,0 +1,22 @@
+{
+  "BHVN": {
+    "get_count": 10,
+    "post_count": 10,
+    "same_articles": true
+  },
+  "TARA": {
+    "get_count": 12,
+    "post_count": 12,
+    "same_articles": true
+  },
+  "TGTX": {
+    "get_count": 10,
+    "post_count": 10,
+    "same_articles": true
+  },
+  "OCS": {
+    "get_count": 10,
+    "post_count": 10,
+    "same_articles": true
+  }
+}
