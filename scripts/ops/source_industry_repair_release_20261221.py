@@ -10,10 +10,13 @@ def transform(role,path,desired):
  patch=subprocess.check_output(['sudo','-u','ubuntu','git','-C',str(release.REPO),'diff',BASE,COMMIT,'--',path])
  assert patch
  with tempfile.TemporaryDirectory(dir=release.ROOT,prefix='source-industry-')as folder:
-  target=Path(folder)/path;target.parent.mkdir(parents=True);target.write_bytes(current)
+  crlf = b'\r\n' in current and current.count(b'\r\n') == current.count(b'\n')
+  target=Path(folder)/path;target.parent.mkdir(parents=True)
+  target.write_bytes(current.replace(b'\r\n',b'\n') if crlf else current)
   subprocess.run(['git','apply','--check','-'],input=patch,cwd=folder,check=True)
   subprocess.run(['git','apply','--whitespace=nowarn','-'],input=patch,cwd=folder,check=True)
-  return target.read_bytes()
+  result = target.read_bytes()
+  return result.replace(b'\n',b'\r\n') if crlf else result
 if __name__=='__main__':
  role=sys.argv.pop(1);assert role in ['body','collector'];COMMIT=sys.argv[sys.argv.index('--commit')+1]
  assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==SHA
