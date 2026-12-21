@@ -42,7 +42,7 @@
 |ema_chmp_highlights|29|1|28|967ms|成功5/5|
 
 - Investing：窗口内Site Access记录520条ACCESS_RESULT，全部ok；准入等待均值11.04ms、P95 15ms、最大555ms，没有该窗口的site_queue_timeout/附着失败。末次Supervisor核验仍仅public-markets-nl与cold-2运行，另两身份关闭。两次角色读数之间的小时聚合与Site事件采用不同计数边界，不强行对应成一一请求。
-- Google：988轮中34次真实429，954次有效刷新（96.56%）；曾33/33成功，末态为29/33，四条冷却为COIN、USAR、ASTS、FLY。两个出口均有429，**不能证明仅由一个出口IP限流，也不能将固定分摊标为彻底修复或长期收益已验收**。目前保留原Retry-After；没有新增正常处理步骤。要进一步压低429，仍需确认站方可持续请求预算/额度，本轮没有满足“零429”的证据。
+- Google：988轮中34次失败，观测到的故障头为真实429，954次有效刷新（96.56%）；曾33/33成功，末态为29/33，四条冷却为COIN、USAR、ASTS、FLY。两个出口均有429，**不能证明仅由一个出口IP限流，也不能将固定分摊标为彻底修复或长期收益已验收**。目前保留原Retry-After；没有新增正常处理步骤。要进一步压低429，仍需确认站方可持续请求预算/额度，本轮没有满足“零429”的证据。
 - EMA：当前plan引用证明只有1个必需物理work、5个逻辑成员；旧work保留但其成员已退休。本窗口仍1次429，之后恢复。
 - IBKR BroadTape：窗口末CONNECTED且心跳新鲜；没有用它证明新的自然稿件首发性能。窗口未新增Investing BODY记录；上列自然FULL与login_required证据属于更早的本轮运行段，严格分开。
 - 末次其他源核验：FERC4绑定仍403；HIMS Benzinga仍为控制面停用。FCC、ATT、NASASpaceFlight及本轮CMS、DTCC在末态均恢复。
