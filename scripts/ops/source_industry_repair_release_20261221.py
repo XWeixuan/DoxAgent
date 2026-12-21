@@ -1,5 +1,5 @@
 """Reviewed industry deltas; retain all unrelated role-specific code and settings."""
-import hashlib,subprocess,tempfile,sys
+import hashlib,subprocess,tempfile,sys,shlex
 from pathlib import Path
 import dynamic_ownership_release as release
 OWNER=Path('/var/lib/doxagent/releases/storage_release.py')
@@ -25,5 +25,22 @@ if __name__=='__main__':
  files=['nuclear_health_sources.py']+(['collection_plane/worker.py','collection_plane/lean_store.py','adapters.py','news_adapters.py']if role=='collector'else[])
  release.ROLES=[name];release.FILES_BY_ROLE={name:['src/doxagent/message_bus_v2/'+p for p in files]}
  release.COPY_ROOTS=('src/doxagent/message_bus_v2',);release.SOURCE_TRANSFORM=transform
+ if role=='collector' and 'build' in sys.argv:
+  original_run=subprocess.run
+  def linked_build(args,*pos,**kw):
+   if list(args[:2])!=['docker','build']:
+    return original_run(args,*pos,**kw)
+   recipe=Path(args[-1])/'Dockerfile';text=recipe.read_text()
+   checks=[shlex.split(line[4:])for line in text.splitlines()if line.startswith('RUN python ')]
+   assert len(checks)==2 and text.count('COPY ')==1
+   recipe.with_suffix('.checked-source').write_text(text)
+   recipe.write_text('\n'.join('COPY --link '+line[5:]if line.startswith('COPY ')else line
+       for line in text.splitlines()if not line.startswith('RUN python '))+'\n')
+   result=original_run(args,*pos,**kw)
+   tag=args[args.index('-t')+1]
+   for check in checks:
+    original_run(['docker','run','--rm','--network','none','--entrypoint',check[0],tag,*check[1:]],check=True)
+   return result
+  subprocess.run=linked_build
  release.main()
  assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==SHA
