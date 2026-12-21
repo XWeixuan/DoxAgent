@@ -1,0 +1,424 @@
+{
+  "window": {
+    "start": "2026-12-21T11:41:09.954600+00:00",
+    "end": "2026-12-21T11:51:28.791842+00:00",
+    "seconds": 618.837242,
+    "basis": "existing hourly aggregate deltas; includes normal source work; no merged P95"
+  },
+  "deltas": {
+    "cms_medicare_coverage": {
+      "cycles": 32,
+      "requests": 32,
+      "refreshes": 32,
+      "failures": 0,
+      "deferred": 0,
+      "latency_ms": 67981
+    },
+    "cms_newsroom": {
+      "cycles": 30,
+      "requests": 30,
+      "refreshes": 30,
+      "failures": 0,
+      "deferred": 0,
+      "latency_ms": 58455
+    },
+    "ema_chmp_highlights": {
+      "cycles": 29,
+      "requests": 29,
+      "refreshes": 28,
+      "failures": 1,
+      "deferred": 0,
+      "latency_ms": 28052
+    },
+    "exchange_infrastructure_press": {
+      "cycles": 64,
+      "requests": 64,
+      "refreshes": 64,
+      "failures": 0,
+      "deferred": 0,
+      "latency_ms": 40146
+    },
+    "google_news_search_rss": {
+      "cycles": 988,
+      "requests": 996,
+      "refreshes": 954,
+      "failures": 34,
+      "deferred": 0,
+      "latency_ms": 433733
+    },
+    "ibkr_news": {
+      "cycles": 1178,
+      "requests": 1178,
+      "refreshes": 1178,
+      "failures": 0,
+      "deferred": 0,
+      "latency_ms": 375874
+    },
+    "investing_ticker_news": {
+      "cycles": 560,
+      "requests": 562,
+      "refreshes": 560,
+      "failures": 0,
+      "deferred": 0,
+      "latency_ms": 968710
+    }
+  },
+  "heads": {
+    "cms_medicare_coverage": {
+      "succeeded": 2
+    },
+    "cms_newsroom": {
+      "succeeded": 2
+    },
+    "ema_chmp_highlights": {
+      "succeeded": 5
+    },
+    "exchange_infrastructure_press": {
+      "succeeded": 2
+    },
+    "google_news_search_rss": {
+      "succeeded": 29,
+      "failed": 4
+    },
+    "ibkr_news": {
+      "succeeded": 37
+    },
+    "investing_ticker_news": {
+      "succeeded": 26
+    }
+  },
+  "google_fixed_lane_heads": {
+    "primary": {
+      "succeeded": 16,
+      "failed": 2
+    },
+    "direct": {
+      "succeeded": 13,
+      "failed": 2
+    }
+  },
+  "ema_active_work": [
+    {
+      "work_id": "[\"ema_chmp_highlights\",\"FEED:85354a1e8d12b70e56ba4f74\"]",
+      "members": 5
+    }
+  ],
+  "investing_site_window": {
+    "at": "2026-12-21T11:51:31.826505+00:00",
+    "since": "2026-12-21T11:41:09.954600+00:00",
+    "rows": 540,
+    "counts": [
+      {
+        "category": "ACCESS_RESULT",
+        "identity": "public-markets-nl",
+        "reason": "ok",
+        "n": 257
+      },
+      {
+        "category": "ACCESS_RESULT",
+        "identity": "investing-cold-2",
+        "reason": "ok",
+        "n": 263
+      },
+      {
+        "category": "PROBE_STARTED",
+        "identity": null,
+        "reason": "None",
+        "n": 10
+      },
+      {
+        "category": "PROBE_FINISHED",
+        "identity": null,
+        "reason": "None",
+        "n": 10
+      }
+    ],
+    "queue_wait_ms": {
+      "n": 520,
+      "mean": 11.04,
+      "p95": 15,
+      "max": 555
+    },
+    "latest": [
+      {
+        "at": "2026-12-21T11:51:26.528920+00:00",
+        "identity": "public-markets-nl",
+        "reason": "ok",
+        "queue_wait_ms": 1,
+        "stage_timings": {
+          "attempt_ms": 1140,
+          "body_page_retained": 0,
+          "browser_runtime_ms": 1044,
+          "canonical_listing_direct": 0,
+          "capture_acquired_epoch_ms": 1797853886406,
+          "fetch_anchor_reused": 1,
+          "fetch_anchor_thawed": 1,
+          "global_wait_ms": 0,
+          "owner_queue_ms": 0,
+          "page_acquire_ms": 7,
+          "page_release_ms": 0,
+          "prior_retry_ms": 0,
+          "request_0_body_epoch_ms": 1797853886175,
+          "request_0_headers_epoch_ms": 1797853886090,
+          "request_0_started_epoch_ms": 1797853885375,
+          "request_0_status_code": 200,
+          "request_started_epoch_ms": 1797853885375,
+          "routing_affinity_enabled": 0,
+          "routing_balanced": 1,
+          "routing_member_index": 0,
+          "routing_members": 2,
+          "routing_selected_member": 0,
+          "worker_command_wait_ms": 0,
+          "worker_roundtrip_ms": 1078,
+          "worker_wait_ms": 0
+        }
+      },
+      {
+        "at": "2026-12-21T11:51:27.334931+00:00",
+        "identity": "investing-cold-2",
+        "reason": "ok",
+        "queue_wait_ms": 2,
+        "stage_timings": {
+          "attempt_ms": 755,
+          "body_page_retained": 0,
+          "browser_runtime_ms": 640,
+          "canonical_listing_direct": 0,
+          "capture_acquired_epoch_ms": 1797853887204,
+          "fetch_anchor_reused": 1,
+          "fetch_anchor_thawed": 1,
+          "global_wait_ms": 0,
+          "owner_queue_ms": 0,
+          "page_acquire_ms": 8,
+          "page_release_ms": 0,
+          "prior_retry_ms": 0,
+          "request_0_body_epoch_ms": 1797853886931,
+          "request_0_headers_epoch_ms": 1797853886826,
+          "request_0_started_epoch_ms": 1797853886580,
+          "request_0_status_code": 200,
+          "request_started_epoch_ms": 1797853886580,
+          "routing_affinity_enabled": 0,
+          "routing_balanced": 1,
+          "routing_member_index": 1,
+          "routing_members": 2,
+          "routing_selected_member": 0,
+          "worker_command_wait_ms": 0,
+          "worker_roundtrip_ms": 673,
+          "worker_wait_ms": 0
+        }
+      },
+      {
+        "at": "2026-12-21T11:51:28.792887+00:00",
+        "identity": "public-markets-nl",
+        "reason": "ok",
+        "queue_wait_ms": 0,
+        "stage_timings": {
+          "attempt_ms": 1365,
+          "body_page_retained": 0,
+          "browser_runtime_ms": 1198,
+          "canonical_listing_direct": 0,
+          "capture_acquired_epoch_ms": 1797853888596,
+          "fetch_anchor_reused": 1,
+          "fetch_anchor_thawed": 1,
+          "global_wait_ms": 0,
+          "owner_queue_ms": 0,
+          "page_acquire_ms": 14,
+          "page_release_ms": 0,
+          "prior_retry_ms": 0,
+          "request_0_body_epoch_ms": 1797853888236,
+          "request_0_headers_epoch_ms": 1797853888145,
+          "request_0_started_epoch_ms": 1797853887429,
+          "request_0_status_code": 200,
+          "request_started_epoch_ms": 1797853887429,
+          "routing_affinity_enabled": 0,
+          "routing_balanced": 1,
+          "routing_member_index": 0,
+          "routing_members": 2,
+          "routing_selected_member": 0,
+          "worker_command_wait_ms": 0,
+          "worker_roundtrip_ms": 1298,
+          "worker_wait_ms": 0
+        }
+      },
+      {
+        "at": "2026-12-21T11:51:29.496823+00:00",
+        "identity": "investing-cold-2",
+        "reason": "ok",
+        "queue_wait_ms": 2,
+        "stage_timings": {
+          "attempt_ms": 958,
+          "body_page_retained": 0,
+          "browser_runtime_ms": 854,
+          "canonical_listing_direct": 0,
+          "capture_acquired_epoch_ms": 1797853889336,
+          "fetch_anchor_reused": 1,
+          "fetch_anchor_thawed": 1,
+          "global_wait_ms": 0,
+          "owner_queue_ms": 0,
+          "page_acquire_ms": 18,
+          "page_release_ms": 0,
+          "prior_retry_ms": 0,
+          "request_0_body_epoch_ms": 1797853889018,
+          "request_0_headers_epoch_ms": 1797853888839,
+          "request_0_started_epoch_ms": 1797853888517,
+          "request_0_status_code": 200,
+          "request_started_epoch_ms": 1797853888517,
+          "routing_affinity_enabled": 0,
+          "routing_balanced": 1,
+          "routing_member_index": 1,
+          "routing_members": 2,
+          "routing_selected_member": 0,
+          "worker_command_wait_ms": 0,
+          "worker_roundtrip_ms": 884,
+          "worker_wait_ms": 0
+        }
+      },
+      {
+        "at": "2026-12-21T11:51:31.133715+00:00",
+        "identity": "public-markets-nl",
+        "reason": "ok",
+        "queue_wait_ms": 1,
+        "stage_timings": {
+          "attempt_ms": 1402,
+          "body_page_retained": 0,
+          "browser_runtime_ms": 1137,
+          "canonical_listing_direct": 0,
+          "capture_acquired_epoch_ms": 1797853890758,
+          "fetch_anchor_reused": 1,
+          "fetch_anchor_thawed": 1,
+          "global_wait_ms": 0,
+          "owner_queue_ms": 0,
+          "page_acquire_ms": 12,
+          "page_release_ms": 0,
+          "prior_retry_ms": 0,
+          "request_0_body_epoch_ms": 1797853890427,
+          "request_0_headers_epoch_ms": 1797853890331,
+          "request_0_started_epoch_ms": 1797853889647,
+          "request_0_status_code": 200,
+          "request_started_epoch_ms": 1797853889647,
+          "routing_affinity_enabled": 0,
+          "routing_balanced": 1,
+          "routing_member_index": 0,
+          "routing_members": 2,
+          "routing_selected_member": 0,
+          "worker_command_wait_ms": 0,
+          "worker_roundtrip_ms": 1224,
+          "worker_wait_ms": 0
+        }
+      }
+    ],
+    "bodies": [],
+    "recent_bodies": [
+      {
+        "combination_id": "public-markets-nl",
+        "outcome": "FULL",
+        "reason": null,
+        "completed_at": "2026-12-21T11:33:47.430718+00:00"
+      },
+      {
+        "combination_id": "public-markets-nl",
+        "outcome": "FULL",
+        "reason": null,
+        "completed_at": "2026-12-21T11:20:12.650236+00:00"
+      },
+      {
+        "combination_id": "public-markets-nl",
+        "outcome": "FULL",
+        "reason": null,
+        "completed_at": "2026-12-21T11:10:45.710819+00:00"
+      },
+      {
+        "combination_id": "public-markets-nl",
+        "outcome": "FULL",
+        "reason": null,
+        "completed_at": "2026-12-21T11:02:45.881536+00:00"
+      },
+      {
+        "combination_id": "investing-cold-2",
+        "outcome": "UNAVAILABLE",
+        "reason": "login_required",
+        "completed_at": "2026-12-21T10:48:00.975502+00:00"
+      }
+    ]
+  },
+  "broadtape": {
+    "state": "CONNECTED",
+    "at": "2026-12-21T11:51:03.894428+00:00",
+    "last_capture_at": "2026-12-21T11:50:00.914749+00:00",
+    "pending": 0
+  },
+  "release": {
+    "at": "2026-12-21T11:43:58.459853+00:00",
+    "roles": {
+      "v2-site-access": {
+        "image": "sha256:49ec4e2aea3f9932045a0c6c635bb12935404b4973d43b43aa99753c139cf3b7",
+        "started": "2026-12-21T10:54:23.619986824Z",
+        "state": "running",
+        "restarts": 0,
+        "files": {
+          "src/doxagent/site_strategy/service.py": "ac7de44bc0a7c8ccc0975d0ebafd16349cf1d878cfa953fb46588c98e4b20561"
+        },
+        "limits": {
+          "Memory": 10737418240,
+          "MemorySwap": 11811160064,
+          "NanoCpus": 0,
+          "CpuShares": 1536,
+          "PidsLimit": 2048
+        },
+        "env_sha256": "5f0c38806cd96a33a3bb52e2f4b69e2539bb55e98412c7a2c2bea7361f77729e"
+      },
+      "v2-content-enrichment": {
+        "image": "sha256:7a91e24177548d7e11a95ca058f485fb715c17a6f4a1f9e08855eb5cebb968ae",
+        "started": "2026-12-21T11:29:00.152586475Z",
+        "state": "running",
+        "restarts": 0,
+        "files": {
+          "src/doxagent/message_bus_v2/nuclear_health_sources.py": "7ce845e7b05f835b8e425af126ef90cacc3ccc2e7f431622f8e97cdcabc613a6",
+          "src/doxagent/message_bus_v2/securities_sources.py": "fe253e934aff85b518a9ba3e22fc24dc56b417c9314f218dcac4bc029b15f0da"
+        },
+        "limits": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 1024,
+          "PidsLimit": 512
+        },
+        "env_sha256": "5ab3adf8c9ee4db82e8e8c0c0f27e3ca5152f3db19b380a61e182a1244f34772"
+      },
+      "v2-message-collector": {
+        "image": "sha256:b14a1cf1386fab9c164e351a60d1cba23436806d3a037edd43a0a05a375bca40",
+        "started": "2026-12-21T11:38:43.886553912Z",
+        "state": "running",
+        "restarts": 0,
+        "files": {
+          "src/doxagent/message_bus_v2/nuclear_health_sources.py": "7ce845e7b05f835b8e425af126ef90cacc3ccc2e7f431622f8e97cdcabc613a6",
+          "src/doxagent/message_bus_v2/securities_sources.py": "fe253e934aff85b518a9ba3e22fc24dc56b417c9314f218dcac4bc029b15f0da",
+          "src/doxagent/message_bus_v2/collection_plane/worker.py": "96e9988946b305635e53e6e79c11f7f60733ede791648f1a694b1aed122cdf2b",
+          "src/doxagent/message_bus_v2/collection_plane/lean_store.py": "70897c305cd1f26449b4ddd9a4635692ed86924e3323f08788d68d3290c35bcb",
+          "src/doxagent/message_bus_v2/adapters.py": "edb2f8914f9d46aec9bb349b6ab55418bb6c14133fa71896e7b5d002a4341b30",
+          "src/doxagent/message_bus_v2/news_adapters.py": "3d2db04ebc2ef8361906acf5fc59e0aa227a715ea67ec133160a86a331b80d9e",
+          "src/doxagent/message_bus_v2/ibkr_news.py": "c10f87e2ab279c782def5603a2dbfac0898bd7351585d23e5a90bb735c1195d0"
+        },
+        "limits": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 1536,
+          "PidsLimit": 384
+        },
+        "env_sha256": "96c6455163b068dad72a306336c5a0d4512711e20af2393c60ba9328401639e6"
+      }
+    },
+    "owner_sha": "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb",
+    "flat": {
+      "original": "sha256:5a3df59da6c204a919157b801ebf7914d6cebe3f8908edb6f85f9eab6d7bdab3",
+      "flattened": "sha256:39838390df92552527fa148da6a178112e5fc65dd4f99b999a329f848f50408b",
+      "original_layers": 434,
+      "source_digest": [
+        984,
+        "43d3dfa098cd5df9f471ce21f557b1d819358a1a157fba0b6bbba5d0ec77a5cd"
+      ],
+      "config_identical": true,
+      "rootfs_diff_id": "sha256:cae156fc459059b9fa630723512c9b32a8797c6c02d7cfe47b50f9168e091667"
+    }
+  }
+}
