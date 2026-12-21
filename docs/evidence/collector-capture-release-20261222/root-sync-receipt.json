@@ -1,0 +1,12 @@
+{
+  "old_head": "839abbad4b170f3f480487196d1af2ab72ceb21f",
+  "head": "11700527ad418ef27493d57c459a528343d3f4c7",
+  "protected_tracked_paths": 2242,
+  "preserved_deleted": 2233,
+  "preserved_modified": 9,
+  "original_changelog_sha256": "e9f5122ae5c5ead26c2198de815b7917813e0bf1af33cdee3f83837a2563e80f",
+  "original_changelog_retained_as_prefix": true,
+  "appended_accepted_changelog_lines": 3,
+  "normalized_identical_docs_preserved": 5,
+  "index_clean": true
+}
