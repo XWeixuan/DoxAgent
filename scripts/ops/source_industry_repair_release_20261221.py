@@ -31,11 +31,13 @@ if __name__=='__main__':
    if list(args[:2])!=['docker','build']:
     return original_run(args,*pos,**kw)
    recipe=Path(args[-1])/'Dockerfile';text=recipe.read_text()
-   checks=[shlex.split(line[4:])for line in text.splitlines()if line.startswith('RUN python ')]
+   commands=[line[4:].removeprefix('umask 022 && ')for line in text.splitlines()if line.startswith('RUN ')]
+   assert all(command.startswith('python ')for command in commands)
+   checks=[shlex.split(command)for command in commands]
    assert len(checks)==2 and text.count('COPY ')==1
    recipe.with_suffix('.checked-source').write_text(text)
    recipe.write_text('\n'.join('COPY --link '+line[5:]if line.startswith('COPY ')else line
-       for line in text.splitlines()if not line.startswith('RUN python '))+'\n')
+       for line in text.splitlines()if not line.startswith('RUN '))+'\n')
    result=original_run(args,*pos,**kw)
    tag=args[args.index('-t')+1]
    for check in checks:
