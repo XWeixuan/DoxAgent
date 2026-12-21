@@ -604,9 +604,11 @@ def _rss_rows(xml_text: str) -> list[JsonObject]:
 
 
 class GoogleNewsSearchRssAdapter:
-    def __init__(self, settings: DoxAgentSettings, client: httpx.AsyncClient) -> None:
+    def __init__(self, settings: DoxAgentSettings, client: httpx.AsyncClient,
+                 *, direct_client: httpx.AsyncClient | None = None) -> None:
         self.settings = settings
         self.client = client
+        self.direct_client = direct_client
 
     async def poll(self, context: PollContext) -> PollResult:
         plan = context.query_plan
@@ -639,8 +641,13 @@ class GoogleNewsSearchRssAdapter:
             {"q": query, "hl": region[0], "gl": region[1], "ceid": region[2]}
         )
         from .publisher_http import source_http_scope
+        # Fixed query affinity across two already-owned clients. Never switch
+        # after a 429, duplicate a request, or reset its existing retry deadline.
+        client, lane = self.client, 'primary'
+        if self.direct_client is not None and int(sha256_text(query)[:8], 16) % 2 == 1:
+            client, lane = self.direct_client, 'direct'
         async with source_http_scope(context.request_permit):
-            response = await self.client.get(
+            response = await client.get(
                 url, headers={"User-Agent": self.settings.monitoring_rss_user_agent}
             )
             if response.status_code == 429:
@@ -650,7 +657,8 @@ class GoogleNewsSearchRssAdapter:
                     site_access_retry_not_before=utc_now() + timedelta(seconds=delay),
                     failures=[_failure(context, 'HTTP_RATE_LIMIT', 'Google RSS HTTP 429',
                         {'http_status': 429, 'retry_after_seconds': delay})],
-                    acquisition_metadata={'http_status': 429, 'retry_after_seconds': delay})
+                    acquisition_metadata={'http_status': 429, 'retry_after_seconds': delay,
+                                          'google_routing_lane': lane})
             response.raise_for_status()
         rows = _rss_rows(response.text)
         messages: list[RawMessageInput] = []
@@ -744,6 +752,7 @@ class GoogleNewsSearchRssAdapter:
                 "query_source": "monitoring_terms" if plan else "LEGACY_TERMS",
                 "query_rule": "first_l1_with_context" if context_terms else "first_l1_only",
                 "rss_received_count": len(rows),
+                "google_routing_lane": lane,
             },
         )
         return filter_google_news_result(context.source.source_id, result)

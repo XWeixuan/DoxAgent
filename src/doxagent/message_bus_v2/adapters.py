@@ -81,8 +81,8 @@ class AdapterRegistry:
 
         install(self.client)
         self._owns_client = client is None
-        # Verified fixed SG route for Google and Finnhub. PublisherHttpx still
-        # owns independent host pools; other API publishers retain their routes.
+        # Finnhub retains SG; Google splits fixed queries between this existing
+        # SG client and the already-owned direct client, without another pool owner.
         from .http_routes import HTTP_EGRESSES
         self._sg_client = (
             PublisherHttpx(timeout=settings.tool_http_timeout_seconds, trust_env=False,
@@ -107,7 +107,8 @@ class AdapterRegistry:
                 crawler_plane.browser if crawler_plane is not None else None,
                 self.client,
             ),
-            "google_news_search_rss": GoogleNewsSearchRssAdapter(settings, self._sg_client),
+            "google_news_search_rss": GoogleNewsSearchRssAdapter(
+                settings, self._sg_client, direct_client=self.client),
             "ctee_semiconductor": CteeSemiconductorAdapter(
                 crawler_plane.browser if crawler_plane is not None else None
             ),

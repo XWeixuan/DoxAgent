@@ -125,3 +125,29 @@ async def test_ema_merge_retires_old_work_and_preserves_checkpoint_after_restart
             assert sum(any(m['required']==1 for m in json.loads(r[0]).values())for r in rows)==1
         finally:reopened.close()
     finally:worker._configuration_reader.shutdown(wait=True);store.close();repo.close()
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('parity',[0,1])
+@pytest.mark.parametrize('status',[200,429])
+async def test_google_fixed_query_affinity_uses_one_existing_client_and_preserves_retry(parity,status):
+    import httpx
+    from datetime import timedelta
+    from doxagent.settings import DoxAgentSettings
+    from doxagent.message_bus_v2.news_adapters import GoogleNewsSearchRssAdapter
+    from doxagent.message_bus_v2.schema import sha256_text,utc_now
+    from tests.test_message_bus_market_sources import context
+    query=next('issuer '+str(n)for n in range(20)if int(sha256_text('issuer '+str(n)+' when:1d')[:8],16)%2==parity)
+    response=httpx.Response(status,text='<rss><channel></channel></rss>',headers={'Retry-After':'120'},request=httpx.Request('GET','https://news.google.com/rss/search'))
+    primary=SimpleNamespace(get=AsyncMock(return_value=response));direct=SimpleNamespace(get=AsyncMock(return_value=response))
+    adapter=GoogleNewsSearchRssAdapter(DoxAgentSettings(_env_file=None),primary,direct_client=direct)
+    ctx=context('google_news_search_rss',query_plan={'queries':[{'query':query}],'language':'en','terms_revision':1});before=utc_now()
+    first=await adapter.poll(ctx);second=await adapter.poll(ctx)
+    selected=direct if parity else primary;unused=primary if parity else direct
+    assert selected.get.await_count==2;unused.get.assert_not_awaited()
+    assert first.acquisition_metadata['google_routing_lane']==second.acquisition_metadata['google_routing_lane']
+    assert selected.get.await_args_list[0]==selected.get.await_args_list[1]
+    if status==429:
+        assert first.failures[0].error_code=='HTTP_RATE_LIMIT'
+        assert first.site_access_retry_not_before>=before+timedelta(seconds=120)
+        assert not first.window_done
+    else:assert not first.failures
