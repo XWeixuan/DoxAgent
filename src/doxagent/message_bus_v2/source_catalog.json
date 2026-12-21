@@ -1552,6 +1552,28 @@
       "applicability": "GLOBAL",
       "sector_ids": []
     },
+    "sec_latest_filings": {
+      "description": "SEC Latest Filings 全市场HTML/Atom列表；按监测主体CIK确定性分发，复用SEC正文与申报去重，不使用监测词或相关性模型。",
+      "entry_points": [
+        "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&owner=exclude&count=100",
+        "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&owner=exclude&count=100&output=atom"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP",
+          "RSS"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "GLOBAL",
+      "sector_ids": []
+    },
     "shephard_uncrewed": {
       "description": "Shephard 是国防装备专业媒体；监测无人系统栏目中的平台、订单与技术动态。",
       "entry_points": [
