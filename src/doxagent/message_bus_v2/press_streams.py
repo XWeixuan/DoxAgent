@@ -144,7 +144,7 @@ class PressStream:
             b.binding_id for b in self.owner.config.bindings.values() if b.source_id == self.sid
         ]
         self.health["active_bindings"] = [b.binding_id for b in self.roster()[1]]
-        await asyncio.to_thread(self.owner.store.meta, self.sid + ":stream", dict(self.health))
+        await self.owner.persist(self.owner.store.meta, self.sid + ":stream", dict(self.health))
 
     async def capture(self, message):
         s, bs = self.roster()
@@ -192,8 +192,9 @@ class PressStream:
             "admission": {"observed_at": observed},
             "input_keys": [signature],
         }
-        await asyncio.to_thread(
-            self.owner.store.capture_stream, s, bs, payload, observed, self.session
+        await self.owner.persist(
+            self.owner.store.capture_stream, s, bs, payload, observed, self.session,
+            _lane_priority=0,
         )
         self.received += 1
         self.health["last_capture_at"] = observed

@@ -459,8 +459,8 @@ class AcquisitionStore:
         )
         db.execute(
             "UPDATE collector_work SET state_json=?,progress_version=progress_version+1 "
-            "WHERE work_id=? AND state_json<>? AND plan_id IN "
-            "(SELECT plan_id FROM collector_plan WHERE generation=?)",
+            "WHERE work_id=? AND state_json<>? AND EXISTS "
+            "(SELECT 1 FROM collector_plan p WHERE p.plan_id=collector_work.plan_id AND p.generation=?)",
             (encoded, work, encoded, generation),
         )
 
@@ -477,34 +477,53 @@ class AcquisitionStore:
         *,
         checkpoint=None,
         generation=None,
+        _timings=None,
     ):
+        if _timings is not None:
+            import time
+            started = time.monotonic()
         with self._writer:
+            if _timings is not None:
+                admitted = time.monotonic()
+                _timings['lock_ms'] = (admitted-started)*1000
             work = self._members.get((targets[0].binding_id, unit))
-            with self.connect() as db:
+            with self.read_current() as db:
                 prepared = self._prepare_capture(
                     db, source, targets, unit, payload, observed, run_id, requests
                 )
                 row = db.execute(
                     "SELECT state_json FROM collector_work WHERE work_id=?", (work,)
-                ).fetchone()
+                ).fetchone() if checkpoint is not None else None
             state = (
                 json.loads(row[0]) | {"checkpoint": checkpoint}
                 if row and checkpoint is not None
                 else None
             )
             encoded = canonical_json(state) if state is not None else None
+            if _timings is not None:
+                _timings.update(prepare_ms=(time.monotonic()-admitted)*1000,
+                                capture_id=prepared[1][0] if prepared else None,
+                                observed_at=observed, prepared_at=prepared[1][9] if prepared else None)
             if not prepared and (encoded is None or encoded == row[0]):
                 return
+            if _timings is not None:
+                begin = time.monotonic()
             with self.connect(write=True) as db:
+                if _timings is not None:
+                    _timings['begin_ms'] = (time.monotonic()-begin)*1000
                 self._insert_capture(db, prepared)
                 if encoded is not None and encoded != row[0]:
                     self._progress(
                         db, work, generation or payload["generation"], state, encoded=encoded
                     )
+                if _timings is not None:
+                    commit = time.monotonic()
+            if _timings is not None:
+                _timings['commit_ms'] = (time.monotonic()-commit)*1000
 
-    def capture_stream(self, source, targets, payload, observed, session):
-        with self.connect(write=True) as db:
-            self._capture(db, source, targets, "STREAM", payload, observed, session, [])
+    def capture_stream(self, source, targets, payload, observed, session, *, _timings=None):
+        # Same short transaction as polled inputs; encode before BEGIN.
+        return self.capture_page(source, targets, "STREAM", payload, None, observed, session, [], _timings=_timings)
 
     def finish(
         self,

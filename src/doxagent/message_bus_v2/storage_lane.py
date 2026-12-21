@@ -77,9 +77,10 @@ class _Lane:
 
 
 class StorageLane:
-    def __init__(self) -> None:
+    def __init__(self, *, log_slow=True) -> None:
         self._lanes: WeakKeyDictionary = WeakKeyDictionary()
         self.metrics = Counter()
+        self.log_slow = log_slow
 
     def _lane(self):
         from .execution_capacity import configure_loop
@@ -206,6 +207,7 @@ class StorageLane:
                     admission_at = time.monotonic()
                     async with self._lane().writer(_lane_priority):
                         started = time.monotonic()
+                        timings['admitted_at'] = started
                         self.metrics["writer_queue_s"] += started-admission_at
                         try:
                             lane = self._lane()
@@ -225,7 +227,7 @@ class StorageLane:
                             self.metrics["writer_attempts"] += 1
                             self.metrics["writer_work_s"] += time.monotonic()-started
                             elapsed, wait = time.monotonic() - started, started - queued_at
-                            if elapsed >= 0.05 or wait >= 1:
+                            if self.log_slow and (elapsed >= 0.05 or wait >= 1):
                                 logging.getLogger(__name__).warning(
                                     "bus_storage_slow operation=%s elapsed_ms=%s "
                                     "wait_ms=%s phases=%s",

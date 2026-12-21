@@ -1,0 +1,169 @@
+{
+  "on_page_source": "async def on_page(messages, *, checkpoint=None, observed_at=None, **evidence):\n    nonlocal page_committed, page_event_offset, committed_checkpoint\n    from ..poll_trace import validate_listing\n    listings = validate_listing(events, evidence.get('validated_request_ids'), since=0 if evidence.get('validated_request_ids') is not None else page_event_offset)\n    page_event_offset = len(events)\n    observed = max((e['response_received_at'] for e in listings)) if listings else observed_at.isoformat() if observed_at else utc_now().isoformat()\n    if source.source_id in {'sec_edgar', 'sec_latest_filings'} and listings:\n        request = listings[-1]\n        fields = ('request_started_at', 'response_received_at', 'sec_get_started_at', 'sec_rate_granted_at', 'sec_rate_wait_ms', 'sec_slot_wait_ms', 'validators')\n        proof = {key: request[key] for key in fields if key in request}\n        proof.update(poll_started_at=now.isoformat(), source_wait_ms=http_timings.get('source_wait_ms', 0))\n        messages = [m.model_copy(update={'metadata': {**m.metadata, 'sec_listing_timing': proof}}) for m in messages]\n    messages = await self.persist(self.store.normalize_unknown, source.source_id, messages, observed)\n    self.add_payload(pages, source, targets, unit, messages, observed, run_id, bool(not old.get('bootstrap_complete')))\n    for index, (payload, input_key, captured_at) in enumerate(pages):\n        payload['generation'] = generation\n        await self.persist(self.store.capture_page, source, targets, unit, payload, input_key, captured_at, run_id, events, checkpoint=checkpoint if index == len(pages) - 1 else None, generation=generation)\n        page_committed = True\n    if checkpoint is not None:\n        if not pages:\n            await self.persist(self.store.capture_page, source, targets, unit, {'result': {'messages': []}, 'generation': generation}, None, observed, run_id, events, checkpoint=checkpoint, generation=generation)\n        committed_checkpoint = copy.deepcopy(checkpoint)\n        state['checkpoint'] = committed_checkpoint\n    pages.clear()\n    seen.update(((m.external_id, m.url) for m in messages))",
+  "tests": [
+    {
+      "mode": "current",
+      "callbacks": 1,
+      "capture_page_calls": 1,
+      "attempts_by_message": {
+        "TEST:test-0": 1
+      },
+      "inbox_rows": 1,
+      "durable_message_ids": [
+        "TEST:test-0"
+      ],
+      "seconds": 0.006641410058364272
+    },
+    {
+      "mode": "current",
+      "callbacks": 2,
+      "capture_page_calls": 4,
+      "attempts_by_message": {
+        "TEST:test-0": 2,
+        "TEST:test-1": 2
+      },
+      "inbox_rows": 2,
+      "durable_message_ids": [
+        "TEST:test-0",
+        "TEST:test-1"
+      ],
+      "seconds": 0.011084896977990866
+    },
+    {
+      "mode": "current",
+      "callbacks": 4,
+      "capture_page_calls": 16,
+      "attempts_by_message": {
+        "TEST:test-0": 4,
+        "TEST:test-1": 4,
+        "TEST:test-2": 4,
+        "TEST:test-3": 4
+      },
+      "inbox_rows": 4,
+      "durable_message_ids": [
+        "TEST:test-0",
+        "TEST:test-1",
+        "TEST:test-2",
+        "TEST:test-3"
+      ],
+      "seconds": 0.02643813902977854
+    },
+    {
+      "mode": "current",
+      "callbacks": 12,
+      "capture_page_calls": 144,
+      "attempts_by_message": {
+        "TEST:test-0": 12,
+        "TEST:test-1": 12,
+        "TEST:test-2": 12,
+        "TEST:test-3": 12,
+        "TEST:test-4": 12,
+        "TEST:test-5": 12,
+        "TEST:test-6": 12,
+        "TEST:test-7": 12,
+        "TEST:test-8": 12,
+        "TEST:test-9": 12,
+        "TEST:test-10": 12,
+        "TEST:test-11": 12
+      },
+      "inbox_rows": 12,
+      "durable_message_ids": [
+        "TEST:test-0",
+        "TEST:test-1",
+        "TEST:test-2",
+        "TEST:test-3",
+        "TEST:test-4",
+        "TEST:test-5",
+        "TEST:test-6",
+        "TEST:test-7",
+        "TEST:test-8",
+        "TEST:test-9",
+        "TEST:test-10",
+        "TEST:test-11"
+      ],
+      "seconds": 0.17908578005153686
+    },
+    {
+      "mode": "local-pages-prototype",
+      "callbacks": 1,
+      "capture_page_calls": 1,
+      "attempts_by_message": {
+        "TEST:test-0": 1
+      },
+      "inbox_rows": 1,
+      "durable_message_ids": [
+        "TEST:test-0"
+      ],
+      "seconds": 0.00433583406265825
+    },
+    {
+      "mode": "local-pages-prototype",
+      "callbacks": 2,
+      "capture_page_calls": 2,
+      "attempts_by_message": {
+        "TEST:test-0": 1,
+        "TEST:test-1": 1
+      },
+      "inbox_rows": 2,
+      "durable_message_ids": [
+        "TEST:test-0",
+        "TEST:test-1"
+      ],
+      "seconds": 0.007014002068899572
+    },
+    {
+      "mode": "local-pages-prototype",
+      "callbacks": 4,
+      "capture_page_calls": 4,
+      "attempts_by_message": {
+        "TEST:test-0": 1,
+        "TEST:test-1": 1,
+        "TEST:test-2": 1,
+        "TEST:test-3": 1
+      },
+      "inbox_rows": 4,
+      "durable_message_ids": [
+        "TEST:test-0",
+        "TEST:test-1",
+        "TEST:test-2",
+        "TEST:test-3"
+      ],
+      "seconds": 0.018049405072815716
+    },
+    {
+      "mode": "local-pages-prototype",
+      "callbacks": 12,
+      "capture_page_calls": 12,
+      "attempts_by_message": {
+        "TEST:test-0": 1,
+        "TEST:test-1": 1,
+        "TEST:test-2": 1,
+        "TEST:test-3": 1,
+        "TEST:test-4": 1,
+        "TEST:test-5": 1,
+        "TEST:test-6": 1,
+        "TEST:test-7": 1,
+        "TEST:test-8": 1,
+        "TEST:test-9": 1,
+        "TEST:test-10": 1,
+        "TEST:test-11": 1
+      },
+      "inbox_rows": 12,
+      "durable_message_ids": [
+        "TEST:test-0",
+        "TEST:test-1",
+        "TEST:test-2",
+        "TEST:test-3",
+        "TEST:test-4",
+        "TEST:test-5",
+        "TEST:test-6",
+        "TEST:test-7",
+        "TEST:test-8",
+        "TEST:test-9",
+        "TEST:test-10",
+        "TEST:test-11"
+      ],
+      "seconds": 0.05353507096879184
+    }
+  ]
+}

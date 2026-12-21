@@ -86,7 +86,7 @@ class OfficialStream:
 
     async def status(self,state,**values):
         self.health.update(dict(state=state,at=utc_now().isoformat(),session=self.session,received=self.received,**values))
-        await asyncio.to_thread(self.owner.store.meta,'x_official_stream',dict(self.health))
+        await self.owner.persist(self.owner.store.meta,'x_official_stream',dict(self.health))
 
     async def capture(self,event):
         source,roster=self.roster()  # Recheck revocation/term changes at receive time.
@@ -100,7 +100,7 @@ class OfficialStream:
             'result':{'messages':[message.model_dump(mode='json')]},'admission':{'observed_at':observed},
             'input_keys':[sha256_text(canonical_json([SOURCE_ID,message.external_id,message.body,sorted(b.binding_id for b in targets)]))]}
         # Same durable captures and bridge as polled sources. No fabricated polling receipt.
-        await asyncio.to_thread(self.owner.store.capture_stream,source,targets,payload,observed,self.session)
+        await self.owner.persist(self.owner.store.capture_stream,source,targets,payload,observed,self.session,_lane_priority=0)
         self.received+=1
         await self.status('CONNECTED',last_post_id=message.external_id,last_post_at=observed)
 

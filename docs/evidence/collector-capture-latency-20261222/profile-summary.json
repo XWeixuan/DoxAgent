@@ -1,0 +1,241 @@
+{
+  "samples": 18972,
+  "leaf_top": [
+    [
+      "_worker (concurrent/futures/thread.py:81)",
+      16504
+    ],
+    [
+      "wait (threading.py:331)",
+      547
+    ],
+    [
+      "select (selectors.py:468)",
+      451
+    ],
+    [
+      "_recvAllMsg (ibapi/connection.py:133)",
+      372
+    ],
+    [
+      "read (ssl.py:1166)",
+      187
+    ],
+    [
+      "document_fromstring (lxml/html/__init__.py:740)",
+      178
+    ],
+    [
+      "do_handshake (ssl.py:1382)",
+      172
+    ],
+    [
+      "socket_action (curl_cffi/aio.py:253)",
+      88
+    ],
+    [
+      "text_content (lxml/html/__init__.py:400)",
+      40
+    ],
+    [
+      "_progress (doxagent/message_bus_v2/collection_plane/lean_store.py:464)",
+      17
+    ],
+    [
+      "iterencode (json/encoder.py:258)",
+      16
+    ],
+    [
+      "create_connection (socket.py:848)",
+      16
+    ],
+    [
+      "load_default_certs (ssl.py:597)",
+      14
+    ],
+    [
+      "configure_work (doxagent/message_bus_v2/collection_plane/lean_store.py:209)",
+      12
+    ],
+    [
+      "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:133)",
+      9
+    ],
+    [
+      "raw_decode (json/decoder.py:353)",
+      9
+    ],
+    [
+      "model_dump (pydantic/main.py:475)",
+      9
+    ],
+    [
+      "<dictcomp> (doxagent/message_bus_v2/collection_plane/worker.py:384)",
+      8
+    ]
+  ],
+  "store_leaf": [
+    [
+      "_progress (doxagent/message_bus_v2/collection_plane/lean_store.py:464)",
+      17
+    ],
+    [
+      "iterencode (json/encoder.py:258)",
+      12
+    ],
+    [
+      "configure_work (doxagent/message_bus_v2/collection_plane/lean_store.py:209)",
+      12
+    ],
+    [
+      "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:133)",
+      9
+    ],
+    [
+      "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:138)",
+      6
+    ],
+    [
+      "finish (doxagent/message_bus_v2/collection_plane/lean_store.py:533)",
+      6
+    ],
+    [
+      "_joinrealpath (<frozen posixpath>:460)",
+      5
+    ],
+    [
+      "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:131)",
+      3
+    ],
+    [
+      "finish (doxagent/message_bus_v2/collection_plane/lean_store.py:534)",
+      3
+    ],
+    [
+      "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:122)",
+      2
+    ],
+    [
+      "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:148)",
+      2
+    ],
+    [
+      "resolve (pathlib.py:993)",
+      2
+    ],
+    [
+      "finish (doxagent/message_bus_v2/collection_plane/lean_store.py:579)",
+      1
+    ],
+    [
+      "<setcomp> (doxagent/message_bus_v2/collection_plane/lean_store.py:396)",
+      1
+    ],
+    [
+      "_prepare_capture (doxagent/message_bus_v2/collection_plane/lean_store.py:401)",
+      1
+    ],
+    [
+      "utc_now (doxagent/message_bus_v2/schema.py:30)",
+      1
+    ],
+    [
+      "sha256_text (doxagent/message_bus_v2/schema.py:42)",
+      1
+    ],
+    [
+      "encode (json/encoder.py:203)",
+      1
+    ],
+    [
+      "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:146)",
+      1
+    ],
+    [
+      "capture_page (doxagent/message_bus_v2/collection_plane/lean_store.py:489)",
+      1
+    ]
+  ],
+  "eventloop_leaf": [
+    [
+      "select (selectors.py:468)",
+      451
+    ],
+    [
+      "socket_action (curl_cffi/aio.py:253)",
+      86
+    ],
+    [
+      "model_dump (pydantic/main.py:475)",
+      9
+    ],
+    [
+      "<dictcomp> (doxagent/message_bus_v2/collection_plane/worker.py:384)",
+      8
+    ],
+    [
+      "sub (re/__init__.py:185)",
+      6
+    ],
+    [
+      "<dictcomp> (doxagent/message_bus_v2/collection_plane/worker.py:377)",
+      6
+    ],
+    [
+      "_write_to_self (asyncio/selector_events.py:139)",
+      5
+    ],
+    [
+      "raw_decode (json/decoder.py:353)",
+      5
+    ],
+    [
+      "text_content (lxml/html/__init__.py:400)",
+      4
+    ],
+    [
+      "sha256_text (doxagent/message_bus_v2/schema.py:42)",
+      4
+    ],
+    [
+      "_run (asyncio/events.py:84)",
+      4
+    ],
+    [
+      "reset (curl_cffi/curl.py:556)",
+      3
+    ],
+    [
+      "getinfo (curl_cffi/curl.py:446)",
+      3
+    ],
+    [
+      "XML (xml/etree/ElementTree.py:1350)",
+      3
+    ],
+    [
+      "request (doxagent/message_bus_v2/publisher_http.py:631)",
+      3
+    ],
+    [
+      "<dictcomp> (doxagent/message_bus_v2/collection_plane/worker.py:383)",
+      3
+    ],
+    [
+      "decode (httpx/_decoders.py:97)",
+      2
+    ],
+    [
+      "<dictcomp> (doxagent/message_bus_v2/sec_edgar/adapter.py:44)",
+      2
+    ],
+    [
+      "request (doxagent/message_bus_v2/publisher_http.py:532)",
+      2
+    ],
+    [
+      "call_later (asyncio/base_events.py:728)",
+      2
+    ]
+  ]
+}

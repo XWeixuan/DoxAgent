@@ -48,6 +48,8 @@ async def test_official_post_capture_publish_without_body_worker_or_model(tmp_pa
     store=AcquisitionStore(tmp_path/'acquisition.sqlite3',initialize=True)
     owner=SimpleNamespace(config=SimpleNamespace(sources={source.source_id:source},bindings={b.binding_id:b},
         terms={'MU':service.get('MU')},allowed=lambda *a,**kw:True),_control=None,store=store)
+    from doxagent.message_bus_v2.storage_lane import StorageLane
+    lane=StorageLane(log_slow=False);owner.persist=lane.call
     stream=OfficialStream(owner);stream.session='test-session'
     await stream.capture(event());await stream.capture(event())
     assert len(store.pending(limit=10))==1
@@ -67,6 +69,7 @@ async def test_official_post_capture_publish_without_body_worker_or_model(tmp_pa
     await stream.capture(event())
     assert not store.pending(limit=10)
     assert parse_post(event(),{'someone_else':[]}) is None
+    await lane.close()
 
 
 async def test_rule_reconcile_never_deletes_foreign_rules():
@@ -158,7 +161,7 @@ def test_cached_bloomberg_audio_full_result_is_downgraded(tmp_path,media_path):
     rows=live.prepare_input(source,[(binding.binding_id,binding.ticker,0)],[message],observed_at=utc_now().isoformat(),unit='TEST:WIRE:news')
     live.accept(rows)
     job=SimpleNamespace(source=source,article_id=rows[0]['key'],claim_token='cached-test',provider_raw_hash='v',
-        work_kind='new_article',fetch_round=0,execution_spent_ms=0)
+        work_kind='new_article',fetch_round=0,execution_spent_ms=0,first_task_at=None)
     prepared=live.prepare_result(job,message)
     assert prepared['success'] is False and prepared['outcome']=='PARTIAL'
     assert prepared['error']==('newsletter_requires_full_text' if 'newsletters' in media_path else 'media_requires_transcript')
@@ -169,6 +172,8 @@ async def test_account_rule_refresh_keeps_the_existing_stream_connection():
     source=initial_source();binding=SimpleNamespace(binding_id='MU:x_official_posts',version=1)
     current={'microntech':[binding]};writes={}
     owner=SimpleNamespace(settings=SimpleNamespace(x_bearer_token='test'),store=SimpleNamespace(meta=lambda k,v:writes.update(v)))
+    async def persist(operation,*args,_lane_priority=1,**kwargs):return operation(*args,**kwargs)
+    owner.persist=persist
     stream=OfficialStream(owner,client=object());stream.roster=lambda:(source,current)
     reconciled=[];started=asyncio.Event();updated=asyncio.Event();stop=asyncio.Event();connections=[]
     async def reconcile(accounts):

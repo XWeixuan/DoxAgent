@@ -1,0 +1,2317 @@
+{
+  "scope": "Read-only production investigation; isolated volume-free tests; no product/config/release changes",
+  "roles_at_close": {
+    "at": "2026-12-21T17:18:59.416422+00:00",
+    "roles": [
+      {
+        "name": "/doxagent-v2-v2-message-collector-1",
+        "id": "e1ffafd29ce977ed76ee4c0d6bc266ba3597d85bfea1199b50d69c79c9dc89c1",
+        "image": "sha256:b14a1cf1386fab9c164e351a60d1cba23436806d3a037edd43a0a05a375bca40",
+        "started_at": "2026-12-21T11:38:43.886553912Z",
+        "status": "running",
+        "pid": 2391182,
+        "oom_killed": false,
+        "restart_count": 0,
+        "memory_limit": 4294967296,
+        "nano_cpus": 0,
+        "cpu_quota": 0
+      },
+      {
+        "name": "/doxagent-v2-v2-message-bus-1",
+        "id": "b7ae37dd82d5cabe3c5ecf861dbd64cd45d9c40970d657c3d934725ebcc388ad",
+        "image": "sha256:e0842db0abcdb069b2e044da893d49fcb30654b997df6069b351b74ba1d0298b",
+        "started_at": "2026-12-20T19:09:21.599214168Z",
+        "status": "running",
+        "pid": 115012,
+        "oom_killed": false,
+        "restart_count": 0,
+        "memory_limit": 4294967296,
+        "nano_cpus": 0,
+        "cpu_quota": 0
+      }
+    ]
+  },
+  "production_source_files": {
+    "message_bus_v2/collection_plane/worker.py": {
+      "production_sha256": "96e9988946b305635e53e6e79c11f7f60733ede791648f1a694b1aed122cdf2b",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/collection_plane/lean_store.py": {
+      "production_sha256": "70897c305cd1f26449b4ddd9a4635692ed86924e3323f08788d68d3290c35bcb",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/collection_plane/store.py": {
+      "production_sha256": "b55e11bba2c62fe1347dfaaed6616bc1a02617fb624149f3385aa48669575b43",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/collection_plane/config.py": {
+      "production_sha256": "2e93a3cffefd96f1dcf18cc1c6b20b381f8fd725e17f6de6430bca145dd9797d",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/collection_plane/bridge.py": {
+      "production_sha256": "5bd76f679b551bcaa3175e80ec8d99f6a49888b07aa1558329a732fd08beefd6",
+      "local_ast_equal": false
+    },
+    "message_bus_v2/ibkr_news.py": {
+      "production_sha256": "c10f87e2ab279c782def5603a2dbfac0898bd7351585d23e5a90bb735c1195d0",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/press_streams.py": {
+      "production_sha256": "5835a93c4a1e323f7be3ad628cc96e58883c7dee39f13c58c4a2b64a13e7c28c",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/storage_lane.py": {
+      "production_sha256": "615918d2addd94b8d105586a1eac7115b511431b1872334232aecb24dee0a8bd",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/schema.py": {
+      "production_sha256": "63559561a09751ecb4fcfc5d17b759af12ed6b96d07a6f0b0a9e625404b23c94",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/poll_trace.py": {
+      "production_sha256": "fcfb11b6517aa7995126b7221821558c63d554894eaac0b1994f078da6d7142c",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/corporate_ir/http.py": {
+      "production_sha256": "f00ba69917c3571d29e6dfdb8e2099aae7ce0d029f36f530558a637c69e08321",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/corporate_ir/parsers.py": {
+      "production_sha256": "77013553d487390a885a189afeb9e56f83f72ecdcd2e9df128cbbef262ab5e70",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/corporate_ir/catalog.py": {
+      "production_sha256": "3544c93f214b4af810e29899d4c68190c8f7bfa3b1e2cf0478d6dd40f4b46404",
+      "local_ast_equal": false
+    },
+    "message_bus_v2/execution_capacity.py": {
+      "production_sha256": "b351c07697a938fb9edc9092005da6e0e45606b737c5d5d3984cf9e18a193fec",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/x_official.py": {
+      "production_sha256": "29d0c702a3793a491b2b397847d390312f088e61419daf45922752bc0e8863f3",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/ibkr_identity.py": {
+      "production_sha256": "52959cec0dcd1423ea3e89d03eca9822d3815d528480a79d1a081830802b334a",
+      "local_ast_equal": true
+    },
+    "message_bus_v2/newswire_listing.py": {
+      "production_sha256": "1e9915c593f92b2b5129dd966762020d6b83f3f36fe7cbf43e0c36173079beac",
+      "local_ast_equal": true
+    }
+  },
+  "bus_role_actual_bridge_clock_mapping": {
+    "sha256": "5bd76f679b551bcaa3175e80ec8d99f6a49888b07aa1558329a732fd08beefd6",
+    "clock_lines": [
+      [
+        49,
+        "            **m.get(\"metadata\",{}),\"acquisition_committed_at\":row[\"committed_at\"],"
+      ],
+      [
+        53,
+        "                \"capture_committed_at\":row[\"committed_at\"]}}}) for m in payload[\"result\"][\"messages\"]]"
+      ]
+    ],
+    "path": "/app/src/doxagent/message_bus_v2/collection_plane/bridge.py"
+  },
+  "temporary_tools_cleanup": {
+    "at": "2026-12-21T17:25:11.986606+00:00",
+    "temporary_tools_cleanup": [
+      {
+        "path": "/tmp/dox-capture-py-spy-1654",
+        "deleted_bytes": 2424832
+      },
+      {
+        "path": "/tmp/dox-capture-py-spy-1658",
+        "deleted_bytes": 7842312
+      },
+      {
+        "path": "/tmp/dox-capture-collector-1658.raw",
+        "deleted_bytes": 274869
+      }
+    ]
+  },
+  "database": {
+    "at": "2026-12-21T16:52:02.196756+00:00",
+    "sizes": {
+      "/data/bus/acquisition.sqlite3": 69169152,
+      "/data/bus/acquisition.sqlite3-wal": 9879792,
+      "/data/bus/acquisition.sqlite3-shm": 32768
+    },
+    "work_rows_including_retained": 1570,
+    "queries": [
+      {
+        "label": "plan-high-rowid",
+        "seconds": 2.6812078431248665e-05,
+        "rows": [
+          {
+            "rowid": 11011
+          }
+        ]
+      },
+      {
+        "label": "progress-plan",
+        "seconds": 7.22359400242567e-05,
+        "rows": [
+          {
+            "id": 3,
+            "parent": 0,
+            "notused": 0,
+            "detail": "SEARCH collector_work USING INDEX sqlite_autoindex_collector_work_1 (work_id=?)"
+          },
+          {
+            "id": 15,
+            "parent": 0,
+            "notused": 0,
+            "detail": "LIST SUBQUERY 1"
+          },
+          {
+            "id": 17,
+            "parent": 15,
+            "notused": 0,
+            "detail": "SCAN collector_plan"
+          }
+        ]
+      },
+      {
+        "label": "progress-read-shape",
+        "seconds": 0.0007679880363866687,
+        "rows": [
+          {
+            "work_id": "[\"PRAX:corporate_ir_press_releases\",\"IR:prax.press\"]"
+          }
+        ]
+      },
+      {
+        "label": "current-inbox",
+        "seconds": 6.572401616722345e-05,
+        "rows": []
+      }
+    ]
+  },
+  "historical_cases": [
+    {
+      "key": "81003b79719287e80d1a9e2b794213ac088232f92fa75f66a7ab33c1cc9334e1",
+      "source": "corporate_ir_press_releases",
+      "revision": 1,
+      "basis": "DATE",
+      "trace": {
+        "capture_committed_at": "2026-12-15T23:00:32.210033+00:00",
+        "capture_id": "capture_1170779804f24f5e8d93729a36e2b9a6",
+        "listing_received_at": "2026-12-15T23:00:25.464639+00:00",
+        "poll_due_at": "2026-12-15T23:00:23.073796+00:00"
+      },
+      "received": "2026-12-15T23:00:25.464639+00:00",
+      "sdk": {},
+      "response_to_capture_field_s": 6.745394,
+      "sdk_to_capture_field_s": null,
+      "sdk_request_to_result_s": null
+    },
+    {
+      "key": "7f17ff9091c87c12c3e2bec6f74682f88c753fe279fef8def2150f01f533d100",
+      "source": "corporate_ir_press_releases",
+      "revision": 1,
+      "basis": "DATE",
+      "trace": {
+        "capture_committed_at": "2026-12-15T21:02:10.378927+00:00",
+        "capture_id": "capture_60d38fa5e95444b9a5ef50b4ae226609",
+        "listing_received_at": "2026-12-15T21:02:07.011440+00:00",
+        "poll_due_at": "2026-12-15T21:02:05.827934+00:00"
+      },
+      "received": "2026-12-15T21:02:07.011440+00:00",
+      "sdk": {},
+      "response_to_capture_field_s": 3.367487,
+      "sdk_to_capture_field_s": null,
+      "sdk_request_to_result_s": null
+    },
+    {
+      "key": "f1bdbdec49d45d7cccafaedd567a98c71bc2d0132e81653aca2b1be6e5d4174b",
+      "source": "sec_edgar",
+      "revision": 1,
+      "basis": "EXACT",
+      "trace": {
+        "capture_committed_at": "2026-12-15T21:06:59.098476+00:00",
+        "capture_id": "capture_70ab2ee4a0144842b1e22827dc772c2a",
+        "listing_received_at": "2026-12-15T21:06:56.130139+00:00",
+        "poll_due_at": "2026-12-15T21:06:55.747103+00:00"
+      },
+      "received": "2026-12-15T21:06:56.130139+00:00",
+      "sdk": {},
+      "response_to_capture_field_s": 2.968337,
+      "sdk_to_capture_field_s": null,
+      "sdk_request_to_result_s": null
+    },
+    {
+      "key": "4805941b2fb6e643b5c386a32a6fe8ec061bb1a88c5e83e7a42e3af0a74dbc75",
+      "source": "ibkr_news",
+      "revision": 1,
+      "basis": "EXACT",
+      "trace": {
+        "capture_committed_at": "2026-12-15T21:01:08.175340+00:00",
+        "capture_id": "capture_332e2bbb1ae14e5ea4b865e641baadfa",
+        "listing_received_at": "2026-12-15T21:00:49.182713+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-15T21:01:00.468793+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-15T21:01:00.630990+00:00",
+        "result_at": "2026-12-15T21:01:01.125743+00:00",
+        "sdk_send_wait_ms": 100
+      },
+      "response_to_capture_field_s": 7.706547,
+      "sdk_to_capture_field_s": 7.049597,
+      "sdk_request_to_result_s": 0.494753
+    },
+    {
+      "key": "13b27da49993552d8c53ea5f36a3708c348c9ea362f5623c21aed6210b3be095",
+      "source": "ibkr_news",
+      "revision": 2,
+      "basis": "EXACT",
+      "trace": {
+        "capture_committed_at": "2026-12-15T21:10:27.142434+00:00",
+        "capture_id": "capture_efde59af09ca4eb4a466928f5a0e53e7",
+        "listing_received_at": "2026-12-15T21:10:18.993391+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-15T21:10:18.993391+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-15T21:10:19.204418+00:00",
+        "result_at": "2026-12-15T21:10:19.710933+00:00",
+        "sdk_send_wait_ms": 91
+      },
+      "response_to_capture_field_s": 8.149043,
+      "sdk_to_capture_field_s": 7.431501,
+      "sdk_request_to_result_s": 0.506515
+    },
+    {
+      "key": "138c17cfc9766b21838c16a57765ef7efc44722868506ebf8e1b5f8030f56e7c",
+      "source": "corporate_ir_press_releases",
+      "revision": 1,
+      "basis": "EXACT",
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:49.943044+00:00",
+        "capture_id": "capture_3fb929a8524b4beea20e14797e079d90",
+        "listing_received_at": "2026-12-21T12:30:24.812126+00:00",
+        "poll_due_at": "2026-12-21T12:30:22.253415+00:00"
+      },
+      "received": "2026-12-21T12:30:24.812126+00:00",
+      "sdk": {},
+      "response_to_capture_field_s": 25.130918,
+      "sdk_to_capture_field_s": null,
+      "sdk_request_to_result_s": null
+    },
+    {
+      "key": "9968bb81c5bf8fd7d90abdb673ebebb9f783750b723527adc0510de844d18ce1",
+      "source": "ibkr_news",
+      "revision": 1,
+      "basis": "EXACT",
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:56.597091+00:00",
+        "capture_id": "capture_c1d13ee1cc9349f39c125e0be1ace229",
+        "listing_received_at": "2026-12-21T12:30:28.318585+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:28.318585+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:28.356812+00:00",
+        "result_at": "2026-12-21T12:30:28.883874+00:00",
+        "sdk_send_wait_ms": 34
+      },
+      "response_to_capture_field_s": 28.278506,
+      "sdk_to_capture_field_s": 27.713217,
+      "sdk_request_to_result_s": 0.527062
+    },
+    {
+      "key": "dfa0e93d960db46c2a62495f59dea8bf4897c504d951884be3e344da6e195173",
+      "source": "corporate_ir_press_releases",
+      "revision": 1,
+      "basis": "EXACT",
+      "trace": {
+        "capture_committed_at": "2026-12-21T11:55:28.160323+00:00",
+        "capture_id": "capture_74f5bf3fb49149258639bbb8adaf25a1",
+        "listing_received_at": "2026-12-21T11:55:27.276215+00:00",
+        "poll_due_at": "2026-12-21T11:55:18.588149+00:00"
+      },
+      "received": "2026-12-21T11:55:27.276215+00:00",
+      "sdk": {},
+      "response_to_capture_field_s": 0.884108,
+      "sdk_to_capture_field_s": null,
+      "sdk_request_to_result_s": null
+    }
+  ],
+  "historical_adjacent_window": [
+    {
+      "article_key": "138c17cfc9766b21838c16a57765ef7efc44722868506ebf8e1b5f8030f56e7c",
+      "source": "corporate_ir_press_releases",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:49.943044+00:00",
+        "capture_id": "capture_3fb929a8524b4beea20e14797e079d90",
+        "listing_received_at": "2026-12-21T12:30:24.812126+00:00",
+        "poll_due_at": "2026-12-21T12:30:22.253415+00:00"
+      },
+      "received": "2026-12-21T12:30:24.812126+00:00",
+      "sdk": {}
+    },
+    {
+      "article_key": "9968bb81c5bf8fd7d90abdb673ebebb9f783750b723527adc0510de844d18ce1",
+      "source": "ibkr_news",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:56.597091+00:00",
+        "capture_id": "capture_c1d13ee1cc9349f39c125e0be1ace229",
+        "listing_received_at": "2026-12-21T12:30:28.318585+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:28.318585+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:28.356812+00:00",
+        "result_at": "2026-12-21T12:30:28.883874+00:00",
+        "sdk_send_wait_ms": 34
+      }
+    },
+    {
+      "article_key": "5db9f2bafe002adbedef3ade9c2fd3d3ccd2d438632962b915d09b610ee6b16c",
+      "source": "ibkr_news",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:53.647376+00:00",
+        "capture_id": "capture_02e44e1c86f94e92a071df7f0f1c316e",
+        "listing_received_at": "2026-12-21T12:30:18.839045+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:28.093097+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:28.097785+00:00",
+        "result_at": "2026-12-21T12:30:28.456527+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "0785c00526ab1af624228bb2807ba197ba12ffacca5dfbece78e385eb6cfbf2f",
+      "source": "ibkr_news",
+      "revision": 2,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:46.725102+00:00",
+        "capture_id": "capture_7a52237970e248cbb387a4d8ab8e318c",
+        "listing_received_at": "2026-12-21T12:30:01.788312+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.788312+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:02.252846+00:00",
+        "result_at": "2026-12-21T12:30:02.651220+00:00",
+        "sdk_send_wait_ms": 99
+      }
+    },
+    {
+      "article_key": "c1c5be55907a05c3237b140b429b1b8b7592bb46caae64012f61f5f77168fce0",
+      "source": "ibkr_broadtape_press",
+      "revision": 3,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:13.128960+00:00",
+        "capture_id": "capture_1e0f6dcef9944fc78fc64a64913ec036",
+        "listing_received_at": "2026-12-21T12:30:02.068500+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:02.068500+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:12.577304+00:00",
+        "result_at": "2026-12-21T12:30:13.091777+00:00",
+        "sdk_send_wait_ms": 67
+      }
+    },
+    {
+      "article_key": "7b0dc473d8bcd68b930eba42407bd7481727da4981acb48dd5db6170d85c1c68",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:14.505092+00:00",
+        "capture_id": "capture_505c9f602d1d454498501dfeae570741",
+        "listing_received_at": "2026-12-21T12:30:02.282940+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:02.282940+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:14.012335+00:00",
+        "result_at": "2026-12-21T12:30:14.439769+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "49be79a788d66f83445b01b2e8acbeb1c038d93888e4f08a87e09c84fdd52827",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:14.201096+00:00",
+        "capture_id": "capture_c48fec5f0a3249cfbe2953c11a1d499c",
+        "listing_received_at": "2026-12-21T12:30:02.068739+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:02.068739+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:13.686935+00:00",
+        "result_at": "2026-12-21T12:30:14.015990+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "b994990983693ab37aea91ea1c6d4a73001039dfaedb3f8654af5a8380772536",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:13.358981+00:00",
+        "capture_id": "capture_2e29640d56f54ad5bee956ad8d3afe04",
+        "listing_received_at": "2026-12-21T12:30:02.068591+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:02.068591+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:13.009017+00:00",
+        "result_at": "2026-12-21T12:30:13.299882+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "908d26ee64a23142dcba90409092f90867546e8c39959ceece5d77bda1cdb210",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:12.293143+00:00",
+        "capture_id": "capture_761b9487d5294e7d99fae09e5ef64874",
+        "listing_received_at": "2026-12-21T12:30:01.967491+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.967491+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:11.854374+00:00",
+        "result_at": "2026-12-21T12:30:12.118206+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "3ed6e8e9553bb1feb924844d6ba8096661466c46c3fbfb0ebd3e5b75ab54b7a5",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:10.728766+00:00",
+        "capture_id": "capture_708c490dcdde4d14869b1b1b8c0edac5",
+        "listing_received_at": "2026-12-21T12:30:01.737603+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.737603+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:10.398890+00:00",
+        "result_at": "2026-12-21T12:30:10.700529+00:00",
+        "sdk_send_wait_ms": 100
+      }
+    },
+    {
+      "article_key": "ab0c64a09cc485ea6fc4c18d263f868f20d73954b20dc4078fd52657192ddea5",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:09.788493+00:00",
+        "capture_id": "capture_c51dd99bc9dc4191bad005103942bfe4",
+        "listing_received_at": "2026-12-21T12:30:01.599343+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.599343+00:00",
+      "sdk": {
+        "available_at": "2026-12-21T12:30:02.651245+00:00",
+        "cache_reused": true
+      }
+    },
+    {
+      "article_key": "585dc046a240d52a39e47bcdecea32568be394be8d8db6b470a3a3f07cfbeb81",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:10.153113+00:00",
+        "capture_id": "capture_9d74880fd3e94425899027d2a6c617f0",
+        "listing_received_at": "2026-12-21T12:30:01.599259+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.599259+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:09.548002+00:00",
+        "result_at": "2026-12-21T12:30:09.969249+00:00",
+        "sdk_send_wait_ms": 28
+      }
+    },
+    {
+      "article_key": "79fa67be8ce6a6d8ac1d54fbf248722a48b83fead7488c1a08a21c3eaa86feb5",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:09.744781+00:00",
+        "capture_id": "capture_c50b15263e6d4f378326fad47cbfc661",
+        "listing_received_at": "2026-12-21T12:30:01.599223+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.599223+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:09.337060+00:00",
+        "result_at": "2026-12-21T12:30:09.719815+00:00",
+        "sdk_send_wait_ms": 100
+      }
+    },
+    {
+      "article_key": "008547e5ac89edee131a2588e0dd528d8b35b4b4b50dffd269067eff1c613ee1",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:09.496602+00:00",
+        "capture_id": "capture_a5459aad8db74312a7d8a6632a8ba14d",
+        "listing_received_at": "2026-12-21T12:30:01.599174+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.599174+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:09.216139+00:00",
+        "result_at": "2026-12-21T12:30:09.452248+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "9bece63a06e36c08322c2524a00e3192f81cdb074c74298c0ebced91a10c474b",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:09.153103+00:00",
+        "capture_id": "capture_35df1e07005f4c178e12f312f134465d",
+        "listing_received_at": "2026-12-21T12:30:01.499540+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.499540+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:08.280803+00:00",
+        "result_at": "2026-12-21T12:30:09.083827+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "6ac61ec66b7daf6491ef316ac24fb377b85293ef5669c4a9228336d805db41af",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:08.087084+00:00",
+        "capture_id": "capture_9a58ef8e36174d989499c88193dd6ec0",
+        "listing_received_at": "2026-12-21T12:30:01.499490+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.499490+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:07.347603+00:00",
+        "result_at": "2026-12-21T12:30:07.833530+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "9c1fbac561b7475a77acdb9ed268f7d9bec475e4679a648de8388be26067f90e",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:08.054492+00:00",
+        "capture_id": "capture_c92514c4f6ba4df79f1f8694e2d9c57f",
+        "listing_received_at": "2026-12-21T12:30:01.499428+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.499428+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:07.027770+00:00",
+        "result_at": "2026-12-21T12:30:07.376905+00:00",
+        "sdk_send_wait_ms": 92
+      }
+    },
+    {
+      "article_key": "3460e09baed21d713a4b11e5fc78f21d0ed9e4d6585c0b301b28d8156cc727bf",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:07.336178+00:00",
+        "capture_id": "capture_e943db58347d499e96d98bf5eb73cdec",
+        "listing_received_at": "2026-12-21T12:30:01.499316+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.499316+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:06.903868+00:00",
+        "result_at": "2026-12-21T12:30:07.245942+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "184746e78092e2de28958ed2ed5a687b403314cedb0382ca3e6f304e32bdaf13",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:06.928132+00:00",
+        "capture_id": "capture_e322169420284815b781221dc47b2f0b",
+        "listing_received_at": "2026-12-21T12:30:01.265225+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.265225+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:06.568177+00:00",
+        "result_at": "2026-12-21T12:30:06.903641+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "dd9c4ee58290e11163fe57cc70c9f325ab51205359370aaf3c479066e639b982",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:06.788688+00:00",
+        "capture_id": "capture_60207ea91a4e4adc900153a29cf16eb9",
+        "listing_received_at": "2026-12-21T12:30:01.265149+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.265149+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:06.347831+00:00",
+        "result_at": "2026-12-21T12:30:06.688567+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "d99527960e1dfb0ecee43da74ee92323d2c171274aca5fd8d34bb04cb59ff565",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:06.469838+00:00",
+        "capture_id": "capture_46c1cd94ec6b482fbc7eff252fe09d12",
+        "listing_received_at": "2026-12-21T12:30:01.035123+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.035123+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:05.866892+00:00",
+        "result_at": "2026-12-21T12:30:06.143966+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "0dac12ab62f7c429cbd3f3bdc5fca1b2924827cc4d6f68478d2f5f93b3c771af",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:06.032960+00:00",
+        "capture_id": "capture_a5ad4009a80443149852f915e9359d28",
+        "listing_received_at": "2026-12-21T12:30:01.035081+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.035081+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:04.818489+00:00",
+        "result_at": "2026-12-21T12:30:05.526032+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "ada24abe8af286deb4bd8ed34b9ac1475e45c2d3f118391631f9ba1819eec622",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:04.058347+00:00",
+        "capture_id": "capture_efd7ed981244420ca538f65614b024bd",
+        "listing_received_at": "2026-12-21T12:30:01.034948+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:01.034948+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:03.581634+00:00",
+        "result_at": "2026-12-21T12:30:03.981283+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "7f0d0d3d0ace967956377eea87f29674c6f0513ddee60de66898dd7e1c04648d",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:03.578078+00:00",
+        "capture_id": "capture_62bb7a62140545748628e68ab5adb535",
+        "listing_received_at": "2026-12-21T12:30:00.805059+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:00.805059+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:02.890334+00:00",
+        "result_at": "2026-12-21T12:30:03.385690+00:00",
+        "sdk_send_wait_ms": 46
+      }
+    },
+    {
+      "article_key": "e532374dd6758201d3103dcdf5e8d8e76c8a5eda2454da9dd5ffc3272a3c3481",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:02.494729+00:00",
+        "capture_id": "capture_5785b14d788145cfb6f05991333773fe",
+        "listing_received_at": "2026-12-21T12:30:00.804938+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:00.804938+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:01.737091+00:00",
+        "result_at": "2026-12-21T12:30:02.124855+00:00",
+        "sdk_send_wait_ms": 90
+      }
+    },
+    {
+      "article_key": "123c4780805fbae12055651f75aa2df8d3a0255c9bb64c50a9f033cf78c98850",
+      "source": "ibkr_broadtape_press",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:02.441908+00:00",
+        "capture_id": "capture_e87569c87ac94c5c8128c9ea1a17356a",
+        "listing_received_at": "2026-12-21T12:30:00.578759+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:00.578759+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T12:30:01.626863+00:00",
+        "result_at": "2026-12-21T12:30:01.927661+00:00",
+        "sdk_send_wait_ms": 0
+      }
+    },
+    {
+      "article_key": "f133def42aec235c575436ad5cec6fc1f4d244c562adb15fc8c4b7e5dc1a87e6",
+      "source": "synoptic_prnewswire",
+      "revision": 1,
+      "trace": {
+        "capture_committed_at": "2026-12-21T12:30:11.132056+00:00",
+        "capture_id": "capture_16df0a5df2fb44b28c0244659b396c57",
+        "listing_received_at": "2026-12-21T12:30:11.105653+00:00",
+        "poll_due_at": null
+      },
+      "received": "2026-12-21T12:30:11.105653+00:00",
+      "sdk": {}
+    }
+  ],
+  "isolated_test_environment": {
+    "image": "sha256:b14a1cf1386fab9c164e351a60d1cba23436806d3a037edd43a0a05a375bca40",
+    "network": "none",
+    "production_mounts": false,
+    "cpu_limit": 1,
+    "memory_mib": 512,
+    "default_executor_threads": 32,
+    "synthetic_old_plans": 11000,
+    "material_basis": "selected real article input, not original whole historical Capture batch",
+    "controlled_pressure": "32 thread Event waits released after 1 second; not measured production saturation"
+  },
+  "isolated_single_cases": [
+    {
+      "key": "81003b79719287e80d1a9e2b794213ac088232f92fa75f66a7ab33c1cc9334e1",
+      "basis": "DATE",
+      "payload_bytes": 2725,
+      "elapsed": 0.007235340075567365,
+      "add_payload": 0.0030197129817679524,
+      "operations": [
+        {
+          "operation": "normalize_unknown",
+          "admission_wait_ms": 0.023104948922991753,
+          "executor_wait_ms": 0.6861729780212045,
+          "work_ms": 0.026610097847878933,
+          "return_wakeup_ms": 0.23110490292310715,
+          "sql": []
+        },
+        {
+          "operation": "capture_page",
+          "admission_wait_ms": 0.018234015442430973,
+          "executor_wait_ms": 0.17369701527059078,
+          "work_ms": 2.770793973468244,
+          "return_wakeup_ms": 0.18530897796154022,
+          "sql": [
+            [
+              "SELECT",
+              0.0005014350172132254
+            ],
+            [
+              "SELECT",
+              2.411496825516224e-05
+            ],
+            [
+              "SELECT",
+              1.8104095943272114e-05
+            ],
+            [
+              "BEGIN",
+              9.458046406507492e-06
+            ],
+            [
+              "INSERT-many",
+              4.502595402300358e-05
+            ],
+            [
+              "INSERT",
+              4.242907743901014e-05
+            ],
+            [
+              "COMMIT",
+              0.0016645780997350812
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "7f17ff9091c87c12c3e2bec6f74682f88c753fe279fef8def2150f01f533d100",
+      "basis": "DATE",
+      "payload_bytes": 2700,
+      "elapsed": 0.00560979510191828,
+      "add_payload": 0.0003127399832010269,
+      "operations": [
+        {
+          "operation": "normalize_unknown",
+          "admission_wait_ms": 0.014406978152692318,
+          "executor_wait_ms": 0.10478694457560778,
+          "work_ms": 0.02191204112023115,
+          "return_wakeup_ms": 0.09266403503715992,
+          "sql": []
+        },
+        {
+          "operation": "capture_page",
+          "admission_wait_ms": 0.008105067536234856,
+          "executor_wait_ms": 0.3558909520506859,
+          "work_ms": 4.339699982665479,
+          "return_wakeup_ms": 0.24967198260128498,
+          "sql": [
+            [
+              "SELECT",
+              0.00048452301416546106
+            ],
+            [
+              "SELECT",
+              3.937399014830589e-05
+            ],
+            [
+              "SELECT",
+              3.350304905325174e-05
+            ],
+            [
+              "BEGIN",
+              1.2974021956324577e-05
+            ],
+            [
+              "INSERT-many",
+              1.651095226407051e-05
+            ],
+            [
+              "INSERT",
+              3.260199446231127e-05
+            ],
+            [
+              "COMMIT",
+              0.0032101611141115427
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "f1bdbdec49d45d7cccafaedd567a98c71bc2d0132e81653aca2b1be6e5d4174b",
+      "basis": "EXACT",
+      "payload_bytes": 3218,
+      "elapsed": 0.005753366043791175,
+      "add_payload": 0.0003455309197306633,
+      "operations": [
+        {
+          "operation": "normalize_unknown",
+          "admission_wait_ms": 0.017582904547452927,
+          "executor_wait_ms": 1.2599451001733541,
+          "work_ms": 0.03558793105185032,
+          "return_wakeup_ms": 0.1553320325911045,
+          "sql": []
+        },
+        {
+          "operation": "capture_page",
+          "admission_wait_ms": 0.013033975847065449,
+          "executor_wait_ms": 0.42260694317519665,
+          "work_ms": 3.141261055134237,
+          "return_wakeup_ms": 0.20966597367078066,
+          "sql": [
+            [
+              "SELECT",
+              0.0004132190952077508
+            ],
+            [
+              "SELECT",
+              3.625894896686077e-05
+            ],
+            [
+              "SELECT",
+              3.475602716207504e-05
+            ],
+            [
+              "BEGIN",
+              1.4036078937351704e-05
+            ],
+            [
+              "INSERT-many",
+              1.6851001419126987e-05
+            ],
+            [
+              "INSERT",
+              3.578804899007082e-05
+            ],
+            [
+              "COMMIT",
+              0.002010329975746572
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "4805941b2fb6e643b5c386a32a6fe8ec061bb1a88c5e83e7a42e3af0a74dbc75",
+      "basis": "EXACT",
+      "payload_bytes": 24273,
+      "elapsed": 0.009653146960772574,
+      "add_payload": 0.0016064679948613048,
+      "operations": [
+        {
+          "operation": "normalize_unknown",
+          "admission_wait_ms": 0.015057972632348537,
+          "executor_wait_ms": 1.5732060419395566,
+          "work_ms": 0.029926071874797344,
+          "return_wakeup_ms": 0.16259693074971437,
+          "sql": []
+        },
+        {
+          "operation": "capture_page",
+          "admission_wait_ms": 0.02328399568796158,
+          "executor_wait_ms": 0.22266001906245947,
+          "work_ms": 5.519014084711671,
+          "return_wakeup_ms": 0.185218988917768,
+          "sql": [
+            [
+              "SELECT",
+              0.0005100910784676671
+            ],
+            [
+              "SELECT",
+              0.0008005299605429173
+            ],
+            [
+              "SELECT",
+              6.998202297836542e-05
+            ],
+            [
+              "BEGIN",
+              1.905602402985096e-05
+            ],
+            [
+              "INSERT-many",
+              1.573993358761072e-05
+            ],
+            [
+              "INSERT",
+              3.999494947493076e-05
+            ],
+            [
+              "COMMIT",
+              0.0031173269962891936
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "13b27da49993552d8c53ea5f36a3708c348c9ea362f5623c21aed6210b3be095",
+      "basis": "EXACT",
+      "payload_bytes": 18124,
+      "elapsed": 0.005186266964301467,
+      "add_payload": 0.0010812489781528711,
+      "operations": [
+        {
+          "operation": "normalize_unknown",
+          "admission_wait_ms": 0.010810908861458302,
+          "executor_wait_ms": 0.23660599254071712,
+          "work_ms": 0.02157106064260006,
+          "return_wakeup_ms": 0.2217079745605588,
+          "sql": []
+        },
+        {
+          "operation": "capture_page",
+          "admission_wait_ms": 0.010289018973708153,
+          "executor_wait_ms": 0.10169192682951689,
+          "work_ms": 3.1691050389781594,
+          "return_wakeup_ms": 0.14512299094349146,
+          "sql": [
+            [
+              "SELECT",
+              0.00035465904511511326
+            ],
+            [
+              "SELECT",
+              2.3143948055803776e-05
+            ],
+            [
+              "SELECT",
+              3.886409103870392e-05
+            ],
+            [
+              "BEGIN",
+              1.531804446130991e-05
+            ],
+            [
+              "INSERT-many",
+              1.80340139195323e-05
+            ],
+            [
+              "INSERT",
+              3.662996459752321e-05
+            ],
+            [
+              "COMMIT",
+              0.0019321920117363334
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "138c17cfc9766b21838c16a57765ef7efc44722868506ebf8e1b5f8030f56e7c",
+      "basis": "EXACT",
+      "payload_bytes": 3271,
+      "elapsed": 0.005183671950362623,
+      "add_payload": 0.00050879898481071,
+      "operations": [
+        {
+          "operation": "normalize_unknown",
+          "admission_wait_ms": 0.009507988579571247,
+          "executor_wait_ms": 0.39040599949657917,
+          "work_ms": 0.01839397009462118,
+          "return_wakeup_ms": 0.08152402006089687,
+          "sql": []
+        },
+        {
+          "operation": "capture_page",
+          "admission_wait_ms": 0.015328987501561642,
+          "executor_wait_ms": 0.12076809071004391,
+          "work_ms": 3.5644189920276403,
+          "return_wakeup_ms": 0.3354729851707816,
+          "sql": [
+            [
+              "SELECT",
+              0.000439226976595819
+            ],
+            [
+              "SELECT",
+              3.9936043322086334e-05
+            ],
+            [
+              "SELECT",
+              3.63779254257679e-05
+            ],
+            [
+              "BEGIN",
+              1.0409043170511723e-05
+            ],
+            [
+              "INSERT-many",
+              1.4377059414982796e-05
+            ],
+            [
+              "INSERT",
+              3.1578936614096165e-05
+            ],
+            [
+              "COMMIT",
+              0.00242683500982821
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "9968bb81c5bf8fd7d90abdb673ebebb9f783750b723527adc0510de844d18ce1",
+      "basis": "EXACT",
+      "payload_bytes": 3157,
+      "elapsed": 0.004267835058271885,
+      "add_payload": 0.00032684498000890017,
+      "operations": [
+        {
+          "operation": "normalize_unknown",
+          "admission_wait_ms": 0.012111966498196125,
+          "executor_wait_ms": 0.11960603296756744,
+          "work_ms": 0.03199093043804169,
+          "return_wakeup_ms": 0.08786399848759174,
+          "sql": []
+        },
+        {
+          "operation": "capture_page",
+          "admission_wait_ms": 0.00912696123123169,
+          "executor_wait_ms": 0.21746009588241577,
+          "work_ms": 3.205803921446204,
+          "return_wakeup_ms": 0.14407106209546328,
+          "sql": [
+            [
+              "SELECT",
+              0.0005797529593110085
+            ],
+            [
+              "SELECT",
+              3.579794429242611e-05
+            ],
+            [
+              "SELECT",
+              2.85229180008173e-05
+            ],
+            [
+              "BEGIN",
+              1.4759018085896969e-05
+            ],
+            [
+              "INSERT-many",
+              1.97970075532794e-05
+            ],
+            [
+              "INSERT",
+              3.373296931385994e-05
+            ],
+            [
+              "COMMIT",
+              0.0018801350379362702
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "dfa0e93d960db46c2a62495f59dea8bf4897c504d951884be3e344da6e195173",
+      "basis": "EXACT",
+      "payload_bytes": 2726,
+      "elapsed": 0.005682541988790035,
+      "add_payload": 0.0002869510790333152,
+      "operations": [
+        {
+          "operation": "normalize_unknown",
+          "admission_wait_ms": 0.011470983736217022,
+          "executor_wait_ms": 0.1256270334124565,
+          "work_ms": 0.021449988707900047,
+          "return_wakeup_ms": 0.09391701314598322,
+          "sql": []
+        },
+        {
+          "operation": "capture_page",
+          "admission_wait_ms": 0.007453956641256809,
+          "executor_wait_ms": 0.07720594294369221,
+          "work_ms": 4.768278100527823,
+          "return_wakeup_ms": 0.17834699247032404,
+          "sql": [
+            [
+              "SELECT",
+              0.0003765999572351575
+            ],
+            [
+              "SELECT",
+              2.5938963517546654e-05
+            ],
+            [
+              "SELECT",
+              1.8224003724753857e-05
+            ],
+            [
+              "BEGIN",
+              7.894006557762623e-06
+            ],
+            [
+              "INSERT-many",
+              1.0329065844416618e-05
+            ],
+            [
+              "INSERT",
+              2.5977962650358677e-05
+            ],
+            [
+              "COMMIT",
+              0.0039143889443948865
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "isolated_pool_pressure": [
+    {
+      "mode": "current-default",
+      "key": "9968bb81c5bf8fd7d90abdb673ebebb9f783750b723527adc0510de844d18ce1",
+      "basis": "EXACT",
+      "payload_bytes": 3168,
+      "elapsed": 1.0078487509163097,
+      "add_payload": 0.0003120379988104105,
+      "operations": [
+        {
+          "operation": "normalize_unknown",
+          "admission_wait_ms": 0.011662021279335022,
+          "executor_wait_ms": 1001.3770519290119,
+          "work_ms": 0.03899307921528816,
+          "return_wakeup_ms": 1.1458199005573988,
+          "sql": []
+        },
+        {
+          "operation": "capture_page",
+          "admission_wait_ms": 0.011191004887223244,
+          "executor_wait_ms": 0.1302360324189067,
+          "work_ms": 4.552972968667746,
+          "return_wakeup_ms": 0.1545510021969676,
+          "sql": [
+            [
+              "SELECT",
+              0.0005482530687004328
+            ],
+            [
+              "SELECT",
+              3.540795296430588e-05
+            ],
+            [
+              "SELECT",
+              2.7891946956515312e-05
+            ],
+            [
+              "BEGIN",
+              1.0609976015985012e-05
+            ],
+            [
+              "INSERT-many",
+              1.566892024129629e-05
+            ],
+            [
+              "INSERT",
+              3.174098674207926e-05
+            ],
+            [
+              "COMMIT",
+              0.003246380016207695
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "dedicated-1",
+      "key": "9968bb81c5bf8fd7d90abdb673ebebb9f783750b723527adc0510de844d18ce1",
+      "basis": "EXACT",
+      "payload_bytes": 3164,
+      "elapsed": 0.004273176076821983,
+      "add_payload": 0.0005145610775798559,
+      "operations": [
+        {
+          "operation": "normalize_unknown",
+          "admission_wait_ms": 0.010189018212258816,
+          "executor_wait_ms": 0.3244419349357486,
+          "work_ms": 0.02939603291451931,
+          "return_wakeup_ms": 0.15571201220154762,
+          "sql": []
+        },
+        {
+          "operation": "capture_page",
+          "admission_wait_ms": 0.007885042577981949,
+          "executor_wait_ms": 0.2194029511883855,
+          "work_ms": 2.7550640515983105,
+          "return_wakeup_ms": 0.15277799684554338,
+          "sql": [
+            [
+              "SELECT",
+              0.0004905350506305695
+            ],
+            [
+              "SELECT",
+              3.1899893656373024e-05
+            ],
+            [
+              "SELECT",
+              2.544804010540247e-05
+            ],
+            [
+              "BEGIN",
+              1.08800595626235e-05
+            ],
+            [
+              "INSERT-many",
+              1.5049008652567863e-05
+            ],
+            [
+              "INSERT",
+              3.17299272865057e-05
+            ],
+            [
+              "COMMIT",
+              0.0016762400045990944
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "isolated_finish_burst": [
+    {
+      "ordinary_finish_count": 160,
+      "total_s": 0.2670842569787055,
+      "capture_s": 0.2652664799243212
+    }
+  ],
+  "reentrant_callbacks": [
+    {
+      "mode": "current",
+      "callbacks": 1,
+      "capture_page_calls": 1,
+      "attempts_by_message": {
+        "TEST:test-0": 1
+      },
+      "inbox_rows": 1,
+      "durable_message_ids": [
+        "TEST:test-0"
+      ],
+      "seconds": 0.006641410058364272
+    },
+    {
+      "mode": "current",
+      "callbacks": 2,
+      "capture_page_calls": 4,
+      "attempts_by_message": {
+        "TEST:test-0": 2,
+        "TEST:test-1": 2
+      },
+      "inbox_rows": 2,
+      "durable_message_ids": [
+        "TEST:test-0",
+        "TEST:test-1"
+      ],
+      "seconds": 0.011084896977990866
+    },
+    {
+      "mode": "current",
+      "callbacks": 4,
+      "capture_page_calls": 16,
+      "attempts_by_message": {
+        "TEST:test-0": 4,
+        "TEST:test-1": 4,
+        "TEST:test-2": 4,
+        "TEST:test-3": 4
+      },
+      "inbox_rows": 4,
+      "durable_message_ids": [
+        "TEST:test-0",
+        "TEST:test-1",
+        "TEST:test-2",
+        "TEST:test-3"
+      ],
+      "seconds": 0.02643813902977854
+    },
+    {
+      "mode": "current",
+      "callbacks": 12,
+      "capture_page_calls": 144,
+      "attempts_by_message": {
+        "TEST:test-0": 12,
+        "TEST:test-1": 12,
+        "TEST:test-2": 12,
+        "TEST:test-3": 12,
+        "TEST:test-4": 12,
+        "TEST:test-5": 12,
+        "TEST:test-6": 12,
+        "TEST:test-7": 12,
+        "TEST:test-8": 12,
+        "TEST:test-9": 12,
+        "TEST:test-10": 12,
+        "TEST:test-11": 12
+      },
+      "inbox_rows": 12,
+      "durable_message_ids": [
+        "TEST:test-0",
+        "TEST:test-1",
+        "TEST:test-2",
+        "TEST:test-3",
+        "TEST:test-4",
+        "TEST:test-5",
+        "TEST:test-6",
+        "TEST:test-7",
+        "TEST:test-8",
+        "TEST:test-9",
+        "TEST:test-10",
+        "TEST:test-11"
+      ],
+      "seconds": 0.17908578005153686
+    },
+    {
+      "mode": "local-pages-prototype",
+      "callbacks": 1,
+      "capture_page_calls": 1,
+      "attempts_by_message": {
+        "TEST:test-0": 1
+      },
+      "inbox_rows": 1,
+      "durable_message_ids": [
+        "TEST:test-0"
+      ],
+      "seconds": 0.00433583406265825
+    },
+    {
+      "mode": "local-pages-prototype",
+      "callbacks": 2,
+      "capture_page_calls": 2,
+      "attempts_by_message": {
+        "TEST:test-0": 1,
+        "TEST:test-1": 1
+      },
+      "inbox_rows": 2,
+      "durable_message_ids": [
+        "TEST:test-0",
+        "TEST:test-1"
+      ],
+      "seconds": 0.007014002068899572
+    },
+    {
+      "mode": "local-pages-prototype",
+      "callbacks": 4,
+      "capture_page_calls": 4,
+      "attempts_by_message": {
+        "TEST:test-0": 1,
+        "TEST:test-1": 1,
+        "TEST:test-2": 1,
+        "TEST:test-3": 1
+      },
+      "inbox_rows": 4,
+      "durable_message_ids": [
+        "TEST:test-0",
+        "TEST:test-1",
+        "TEST:test-2",
+        "TEST:test-3"
+      ],
+      "seconds": 0.018049405072815716
+    },
+    {
+      "mode": "local-pages-prototype",
+      "callbacks": 12,
+      "capture_page_calls": 12,
+      "attempts_by_message": {
+        "TEST:test-0": 1,
+        "TEST:test-1": 1,
+        "TEST:test-2": 1,
+        "TEST:test-3": 1,
+        "TEST:test-4": 1,
+        "TEST:test-5": 1,
+        "TEST:test-6": 1,
+        "TEST:test-7": 1,
+        "TEST:test-8": 1,
+        "TEST:test-9": 1,
+        "TEST:test-10": 1,
+        "TEST:test-11": 1
+      },
+      "inbox_rows": 12,
+      "durable_message_ids": [
+        "TEST:test-0",
+        "TEST:test-1",
+        "TEST:test-2",
+        "TEST:test-3",
+        "TEST:test-4",
+        "TEST:test-5",
+        "TEST:test-6",
+        "TEST:test-7",
+        "TEST:test-8",
+        "TEST:test-9",
+        "TEST:test-10",
+        "TEST:test-11"
+      ],
+      "seconds": 0.05353507096879184
+    }
+  ],
+  "profiler": {
+    "tool": "py-spy 0.4.1",
+    "seconds": 20,
+    "rate_hz": 20,
+    "idle_threads_included": true,
+    "nonblocking": true,
+    "warning": "Thread samples, not operations, CPU percentages or a reconstruction of the 12:30 historical queue",
+    "samples": 18972,
+    "leaf_top": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        16504
+      ],
+      [
+        "wait (threading.py:331)",
+        547
+      ],
+      [
+        "select (selectors.py:468)",
+        451
+      ],
+      [
+        "_recvAllMsg (ibapi/connection.py:133)",
+        372
+      ],
+      [
+        "read (ssl.py:1166)",
+        187
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        178
+      ],
+      [
+        "do_handshake (ssl.py:1382)",
+        172
+      ],
+      [
+        "socket_action (curl_cffi/aio.py:253)",
+        88
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        40
+      ],
+      [
+        "_progress (doxagent/message_bus_v2/collection_plane/lean_store.py:464)",
+        17
+      ],
+      [
+        "iterencode (json/encoder.py:258)",
+        16
+      ],
+      [
+        "create_connection (socket.py:848)",
+        16
+      ],
+      [
+        "load_default_certs (ssl.py:597)",
+        14
+      ],
+      [
+        "configure_work (doxagent/message_bus_v2/collection_plane/lean_store.py:209)",
+        12
+      ],
+      [
+        "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:133)",
+        9
+      ],
+      [
+        "raw_decode (json/decoder.py:353)",
+        9
+      ],
+      [
+        "model_dump (pydantic/main.py:475)",
+        9
+      ],
+      [
+        "<dictcomp> (doxagent/message_bus_v2/collection_plane/worker.py:384)",
+        8
+      ]
+    ],
+    "store_leaf": [
+      [
+        "_progress (doxagent/message_bus_v2/collection_plane/lean_store.py:464)",
+        17
+      ],
+      [
+        "iterencode (json/encoder.py:258)",
+        12
+      ],
+      [
+        "configure_work (doxagent/message_bus_v2/collection_plane/lean_store.py:209)",
+        12
+      ],
+      [
+        "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:133)",
+        9
+      ],
+      [
+        "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:138)",
+        6
+      ],
+      [
+        "finish (doxagent/message_bus_v2/collection_plane/lean_store.py:533)",
+        6
+      ],
+      [
+        "_joinrealpath (<frozen posixpath>:460)",
+        5
+      ],
+      [
+        "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:131)",
+        3
+      ],
+      [
+        "finish (doxagent/message_bus_v2/collection_plane/lean_store.py:534)",
+        3
+      ],
+      [
+        "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:122)",
+        2
+      ],
+      [
+        "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:148)",
+        2
+      ],
+      [
+        "resolve (pathlib.py:993)",
+        2
+      ],
+      [
+        "finish (doxagent/message_bus_v2/collection_plane/lean_store.py:579)",
+        1
+      ],
+      [
+        "<setcomp> (doxagent/message_bus_v2/collection_plane/lean_store.py:396)",
+        1
+      ],
+      [
+        "_prepare_capture (doxagent/message_bus_v2/collection_plane/lean_store.py:401)",
+        1
+      ],
+      [
+        "utc_now (doxagent/message_bus_v2/schema.py:30)",
+        1
+      ],
+      [
+        "sha256_text (doxagent/message_bus_v2/schema.py:42)",
+        1
+      ],
+      [
+        "encode (json/encoder.py:203)",
+        1
+      ],
+      [
+        "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:146)",
+        1
+      ],
+      [
+        "capture_page (doxagent/message_bus_v2/collection_plane/lean_store.py:489)",
+        1
+      ]
+    ],
+    "eventloop_leaf": [
+      [
+        "select (selectors.py:468)",
+        451
+      ],
+      [
+        "socket_action (curl_cffi/aio.py:253)",
+        86
+      ],
+      [
+        "model_dump (pydantic/main.py:475)",
+        9
+      ],
+      [
+        "<dictcomp> (doxagent/message_bus_v2/collection_plane/worker.py:384)",
+        8
+      ],
+      [
+        "sub (re/__init__.py:185)",
+        6
+      ],
+      [
+        "<dictcomp> (doxagent/message_bus_v2/collection_plane/worker.py:377)",
+        6
+      ],
+      [
+        "_write_to_self (asyncio/selector_events.py:139)",
+        5
+      ],
+      [
+        "raw_decode (json/decoder.py:353)",
+        5
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        4
+      ],
+      [
+        "sha256_text (doxagent/message_bus_v2/schema.py:42)",
+        4
+      ],
+      [
+        "_run (asyncio/events.py:84)",
+        4
+      ],
+      [
+        "reset (curl_cffi/curl.py:556)",
+        3
+      ],
+      [
+        "getinfo (curl_cffi/curl.py:446)",
+        3
+      ],
+      [
+        "XML (xml/etree/ElementTree.py:1350)",
+        3
+      ],
+      [
+        "request (doxagent/message_bus_v2/publisher_http.py:631)",
+        3
+      ],
+      [
+        "<dictcomp> (doxagent/message_bus_v2/collection_plane/worker.py:383)",
+        3
+      ],
+      [
+        "decode (httpx/_decoders.py:97)",
+        2
+      ],
+      [
+        "<dictcomp> (doxagent/message_bus_v2/sec_edgar/adapter.py:44)",
+        2
+      ],
+      [
+        "request (doxagent/message_bus_v2/publisher_http.py:532)",
+        2
+      ],
+      [
+        "call_later (asyncio/base_events.py:728)",
+        2
+      ]
+    ]
+  },
+  "recent_read": {
+    "at": "2026-12-21T17:00:54.912766+00:00",
+    "queries": [
+      {
+        "source": "corporate_ir_press_releases",
+        "seconds": 0.009625224978663027,
+        "n": 0
+      },
+      {
+        "source": "sec_edgar",
+        "seconds": 4.416308365762234e-05,
+        "n": 0
+      },
+      {
+        "source": "sec_latest_filings",
+        "seconds": 3.8341968320310116e-05,
+        "n": 0
+      },
+      {
+        "source": "ibkr_news",
+        "seconds": 4.7128996811807156e-05,
+        "n": 1
+      },
+      {
+        "source": "ibkr_broadtape_press",
+        "seconds": 0.00014628609642386436,
+        "n": 20
+      },
+      {
+        "source": "synoptic_prnewswire",
+        "seconds": 0.00011775200255215168,
+        "n": 8
+      },
+      {
+        "source": "globenewswire_massive",
+        "seconds": 9.138195309787989e-05,
+        "n": 6
+      },
+      {
+        "source": "prnewswire_massive",
+        "seconds": 0.00010187202133238316,
+        "n": 1
+      }
+    ],
+    "slow_rows": [
+      {
+        "article_key": "3ee3300589a3702c9f704e728983725ed93ea253e29b4bf34c8ac7c468741ba6",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:32.294471+00:00",
+          "capture_id": "capture_8e6e7929b873429989413c5c626cc25a",
+          "listing_received_at": "2026-12-21T17:00:26.790229+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:26.790229+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:31.629954+00:00",
+          "result_at": "2026-12-21T17:00:32.276645+00:00",
+          "sdk_send_wait_ms": 49
+        },
+        "response_to_capture": 5.504242,
+        "body_to_capture": 0.017826
+      },
+      {
+        "article_key": "3a1297f502596aba971bae7b9317ca956a0aa45a0732800381655c67e485f936",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:31.829116+00:00",
+          "capture_id": "capture_5b161c2406234ad598af4b7025b19337",
+          "listing_received_at": "2026-12-21T17:00:26.478151+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:26.478151+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:31.343420+00:00",
+          "result_at": "2026-12-21T17:00:31.813512+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "response_to_capture": 5.350965,
+        "body_to_capture": 0.015604
+      },
+      {
+        "article_key": "ee902e950060ffe43c9a61bee016a6e9688b410103e47c3ead9e8f58e836c015",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:31.575587+00:00",
+          "capture_id": "capture_22d4c2e8803d418fb6b484dad98c1940",
+          "listing_received_at": "2026-12-21T17:00:23.243782+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:23.243782+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:31.067993+00:00",
+          "result_at": "2026-12-21T17:00:31.571366+00:00",
+          "sdk_send_wait_ms": 6
+        },
+        "response_to_capture": 8.331805,
+        "body_to_capture": 0.004221
+      },
+      {
+        "article_key": "1ffa8f77ce6215abd14529d43bf51bd65cc436e16fb7df1afa81cd441edbacf8",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:31.341045+00:00",
+          "capture_id": "capture_c547759c62224252a6ec7232ea4f555d",
+          "listing_received_at": "2026-12-21T17:00:23.121559+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:23.121559+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:30.867099+00:00",
+          "result_at": "2026-12-21T17:00:31.336464+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "response_to_capture": 8.219486,
+        "body_to_capture": 0.004581
+      },
+      {
+        "article_key": "6300422bdee4624776d4557403b7b54d752cd79f617660d45bb10ef5c1816897",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:31.059681+00:00",
+          "capture_id": "capture_d9fa8fe6ab784d7b9c3cf025aba29e7e",
+          "listing_received_at": "2026-12-21T17:00:23.120678+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:23.120678+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:30.551211+00:00",
+          "result_at": "2026-12-21T17:00:31.053887+00:00",
+          "sdk_send_wait_ms": 27
+        },
+        "response_to_capture": 7.939003,
+        "body_to_capture": 0.005794
+      },
+      {
+        "article_key": "c342f432b26af2f103d11b7c3ac0a2031f6cafa21345ed9c90e51050a2a9c6a6",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:30.864132+00:00",
+          "capture_id": "capture_a56e96af591c44a9bfefb815fa68571e",
+          "listing_received_at": "2026-12-21T17:00:23.120263+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:23.120263+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:30.350238+00:00",
+          "result_at": "2026-12-21T17:00:30.804818+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "response_to_capture": 7.743869,
+        "body_to_capture": 0.059314
+      },
+      {
+        "article_key": "5b2e67c90ef782b03cb76579652499adb42ad1db3ce8e1f645881ad71c6ae31c",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:30.023344+00:00",
+          "capture_id": "capture_89095c63e8a84fa88e3f44be60990e3b",
+          "listing_received_at": "2026-12-21T17:00:23.118439+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:23.118439+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:29.498176+00:00",
+          "result_at": "2026-12-21T17:00:30.014760+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "response_to_capture": 6.904905,
+        "body_to_capture": 0.008584
+      },
+      {
+        "article_key": "4d8bb0ddf5b1d28ad1f1d97d157b02ce99fcabc8e388c57b7b2d65c531fdfa96",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:29.833289+00:00",
+          "capture_id": "capture_bd82a42bd7784c3bbbb3d67151cd1100",
+          "listing_received_at": "2026-12-21T17:00:23.048016+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:23.048016+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:29.211304+00:00",
+          "result_at": "2026-12-21T17:00:29.745190+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "response_to_capture": 6.785273,
+        "body_to_capture": 0.088099
+      },
+      {
+        "article_key": "72c5e3b1259795dd48e1002d3e8d9de64b30722fab29d64b02d2dbced577076d",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:29.493241+00:00",
+          "capture_id": "capture_55e08db34cfe4b2db11ae6472ce1edce",
+          "listing_received_at": "2026-12-21T17:00:23.047946+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:23.047946+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:29.002745+00:00",
+          "result_at": "2026-12-21T17:00:29.472948+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "response_to_capture": 6.445295,
+        "body_to_capture": 0.020293
+      },
+      {
+        "article_key": "17f0211f36cbb446c2f9003db7c4f3bd9c0187b0a83366eaf6ecc5694695ef7f",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:29.203691+00:00",
+          "capture_id": "capture_5821b855995b4455b3d5cf32597af33a",
+          "listing_received_at": "2026-12-21T17:00:23.008755+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:23.008755+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:28.688644+00:00",
+          "result_at": "2026-12-21T17:00:29.188746+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "response_to_capture": 6.194936,
+        "body_to_capture": 0.014945
+      },
+      {
+        "article_key": "097fb9fc575221735b239727f0ce0324790ce12e1397c2aaccdd50c38f22c824",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:28.979188+00:00",
+          "capture_id": "capture_90bcf34cf58f4bfb9be068cbd39d33d6",
+          "listing_received_at": "2026-12-21T17:00:22.878089+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:22.878089+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:28.438776+00:00",
+          "result_at": "2026-12-21T17:00:28.919049+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "response_to_capture": 6.101099,
+        "body_to_capture": 0.060139
+      },
+      {
+        "article_key": "e6e0336ca53512a74e2feb8d35bf9c448ef5b84757742003e2449bace72d6a87",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:28.683270+00:00",
+          "capture_id": "capture_1d64c6ccb59f4760926baa0e9f57e531",
+          "listing_received_at": "2026-12-21T17:00:22.875035+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:22.875035+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:28.203948+00:00",
+          "result_at": "2026-12-21T17:00:28.676753+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "response_to_capture": 5.808235,
+        "body_to_capture": 0.006517
+      },
+      {
+        "article_key": "a6e965bce9f9933aec74340d4a2e629d50b53ca816c71c195af863e3970e38e7",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:27.892649+00:00",
+          "capture_id": "capture_d093a5ac9ce8457faf2459ee67c2d147",
+          "listing_received_at": "2026-12-21T17:00:22.874497+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:22.874497+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:26.916794+00:00",
+          "result_at": "2026-12-21T17:00:27.623770+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "response_to_capture": 5.018152,
+        "body_to_capture": 0.268879
+      },
+      {
+        "article_key": "73ce0a02c5f7c94ce06fc2905ab870a18ff392e7ed2f82e74a993eb9df0fae94",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:27.178806+00:00",
+          "capture_id": "capture_be8eb8f28094423a8d2558c4e644d56b",
+          "listing_received_at": "2026-12-21T17:00:22.874427+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:22.874427+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:26.490063+00:00",
+          "result_at": "2026-12-21T17:00:27.031299+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "response_to_capture": 4.304379,
+        "body_to_capture": 0.147507
+      },
+      {
+        "article_key": "ac33e9dc6bd5a3038d0f92689fa0d2f0d0dbedd17efbaec5405be9fd42039475",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:26.830756+00:00",
+          "capture_id": "capture_61b08e2c20d24168a2541b0098dfbda9",
+          "listing_received_at": "2026-12-21T17:00:22.814194+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:22.814194+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:26.308936+00:00",
+          "result_at": "2026-12-21T17:00:26.751904+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "response_to_capture": 4.016562,
+        "body_to_capture": 0.078852
+      },
+      {
+        "article_key": "ef45ce5b01efc135151d978c17012cc4d498a8f616a62b73c5dc873351cec06d",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:26.256869+00:00",
+          "capture_id": "capture_b2c06c8982de445b8c4c652b942a01b2",
+          "listing_received_at": "2026-12-21T17:00:22.814126+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:22.814126+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:25.930400+00:00",
+          "result_at": "2026-12-21T17:00:26.203063+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "response_to_capture": 3.442743,
+        "body_to_capture": 0.053806
+      },
+      {
+        "article_key": "67c8962b652ccfa82f3345548520765cc338f77649e03d8b088c3a29985cf5ef",
+        "source_id": "ibkr_broadtape_press",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:00:26.064302+00:00",
+          "capture_id": "capture_289cf3cedeb6486ea6ed944b6afa90f0",
+          "listing_received_at": "2026-12-21T17:00:22.814044+00:00",
+          "poll_due_at": null
+        },
+        "received": "2026-12-21T17:00:22.814044+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:00:25.548072+00:00",
+          "result_at": "2026-12-21T17:00:25.976767+00:00",
+          "sdk_send_wait_ms": 17
+        },
+        "response_to_capture": 3.250258,
+        "body_to_capture": 0.087535
+      },
+      {
+        "article_key": "bd13cf32c29774af7da50da0b50b9f2e9042f77333f6637eb19662ea32a30e55",
+        "source_id": "globenewswire_massive",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T16:59:56.739286+00:00",
+          "capture_id": "capture_cacf856d01824b77b93357ddc55d1dca",
+          "listing_received_at": "2026-12-21T16:59:51.477638+00:00",
+          "poll_due_at": "2026-12-21T16:59:50.284668+00:00"
+        },
+        "received": null,
+        "sdk": null,
+        "response_to_capture": 5.261648,
+        "body_to_capture": null
+      },
+      {
+        "article_key": "9daf3d73d70553cb4dd2c19a12f5b60ba4c7bfb0a6b69c2755a3f89c6376d2b7",
+        "source_id": "globenewswire_massive",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T16:59:56.739286+00:00",
+          "capture_id": "capture_cacf856d01824b77b93357ddc55d1dca",
+          "listing_received_at": "2026-12-21T16:59:51.477638+00:00",
+          "poll_due_at": "2026-12-21T16:59:50.284668+00:00"
+        },
+        "received": null,
+        "sdk": null,
+        "response_to_capture": 5.261648,
+        "body_to_capture": null
+      },
+      {
+        "article_key": "85019b81ec953eae1dfc7952fe4e8b97caa448a656a98d349b49561b6245f903",
+        "source_id": "globenewswire_massive",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T16:50:38.964322+00:00",
+          "capture_id": "capture_5b4d0974d1a94961abd5758beeb639fe",
+          "listing_received_at": "2026-12-21T16:50:36.802932+00:00",
+          "poll_due_at": "2026-12-21T16:50:35.284668+00:00"
+        },
+        "received": null,
+        "sdk": null,
+        "response_to_capture": 2.16139,
+        "body_to_capture": null
+      },
+      {
+        "article_key": "6419fb60aa6d3e0fd84253b2cca9f147437f0a701ea937b71f7e776146765346",
+        "source_id": "globenewswire_massive",
+        "input_revision": 1,
+        "basis": "EXACT",
+        "trace": {
+          "capture_committed_at": "2026-12-21T16:50:38.964322+00:00",
+          "capture_id": "capture_5b4d0974d1a94961abd5758beeb639fe",
+          "listing_received_at": "2026-12-21T16:50:36.802932+00:00",
+          "poll_due_at": "2026-12-21T16:50:35.284668+00:00"
+        },
+        "received": null,
+        "sdk": null,
+        "response_to_capture": 2.16139,
+        "body_to_capture": null
+      }
+    ]
+  },
+  "limitations": [
+    "No historical substage spans for the seven cases. No exact seconds attribution to gate, pool, RLock or fsync.",
+    "capture_committed_at is prepared before INSERT/COMMIT; it is not durable commit completion.",
+    "No new IR/SEC target articles in the short read window; no whole-day percentiles claimed.",
+    "Synthetic no-pressure results cannot be subtracted from historical elapsed times to manufacture queue measurements."
+  ]
+}

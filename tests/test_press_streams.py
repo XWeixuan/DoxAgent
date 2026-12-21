@@ -39,10 +39,13 @@ def owner():
     config = SimpleNamespace(
         sources={SYNOPTIC: s}, bindings={b.binding_id: b}, terms={}, allowed=lambda *a, **k: True
     )
+    async def persist(operation, *args, _lane_priority=1, **kwargs):
+        return operation(*args, **kwargs)
     return SimpleNamespace(
         config=config,
         _control=None,
         store=SimpleNamespace(meta=lambda *a: None, capture_stream=lambda *a: None),
+        persist=persist,
     )
 
 

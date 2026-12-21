@@ -26,6 +26,7 @@ from ..schema import (
 )
 from ..scheduler import GlobalPollScheduler
 from ..search_plan import build_query_plan
+from ..storage_lane import StorageLane, WRITE_TIMINGS, acceptance_active
 from ..yahoo_sources import yahoo_lane
 from ..polling_cadence import unit_interval
 from .config import Configuration, ConfigurationLoader, load
@@ -100,7 +101,10 @@ class SnapshotGate:
 class Collector:
     def __init__(self, settings, adapters, *, store=None, config_loader=load):
         self.settings, self.adapters = settings, adapters
-        self._store_admission = asyncio.Semaphore(1)
+        self._storage = StorageLane(log_slow=False)
+        self._capture_samples = []
+        self._capture_logged = self._capture_dropped = 0
+        self._capture_summary_at = time.monotonic()
         self._owns_store = store is None
         self.store = store or AcquisitionStore(path_for(settings.message_bus_v2_sqlite_path), keep_wal=True)
         self.config_loader = ConfigurationLoader() if config_loader is load else config_loader
@@ -124,12 +128,65 @@ class Collector:
         p._intake_backlogged = False
         p.repository = SimpleNamespace(list_sources=lambda: list(self.config.sources.values()))
 
-    async def persist(self, operation, *args, **kwargs):
-        # The store already has one writer. Queue its callers as coroutines,
-        # not default-executor threads also needed by HTTPX DNS and SEC pacing.
-        async with self._store_admission:
-            from ..storage_lane import StorageLane
-            return await StorageLane._execute(operation, args, kwargs)
+    async def persist(self, operation, *args, _lane_priority=1, _capture_started=None, **kwargs):
+        # One existing writer executor, independent of DNS/HTTP/parser work.
+        name = getattr(operation, '__name__', '')
+        if name not in {'capture_page', 'capture_stream'} or not acceptance_active():
+            return await self._storage.call(operation, *args, _lane_priority=_lane_priority, **kwargs)
+        if name == 'capture_page' and not args[3]['result']['messages']:
+            return await self._storage.call(operation, *args, _lane_priority=_lane_priority, **kwargs)
+        queued = time.monotonic()
+        sample = {'source': args[0].source_id}
+        def measured():
+            started = time.monotonic()
+            admitted = WRITE_TIMINGS.get()['admitted_at']
+            sample.update(queue_ms=(admitted-queued)*1000, executor_ms=(started-admitted)*1000)
+            try:
+                return operation(*args, _timings=sample, **kwargs)
+            finally:
+                sample['work_ms'] = (time.monotonic()-started)*1000
+        try:
+            return await self._storage.call(measured, _lane_priority=_lane_priority)
+        except BaseException as exc:
+            sample['error'] = type(exc).__name__
+            raise
+        finally:
+            sample.update(page_ms=(time.monotonic()-(_capture_started or queued))*1000,
+                          durable_return_at=utc_now().isoformat())
+            if len(self._capture_samples) < 2048:
+                self._capture_samples.append(sample)
+            else:
+                self._capture_dropped += 1
+            if sample['page_ms'] >= 500 and self._capture_logged < 64:
+                self._capture_logged += 1
+                log.warning('collector_capture_slow %s', canonical_json(sample))
+
+    def _capture_summary(self, *, force=False):
+        if not self._capture_samples or (not force and acceptance_active()
+                and time.monotonic()-self._capture_summary_at < 60):
+            return
+        groups = defaultdict(list)
+        def percentile(values, q):
+            position = (len(values)-1)*q
+            left = int(position)
+            return round(values[left]+(values[min(left+1,len(values)-1)]-values[left])*(position-left),3)
+        for sample in self._capture_samples:
+            groups[sample['source']].append(sample)
+        sources = {}
+        for source, samples in groups.items():
+            created = [s for s in samples if s.get('capture_id') and not s.get('error')]
+            result = {'attempts':len(samples),'created':len(created),
+                      'errors':sum(bool(s.get('error')) for s in samples)}
+            for key in ('page_ms','queue_ms','executor_ms','lock_ms','prepare_ms','begin_ms','commit_ms','work_ms'):
+                values = sorted(s[key] for s in created if key in s)
+                if values:
+                    result[key] = {'n':len(values), **{label:percentile(values,q)
+                                     for label,q in [('p50',.5),('p95',.95),('p99',.99),('max',1)]}}
+            sources[source] = result
+        log.warning('collector_capture_summary %s', canonical_json({'sources':sources,'dropped':self._capture_dropped}))
+        self._capture_summary_at = time.monotonic()
+        if not acceptance_active():
+            self._capture_samples.clear()
 
     async def refresh(self, *, seeds=False):
         from functools import partial
@@ -399,6 +456,7 @@ class Collector:
 
     async def _refresh_loop(self):
         while not self._stop:
+            self._capture_summary()
             try:
                 await self.refresh()
             except Exception:
@@ -415,11 +473,11 @@ class Collector:
             while not self._stop:
                 await asyncio.sleep(30)
                 try:
-                    await asyncio.get_running_loop().run_in_executor(executor, self.store.maintain)
+                    await StorageLane._execute(self.store.maintain, (), {}, executor=executor)
                 except Exception:
                     log.exception("acquisition retirement deferred")
         finally:
-            executor.shutdown(wait=False, cancel_futures=True)
+            executor.shutdown(wait=True, cancel_futures=True)
 
     async def run(self, stop):
         await self.persist(self.store.recover_previous_owner)
@@ -474,6 +532,13 @@ class Collector:
             if isinstance(self.config_loader, ConfigurationLoader):
                 await asyncio.get_running_loop().run_in_executor(self._configuration_reader, self.config_loader.close)
             self._configuration_reader.shutdown(wait=True)
+            # Adapter callbacks may outlive their polling task. Drain them before
+            # retiring the store executor and its durable connection.
+            ibkr = getattr(self.adapters, '_builtins', {}).get('ibkr_news')
+            if ibkr is not None:
+                await ibkr.close()
+            await self._storage.close()
+            self._capture_summary(force=True)
             if self._owns_store:
                 self.store.close()
 
@@ -513,7 +578,8 @@ class Collector:
         DEMAND.get()["due_at"] = due.isoformat()
         DEMAND.get()["interval_seconds"] = period
         run_id = new_id("collect")
-        pages = []
+        pending_pages = []
+        poll_task = asyncio.current_task()
         page_committed = False
         page_event_offset=0
         committed_checkpoint=options.get('checkpoint',old.get('checkpoint',{}))
@@ -526,6 +592,8 @@ class Collector:
 
         async def on_page(messages, *, checkpoint=None, observed_at=None, **evidence):
             nonlocal page_committed,page_event_offset,committed_checkpoint
+            page_started = time.monotonic()
+            pages = []  # Independent SDK callbacks must never replay each other's payloads.
             from ..poll_trace import validate_listing
             listings = validate_listing(events,evidence.get('validated_request_ids'),
                 since=0 if evidence.get('validated_request_ids') is not None else page_event_offset)
@@ -544,9 +612,11 @@ class Collector:
                 proof={key:request[key] for key in fields if key in request}
                 proof.update(poll_started_at=now.isoformat(),source_wait_ms=http_timings.get('source_wait_ms',0))
                 messages=[m.model_copy(update={'metadata':{**m.metadata,'sec_listing_timing':proof}}) for m in messages]
-            messages = await self.persist(
-                self.store.normalize_unknown, source.source_id, messages, observed
-            )
+            if any(m.publication_time_basis == 'UNKNOWN_FIRST_SEEN' for m in messages):
+                messages = await self.persist(
+                    self.store.normalize_unknown, source.source_id, messages, observed,
+                    _lane_priority=0,
+                )
             self.add_payload(
                 pages,
                 source,
@@ -559,28 +629,28 @@ class Collector:
             )
             for index, (payload, input_key, captured_at) in enumerate(pages):
                 payload["generation"] = generation
-                await self.persist(
-                    self.store.capture_page,
-                    source,
-                    targets,
-                    unit,
-                    payload,
-                    input_key,
-                    captured_at,
-                    run_id,
-                    events,
-                    checkpoint=checkpoint if index == len(pages)-1 else None,
-                    generation=generation,
-                )
+                try:
+                    await self.persist(
+                        self.store.capture_page, source, targets, unit, payload,
+                        input_key, captured_at, run_id, events,
+                        checkpoint=checkpoint if index == len(pages)-1 else None,
+                        generation=generation, _lane_priority=0, _capture_started=page_started,
+                    )
+                except BaseException:
+                    # The polling task's finally retains its existing durable
+                    # fallback. SDK callbacks instead retain their unacked row.
+                    if asyncio.current_task() is poll_task:
+                        pending_pages.extend(pages[index:])
+                    raise
                 page_committed = True
             if checkpoint is not None:
                 if not pages:
                     await self.persist(self.store.capture_page, source, targets, unit,
                         {'result': {'messages': []}, 'generation': generation}, None, observed,
-                        run_id, events, checkpoint=checkpoint, generation=generation)
+                        run_id, events, checkpoint=checkpoint, generation=generation,
+                        _lane_priority=0)
                 committed_checkpoint=copy.deepcopy(checkpoint)
                 state['checkpoint']=committed_checkpoint
-            pages.clear()
             seen.update((m.external_id, m.url) for m in messages)
 
         try:
@@ -829,7 +899,7 @@ class Collector:
                     requests=events,
                     valid=valid,
                     reason=reason,
-                    capture_payloads=pages,
+                    capture_payloads=pending_pages,
                     page_committed=page_committed,
                 )
                 for target in targets:
