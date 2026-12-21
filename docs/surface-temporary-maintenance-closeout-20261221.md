@@ -36,6 +36,6 @@
 
 S4 W3 回测、S5 提醒配置化及其他迁入前成果均未纳入本次提交。主工作树既有删除、skip-worktree 和未提交历史开发受到保护；主线更新前保存原文和引用，已纳入的本期文件使用主线整理版，迁入前未提交文件继续保留。
 
-推送采用普通 fast-forward main 更新；若远端前进则重新读取并整合，不强推。同步验收逐项比较本次纳入路径在本地提交和远端 main 的 Git blob，并核对 S1/S2/S3、29 份报告、必要配套资料及排除路径。
+代码与资料已通过两笔提交 `3e0f8ca3`、`29de2090` 普通 fast-forward 推入 main。本机 main 同步至 `29de2090` 后，165 个纳入路径与远端 main 的 Git blob 全部一致，本期文件没有未提交差异；S4/S5 代码不在提交范围。原有 2,233 项删除、6,208 个 skip-worktree、1,585 个未跟踪文件及 8 份历史修改均已核验保留。原始完整 changelog 另外保存在本机专用备份和保留 stash 中。此次没有生产发布。见[主线同步回执](evidence/surface-finalize-20261221/main-sync-receipt.json)。后续仅以文档提交记录本回执，不改变已验收代码。
 
 [源差异审查](evidence/surface-finalize-20261221/source-integration.json) · [公开配置合同](evidence/surface-finalize-20261221/approved-config-contracts.json) · [验收摘要](evidence/surface-finalize-20261221/acceptance.json)

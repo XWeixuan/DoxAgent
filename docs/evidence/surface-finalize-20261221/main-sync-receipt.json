@@ -1,0 +1,16 @@
+{
+  "verified_delivery_commit": "29de20905c93bf56a58f214a38ce00729bb3d949",
+  "verified_remote_main": "29de20905c93bf56a58f214a38ce00729bb3d949",
+  "verified_local_branch": "main",
+  "in_scope_paths_blob_equal": 165,
+  "in_scope_worktree_paths_clean": 165,
+  "preservation": {
+    "preserved_deletions": 2233,
+    "preserved_skip_worktree": 6208,
+    "preserved_untouched_untracked_files": 1585,
+    "restored_legacy_modified_files": 8
+  },
+  "S4_S5_code_excluded": true,
+  "production_deployed": false,
+  "note": "This receipt records verification of the code-and-archive delivery commit. The following documentation-only commit records the receipt itself."
+}
