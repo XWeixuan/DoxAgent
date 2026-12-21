@@ -7,6 +7,7 @@ SHA='dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb'
 BASE='0b863fc726b12a7464e7cc806efea2d1eb932c89'
 def transform(role,path,desired):
  current=subprocess.check_output(['docker','exec','doxagent-v2-'+role+'-1','cat','/app/'+path])
+ if current.replace(b'\r\n',b'\n')==desired.replace(b'\r\n',b'\n'):return current
  patch=subprocess.check_output(['sudo','-u','ubuntu','git','-C',str(release.REPO),'diff',BASE,COMMIT,'--',path])
  assert patch
  with tempfile.TemporaryDirectory(dir=release.ROOT,prefix='source-industry-')as folder:
@@ -22,7 +23,7 @@ if __name__=='__main__':
  assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==SHA
  original=release.git;release.git=lambda c,p:OWNER.read_bytes()if p=='scripts/ops/storage_release.py'else original(c,p)
  name='v2-content-enrichment'if role=='body'else'v2-message-collector'
- files=['nuclear_health_sources.py']+(['collection_plane/worker.py','collection_plane/lean_store.py','adapters.py','news_adapters.py']if role=='collector'else[])
+ files=['nuclear_health_sources.py','securities_sources.py']+(['collection_plane/worker.py','collection_plane/lean_store.py','adapters.py','news_adapters.py']if role=='collector'else[])
  release.ROLES=[name];release.FILES_BY_ROLE={name:['src/doxagent/message_bus_v2/'+p for p in files]}
  release.COPY_ROOTS=('src/doxagent/message_bus_v2',);release.SOURCE_TRANSFORM=transform
  if role=='collector' and 'build' in sys.argv:

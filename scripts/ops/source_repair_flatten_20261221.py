@@ -9,6 +9,13 @@ def flatten_accepted(image,live_container):
     root=Path('/var/lib/doxagent/releases');assert shutil.disk_usage(root).free>old['Size']*4+5*1024**3
     code="import pathlib,hashlib,json; p=pathlib.Path('/app/src'); h=hashlib.sha256(); fs=sorted(x for x in p.rglob('*')if x.is_file()and '__pycache__'not in x.parts and x.suffix!='.pyc'); [(h.update(str(x.relative_to(p)).encode()),h.update(x.read_bytes()))for x in fs]; print(json.dumps([len(fs),h.hexdigest()]))"
     baseline=subprocess.check_output(['docker','exec',live_container,'python','-c',code]).strip()
+    directory=root/('source-flat-'+old['Id'][7:19])
+    cached=subprocess.run(['docker','image','inspect',tag],capture_output=True,text=True)
+    if cached.returncode==0 and (directory/'receipt.json').exists():
+        receipt=json.loads((directory/'receipt.json').read_text());flat=json.loads(cached.stdout)[0]
+        assert receipt['original']==old['Id'] and receipt['source_digest']==json.loads(baseline)
+        assert flat['Config']==old['Config'] and flat['RootFS']['Layers']==[receipt['rootfs_diff_id']]
+        return tag
     with tempfile.TemporaryDirectory(dir=root,prefix='source-flat-')as temporary:
         work=Path(temporary);layer=work/'layer.tar'
         cid=subprocess.check_output(['docker','create','--network','none','--entrypoint','/bin/true',old['Id']],text=True).strip()

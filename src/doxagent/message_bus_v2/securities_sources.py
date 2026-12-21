@@ -93,6 +93,7 @@ CATALOG = (
         ),
         ("SECZ",),
         parser="securities_infrastructure",
+        route="us-standard-5",
     ),
     SecuritiesSource(
         "tzero_press_releases",
