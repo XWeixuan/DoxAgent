@@ -23,7 +23,7 @@ if __name__=='__main__':
  assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==SHA
  original=release.git;release.git=lambda c,p:OWNER.read_bytes()if p=='scripts/ops/storage_release.py'else original(c,p)
  name='v2-content-enrichment'if role=='body'else'v2-message-collector'
- files=['nuclear_health_sources.py','securities_sources.py']+(['collection_plane/worker.py','collection_plane/lean_store.py','adapters.py','news_adapters.py']if role=='collector'else[])
+ files=['nuclear_health_sources.py','securities_sources.py']+(['collection_plane/worker.py','collection_plane/lean_store.py','adapters.py','news_adapters.py','ibkr_news.py']if role=='collector'else[])
  release.ROLES=[name];release.FILES_BY_ROLE={name:['src/doxagent/message_bus_v2/'+p for p in files]}
  release.COPY_ROOTS=('src/doxagent/message_bus_v2',);release.SOURCE_TRANSFORM=transform
  if role=='collector' and 'build' in sys.argv:

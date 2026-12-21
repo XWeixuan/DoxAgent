@@ -243,8 +243,10 @@ class IbkrNewsGateway:
             self.settings.ibkr_tws_port,
             clientId=self.settings.ibkr_news_client_id,
         )
-        if app.isConnected():
-            _observe_connection_send(app.conn)
+        if not app.isConnected():
+            app.disconnect()
+            raise ConnectionError("IBKR news socket not connected")
+        _observe_connection_send(app.conn)
         thread = threading.Thread(target=app.run, name="ibkr-news", daemon=True)
         thread.start()
         if not app.connected.wait(self.settings.ibkr_tws_timeout_seconds):

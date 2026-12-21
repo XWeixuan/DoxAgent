@@ -151,3 +151,23 @@ async def test_google_fixed_query_affinity_uses_one_existing_client_and_preserve
         assert first.site_access_retry_not_before>=before+timedelta(seconds=120)
         assert not first.window_done
     else:assert not first.failures
+
+def test_ibkr_failed_socket_does_not_start_reader_or_wait_for_callback(monkeypatch):
+    import sys
+    from types import ModuleType
+    from doxagent.message_bus_v2.ibkr_news import IbkrNewsGateway
+    from doxagent.settings import DoxAgentSettings
+    calls=[]
+    class Wrapper:pass
+    class Client:
+        def __init__(self,wrapper):pass
+        def connect(self,*a,**kw):calls.append('connect')
+        def isConnected(self):return False
+        def disconnect(self):calls.append('disconnect')
+        def run(self):pytest.fail('disconnected socket started reader')
+    client=ModuleType('ibapi.client');client.EClient=Client
+    wrapper=ModuleType('ibapi.wrapper');wrapper.EWrapper=Wrapper
+    monkeypatch.setitem(sys.modules,'ibapi.client',client);monkeypatch.setitem(sys.modules,'ibapi.wrapper',wrapper)
+    gateway=IbkrNewsGateway(DoxAgentSettings(_env_file=None,IBKR_TWS_ENABLED=True))
+    with pytest.raises(ConnectionError,match='news socket not connected'):gateway._ensure()
+    assert calls==['connect','disconnect'] and gateway._app is None and gateway._thread is None
