@@ -238,6 +238,9 @@ class Collector:
                     )
         desired = {}
         now = utc_now()
+        records_by_binding = defaultdict(list)
+        for key, record in self.states.items():
+            records_by_binding[key[0]].append((key, record))
         for b in config.bindings.values():
             s = config.sources.get(b.source_id)
             if not s or not b.enabled or not b.polling.enabled or not config.allowed(b, now):
@@ -266,7 +269,7 @@ class Collector:
                             ("TAIL:IR:" + spec.endpoint_id, {"ir_spec": spec, "recovery": True, "coverage_required": True})
                         )
             else:
-                state = self.binding_state(b)
+                state = self.binding_state(b, _records=records_by_binding[b.binding_id])
                 units = [
                     (o["acquisition_unit"], o)
                     for _, o in p.work_units(s, b, state, now, include_all=True)
@@ -433,7 +436,7 @@ class Collector:
             )
         )
 
-    def binding_state(self, binding):
+    def binding_state(self, binding, *, _records=None):
         seed = self.config.seeds.get(binding.binding_id)
         state = seed or PollState(
             binding_id=binding.binding_id, source_id=binding.source_id, ticker=binding.ticker
@@ -444,7 +447,7 @@ class Collector:
             # enum into the shared scheduler's planning-only PollState.
             u: {k: v for k, v in r["state"].items() if k in PollState.model_fields
                 and not (k == "status" and v == "deferred")}
-            for (bid, u), r in self.states.items()
+            for (bid, u), r in (self.states.items() if _records is None else _records)
             if bid == binding.binding_id and (
                 r.get("required", 0) >= 0
                 # Retired completion is still planning evidence for this head.

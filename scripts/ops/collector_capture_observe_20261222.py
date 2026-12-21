@@ -23,7 +23,7 @@ out={'at':datetime.now(timezone.utc).isoformat(),'since':SINCE,'until':UNTIL,'qu
 for source in ['corporate_ir_press_releases','sec_edgar','sec_latest_filings','ibkr_news','ibkr_broadtape_press','synoptic_prnewswire','globenewswire_massive','prnewswire_massive']:
  start=time.monotonic();c.set_progress_handler(lambda:int(time.monotonic()-start>.5),1000)
  try:
-  rows=c.execute('SELECT article_key,source_id,first_seen_at,input_revision,input_ref,state,outcome,initial_task_at,initial_fetch_at,initial_result_at,initial_outcome,initial_request_at FROM live_articles INDEXED BY live_article_observed WHERE first_seen_at>=? AND first_seen_at<? AND source_id=? ORDER BY first_seen_at DESC LIMIT 80',(SINCE,UNTIL,source)).fetchall()
+  rows=c.execute('SELECT article_key,source_id,first_seen_at,input_revision,input_ref,state,outcome,first_task_at,initial_task_at,initial_fetch_at,initial_result_at,initial_outcome,initial_request_at FROM live_articles INDEXED BY live_article_observed WHERE first_seen_at>=? AND first_seen_at<? AND source_id=? ORDER BY first_seen_at DESC LIMIT 80',(SINCE,UNTIL,source)).fetchall()
  except sqlite3.OperationalError as e:
   out['queries'].append({'source':source,'error':str(e)});continue
  finally:c.set_progress_handler(None,0)

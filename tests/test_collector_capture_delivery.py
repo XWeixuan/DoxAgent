@@ -217,3 +217,26 @@ async def test_acceptance_sample_is_bounded_and_records_real_commit(tmp_path, mo
         assert not worker._capture_samples
     finally:
         await close_plane(repo,worker,store)
+
+
+@pytest.mark.parametrize('source_id',['reuters_site_search','calcalist_search','ordinary'])
+async def test_grouped_planning_matches_live_and_retired_state_without_global_rescan(tmp_path,source_id):
+    repo,_,worker,_,store=setup_plane(tmp_path)
+    try:
+        await worker.refresh(seeds=True)
+        binding=next(iter(worker.config.bindings.values())).model_copy(update={'source_id':source_id})
+        head=worker.states[(binding.binding_id,'HEAD')]
+        tail=dict(head,state=dict(head['state'],status='deferred',checkpoint={
+            'queries':{'q':{'done':True}},'endpoints':{'e':{'tail_pending':False}}}),required=-1)
+        worker.states[(binding.binding_id,'QUERY:q')]=head
+        worker.states[(binding.binding_id,'TAIL:q')]=tail
+        records=[(k,v) for k,v in worker.states.items() if k[0]==binding.binding_id]
+        expected=worker.binding_state(binding).model_dump(mode='json')
+        class IndexedOnly(dict):
+            def items(self):raise AssertionError('planning rescanned unrelated bindings')
+        worker.states=IndexedOnly(worker.states)
+        assert worker.binding_state(binding,_records=records).model_dump(mode='json')==expected
+        head['state']['checkpoint']={'new':'cursor'}
+        assert worker.binding_state(binding,_records=records).units['HEAD']['checkpoint']=={'new':'cursor'}
+    finally:
+        await close_plane(repo,worker,store)

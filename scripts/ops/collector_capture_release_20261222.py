@@ -10,7 +10,7 @@ import dynamic_ownership_release as release
 
 OWNER = Path('/var/lib/doxagent/releases/storage_release.py')
 OWNER_SHA = 'dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb'
-BASE = '4ede76615cb7b0edd5591c1d69e023187cc1bc6b'
+BASE = 'db59ef363e62e0845e8d50c3fc9379d6600fad41'
 ROLE = 'v2-message-collector'
 FILES = ['src/doxagent/message_bus_v2/'+p for p in (
     'collection_plane/worker.py','collection_plane/lean_store.py',
