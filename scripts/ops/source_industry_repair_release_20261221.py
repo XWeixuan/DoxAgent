@@ -1,0 +1,26 @@
+"""Reviewed industry deltas; retain all unrelated role-specific code and settings."""
+import hashlib,subprocess,tempfile,sys
+from pathlib import Path
+import dynamic_ownership_release as release
+OWNER=Path('/var/lib/doxagent/releases/storage_release.py')
+SHA='dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb'
+BASE='0b863fc726b12a7464e7cc806efea2d1eb932c89'
+def transform(role,path,desired):
+ current=subprocess.check_output(['docker','exec','doxagent-v2-'+role+'-1','cat','/app/'+path])
+ patch=subprocess.check_output(['sudo','-u','ubuntu','git','-C',str(release.REPO),'diff',BASE,COMMIT,'--',path])
+ assert patch
+ with tempfile.TemporaryDirectory(dir=release.ROOT,prefix='source-industry-')as folder:
+  target=Path(folder)/path;target.parent.mkdir(parents=True);target.write_bytes(current)
+  subprocess.run(['git','apply','--check','-'],input=patch,cwd=folder,check=True)
+  subprocess.run(['git','apply','--whitespace=nowarn','-'],input=patch,cwd=folder,check=True)
+  return target.read_bytes()
+if __name__=='__main__':
+ role=sys.argv.pop(1);assert role in ['body','collector'];COMMIT=sys.argv[sys.argv.index('--commit')+1]
+ assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==SHA
+ original=release.git;release.git=lambda c,p:OWNER.read_bytes()if p=='scripts/ops/storage_release.py'else original(c,p)
+ name='v2-content-enrichment'if role=='body'else'v2-message-collector'
+ files=['nuclear_health_sources.py']+(['collection_plane/worker.py','collection_plane/lean_store.py']if role=='collector'else[])
+ release.ROLES=[name];release.FILES_BY_ROLE={name:['src/doxagent/message_bus_v2/'+p for p in files]}
+ release.COPY_ROOTS=('src/doxagent/message_bus_v2',);release.SOURCE_TRANSFORM=transform
+ release.main()
+ assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==SHA

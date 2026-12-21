@@ -72,3 +72,56 @@ async def test_native_drain_wakes_on_actual_profile_business_release(setup,monke
         stop.assert_not_awaited()
     await asyncio.wait_for(service._native_drains[identity.identity_id],.5)
     stop.assert_awaited_once()
+
+@pytest.mark.asyncio
+async def test_ema_public_page_fetched_once_for_five_independent_ticker_bindings(tmp_path):
+    import json
+    from doxagent.message_bus_v2.biopharma_sources import initial_sources
+    from tests.test_message_collection_plane import setup_plane
+    repo,bus,worker,adapter,store=setup_plane(tmp_path)
+    try:
+        cfg=worker.config_loader();original=next(iter(cfg.bindings.values()));source=next(s for s in initial_sources()if s.source_id=='ema_chmp_highlights')
+        source=source.model_copy(update={'scheduler_constraints':source.scheduler_constraints.model_copy(update={'minimum_request_gap_seconds':0})})
+        cfg.sources={source.source_id:source};cfg.bindings={};cfg.seeds={}
+        for ticker in ['BHVN','TARA','TGTX','IGC','OCS']:
+            binding=original.model_copy(update={'source_id':source.source_id,'binding_id':ticker+':'+source.source_id,'ticker':ticker,'polling':original.polling.model_copy(update={'target_interval_seconds':20})})
+            cfg.bindings[binding.binding_id]=binding
+        await worker.refresh(seeds=True)
+        assert len(worker.desired)==1
+        desired=next(iter(worker.desired.values()));assert len(desired[1])==5
+        await worker.acquire(*desired)
+        assert adapter.calls==1
+        capture=store.pending()[0]
+        assert len(json.loads(capture['payload'])['targets'])==5
+        assert len([r for r in store.head_rows()if r['required']==1])==5
+        assert source.acquisition_mode.value=='by_ticker'
+    finally:
+        worker._configuration_reader.shutdown(wait=True);store.close();repo.close()
+
+@pytest.mark.asyncio
+async def test_ema_merge_retires_old_work_and_preserves_checkpoint_after_restart(tmp_path):
+    import json
+    from doxagent.message_bus_v2.biopharma_sources import initial_sources
+    from doxagent.message_bus_v2.public_listing import endpoint_units
+    from doxagent.message_bus_v2.collection_plane.lean_store import AcquisitionStore
+    from tests.test_message_collection_plane import setup_plane
+    repo,bus,worker,adapter,store=setup_plane(tmp_path)
+    try:
+        cfg=worker.config_loader();old=next(iter(cfg.bindings.values()));source=next(s for s in initial_sources()if s.source_id=='ema_chmp_highlights');cfg.sources={source.source_id:source};cfg.bindings={};cfg.seeds={}
+        for ticker in ['BHVN','TARA','TGTX','IGC','OCS']:
+            b=old.model_copy(update={'source_id':source.source_id,'binding_id':ticker+':'+source.source_id,'ticker':ticker});cfg.bindings[b.binding_id]=b
+            unit=next(iter(endpoint_units(source,b)))
+            states={(b.binding_id,unit):{'required':1,'state':{'checkpoint':{'seen':{'saved':'version'}},'bootstrap_complete':True,'status':'failed'},'generation':'previous'}}
+            store.configure_work(source,[b],unit,'previous',states,physical_key=(b.binding_id,unit))
+        worker.states=store.states();await worker.refresh(seeds=True)
+        assert len(worker.desired)==1
+        reopened=AcquisitionStore(store.path)
+        try:
+            active=[v for v in reopened.states().values()if v['required']==1]
+            assert len(active)==5
+            assert all(v['state']['checkpoint']=={'seen':{'saved':'version'}}for v in active)
+            with reopened.connect()as d:
+                rows=d.execute('SELECT p.members_json FROM collector_work w JOIN collector_plan p USING(plan_id) WHERE w.source_id=?',(source.source_id,)).fetchall()
+            assert sum(any(m['required']==1 for m in json.loads(r[0]).values())for r in rows)==1
+        finally:reopened.close()
+    finally:worker._configuration_reader.shutdown(wait=True);store.close();repo.close()

@@ -106,6 +106,7 @@ CATALOG = (
         ("TEM", "NTRA"),
         transport="urllib",
         parser="nh_cms_news",
+        route="us-standard-5",
     ),
     AviationSource(
         "cms_medicare_coverage",
@@ -115,6 +116,7 @@ CATALOG = (
         ("TEM", "NTRA"),
         transport="urllib",
         parser="nh_cms_coverage",
+        route="us-standard-5",
     ),
     AviationSource(
         "genomeweb_news",

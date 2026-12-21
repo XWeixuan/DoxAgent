@@ -199,9 +199,9 @@ class AcquisitionStore:
         with self._writer:
             for b in targets:
                 previous = self._members.get((b.binding_id, unit))
-                if source.source_id == 'nist_news' and previous and previous != work_id:
+                if source.source_id in {'nist_news', 'ema_chmp_highlights'} and previous and previous != work_id:
                     # Retain old checkpoints/history, retire their old physical
-                    # membership once when merging the public NIST work units.
+                    # membership once when merging these public feed work units.
                     self.disable_unit(b.binding_id, unit)
                 self._members[(b.binding_id, unit)] = work_id
             with self.connect() as db:

@@ -209,10 +209,10 @@ class Collector:
                 ]
             for unit, options in units:
                 options={**options,'coverage_required':required_unit(s.source_id,unit)}
-                # NIST/FERC public feed URLs contain no ticker query. Keep logical
+                # These public feed URLs contain no ticker query. Keep logical
                 # subscriptions/admission, but fetch each public endpoint once.
                 shared = s.acquisition_mode.shared_distribution or (
-                    s.source_id in {'nist_news', 'ferc_news'} and unit.startswith('FEED:'))
+                    s.source_id in {'nist_news', 'ferc_news', 'ema_chmp_highlights'} and unit.startswith('FEED:'))
                 key = (s.source_id if shared else b.binding_id, unit)
                 if key not in desired:
                     desired[key] = [s, [], unit, options]
