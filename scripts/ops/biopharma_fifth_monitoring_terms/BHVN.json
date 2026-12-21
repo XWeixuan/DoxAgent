@@ -1,0 +1,265 @@
+{
+  "ticker": "BHVN",
+  "expected_revision": 0,
+  "x_accounts": [
+    "biohaven"
+  ],
+  "l1_concepts": [
+    {
+      "concept_id": "company",
+      "expressions": {
+        "en": "Biohaven"
+      }
+    },
+    {
+      "concept_id": "opakalim",
+      "expressions": {
+        "en": "opakalim"
+      }
+    },
+    {
+      "concept_id": "troriluzole",
+      "expressions": {
+        "en": "troriluzole"
+      }
+    }
+  ],
+  "l2": {
+    "en": {
+      "groups": [
+        {
+          "id": "company_identity",
+          "any": [
+            {
+              "literal": "Biohaven",
+              "whole_word": true
+            },
+            {
+              "literal": "BHVN",
+              "whole_word": true,
+              "case_sensitive": true
+            }
+          ]
+        },
+        {
+          "id": "troriluzole_regulatory",
+          "any": [
+            {
+              "literal": "troriluzole",
+              "whole_word": true
+            },
+            {
+              "literal": "trigriluzole",
+              "whole_word": true
+            },
+            {
+              "literal": "Vyglxia",
+              "whole_word": true
+            },
+            {
+              "literal": "Dazluma",
+              "whole_word": true
+            },
+            {
+              "regex": "\\bBHV[\\s\\-‐‑–—]?(?:4157)\\b"
+            },
+            {
+              "regex": "\\bNDA\\s*(?:No\\.?\\s*)?210862\\b"
+            },
+            {
+              "literal": "EMEA/H/C/006068",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "licensed_kv7_assets",
+          "any": [
+            {
+              "literal": "opakalim",
+              "whole_word": true
+            },
+            {
+              "regex": "\\bBHV[\\s\\-‐‑–—]?(?:7000)\\b"
+            },
+            {
+              "regex": "\\bKB[\\s\\-‐‑–—]?(?:3061)\\b"
+            },
+            {
+              "literal": "NCT06132893",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT06309966",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "rise_epilepsy_trials",
+          "any": [
+            {
+              "regex": "\\bRISE[\\s\\-‐‑–—]?[23]\\b",
+              "case_sensitive": true
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:focal(?:[\\s\\-]+onset)?[\\s\\-]+(?:epilepsy|seizures?)|epilepsy|seizures?|Kv7(?:\\.2|\\.3)?)\\b"
+            }
+          ]
+        },
+        {
+          "id": "protein_degrader_assets",
+          "any": [
+            {
+              "regex": "\\bBHV[\\s\\-‐‑–—]?(?:1300|1310|1320|1400|1420|1440|1450|1490|1600|6500)\\b"
+            },
+            {
+              "literal": "NCT07661056",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "proprietary_degrader_platforms",
+          "any": [
+            {
+              "regex": "\\b(?:MoDE|TRAP)(?:[™®])?\\s+(?i:(?:(?:pan[\\s\\-]+)?IgG\\d?|Gd[\\s\\-]+IgA1|extracellular(?:\\s+protein)?|protein)\\s+)?(?i:degraders?|degradation|platforms?)\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\bmolecular\\s+degraders?\\s+of\\s+extracellular\\s+proteins?\\b"
+            },
+            {
+              "literal": "targeted removal of aberrant protein",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "neuroscience_pain_and_emerging_assets",
+          "any": [
+            {
+              "regex": "\\bBHV[\\s\\-‐‑–—]?(?:2100|8000|8100|8200|1955)\\b"
+            }
+          ]
+        },
+        {
+          "id": "myostatin_metabolic_assets",
+          "any": [
+            {
+              "literal": "taldefgrobep",
+              "whole_word": true
+            },
+            {
+              "regex": "\\bBHV[\\s\\-‐‑–—]?(?:2000)\\b"
+            },
+            {
+              "regex": "\\bBMS[\\s\\-‐‑–—]?(?:986089)\\b"
+            }
+          ]
+        },
+        {
+          "id": "oncology_assets",
+          "any": [
+            {
+              "regex": "\\bBHV[\\s\\-‐‑–—]?(?:1510|1530)\\b"
+            }
+          ]
+        },
+        {
+          "id": "kv7_licensing_partners",
+          "any": [
+            {
+              "literal": "SK Biopharmaceuticals",
+              "whole_word": true
+            },
+            {
+              "literal": "SK Biopharma",
+              "whole_word": true
+            },
+            {
+              "literal": "SK Life Science",
+              "whole_word": true
+            },
+            {
+              "literal": "SKBP",
+              "whole_word": true,
+              "case_sensitive": true
+            },
+            {
+              "literal": "Knopp Biosciences",
+              "whole_word": true
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\bKv7(?:\\.2|\\.3)?\\b"
+            }
+          ]
+        },
+        {
+          "id": "ono_igg_license",
+          "any": [
+            {
+              "literal": "Ono Pharmaceutical",
+              "whole_word": true
+            },
+            {
+              "literal": "Ono Pharma",
+              "whole_word": true
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:pan[\\s\\-]+IgG|IgG4?)\\s+degraders?\\b"
+            }
+          ]
+        },
+        {
+          "id": "degrader_trade_secret_litigation",
+          "any": [
+            {
+              "literal": "Avilar Therapeutics",
+              "whole_word": true
+            }
+          ],
+          "all": [
+            {
+              "literal": "Yale",
+              "whole_word": true
+            },
+            {
+              "regex": "\\btrade[\\s\\-]+secrets?\\b"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "massive_l2": {
+    "en": {
+      "groups": [
+        {
+          "id": "company_identity",
+          "any": [
+            {
+              "literal": "Biohaven",
+              "whole_word": true
+            },
+            {
+              "literal": "BHVN",
+              "whole_word": true,
+              "case_sensitive": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "definition": {
+    "relevant": "Relevant if any of the following is supported by the substantive content: (1) current Biohaven Ltd., its subsidiaries and corporate affairs, including financing, strategic transactions, intellectual property, litigation, management, formal disclosures and events; (2) its own clinical, preclinical, regulatory, manufacturing or commercialization programs, including troriluzole for spinocerebellar ataxia, opakalim and the licensed Kv7 portfolio, the MoDE and TRAP extracellular protein degradation programs, other neuroscience and pain assets, myostatin and activin pathway programs, and its oncology and other emerging assets; (3) development, safety, clinical holds, trial design, enrollment, data, regulatory filings, advisory committees, decisions, intellectual property, supply, licensing, milestones, royalties, obligations, sales or other developments directly concerning those assets, including developments at SK Biopharmaceuticals, Ono Pharmaceutical, or other counterparties where Biohaven's financial interest, retained rights, performance obligations or an actual program dependency is identified; (4) specific regulatory, legal or operational changes that apply directly to Biohaven's programs or clearly identifiable rights or obligations. The article need not name Biohaven if it identifies its asset, program, trial or directly applicable dependency. Relevant early research, plans and formal notices are included without requiring proof of material impact, commercial success or immediate trading value.",
+    "irrelevant": "Unrelated drugs, trials, competing products and competitor-only developments, even in epilepsy, spinocerebellar ataxia, autoimmune disease, IgA nephropathy, obesity, pain, Parkinson's disease or oncology. General disease research, broad industry policy, scientific mechanisms, market commentary or partner activity without a direct factual link to a current Biohaven program, right or obligation is not sufficient. Pfizer's acquired historical CGRP portfolio, including rimegepant (Nurtec ODT/Vydura) and zavegepant (Zavzpret), is not the current Biohaven pipeline; news solely about those products or the former parent is irrelevant unless the text establishes a direct continuing interest or other concrete impact on current Biohaven Ltd. Incidental mentions, historical background, watchlists, broad indications or potential-use lists alone are insufficient; independently relevant substantive information within a mixed-topic article remains relevant. Do not infer a zero-sum competitive effect."
+  }
+}

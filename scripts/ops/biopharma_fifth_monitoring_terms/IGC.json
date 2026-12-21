@@ -1,0 +1,180 @@
+{
+  "ticker": "IGC",
+  "expected_revision": 0,
+  "x_accounts": [
+    "igcir"
+  ],
+  "l1_concepts": [
+    {
+      "concept_id": "company",
+      "expressions": {
+        "en": "IGC Pharma"
+      }
+    },
+    {
+      "concept_id": "igc_ad1",
+      "expressions": {
+        "en": "IGC-AD1"
+      }
+    },
+    {
+      "concept_id": "mint_ad",
+      "expressions": {
+        "en": "MINT-AD"
+      }
+    }
+  ],
+  "l2": {
+    "en": {
+      "groups": [
+        {
+          "id": "company_identity",
+          "any": [
+            {
+              "regex": "\\bIGC[ \\t\\-]?Pharma\\b"
+            },
+            {
+              "literal": "India Globalization Capital",
+              "whole_word": true
+            },
+            {
+              "regex": "(?<!\\w)\\$IGC\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\b(?:NYSE(?:\\s*American|\\s*MKT)?|AMEX)\\s*[:\\-]?\\s*IGC\\b"
+            },
+            {
+              "regex": "\\bIGC\\s+(?i:common\\s+stock|stock|shares|ticker)\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\b(?i:ticker(?:\\s+symbol)?|(?:stock|trading)\\s+symbol)\\s*[:=]?\\s*IGC\\b",
+              "case_sensitive": true
+            }
+          ]
+        },
+        {
+          "id": "calma_lead_drug",
+          "any": [
+            {
+              "regex": "\\bIGC[ \\t\\-‐‑–—]?AD[ \\t\\-‐‑–—]?1\\b"
+            },
+            {
+              "literal": "NCT05543681",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "calma_trial_name",
+          "any": [
+            {
+              "literal": "CALMA",
+              "whole_word": true,
+              "case_sensitive": true
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:Alzheimer(?:['’]s)?|dementia)\\b"
+            }
+          ]
+        },
+        {
+          "id": "early_stage_drug_pipeline",
+          "any": [
+            {
+              "regex": "\\bTGR[ \\t\\-‐‑–—]?63\\b"
+            },
+            {
+              "regex": "\\bIGC[ \\t\\-‐‑–—]?(?:1C|M3|LMP)\\b"
+            }
+          ]
+        },
+        {
+          "id": "proprietary_ai_platforms",
+          "any": [
+            {
+              "regex": "\\bMINT[\\-‐‑–—]?AD\\b"
+            },
+            {
+              "regex": "\\bMultimodal\\s+Interpretable\\s+Transformer\\s+for\\s+Alzheimer(?:['’]s)?\\s+Disease\\b"
+            },
+            {
+              "literal": "Agentic Harmonization Assistant",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "prism_brain_health_platform",
+          "any": [
+            {
+              "regex": "\\bPRISM(?:[™®]|\\s+(?i:AI\\s+platform|application\\s+layer|AI[\\s\\-]+enabled\\s+platform|platform))",
+              "case_sensitive": true
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:Alzheimer(?:['’]s)?|brain[\\s\\-]+health|cognitive[\\s\\-]+risk)\\b"
+            },
+            {
+              "regex": "\\b(?:AI|artificial\\s+intelligence|risk\\s+stratification|cognitive\\s+health\\s+tracking)\\b"
+            }
+          ]
+        },
+        {
+          "id": "operating_subsidiaries",
+          "any": [
+            {
+              "literal": "Hamsa Biopharma",
+              "whole_word": true
+            },
+            {
+              "literal": "HH Processors",
+              "whole_word": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "massive_l2": {
+    "en": {
+      "groups": [
+        {
+          "id": "company_identity",
+          "any": [
+            {
+              "regex": "\\bIGC[ \\t\\-]?Pharma\\b"
+            },
+            {
+              "literal": "India Globalization Capital",
+              "whole_word": true
+            },
+            {
+              "regex": "(?<!\\w)\\$IGC\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\b(?:NYSE(?:\\s*American|\\s*MKT)?|AMEX)\\s*[:\\-]?\\s*IGC\\b"
+            },
+            {
+              "regex": "\\bIGC\\s+(?i:common\\s+stock|stock|shares|ticker)\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\b(?i:ticker(?:\\s+symbol)?|(?:stock|trading)\\s+symbol)\\s*[:=]?\\s*IGC\\b",
+              "case_sensitive": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "definition": {
+    "relevant": "Relevant if any of the following is supported by substantive content: (1) current IGC Pharma, formerly India Globalization Capital, its subsidiaries and corporate affairs, including financing, cash runway, listing compliance, strategic transactions, management, intellectual property, litigation, formal events and ongoing life-sciences operations, including its actual wellness and white-label businesses; (2) IGC-AD1 for agitation associated with Alzheimer's dementia, its CALMA clinical program, associated clinical research and any further company-specific symptomatic or disease-modifying development; (3) its other actual pharmaceutical candidates, including TGR-63 and the company's early-stage small-molecule pipeline; (4) the company's proprietary MINT-AD, PRISM and Agentic Harmonization Assistant technologies for cognitive risk assessment, brain-health workflows, clinical research and data harmonization, including development, validation, deployment, commercialization, regulatory status and partnerships; (5) trial dosing, database lock, unblinding, data, development decisions, safety, regulatory status, patents, manufacturing, licensing or legal changes directly applicable to the company's products or its identifiable dependencies, including rules that specifically affect investigational cannabinoid pharmaceuticals, controlled-substance research or the actual current business. No company name or proof of economic materiality is required where the specific asset, study, platform or direct dependency is identifiable. Include substantive early research, plans and formal notices without inferring trading value.",
+    "irrelevant": "Unrelated Alzheimer’s drugs, competitor-only events, general dementia treatments or research, generic neuroinflammation or amyloid news, ordinary AI diagnostics, consumer brain-health tools and broad biotechnology news are not sufficient without a direct factual connection to IGC Pharma's actual programs. General recreational cannabis, THC or CBD markets, cannabis stock commentary, unrelated cannabis dispensaries and broad legalization news do not establish relevance to the investigational pharmaceutical program or current company operations. The International Grains Council, integrated graphics controllers and other entities or ordinary scientific uses of the abbreviation IGC are unrelated. CALMA, PRISM and AHA are also used by unrelated studies and organizations; incidental mentions, background, generic use cases or competitor lists alone are insufficient. Independent relevant facts within a mixed-topic article remain in scope. Do not infer a zero-sum competitive impact."
+  }
+}

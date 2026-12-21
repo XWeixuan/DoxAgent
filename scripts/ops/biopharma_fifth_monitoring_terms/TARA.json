@@ -1,0 +1,202 @@
+{
+  "ticker": "TARA",
+  "expected_revision": 0,
+  "x_accounts": [],
+  "l1_concepts": [
+    {
+      "concept_id": "company",
+      "expressions": {
+        "en": "Protara"
+      }
+    },
+    {
+      "concept_id": "tara_002",
+      "expressions": {
+        "en": "TARA-002"
+      }
+    },
+    {
+      "concept_id": "iv_choline_chloride",
+      "expressions": {
+        "en": "IV choline chloride"
+      }
+    }
+  ],
+  "l2": {
+    "en": {
+      "groups": [
+        {
+          "id": "company_identity",
+          "any": [
+            {
+              "literal": "Protara",
+              "whole_word": true
+            },
+            {
+              "regex": "(?<!\\w)\\$TARA\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\bNASDAQ\\s*[:\\-]?\\s*TARA\\b"
+            },
+            {
+              "regex": "\\(\\s*TARA\\s*\\)",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\bTARA\\s+(?i:common\\s+stock|stock|shares|ticker)\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\b(?i:ticker(?:\\s+symbol)?|(?:stock|trading)\\s+symbol)\\s*[:=]?\\s*TARA\\b",
+              "case_sensitive": true
+            }
+          ]
+        },
+        {
+          "id": "tara_002_cell_therapy",
+          "any": [
+            {
+              "regex": "\\bTARA[\\s\\-‐‑–—]?(?:002)\\b"
+            },
+            {
+              "literal": "NCT05951179",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT05871970",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_bladder_trials",
+          "any": [
+            {
+              "regex": "\\bADVANCED[\\s\\-‐‑–—]?[123]\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\bADV[\\s\\-‐‑–—][23]\\b",
+              "case_sensitive": true
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:NMIBC|bladder\\s+cancer|bladder\\s+tumou?rs?)\\b"
+            }
+          ]
+        },
+        {
+          "id": "starborn_lymphatic_trial",
+          "any": [
+            {
+              "regex": "\\bSTARBORN[\\s\\-‐‑–—]?1\\b"
+            },
+            {
+              "literal": "STARBORN",
+              "whole_word": true,
+              "case_sensitive": true
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:lymphatic\\s+malformations?|lymphangiomas?)\\b"
+            }
+          ]
+        },
+        {
+          "id": "iv_choline_asset",
+          "any": [
+            {
+              "regex": "\\bTARA[\\s\\-‐‑–—]?(?:001)\\b"
+            },
+            {
+              "regex": "\\b(?:IV|I\\.V\\.|intravenous)\\s+choline\\s+chloride\\b"
+            },
+            {
+              "literal": "choline chloride for injection",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT06910943",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT05011370",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "iv_choline_parenteral_support",
+          "any": [
+            {
+              "regex": "\\b(?:IV|I\\.V\\.|intravenous)\\s+choline\\b"
+            },
+            {
+              "regex": "\\bcholine\\s+chloride\\s+(?:injections?|infusions?|injectable)\\b"
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:parenteral\\s+(?:nutrition|support)|intestinal\\s+failure|IFALD)\\b"
+            }
+          ]
+        },
+        {
+          "id": "thrive_choline_trial",
+          "any": [
+            {
+              "regex": "\\bTHRIVE[\\s\\-‐‑–—]?3\\b",
+              "case_sensitive": true
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:choline|parenteral\\s+(?:nutrition|support)|intestinal\\s+failure|IFALD)\\b"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "massive_l2": {
+    "en": {
+      "groups": [
+        {
+          "id": "company_identity",
+          "any": [
+            {
+              "literal": "Protara",
+              "whole_word": true
+            },
+            {
+              "regex": "(?<!\\w)\\$TARA\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\bNASDAQ\\s*[:\\-]?\\s*TARA\\b"
+            },
+            {
+              "regex": "\\(\\s*TARA\\s*\\)",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\bTARA\\s+(?i:common\\s+stock|stock|shares|ticker)\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\b(?i:ticker(?:\\s+symbol)?|(?:stock|trading)\\s+symbol)\\s*[:=]?\\s*TARA\\b",
+              "case_sensitive": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "definition": {
+    "relevant": "Relevant if any of these scopes is supported by substantive information: (1) Protara Therapeutics, its current business, operations, financing, strategic transactions, governance, intellectual property, legal matters and formal disclosures or events; (2) its investigational cell therapy TARA-002 in non-muscle invasive bladder cancer, including its ADVANCED studies and label expansion work, or in pediatric lymphatic malformations, including STARBORN-1; (3) its intravenous choline chloride formulation for patients on long-term parenteral support, including the THRIVE-3 and other company-sponsored studies of choline replacement and intestinal failure-associated liver disease; (4) trial enrollment, design, data, safety, holds, manufacturing and supply, filings, regulatory designations, approvals, potential priority review vouchers, launch preparation, partner or facility changes, licensing, or other matters directly concerning these assets, including the acquired TARA-002 manufacturing operation; (5) specific regulatory or clinical practice changes applying directly to a Protara program or to intravenous choline replacement in its long-term parenteral-support indication. The text need not name Protara if it identifies one of its actual assets, trials or directly applicable dependencies. Include substantive early research, plans and formal notices even without quantified economic impact or immediate trading value.",
+    "irrelevant": "Other companies' therapies, competitor-only news, unrelated bladder cancer studies or treatments, routine lymphatic malformation research, and broad oncology, immunotherapy, rare disease, parenteral nutrition or liver disease news are not sufficient without a factual connection to a Protara asset or directly applicable condition. General choline nutrition, dietary supplements, oral or enteral nutrition, feed additives, and unrelated injections or industrial uses are outside the target program. OK-432/Picibanil has a biological lineage connection to TARA-002, but independent news about it or Chugai is not relevant unless it describes a concrete connection to TARA-002 development, rights, manufacturing or regulation. A personal name, unrelated acronym or incidental use of Tara, a trial-name homonym, generic disease mentions, potential-use lists or historical background alone do not establish relevance. Preserve independent relevant facts within mixed-topic articles; do not infer a zero-sum competitive effect."
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "ticker": "TGTX",
+  "expected_revision": 0,
+  "x_accounts": [
+    "tgtherapeutics"
+  ],
+  "l1_concepts": [
+    {
+      "concept_id": "company",
+      "expressions": {
+        "en": "TG Therapeutics"
+      }
+    },
+    {
+      "concept_id": "briumvi_brand",
+      "expressions": {
+        "en": "Briumvi"
+      }
+    },
+    {
+      "concept_id": "ublituximab",
+      "expressions": {
+        "en": "ublituximab"
+      }
+    }
+  ],
+  "l2": {
+    "en": {
+      "groups": [
+        {
+          "id": "company_identity",
+          "any": [
+            {
+              "regex": "\\bTG[ \\t\\-]?Therapeutics\\b"
+            },
+            {
+              "literal": "TGTX",
+              "whole_word": true,
+              "case_sensitive": true
+            },
+            {
+              "literal": "TG Cell Therapy",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "briumvi_product_and_regulatory_identity",
+          "any": [
+            {
+              "literal": "Briumvi",
+              "whole_word": true
+            },
+            {
+              "literal": "ublituximab",
+              "whole_word": true
+            },
+            {
+              "regex": "\\bTG[ \\t\\-‐‑–—]?1101\\b"
+            },
+            {
+              "regex": "\\b(?:s?BLA|STN)\\s*(?:(?:No\\.?|number)\\s*)?761238\\b"
+            },
+            {
+              "literal": "EMEA/H/C/005914",
+              "whole_word": true
+            },
+            {
+              "literal": "J2329",
+              "whole_word": true,
+              "case_sensitive": true
+            }
+          ]
+        },
+        {
+          "id": "briumvi_clinical_trials",
+          "any": [
+            {
+              "literal": "NCT07211633",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT05877963",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT03277261",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT03277248",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT03381170",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT07680946",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT07673744",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "named_briumvi_ms_studies",
+          "any": [
+            {
+              "regex": "\\bULTIMATE[ \\t\\-‐‑–—]+(?:II|I|2|1)\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\b(?:ENHANCE|ENABLE)\\b",
+              "case_sensitive": true
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:multiple\\s+sclerosis|relapsing[\\s\\-]+(?:remitting\\s+)?MS|progressive\\s+MS)\\b"
+            }
+          ]
+        },
+        {
+          "id": "azer_cel_tg_trials",
+          "any": [
+            {
+              "regex": "\\bTG[ \\t\\-‐‑–—]?Azercel[ \\t\\-‐‑–—]?101\\b"
+            },
+            {
+              "literal": "NCT06680037",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT07577583",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "azer_cel_non_oncology",
+          "any": [
+            {
+              "regex": "\\bazer[ \\t\\-‐‑–—]?cel\\b"
+            },
+            {
+              "literal": "azercabtagene zapreleucel",
+              "whole_word": true
+            },
+            {
+              "regex": "\\bPBCAR[ \\t\\-‐‑–—]?0191\\b"
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:autoimmune|autoimmunity|non[\\s\\-]+oncology|non[\\s\\-]+oncologic(?:al)?|multiple\\s+sclerosis|progressive\\s+MS|relapsing\\s+MS|myasthenia\\s+gravis|lupus|neuromyelitis\\s+optica|CIDP|chronic\\s+inflammatory\\s+demyelinating\\s+polyneuropath(?:y|ies)|systemic\\s+sclerosis|inflammatory\\s+myopath(?:y|ies)|rheumatoid\\s+arthritis)\\b"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "massive_l2": {
+    "en": {
+      "groups": [
+        {
+          "id": "company_identity",
+          "any": [
+            {
+              "regex": "\\bTG[ \\t\\-]?Therapeutics\\b"
+            },
+            {
+              "literal": "TGTX",
+              "whole_word": true,
+              "case_sensitive": true
+            },
+            {
+              "literal": "TG Cell Therapy",
+              "whole_word": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "definition": {
+    "relevant": "Relevant if any one of the following is supported by substantive content: (1) TG Therapeutics, its subsidiaries or its own corporate affairs, including commercial performance, guidance, financing, governance, strategic transactions, intellectual property, litigation and formal disclosures; (2) the BRIUMVI (ublituximab) franchise, including approved IV treatment for relapsing multiple sclerosis, simplified IV initiation, subcutaneous and self-administered formulations, clinical follow-up and real-world evidence, and development in myasthenia gravis, schizophrenia or other actual company programs; (3) TG's azer-cel program and licensed rights in autoimmune and other non-oncology indications, including progressive multiple sclerosis; (4) actual product-related trial design, enrollment, efficacy, safety, regulatory actions, labeling, pricing, reimbursement, reimbursement codes, payer access, utilization, launches, supply, manufacturing, technology transfer, licensing, milestones and royalties, including Neuraxpharm's BRIUMVI commercialization, LFB's ublituximab license and specific supply dependencies at Samsung Biologics and FUJIFILM Diosynth Biotechnologies; (5) regulatory, intellectual property or operational changes directly applicable to these products or identified rights, including continuing liabilities from former programs if the article establishes a concrete connection to TG Therapeutics. The article need not name the company if the product, trial, licensed rights or factual dependency is identifiable. Early research, specific plans and formal notices can be relevant without demonstrated economic impact or immediate trading value.",
+    "irrelevant": "Competitor-only developments, other anti-CD20 medicines, unrelated CAR-T products and unrelated multiple sclerosis, myasthenia gravis, schizophrenia, autoimmune disease or B-cell research do not qualify by indication or mechanism alone. Oncology-only azer-cel programs outside TG Therapeutics' licensed field are not relevant unless a documented cross-field safety, manufacturing, legal or rights issue directly affects TG's program. General payer or healthcare news, suppliers' or partners' other business, and former oncology asset news without a continuing TG business exposure are outside scope. Unrelated uses of TG, ambiguous study titles, incidental company or product mentions and generic treatment lists are insufficient; substantive independent target-related facts in mixed-topic articles remain relevant. Do not assume zero-sum competitive effects."
+  }
+}

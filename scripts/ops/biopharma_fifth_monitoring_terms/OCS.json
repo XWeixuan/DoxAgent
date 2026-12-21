@@ -1,0 +1,250 @@
+{
+  "ticker": "OCS",
+  "expected_revision": 0,
+  "x_accounts": [],
+  "l1_concepts": [
+    {
+      "concept_id": "company",
+      "expressions": {
+        "en": "Oculis"
+      }
+    },
+    {
+      "concept_id": "licaminlimab",
+      "expressions": {
+        "en": "Licaminlimab"
+      }
+    },
+    {
+      "concept_id": "privosegtor",
+      "expressions": {
+        "en": "Privosegtor"
+      }
+    }
+  ],
+  "l2": {
+    "en": {
+      "groups": [
+        {
+          "id": "company_identity",
+          "any": [
+            {
+              "regex": "\\b(?:Oculis|OCULIS)\\b(?![ \\t]+(?i:Labs)\\b)",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\bOCS\\.IC\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "(?<!\\w)\\$OCS\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\b(?:NASDAQ|XICE|ICX|Nasdaq Iceland)\\s*[:\\-]?\\s*OCS\\b"
+            },
+            {
+              "regex": "\\bOCS\\s+(?i:common\\s+stock|stock|shares|ticker)\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\b(?i:ticker(?:\\s+symbol)?|(?:stock|trading)\\s+symbol)\\s*[:=]?\\s*OCS\\b",
+              "case_sensitive": true
+            }
+          ]
+        },
+        {
+          "id": "licaminlimab_asset",
+          "any": [
+            {
+              "literal": "Licaminlimab",
+              "whole_word": true
+            },
+            {
+              "literal": "Licanimlimab",
+              "whole_word": true
+            },
+            {
+              "regex": "\\bOCS[ \\t\\-‐‑–—]?02\\b"
+            },
+            {
+              "regex": "\\bLME[ \\t\\-‐‑–—]?636\\b"
+            },
+            {
+              "regex": "\\bESBA[ \\t\\-‐‑–—]?1622\\b"
+            },
+            {
+              "literal": "NCT07548632",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT05896670",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "dry_eye_named_trials",
+          "any": [
+            {
+              "regex": "\\bPREDICT[ \\t\\-‐‑–—]?1\\b"
+            },
+            {
+              "literal": "RELIEF",
+              "whole_word": true,
+              "case_sensitive": true
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:dry[\\s\\-]+eye(?:\\s+disease)?|TNFR1[\\s\\-]+mediated\\s+dry[\\s\\-]+eye)\\b"
+            }
+          ]
+        },
+        {
+          "id": "privosegtor_asset",
+          "any": [
+            {
+              "literal": "Privosegtor",
+              "whole_word": true
+            },
+            {
+              "regex": "\\bOCS[ \\t\\-‐‑–—]?05\\b"
+            },
+            {
+              "regex": "\\bBN[ \\t\\-‐‑–—]?201\\b"
+            },
+            {
+              "literal": "NCT07623668",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT04762017",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT03630497",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "pioneer_and_acuity_trials",
+          "any": [
+            {
+              "regex": "\\bPIONEER[ \\t\\-‐‑–—]?[1-4]\\b"
+            },
+            {
+              "literal": "ACUITY",
+              "whole_word": true,
+              "case_sensitive": true
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:optic\\s+neuritis|optic\\s+neuropath(?:y|ies)|NAION|(?:non[\\s\\-]+arteritic\\s+)?anterior\\s+isch(?:a)?emic\\s+optic\\s+neuropathy|multiple\\s+sclerosis|acute\\s+MS\\s+relapses?)\\b"
+            }
+          ]
+        },
+        {
+          "id": "legacy_ocs_01_asset",
+          "any": [
+            {
+              "regex": "\\bOCS[ \\t\\-‐‑–—]?01\\b"
+            },
+            {
+              "literal": "NCT05066997",
+              "whole_word": true
+            },
+            {
+              "literal": "NCT06172257",
+              "whole_word": true
+            }
+          ]
+        },
+        {
+          "id": "diamond_dme_trials",
+          "any": [
+            {
+              "regex": "\\bDIAMOND[ \\t\\-‐‑–—]?[12]\\b"
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:diabetic\\s+macular\\s+edema|diabetic\\s+macular\\s+oedema|DME)\\b",
+              "case_sensitive": false
+            }
+          ]
+        },
+        {
+          "id": "accure_asset_transaction",
+          "any": [
+            {
+              "literal": "Accure Therapeutics",
+              "whole_word": true
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:ACT[ \\t\\-‐‑–—]?0[12]|Privosegtor)\\b"
+            }
+          ]
+        },
+        {
+          "id": "accure_early_neurology_asset",
+          "any": [
+            {
+              "regex": "\\bACT[ \\t\\-‐‑–—]?02\\b"
+            },
+            {
+              "regex": "\\bACT[ \\t\\-‐‑–—]?01\\b"
+            }
+          ],
+          "all": [
+            {
+              "regex": "\\b(?:neuroprotect(?:ion|ive)|neurodegenerat(?:ion|ive)|neurolog(?:y|ical)|optic\\s+neuritis|optic\\s+neuropath(?:y|ies))\\b"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "massive_l2": {
+    "en": {
+      "groups": [
+        {
+          "id": "company_identity",
+          "any": [
+            {
+              "regex": "\\b(?:Oculis|OCULIS)\\b(?![ \\t]+(?i:Labs)\\b)",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\bOCS\\.IC\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "(?<!\\w)\\$OCS\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\b(?:NASDAQ|XICE|ICX|Nasdaq Iceland)\\s*[:\\-]?\\s*OCS\\b"
+            },
+            {
+              "regex": "\\bOCS\\s+(?i:common\\s+stock|stock|shares|ticker)\\b",
+              "case_sensitive": true
+            },
+            {
+              "regex": "\\b(?i:ticker(?:\\s+symbol)?|(?:stock|trading)\\s+symbol)\\s*[:=]?\\s*OCS\\b",
+              "case_sensitive": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "definition": {
+    "relevant": "Relevant if any one of the following is supported by substantive information: (1) Oculis Holding AG, its subsidiaries and own corporate affairs, including financing, strategic transactions, licensing, intellectual property, litigation, governance and formal notices; (2) Licaminlimab (OCS-02), the genotype-guided TNFR1-mediated dry eye disease program, including PREDICT-1 and related actual trials, genetic selection, diagnostic or companion-test development and potential expansion; (3) Privosegtor (OCS-05), its neuroprotective PIONEER and ACUITY programs in optic neuritis, non-arteritic anterior ischemic optic neuropathy, acute multiple sclerosis relapses and other actual company neuro-axonal programs; (4) genuinely new facts concerning OCS-01 and its remaining assets, rights or development options, notwithstanding deprioritization of the failed diabetic macular edema registration program; (5) the Accure transaction for Privosegtor (ACT-01) and ACT-02, associated rights, closing and milestones, other actual licensing relationships including Novartis for Licaminlimab, and clinical data, trial operations, safety, filings, regulatory designations, manufacturing, supply, commercialization or other regulatory changes directly concerning the company's assets or dependencies. The text need not name Oculis if a specific asset, trial, transaction or directly applicable dependency is identifiable. Include substantive early-stage information, plans and notices without requiring proof of material economic impact or immediate trading value.",
+    "irrelevant": "Competitor-only therapies or tests, unrelated dry eye, optic neuritis, NAION, multiple sclerosis, diabetic macular edema or other ophthalmology or neurology developments, general anti-TNF, genetic screening or neuroprotection research, and generic eye-drop or dexamethasone news are not sufficient without a factual link to a company asset, right or directly applicable dependency. Do not treat OCS-01 as a currently prioritized DME filing program merely because old trial information is repeated. Unrelated activities at Accure, Novartis or other partners, the cybersecurity company Oculis Labs, oral corticosteroids, ocular surface terminology and other unrelated OCS abbreviations are outside scope. Other PREDICT, PIONEER, ACUITY, RELIEF, DIAMOND or ACT studies and incidental references do not establish relevance. Independent substantive target-related facts within mixed-topic articles remain relevant. Do not infer a zero-sum competitive effect."
+  }
+}
