@@ -4077,4 +4077,6 @@ Validation:62 focused cold-standby, maintenance and source-repair regressions pa
 
 2026-12-22 台式机成果归档：收齐用户已验收的Singapore HTTPS/RDP桥及启动器/连接说明，补COIN自动报价期间拒绝改价回归和生产验收、LIVE三Ticker/4600资金池专项及受控历史摘要；筛选归档33份12月开发/调查/验收报告及索引，不重放生产操作，不纳入W3回测、W4候选、原始评测/交易转储或未核实的Gateway工具。定向离线回归110+84项通过，PowerShell及Python语法检查通过。
 
+2026-12-22 Fast Lane 来源白名单：仅追加 IBKR 个股新闻 ibkr_news，保留原8个来源和17个Ticker；同步部署示例，复用原Release Owner与现役Scheduler镜像，仅改变 DOXAGENT_FAST_LANE_SOURCE_IDS。既有REALTIME/LIGHTWEIGHT准入、双模型、25秒决策时限、真实交易权限及其他服务配置保持；不重放历史Case，不注入测试消息或订单。
+
 2026-12-22 Collector Capture交付修复：并行回调独立组包并保留轮询失败耐久交接，跳过无效UNKNOWN归一化排队；复用单Writer执行器及现有公平优先级，统一BroadTape/Synoptic/X入口，收拢取消和SDK回调生命周期；复用稳定连接、按需状态读取与Plan主键代次校验，保留schema3、输入去重、游标及ACK合同；验收仅启用有期限、有界的内存计时，不新增审计写入或业务并发。
