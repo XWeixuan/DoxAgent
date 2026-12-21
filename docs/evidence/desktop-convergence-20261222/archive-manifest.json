@@ -1,0 +1,211 @@
+{
+  "date": "2026-12-22",
+  "reports": [
+    {
+      "path": "docs/23h-sweep-performance-regression-review-20261207.md",
+      "source_sha256": "e75cf1a52432908a06b7ef540215e7a1b84018f53d9278a63cc89cefd3d2c4d3",
+      "archived_sha256": "e75cf1a52432908a06b7ef540215e7a1b84018f53d9278a63cc89cefd3d2c4d3",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/businesswire-harmoni3-discovery-delay-audit-20261201.md",
+      "source_sha256": "bd8b69b22cbca2cae676c831d1baadd35aeb089ba225ca49c01c9a60b013ff52",
+      "archived_sha256": "bd8b69b22cbca2cae676c831d1baadd35aeb089ba225ca49c01c9a60b013ff52",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/development-release-consistency-audit-20261221.md",
+      "source_sha256": "2331441b782bb25fb2c22682212c0e6b20eb38d76f39a11261745d0d35d0423a",
+      "archived_sha256": "5457a1bf385cc51a36f72786f0e7489586175f9f3308443b043ae3d56b44a916",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/downstream-case-failure-investigation-20261211.md",
+      "source_sha256": "ae3a9244e4830797eb2d556ae1d8e1b5b29815992ab0be4ea585e624b8a8ce86",
+      "archived_sha256": "ae3a9244e4830797eb2d556ae1d8e1b5b29815992ab0be4ea585e624b8a8ce86",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/downstream-case-failure-repair-plan-20261211.md",
+      "source_sha256": "33e145787069738b0efff173600909b2447f268d62cd55d7d8a903618815b533",
+      "archived_sha256": "33e145787069738b0efff173600909b2447f268d62cd55d7d8a903618815b533",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/entry-spread-five-production-release-20261209.md",
+      "source_sha256": "01209bd4dee74dde1076954f15d80fef5e25d1aa41dfea1a350be72d9050cfe9",
+      "archived_sha256": "780e6447ad67f916c68b7623d7be148979b29caee8a453eb21d9cd03e145fbbb",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/fast-lane-upgrade-code-survey-and-feasibility-20261210.md",
+      "source_sha256": "9d5fcd78f0eabfade7a803b4ed0cad98de1b2ed887d393ba2afca5a0df6885e6",
+      "archived_sha256": "9d5fcd78f0eabfade7a803b4ed0cad98de1b2ed887d393ba2afca5a0df6885e6",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/heliusone-synoptic-press-release-latency-test-20261210.md",
+      "source_sha256": "d0015ac270a98b73801c2bd2ea64a7c81470a1e4a1b6004c9ea6c593c85e794d",
+      "archived_sha256": "3b6db486d8142b5575050efc809f8049df9448687f4eeaa6a424afe9fe7e2917",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/ibkr-dow-jones-institutional-news-test-20261210.md",
+      "source_sha256": "0fa9b63c726da1f3d932c04fd48d92185ba3d8a0022e86b776a57848ea0c8435",
+      "archived_sha256": "884bd45c6e9128c9eef544dc45ea62bbe3c658ad6b822d3c6acf48e322d46083",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/ibkr-news-api-three-channel-latency-test-20261209.md",
+      "source_sha256": "8a51ffeaf400ed72e98bef87ba1e88aa6789ab886a8cde8496cc2299df8b983f",
+      "archived_sha256": "c966b494bfa65a5cc90c0972bebd325525d4c44470ee75d06f25b30ad33ec031",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/iva-entry-book-historical-bidask-diagnosis-20261209.md",
+      "source_sha256": "2e8ed0bf78c32ee468d4629fb21ea89d77bf7f4e7f836e1e06e77d41f0159a8c",
+      "archived_sha256": "28af3273693a3d28fb4058c0ce4fe64a272de36ade59e8539cdbff1b10e9ff07",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/iva-fast-lane-latency-mechanism-audit-20261209.md",
+      "source_sha256": "9cd090b4dd4fb9ef943c697157405db53f79bdb03b1c22d1f765b2b099200271",
+      "archived_sha256": "b6ca6bf8cfd269fbeaca883826590d2393b7266e40524016a2262ff575eebea3",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/iva-ibkr-news-subscription-entry-audit-20261209.md",
+      "source_sha256": "0d67dfb88f2bd6b2f9447585d3387b5f9f2eaf4479acd71a5d8d46f21a5bb38a",
+      "archived_sha256": "dff183a7e854d771ecc04bcbfe11509fdc95b1d3a2b2e188eb41e50ad7e203bb",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/iva-other-sources-first-three-minutes-latency-audit-20261209.md",
+      "source_sha256": "7345cea9cef2070608d516fa79e732e1b68f76a9ca78ba9dfb59d5addd16419a",
+      "archived_sha256": "7345cea9cef2070608d516fa79e732e1b68f76a9ca78ba9dfb59d5addd16419a",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/laes-case-latency-audit-20261211.md",
+      "source_sha256": "17a31645a22a0aa476269e619cb316444023f4a0bc0f1ffa92c2fceea3b4d147",
+      "archived_sha256": "9ee72a5da8cb82dd2c71daef4d8e5bde0debbb131c2d15df385e049897ca684f",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/laes-manual-close-reconciliation-settlement-20261210.md",
+      "source_sha256": "7b896dab012a24c170660d2813f3c53725380eb21f1cfcf504a1b212ad5f015a",
+      "archived_sha256": "7b896dab012a24c170660d2813f3c53725380eb21f1cfcf504a1b212ad5f015a",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/live-three-ticker-main-pool-4600-production-acceptance-20261221.md",
+      "source_sha256": "ebc840a3e306ced8d1d54aabd528152ea4e1c41ffd83d8544ff6db0c7546e434",
+      "archived_sha256": "1606e1786774465058d479bc1cefbdea4fe2154164e1473ba4683a7e0115108d",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/main-hedge-v3-production-release-acceptance-20261206.md",
+      "source_sha256": "38d18a0b34eff84dd5de114047cd74a9ad58117a676161570be6505d67b5c290",
+      "archived_sha256": "87b787826e7c66c9b219809b19d877979ae4ed7428fad1ab19af183872bffe09",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/message-source-latency-execution-deep-investigation-20261208.md",
+      "source_sha256": "cbdf0a1a2dc333900372c4a69f62c6f6841c177022d87d7ab6e52e8c2481bfc5",
+      "archived_sha256": "97409970c770a75ecf5137d70054baf21703131a5a188809e453b8550f620c65",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/o2-provisional-fact-backlog-investigation-20261207.md",
+      "source_sha256": "3e067a90e6df36fda93a3f61a276d3ca1c17532c14b40df54336555fd1620c49",
+      "archived_sha256": "d11d9795f04ce98df14a63ca9cf62d6ad06ddbce7499046f4dd36301967607fa",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/pr-sec-latency-current-production-status-20261221.md",
+      "source_sha256": "4a9098662b818810f03030193d5313c9ab31781f169c60c628ad662a097ef532",
+      "archived_sha256": "dc55d0e37c0abb718e3429841fbe4a3ddb01b2a5fdeabcfd537fc4869a129a9a",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/pr-sec-trade-intent-latency-review-20261221.md",
+      "source_sha256": "4cd7f785900e71926f6da3041b1f3e2d2a9ac883ed3f6d811ff5be3492cee79b",
+      "archived_sha256": "78ed415bf25c31b754fbedfaefd1dc72af5cdfceb6df9a7df075940f8a7a2404",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/proxy-traffic-optimization-phase2-plan-20261221.md",
+      "source_sha256": "b4b177a6fb78e494e7763569fc2b976ed7d8b35be5a42da592a358b173dc5247",
+      "archived_sha256": "b4b177a6fb78e494e7763569fc2b976ed7d8b35be5a42da592a358b173dc5247",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/rdp-latency-repair-20261221.md",
+      "source_sha256": "a1e68f8c3e3054dade600ea8c58bb166dc979d244267cd82db25363683a07d5c",
+      "archived_sha256": "a1e68f8c3e3054dade600ea8c58bb166dc979d244267cd82db25363683a07d5c",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/root-disk-cleanup-and-regrowth-20261203.md",
+      "source_sha256": "10b98181f70b2cd68287ce93b03c3d46eaca8ac7aeb76901ac8179667b116921",
+      "archived_sha256": "68d31cb7f1c55cd323d7091559d526e30908efe99d8a619c07ba05b77fc4134a",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/root-disk-extra-40gib-cleanup-execution-20261211.md",
+      "source_sha256": "891a5c23c30084e18d93486cab2e4043d57852a14d7a761dfd000efdfa550af3",
+      "archived_sha256": "d66db33aeed98f0d3fdf0261e8c9e6b70d8b7dacb71b356799a1ffb4b75e3a98",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/sec-latest-filings-latency-audit-and-optimization-20261211.md",
+      "source_sha256": "80dcc8a2a8225edac0d8fc14c9ba2b7416b29cdcd2a1116db229d428f4d55604",
+      "archived_sha256": "80dcc8a2a8225edac0d8fc14c9ba2b7416b29cdcd2a1116db229d428f4d55604",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/source-catalog-query-timeout-repair-20261204.md",
+      "source_sha256": "37747326a1c9f442f49ac65d81d09a2b3568da4d7589adfca4bc120331e04f6e",
+      "archived_sha256": "37747326a1c9f442f49ac65d81d09a2b3568da4d7589adfca4bc120331e04f6e",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/trade-intent-review-startpoints-20261221.md",
+      "source_sha256": "ed2b26c0215aa29c37b8a6e3d5808724f094178effc5ebe9d506bba559b7473e",
+      "archived_sha256": "ed2b26c0215aa29c37b8a6e3d5808724f094178effc5ebe9d506bba559b7473e",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/w3-codex-fork-cache-token-audit-20261204.md",
+      "source_sha256": "71f6fe3b07cae7d38d6880253ad8c6f43f8f4e7fee65a4da8168e3e6218adfc8",
+      "archived_sha256": "71f6fe3b07cae7d38d6880253ad8c6f43f8f4e7fee65a4da8168e3e6218adfc8",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/w3-persistent-cache-production-acceptance-20261204.md",
+      "source_sha256": "7bbed972c691afcc5fb87a7662c2767ac92a6652da66f86fc0711ab4ed937930",
+      "archived_sha256": "875f36bd354a2c6d843c69c7c1cd8491544b0ba5db5efc67a7ed71d4ba8ddf2e",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/message-bus-source-foundation-survey-20261206.md",
+      "source_sha256": "969cb0757b2e61eff566d600d50406890d4043357f5087baa1d7009596a9444e",
+      "archived_sha256": "175f5fb6a787898065dc3045e4d5ef972ae11e887aefd77b95deb5c721462163",
+      "kind": "dated report"
+    },
+    {
+      "path": "docs/message-bus-source-deep-investigation-20261206.md",
+      "source_sha256": "04921bd9d2c71103f1f0fc0ff996ab5fdc2ce7926659afedcbb47e364cefb3fc",
+      "archived_sha256": "4e51d4ac90e1323ab2b72f58bd59aa4853be1355aed593e3569a98507f5bb62f",
+      "kind": "dated report"
+    }
+  ],
+  "raw_outputs_committed": false,
+  "excluded": [
+    "W3 backtests and schema experiments",
+    "W4 candidate code and evaluations",
+    "superseded plan copies",
+    "raw production sources, sessions, orders and model receipts",
+    "unverified Gateway launch helper"
+  ]
+}

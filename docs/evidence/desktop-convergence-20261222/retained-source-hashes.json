@@ -1,0 +1,16 @@
+{
+  "base": "50ddc43d9e57192492f19f281d26506df2e36558",
+  "hashes": {
+    "src/doxagent/message_bus_v2/sec_edgar/latest.py": "9f3e438fc255fb6767a7500fd0c5517b6c845aae3697eb6016087695c1e20b94",
+    "src/doxagent/message_bus_v2/sec_edgar/http.py": "057044a3caa0d71223ba2f38166d871ac0e861070ed7b9376fb7053756e7bf03",
+    "src/doxagent/message_bus_v2/sec_edgar/adapter.py": "9b3ad43668bdb0d70f0fae646662779bb2972f04e57e1b28e61c79509da48f21",
+    "src/doxagent/message_bus_v2/sec_edgar/body.py": "9f34c3435c94355ce7625447004fc7a8f91f1351bcaf1c8341b0088b6cf03d99",
+    "src/doxagent/message_bus_v2/collection_plane/worker.py": "497b20edaf52c10b954f00790fde5ab12e256233d8e734c5ed1a6d786b1dc282",
+    "src/doxagent/message_bus_v2/collection_plane/bridge.py": "a3d9460cde12d722f684e02183e9bf2040519f041dd6a01a6024f13084a8dbb3",
+    "src/doxagent/message_bus_v2/live_repository.py": "8dcd8af4bf2a0f3f817fabfc376174aac0bf35b14f16f980de135774d994962b",
+    "src/doxagent/message_bus_v2/collection_plane/lean_store.py": "70897c305cd1f26449b4ddd9a4635692ed86924e3323f08788d68d3290c35bcb",
+    "src/doxagent/message_bus_v2/adapters.py": "edb2f8914f9d46aec9bb349b6ab55418bb6c14133fa71896e7b5d002a4341b30",
+    "src/doxagent/message_bus_v2/ibkr_news.py": "c10f87e2ab279c782def5603a2dbfac0898bd7351585d23e5a90bb735c1195d0",
+    "src/doxagent/message_bus_v2/rss_http_race.py": "d9e550d7b69853a969bd2a239064b8ebcb34c85179b2ba1304fa0d8acacff5ae"
+  }
+}

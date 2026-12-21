@@ -168,6 +168,33 @@ Clash DIRECT 规则连接同一新加坡服务器。不会自动选择其他地�
 短时间往返测试，不代表持续带宽或桌面操作延迟。同期服务器为 4 核，负载约 20，
 连续采样 CPU 空闲为 0%，桌面卡顿还需要结合服务器繁忙情况判断。
 
+## 桌面延迟修复（2026-12-21）
+
+桌面启动器现在优先通过新加坡专用代理访问服务器已有的带认证 HTTPS/WebSocket
+桌面入口，使用 `deploy/desktop-websocket-bridge.py` 在回环 14389 转发 RDP。
+配置在本机 `~/.doxagent-desktop/bridge.json`，Bearer 使用当前 Windows 用户
+DPAPI 加密，未写入仓库或命令行。服务端既有入口、认证、TLS 校验均保留。
+
+HTTPS 入口不可用时，启动器依次尝试原生 SSH
+`ssh -o ProxyCommand=none ... doxagent-sg` 和 `doxagent-sg-rdp` 专用代理。
+普通 SSH 别名与其他应用的代理选择保持原样。
+
+原来的直连经过 Ncat、本地 SOCKS 和 Clash DIRECT，20 次已建立 SSH 回声中位数
+为 368.92 ms；原生 SSH 为 241.83 ms，减少约 34.5%。这是交互网络往返实测，
+不等于屏幕渲染或用户感知延迟。用户测试原生 SSH 后仍反馈普遍慢半拍，因此继续
+使用已有 HTTPS 入口，12 次 WebSocket Ping/Pong 中位数 106.19 ms，RDP/X.224
+通过。实际新窗口确认流量经过新加坡高级 3 / DoxAgent-RDP；用户随后确认
+“明显改善，已能正常操作”。SSH 回声与 WebSocket Ping 是不同传输的往返样本，
+不能把它们直接当作屏幕操作延迟。
+
+Clash 全局扩展和运行中的 `DoxAgent-RDP` 组均已限制为新加坡节点；无新加坡
+节点时只回退 DIRECT，不选其他地区。12 个新加坡节点均在 5 秒 SSH banner
+测试中超时，但同一代理访问 HTTPS 返回 204，既有桌面 HTTPS 入口也可用。
+本地订阅显示超额度不能据此判定整个代理停用；当前证据支持目标 TCP/22 路径
+有问题，具体提供方限制尚未核实。本次不购买、更换订阅或切换地区。
+
+证据与回滚说明见 `docs/rdp-latency-repair-20261221.md`。
+
 ## 安全边界
 
 - 不在仓库、文档、命令历史或聊天总结中保存服务器密码及私钥内容。

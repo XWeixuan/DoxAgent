@@ -10,8 +10,8 @@ param(
 # Credentials are stored only in Windows Credential Manager, never in this file.
 
 $ErrorActionPreference = 'Stop'
-# The dedicated 17897 route currently stalls before the SSH banner. The
-# verified 7897/main alias is already the supported fallback; prefer it now.
+# Prefer the authenticated HTTPS desktop route through the Singapore proxy.
+# Native SSH and the dedicated SSH proxy remain fallbacks.
 $sshAlias = 'doxagent-sg'
 $fallbackSshAlias = 'doxagent-sg-rdp'
 $rdpHost = '127.0.0.1'
@@ -20,6 +20,8 @@ $credentialTarget = 'TERMSRV/{0}:{1}' -f $rdpHost, $rdpPort
 $sshProcess = $null
 $startedTunnel = $false
 $rdpProfile = $null
+$bridgeScript = Join-Path $PSScriptRoot 'desktop-websocket-bridge.py'
+$bridgeConfig = Join-Path $env:USERPROFILE '.doxagent-desktop/bridge.json'
 
 function Test-RdpTunnel {
     return $null -ne (Get-NetTCPConnection `
@@ -126,6 +128,25 @@ try {
         Write-Host "Reusing the existing Singapore SSH tunnel on $rdpHost`:$rdpPort."
     }
     else {
+        if ((Test-Path -LiteralPath $bridgeConfig) -and
+            (Test-Path -LiteralPath $bridgeScript) -and
+            (Get-Command python.exe -ErrorAction SilentlyContinue)) {
+            $bridgeArguments = '"{0}" --port {1}' -f $bridgeScript, $rdpPort
+            $sshProcess = Start-Process -FilePath 'python.exe' -ArgumentList $bridgeArguments -WindowStyle Hidden -PassThru
+            $startedTunnel = $true
+            try {
+                Wait-RdpTunnel -Process $sshProcess
+            }
+            catch {
+                if (-not $sshProcess.HasExited) {
+                    Stop-Process -Id $sshProcess.Id -Force -ErrorAction SilentlyContinue
+                }
+                Write-Warning 'HTTPS desktop transport unavailable. Retrying native Singapore SSH.'
+            }
+        }
+    }
+
+    if (-not (Test-RdpTunnel)) {
         $sshArguments = @(
             '-N',
             '-o', 'BatchMode=yes',
@@ -138,7 +159,11 @@ try {
         )
         foreach ($candidateAlias in @($sshAlias, $fallbackSshAlias)) {
             $sshArguments[-1] = $candidateAlias
-            $sshProcess = Start-Process -FilePath 'ssh.exe' -ArgumentList $sshArguments -WindowStyle Hidden -PassThru
+            $candidateArguments = @($sshArguments)
+            if ($candidateAlias -eq $sshAlias) {
+                $candidateArguments = @('-o', 'ProxyCommand=none') + $candidateArguments
+            }
+            $sshProcess = Start-Process -FilePath 'ssh.exe' -ArgumentList $candidateArguments -WindowStyle Hidden -PassThru
             $startedTunnel = $true
             try {
                 Wait-RdpTunnel -Process $sshProcess
@@ -149,7 +174,7 @@ try {
                     Stop-Process -Id $sshProcess.Id -Force -ErrorAction SilentlyContinue
                 }
                 if ($candidateAlias -eq $fallbackSshAlias) { throw }
-                Write-Warning "Singapore proxy tunnel unavailable. Retrying via $fallbackSshAlias (Clash DIRECT rule)."
+                Write-Warning "Native Singapore tunnel unavailable. Retrying via $fallbackSshAlias (dedicated Singapore proxy)."
             }
         }
         Write-Host "Singapore SSH tunnel is ready on $rdpHost`:$rdpPort."

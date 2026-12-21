@@ -1,0 +1,15 @@
+{
+  "te_fills_unchanged": true,
+  "te_lot_adjustments_unchanged": true,
+  "frozen_execution_count": 202,
+  "all_lots_unchanged": true,
+  "other_recorded_settings_unchanged": true,
+  "running_trading_source_hashes_unchanged": true,
+  "no_new_order_attempts": true,
+  "failed_exits_preserved": 6,
+  "failed_entries_remain_terminal": 192,
+  "historical_date": "2026-12-21",
+  "source_sha256": "bf628735d2661d805fb3f9c18f221f00dd5514560431c1c729f47dacd27c18ec",
+  "not_a_new_configuration_change": true,
+  "single_allocation_event_confirmed": true
+}

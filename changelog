@@ -4074,3 +4074,5 @@ Validation:62 focused cold-standby, maintenance and source-repair regressions pa
 2026-12-21 Surface 临时维护最终收尾：整合 Overview 夜盘 ET02 修复、Massive 最终召回口径，以及已部署的全局消息源修复。按当前生产源码增量保留 SEC Latest 及必要接入/限速/缓存，不回退主线 Writer、CAS、续租、分发与新增源逻辑。归档本期 29 份新增报告、必要验收摘要和历史审计；S4/S5、迁入前开发及私有原始资料不纳入。仅同步主线，不发布生产或修复其他遗留项；定向回归与同步结果见 docs/surface-temporary-maintenance-closeout-20261221.md。
 
 2026-12-22 SEC开发成果收敛：以Surface 50ddc43d9主线为底，复用已归主线的生产Latest/同accession/索引缓存/9rps共享预算与优先通道；仅补来源目录、专门Latest/并发优先回归、真实公开列表fixture和原始开发验收文档。保留EMA共享、S3与后续修复；不重复发布生产。
+
+2026-12-22 台式机成果归档：收齐用户已验收的Singapore HTTPS/RDP桥及启动器/连接说明，补COIN自动报价期间拒绝改价回归和生产验收、LIVE三Ticker/4600资金池专项及受控历史摘要；筛选归档33份12月开发/调查/验收报告及索引，不重放生产操作，不纳入W3回测、W4候选、原始评测/交易转储或未核实的Gateway工具。定向离线回归110+84项通过，PowerShell及Python语法检查通过。

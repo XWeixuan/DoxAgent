@@ -1,0 +1,17 @@
+{
+  "sec": {
+    "v2-message-collector": {
+      "src/doxagent/message_bus_v2/sec_edgar/latest.py": "9f3e438fc255fb6767a7500fd0c5517b6c845aae3697eb6016087695c1e20b94",
+      "src/doxagent/message_bus_v2/sec_edgar/http.py": "057044a3caa0d71223ba2f38166d871ac0e861070ed7b9376fb7053756e7bf03",
+      "src/doxagent/message_bus_v2/sec_edgar/adapter.py": "9b3ad43668bdb0d70f0fae646662779bb2972f04e57e1b28e61c79509da48f21",
+      "src/doxagent/message_bus_v2/sec_edgar/body.py": "9f34c3435c94355ce7625447004fc7a8f91f1351bcaf1c8341b0088b6cf03d99"
+    },
+    "v2-content-enrichment": {
+      "src/doxagent/message_bus_v2/sec_edgar/latest.py": "1cfdb458fd46e66f16780a4b900aaa160b9ea67d2fe41e1c67c23afa32b1614a",
+      "src/doxagent/message_bus_v2/sec_edgar/http.py": "057044a3caa0d71223ba2f38166d871ac0e861070ed7b9376fb7053756e7bf03",
+      "src/doxagent/message_bus_v2/sec_edgar/adapter.py": "9b3ad43668bdb0d70f0fae646662779bb2972f04e57e1b28e61c79509da48f21",
+      "src/doxagent/message_bus_v2/sec_edgar/body.py": "9f34c3435c94355ce7625447004fc7a8f91f1351bcaf1c8341b0088b6cf03d99"
+    }
+  },
+  "gateway": []
+}
