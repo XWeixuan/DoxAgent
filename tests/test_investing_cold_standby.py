@@ -259,3 +259,57 @@ def test_first_rollout_format_migrates_without_losing_active_pair_or_cooldown(po
     state=repo.get_runtime(key)
     assert scope_active_identity_ids(scope,state)==[ids[2],ids[1]]
     assert investing_standby.migrate_legacy_runtime(repo)==0
+
+def lost_cold_challenge(store,scope,identity_id):
+    from doxagent.site_strategy.governance_models import ChallengeTask,OwnedBrowserTarget
+    target=store.save_target(OwnedBrowserTarget(identity_id=identity_id,browser_instance_id='old-'+identity_id,
+        worker_epoch=1,target_id='lost-'+identity_id,state='LIVE'))
+    task=store.handoff_challenge(ChallengeTask(scope_id=scope.scope_id,identity_id=identity_id,site_id='investing',
+        purpose='CRAWLER',operation_id='old',original_url='https://www.investing.com/equities/natera-inc-news',
+        original_target_id=target.target_id,browser_instance_id=target.browser_instance_id,
+        allocation_id=target.allocation_id,reason='challenge_required',recovery_id='old-recovery'))
+    store.save_target(store.get_target(target.allocation_id).model_copy(update={'state':'LOST'}))
+    return store.save_challenge(task.model_copy(update={'state':'TARGET_LOST'}))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('action',['OPEN_LOGIN','REOPEN_LOST_CHALLENGE'])
+async def test_human_cold_maintenance_borrows_existing_slot_without_proving_health(pool,action):
+    from doxagent.site_strategy.maintenance import MaintenanceController
+    from doxagent.site_strategy.governance_models import MaintenanceOperation,OwnedBrowserTarget
+    repo,service,store,scope,ids,live,order=pool
+    task=lost_cold_challenge(store,scope,ids[2])
+    async def opened(*args,**kwargs):
+        assert order==[('stop',ids[1]),('start',ids[2])]
+        assert live=={ids[0],ids[2]}
+        target=store.save_target(OwnedBrowserTarget(identity_id=ids[2],browser_instance_id='new',
+            worker_epoch=1,target_id='human-page',state='LIVE',owner_kind='LOGIN'))
+        return {'login_token':'human','target_id':'human-page','browser_instance_id':'new',
+            'allocation_id':target.allocation_id,'viewer_ready':True}
+    service.open_identity_login=AsyncMock(side_effect=opened)
+    service.runtime.open_login=AsyncMock(side_effect=opened)
+    op=MaintenanceOperation(action=action,idempotency_key=action,scope_id=scope.scope_id,
+        identity_id=ids[2],task_id=task.task_id,deadline_at=utc_now()+timedelta(seconds=40))
+    result=await MaintenanceController(service)._dispatch(op)
+    assert result['stage']=='VIEWER_READY'
+    session=store.get_session(result['session_id'])
+    assert session.state=='OPEN' and session.identity_id==ids[2]
+    assert store.get_scope(scope.scope_id).revision==scope.revision
+    assert repo.get_runtime('scope:'+scope.scope_id).combinations.get(ids[2])is None
+    assert store.current_challenge(ids[2])is not None
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('blocked',['stop_failed','protected','cooldown'])
+async def test_manual_cold_slot_refuses_unsafe_handoff(pool,blocked):
+    from doxagent.site_strategy.maintenance import MaintenanceController
+    repo,service,store,scope,ids,live,order=pool
+    if blocked=='stop_failed':service.runtime.browser_runtimes.stop_identity=AsyncMock(return_value=False)
+    elif blocked=='cooldown':await limited(pool,ids[2],retry=1800)
+    else:
+        for member in ids[:2]:
+            lost_cold_challenge(store,scope,member)
+    with pytest.raises(RuntimeError,match='maintenance_active_slot_unavailable'):
+        await MaintenanceController(service)._prepare_cold_maintenance(scope,ids[2])
+    assert live==set(ids[:2])
+    service.runtime.browser_runtimes.prewarm.assert_not_awaited()
+    assert not service._switching_scopes

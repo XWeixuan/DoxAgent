@@ -39,12 +39,33 @@ def migrate_legacy_runtime(repo):
     return len(rows)
 
 
-def replacement(service, scope):
+def replacement(service, scope, *, maintenance_identity_id=None):
     repo = service.repository
     state = repo.get_runtime('scope:' + scope.scope_id)
     active = scope_active_identity_ids(scope, state)
     store = GovernanceRepository(repo)
     sessions = {s.identity_id for s in store.list_sessions() if s.state == 'OPEN'}
+    if maintenance_identity_id:
+        if maintenance_identity_id not in scope_identity_ids(scope):
+            raise ValueError('maintenance_identity_not_in_scope')
+        if maintenance_identity_id in active:
+            return None
+        member = state.combinations.get(maintenance_identity_id)
+        if member and member.cooldown_until and member.cooldown_until > utc_now():
+            raise RuntimeError('maintenance_identity_still_cooling_down')
+        # Explicit human maintenance may need a challenged cold Profile. Lend
+        # one existing slot, retaining the primary and any owned human scene.
+        for retired in reversed(active):
+            old = repo.get_identity(retired)
+            profile = repo.get_profile(old.profile_id)
+            recovery = store.get_recovery(retired)
+            if (retired in sessions or profile.maintenance_session_id
+                    or profile.operational_state is not ProfileOperationalState.AVAILABLE
+                    or store.current_challenge(retired)
+                    or recovery and recovery.phase != 'RESOLVED'):
+                continue
+            return retired, maintenance_identity_id
+        raise RuntimeError('maintenance_active_slot_unavailable')
     for retired in active:
         health = state.combinations.get(retired)
         if not (health and health.state == 'COOLDOWN'
@@ -92,7 +113,7 @@ def schedule(service, scope):
     return task
 
 
-async def _replace(service, scope):
+async def _replace(service, scope, *, maintenance_identity_id=None):
     key = 'scope:' + scope.scope_id
     lock = service.failover._locks.setdefault(scope.scope_id, asyncio.Lock())
     async with lock:
@@ -107,7 +128,8 @@ async def _replace(service, scope):
                 current = await registry_io(GovernanceRepository(service.repository).get_scope, scope.scope_id)
                 if not investing_cold_pool(current) or not current.enabled or current.revision != scope.revision:
                     return {'reason': 'scope_changed', 'retry_at': time.monotonic() + 30}
-                pair = await registry_io(replacement, service, current)
+                pair = await registry_io(replacement, service, current,
+                                        maintenance_identity_id=maintenance_identity_id)
                 if not pair:
                     break
                 retired, candidate = pair
@@ -124,7 +146,8 @@ async def _replace(service, scope):
                             'operational_revision': reserved}))
                     async with asyncio.timeout(20):
                         stopped = await service.runtime.browser_runtimes.stop_identity(
-                            identity, reason='investing_rate_limit_cold_replacement')
+                            identity, reason=('investing_manual_maintenance_replacement'
+                                if maintenance_identity_id else 'investing_rate_limit_cold_replacement'))
                     if not stopped:
                         return {'reason': 'retirement_unconfirmed', 'retry_at': time.monotonic() + 30}
                     async with service.health._locks[key]:
@@ -145,8 +168,10 @@ async def _replace(service, scope):
                         category='INVESTING_COLD_SWITCH', payload={'scope_id':scope.scope_id,
                             'retired_identity_id':retired, 'replacement_identity_id':candidate,
                             'retired_stopped':True, 'active_identity_ids':active,
-                            'cooldown_until':state.combinations[retired].cooldown_until.isoformat(),
-                            'verification':'next_budgeted_business_request'}))
+                            'cooldown_until':(state.combinations[retired].cooldown_until.isoformat()
+                                if retired in state.combinations and state.combinations[retired].cooldown_until else None),
+                            'verification':('explicit_human_maintenance' if maintenance_identity_id
+                                else 'next_budgeted_business_request')}))
                     # Allocation opens no publisher URL. The first ordinary,
                     # budgeted CRAWLER/BODY request supplies actual proof.
                     new = await registry_io(service.repository.get_identity, candidate)

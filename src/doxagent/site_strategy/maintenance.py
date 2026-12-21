@@ -464,6 +464,7 @@ class MaintenanceController:
                 )
             )
             try:
+                await self._prepare_cold_maintenance(scope, identity_id)
                 result = await self.service.open_identity_login(
                     scope.owner_site_id,
                     identity_id,
@@ -733,6 +734,7 @@ class MaintenanceController:
                     )
                 )
                 try:
+                    await self._prepare_cold_maintenance(task_scope, task.identity_id)
                     result = await self.service.runtime.open_login(
                         profile,
                         egress,
@@ -894,6 +896,20 @@ class MaintenanceController:
             finally:
                 self.service._switching_scopes.discard(key)
         raise ValueError("Unsupported maintenance action")
+
+    async def _prepare_cold_maintenance(self, scope, identity_id):
+        from .governance_models import investing_cold_pool, scope_active_identity_ids
+        from .investing_standby import _replace
+
+        if not investing_cold_pool(scope):
+            return
+        state = self.service.repository.get_runtime('scope:' + scope.scope_id)
+        if identity_id in scope_active_identity_ids(scope, state):
+            return
+        await _replace(self.service, scope, maintenance_identity_id=identity_id)
+        state = self.service.repository.get_runtime('scope:' + scope.scope_id)
+        if identity_id not in scope_active_identity_ids(scope, state):
+            raise RuntimeError('maintenance_active_slot_unavailable')
 
     def cancel(self, operation_id):
         task = self.tasks.get(operation_id)
