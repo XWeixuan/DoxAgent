@@ -4,6 +4,7 @@ Uses the existing failover tasks/lock, runtime CAS, Profile owner and budgets.
 Cooling Profiles stay on disk; a due business request is their recovery probe.
 """
 import asyncio
+from contextlib import AsyncExitStack
 import json
 import logging
 import time
@@ -121,9 +122,10 @@ async def _replace(service, scope, *, maintenance_identity_id=None):
         try:
             # Stop new work using the existing switch gate; let both old slots
             # finish before retiring one. Never kill a live business request.
-            async with asyncio.timeout(35):
-                while service._scope_inflight.get(key, 0):
-                    await asyncio.sleep(.05)
+            if not maintenance_identity_id:
+                async with asyncio.timeout(35):
+                    while service._scope_inflight.get(key, 0):
+                        await asyncio.sleep(.05)
             for _ in range(2):
                 current = await registry_io(GovernanceRepository(service.repository).get_scope, scope.scope_id)
                 if not investing_cold_pool(current) or not current.enabled or current.revision != scope.revision:
@@ -134,58 +136,62 @@ async def _replace(service, scope, *, maintenance_identity_id=None):
                     break
                 retired, candidate = pair
                 identity = await registry_io(service.repository.get_identity, retired)
-                reserved = None
-                try:
-                    async with service.profile_use._condition:
-                        profile = await registry_io(service.repository.get_profile, identity.profile_id)
-                        if profile.maintenance_session_id or service.profile_use._active.get(profile.profile_id, 0):
-                            return {'reason': 'profile_busy', 'retry_at': time.monotonic() + 30}
-                        reserved = profile.operational_revision + 1
-                        await registry_io(service.repository.save_profile, profile.model_copy(update={
-                            'operational_state': ProfileOperationalState.DRAINING_FOR_MAINTENANCE,
-                            'operational_revision': reserved}))
-                    async with asyncio.timeout(20):
-                        stopped = await service.runtime.browser_runtimes.stop_identity(
-                            identity, reason=('investing_manual_maintenance_replacement'
-                                if maintenance_identity_id else 'investing_rate_limit_cold_replacement'))
-                    if not stopped:
-                        return {'reason': 'retirement_unconfirmed', 'retry_at': time.monotonic() + 30}
-                    async with service.health._locks[key]:
-                        state = await registry_io(service.repository.get_runtime, key)
-                        active = scope_active_identity_ids(current, state)
-                        if retired not in active or candidate in active:
-                            return {'reason': 'active_pair_changed', 'retry_at': time.monotonic() + 30}
-                        active = [candidate if i == retired else i for i in active]
-                        anchor = state.combinations.setdefault(current.primary_identity_id, CombinationRuntime())
-                        anchor.capabilities['POOL_ROUTING'] = {'active_identity_ids':active}
-                        if state.active_combination_id == retired:
-                            state.active_combination_id = candidate
-                        prior = state.generation
-                        state.generation += 1
-                        await registry_io(service.repository.save_runtime, state, expected_generation=prior)
-                    await registry_io(service.repository.append_event, AccessEvent(
-                        operation_id=f'cold-switch:{retired}:{state.generation}', site_id='investing',
-                        category='INVESTING_COLD_SWITCH', payload={'scope_id':scope.scope_id,
-                            'retired_identity_id':retired, 'replacement_identity_id':candidate,
-                            'retired_stopped':True, 'active_identity_ids':active,
-                            'cooldown_until':(state.combinations[retired].cooldown_until.isoformat()
-                                if retired in state.combinations and state.combinations[retired].cooldown_until else None),
-                            'verification':('explicit_human_maintenance' if maintenance_identity_id
-                                else 'next_budgeted_business_request')}))
-                    # Allocation opens no publisher URL. The first ordinary,
-                    # budgeted CRAWLER/BODY request supplies actual proof.
-                    new = await registry_io(service.repository.get_identity, candidate)
-                    await service.runtime.browser_runtimes.prewarm(
-                        new, await registry_io(service.repository.get_egress, new.egress_id))
-                finally:
-                    if reserved is not None:
+                async with AsyncExitStack() as controls:
+                    if maintenance_identity_id:
+                        await controls.enter_async_context(service.profile_use.control(
+                            identity.profile_id, retired, deadline=time.monotonic() + 5))
+                    reserved = None
+                    try:
                         async with service.profile_use._condition:
                             profile = await registry_io(service.repository.get_profile, identity.profile_id)
-                            if profile.operational_revision == reserved and not profile.maintenance_session_id:
-                                await registry_io(service.repository.save_profile, profile.model_copy(update={
-                                    'operational_state':ProfileOperationalState.AVAILABLE,
-                                    'operational_revision':reserved + 1}))
-                                service.profile_use._condition.notify_all()
+                            if profile.maintenance_session_id or (not maintenance_identity_id and service.profile_use._active.get(profile.profile_id, 0)):
+                                return {'reason': 'profile_busy', 'retry_at': time.monotonic() + 30}
+                            reserved = profile.operational_revision + 1
+                            await registry_io(service.repository.save_profile, profile.model_copy(update={
+                                'operational_state': ProfileOperationalState.DRAINING_FOR_MAINTENANCE,
+                                'operational_revision': reserved}))
+                        async with asyncio.timeout(20):
+                            stopped = await service.runtime.browser_runtimes.stop_identity(
+                                identity, reason=('investing_manual_maintenance_replacement'
+                                    if maintenance_identity_id else 'investing_rate_limit_cold_replacement'))
+                        if not stopped:
+                            return {'reason': 'retirement_unconfirmed', 'retry_at': time.monotonic() + 30}
+                        async with service.health._locks[key]:
+                            state = await registry_io(service.repository.get_runtime, key)
+                            active = scope_active_identity_ids(current, state)
+                            if retired not in active or candidate in active:
+                                return {'reason': 'active_pair_changed', 'retry_at': time.monotonic() + 30}
+                            active = [candidate if i == retired else i for i in active]
+                            anchor = state.combinations.setdefault(current.primary_identity_id, CombinationRuntime())
+                            anchor.capabilities['POOL_ROUTING'] = {'active_identity_ids':active}
+                            if state.active_combination_id == retired:
+                                state.active_combination_id = candidate
+                            prior = state.generation
+                            state.generation += 1
+                            await registry_io(service.repository.save_runtime, state, expected_generation=prior)
+                        await registry_io(service.repository.append_event, AccessEvent(
+                            operation_id=f'cold-switch:{retired}:{state.generation}', site_id='investing',
+                            category='INVESTING_COLD_SWITCH', payload={'scope_id':scope.scope_id,
+                                'retired_identity_id':retired, 'replacement_identity_id':candidate,
+                                'retired_stopped':True, 'active_identity_ids':active,
+                                'cooldown_until':(state.combinations[retired].cooldown_until.isoformat()
+                                    if retired in state.combinations and state.combinations[retired].cooldown_until else None),
+                                'verification':('explicit_human_maintenance' if maintenance_identity_id
+                                    else 'next_budgeted_business_request')}))
+                        # Allocation opens no publisher URL. The first ordinary,
+                        # budgeted CRAWLER/BODY request supplies actual proof.
+                        new = await registry_io(service.repository.get_identity, candidate)
+                        await service.runtime.browser_runtimes.prewarm(
+                            new, await registry_io(service.repository.get_egress, new.egress_id))
+                    finally:
+                        if reserved is not None:
+                            async with service.profile_use._condition:
+                                profile = await registry_io(service.repository.get_profile, identity.profile_id)
+                                if profile.operational_revision == reserved and not profile.maintenance_session_id:
+                                    await registry_io(service.repository.save_profile, profile.model_copy(update={
+                                        'operational_state':ProfileOperationalState.AVAILABLE,
+                                        'operational_revision':reserved + 1}))
+                                    service.profile_use._condition.notify_all()
             return {'reason': 'completed'}
         except Exception:
             logger.exception('Investing cold replacement deferred; no extra Chrome admitted')

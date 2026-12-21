@@ -9,10 +9,10 @@ if __name__=='__main__':
  assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==SHA
  if 'build'in sys.argv:
   image=subprocess.check_output(['docker','inspect','--format','{{.Image}}','doxagent-v2-v2-site-access-1'],text=True).strip()
-  assert image=='sha256:49ec4e2aea3f9932045a0c6c635bb12935404b4973d43b43aa99753c139cf3b7'
+  assert image=='sha256:296c72b9f956ba3bf38a9ce54324b5ecc2c4d118252d7acf0041528a17fbace4'
   for path in FILES:
    actual=subprocess.check_output(['docker','exec','doxagent-v2-v2-site-access-1','cat','/app/'+path])
-   assert actual==release.git('b46f471410e1d99e55c7bad95eece67acae8f673',path),path
+   assert actual==release.git('0ace2de8f9f6168b58e22734ebf2f11299ae85d0',path),path
  original=release.git
  release.git=lambda c,p:OWNER.read_bytes()if p=='scripts/ops/storage_release.py'else original(c,p)
  release.ROLES=['v2-site-access'];release.FILES_BY_ROLE={'v2-site-access':FILES}

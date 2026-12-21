@@ -313,3 +313,17 @@ async def test_manual_cold_slot_refuses_unsafe_handoff(pool,blocked):
     assert live==set(ids[:2])
     service.runtime.browser_runtimes.prewarm.assert_not_awaited()
     assert not service._switching_scopes
+
+@pytest.mark.asyncio
+async def test_human_slot_waits_only_for_retired_browser_not_scope_backlog(pool):
+    from doxagent.site_strategy.maintenance import MaintenanceController
+    repo,service,_,scope,ids,live,order=pool
+    service._scope_inflight['scope:'+scope.scope_id]=1
+    async with service.profile_use.business(ids[1],browser=True):
+        task=asyncio.create_task(MaintenanceController(service)._prepare_cold_maintenance(scope,ids[2]))
+        await asyncio.sleep(.06)
+        assert not order
+    await asyncio.wait_for(task,1)
+    assert service._scope_inflight['scope:'+scope.scope_id]==1
+    assert order==[('stop',ids[1]),('start',ids[2])]
+    assert live=={ids[0],ids[2]} and not service.profile_use._exclusive
