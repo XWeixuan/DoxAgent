@@ -1,0 +1,29 @@
+{
+  "base_main": "50ddc43d9e57192492f19f281d26506df2e36558",
+  "changes": [
+    "191d46e78",
+    "a02451d36"
+  ],
+  "offline_regressions": [
+    {
+      "file": "targeted-regression.xml",
+      "tests": 110,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "file": "retained-contracts.xml",
+      "tests": 84,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "production_mutations": false,
+  "only_src_change": "src/doxagent/message_bus_v2/source_catalog.json",
+  "surface_implementation_retained": true,
+  "excluded": [
+    "W3 replay and historical experiments",
+    "W4 candidate development",
+    "Control registration and historical role differences"
+  ]
+}

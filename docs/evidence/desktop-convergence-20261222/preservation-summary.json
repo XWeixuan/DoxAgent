@@ -1,0 +1,12 @@
+{
+  "code_commit": "a02451d3641d9b21901c0b84c998a86094e2caa2",
+  "original_head": "a8894f7121dcb76b3e339573fbcd89dad2ef96c0",
+  "tracked_excluded_files": 8,
+  "preserved_eval_deletions": 2233,
+  "untracked_unchanged": 20454,
+  "overlapping_originals_backed_up": 42,
+  "changelog_conflicts_resolved_by_preserving_both_sides": 3,
+  "changelog_original_and_upstream_notes_preserved": true,
+  "stash": "567144bbc045c15da0bbe0e64423b498fc5f290d",
+  "staged_changes": false
+}
