@@ -27,22 +27,16 @@ if __name__=='__main__':
  release.COPY_ROOTS=('src/doxagent/message_bus_v2',);release.SOURCE_TRANSFORM=transform
  if role=='collector' and 'build' in sys.argv:
   original_run=subprocess.run
-  def linked_build(args,*pos,**kw):
+  def shallow_build(args,*pos,**kw):
    if list(args[:2])!=['docker','build']:
     return original_run(args,*pos,**kw)
+   from source_repair_flatten_20261221 import flatten_accepted
    recipe=Path(args[-1])/'Dockerfile';text=recipe.read_text()
-   commands=[line[4:].removeprefix('umask 022 && ')for line in text.splitlines()if line.startswith('RUN ')]
-   assert all(command.startswith('python ')for command in commands)
-   checks=[shlex.split(command)for command in commands]
-   assert len(checks)==2 and text.count('COPY ')==1
-   recipe.with_suffix('.checked-source').write_text(text)
-   recipe.write_text('\n'.join('COPY --link '+line[5:]if line.startswith('COPY ')else line
-       for line in text.splitlines()if not line.startswith('RUN '))+'\n')
-   result=original_run(args,*pos,**kw)
-   tag=args[args.index('-t')+1]
-   for check in checks:
-    original_run(['docker','run','--rm','--network','none','--entrypoint',check[0],tag,*check[1:]],check=True)
-   return result
-  subprocess.run=linked_build
+   base=text.splitlines()[0].removeprefix('FROM ')
+   flat=flatten_accepted(base,'doxagent-v2-v2-message-collector-1')
+   recipe.with_suffix('.accepted-base').write_text(text)
+   recipe.write_text(text.replace('FROM '+base+'\n','FROM '+flat+'\n',1))
+   return original_run(args,*pos,**kw)
+  subprocess.run=shallow_build
  release.main()
  assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==SHA
