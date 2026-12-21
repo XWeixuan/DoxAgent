@@ -1,0 +1,843 @@
+{
+  "deployed": {
+    "at": "2026-12-21T18:28:46.263928+00:00",
+    "commit": "168b9601ea9e925d0f97dec31df8b385ad16baff",
+    "baselines": {
+      "v2-message-collector": "sha256:f9648eb54d4e495484b0c14b5b1ad587eb6d12f6e62a75853cb7c4700de2774a"
+    },
+    "hashes": {
+      "v2-message-collector": {
+        "src/doxagent/message_bus_v2/collection_plane/worker.py": "7a017e7aa15c577e0a02c496cf6af97c76c068c360e2142da896e1a0a7013138",
+        "src/doxagent/message_bus_v2/collection_plane/lean_store.py": "e464b784c49e86664cfa17d7ef8243928abe1b79643bbf7efe943a7d8e65b49f",
+        "src/doxagent/message_bus_v2/press_streams.py": "41cb0db14eabb8665ced2217d7d6159a0b9a8a3b6d5f70d932ba20732369f7fb",
+        "src/doxagent/message_bus_v2/x_official.py": "731382bf20811da6ac202e7cfd424ac5d09648e73ef77185bff1501d12c3e87f",
+        "src/doxagent/message_bus_v2/storage_lane.py": "0599e1413c5e9594c0a387c2d399b1d4115f23a72dbc1daf087e9e9dd0fa24b9"
+      }
+    },
+    "collector": {
+      "id": "a53809e99a12c8ea42436cff2e1adc98fdf4e6ba7cfa172e1a8044f01cb8fc54",
+      "image": "sha256:d375280a6c88884564a9b80d10b5ccf1ca573e6aa877c37b93442c5d08e8aed0",
+      "started_at": "2026-12-21T18:28:17.54064271Z",
+      "health": "healthy",
+      "restart_count": 0,
+      "oom_killed": false,
+      "memory_limit": 4294967296,
+      "acceptance_until": "2026-12-21T18:51:11.657407+00:00"
+    },
+    "owner_sha256": "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb"
+  },
+  "unmodified_modules": {
+    "original": {
+      "corporate_ir/catalog.py": "3544c93f214b4af810e29899d4c68190c8f7bfa3b1e2cf0478d6dd40f4b46404",
+      "ibkr_news.py": "c10f87e2ab279c782def5603a2dbfac0898bd7351585d23e5a90bb735c1195d0",
+      "schema.py": "63559561a09751ecb4fcfc5d17b759af12ed6b96d07a6f0b0a9e625404b23c94",
+      "collection_plane/config.py": "2e93a3cffefd96f1dcf18cc1c6b20b381f8fd725e17f6de6430bca145dd9797d",
+      "sec_edgar/http.py": "83bebea8caefef8f552ff8f1cde1e65d1a1f2ca0a6a18911490114b517a45d8a",
+      "adapters.py": "edb2f8914f9d46aec9bb349b6ab55418bb6c14133fa71896e7b5d002a4341b30",
+      "cli.py": "62d100bda9f922a639e1f345ec1d67e2a71971a15b021f7c74ac132b2ef99366",
+      "body_results.py": "b9376fb46ca0759ee5a5d173633204f6ca07e181b75cc39fe3eb5e412bdd4486"
+    },
+    "final": {
+      "corporate_ir/catalog.py": "3544c93f214b4af810e29899d4c68190c8f7bfa3b1e2cf0478d6dd40f4b46404",
+      "ibkr_news.py": "c10f87e2ab279c782def5603a2dbfac0898bd7351585d23e5a90bb735c1195d0",
+      "schema.py": "63559561a09751ecb4fcfc5d17b759af12ed6b96d07a6f0b0a9e625404b23c94",
+      "collection_plane/config.py": "2e93a3cffefd96f1dcf18cc1c6b20b381f8fd725e17f6de6430bca145dd9797d",
+      "sec_edgar/http.py": "83bebea8caefef8f552ff8f1cde1e65d1a1f2ca0a6a18911490114b517a45d8a",
+      "adapters.py": "edb2f8914f9d46aec9bb349b6ab55418bb6c14133fa71896e7b5d002a4341b30",
+      "cli.py": "62d100bda9f922a639e1f345ec1d67e2a71971a15b021f7c74ac132b2ef99366",
+      "body_results.py": "b9376fb46ca0759ee5a5d173633204f6ca07e181b75cc39fe3eb5e412bdd4486"
+    }
+  },
+  "other_roles_preserved_since_first_release_observation": {
+    "/doxagent-v2-v2-message-bus-1": true,
+    "/doxagent-v2-v2-content-enrichment-1": true,
+    "/doxagent-v2-v2-scheduler-1": true,
+    "/doxagent-v2-v2-executor-1": true,
+    "/doxagent-v2-codex-worker-1": true,
+    "/doxagent-v2-v2-api-1": true,
+    "/doxagent-v2-v2-projector-1": true,
+    "/doxagent-v2-v2-site-access-1": true
+  },
+  "snapshots": {
+    "early": {
+      "at": "2026-12-21T18:06:35.306817+00:00",
+      "roles": [
+        {
+          "name": "/doxagent-v2-v2-message-collector-1",
+          "id": "26f390cd7e7f1af8497e05bea9e1e0baf3159808aa917c46d2d577cc00152a65",
+          "image": "sha256:12bc2da3eaf8507852d81650d839330150c668dac88d761a2e6e78cd055f2ebc",
+          "started_at": "2026-12-21T18:03:50.172286276Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-message-bus-1",
+          "id": "b7ae37dd82d5cabe3c5ecf861dbd64cd45d9c40970d657c3d934725ebcc388ad",
+          "image": "sha256:e0842db0abcdb069b2e044da893d49fcb30654b997df6069b351b74ba1d0298b",
+          "started_at": "2026-12-20T19:09:21.599214168Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-content-enrichment-1",
+          "id": "3abadddc6b3078b09b43f2bae6364d5a4de93acbe551bbf6720668e0bce24c77",
+          "image": "sha256:7a91e24177548d7e11a95ca058f485fb715c17a6f4a1f9e08855eb5cebb968ae",
+          "started_at": "2026-12-21T11:29:00.152586475Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-scheduler-1",
+          "id": "7ac372a2c0d25c2b2f9a278fccb60bb0cc7225b8e9537a0a541ff13666908a09",
+          "image": "sha256:8b9ad24f5ca6b15454f5ed64d9b325659eab0d4d6c840205077f572875f745b6",
+          "started_at": "2026-12-21T17:49:29.246528433Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-executor-1",
+          "id": "0e351fc48b6f2f5ecb2414dd34d7692927ddc9e567577341728242671e669b52",
+          "image": "sha256:20cdee5625c3bf84f0ef1584da5c51086a93411f11dcea6145e003031dae71f6",
+          "started_at": "2026-12-18T12:17:30.357180743Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-codex-worker-1",
+          "id": "e264ebc99cb3e6954747aadb5853dd2416e4b370a80e9b6f8c6b6234f4d6b960",
+          "image": "sha256:c716e003fd0430052031d904bd7ede70dbc99bfc49a5406544d044394db73315",
+          "started_at": "2026-12-16T17:44:52.697922513Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-api-1",
+          "id": "c03f76e81bda0a7b6d2b0b9c21989658b3b2c2844981e88c4c84db072b3129b0",
+          "image": "sha256:7e1d7407fdb10b474c9ee3a8372e4494b2478285e116f31bd5375a50d9d4c319",
+          "started_at": "2026-12-20T19:07:35.58767136Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-projector-1",
+          "id": "33662d9bd26f4d0a8abcfb3bb9250e60b0fd79a240c645f070b95219dfaab61d",
+          "image": "sha256:68fbb34302f0d6447d192052de28b095d630cc3e43d19033f3f5ef612d59ddaf",
+          "started_at": "2026-12-15T11:23:18.411048207Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-site-access-1",
+          "id": "013b5574836383150bbcb8e1ff20a7f7dadc017229fa6c81a8d0910d0f642844",
+          "image": "sha256:722986a7e07c22c648b03e82ea9ea39d65fc9de5d7b508fcf80421b15963fb7f",
+          "started_at": "2026-12-21T12:29:27.670260283Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        }
+      ],
+      "stats": [
+        {
+          "BlockIO": "71.5MB / 3.92MB",
+          "CPUPerc": "99.86%",
+          "Container": "doxagent-v2-v2-message-collector-1",
+          "ID": "26f390cd7e7f",
+          "MemPerc": "24.50%",
+          "MemUsage": "1004MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-collector-1",
+          "NetIO": "228MB / 10.3MB",
+          "PIDs": "65"
+        },
+        {
+          "BlockIO": "1.07GB / 4.79GB",
+          "CPUPerc": "18.59%",
+          "Container": "doxagent-v2-v2-message-bus-1",
+          "ID": "b7ae37dd82d5",
+          "MemPerc": "6.76%",
+          "MemUsage": "277.1MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-bus-1",
+          "NetIO": "3.24MB / 4.33MB",
+          "PIDs": "43"
+        },
+        {
+          "BlockIO": "511MB / 57.9MB",
+          "CPUPerc": "4.43%",
+          "Container": "doxagent-v2-v2-content-enrichment-1",
+          "ID": "3abadddc6b30",
+          "MemPerc": "14.67%",
+          "MemUsage": "601.1MiB / 4GiB",
+          "Name": "doxagent-v2-v2-content-enrichment-1",
+          "NetIO": "518MB / 11.9MB",
+          "PIDs": "44"
+        }
+      ]
+    },
+    "release-final-start": {
+      "at": "2026-12-21T18:29:40.089888+00:00",
+      "roles": [
+        {
+          "name": "/doxagent-v2-v2-message-collector-1",
+          "id": "a53809e99a12c8ea42436cff2e1adc98fdf4e6ba7cfa172e1a8044f01cb8fc54",
+          "image": "sha256:d375280a6c88884564a9b80d10b5ccf1ca573e6aa877c37b93442c5d08e8aed0",
+          "started_at": "2026-12-21T18:28:17.54064271Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-message-bus-1",
+          "id": "b7ae37dd82d5cabe3c5ecf861dbd64cd45d9c40970d657c3d934725ebcc388ad",
+          "image": "sha256:e0842db0abcdb069b2e044da893d49fcb30654b997df6069b351b74ba1d0298b",
+          "started_at": "2026-12-20T19:09:21.599214168Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-content-enrichment-1",
+          "id": "3abadddc6b3078b09b43f2bae6364d5a4de93acbe551bbf6720668e0bce24c77",
+          "image": "sha256:7a91e24177548d7e11a95ca058f485fb715c17a6f4a1f9e08855eb5cebb968ae",
+          "started_at": "2026-12-21T11:29:00.152586475Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-scheduler-1",
+          "id": "7ac372a2c0d25c2b2f9a278fccb60bb0cc7225b8e9537a0a541ff13666908a09",
+          "image": "sha256:8b9ad24f5ca6b15454f5ed64d9b325659eab0d4d6c840205077f572875f745b6",
+          "started_at": "2026-12-21T17:49:29.246528433Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-executor-1",
+          "id": "0e351fc48b6f2f5ecb2414dd34d7692927ddc9e567577341728242671e669b52",
+          "image": "sha256:20cdee5625c3bf84f0ef1584da5c51086a93411f11dcea6145e003031dae71f6",
+          "started_at": "2026-12-18T12:17:30.357180743Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-codex-worker-1",
+          "id": "e264ebc99cb3e6954747aadb5853dd2416e4b370a80e9b6f8c6b6234f4d6b960",
+          "image": "sha256:c716e003fd0430052031d904bd7ede70dbc99bfc49a5406544d044394db73315",
+          "started_at": "2026-12-16T17:44:52.697922513Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-api-1",
+          "id": "c03f76e81bda0a7b6d2b0b9c21989658b3b2c2844981e88c4c84db072b3129b0",
+          "image": "sha256:7e1d7407fdb10b474c9ee3a8372e4494b2478285e116f31bd5375a50d9d4c319",
+          "started_at": "2026-12-20T19:07:35.58767136Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-projector-1",
+          "id": "33662d9bd26f4d0a8abcfb3bb9250e60b0fd79a240c645f070b95219dfaab61d",
+          "image": "sha256:68fbb34302f0d6447d192052de28b095d630cc3e43d19033f3f5ef612d59ddaf",
+          "started_at": "2026-12-15T11:23:18.411048207Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-site-access-1",
+          "id": "013b5574836383150bbcb8e1ff20a7f7dadc017229fa6c81a8d0910d0f642844",
+          "image": "sha256:722986a7e07c22c648b03e82ea9ea39d65fc9de5d7b508fcf80421b15963fb7f",
+          "started_at": "2026-12-21T12:29:27.670260283Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        }
+      ],
+      "stats": [
+        {
+          "BlockIO": "410kB / 8.96MB",
+          "CPUPerc": "81.48%",
+          "Container": "doxagent-v2-v2-message-collector-1",
+          "ID": "a53809e99a12",
+          "MemPerc": "20.78%",
+          "MemUsage": "851.2MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-collector-1",
+          "NetIO": "102MB / 5.87MB",
+          "PIDs": "55"
+        },
+        {
+          "BlockIO": "1.08GB / 6.07GB",
+          "CPUPerc": "10.23%",
+          "Container": "doxagent-v2-v2-message-bus-1",
+          "ID": "b7ae37dd82d5",
+          "MemPerc": "6.80%",
+          "MemUsage": "278.5MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-bus-1",
+          "NetIO": "3.35MB / 4.55MB",
+          "PIDs": "43"
+        },
+        {
+          "BlockIO": "513MB / 58.8MB",
+          "CPUPerc": "0.49%",
+          "Container": "doxagent-v2-v2-content-enrichment-1",
+          "ID": "3abadddc6b30",
+          "MemPerc": "14.78%",
+          "MemUsage": "605.4MiB / 4GiB",
+          "Name": "doxagent-v2-v2-content-enrichment-1",
+          "NetIO": "529MB / 12.3MB",
+          "PIDs": "44"
+        }
+      ]
+    },
+    "release-final-mid": {
+      "at": "2026-12-21T18:37:06.987024+00:00",
+      "roles": [
+        {
+          "name": "/doxagent-v2-v2-message-collector-1",
+          "id": "a53809e99a12c8ea42436cff2e1adc98fdf4e6ba7cfa172e1a8044f01cb8fc54",
+          "image": "sha256:d375280a6c88884564a9b80d10b5ccf1ca573e6aa877c37b93442c5d08e8aed0",
+          "started_at": "2026-12-21T18:28:17.54064271Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-message-bus-1",
+          "id": "b7ae37dd82d5cabe3c5ecf861dbd64cd45d9c40970d657c3d934725ebcc388ad",
+          "image": "sha256:e0842db0abcdb069b2e044da893d49fcb30654b997df6069b351b74ba1d0298b",
+          "started_at": "2026-12-20T19:09:21.599214168Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-content-enrichment-1",
+          "id": "3abadddc6b3078b09b43f2bae6364d5a4de93acbe551bbf6720668e0bce24c77",
+          "image": "sha256:7a91e24177548d7e11a95ca058f485fb715c17a6f4a1f9e08855eb5cebb968ae",
+          "started_at": "2026-12-21T11:29:00.152586475Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-scheduler-1",
+          "id": "7ac372a2c0d25c2b2f9a278fccb60bb0cc7225b8e9537a0a541ff13666908a09",
+          "image": "sha256:8b9ad24f5ca6b15454f5ed64d9b325659eab0d4d6c840205077f572875f745b6",
+          "started_at": "2026-12-21T17:49:29.246528433Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-executor-1",
+          "id": "0e351fc48b6f2f5ecb2414dd34d7692927ddc9e567577341728242671e669b52",
+          "image": "sha256:20cdee5625c3bf84f0ef1584da5c51086a93411f11dcea6145e003031dae71f6",
+          "started_at": "2026-12-18T12:17:30.357180743Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-codex-worker-1",
+          "id": "e264ebc99cb3e6954747aadb5853dd2416e4b370a80e9b6f8c6b6234f4d6b960",
+          "image": "sha256:c716e003fd0430052031d904bd7ede70dbc99bfc49a5406544d044394db73315",
+          "started_at": "2026-12-16T17:44:52.697922513Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-api-1",
+          "id": "c03f76e81bda0a7b6d2b0b9c21989658b3b2c2844981e88c4c84db072b3129b0",
+          "image": "sha256:7e1d7407fdb10b474c9ee3a8372e4494b2478285e116f31bd5375a50d9d4c319",
+          "started_at": "2026-12-20T19:07:35.58767136Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-projector-1",
+          "id": "33662d9bd26f4d0a8abcfb3bb9250e60b0fd79a240c645f070b95219dfaab61d",
+          "image": "sha256:68fbb34302f0d6447d192052de28b095d630cc3e43d19033f3f5ef612d59ddaf",
+          "started_at": "2026-12-15T11:23:18.411048207Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-site-access-1",
+          "id": "013b5574836383150bbcb8e1ff20a7f7dadc017229fa6c81a8d0910d0f642844",
+          "image": "sha256:722986a7e07c22c648b03e82ea9ea39d65fc9de5d7b508fcf80421b15963fb7f",
+          "started_at": "2026-12-21T12:29:27.670260283Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        }
+      ],
+      "stats": [
+        {
+          "BlockIO": "414kB / 24.1MB",
+          "CPUPerc": "109.95%",
+          "Container": "doxagent-v2-v2-message-collector-1",
+          "ID": "a53809e99a12",
+          "MemPerc": "22.72%",
+          "MemUsage": "930.7MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-collector-1",
+          "NetIO": "709MB / 32.2MB",
+          "PIDs": "55"
+        },
+        {
+          "BlockIO": "1.09GB / 6.49GB",
+          "CPUPerc": "11.04%",
+          "Container": "doxagent-v2-v2-message-bus-1",
+          "ID": "b7ae37dd82d5",
+          "MemPerc": "6.81%",
+          "MemUsage": "278.8MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-bus-1",
+          "NetIO": "3.38MB / 4.61MB",
+          "PIDs": "43"
+        },
+        {
+          "BlockIO": "514MB / 59.1MB",
+          "CPUPerc": "1.40%",
+          "Container": "doxagent-v2-v2-content-enrichment-1",
+          "ID": "3abadddc6b30",
+          "MemPerc": "14.79%",
+          "MemUsage": "605.9MiB / 4GiB",
+          "Name": "doxagent-v2-v2-content-enrichment-1",
+          "NetIO": "537MB / 12.5MB",
+          "PIDs": "44"
+        }
+      ]
+    },
+    "release-final-late": {
+      "at": "2026-12-21T18:43:46.864182+00:00",
+      "roles": [
+        {
+          "name": "/doxagent-v2-v2-message-collector-1",
+          "id": "a53809e99a12c8ea42436cff2e1adc98fdf4e6ba7cfa172e1a8044f01cb8fc54",
+          "image": "sha256:d375280a6c88884564a9b80d10b5ccf1ca573e6aa877c37b93442c5d08e8aed0",
+          "started_at": "2026-12-21T18:28:17.54064271Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-message-bus-1",
+          "id": "b7ae37dd82d5cabe3c5ecf861dbd64cd45d9c40970d657c3d934725ebcc388ad",
+          "image": "sha256:e0842db0abcdb069b2e044da893d49fcb30654b997df6069b351b74ba1d0298b",
+          "started_at": "2026-12-20T19:09:21.599214168Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-content-enrichment-1",
+          "id": "3abadddc6b3078b09b43f2bae6364d5a4de93acbe551bbf6720668e0bce24c77",
+          "image": "sha256:7a91e24177548d7e11a95ca058f485fb715c17a6f4a1f9e08855eb5cebb968ae",
+          "started_at": "2026-12-21T11:29:00.152586475Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-scheduler-1",
+          "id": "7ac372a2c0d25c2b2f9a278fccb60bb0cc7225b8e9537a0a541ff13666908a09",
+          "image": "sha256:8b9ad24f5ca6b15454f5ed64d9b325659eab0d4d6c840205077f572875f745b6",
+          "started_at": "2026-12-21T17:49:29.246528433Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-executor-1",
+          "id": "0e351fc48b6f2f5ecb2414dd34d7692927ddc9e567577341728242671e669b52",
+          "image": "sha256:20cdee5625c3bf84f0ef1584da5c51086a93411f11dcea6145e003031dae71f6",
+          "started_at": "2026-12-18T12:17:30.357180743Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-codex-worker-1",
+          "id": "e264ebc99cb3e6954747aadb5853dd2416e4b370a80e9b6f8c6b6234f4d6b960",
+          "image": "sha256:c716e003fd0430052031d904bd7ede70dbc99bfc49a5406544d044394db73315",
+          "started_at": "2026-12-16T17:44:52.697922513Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-api-1",
+          "id": "c03f76e81bda0a7b6d2b0b9c21989658b3b2c2844981e88c4c84db072b3129b0",
+          "image": "sha256:7e1d7407fdb10b474c9ee3a8372e4494b2478285e116f31bd5375a50d9d4c319",
+          "started_at": "2026-12-20T19:07:35.58767136Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-projector-1",
+          "id": "33662d9bd26f4d0a8abcfb3bb9250e60b0fd79a240c645f070b95219dfaab61d",
+          "image": "sha256:68fbb34302f0d6447d192052de28b095d630cc3e43d19033f3f5ef612d59ddaf",
+          "started_at": "2026-12-15T11:23:18.411048207Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-site-access-1",
+          "id": "013b5574836383150bbcb8e1ff20a7f7dadc017229fa6c81a8d0910d0f642844",
+          "image": "sha256:722986a7e07c22c648b03e82ea9ea39d65fc9de5d7b508fcf80421b15963fb7f",
+          "started_at": "2026-12-21T12:29:27.670260283Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        }
+      ],
+      "stats": [
+        {
+          "BlockIO": "414kB / 36.2MB",
+          "CPUPerc": "83.99%",
+          "Container": "doxagent-v2-v2-message-collector-1",
+          "ID": "a53809e99a12",
+          "MemPerc": "23.13%",
+          "MemUsage": "947.4MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-collector-1",
+          "NetIO": "1.25GB / 55.7MB",
+          "PIDs": "55"
+        },
+        {
+          "BlockIO": "1.09GB / 6.85GB",
+          "CPUPerc": "3.37%",
+          "Container": "doxagent-v2-v2-message-bus-1",
+          "ID": "b7ae37dd82d5",
+          "MemPerc": "6.82%",
+          "MemUsage": "279.3MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-bus-1",
+          "NetIO": "3.39MB / 4.62MB",
+          "PIDs": "43"
+        },
+        {
+          "BlockIO": "515MB / 59.6MB",
+          "CPUPerc": "5.13%",
+          "Container": "doxagent-v2-v2-content-enrichment-1",
+          "ID": "3abadddc6b30",
+          "MemPerc": "14.96%",
+          "MemUsage": "612.7MiB / 4GiB",
+          "Name": "doxagent-v2-v2-content-enrichment-1",
+          "NetIO": "541MB / 12.6MB",
+          "PIDs": "44"
+        }
+      ]
+    },
+    "release-final-end": {
+      "at": "2026-12-21T18:49:19.411935+00:00",
+      "roles": [
+        {
+          "name": "/doxagent-v2-v2-message-collector-1",
+          "id": "a53809e99a12c8ea42436cff2e1adc98fdf4e6ba7cfa172e1a8044f01cb8fc54",
+          "image": "sha256:d375280a6c88884564a9b80d10b5ccf1ca573e6aa877c37b93442c5d08e8aed0",
+          "started_at": "2026-12-21T18:28:17.54064271Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-message-bus-1",
+          "id": "b7ae37dd82d5cabe3c5ecf861dbd64cd45d9c40970d657c3d934725ebcc388ad",
+          "image": "sha256:e0842db0abcdb069b2e044da893d49fcb30654b997df6069b351b74ba1d0298b",
+          "started_at": "2026-12-20T19:09:21.599214168Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-content-enrichment-1",
+          "id": "3abadddc6b3078b09b43f2bae6364d5a4de93acbe551bbf6720668e0bce24c77",
+          "image": "sha256:7a91e24177548d7e11a95ca058f485fb715c17a6f4a1f9e08855eb5cebb968ae",
+          "started_at": "2026-12-21T11:29:00.152586475Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-scheduler-1",
+          "id": "7ac372a2c0d25c2b2f9a278fccb60bb0cc7225b8e9537a0a541ff13666908a09",
+          "image": "sha256:8b9ad24f5ca6b15454f5ed64d9b325659eab0d4d6c840205077f572875f745b6",
+          "started_at": "2026-12-21T17:49:29.246528433Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-executor-1",
+          "id": "0e351fc48b6f2f5ecb2414dd34d7692927ddc9e567577341728242671e669b52",
+          "image": "sha256:20cdee5625c3bf84f0ef1584da5c51086a93411f11dcea6145e003031dae71f6",
+          "started_at": "2026-12-18T12:17:30.357180743Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-codex-worker-1",
+          "id": "e264ebc99cb3e6954747aadb5853dd2416e4b370a80e9b6f8c6b6234f4d6b960",
+          "image": "sha256:c716e003fd0430052031d904bd7ede70dbc99bfc49a5406544d044394db73315",
+          "started_at": "2026-12-16T17:44:52.697922513Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-api-1",
+          "id": "c03f76e81bda0a7b6d2b0b9c21989658b3b2c2844981e88c4c84db072b3129b0",
+          "image": "sha256:7e1d7407fdb10b474c9ee3a8372e4494b2478285e116f31bd5375a50d9d4c319",
+          "started_at": "2026-12-20T19:07:35.58767136Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-projector-1",
+          "id": "33662d9bd26f4d0a8abcfb3bb9250e60b0fd79a240c645f070b95219dfaab61d",
+          "image": "sha256:68fbb34302f0d6447d192052de28b095d630cc3e43d19033f3f5ef612d59ddaf",
+          "started_at": "2026-12-15T11:23:18.411048207Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-site-access-1",
+          "id": "013b5574836383150bbcb8e1ff20a7f7dadc017229fa6c81a8d0910d0f642844",
+          "image": "sha256:722986a7e07c22c648b03e82ea9ea39d65fc9de5d7b508fcf80421b15963fb7f",
+          "started_at": "2026-12-21T12:29:27.670260283Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        }
+      ],
+      "stats": [
+        {
+          "BlockIO": "414kB / 44.2MB",
+          "CPUPerc": "105.36%",
+          "Container": "doxagent-v2-v2-message-collector-1",
+          "ID": "a53809e99a12",
+          "MemPerc": "23.35%",
+          "MemUsage": "956.5MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-collector-1",
+          "NetIO": "1.7GB / 75.3MB",
+          "PIDs": "55"
+        },
+        {
+          "BlockIO": "1.09GB / 7.14GB",
+          "CPUPerc": "14.86%",
+          "Container": "doxagent-v2-v2-message-bus-1",
+          "ID": "b7ae37dd82d5",
+          "MemPerc": "6.81%",
+          "MemUsage": "279.1MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-bus-1",
+          "NetIO": "3.4MB / 4.63MB",
+          "PIDs": "43"
+        },
+        {
+          "BlockIO": "515MB / 59.6MB",
+          "CPUPerc": "0.71%",
+          "Container": "doxagent-v2-v2-content-enrichment-1",
+          "ID": "3abadddc6b30",
+          "MemPerc": "14.96%",
+          "MemUsage": "612.9MiB / 4GiB",
+          "Name": "doxagent-v2-v2-content-enrichment-1",
+          "NetIO": "541MB / 12.6MB",
+          "PIDs": "44"
+        }
+      ]
+    },
+    "release-final-expired": {
+      "at": "2026-12-21T18:53:48.757227+00:00",
+      "roles": [
+        {
+          "name": "/doxagent-v2-v2-message-collector-1",
+          "id": "a53809e99a12c8ea42436cff2e1adc98fdf4e6ba7cfa172e1a8044f01cb8fc54",
+          "image": "sha256:d375280a6c88884564a9b80d10b5ccf1ca573e6aa877c37b93442c5d08e8aed0",
+          "started_at": "2026-12-21T18:28:17.54064271Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-message-bus-1",
+          "id": "b7ae37dd82d5cabe3c5ecf861dbd64cd45d9c40970d657c3d934725ebcc388ad",
+          "image": "sha256:e0842db0abcdb069b2e044da893d49fcb30654b997df6069b351b74ba1d0298b",
+          "started_at": "2026-12-20T19:09:21.599214168Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-content-enrichment-1",
+          "id": "3abadddc6b3078b09b43f2bae6364d5a4de93acbe551bbf6720668e0bce24c77",
+          "image": "sha256:7a91e24177548d7e11a95ca058f485fb715c17a6f4a1f9e08855eb5cebb968ae",
+          "started_at": "2026-12-21T11:29:00.152586475Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-scheduler-1",
+          "id": "7ac372a2c0d25c2b2f9a278fccb60bb0cc7225b8e9537a0a541ff13666908a09",
+          "image": "sha256:8b9ad24f5ca6b15454f5ed64d9b325659eab0d4d6c840205077f572875f745b6",
+          "started_at": "2026-12-21T17:49:29.246528433Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-executor-1",
+          "id": "0e351fc48b6f2f5ecb2414dd34d7692927ddc9e567577341728242671e669b52",
+          "image": "sha256:20cdee5625c3bf84f0ef1584da5c51086a93411f11dcea6145e003031dae71f6",
+          "started_at": "2026-12-18T12:17:30.357180743Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-codex-worker-1",
+          "id": "e264ebc99cb3e6954747aadb5853dd2416e4b370a80e9b6f8c6b6234f4d6b960",
+          "image": "sha256:c716e003fd0430052031d904bd7ede70dbc99bfc49a5406544d044394db73315",
+          "started_at": "2026-12-16T17:44:52.697922513Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-api-1",
+          "id": "c03f76e81bda0a7b6d2b0b9c21989658b3b2c2844981e88c4c84db072b3129b0",
+          "image": "sha256:7e1d7407fdb10b474c9ee3a8372e4494b2478285e116f31bd5375a50d9d4c319",
+          "started_at": "2026-12-20T19:07:35.58767136Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-projector-1",
+          "id": "33662d9bd26f4d0a8abcfb3bb9250e60b0fd79a240c645f070b95219dfaab61d",
+          "image": "sha256:68fbb34302f0d6447d192052de28b095d630cc3e43d19033f3f5ef612d59ddaf",
+          "started_at": "2026-12-15T11:23:18.411048207Z",
+          "health": null,
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        },
+        {
+          "name": "/doxagent-v2-v2-site-access-1",
+          "id": "013b5574836383150bbcb8e1ff20a7f7dadc017229fa6c81a8d0910d0f642844",
+          "image": "sha256:722986a7e07c22c648b03e82ea9ea39d65fc9de5d7b508fcf80421b15963fb7f",
+          "started_at": "2026-12-21T12:29:27.670260283Z",
+          "health": "healthy",
+          "status": "running",
+          "restart_count": 0,
+          "oom": false
+        }
+      ],
+      "stats": [
+        {
+          "BlockIO": "426kB / 52.4MB",
+          "CPUPerc": "61.32%",
+          "Container": "doxagent-v2-v2-message-collector-1",
+          "ID": "a53809e99a12",
+          "MemPerc": "23.40%",
+          "MemUsage": "958.4MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-collector-1",
+          "NetIO": "2.07GB / 91.2MB",
+          "PIDs": "55"
+        },
+        {
+          "BlockIO": "1.09GB / 7.38GB",
+          "CPUPerc": "10.64%",
+          "Container": "doxagent-v2-v2-message-bus-1",
+          "ID": "b7ae37dd82d5",
+          "MemPerc": "6.82%",
+          "MemUsage": "279.5MiB / 4GiB",
+          "Name": "doxagent-v2-v2-message-bus-1",
+          "NetIO": "3.41MB / 4.66MB",
+          "PIDs": "43"
+        },
+        {
+          "BlockIO": "516MB / 59.9MB",
+          "CPUPerc": "33.16%",
+          "Container": "doxagent-v2-v2-content-enrichment-1",
+          "ID": "3abadddc6b30",
+          "MemPerc": "14.97%",
+          "MemUsage": "613.1MiB / 4GiB",
+          "Name": "doxagent-v2-v2-content-enrichment-1",
+          "NetIO": "542MB / 12.7MB",
+          "PIDs": "44"
+        }
+      ]
+    }
+  }
+}

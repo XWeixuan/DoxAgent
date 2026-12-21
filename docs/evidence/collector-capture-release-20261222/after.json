@@ -1,0 +1,956 @@
+{
+  "at": "2026-12-21T18:49:17.376933+00:00",
+  "since": "2026-12-21T18:28:46.263928+00:00",
+  "until": "2026-12-21T18:48:46.263928+00:00",
+  "queries": [
+    {
+      "source": "corporate_ir_press_releases",
+      "seconds": 0.008909604977816343,
+      "n": 0,
+      "limited": false
+    },
+    {
+      "source": "sec_edgar",
+      "seconds": 4.621699918061495e-05,
+      "n": 0,
+      "limited": false
+    },
+    {
+      "source": "sec_latest_filings",
+      "seconds": 3.915408160537481e-05,
+      "n": 0,
+      "limited": false
+    },
+    {
+      "source": "ibkr_news",
+      "seconds": 4.3001025915145874e-05,
+      "n": 0,
+      "limited": false
+    },
+    {
+      "source": "ibkr_broadtape_press",
+      "seconds": 0.00012157903984189034,
+      "n": 16,
+      "limited": false
+    },
+    {
+      "source": "synoptic_prnewswire",
+      "seconds": 0.00011191098019480705,
+      "n": 7,
+      "limited": false
+    },
+    {
+      "source": "globenewswire_massive",
+      "seconds": 0.00012787093874067068,
+      "n": 7,
+      "limited": false
+    },
+    {
+      "source": "prnewswire_massive",
+      "seconds": 0.00010137096978724003,
+      "n": 3,
+      "limited": false
+    }
+  ],
+  "articles": [
+    {
+      "article_key": "c7a9a30a5ebd31fdb1d4eb2e68c73d50f0e36a1ef30e81b9795ad968bb49b5f3",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:48:27.920213+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "SHORT_FULL",
+      "first_task_at": "2026-12-21T18:48:29.151679+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:48:29.215930+00:00",
+      "initial_outcome": "SHORT_FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:48:28.993470+00:00",
+        "capture_id": "capture_0fed2ec726c34a549836f2bce96bb3f3",
+        "listing_received_at": "2026-12-21T18:48:27.920213+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:48:27.920213+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:48:28.492441+00:00",
+        "result_at": "2026-12-21T18:48:28.938844+00:00",
+        "sdk_send_wait_ms": 100
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "51006e63aa6081e8bbb8e09ef0793c15c9bd51c1b833152e6bdaae67b023bc3c",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:48:27.655977+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "SHORT_FULL",
+      "first_task_at": "2026-12-21T18:48:29.073644+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:48:29.174940+00:00",
+      "initial_outcome": "SHORT_FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:48:28.921158+00:00",
+        "capture_id": "capture_9ec2d4cd9eb54dc5afe76db7dbe4f27b",
+        "listing_received_at": "2026-12-21T18:48:27.655977+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:48:27.655977+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:48:28.387158+00:00",
+        "result_at": "2026-12-21T18:48:28.722730+00:00",
+        "sdk_send_wait_ms": 0
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "b37dd5ac24512b07c12f03e07beff7d421551a7d9a4e9331663a37886d060ac5",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:42:06.328023+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:42:07.155661+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:42:07.232102+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:42:07.073425+00:00",
+        "capture_id": "capture_39b0509502ed4fa08b73aae9d9ac0376",
+        "listing_received_at": "2026-12-21T18:42:06.328023+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:42:06.328023+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:42:06.610496+00:00",
+        "result_at": "2026-12-21T18:42:07.064047+00:00",
+        "sdk_send_wait_ms": 100
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "33a9e7a692f2bbbf57ee52239e2ced8a01a40e07f938ba31f782727114064f6e",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:42:06.327963+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:42:07.064812+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:42:07.182522+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:42:06.789669+00:00",
+        "capture_id": "capture_881755efee8744a2b0ab38c691f1e493",
+        "listing_received_at": "2026-12-21T18:42:06.327963+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:42:06.327963+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:42:06.503748+00:00",
+        "result_at": "2026-12-21T18:42:06.783307+00:00",
+        "sdk_send_wait_ms": 0
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "a063636ca6f167c49bdf0466008c9846f29df7ac12654956af4e21177552eaab",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:42:00.859109+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:42:01.844042+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:42:02.100107+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:42:01.620788+00:00",
+        "capture_id": "capture_93cec12e9c1f49a29ab63f6197d002c4",
+        "listing_received_at": "2026-12-21T18:42:00.859109+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:42:00.859109+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:42:01.209655+00:00",
+        "result_at": "2026-12-21T18:42:01.603478+00:00",
+        "sdk_send_wait_ms": 100
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "a3bf5f1a0c6bb7ae1d708ecd7f4f9d96c240a97f0b9926770b4fbae2b1c09bc6",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:42:00.592892+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:42:01.492516+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:42:01.795033+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:42:01.406078+00:00",
+        "capture_id": "capture_727cba8b2d2d4155a0138beb44a73bed",
+        "listing_received_at": "2026-12-21T18:42:00.592892+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:42:00.592892+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:42:01.107387+00:00",
+        "result_at": "2026-12-21T18:42:01.351447+00:00",
+        "sdk_send_wait_ms": 0
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "a6390c07e15680826835cb31408fa11807731a4be220db69f2e2df1220d6b10f",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:41:15.317538+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:41:16.801949+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:41:16.944252+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:41:16.577685+00:00",
+        "capture_id": "capture_e40705ce6def4c3b920b6bab8c08be64",
+        "listing_received_at": "2026-12-21T18:41:15.317538+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:41:15.317538+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:41:16.131937+00:00",
+        "result_at": "2026-12-21T18:41:16.573490+00:00",
+        "sdk_send_wait_ms": 0
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "b7698fa8a6bf5490a2a5090b1011db6472a32792333b8a620c2a28cc183f60f2",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:41:02.738678+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:41:04.338831+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:41:04.520511+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:41:04.228243+00:00",
+        "capture_id": "capture_b4769c443b684c4393583a9273e0582b",
+        "listing_received_at": "2026-12-21T18:41:02.738678+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:41:02.738678+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:41:03.556216+00:00",
+        "result_at": "2026-12-21T18:41:04.222794+00:00",
+        "sdk_send_wait_ms": 27
+      },
+      "basis": "EXACT",
+      "deliveries": [
+        {
+          "ticker": "CEG",
+          "state": "PUBLISHED",
+          "consumable_at": "2026-12-21T18:41:04.789224+00:00",
+          "first_publish_kind": "realtime",
+          "processing_started_at": null,
+          "processing_input_revision": null,
+          "initial_decision_at": "2026-12-21T18:41:04.789224+00:00",
+          "last_error": null
+        }
+      ]
+    },
+    {
+      "article_key": "e7dec5f3d63cd0e36e5bb64a96d4fdf58ff3fe56e332490fcab24c71cdd6d8be",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:41:02.738333+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "SHORT_FULL",
+      "first_task_at": "2026-12-21T18:41:03.710224+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:41:03.912511+00:00",
+      "initial_outcome": "SHORT_FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:41:03.524493+00:00",
+        "capture_id": "capture_5a00623d852246c29da1a32400fd2dbe",
+        "listing_received_at": "2026-12-21T18:41:02.738333+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:41:02.738333+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:41:03.069246+00:00",
+        "result_at": "2026-12-21T18:41:03.519593+00:00",
+        "sdk_send_wait_ms": 100
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "85ddbe25b5b856c2a3acf796ba097c74929724d60bdb98b4acd805644530d45f",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:41:02.472161+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "SHORT_FULL",
+      "first_task_at": "2026-12-21T18:41:03.633540+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:41:03.914512+00:00",
+      "initial_outcome": "SHORT_FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:41:03.361323+00:00",
+        "capture_id": "capture_d0dc7988c3dc456f9932526ef71fb749",
+        "listing_received_at": "2026-12-21T18:41:02.472161+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:41:02.472161+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:41:02.968597+00:00",
+        "result_at": "2026-12-21T18:41:03.283567+00:00",
+        "sdk_send_wait_ms": 0
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "f758c17de7e55654c1ee1bff5952d02b9db665799d4c8d26a81d4d208a225652",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:40:01.285701+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:40:02.598650+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:40:02.722505+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:40:02.500396+00:00",
+        "capture_id": "capture_2af803e884b042c99589cd38e6c858c3",
+        "listing_received_at": "2026-12-21T18:40:01.285701+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:40:01.285701+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:40:02.062657+00:00",
+        "result_at": "2026-12-21T18:40:02.495021+00:00",
+        "sdk_send_wait_ms": 100
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "86c88219ac8cb3b4b091361846761e15ed7e056a53087c3a31e8c43e782594da",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:40:01.018702+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:40:02.526846+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:40:02.725274+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:40:02.320144+00:00",
+        "capture_id": "capture_738f4dd887454d0faeba2341aaaebc98",
+        "listing_received_at": "2026-12-21T18:40:01.018702+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:40:01.018702+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:40:01.961866+00:00",
+        "result_at": "2026-12-21T18:40:02.303044+00:00",
+        "sdk_send_wait_ms": 0
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "5914e457a54ac8c48324a9b3a83cc390f54bebc5ea8347f664144b3c479dc9b9",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:38:55.350938+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "SHORT_FULL",
+      "first_task_at": "2026-12-21T18:38:56.606087+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:38:56.820699+00:00",
+      "initial_outcome": "SHORT_FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:38:56.475771+00:00",
+        "capture_id": "capture_d8fb10428df44ab88d15be19b387631f",
+        "listing_received_at": "2026-12-21T18:38:55.350938+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:38:55.350938+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:38:56.212443+00:00",
+        "result_at": "2026-12-21T18:38:56.463876+00:00",
+        "sdk_send_wait_ms": 0
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "69724bbfe8fa34d9a29799b42b8662439ab8df38dd4c02560765c5321d5f52b4",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:38:55.091051+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "SHORT_FULL",
+      "first_task_at": "2026-12-21T18:38:55.728066+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:38:56.002472+00:00",
+      "initial_outcome": "SHORT_FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:38:55.450164+00:00",
+        "capture_id": "capture_a8255754f13444f1aea05e5898e63251",
+        "listing_received_at": "2026-12-21T18:38:55.091051+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:38:55.091051+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:38:55.203531+00:00",
+        "result_at": "2026-12-21T18:38:55.442782+00:00",
+        "sdk_send_wait_ms": 0
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "d162f1cda9dda5a91759cf3e44810ac0a582eda03469ee0480ac5e2c89bf009b",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:30:01.604177+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:30:02.479248+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:30:02.772155+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:30:02.229357+00:00",
+        "capture_id": "capture_8ac5da51958c46798a5313f401d706f4",
+        "listing_received_at": "2026-12-21T18:30:01.604177+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:30:01.604177+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:30:01.848801+00:00",
+        "result_at": "2026-12-21T18:30:02.226910+00:00",
+        "sdk_send_wait_ms": 100
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "359769fd40b31c1598917cebbc2c54ba25cf7ecd8c6b698330e2459207264d97",
+      "source_id": "ibkr_broadtape_press",
+      "first_seen_at": "2026-12-21T18:30:01.343567+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:30:02.147878+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:30:02.459894+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:30:01.991062+00:00",
+        "capture_id": "capture_44a525a626184367900289e60454e0f8",
+        "listing_received_at": "2026-12-21T18:30:01.343567+00:00",
+        "poll_due_at": null
+      },
+      "received_at": "2026-12-21T18:30:01.343567+00:00",
+      "sdk": {
+        "cache_reused": false,
+        "proof_basis": "TRANSPORT_SEND",
+        "request_started_at": "2026-12-21T18:30:01.748593+00:00",
+        "result_at": "2026-12-21T18:30:01.988385+00:00",
+        "sdk_send_wait_ms": 0
+      },
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "1f97c0f5ee62583bb90ef8d94aa1ec052efaf48f17a5f8232a9315f5f61c670a",
+      "source_id": "synoptic_prnewswire",
+      "first_seen_at": "2026-12-21T18:45:10.279344+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:45:10.412067+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:45:11.518834+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:45:10.712000+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:45:10.281184+00:00",
+        "capture_id": "capture_9950123b8443458889ce2512361e9e42",
+        "listing_received_at": "2026-12-21T18:45:10.279344+00:00",
+        "poll_due_at": null
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "deliveries": []
+    },
+    {
+      "article_key": "871b28ec9d6efbf90fdf094f69530f28576838ced286792d6707177ca8c96d5f",
+      "source_id": "synoptic_prnewswire",
+      "first_seen_at": "2026-12-21T18:43:10.354369+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:43:10.554171+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:43:10.709257+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": null,
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:43:10.391306+00:00",
+        "capture_id": "capture_d669410d0e5f437cb8ab7a9cade96eec",
+        "listing_received_at": "2026-12-21T18:43:10.354369+00:00",
+        "poll_due_at": null
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "deliveries": []
+    },
+    {
+      "article_key": "ff84be2382d00469b9422e62cfb65f3e6fc712b72209d9dc0c41f7c9781b8041",
+      "source_id": "synoptic_prnewswire",
+      "first_seen_at": "2026-12-21T18:38:35.138783+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:38:35.265137+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:38:36.898859+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:38:35.820000+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:38:35.139173+00:00",
+        "capture_id": "capture_458a5fddcade40a8814722f7fc46ece5",
+        "listing_received_at": "2026-12-21T18:38:35.138783+00:00",
+        "poll_due_at": null
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "deliveries": []
+    },
+    {
+      "article_key": "ecdd62bd1cd018f0d7167be7585bc648b0236266bc36d8228e174af8c9e915fe",
+      "source_id": "synoptic_prnewswire",
+      "first_seen_at": "2026-12-21T18:34:10.335634+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:34:10.614396+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:34:12.171255+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:34:11.109000+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:34:10.342286+00:00",
+        "capture_id": "capture_6ba12d8d7e00444cbd6c4839c088f9a5",
+        "listing_received_at": "2026-12-21T18:34:10.335634+00:00",
+        "poll_due_at": null
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "deliveries": []
+    },
+    {
+      "article_key": "7176c7c4ff54e8b8d28867c2cb1c7a6af40cc66a2c96adaca23f48443dc4d7ef",
+      "source_id": "synoptic_prnewswire",
+      "first_seen_at": "2026-12-21T18:30:11.459914+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:30:11.529310+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:30:12.338725+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:30:11.673000+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:30:11.460400+00:00",
+        "capture_id": "capture_e1e8f35e51ac4e959d7ec373d81e0bd8",
+        "listing_received_at": "2026-12-21T18:30:11.459914+00:00",
+        "poll_due_at": null
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "deliveries": []
+    },
+    {
+      "article_key": "577bef6002bf88b60ccf390aecf354b79f787d115752c59d1c834b99d1cb8eed",
+      "source_id": "synoptic_prnewswire",
+      "first_seen_at": "2026-12-21T18:30:10.347210+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:30:10.648274+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:30:12.259485+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:30:10.932000+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:30:10.347778+00:00",
+        "capture_id": "capture_1b26f685dc954741827da86b4a6b4c8e",
+        "listing_received_at": "2026-12-21T18:30:10.347210+00:00",
+        "poll_due_at": null
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "deliveries": []
+    },
+    {
+      "article_key": "02f41de6942cb5472079e5347aa74d273441f30aee8b8abfe7b46e43434d61dd",
+      "source_id": "synoptic_prnewswire",
+      "first_seen_at": "2026-12-21T18:30:07.156570+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:30:07.301998+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:30:08.828020+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:30:07.737000+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:30:07.156957+00:00",
+        "capture_id": "capture_448722350ec949a285760a12d6653638",
+        "listing_received_at": "2026-12-21T18:30:07.156570+00:00",
+        "poll_due_at": null
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "UNKNOWN_FIRST_SEEN",
+      "deliveries": []
+    },
+    {
+      "article_key": "df8e45e62640a5a1e5616483289ead76098f3b5ac5e0e9c7f149beb75a9798f7",
+      "source_id": "globenewswire_massive",
+      "first_seen_at": "2026-12-21T18:48:20.881726+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:48:21.170312+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:48:22.788248+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:48:22.240885+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:48:20.920800+00:00",
+        "capture_id": "capture_0907eda280de4d47ad60f8b864ab32a8",
+        "listing_received_at": "2026-12-21T18:48:20.881726+00:00",
+        "poll_due_at": "2026-12-21T18:48:20.284668+00:00"
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "afe64cb06f6f128aec8f8b8a88437e73c88cfef948fbef239e8d0e1fa7e2fcc3",
+      "source_id": "globenewswire_massive",
+      "first_seen_at": "2026-12-21T18:43:44.570526+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:43:44.643555+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:43:46.140309+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:43:45.601369+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:43:44.593364+00:00",
+        "capture_id": "capture_fd323e3fd1ce41faa065975ae5016b0e",
+        "listing_received_at": "2026-12-21T18:43:44.570526+00:00",
+        "poll_due_at": "2026-12-21T18:43:35.284668+00:00"
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "b150cd160442b18da46b277887c8f81b1e349ac56b28bbe65db2e25bdc5753f4",
+      "source_id": "globenewswire_massive",
+      "first_seen_at": "2026-12-21T18:38:36.449885+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:38:36.863444+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:38:37.491952+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:38:36.922590+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:38:36.639532+00:00",
+        "capture_id": "capture_6e17a0237b9a42128bf9027a16552e6e",
+        "listing_received_at": "2026-12-21T18:38:36.449885+00:00",
+        "poll_due_at": "2026-12-21T18:38:35.284668+00:00"
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "d07606e74951182d2f68bd06095b53769afe5f2925908226a4f96c5e4851b0b7",
+      "source_id": "globenewswire_massive",
+      "first_seen_at": "2026-12-21T18:36:50.931823+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:36:51.213319+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:36:52.833638+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:36:52.321741+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:36:51.072572+00:00",
+        "capture_id": "capture_82c84238a53649ada971ce7eef2da040",
+        "listing_received_at": "2026-12-21T18:36:50.931823+00:00",
+        "poll_due_at": "2026-12-21T18:36:50.284668+00:00"
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "cf55f8feb2fa4192d8de01c920aa263f319003a10a59b3ac8728ccd339d61f56",
+      "source_id": "globenewswire_massive",
+      "first_seen_at": "2026-12-21T18:36:50.931823+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "SHORT_FULL",
+      "first_task_at": "2026-12-21T18:36:51.213319+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:36:53.450946+00:00",
+      "initial_outcome": "SHORT_FULL",
+      "initial_request_at": "2026-12-21T18:36:52.361119+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:36:51.072572+00:00",
+        "capture_id": "capture_82c84238a53649ada971ce7eef2da040",
+        "listing_received_at": "2026-12-21T18:36:50.931823+00:00",
+        "poll_due_at": "2026-12-21T18:36:50.284668+00:00"
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "ea66169bd18a71878d926696dc19f7ec05dac956e5c41e9e1f8425a6cd1baeca",
+      "source_id": "globenewswire_massive",
+      "first_seen_at": "2026-12-21T18:31:36.370994+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:31:36.703042+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:31:38.461893+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:31:37.852686+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:31:36.448673+00:00",
+        "capture_id": "capture_60406b219fe444d19d178a67fd33b816",
+        "listing_received_at": "2026-12-21T18:31:36.370994+00:00",
+        "poll_due_at": "2026-12-21T18:31:35.284668+00:00"
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "abf05f32b9670d282bcabd8309f0f115ef60c15a59e842077e8921ae80445319",
+      "source_id": "globenewswire_massive",
+      "first_seen_at": "2026-12-21T18:31:36.370994+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:31:36.703042+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:31:38.464483+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:31:37.923507+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:31:36.448673+00:00",
+        "capture_id": "capture_60406b219fe444d19d178a67fd33b816",
+        "listing_received_at": "2026-12-21T18:31:36.370994+00:00",
+        "poll_due_at": "2026-12-21T18:31:35.284668+00:00"
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "c88536b04efdb02e72b4bfe35a3e2254599d5c0696ade3032c340418a52b940b",
+      "source_id": "prnewswire_massive",
+      "first_seen_at": "2026-12-21T18:34:23.633710+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:34:23.865325+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:34:24.410126+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:34:24.170000+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:34:23.670823+00:00",
+        "capture_id": "capture_c83f5b16108f433b874fe6d8e553fc9d",
+        "listing_received_at": "2026-12-21T18:34:23.633710+00:00",
+        "poll_due_at": "2026-12-21T18:34:22.362660+00:00"
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "62fc13418a7c15f0e0590c8b1d13a4e867a7b300da00a31d85ec758a88a6d186",
+      "source_id": "prnewswire_massive",
+      "first_seen_at": "2026-12-21T18:31:53.388709+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:31:53.658480+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:31:54.994104+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:31:53.887000+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:31:53.437062+00:00",
+        "capture_id": "capture_2f4d1df909c04a8aa668eb1af51944e4",
+        "listing_received_at": "2026-12-21T18:31:53.388709+00:00",
+        "poll_due_at": "2026-12-21T18:31:52.362660+00:00"
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "EXACT",
+      "deliveries": []
+    },
+    {
+      "article_key": "0ce6f866086af2f12d4e27a8cf836d4729e827e7dcba44b8fcb180d089b90ba2",
+      "source_id": "prnewswire_massive",
+      "first_seen_at": "2026-12-21T18:30:54.263955+00:00",
+      "input_revision": 1,
+      "state": "READY",
+      "outcome": "FULL",
+      "first_task_at": "2026-12-21T18:30:54.540393+00:00",
+      "initial_task_at": null,
+      "initial_fetch_at": null,
+      "initial_result_at": "2026-12-21T18:30:55.089327+00:00",
+      "initial_outcome": "FULL",
+      "initial_request_at": "2026-12-21T18:30:54.872000+00:00",
+      "trace": {
+        "capture_committed_at": "2026-12-21T18:30:54.348813+00:00",
+        "capture_id": "capture_e126c01d7f98477eb5dfbcc8b807c310",
+        "listing_received_at": "2026-12-21T18:30:54.263955+00:00",
+        "poll_due_at": "2026-12-21T18:30:52.362660+00:00"
+      },
+      "received_at": null,
+      "sdk": {},
+      "basis": "EXACT",
+      "deliveries": []
+    }
+  ]
+}

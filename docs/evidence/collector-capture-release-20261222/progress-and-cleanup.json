@@ -1,0 +1,101 @@
+{
+  "since": "2026-12-21T18:32:53.317132+00:00",
+  "until": "2026-12-21T18:49:23.768108+00:00",
+  "physical_hour_counter_deltas": {
+    "corporate_ir_press_releases": {
+      "attempts": 13610,
+      "refreshes": 13510,
+      "failures": 100,
+      "deferred": 0
+    },
+    "sec_edgar": {
+      "attempts": 3697,
+      "refreshes": 3697,
+      "failures": 0,
+      "deferred": 0
+    },
+    "sec_latest_filings": {
+      "attempts": 906,
+      "refreshes": 902,
+      "failures": 4,
+      "deferred": 0
+    },
+    "ibkr_news": {
+      "attempts": 1849,
+      "refreshes": 1849,
+      "failures": 0,
+      "deferred": 0
+    }
+  },
+  "inbox_counts": [
+    0,
+    0
+  ],
+  "streams_start": {
+    "ibkr_broadtape_press:stream": {
+      "state": "CONNECTED",
+      "received": 9,
+      "pending": 0,
+      "last_capture_at": "2026-12-21T18:30:01.604284+00:00",
+      "at": "2026-12-21T18:32:34.751966+00:00"
+    },
+    "synoptic_prnewswire:stream": {
+      "state": "CONNECTED",
+      "received": 34,
+      "last_capture_at": "2026-12-21T18:30:11.459914+00:00",
+      "at": "2026-12-21T18:32:00.142071+00:00"
+    },
+    "x_official_stream": {
+      "state": "CONNECTED",
+      "received": 0,
+      "at": "2026-12-21T18:32:36.238389+00:00"
+    }
+  },
+  "streams_end": {
+    "ibkr_broadtape_press:stream": {
+      "state": "CONNECTED",
+      "received": 27,
+      "pending": 0,
+      "last_capture_at": "2026-12-21T18:48:27.920213+00:00",
+      "at": "2026-12-21T18:49:00.080366+00:00"
+    },
+    "synoptic_prnewswire:stream": {
+      "state": "CONNECTED",
+      "received": 39,
+      "last_capture_at": "2026-12-21T18:45:10.279344+00:00",
+      "at": "2026-12-21T18:49:00.121898+00:00"
+    },
+    "x_official_stream": {
+      "state": "CONNECTED",
+      "received": 0,
+      "at": "2026-12-21T18:49:16.736201+00:00"
+    }
+  },
+  "exit_and_diagnostic_cleanup": {
+    "at": "2026-12-21T18:29:34.343030+00:00",
+    "events": [
+      {
+        "id": "5c60eb43a3f769d0cca0db2de450daeaa4f6975fb9a50a3f78a9dca629a74a4a",
+        "name": "doxagent-v2-v2-message-collector-1",
+        "exit_code": "0",
+        "time": 1797877695
+      },
+      {
+        "id": "ad09e0847eea51a18701682dcd6064013a5d6a5fb129a8610dced428a9900e7f",
+        "name": "doxagent-v2-v2-message-collector-run-e20d2200b878",
+        "exit_code": "0",
+        "time": 1797877696
+      }
+    ],
+    "removed_diagnostics": [
+      {
+        "path": "/tmp/dox-capture-release-pyspy",
+        "bytes": 7842312
+      },
+      {
+        "path": "/tmp/dox-capture-release-profile.raw",
+        "bytes": 196686
+      }
+    ]
+  }
+}

@@ -1,0 +1,1101 @@
+{
+  "samples": 16920,
+  "leaf_top": [
+    [
+      "_worker (concurrent/futures/thread.py:81)",
+      14638
+    ],
+    [
+      "wait (threading.py:331)",
+      558
+    ],
+    [
+      "select (selectors.py:468)",
+      443
+    ],
+    [
+      "_recvAllMsg (ibapi/connection.py:133)",
+      360
+    ],
+    [
+      "do_handshake (ssl.py:1382)",
+      174
+    ],
+    [
+      "read (ssl.py:1166)",
+      167
+    ],
+    [
+      "document_fromstring (lxml/html/__init__.py:740)",
+      87
+    ],
+    [
+      "socket_action (curl_cffi/aio.py:253)",
+      72
+    ],
+    [
+      "iterencode (json/encoder.py:258)",
+      23
+    ],
+    [
+      "text_content (lxml/html/__init__.py:400)",
+      20
+    ],
+    [
+      "configure_work (doxagent/message_bus_v2/collection_plane/lean_store.py:209)",
+      20
+    ],
+    [
+      "<dictcomp> (doxagent/message_bus_v2/collection_plane/worker.py:448)",
+      18
+    ],
+    [
+      "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:138)",
+      11
+    ],
+    [
+      "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:133)",
+      10
+    ],
+    [
+      "model_validate (pydantic/main.py:732)",
+      10
+    ],
+    [
+      "sha256_text (doxagent/message_bus_v2/schema.py:42)",
+      10
+    ],
+    [
+      "raw_decode (json/decoder.py:353)",
+      9
+    ],
+    [
+      "_run (asyncio/events.py:84)",
+      9
+    ]
+  ],
+  "active_top": [
+    [
+      "_recvAllMsg (ibapi/connection.py:133)",
+      360
+    ],
+    [
+      "do_handshake (ssl.py:1382)",
+      174
+    ],
+    [
+      "read (ssl.py:1166)",
+      167
+    ],
+    [
+      "document_fromstring (lxml/html/__init__.py:740)",
+      87
+    ],
+    [
+      "socket_action (curl_cffi/aio.py:253)",
+      72
+    ],
+    [
+      "iterencode (json/encoder.py:258)",
+      23
+    ],
+    [
+      "text_content (lxml/html/__init__.py:400)",
+      20
+    ],
+    [
+      "configure_work (doxagent/message_bus_v2/collection_plane/lean_store.py:209)",
+      20
+    ],
+    [
+      "<dictcomp> (doxagent/message_bus_v2/collection_plane/worker.py:448)",
+      18
+    ],
+    [
+      "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:138)",
+      11
+    ],
+    [
+      "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:133)",
+      10
+    ],
+    [
+      "model_validate (pydantic/main.py:732)",
+      10
+    ],
+    [
+      "sha256_text (doxagent/message_bus_v2/schema.py:42)",
+      10
+    ],
+    [
+      "raw_decode (json/decoder.py:353)",
+      9
+    ],
+    [
+      "_run (asyncio/events.py:84)",
+      9
+    ]
+  ],
+  "thread_top": {
+    "thread (7): MainThread": [
+      [
+        "select (selectors.py:468)",
+        128
+      ],
+      [
+        "socket_action (curl_cffi/aio.py:253)",
+        33
+      ],
+      [
+        "<dictcomp> (doxagent/message_bus_v2/collection_plane/worker.py:448)",
+        18
+      ],
+      [
+        "model_validate (pydantic/main.py:732)",
+        10
+      ],
+      [
+        "_run (asyncio/events.py:84)",
+        9
+      ],
+      [
+        "sha256_text (doxagent/message_bus_v2/schema.py:42)",
+        7
+      ],
+      [
+        "model_dump (pydantic/main.py:475)",
+        7
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        5
+      ]
+    ],
+    "thread (20): source-io_0": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        313
+      ],
+      [
+        "read (ssl.py:1166)",
+        33
+      ],
+      [
+        "do_handshake (ssl.py:1382)",
+        5
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        2
+      ],
+      [
+        "load_default_certs (ssl.py:597)",
+        2
+      ],
+      [
+        "urlparse (urllib/parse.py:402)",
+        1
+      ],
+      [
+        "thread (20): source-io_0",
+        1
+      ],
+      [
+        "create_connection (socket.py:848)",
+        1
+      ]
+    ],
+    "thread (291): source-io_24": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        353
+      ],
+      [
+        "unlink (pathlib.py:1147)",
+        3
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/public_listing.py:402)",
+        1
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        1
+      ],
+      [
+        "_row (doxagent/message_bus_v2/defense_sources.py:382)",
+        1
+      ],
+      [
+        "_worker (concurrent/futures/thread.py:83)",
+        1
+      ]
+    ],
+    "thread (243): source-io_9": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        356
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        2
+      ],
+      [
+        "open (pathlib.py:1044)",
+        1
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/public_listing.py:635)",
+        1
+      ]
+    ],
+    "thread (292): source-io_25": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        353
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        4
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        2
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/biopharma_fifth.py:169)",
+        1
+      ]
+    ],
+    "thread (289): source-io_22": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        348
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        4
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/nuclear_health_parsers.py:300)",
+        3
+      ],
+      [
+        "raw_decode (json/decoder.py:353)",
+        2
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        1
+      ],
+      [
+        "__init__ (pydantic/main.py:263)",
+        1
+      ],
+      [
+        "urljoin (urllib/parse.py:589)",
+        1
+      ]
+    ],
+    "thread (47): source-io_4": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        320
+      ],
+      [
+        "read (ssl.py:1166)",
+        23
+      ],
+      [
+        "do_handshake (ssl.py:1382)",
+        11
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        3
+      ],
+      [
+        "load_default_certs (ssl.py:597)",
+        1
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/fintech_parsers.py:111)",
+        1
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        1
+      ]
+    ],
+    "thread (242): source-io_8": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        303
+      ],
+      [
+        "do_handshake (ssl.py:1382)",
+        30
+      ],
+      [
+        "read (ssl.py:1166)",
+        19
+      ],
+      [
+        "locked (doxagent/message_bus_v2/sec_edgar/http.py:43)",
+        3
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        3
+      ],
+      [
+        "_write_state (doxagent/message_bus_v2/sec_edgar/http.py:134)",
+        1
+      ],
+      [
+        "__init__ (pydantic/main.py:263)",
+        1
+      ]
+    ],
+    "thread (256): source-io_10": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        355
+      ],
+      [
+        "locked (doxagent/message_bus_v2/sec_edgar/http.py:43)",
+        1
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/corporate_ir/parsers.py:154)",
+        1
+      ],
+      [
+        "parse (dateutil/parser/_parser.py:640)",
+        1
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        1
+      ],
+      [
+        "hostname (urllib/parse.py:173)",
+        1
+      ]
+    ],
+    "thread (241): source-io_7": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        351
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        5
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        1
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/materials_parsers.py:160)",
+        1
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/public_listing.py:585)",
+        1
+      ],
+      [
+        "fromstring (lxml/html/__init__.py:880)",
+        1
+      ]
+    ],
+    "thread (17): bus-writer_0": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        247
+      ],
+      [
+        "configure_work (doxagent/message_bus_v2/collection_plane/lean_store.py:209)",
+        20
+      ],
+      [
+        "iterencode (json/encoder.py:258)",
+        19
+      ],
+      [
+        "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:138)",
+        10
+      ],
+      [
+        "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:133)",
+        9
+      ],
+      [
+        "<setcomp> (doxagent/message_bus_v2/collection_plane/lean_store.py:396)",
+        9
+      ],
+      [
+        "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:148)",
+        6
+      ],
+      [
+        "_write_to_self (asyncio/selector_events.py:139)",
+        5
+      ]
+    ],
+    "thread (285): source-io_19": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        350
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        7
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/corporate_ir/parsers.py:155)",
+        1
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        1
+      ],
+      [
+        "decode (json/decoder.py:337)",
+        1
+      ]
+    ],
+    "thread (283): source-io_18": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        358
+      ],
+      [
+        "urlparse (urllib/parse.py:395)",
+        1
+      ],
+      [
+        "raw_decode (json/decoder.py:353)",
+        1
+      ]
+    ],
+    "thread (257): source-io_11": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        346
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/biopharma_parsers.py:285)",
+        4
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        2
+      ],
+      [
+        "lookup (lxml/html/__init__.py:716)",
+        1
+      ],
+      [
+        "fromstring (lxml/html/__init__.py:878)",
+        1
+      ],
+      [
+        "stat (pathlib.py:1013)",
+        1
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/space_fcc.py:67)",
+        1
+      ],
+      [
+        "urlparse (urllib/parse.py:395)",
+        1
+      ]
+    ],
+    "thread (317): source-io_30": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        351
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        8
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        1
+      ]
+    ],
+    "thread (46): source-io_3": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        358
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/corporate_ir/parsers.py:156)",
+        1
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        1
+      ]
+    ],
+    "thread (280): source-io_15": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        355
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/corporate_ir/parsers.py:154)",
+        2
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/public_listing.py:660)",
+        1
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/fly_parsers.py:160)",
+        1
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        1
+      ]
+    ],
+    "thread (355): acquisition-retirement_0": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        354
+      ],
+      [
+        "flush (doxagent/message_bus_v2/collection_plane/lean_store.py:663)",
+        2
+      ],
+      [
+        "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:133)",
+        1
+      ],
+      [
+        "flush (doxagent/message_bus_v2/collection_plane/lean_store.py:664)",
+        1
+      ],
+      [
+        "_deepcopy_dict (copy.py:231)",
+        1
+      ],
+      [
+        "connect (doxagent/message_bus_v2/collection_plane/lean_store.py:138)",
+        1
+      ]
+    ],
+    "thread (293): source-io_26": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        357
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        3
+      ]
+    ],
+    "thread (290): source-io_23": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        354
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        4
+      ],
+      [
+        "open (pathlib.py:1044)",
+        1
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        1
+      ]
+    ],
+    "thread (50): source-io_5": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        312
+      ],
+      [
+        "do_handshake (ssl.py:1382)",
+        37
+      ],
+      [
+        "read (ssl.py:1166)",
+        6
+      ],
+      [
+        "locked (doxagent/message_bus_v2/sec_edgar/http.py:31)",
+        2
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/space_fcc.py:125)",
+        1
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/space_fcc.py:133)",
+        1
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        1
+      ]
+    ],
+    "thread (286): source-io_20": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        348
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        3
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/quantum_parsers.py:130)",
+        2
+      ],
+      [
+        "open (pathlib.py:1044)",
+        1
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/nuclear_health_parsers.py:279)",
+        1
+      ],
+      [
+        "urlparse (urllib/parse.py:401)",
+        1
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/materials_parsers.py:160)",
+        1
+      ],
+      [
+        "thread (286): source-io_20",
+        1
+      ]
+    ],
+    "thread (44): source-io_2": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        354
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        6
+      ]
+    ],
+    "thread (51): source-io_6": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        289
+      ],
+      [
+        "do_handshake (ssl.py:1382)",
+        46
+      ],
+      [
+        "read (ssl.py:1166)",
+        21
+      ],
+      [
+        "load_default_certs (ssl.py:597)",
+        3
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        1
+      ]
+    ],
+    "thread (258): source-io_12": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        320
+      ],
+      [
+        "read (ssl.py:1166)",
+        26
+      ],
+      [
+        "do_handshake (ssl.py:1382)",
+        11
+      ],
+      [
+        "load_default_certs (ssl.py:597)",
+        1
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        1
+      ],
+      [
+        "send (ssl.py:1242)",
+        1
+      ]
+    ],
+    "thread (32): source-io_1": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        351
+      ],
+      [
+        "read (ssl.py:1166)",
+        5
+      ],
+      [
+        "create_connection (socket.py:848)",
+        2
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        1
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        1
+      ]
+    ],
+    "thread (282): source-io_17": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        358
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/corporate_ir/parsers.py:155)",
+        1
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        1
+      ]
+    ],
+    "thread (16): yahoo-http": [
+      [
+        "select (selectors.py:468)",
+        315
+      ],
+      [
+        "socket_action (curl_cffi/aio.py:253)",
+        39
+      ],
+      [
+        "getinfo (curl_cffi/curl.py:446)",
+        2
+      ],
+      [
+        "call_at (asyncio/base_events.py:734)",
+        1
+      ],
+      [
+        "reset (curl_cffi/curl.py:556)",
+        1
+      ],
+      [
+        "setopt (curl_cffi/curl.py:403)",
+        1
+      ],
+      [
+        "process_data (curl_cffi/aio.py:271)",
+        1
+      ]
+    ],
+    "thread (248): ibkr-news-sdk_6": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        330
+      ],
+      [
+        "wait (threading.py:331)",
+        30
+      ]
+    ],
+    "thread (318): source-io_31": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        350
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        5
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        4
+      ],
+      [
+        "open (pathlib.py:1044)",
+        1
+      ]
+    ],
+    "thread (70): ibkr-news-sdk_4": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        343
+      ],
+      [
+        "wait (threading.py:331)",
+        17
+      ]
+    ],
+    "thread (294): source-io_27": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        358
+      ],
+      [
+        "_write_state (doxagent/message_bus_v2/sec_edgar/http.py:136)",
+        1
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        1
+      ]
+    ],
+    "thread (295): source-io_28": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        357
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        1
+      ],
+      [
+        "parse_listing (doxagent/message_bus_v2/mobility_datacenter_parsers.py:162)",
+        1
+      ],
+      [
+        "locked (doxagent/message_bus_v2/sec_edgar/http.py:43)",
+        1
+      ]
+    ],
+    "thread (69): ibkr-news-sdk_3": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        335
+      ],
+      [
+        "wait (threading.py:331)",
+        25
+      ]
+    ],
+    "thread (316): source-io_29": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        353
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        6
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        1
+      ]
+    ],
+    "thread (18): collector-config_0": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        360
+      ]
+    ],
+    "thread (278): source-io_13": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        320
+      ],
+      [
+        "do_handshake (ssl.py:1382)",
+        34
+      ],
+      [
+        "read (ssl.py:1166)",
+        6
+      ]
+    ],
+    "thread (68): ibkr-news-sdk_2": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        332
+      ],
+      [
+        "wait (threading.py:331)",
+        28
+      ]
+    ],
+    "thread (21): Thread-1": [
+      [
+        "_recvAllMsg (ibapi/connection.py:133)",
+        360
+      ]
+    ],
+    "thread (288): source-io_21": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        357
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        3
+      ]
+    ],
+    "thread (352): ibkr-news-sdk_7": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        333
+      ],
+      [
+        "wait (threading.py:331)",
+        27
+      ]
+    ],
+    "thread (281): source-io_16": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        328
+      ],
+      [
+        "read (ssl.py:1166)",
+        28
+      ],
+      [
+        "document_fromstring (lxml/html/__init__.py:740)",
+        2
+      ],
+      [
+        "text_content (lxml/html/__init__.py:400)",
+        1
+      ],
+      [
+        "accepts (doxagent/message_bus_v2/technology_sources.py:62)",
+        1
+      ]
+    ],
+    "thread (279): source-io_14": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        359
+      ],
+      [
+        "_write_state (doxagent/message_bus_v2/sec_edgar/http.py:139)",
+        1
+      ]
+    ],
+    "thread (73): ibkr-news-sdk_5": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        338
+      ],
+      [
+        "wait (threading.py:331)",
+        22
+      ]
+    ],
+    "thread (22): ibkr-news": [
+      [
+        "wait (threading.py:331)",
+        360
+      ]
+    ],
+    "thread (63): ibkr-news-sdk_1": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        330
+      ],
+      [
+        "wait (threading.py:331)",
+        30
+      ]
+    ],
+    "thread (19): ibkr-news-sdk_0": [
+      [
+        "_worker (concurrent/futures/thread.py:81)",
+        341
+      ],
+      [
+        "wait (threading.py:331)",
+        19
+      ]
+    ]
+  },
+  "active_stacks": [
+    [
+      360,
+      "thread (21): Thread-1;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (ibapi/reader.py:39);recvMsg (ibapi/connection.py:108);_recvAllMsg (ibapi/connection.py:133)"
+    ],
+    [
+      46,
+      "thread (51): source-io_6;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);read (doxagent/message_bus_v2/technology_sources.py:398);_stdlib_read (doxagent/message_bus_v2/corporate_ir/http.py:159);open (urllib/request.py:519);_open (urllib/request.py:536);_call_chain (urllib/request.py:496);https_open (doxagent/message_bus_v2/corporate_ir/http.py:137);do_open (urllib/request.py:1348);request (http/client.py:1303);_send_request (http/client.py:1349);endheaders (http/client.py:1298);_send_output (http/client.py:1058);send (doxagent/message_bus_v2/corporate_ir/http.py:131);send (http/client.py:996);connect (http/client.py:1475);wrap_socket (ssl.py:517);_create (ssl.py:1104);do_handshake (ssl.py:1382)"
+    ],
+    [
+      37,
+      "thread (50): source-io_5;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);read (doxagent/message_bus_v2/technology_sources.py:398);_stdlib_read (doxagent/message_bus_v2/corporate_ir/http.py:159);open (urllib/request.py:519);_open (urllib/request.py:536);_call_chain (urllib/request.py:496);https_open (doxagent/message_bus_v2/corporate_ir/http.py:137);do_open (urllib/request.py:1348);request (http/client.py:1303);_send_request (http/client.py:1349);endheaders (http/client.py:1298);_send_output (http/client.py:1058);send (doxagent/message_bus_v2/corporate_ir/http.py:131);send (http/client.py:996);connect (http/client.py:1475);wrap_socket (ssl.py:517);_create (ssl.py:1104);do_handshake (ssl.py:1382)"
+    ],
+    [
+      36,
+      "thread (16): yahoo-http;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);run_forever (asyncio/base_events.py:608);_run_once (asyncio/base_events.py:1936);_run (asyncio/events.py:84);process_data (curl_cffi/aio.py:269);socket_action (curl_cffi/aio.py:253)"
+    ],
+    [
+      34,
+      "thread (278): source-io_13;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);read (doxagent/message_bus_v2/technology_sources.py:398);_stdlib_read (doxagent/message_bus_v2/corporate_ir/http.py:159);open (urllib/request.py:519);_open (urllib/request.py:536);_call_chain (urllib/request.py:496);https_open (doxagent/message_bus_v2/corporate_ir/http.py:137);do_open (urllib/request.py:1348);request (http/client.py:1303);_send_request (http/client.py:1349);endheaders (http/client.py:1298);_send_output (http/client.py:1058);send (doxagent/message_bus_v2/corporate_ir/http.py:131);send (http/client.py:996);connect (http/client.py:1475);wrap_socket (ssl.py:517);_create (ssl.py:1104);do_handshake (ssl.py:1382)"
+    ],
+    [
+      30,
+      "thread (242): source-io_8;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);read (doxagent/message_bus_v2/technology_sources.py:398);_stdlib_read (doxagent/message_bus_v2/corporate_ir/http.py:159);open (urllib/request.py:519);_open (urllib/request.py:536);_call_chain (urllib/request.py:496);https_open (doxagent/message_bus_v2/corporate_ir/http.py:137);do_open (urllib/request.py:1348);request (http/client.py:1303);_send_request (http/client.py:1349);endheaders (http/client.py:1298);_send_output (http/client.py:1058);send (doxagent/message_bus_v2/corporate_ir/http.py:131);send (http/client.py:996);connect (http/client.py:1475);wrap_socket (ssl.py:517);_create (ssl.py:1104);do_handshake (ssl.py:1382)"
+    ],
+    [
+      28,
+      "thread (7): MainThread;_run_module_as_main (<frozen runpy>:198);_run_code (<frozen runpy>:88);<module> (doxagent/message_bus_v2/cli.py:260);main (doxagent/message_bus_v2/cli.py:108);run (asyncio/runners.py:190);run (asyncio/runners.py:118);run_until_complete (asyncio/base_events.py:641);run_forever (asyncio/base_events.py:608);_run_once (asyncio/base_events.py:1936);_run (asyncio/events.py:84);process_data (curl_cffi/aio.py:269);socket_action (curl_cffi/aio.py:253)"
+    ],
+    [
+      27,
+      "thread (20): source-io_0;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);read (doxagent/message_bus_v2/technology_sources.py:398);_stdlib_read (doxagent/message_bus_v2/corporate_ir/http.py:159);open (urllib/request.py:519);_open (urllib/request.py:536);_call_chain (urllib/request.py:496);https_open (doxagent/message_bus_v2/corporate_ir/http.py:137);do_open (urllib/request.py:1352);getresponse (http/client.py:1395);begin (http/client.py:325);_read_status (http/client.py:286);readinto (socket.py:718);recv_into (ssl.py:1314);read (ssl.py:1166)"
+    ],
+    [
+      24,
+      "thread (258): source-io_12;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);read (doxagent/message_bus_v2/technology_sources.py:398);_stdlib_read (doxagent/message_bus_v2/corporate_ir/http.py:159);open (urllib/request.py:519);_open (urllib/request.py:536);_call_chain (urllib/request.py:496);https_open (doxagent/message_bus_v2/corporate_ir/http.py:137);do_open (urllib/request.py:1352);getresponse (http/client.py:1395);begin (http/client.py:325);_read_status (http/client.py:286);readinto (socket.py:718);recv_into (ssl.py:1314);read (ssl.py:1166)"
+    ],
+    [
+      21,
+      "thread (51): source-io_6;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);read (doxagent/message_bus_v2/technology_sources.py:398);_stdlib_read (doxagent/message_bus_v2/corporate_ir/http.py:159);open (urllib/request.py:519);_open (urllib/request.py:536);_call_chain (urllib/request.py:496);https_open (doxagent/message_bus_v2/corporate_ir/http.py:137);do_open (urllib/request.py:1352);getresponse (http/client.py:1395);begin (http/client.py:325);_read_status (http/client.py:286);readinto (socket.py:718);recv_into (ssl.py:1314);read (ssl.py:1166)"
+    ],
+    [
+      20,
+      "thread (47): source-io_4;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);read (doxagent/message_bus_v2/technology_sources.py:398);_stdlib_read (doxagent/message_bus_v2/corporate_ir/http.py:159);open (urllib/request.py:519);_open (urllib/request.py:536);_call_chain (urllib/request.py:496);https_open (doxagent/message_bus_v2/corporate_ir/http.py:137);do_open (urllib/request.py:1352);getresponse (http/client.py:1395);begin (http/client.py:325);_read_status (http/client.py:286);readinto (socket.py:718);recv_into (ssl.py:1314);read (ssl.py:1166)"
+    ],
+    [
+      20,
+      "thread (17): bus-writer_0;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);configure_work (doxagent/message_bus_v2/collection_plane/lean_store.py:209)"
+    ],
+    [
+      19,
+      "thread (242): source-io_8;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);read (doxagent/message_bus_v2/technology_sources.py:398);_stdlib_read (doxagent/message_bus_v2/corporate_ir/http.py:159);open (urllib/request.py:519);_open (urllib/request.py:536);_call_chain (urllib/request.py:496);https_open (doxagent/message_bus_v2/corporate_ir/http.py:137);do_open (urllib/request.py:1352);getresponse (http/client.py:1395);begin (http/client.py:325);_read_status (http/client.py:286);readinto (socket.py:718);recv_into (ssl.py:1314);read (ssl.py:1166)"
+    ],
+    [
+      18,
+      "thread (281): source-io_16;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);read (doxagent/message_bus_v2/technology_sources.py:398);_stdlib_read (doxagent/message_bus_v2/corporate_ir/http.py:159);open (urllib/request.py:519);_open (urllib/request.py:536);_call_chain (urllib/request.py:496);https_open (doxagent/message_bus_v2/corporate_ir/http.py:137);do_open (urllib/request.py:1352);getresponse (http/client.py:1395);begin (http/client.py:325);_read_status (http/client.py:286);readinto (socket.py:718);recv_into (ssl.py:1314);read (ssl.py:1166)"
+    ],
+    [
+      17,
+      "thread (7): MainThread;_run_module_as_main (<frozen runpy>:198);_run_code (<frozen runpy>:88);<module> (doxagent/message_bus_v2/cli.py:260);main (doxagent/message_bus_v2/cli.py:108);run (asyncio/runners.py:190);run (asyncio/runners.py:118);run_until_complete (asyncio/base_events.py:641);run_forever (asyncio/base_events.py:608);_run_once (asyncio/base_events.py:1936);_run (asyncio/events.py:84);_refresh_loop (doxagent/message_bus_v2/collection_plane/worker.py:468);refresh (doxagent/message_bus_v2/collection_plane/worker.py:269);binding_state (doxagent/message_bus_v2/collection_plane/worker.py:441);<dictcomp> (doxagent/message_bus_v2/collection_plane/worker.py:448)"
+    ],
+    [
+      11,
+      "thread (47): source-io_4;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);read (doxagent/message_bus_v2/technology_sources.py:398);_stdlib_read (doxagent/message_bus_v2/corporate_ir/http.py:159);open (urllib/request.py:519);_open (urllib/request.py:536);_call_chain (urllib/request.py:496);https_open (doxagent/message_bus_v2/corporate_ir/http.py:137);do_open (urllib/request.py:1348);request (http/client.py:1303);_send_request (http/client.py:1349);endheaders (http/client.py:1298);_send_output (http/client.py:1058);send (doxagent/message_bus_v2/corporate_ir/http.py:131);send (http/client.py:996);connect (http/client.py:1475);wrap_socket (ssl.py:517);_create (ssl.py:1104);do_handshake (ssl.py:1382)"
+    ],
+    [
+      11,
+      "thread (258): source-io_12;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);read (doxagent/message_bus_v2/technology_sources.py:398);_stdlib_read (doxagent/message_bus_v2/corporate_ir/http.py:159);open (urllib/request.py:519);_open (urllib/request.py:536);_call_chain (urllib/request.py:496);https_open (doxagent/message_bus_v2/corporate_ir/http.py:137);do_open (urllib/request.py:1348);request (http/client.py:1303);_send_request (http/client.py:1349);endheaders (http/client.py:1298);_send_output (http/client.py:1058);send (doxagent/message_bus_v2/corporate_ir/http.py:131);send (http/client.py:996);connect (http/client.py:1475);wrap_socket (ssl.py:517);_create (ssl.py:1104);do_handshake (ssl.py:1382)"
+    ],
+    [
+      10,
+      "thread (17): bus-writer_0;_bootstrap (threading.py:1002);_bootstrap_inner (threading.py:1045);run (threading.py:982);_worker (concurrent/futures/thread.py:83);run (concurrent/futures/thread.py:58);run (doxagent/message_bus_v2/storage_lane.py:100);configure_work (doxagent/message_bus_v2/collection_plane/lean_store.py:207);__enter__ (contextlib.py:137);connect (doxagent/message_bus_v2/collection_plane/lean_store.py:138)"
+    ]
+  ]
+}

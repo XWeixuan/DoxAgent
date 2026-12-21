@@ -1,0 +1,937 @@
+{
+  "metric_units": "seconds",
+  "percentiles": "linear interpolation, physical Capture deduplicated for material_to_capture; article / delivery denominators separately labeled",
+  "before": {
+    "window": {
+      "since": "2026-12-21T17:43:01.651548+00:00",
+      "until": "2026-12-21T18:03:01.651548+00:00",
+      "at": "2026-12-21T18:03:05.371549+00:00"
+    },
+    "sources": {
+      "ibkr_news": {
+        "articles": 2,
+        "revisions": {
+          "1": 1,
+          "3": 1
+        },
+        "physical_captures": 2,
+        "material_to_capture_s": {
+          "n": 2,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 3.122083,
+          "p95": 3.260364,
+          "p99": 3.272656,
+          "max": 3.275729
+        },
+        "capture_to_bus_s": {
+          "n": 2,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.173467,
+          "p95": 0.18972,
+          "p99": 0.191165,
+          "max": 0.191526
+        },
+        "body_claim_s": {
+          "n": 0,
+          "unknown": 2,
+          "noncomparable_negative": 0
+        },
+        "body_wall_s": {
+          "n": 0,
+          "unknown": 2,
+          "noncomparable_negative": 0
+        },
+        "capture_to_stream_s": {
+          "n": 6,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.619284,
+          "p95": 0.676468,
+          "p99": 0.679137,
+          "max": 0.679804
+        },
+        "received_to_stream_s": {
+          "n": 6,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 4.163997,
+          "p95": 4.613281,
+          "p99": 4.61595,
+          "max": 4.616617
+        }
+      },
+      "ibkr_broadtape_press": {
+        "articles": 13,
+        "revisions": {
+          "1": 13
+        },
+        "physical_captures": 13,
+        "material_to_capture_s": {
+          "n": 13,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.041174,
+          "p95": 0.353413,
+          "p99": 0.419052,
+          "max": 0.435462
+        },
+        "capture_to_bus_s": {
+          "n": 13,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.218478,
+          "p95": 0.305602,
+          "p99": 0.306079,
+          "max": 0.306198
+        },
+        "body_claim_s": {
+          "n": 0,
+          "unknown": 13,
+          "noncomparable_negative": 0
+        },
+        "body_wall_s": {
+          "n": 0,
+          "unknown": 13,
+          "noncomparable_negative": 0
+        },
+        "capture_to_stream_s": {
+          "n": 0,
+          "unknown": 0,
+          "noncomparable_negative": 0
+        },
+        "received_to_stream_s": {
+          "n": 0,
+          "unknown": 0,
+          "noncomparable_negative": 0
+        }
+      },
+      "synoptic_prnewswire": {
+        "articles": 8,
+        "revisions": {
+          "1": 8
+        },
+        "physical_captures": 8,
+        "material_to_capture_s": {
+          "n": 8,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.001583,
+          "p95": 0.005541,
+          "p99": 0.005713,
+          "max": 0.005756
+        },
+        "capture_to_bus_s": {
+          "n": 8,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.17352,
+          "p95": 0.259992,
+          "p99": 0.260414,
+          "max": 0.26052
+        },
+        "body_claim_s": {
+          "n": 0,
+          "unknown": 8,
+          "noncomparable_negative": 0
+        },
+        "body_wall_s": {
+          "n": 0,
+          "unknown": 8,
+          "noncomparable_negative": 0
+        },
+        "capture_to_stream_s": {
+          "n": 1,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 2.022372,
+          "p95": 2.022372,
+          "p99": 2.022372,
+          "max": 2.022372
+        },
+        "received_to_stream_s": {
+          "n": 1,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 2.024218,
+          "p95": 2.024218,
+          "p99": 2.024218,
+          "max": 2.024218
+        }
+      },
+      "globenewswire_massive": {
+        "articles": 17,
+        "revisions": {
+          "1": 17
+        },
+        "physical_captures": 13,
+        "material_to_capture_s": {
+          "n": 13,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.095572,
+          "p95": 2.230613,
+          "p99": 4.690667,
+          "max": 5.305681
+        },
+        "capture_to_bus_s": {
+          "n": 17,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.286326,
+          "p95": 0.527277,
+          "p99": 0.527277,
+          "max": 0.527277
+        },
+        "body_claim_s": {
+          "n": 0,
+          "unknown": 17,
+          "noncomparable_negative": 0
+        },
+        "body_wall_s": {
+          "n": 0,
+          "unknown": 17,
+          "noncomparable_negative": 0
+        },
+        "capture_to_stream_s": {
+          "n": 0,
+          "unknown": 0,
+          "noncomparable_negative": 0
+        },
+        "received_to_stream_s": {
+          "n": 0,
+          "unknown": 0,
+          "noncomparable_negative": 0
+        }
+      },
+      "prnewswire_massive": {
+        "articles": 1,
+        "revisions": {
+          "1": 1
+        },
+        "physical_captures": 1,
+        "material_to_capture_s": {
+          "n": 1,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.534317,
+          "p95": 0.534317,
+          "p99": 0.534317,
+          "max": 0.534317
+        },
+        "capture_to_bus_s": {
+          "n": 1,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.159003,
+          "p95": 0.159003,
+          "p99": 0.159003,
+          "max": 0.159003
+        },
+        "body_claim_s": {
+          "n": 0,
+          "unknown": 1,
+          "noncomparable_negative": 0
+        },
+        "body_wall_s": {
+          "n": 0,
+          "unknown": 1,
+          "noncomparable_negative": 0
+        },
+        "capture_to_stream_s": {
+          "n": 0,
+          "unknown": 0,
+          "noncomparable_negative": 0
+        },
+        "received_to_stream_s": {
+          "n": 0,
+          "unknown": 0,
+          "noncomparable_negative": 0
+        }
+      }
+    },
+    "published": [
+      {
+        "source": "ibkr_news",
+        "key": "ed7b05a303fcb2ce5f1f4d1bd505ba1b7d5af8b9a172d1710291ef34e60232e6",
+        "ticker": "ASTS",
+        "kind": "realtime",
+        "input_revision": 1,
+        "capture_s": 3.275729,
+        "received_to_stream_s": 4.616617,
+        "sdk_to_stream_s": 3.955533,
+        "capture_to_stream_s": 0.679804,
+        "body_to_stream_s": null
+      },
+      {
+        "source": "ibkr_news",
+        "key": "ed7b05a303fcb2ce5f1f4d1bd505ba1b7d5af8b9a172d1710291ef34e60232e6",
+        "ticker": "INTC",
+        "kind": "realtime",
+        "input_revision": 1,
+        "capture_s": 3.275729,
+        "received_to_stream_s": 4.571243,
+        "sdk_to_stream_s": 3.910159,
+        "capture_to_stream_s": 0.63443,
+        "body_to_stream_s": null
+      },
+      {
+        "source": "ibkr_news",
+        "key": "ed7b05a303fcb2ce5f1f4d1bd505ba1b7d5af8b9a172d1710291ef34e60232e6",
+        "ticker": "MU",
+        "kind": "realtime",
+        "input_revision": 1,
+        "capture_s": 3.275729,
+        "received_to_stream_s": 4.603275,
+        "sdk_to_stream_s": 3.942191,
+        "capture_to_stream_s": 0.666462,
+        "body_to_stream_s": null
+      },
+      {
+        "source": "ibkr_news",
+        "key": "657ff3d66efadba843dd44476bb58b9d06b1b4325e87a652f1d79596abede794",
+        "ticker": "ASTS",
+        "kind": "realtime",
+        "input_revision": 3,
+        "capture_s": 2.968436,
+        "received_to_stream_s": 3.744368,
+        "sdk_to_stream_s": 3.560189,
+        "capture_to_stream_s": 0.591753,
+        "body_to_stream_s": null
+      },
+      {
+        "source": "ibkr_news",
+        "key": "657ff3d66efadba843dd44476bb58b9d06b1b4325e87a652f1d79596abede794",
+        "ticker": "INTC",
+        "kind": "realtime",
+        "input_revision": 3,
+        "capture_s": 2.968436,
+        "received_to_stream_s": 3.756752,
+        "sdk_to_stream_s": 3.572573,
+        "capture_to_stream_s": 0.604137,
+        "body_to_stream_s": null
+      },
+      {
+        "source": "ibkr_news",
+        "key": "657ff3d66efadba843dd44476bb58b9d06b1b4325e87a652f1d79596abede794",
+        "ticker": "MU",
+        "kind": "realtime",
+        "input_revision": 3,
+        "capture_s": 2.968436,
+        "received_to_stream_s": 3.736625,
+        "sdk_to_stream_s": 3.552446,
+        "capture_to_stream_s": 0.58401,
+        "body_to_stream_s": null
+      },
+      {
+        "source": "synoptic_prnewswire",
+        "key": "f04ee28483bc629c25e5da0bc66d60fd071c43dd29c52fc791f37764746e8f28",
+        "ticker": "BE",
+        "kind": "realtime",
+        "input_revision": 1,
+        "capture_s": 0.001846,
+        "received_to_stream_s": 2.024218,
+        "sdk_to_stream_s": null,
+        "capture_to_stream_s": 2.022372,
+        "body_to_stream_s": null
+      }
+    ],
+    "slow": [
+      {
+        "article_key": "ed7b05a303fcb2ce5f1f4d1bd505ba1b7d5af8b9a172d1710291ef34e60232e6",
+        "source_id": "ibkr_news",
+        "first_seen_at": "2026-12-21T17:49:40.904565+00:00",
+        "input_revision": 1,
+        "state": "READY",
+        "outcome": "FULL",
+        "initial_task_at": null,
+        "initial_fetch_at": null,
+        "initial_result_at": "2026-12-21T17:49:45.303227+00:00",
+        "initial_outcome": "FULL",
+        "initial_request_at": null,
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:49:44.841378+00:00",
+          "capture_id": "capture_6f68e7411ae843d59886886051ca5d50",
+          "listing_received_at": "2026-12-21T17:49:40.904565+00:00",
+          "poll_due_at": null
+        },
+        "received_at": "2026-12-21T17:49:40.904565+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:49:41.066579+00:00",
+          "result_at": "2026-12-21T17:49:41.565649+00:00",
+          "sdk_send_wait_ms": 96
+        },
+        "basis": "EXACT",
+        "deliveries": [
+          {
+            "ticker": "ASTS",
+            "state": "PUBLISHED",
+            "consumable_at": "2026-12-21T17:49:45.521182+00:00",
+            "first_publish_kind": "realtime",
+            "processing_started_at": null,
+            "processing_input_revision": null,
+            "initial_decision_at": "2026-12-21T17:49:45.521182+00:00",
+            "last_error": null
+          },
+          {
+            "ticker": "INTC",
+            "state": "PUBLISHED",
+            "consumable_at": "2026-12-21T17:49:45.475808+00:00",
+            "first_publish_kind": "realtime",
+            "processing_started_at": null,
+            "processing_input_revision": null,
+            "initial_decision_at": "2026-12-21T17:49:45.475808+00:00",
+            "last_error": null
+          },
+          {
+            "ticker": "MU",
+            "state": "PUBLISHED",
+            "consumable_at": "2026-12-21T17:49:45.507840+00:00",
+            "first_publish_kind": "realtime",
+            "processing_started_at": null,
+            "processing_input_revision": null,
+            "initial_decision_at": "2026-12-21T17:49:45.507840+00:00",
+            "last_error": null
+          }
+        ],
+        "first_task_at": "2026-12-21T17:49:44.996786+00:00",
+        "capture_start": "2026-12-21T17:49:41.565649+00:00",
+        "post_material_capture_s": 3.275729
+      },
+      {
+        "article_key": "657ff3d66efadba843dd44476bb58b9d06b1b4325e87a652f1d79596abede794",
+        "source_id": "ibkr_news",
+        "first_seen_at": "2026-12-21T17:49:36.613861+00:00",
+        "input_revision": 3,
+        "state": "READY",
+        "outcome": "FULL",
+        "initial_task_at": null,
+        "initial_fetch_at": null,
+        "initial_result_at": "2026-12-21T17:49:44.483764+00:00",
+        "initial_outcome": "FULL",
+        "initial_request_at": null,
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:49:44.057113+00:00",
+          "capture_id": "capture_3699301f29e74d13a28d9faea2155b5f",
+          "listing_received_at": "2026-12-21T17:49:36.000680+00:00",
+          "poll_due_at": null
+        },
+        "received_at": "2026-12-21T17:49:40.904498+00:00",
+        "sdk": {
+          "cache_reused": false,
+          "proof_basis": "TRANSPORT_SEND",
+          "request_started_at": "2026-12-21T17:49:40.849239+00:00",
+          "result_at": "2026-12-21T17:49:41.088677+00:00",
+          "sdk_send_wait_ms": 0
+        },
+        "basis": "EXACT",
+        "deliveries": [
+          {
+            "ticker": "ASTS",
+            "state": "PUBLISHED",
+            "consumable_at": "2026-12-21T17:49:44.648866+00:00",
+            "first_publish_kind": "realtime",
+            "processing_started_at": null,
+            "processing_input_revision": null,
+            "initial_decision_at": "2026-12-21T17:49:44.648866+00:00",
+            "last_error": null
+          },
+          {
+            "ticker": "INTC",
+            "state": "PUBLISHED",
+            "consumable_at": "2026-12-21T17:49:44.661250+00:00",
+            "first_publish_kind": "realtime",
+            "processing_started_at": null,
+            "processing_input_revision": null,
+            "initial_decision_at": "2026-12-21T17:49:44.661250+00:00",
+            "last_error": null
+          },
+          {
+            "ticker": "MU",
+            "state": "PUBLISHED",
+            "consumable_at": "2026-12-21T17:49:44.641123+00:00",
+            "first_publish_kind": "realtime",
+            "processing_started_at": null,
+            "processing_input_revision": null,
+            "initial_decision_at": "2026-12-21T17:49:44.641123+00:00",
+            "last_error": null
+          }
+        ],
+        "first_task_at": "2026-12-21T17:49:44.248639+00:00",
+        "capture_start": "2026-12-21T17:49:41.088677+00:00",
+        "post_material_capture_s": 2.968436
+      },
+      {
+        "article_key": "f2ad03932a7f448f3579b8bac87346744066e4b5f0ecfa1cc6980e2feb8d4779",
+        "source_id": "globenewswire_massive",
+        "first_seen_at": "2026-12-21T18:01:50.993305+00:00",
+        "input_revision": 1,
+        "state": "READY",
+        "outcome": "FULL",
+        "initial_task_at": null,
+        "initial_fetch_at": null,
+        "initial_result_at": "2026-12-21T18:01:57.957699+00:00",
+        "initial_outcome": "FULL",
+        "initial_request_at": "2026-12-21T18:01:57.311542+00:00",
+        "trace": {
+          "capture_committed_at": "2026-12-21T18:01:56.298986+00:00",
+          "capture_id": "capture_8eb4ca3c16ae40b7ab7becccae61f3eb",
+          "listing_received_at": "2026-12-21T18:01:50.993305+00:00",
+          "poll_due_at": "2026-12-21T18:01:50.284668+00:00"
+        },
+        "received_at": null,
+        "sdk": {},
+        "basis": "EXACT",
+        "deliveries": [],
+        "first_task_at": "2026-12-21T18:01:56.826263+00:00",
+        "capture_start": "2026-12-21T18:01:50.993305+00:00",
+        "post_material_capture_s": 5.305681
+      },
+      {
+        "article_key": "dc19150bade6c50ec3fa6d0c06a3098902760142c6bfe8387c3c1635ea355dd6",
+        "source_id": "globenewswire_massive",
+        "first_seen_at": "2026-12-21T18:01:50.993305+00:00",
+        "input_revision": 1,
+        "state": "READY",
+        "outcome": "FULL",
+        "initial_task_at": null,
+        "initial_fetch_at": null,
+        "initial_result_at": "2026-12-21T18:01:58.217915+00:00",
+        "initial_outcome": "FULL",
+        "initial_request_at": "2026-12-21T18:01:57.574044+00:00",
+        "trace": {
+          "capture_committed_at": "2026-12-21T18:01:56.298986+00:00",
+          "capture_id": "capture_8eb4ca3c16ae40b7ab7becccae61f3eb",
+          "listing_received_at": "2026-12-21T18:01:50.993305+00:00",
+          "poll_due_at": "2026-12-21T18:01:50.284668+00:00"
+        },
+        "received_at": null,
+        "sdk": {},
+        "basis": "EXACT",
+        "deliveries": [],
+        "first_task_at": "2026-12-21T18:01:56.826263+00:00",
+        "capture_start": "2026-12-21T18:01:50.993305+00:00",
+        "post_material_capture_s": 5.305681
+      },
+      {
+        "article_key": "c9125cd4fa2cd63d54cce43b086288989c7369a153d3c42a98ed9ca40b574d69",
+        "source_id": "globenewswire_massive",
+        "first_seen_at": "2026-12-21T18:01:50.993305+00:00",
+        "input_revision": 1,
+        "state": "READY",
+        "outcome": "FULL",
+        "initial_task_at": null,
+        "initial_fetch_at": null,
+        "initial_result_at": "2026-12-21T18:01:57.910822+00:00",
+        "initial_outcome": "FULL",
+        "initial_request_at": "2026-12-21T18:01:57.229316+00:00",
+        "trace": {
+          "capture_committed_at": "2026-12-21T18:01:56.298986+00:00",
+          "capture_id": "capture_8eb4ca3c16ae40b7ab7becccae61f3eb",
+          "listing_received_at": "2026-12-21T18:01:50.993305+00:00",
+          "poll_due_at": "2026-12-21T18:01:50.284668+00:00"
+        },
+        "received_at": null,
+        "sdk": {},
+        "basis": "EXACT",
+        "deliveries": [],
+        "first_task_at": "2026-12-21T18:01:56.826263+00:00",
+        "capture_start": "2026-12-21T18:01:50.993305+00:00",
+        "post_material_capture_s": 5.305681
+      },
+      {
+        "article_key": "38378d8df6a0775b7b776a38d3286f2eb49b3bd663161752f17d984332a35b71",
+        "source_id": "globenewswire_massive",
+        "first_seen_at": "2026-12-21T18:01:50.993305+00:00",
+        "input_revision": 1,
+        "state": "READY",
+        "outcome": "FULL",
+        "initial_task_at": null,
+        "initial_fetch_at": null,
+        "initial_result_at": "2026-12-21T18:01:58.006416+00:00",
+        "initial_outcome": "FULL",
+        "initial_request_at": "2026-12-21T18:01:57.401244+00:00",
+        "trace": {
+          "capture_committed_at": "2026-12-21T18:01:56.298986+00:00",
+          "capture_id": "capture_8eb4ca3c16ae40b7ab7becccae61f3eb",
+          "listing_received_at": "2026-12-21T18:01:50.993305+00:00",
+          "poll_due_at": "2026-12-21T18:01:50.284668+00:00"
+        },
+        "received_at": null,
+        "sdk": {},
+        "basis": "EXACT",
+        "deliveries": [],
+        "first_task_at": "2026-12-21T18:01:56.826263+00:00",
+        "capture_start": "2026-12-21T18:01:50.993305+00:00",
+        "post_material_capture_s": 5.305681
+      },
+      {
+        "article_key": "2bb40bcb947357cda18b5eaba29eb25a3f1795f968ee6d2dce7eba5860a27908",
+        "source_id": "globenewswire_massive",
+        "first_seen_at": "2026-12-21T18:01:50.993305+00:00",
+        "input_revision": 1,
+        "state": "READY",
+        "outcome": "FULL",
+        "initial_task_at": null,
+        "initial_fetch_at": null,
+        "initial_result_at": "2026-12-21T18:01:58.079260+00:00",
+        "initial_outcome": "FULL",
+        "initial_request_at": "2026-12-21T18:01:57.495292+00:00",
+        "trace": {
+          "capture_committed_at": "2026-12-21T18:01:56.298986+00:00",
+          "capture_id": "capture_8eb4ca3c16ae40b7ab7becccae61f3eb",
+          "listing_received_at": "2026-12-21T18:01:50.993305+00:00",
+          "poll_due_at": "2026-12-21T18:01:50.284668+00:00"
+        },
+        "received_at": null,
+        "sdk": {},
+        "basis": "EXACT",
+        "deliveries": [],
+        "first_task_at": "2026-12-21T18:01:56.826263+00:00",
+        "capture_start": "2026-12-21T18:01:50.993305+00:00",
+        "post_material_capture_s": 5.305681
+      },
+      {
+        "article_key": "43d3ffdb7d8f3393f780dacae8058783b2089543de63279fed175c40a435545d",
+        "source_id": "prnewswire_massive",
+        "first_seen_at": "2026-12-21T17:48:54.634603+00:00",
+        "input_revision": 1,
+        "state": "READY",
+        "outcome": "FULL",
+        "initial_task_at": null,
+        "initial_fetch_at": null,
+        "initial_result_at": "2026-12-21T17:48:56.210106+00:00",
+        "initial_outcome": "FULL",
+        "initial_request_at": "2026-12-21T17:48:55.973000+00:00",
+        "trace": {
+          "capture_committed_at": "2026-12-21T17:48:55.168920+00:00",
+          "capture_id": "capture_ac492091a6a345629b02a9c5e28d9d7b",
+          "listing_received_at": "2026-12-21T17:48:54.634603+00:00",
+          "poll_due_at": "2026-12-21T17:48:52.362660+00:00"
+        },
+        "received_at": null,
+        "sdk": {},
+        "basis": "EXACT",
+        "deliveries": [],
+        "first_task_at": "2026-12-21T17:48:55.327923+00:00",
+        "capture_start": "2026-12-21T17:48:54.634603+00:00",
+        "post_material_capture_s": 0.534317
+      }
+    ],
+    "query_limits": [
+      {
+        "source": "corporate_ir_press_releases",
+        "seconds": 0.011693734093569219,
+        "n": 0,
+        "limited": false
+      },
+      {
+        "source": "sec_edgar",
+        "seconds": 6.7297019995749e-05,
+        "n": 0,
+        "limited": false
+      },
+      {
+        "source": "sec_latest_filings",
+        "seconds": 8.16339161247015e-05,
+        "n": 0,
+        "limited": false
+      },
+      {
+        "source": "ibkr_news",
+        "seconds": 7.262604776769876e-05,
+        "n": 2,
+        "limited": false
+      },
+      {
+        "source": "ibkr_broadtape_press",
+        "seconds": 0.0001388310920447111,
+        "n": 13,
+        "limited": false
+      },
+      {
+        "source": "synoptic_prnewswire",
+        "seconds": 9.19330632314086e-05,
+        "n": 8,
+        "limited": false
+      },
+      {
+        "source": "globenewswire_massive",
+        "seconds": 0.00011127907782793045,
+        "n": 17,
+        "limited": false
+      },
+      {
+        "source": "prnewswire_massive",
+        "seconds": 6.661599036306143e-05,
+        "n": 1,
+        "limited": false
+      }
+    ]
+  },
+  "after": {
+    "window": {
+      "since": "2026-12-21T18:28:46.263928+00:00",
+      "until": "2026-12-21T18:48:46.263928+00:00",
+      "at": "2026-12-21T18:49:17.376933+00:00"
+    },
+    "sources": {
+      "ibkr_broadtape_press": {
+        "articles": 16,
+        "revisions": {
+          "1": 16
+        },
+        "physical_captures": 16,
+        "material_to_capture_s": {
+          "n": 16,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.00838,
+          "p95": 0.107924,
+          "p99": 0.180327,
+          "max": 0.198428
+        },
+        "capture_to_bus_s": {
+          "n": 16,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.17197,
+          "p95": 0.275833,
+          "p99": 0.277488,
+          "max": 0.277902
+        },
+        "body_claim_s": {
+          "n": 0,
+          "unknown": 16,
+          "noncomparable_negative": 0
+        },
+        "body_wall_s": {
+          "n": 0,
+          "unknown": 16,
+          "noncomparable_negative": 0
+        },
+        "capture_to_stream_s": {
+          "n": 1,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.560981,
+          "p95": 0.560981,
+          "p99": 0.560981,
+          "max": 0.560981
+        },
+        "received_to_stream_s": {
+          "n": 1,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 2.050546,
+          "p95": 2.050546,
+          "p99": 2.050546,
+          "max": 2.050546
+        }
+      },
+      "synoptic_prnewswire": {
+        "articles": 7,
+        "revisions": {
+          "1": 7
+        },
+        "physical_captures": 7,
+        "material_to_capture_s": {
+          "n": 7,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.000568,
+          "p95": 0.027851,
+          "p99": 0.03512,
+          "max": 0.036937
+        },
+        "capture_to_bus_s": {
+          "n": 7,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.145041,
+          "p95": 0.29198,
+          "p99": 0.298793,
+          "max": 0.300496
+        },
+        "body_claim_s": {
+          "n": 0,
+          "unknown": 7,
+          "noncomparable_negative": 0
+        },
+        "body_wall_s": {
+          "n": 0,
+          "unknown": 7,
+          "noncomparable_negative": 0
+        },
+        "capture_to_stream_s": {
+          "n": 0,
+          "unknown": 0,
+          "noncomparable_negative": 0
+        },
+        "received_to_stream_s": {
+          "n": 0,
+          "unknown": 0,
+          "noncomparable_negative": 0
+        }
+      },
+      "globenewswire_massive": {
+        "articles": 7,
+        "revisions": {
+          "1": 7
+        },
+        "physical_captures": 5,
+        "material_to_capture_s": {
+          "n": 5,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.077679,
+          "p95": 0.179867,
+          "p99": 0.187691,
+          "max": 0.189647
+        },
+        "capture_to_bus_s": {
+          "n": 7,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.223912,
+          "p95": 0.254369,
+          "p99": 0.254369,
+          "max": 0.254369
+        },
+        "body_claim_s": {
+          "n": 0,
+          "unknown": 7,
+          "noncomparable_negative": 0
+        },
+        "body_wall_s": {
+          "n": 0,
+          "unknown": 7,
+          "noncomparable_negative": 0
+        },
+        "capture_to_stream_s": {
+          "n": 0,
+          "unknown": 0,
+          "noncomparable_negative": 0
+        },
+        "received_to_stream_s": {
+          "n": 0,
+          "unknown": 0,
+          "noncomparable_negative": 0
+        }
+      },
+      "prnewswire_massive": {
+        "articles": 3,
+        "revisions": {
+          "1": 3
+        },
+        "physical_captures": 3,
+        "material_to_capture_s": {
+          "n": 3,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.048353,
+          "p95": 0.081208,
+          "p99": 0.084128,
+          "max": 0.084858
+        },
+        "capture_to_bus_s": {
+          "n": 3,
+          "unknown": 0,
+          "noncomparable_negative": 0,
+          "p50": 0.194502,
+          "p95": 0.218726,
+          "p99": 0.22088,
+          "max": 0.221418
+        },
+        "body_claim_s": {
+          "n": 0,
+          "unknown": 3,
+          "noncomparable_negative": 0
+        },
+        "body_wall_s": {
+          "n": 0,
+          "unknown": 3,
+          "noncomparable_negative": 0
+        },
+        "capture_to_stream_s": {
+          "n": 0,
+          "unknown": 0,
+          "noncomparable_negative": 0
+        },
+        "received_to_stream_s": {
+          "n": 0,
+          "unknown": 0,
+          "noncomparable_negative": 0
+        }
+      }
+    },
+    "published": [
+      {
+        "source": "ibkr_broadtape_press",
+        "key": "b7698fa8a6bf5490a2a5090b1011db6472a32792333b8a620c2a28cc183f60f2",
+        "ticker": "CEG",
+        "kind": "realtime",
+        "input_revision": 1,
+        "capture_s": 0.005449,
+        "received_to_stream_s": 2.050546,
+        "sdk_to_stream_s": 0.56643,
+        "capture_to_stream_s": 0.560981,
+        "body_to_stream_s": null
+      }
+    ],
+    "slow": [],
+    "query_limits": [
+      {
+        "source": "corporate_ir_press_releases",
+        "seconds": 0.008909604977816343,
+        "n": 0,
+        "limited": false
+      },
+      {
+        "source": "sec_edgar",
+        "seconds": 4.621699918061495e-05,
+        "n": 0,
+        "limited": false
+      },
+      {
+        "source": "sec_latest_filings",
+        "seconds": 3.915408160537481e-05,
+        "n": 0,
+        "limited": false
+      },
+      {
+        "source": "ibkr_news",
+        "seconds": 4.3001025915145874e-05,
+        "n": 0,
+        "limited": false
+      },
+      {
+        "source": "ibkr_broadtape_press",
+        "seconds": 0.00012157903984189034,
+        "n": 16,
+        "limited": false
+      },
+      {
+        "source": "synoptic_prnewswire",
+        "seconds": 0.00011191098019480705,
+        "n": 7,
+        "limited": false
+      },
+      {
+        "source": "globenewswire_massive",
+        "seconds": 0.00012787093874067068,
+        "n": 7,
+        "limited": false
+      },
+      {
+        "source": "prnewswire_massive",
+        "seconds": 0.00010137096978724003,
+        "n": 3,
+        "limited": false
+      }
+    ]
+  }
+}
