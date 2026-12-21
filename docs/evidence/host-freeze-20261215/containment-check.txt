@@ -1,0 +1,19 @@
+2026-12-15T19:28:10+08:00
+ 19:28:10 up 5 min,  2 users,  load average: 17.65, 20.21, 9.34
+               total        used        free      shared  buff/cache   available
+Mem:           31706        7048       11208           5       13901       24658
+Swap:           2047           0        2047
+some avg10=0.00 avg60=0.00 avg300=0.00 total=15295
+full avg10=0.00 avg60=0.00 avg300=0.00 total=14508
+some avg10=14.93 avg60=11.50 avg300=6.58 total=32481707
+full avg10=14.34 avg60=7.41 avg300=2.26 total=9251133
+safety.json
+{"level": "NORMAL", "metrics": {"descendant_oom_events": 0, "high_events": 4, "host_available": 25977511936, "local_oom_events_available": true, "memory_current": 18603180032, "memory_max": 32212254720, "memory_swap_current": 0, "observed_at": 1797334089.3747795, "oom_events": 0, "psi_full_avg10": 0.0, "psi_some_avg10": 0.0, "swap_io_bytes_per_minute": 0.0}, "observed_at": 1797334089.3747795, "reasons": [], "version": 1}/doxagent-v2-v2-site-access-1 status=exited oom=false exit=143 restart=unless-stopped
+/doxagent-v2-v2-chrome-supervisor-1 status=exited oom=false exit=0 restart=unless-stopped
+web_http=200 time=0.000906
+  HTTP/1.1 200 OK
+  date: Tue, 15 Dec 2026 11:28:10 GMT
+  server: uvicorn
+  content-length: 30
+  content-type: application/json
+  connection: close

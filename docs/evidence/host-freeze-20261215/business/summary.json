@@ -1,0 +1,333 @@
+{
+  "daily": [
+    {
+      "day": 10,
+      "vm_first": "2026-12-10 14:59:58",
+      "vm_last": "2026-12-10 16:22:49",
+      "anon_GiB": [
+        19.83,
+        26.31
+      ],
+      "refault_GiBeq": 876.9,
+      "jobs": 60,
+      "tickers": 33,
+      "first_min": 23,
+      "eventual": {
+        "succeeded": 30,
+        "failed": 30
+      },
+      "pairs_n_nonnull_medianms": {
+        "same": [
+          0,
+          0,
+          null
+        ],
+        "different": [
+          23,
+          22,
+          32340.0
+        ],
+        "unknown": [
+          4,
+          0,
+          null
+        ]
+      },
+      "job_min": 1580.49
+    },
+    {
+      "day": 11,
+      "vm_first": "2026-12-11 14:59:51",
+      "vm_last": "2026-12-11 16:30:01",
+      "anon_GiB": [
+        10.37,
+        26.72
+      ],
+      "refault_GiBeq": 378.8,
+      "jobs": 105,
+      "tickers": 31,
+      "first_min": 15,
+      "eventual": {
+        "succeeded": 104,
+        "failed": 1
+      },
+      "pairs_n_nonnull_medianms": {
+        "same": [
+          39,
+          39,
+          80
+        ],
+        "different": [
+          28,
+          27,
+          22715
+        ],
+        "unknown": [
+          0,
+          0,
+          null
+        ]
+      },
+      "job_min": 969.07
+    },
+    {
+      "day": 12,
+      "vm_first": "2026-12-12 14:59:51",
+      "vm_last": "2026-12-12 16:30:01",
+      "anon_GiB": [
+        18.4,
+        21.43
+      ],
+      "refault_GiBeq": 1.4,
+      "jobs": 0,
+      "tickers": 0,
+      "first_min": 0,
+      "eventual": {},
+      "pairs_n_nonnull_medianms": {
+        "same": [
+          0,
+          0,
+          null
+        ],
+        "different": [
+          0,
+          0,
+          null
+        ],
+        "unknown": [
+          0,
+          0,
+          null
+        ]
+      },
+      "job_min": 0.0
+    },
+    {
+      "day": 13,
+      "vm_first": "2026-12-13 14:59:51",
+      "vm_last": "2026-12-13 16:30:01",
+      "anon_GiB": [
+        17.97,
+        20.36
+      ],
+      "refault_GiBeq": 1.1,
+      "jobs": 0,
+      "tickers": 0,
+      "first_min": 0,
+      "eventual": {},
+      "pairs_n_nonnull_medianms": {
+        "same": [
+          0,
+          0,
+          null
+        ],
+        "different": [
+          0,
+          0,
+          null
+        ],
+        "unknown": [
+          0,
+          0,
+          null
+        ]
+      },
+      "job_min": 0.0
+    },
+    {
+      "day": 14,
+      "vm_first": "2026-12-14 14:59:51",
+      "vm_last": "2026-12-14 16:30:01",
+      "anon_GiB": [
+        18.79,
+        26.36
+      ],
+      "refault_GiBeq": 135.7,
+      "jobs": 42,
+      "tickers": 16,
+      "first_min": 16,
+      "eventual": {
+        "succeeded": 41,
+        "failed": 1
+      },
+      "pairs_n_nonnull_medianms": {
+        "same": [
+          5,
+          5,
+          121
+        ],
+        "different": [
+          21,
+          20,
+          34398.0
+        ],
+        "unknown": [
+          0,
+          0,
+          null
+        ]
+      },
+      "job_min": 252.05
+    },
+    {
+      "day": 15,
+      "vm_first": "2026-12-15 14:59:51",
+      "vm_last": "2026-12-15 16:30:01",
+      "anon_GiB": [
+        17.75,
+        26.88
+      ],
+      "refault_GiBeq": 873.7,
+      "jobs": 88,
+      "tickers": 33,
+      "first_min": 27,
+      "eventual": {
+        "succeeded": 64,
+        "failed": 24
+      },
+      "pairs_n_nonnull_medianms": {
+        "same": [
+          2,
+          2,
+          2406.5
+        ],
+        "different": [
+          51,
+          40,
+          40335.5
+        ],
+        "unknown": [
+          1,
+          0,
+          null
+        ]
+      },
+      "job_min": 2606.89
+    }
+  ],
+  "outcomes": {
+    "all": {
+      "pages": 34,
+      "delta": 1028,
+      "published": 8360,
+      "details": 839,
+      "attempts_with_details": 53,
+      "successes": 64,
+      "complete_input_tokens": 56376918,
+      "complete_cached_tokens": 52639020,
+      "complete_job_min": 403.27
+    },
+    "failed": {
+      "pages": 24,
+      "delta": 949,
+      "published": 7919,
+      "details": 751,
+      "attempts_with_details": 38,
+      "successes": 40,
+      "complete_input_tokens": 43077551,
+      "complete_cached_tokens": 40317785,
+      "complete_job_min": 306.68
+    },
+    "until_shutdown": {
+      "pages": 10,
+      "delta": 538,
+      "published": 6488,
+      "details": 579,
+      "attempts_with_details": 18,
+      "successes": 18,
+      "complete_input_tokens": 29744015,
+      "complete_cached_tokens": 28174207,
+      "complete_job_min": 183.77
+    },
+    "no_worker_failure": {
+      "pages": 10,
+      "delta": 79,
+      "published": 441,
+      "details": 88,
+      "attempts_with_details": 15,
+      "successes": 24,
+      "complete_input_tokens": 13299367,
+      "complete_cached_tokens": 12321235,
+      "complete_job_min": 96.6
+    }
+  },
+  "stages": {
+    "map": {
+      "n": 31,
+      "details": 0,
+      "codes": {
+        "success": 30,
+        "CODEX_START_TIMEOUT": 1
+      },
+      "complete_input": 10984078,
+      "succeeded_median_seconds": 169.63
+    },
+    "edit": {
+      "n": 30,
+      "details": 324,
+      "codes": {
+        "success": 24,
+        "CODEX_START_TIMEOUT": 3,
+        "CODEX_TURN_TIMEOUT": 3
+      },
+      "complete_input": 37574777,
+      "succeeded_median_seconds": 518.55
+    },
+    "review": {
+      "n": 27,
+      "details": 515,
+      "codes": {
+        "success": 10,
+        "CODEX_START_TIMEOUT": 8,
+        "WORKER_INFRA_RECOVERY_EXHAUSTED": 1,
+        "CODEX_TURN_TIMEOUT": 8
+      },
+      "complete_input": 7818063,
+      "succeeded_median_seconds": 237.98
+    }
+  },
+  "native_timeout": {
+    "ORKA": {},
+    "ACHR": {},
+    "LAES": {
+      "task_started": 1,
+      "custom_tool_call": 2,
+      "token_count": 3,
+      "turn_aborted": 1
+    },
+    "CGEM": {},
+    "GPCR": {},
+    "NBIS": {
+      "task_started": 1,
+      "custom_tool_call": 1,
+      "token_count": 2,
+      "turn_aborted": 1
+    },
+    "AUR": {},
+    "FLY": {
+      "task_started": 1,
+      "custom_tool_call": 4,
+      "token_count": 5,
+      "turn_aborted": 1
+    },
+    "LEU": {
+      "task_started": 1,
+      "custom_tool_call": 4,
+      "token_count": 5,
+      "turn_aborted": 1
+    },
+    "ASTS": {
+      "task_started": 1,
+      "custom_tool_call": 1,
+      "token_count": 2,
+      "turn_aborted": 1
+    },
+    "USAR": {
+      "task_started": 1,
+      "custom_tool_call": 2,
+      "token_count": 3,
+      "turn_aborted": 1
+    },
+    "ONDS": {}
+  }
+}

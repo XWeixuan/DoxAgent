@@ -1,0 +1,163 @@
+{
+  "case_id": "trade:case_ca4e979ac38749329df7e28791fb04c3",
+  "main_attempt_count": 0,
+  "entry_reason": "ENTRY_BOOK_TIMEOUT",
+  "halt": {
+    "title": "XENE",
+    "pubDate": "Wed, 16 Dec 2026 05:00:00 GMT",
+    "HaltDate": "12/16/2026",
+    "HaltTime": "06:55:00.000",
+    "IssueSymbol": "XENE",
+    "IssueName": "Xenon Pharmaceuticals Cm Sh",
+    "Market": "NASDAQ",
+    "ReasonCode": "T3",
+    "PauseThresholdPrice": "",
+    "ResumptionDate": "12/16/2026",
+    "ResumptionQuoteTime": "07:25:00",
+    "ResumptionTradeTime": "07:30:00"
+  },
+  "trades": {
+    "kind": "TRADES",
+    "coverage": [
+      {
+        "page": 0,
+        "count": 1018,
+        "first": "2026-12-16T20:30:00+08:00",
+        "last": "2026-12-16T20:32:18+08:00"
+      }
+    ],
+    "window_count": 0,
+    "first_in_window": [],
+    "last_in_window": [],
+    "last_before": [],
+    "first_after": [
+      {
+        "timestamp": "2026-12-16T20:30:00+08:00",
+        "price": 46.1,
+        "size": 1453,
+        "exchange": "NASDAQ",
+        "special_conditions": " 5TX",
+        "past_limit": true,
+        "unreported": false
+      },
+      {
+        "timestamp": "2026-12-16T20:30:00+08:00",
+        "price": 46.1,
+        "size": 0,
+        "exchange": null,
+        "special_conditions": null,
+        "past_limit": false,
+        "unreported": false
+      },
+      {
+        "timestamp": "2026-12-16T20:30:00+08:00",
+        "price": 46.1,
+        "size": 30,
+        "exchange": "NASDAQ",
+        "special_conditions": "  TI",
+        "past_limit": false,
+        "unreported": true
+      },
+      {
+        "timestamp": "2026-12-16T20:30:00+08:00",
+        "price": 46.1,
+        "size": 20,
+        "exchange": "NASDAQ",
+        "special_conditions": "  TI",
+        "past_limit": false,
+        "unreported": true
+      },
+      {
+        "timestamp": "2026-12-16T20:30:00+08:00",
+        "price": 46.1,
+        "size": 7,
+        "exchange": "NASDAQ",
+        "special_conditions": "  TI",
+        "past_limit": false,
+        "unreported": true
+      },
+      {
+        "timestamp": "2026-12-16T20:30:00+08:00",
+        "price": 46,
+        "size": 56,
+        "exchange": "FINRA",
+        "special_conditions": "  TI",
+        "past_limit": false,
+        "unreported": true
+      }
+    ]
+  },
+  "bid_ask": {
+    "kind": "BID_ASK",
+    "coverage": [
+      {
+        "page": 0,
+        "count": 1081,
+        "first": "2026-12-16T19:55:00+08:00",
+        "last": "2026-12-16T20:33:42+08:00"
+      }
+    ],
+    "window_count": 0,
+    "first_in_window": [],
+    "last_in_window": [],
+    "last_before": [
+      {
+        "timestamp": "2026-12-16T19:55:00+08:00",
+        "bid_price": 0,
+        "ask_price": 0,
+        "bid_size": 0,
+        "ask_size": 0
+      }
+    ],
+    "first_after": [
+      {
+        "timestamp": "2026-12-16T20:30:00+08:00",
+        "bid_price": 46,
+        "ask_price": 52,
+        "bid_size": 25000,
+        "ask_size": 100
+      },
+      {
+        "timestamp": "2026-12-16T20:30:00+08:00",
+        "bid_price": 46,
+        "ask_price": 48.63,
+        "bid_size": 25000,
+        "ask_size": 100
+      },
+      {
+        "timestamp": "2026-12-16T20:30:00+08:00",
+        "bid_price": 46,
+        "ask_price": 49.6,
+        "bid_size": 25000,
+        "ask_size": 100
+      },
+      {
+        "timestamp": "2026-12-16T20:30:00+08:00",
+        "bid_price": 46,
+        "ask_price": 48.87,
+        "bid_size": 25000,
+        "ask_size": 100
+      },
+      {
+        "timestamp": "2026-12-16T20:30:00+08:00",
+        "bid_price": 46,
+        "ask_price": 52,
+        "bid_size": 25000,
+        "ask_size": 100
+      },
+      {
+        "timestamp": "2026-12-16T20:30:00+08:00",
+        "bid_price": 46,
+        "ask_price": 49.84,
+        "bid_size": 25000,
+        "ask_size": 100
+      }
+    ]
+  },
+  "hashes": {
+    "ledger.json": "37a6adb9952189482348be58bd6e4c675770b263834f15ffaac1233574760240",
+    "TRADES-page-00.json": "afabfe371b4ce97fc6fce24bf0ca3e75423d72254dd5be4e1f92edd62c7099cc",
+    "BID_ASK-page-00.json": "9debfbbf9aa4d63f31cde0d9ae9477cac8633da5d6de87456d329825ca584a6e",
+    "nasdaq-rss.xml": "193e64b1970579ea661fc3998bb20bb87ff98c1997d4bfa729385e06f898cd39"
+  }
+}

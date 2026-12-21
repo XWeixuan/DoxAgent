@@ -1,0 +1,13 @@
+{
+  "report_link_targets_exist": true,
+  "missing_link_targets": [],
+  "local_file_inventory_rows": 2014,
+  "nonmain_branch_count": 20,
+  "local_branch_count": 120,
+  "unique_local_branch_commits": 42,
+  "ignored_candidates": 318,
+  "report_characters": 28558,
+  "working_status_unchanged": true,
+  "migration_deletions_preserved": true,
+  "migration_skip_paths_preserved": true
+}

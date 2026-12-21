@@ -1,0 +1,83 @@
+{
+  "at": "2026-12-16T20:08:37.270038+00:00",
+  "commit": "2d8ab02d",
+  "components": {
+    "v2-executor": {
+      "image": "sha256:20cdee5625c3bf84f0ef1584da5c51086a93411f11dcea6145e003031dae71f6",
+      "matches_candidate": true,
+      "source_matches": true,
+      "source_files": 11,
+      "commit": "2d8ab02d",
+      "status": "running",
+      "restarts": 0,
+      "started": "2026-12-16T20:02:06.753340266Z",
+      "errors": 0
+    },
+    "v2-delivery": {
+      "image": "sha256:ffdddbb3842d941c16e5c10260534bc2a9d6e4a12295c3a98f19e798d68a0ca3",
+      "matches_candidate": true,
+      "source_matches": true,
+      "source_files": 11,
+      "commit": "2d8ab02d",
+      "status": "running",
+      "restarts": 0,
+      "started": "2026-12-16T20:02:40.585559799Z",
+      "errors": 0
+    },
+    "v2-scheduler": {
+      "image": "sha256:8b9ad24f5ca6b15454f5ed64d9b325659eab0d4d6c840205077f572875f745b6",
+      "matches_candidate": true,
+      "source_matches": true,
+      "source_files": 11,
+      "commit": "2d8ab02d",
+      "status": "running",
+      "restarts": 0,
+      "started": "2026-12-16T20:06:36.779423938Z",
+      "errors": 0
+    }
+  },
+  "account_logs": [
+    "INFO:doxagent.trade_execution.ibkr_session:account_time_update generation=1 timestamp=03:57",
+    "INFO:doxagent.trade_execution.ibkr_session:account_time_update generation=1 timestamp=04:00",
+    "INFO:doxagent.trade_execution.ibkr_session:account_snapshot_ready generation=1 resident=True",
+    "INFO:doxagent.trade_execution.ibkr_session:account_time_update generation=1 timestamp=04:03",
+    "INFO:doxagent.trade_execution.ibkr_session:account_time_update generation=1 timestamp=04:06"
+  ],
+  "unsettled_attempts": 0,
+  "pending_intents": 0,
+  "new_attempts_since_release": 0,
+  "sync_times": [
+    "2026-11-05T00:27:19.967648+00:00",
+    "2026-12-16T20:02:08.815116+00:00"
+  ],
+  "resources": [
+    "doxagent-v2-v2-scheduler-1 24.45% 366.5MiB / 8GiB",
+    "doxagent-v2-v2-delivery-1 0.04% 35.22MiB / 2GiB",
+    "doxagent-v2-v2-executor-1 5.75% 105.8MiB / 2GiB"
+  ],
+  "benchmark": {
+    "record_start_to_submit": {
+      "n": 100,
+      "median": 50.60736650193576,
+      "p95": 82.18636199308094,
+      "maximum": 110.13518000254408
+    },
+    "record_return_to_submit": {
+      "n": 100,
+      "median": 45.991986502485815,
+      "p95": 77.96945200243499,
+      "maximum": 106.23999701056164
+    },
+    "whatif_return_to_submit": {
+      "n": 100,
+      "median": 6.29382499755593,
+      "p95": 8.7092180037871,
+      "maximum": 39.70982901228126
+    }
+  },
+  "tests": {
+    "linux_regression": "217 passed, 1 deselected, 2 warnings",
+    "candidate": "66 passed",
+    "excluded": "existing model-name expectation gpt-6-luna versus gpt-6.2-sol"
+  }
+}

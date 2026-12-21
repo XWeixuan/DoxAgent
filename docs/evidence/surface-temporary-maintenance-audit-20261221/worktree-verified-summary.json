@@ -1,0 +1,134 @@
+[
+  {
+    "worktree": "$USERPROFILE/Desktop/DoxAgent",
+    "HEAD": "2d8ab02da8b58830973c69bef67da3a21fa1e59c",
+    "branch": "refs/heads/main",
+    "flags": {
+      "H": 7586,
+      "S": 6208
+    },
+    "status_counts": {
+      " M": 13,
+      " D": 2233,
+      "??": 1683
+    },
+    "tracked_present": 5353,
+    "tracked_missing": 8441,
+    "hidden_present": 0,
+    "confirmed_modified": [
+      "changelog",
+      "docs/23h-trading-sweep-lean-execution-plan-20261207.md",
+      "docs/fast-lane-upgrade-development-execution-plan-20261210.md",
+      "docs/message-source-failure-review-and-plan-20261207.md",
+      "scripts/ops/dashboard_read_release.py",
+      "src/doxagent/v2_read/calendar.py",
+      "src/doxagent/w3_backtest/__main__.py",
+      "src/doxagent/w3_backtest/cli.py",
+      "src/doxagent/w3_backtest/context.py",
+      "src/doxagent/w3_backtest/decision_runner.py",
+      "src/doxagent/w3_backtest/runner.py",
+      "tests/v2_backend/test_sunday_read_windows.py"
+    ],
+    "filter_only_differences": [
+      "docs/alm-initialization-recovery-20261201.md",
+      "docs/full-to-light-switch-execution-20261203.md",
+      "tests/test_mode_switch_retirement.py"
+    ],
+    "untracked": 1683
+  },
+  {
+    "worktree": "$USERPROFILE/.codex/worktrees/execution-critical/DoxAgent",
+    "HEAD": "2d8ab02da8b58830973c69bef67da3a21fa1e59c",
+    "branch": "refs/heads/codex/execution-critical-20261217",
+    "flags": {
+      "H": 3265,
+      "S": 10529
+    },
+    "status_counts": {},
+    "tracked_present": 3265,
+    "tracked_missing": 10529,
+    "hidden_present": 0,
+    "confirmed_modified": [],
+    "filter_only_differences": [
+      "docs/alm-initialization-recovery-20261201.md",
+      "docs/full-to-light-switch-execution-20261203.md",
+      "tests/test_mode_switch_retirement.py"
+    ],
+    "untracked": 0
+  },
+  {
+    "worktree": "$USERPROFILE/.codex/worktrees/global-source-repair/DoxAgent",
+    "HEAD": "56f513e70f2a982b383243c5fa020a312d541b92",
+    "branch": "refs/heads/codex/global-source-repair-20261218",
+    "flags": {
+      "H": 13714
+    },
+    "status_counts": {},
+    "tracked_present": 13713,
+    "tracked_missing": 1,
+    "hidden_present": 0,
+    "confirmed_modified": [],
+    "filter_only_differences": [
+      "docs/alm-initialization-recovery-20261201.md",
+      "docs/full-to-light-switch-execution-20261203.md",
+      "tests/test_mode_switch_retirement.py"
+    ],
+    "untracked": 0
+  },
+  {
+    "worktree": "$USERPROFILE/.codex/worktrees/overview-et02/DoxAgent",
+    "HEAD": "0ed4c433d4732bedddae5e7d989f863e52148b25",
+    "branch": "refs/heads/codex/overview-et02-20261217",
+    "flags": {
+      "H": 13796
+    },
+    "status_counts": {},
+    "tracked_present": 13796,
+    "tracked_missing": 0,
+    "hidden_present": 0,
+    "confirmed_modified": [],
+    "filter_only_differences": [
+      "docs/alm-initialization-recovery-20261201.md",
+      "docs/full-to-light-switch-execution-20261203.md",
+      "tests/test_mode_switch_retirement.py"
+    ],
+    "untracked": 0
+  },
+  {
+    "worktree": "$USERPROFILE/.codex/worktrees/quote-recovery/DoxAgent",
+    "HEAD": "fef4397b1bad2928922c038998d67cd8f3d69fa5",
+    "branch": "refs/heads/codex/short-margin-20261216",
+    "flags": {
+      "S": 11258,
+      "H": 2531
+    },
+    "status_counts": {},
+    "tracked_present": 2531,
+    "tracked_missing": 11258,
+    "hidden_present": 0,
+    "confirmed_modified": [],
+    "filter_only_differences": [
+      "tests/test_mode_switch_retirement.py"
+    ],
+    "untracked": 0
+  },
+  {
+    "worktree": "$USERPROFILE/.codex/worktrees/w1-luna-primary/DoxAgent",
+    "HEAD": "ced636b247403f934851ec59c9120e9436565190",
+    "branch": "refs/heads/codex/w1-luna-primary-20261215",
+    "flags": {
+      "H": 13765
+    },
+    "status_counts": {},
+    "tracked_present": 13765,
+    "tracked_missing": 0,
+    "hidden_present": 0,
+    "confirmed_modified": [],
+    "filter_only_differences": [
+      "docs/alm-initialization-recovery-20261201.md",
+      "docs/full-to-light-switch-execution-20261203.md",
+      "tests/test_mode_switch_retirement.py"
+    ],
+    "untracked": 0
+  }
+]

@@ -1,0 +1,473 @@
+{
+  "main_additions": [
+    {
+      "commit": "2b0819bc55321bc356b19bbbd76dad9687f73080",
+      "short": "2b0819bc",
+      "author_time": "2026-10-24T19:09:37+08:00",
+      "commit_time": "2026-10-24T19:09:37+08:00",
+      "project": "feat(news): integrate universal SEC EDGAR filings and economic exhibits",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/sec_edgar/body.py"
+        ],
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/sec_edgar/http.py"
+        ],
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/service.py"
+        ]
+      ]
+    },
+    {
+      "commit": "dcd7333be36b67ecd7e325aab30072b9a3bb0bf8",
+      "short": "dcd7333b",
+      "author_time": "2026-10-29T00:47:49+08:00",
+      "commit_time": "2026-10-29T00:47:49+08:00",
+      "project": "refactor(message-bus): shrink realtime work and isolate acquisition resources",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/sec_edgar/http.py"
+        ]
+      ]
+    },
+    {
+      "commit": "f749165b57cbf7f78d6f3837b60511c645238f4c",
+      "short": "f749165b",
+      "author_time": "2026-11-16T21:49:40+08:00",
+      "commit_time": "2026-11-16T21:49:40+08:00",
+      "project": "Recover SEC shared rate state with atomic writes and bounded cooldown",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/sec_edgar/http.py"
+        ]
+      ]
+    },
+    {
+      "commit": "12e0d1677fd2c80330cd7bb6262f8e6699ab9c55",
+      "short": "12e0d167",
+      "author_time": "2026-12-07T05:32:14+08:00",
+      "commit_time": "2026-12-07T05:32:14+08:00",
+      "project": "feat(bus): implement approved lean acquisition and dispatch architecture",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/collection_plane/lean_store.py"
+        ]
+      ]
+    },
+    {
+      "commit": "0e01c21393d194bc9628ac354366b0c8b5b29fab",
+      "short": "0e01c213",
+      "author_time": "2026-12-07T06:10:17+08:00",
+      "commit_time": "2026-12-07T06:10:17+08:00",
+      "project": "fix(storage): compact only retained acquisition facts at the frozen handoff",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/lean_maintenance.py"
+        ]
+      ]
+    },
+    {
+      "commit": "a1f310bcd476df1ca1393fc0099010d845e123ca",
+      "short": "a1f310bc",
+      "author_time": "2026-12-07T06:36:19+08:00",
+      "commit_time": "2026-12-07T06:36:19+08:00",
+      "project": "fix(release): prevent incompatible binary rollback after lean data handoff",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/lean_migration.py"
+        ]
+      ]
+    },
+    {
+      "commit": "651df98ac1a55dfae720e4ddf02ca25c4a4d9385",
+      "short": "651df98a",
+      "author_time": "2026-12-07T07:21:24+08:00",
+      "commit_time": "2026-12-07T07:21:24+08:00",
+      "project": "fix(storage): retain SQLite journal mode across compact handoff",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/lean_maintenance.py"
+        ]
+      ]
+    },
+    {
+      "commit": "29bfac5d81183b2bb4b6ad75ac0fb72390c1839a",
+      "short": "29bfac5d",
+      "author_time": "2026-12-07T08:11:27+08:00",
+      "commit_time": "2026-12-07T08:11:27+08:00",
+      "project": "perf(runtime): batch clock facts and reuse fresh control readers",
+      "files": [
+        [
+          "v2-control",
+          "src/doxagent/v2_control/repository.py"
+        ]
+      ]
+    },
+    {
+      "commit": "13f9a881bca8d77cb88900d1bb60288dd8e50ccf",
+      "short": "13f9a881",
+      "author_time": "2026-12-07T17:47:58+08:00",
+      "commit_time": "2026-12-07T17:47:58+08:00",
+      "project": "fix(dashboard): include Sunday in Monday reads and refresh visible overview",
+      "files": [
+        [
+          "v2-projector",
+          "src/doxagent/v2_read/calendar.py"
+        ]
+      ]
+    },
+    {
+      "commit": "0d7bdb22c7b81b862ed423fc5b387c826c1736ae",
+      "short": "0d7bdb22",
+      "author_time": "2026-12-07T17:54:52+08:00",
+      "commit_time": "2026-12-07T17:54:52+08:00",
+      "project": "fix(read): preserve ungrouped ALL history window semantics",
+      "files": [
+        [
+          "v2-projector",
+          "src/doxagent/v2_read/calendar.py"
+        ]
+      ]
+    },
+    {
+      "commit": "180f824949a1462bd2919b0df57532bfdb3fab9a",
+      "short": "180f8249",
+      "author_time": "2026-12-07T21:41:15+08:00",
+      "commit_time": "2026-12-07T21:41:15+08:00",
+      "project": "fix(sources): restore FCC EDOCS contract and share NIST public work",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/space_fcc.py"
+        ],
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/space_http.py"
+        ]
+      ]
+    },
+    {
+      "commit": "963f427bb20eb33d9fecaea222f27552d8486fab",
+      "short": "963f427b",
+      "author_time": "2026-12-07T21:49:24+08:00",
+      "commit_time": "2026-12-07T21:49:24+08:00",
+      "project": "fix(fcc): bound native search with one request instead of duplicate retries",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/space_http.py"
+        ]
+      ]
+    },
+    {
+      "commit": "a8081ac3de5a8cccbddcd09e05cc52c64ec775a6",
+      "short": "a8081ac3",
+      "author_time": "2026-12-08T01:58:30+08:00",
+      "commit_time": "2026-12-08T01:58:30+08:00",
+      "project": "perf(runtime): reuse round clocks and defer W1-only preparation",
+      "files": [
+        [
+          "v2-initialization",
+          "src/doxagent/ticker_initialization/runtime_inputs.py"
+        ]
+      ]
+    },
+    {
+      "commit": "9de5375b32384d711ff302f67340e60c5205bedf",
+      "short": "9de5375b",
+      "author_time": "2026-12-08T09:23:27+08:00",
+      "commit_time": "2026-12-08T09:23:27+08:00",
+      "project": "perf: remove source admission stalls and expand live execution capacity",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/sec_edgar/http.py"
+        ]
+      ]
+    },
+    {
+      "commit": "245c009b820339caf2dfea0873fcbba3eb50e856",
+      "short": "245c009b",
+      "author_time": "2026-12-08T10:04:18+08:00",
+      "commit_time": "2026-12-08T10:04:18+08:00",
+      "project": "fix: preserve concurrent runtime evidence during parallel article publication",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/live_repository.py"
+        ]
+      ]
+    },
+    {
+      "commit": "98b9287aa518554f7082f68b3b1aeff7398938cb",
+      "short": "98b9287a",
+      "author_time": "2026-12-08T10:36:50+08:00",
+      "commit_time": "2026-12-08T10:36:50+08:00",
+      "project": "fix: guard normalized native publication matches with the same current raw snapshot",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/live_repository.py"
+        ]
+      ]
+    },
+    {
+      "commit": "9ea801e5fd7a8b1ff081a7cad14c747492d81b74",
+      "short": "9ea801e5",
+      "author_time": "2026-12-08T18:13:22+08:00",
+      "commit_time": "2026-12-08T18:13:22+08:00",
+      "project": "fix: retire exhausted SEC client pools and restore healthy Barrons exit",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/sec_edgar/http.py"
+        ]
+      ]
+    },
+    {
+      "commit": "7e1aa63c618cd2c6fa57c24c00c812410b24035c",
+      "short": "7e1aa63c",
+      "author_time": "2026-12-08T18:37:14+08:00",
+      "commit_time": "2026-12-08T18:37:14+08:00",
+      "project": "fix: honor provider quotas across ticker polls and discovery race lanes",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/rss_http_race.py"
+        ]
+      ]
+    },
+    {
+      "commit": "5b9badee65fe77b88003eb87ab00d1f9eedb4901",
+      "short": "5b9badee",
+      "author_time": "2026-12-08T19:55:57+08:00",
+      "commit_time": "2026-12-08T19:55:57+08:00",
+      "project": "fix: use verified HIMS publisher paths and retire unstable industry entries",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/hims_parsers.py"
+        ]
+      ]
+    },
+    {
+      "commit": "53b6cb86762ffa0e2f391a601117c9f0ddc15b76",
+      "short": "53b6cb86",
+      "author_time": "2026-12-09T00:46:43+08:00",
+      "commit_time": "2026-12-09T00:46:43+08:00",
+      "project": "feat(message-sources): add AUR and APLD HTTP collections and term activation",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/corporate_ir/body.py"
+        ]
+      ]
+    },
+    {
+      "commit": "40ac447aeaf0b2ed1acfb5d92d12b2331e14eb85",
+      "short": "40ac447a",
+      "author_time": "2026-12-09T01:59:04+08:00",
+      "commit_time": "2026-12-09T01:59:04+08:00",
+      "project": "perf: streamline source execution and auxiliary transactions",
+      "files": [
+        [
+          "v2-api",
+          "src/doxagent/v2_read/outbox.py"
+        ],
+        [
+          "v2-api",
+          "src/doxagent/v2_read/projectors.py"
+        ],
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/collection_plane/lean_store.py"
+        ],
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/live_repository.py"
+        ]
+      ]
+    },
+    {
+      "commit": "6abae7bbffebcafaa933fcb25b778311b5f832fc",
+      "short": "6abae7bb",
+      "author_time": "2026-12-09T03:24:54+08:00",
+      "commit_time": "2026-12-09T03:24:54+08:00",
+      "project": "fix: retain frozen input clocks in lean read projections",
+      "files": [
+        [
+          "v2-api",
+          "src/doxagent/v2_read/serving_fields.py"
+        ]
+      ]
+    },
+    {
+      "commit": "e9d060becad24535093cf2ba1503b6002fd6c890",
+      "short": "e9d060be",
+      "author_time": "2026-12-09T05:56:53+08:00",
+      "commit_time": "2026-12-09T05:56:53+08:00",
+      "project": "perf: remove source admission and publication stalls; race relevance paths",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/collection_plane/bridge.py"
+        ],
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/collection_plane/lean_store.py"
+        ],
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/live_repository.py"
+        ],
+        [
+          "v2-message-collector",
+          "src/doxagent/message_bus_v2/collection_plane/bridge.py"
+        ]
+      ]
+    },
+    {
+      "commit": "8e6cbec543c9f271c074d48acc75463b4011fe60",
+      "short": "8e6cbec5",
+      "author_time": "2026-12-09T06:07:41+08:00",
+      "commit_time": "2026-12-09T06:07:41+08:00",
+      "project": "test: bound acceptance diagnostics and align legacy regression fixtures",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/collection_plane/bridge.py"
+        ],
+        [
+          "v2-message-collector",
+          "src/doxagent/message_bus_v2/collection_plane/bridge.py"
+        ]
+      ]
+    },
+    {
+      "commit": "5e07a6a9ac3711c969e03446a599f2b91a5e741f",
+      "short": "5e07a6a9",
+      "author_time": "2026-12-09T21:17:38+08:00",
+      "commit_time": "2026-12-09T21:17:38+08:00",
+      "project": "fix: repair recurring feed contracts and bounded HTTP client recovery",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/biopharma_body.py"
+        ],
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/biopharma_sources.py"
+        ],
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/mobility_datacenter_parsers.py"
+        ],
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/premium_publishers.py"
+        ],
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/publisher_http.py"
+        ],
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/technology_sources.py"
+        ]
+      ]
+    },
+    {
+      "commit": "83572da8259b0295d20f6e1788e3ae9f4411964b",
+      "short": "83572da8",
+      "author_time": "2026-12-09T21:54:06+08:00",
+      "commit_time": "2026-12-09T21:54:06+08:00",
+      "project": "fix: admit acquisition persistence before shared executor and bound health flush waits",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/collection_plane/lean_store.py"
+        ]
+      ]
+    },
+    {
+      "commit": "23d187096bc0c1afc93d7db94e932cbb5024b7ee",
+      "short": "23d18709",
+      "author_time": "2026-12-09T22:13:27+08:00",
+      "commit_time": "2026-12-09T22:13:27+08:00",
+      "project": "fix: retain bounded valid Newswire scans and advance discovery baseline",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/newswire_listing.py"
+        ]
+      ]
+    },
+    {
+      "commit": "bddb0ed53a3dbbd6fd424a730a8ab951a354fade",
+      "short": "bddb0ed5",
+      "author_time": "2026-12-10T05:43:37+08:00",
+      "commit_time": "2026-12-10T05:43:37+08:00",
+      "project": "fix(news): align Synoptic language with shared PR Newswire cache identity",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/press_streams.py"
+        ]
+      ]
+    },
+    {
+      "commit": "4ec88dacd687a83f69138acf9d97c08bdae0ae49",
+      "short": "4ec88dac",
+      "author_time": "2026-12-11T03:57:29+08:00",
+      "commit_time": "2026-12-11T03:57:29+08:00",
+      "project": "feat(news): add ANNX ORKA MNOV BIOA IR and scoped TDnet CHMP sources",
+      "files": [
+        [
+          "v2-message-bus",
+          "src/doxagent/message_bus_v2/technology_body.py"
+        ]
+      ]
+    }
+  ],
+  "production_only": [
+    [
+      "v2-message-bus",
+      "src/doxagent/message_bus_v2/collection_plane/worker.py",
+      "production-only differences"
+    ],
+    [
+      "v2-message-bus",
+      "src/doxagent/message_bus_v2/manifests.py",
+      "production-only differences"
+    ],
+    [
+      "v2-message-bus",
+      "src/doxagent/message_bus_v2/scheduler.py",
+      "production-only differences"
+    ],
+    [
+      "v2-message-bus",
+      "src/doxagent/message_bus_v2/schema.py",
+      "production-only differences"
+    ],
+    [
+      "v2-message-bus",
+      "src/doxagent/message_bus_v2/sec_edgar/adapter.py",
+      "production-only differences"
+    ],
+    [
+      "v2-message-collector",
+      "src/doxagent/message_bus_v2/collection_plane/worker.py",
+      "production-only differences"
+    ]
+  ]
+}

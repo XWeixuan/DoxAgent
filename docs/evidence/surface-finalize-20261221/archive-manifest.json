@@ -1,0 +1,535 @@
+{
+  "period": "2026-12-10 through 2026-12-21; migrated files excluded",
+  "reports": [
+    "docs/annx-intent-order-latency-20261216.md",
+    "docs/annx-manual-close-reconciliation-20261217.md",
+    "docs/annx-multiple-intents-tick-review-20261216.md",
+    "docs/execution-critical-production-observation-20261217.md",
+    "docs/execution-latency-release-acceptance-20261216.md",
+    "docs/execution-latency-sqlite-audit-20261213.md",
+    "docs/executor-critical-path-release-20261217.md",
+    "docs/executor-latency-plan-20261216.md",
+    "docs/executor-latency-plan-v2-20261216.md",
+    "docs/fast-lane-allowlist-biopharma-20261215.md",
+    "docs/fast-lane-kod-absi-timing-review-20261215.md",
+    "docs/hims-entry-book-timeout-root-cause-20261211.md",
+    "docs/host-freeze-incident-diagnosis-20261215.md",
+    "docs/laes-manual-close-reconciliation-20261212.md",
+    "docs/o2-maintain-business-investigation-20261215.md",
+    "docs/o2-production-acceptance-20261216.md",
+    "docs/onds-manual-close-reconciliation-20261218.md",
+    "docs/orka-manual-close-and-hedge-investigation-20261215.md",
+    "docs/orka-reverse-position-investigation-20261215.md",
+    "docs/overview-overnight-empty-investigation-20261217.md",
+    "docs/platform-model-routing-audit-20261215.md",
+    "docs/release-omissions-business-review-20261217.md",
+    "docs/release-omissions-confirmed-review-20261217.md",
+    "docs/runtime-be-case-failure-investigation-20261214.md",
+    "docs/short-margin-downsize-plan-20261216.md",
+    "docs/three-entry-failures-gateway-unavailable-20261215.md",
+    "docs/trading-slots-and-margin-review-20261216.md",
+    "docs/xene-halt-and-entry-book-review-20261217.md",
+    "docs/xene-intent-to-book-latency-review-20261217.md"
+  ],
+  "included": [
+    {
+      "path": "docs/annx-intent-order-latency-20261216.md",
+      "original_sha256": "56636472ca5ae58422ddefada315c4a896f6664f3495c41e5ac8ab50a793eeb1",
+      "category": "report"
+    },
+    {
+      "path": "docs/annx-manual-close-reconciliation-20261217.md",
+      "original_sha256": "c053f98e26f9d7646ea7ca9ae37580daf856e226c35bbe5c7929cca208b151b4",
+      "category": "report"
+    },
+    {
+      "path": "docs/annx-multiple-intents-tick-review-20261216.md",
+      "original_sha256": "b041032e5bdb3a2849014283a7abb91d53c744bdffd0e5a97bad73304bee0455",
+      "category": "report"
+    },
+    {
+      "path": "docs/evidence/annx-latency-20261216/gateway.json",
+      "original_sha256": "a7ffe3c1320fa6c59a085d76dc8ccc70d42d7d7ac48fb7a220d263ec72596c71",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/annx-latency-20261216/ledger.json",
+      "original_sha256": "46dc8b6bd6a0835ff01493adf1462aa766dd8a7f5ea7558ce0001b69e73eec2c",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/annx-latency-20261216/receipts.json",
+      "original_sha256": "f621afe15f0aa9de2b65d88d4fecafd6dccfc29515b62df90af70fec9f6ea2c1",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/annx-latency-20261216/released-replay.json",
+      "original_sha256": "95cd9b88e1e8ba7d40307ff9fdccdf17c50cf8e0993ce8add0828831537c29e7",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/annx-latency-20261216/replay.json",
+      "original_sha256": "4fa17607970c2b6506c1eb2257483853b524ca0855b0c1ad405683768babd8a2",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/annx-latency-20261216/resident-quotes.json",
+      "original_sha256": "81b180375784292389c3e46f3b75961c4ea06498074bc547fde8f1cdf7dd3771",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/annx-latency-20261216/segments.csv",
+      "original_sha256": "ecfbc114e21749673bd42c6989d36d89c2823f72fe3435d6f7ff88efd3bd67e5",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-critical-path-release-20261217/acceptance.json",
+      "original_sha256": "55d80b7127531468594042c80249d474bd6affbec1610f3ac04c191e33739a47",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-critical-production-observation-20261217/observation.json",
+      "original_sha256": "364fba932474b61c37a834090b6b1dcddcbf030e294eb96d22bb3350e00c0da0",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-20261213/historical-live.json",
+      "original_sha256": "97bce9d6f748a0cad9f31f7d3672ca1e11f6843f219022b26f3089fd8966b527",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-20261213/live-comparison.json",
+      "original_sha256": "ab5ba8e9c56ceb3ba88d9f3068657f4ad5eef38fa66a321616cd1a7369f005be",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-20261213/production-checks.txt",
+      "original_sha256": "f880b0b78fb8bf4756ee685ee0104ad98e358af8347f763fea64a78a468e87a7",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-20261213/production-locks.json",
+      "original_sha256": "7cf8ebf3051361eeab70034056f1d55a56bcf798150f9d7bea1a0a870c2c3e45",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-20261213/sar-sa12.txt",
+      "original_sha256": "74dacc376c7f94a150a1a54fd76379a47e2132dee9c10cfbbee928985559c47d",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-20261213/sqlite-reproduction.json",
+      "original_sha256": "4d84b54970442807c4a295b964a0d0cf4107fb167ffbe0eced2f8a822f2c6b6f",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-20261213/valid-callback-replay.json",
+      "original_sha256": "094c4ea33e2872b13856a94be3d7b4516d4b33515fd243007eb54683dd05e5cf",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-release-20261216/final-check.json",
+      "original_sha256": "4b4c084c99ac027cd6af8eadd76e43e94bfa8e07c61d67e2ac9331794ad042ad",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-release-20261216/observation.json",
+      "original_sha256": "fa855900c58bfdb3205a1976afbfdd3f1d3ce9e6be649de925ae6b2502daee91",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-release-20261216/pending-line-history.json",
+      "original_sha256": "3ff09505b6855ef92c0b40a84737947403eb948013180fedb7367036cece1856",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-release-20261216/pending-projects.json",
+      "original_sha256": "937786723bc4e0e4f0b93841319b7e47f2971236fa616bd7d083281a275c5542",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-release-20261216/readonly-account.json",
+      "original_sha256": "4484a7f6888fb790c3b31f2124c614ba605109ce94d2f6a3defb04e32361afce",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-release-20261216/readonly-quotes.json",
+      "original_sha256": "ae55d67e8b4d55808f734187039b711e06d145aea98863b772a83d5cbe32589f",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-release-20261216/resource-summary.json",
+      "original_sha256": "6d9e8d2f2d97796c6471b963a1dbecfc68d24aaba589e1acce7fc4ccaca430fe",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-release-20261216/source-audit.json",
+      "original_sha256": "ff01e4f9afb6dfacdc0b6dbfbf799c37ac1757f602883cceae4b557b60c0d957",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-release-20261216/source-differences.json",
+      "original_sha256": "5755b607b9918d34f07602109ca6c1c7e185b3726c02fafa228eea356738a15d",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/execution-latency-release-20261216/worker-housekeeping-errors.json",
+      "original_sha256": "186a22438e5c868bf5da6b66d6550ef6d0600b164f0038969b99f39535b0e8a7",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/commit-history.txt",
+      "original_sha256": "1f11e3d99bcdda8f197ef3b302a8331c26efbcbb928fefbb45269574ad9fe5e4",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/execution-timeline.json",
+      "original_sha256": "37399690af73af0a15662fd7a41702e7f296c025a5deec3d5c1d3ee3e59b872b",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/executor-midday-reconnect.json",
+      "original_sha256": "4890278309dfd1495e5d0ccf6b922762d9d02141f966e09f403832f8008726a9",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/final-status.json",
+      "original_sha256": "ba69adc3d532c53f278b5ceff7c0dda95f46a3edebc408bd23d42bd1316de82b",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/gateway-midday-reconnect.txt",
+      "original_sha256": "14ce90d7f67615baa48ca45334e7d3d9860977c40b7f9a6a39200f0f0f8d688c",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/gateway-root-cause.txt",
+      "original_sha256": "c938da8b3ab883ce75ea5067eb1da020749e680d38c91d2b98af56915825befa",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/handshake-error-audit.json",
+      "original_sha256": "c3bc43e05da58479da1dc935275e30ab96b6b4dd0a4103d54edcbfeb2e3cd70a",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/laes-state.json",
+      "original_sha256": "0d78db41c0d6d740d1c337b21a1b686bab576119785c974ac5737204ae1b16a5",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/logic-audit.json",
+      "original_sha256": "4f0b097e492c7fa081a100133a0fe4ce4dfeff579f7fac7c49fcb82e3835d836",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/paper-relay-incident.log",
+      "original_sha256": "8dc4cacb50daf1b7ee37d491686fc2b8752dfe9cfa1f9db7c7557f79496f253c",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/previous-hims-success.json",
+      "original_sha256": "a9f09b4b826b5be0f032c4243154025f90aae4fe4745ddaf36efb33a340094dc",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/provenance.json",
+      "original_sha256": "c74d889150bb9ef6bf2bb225e012897905465eb758ca01566e59e364fc6bbeaa",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/source-hashes.json",
+      "original_sha256": "365f9d792b994fac5aa83d44b7d977f381aeb42c59461487681ee6b857016416",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/hims-entry-book-20261211/window-quotes.csv",
+      "original_sha256": "c9a55a6ca1220395959c5ade6cf7c95e56ab017167417cd1b170ae3748db11fa",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/host-freeze-20261215/business/sha256.txt",
+      "original_sha256": "a708325d425242b0094bb639e9594ba05ec198db2258477a57869086560a5038",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/host-freeze-20261215/business/summary.json",
+      "original_sha256": "f18d9cd9124b12903a5047dc99d4968d131429b8c14b984208b1e3e1441ac69d",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/host-freeze-20261215/business/timeouts.jsonl",
+      "original_sha256": "1869ab769015590a438f1566345383735967d9021edba805c2a2256ba3338690",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/host-freeze-20261215/business/transitions.csv",
+      "original_sha256": "aaf62f11debcc429ddc7fe904796152b5bea5b270ac11919757900f9a361ec4c",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/host-freeze-20261215/business/worker-pss.txt",
+      "original_sha256": "fd6a60087b894cf5ce1a247e4156144ea476e0e6136c96ce03840c5533526174",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/host-freeze-20261215/business/worker-review-pss.txt",
+      "original_sha256": "1b1798a18e48ea35182c4d5086b36fbf6d968a31b961575bc48a17a109a05cfe",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/host-freeze-20261215/closing-check.txt",
+      "original_sha256": "e1b32e6ba93ab14764c5c68ec06b8fd4c2fd4da76a09483d979324f4ca2daf73",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/host-freeze-20261215/cloud-vmstat.csv",
+      "original_sha256": "b309c383f8e8912db408de8d10efdeed516e8ec0958adb689ce46ff3fdf06935",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/host-freeze-20261215/containment-check.txt",
+      "original_sha256": "4bb70e13c8770c8eee986de98b84bd5f58b051f919c910a27fe716106407b61a",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/host-freeze-20261215/evidence-index.json",
+      "original_sha256": "e94e73f73e96e4fd3225d3a2ec5b496aa3ba00b8381b4d07edc54855475f356f",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/host-freeze-20261215/host-health.txt",
+      "original_sha256": "5e69aee9924202243db691bb973c361be1ffe47b784bb1d3d77dc6610450345c",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/host-freeze-20261215/nginx-failures.txt",
+      "original_sha256": "9a8df1c6548548ac974773513f8b97c8f69d9f0659ba5f299c3c0342e40f7c2d",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/o2-acceptance-20261216/1532.json",
+      "original_sha256": "9b002f342adb2ee7320a694d46017cf0e872d1afa7896914c7f6878c9f0c156f",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/o2-acceptance-20261216/closing.json",
+      "original_sha256": "df3f4ceb64398fc25ef1b5d1433fb671b2d585c886e639fe6f1ec133c2f47f7b",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/platform-model-routing-20261215/production-audit.json",
+      "original_sha256": "b99b4f405c6a3e029ff499c7b0cda52143415d0d8f7df9ed4b0e71b0125ff051",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/release-omissions-audit-20261217/SHA256SUMS.json",
+      "original_sha256": "15340db623cf66a47b0669caa5ed7bdf9750fc8030f49f876f37368c2376144c",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/release-omissions-audit-20261217/candidate-verdicts.json",
+      "original_sha256": "9a5eb6f9a81075cababfadcb33bb3b716065473e49554886fb47b515a464da48",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/release-omissions-audit-20261217/current-differences.json",
+      "original_sha256": "3434e4b3de95f9689e2e0257f432c93039ff139b55137210a9dbca8bab26c38d",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/release-omissions-audit-20261217/production-current/metadata.json",
+      "original_sha256": "0f3a1bab6e91f7e44e155c401d4220bcaed240a673f8169dc0a8cfd73547504d",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/release-omissions-audit-20261217/role-matrix.json",
+      "original_sha256": "a25229f1e5b9fc22b6fb8b1a4bf6d6e4804656c3e35af8573a835d4ebf263315",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/release-omissions-audit-20261217/verification-facts.json",
+      "original_sha256": "886c3738fe3856c1c1c01bf0e2e84415e01fcbcf7c282a8bb67dcfc63c506c61",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/release-omissions-business-review-20261217/assessment-evidence.json",
+      "original_sha256": "6d3876a389cc0af880fa20f93dc0fef3d3297aee9e6f255c48c6652d307915bc",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/release-omissions-business-review-20261217/historical-release-proof.json",
+      "original_sha256": "7f3207627e6e28d1fe5f04877d7a6c2f82543a004ff7f6e49644b78a1a2bc19d",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/release-omissions-business-review-20261217/isolated_review_plugin.py",
+      "original_sha256": "a73265fa770a3c4581fdd9455d597997a62fc319beb0cf9104d1e23b1942d298",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/xene-execution-latency-20261217/evidence.json",
+      "original_sha256": "b66e124b0ad768d38a5725c8b37d223760ed98ab29215dde0c7fc556dc4d67f3",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/xene-tick-review-20261217/bid-ask.csv",
+      "original_sha256": "e57c3cc15d81c00f3653af6a12e99b0013310f4327bfc694100c1b89c7e245e4",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/xene-tick-review-20261217/trades.csv",
+      "original_sha256": "73a58540e481a9055079e8f1d68cbf546d17aaecf9a2135c327b07a2c581b18c",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/evidence/xene-tick-review-20261217/verified-summary.json",
+      "original_sha256": "274cb275f0a3ba4fb9eca0e32e733649088cac427bb97846e653f1a24e30623e",
+      "category": "supporting evidence"
+    },
+    {
+      "path": "docs/execution-critical-production-observation-20261217.md",
+      "original_sha256": "3d10fddbc0be03c206954e19ff2c5f499a91553b8d53d4fd193778c5b1e2d9b7",
+      "category": "report"
+    },
+    {
+      "path": "docs/execution-latency-release-acceptance-20261216.md",
+      "original_sha256": "3a50d280eb805a856824a2a36257def2c31178ec8c6d13cbcf025fb58ef6894d",
+      "category": "report"
+    },
+    {
+      "path": "docs/execution-latency-sqlite-audit-20261213.md",
+      "original_sha256": "075951cc7762685ea7a5ff0d97a90c49a6ce8fbadb1f18f976f69b694fc7d88d",
+      "category": "report"
+    },
+    {
+      "path": "docs/executor-critical-path-release-20261217.md",
+      "original_sha256": "9d16fe9b3e600833360d6a4b0f09c9e94b2eb96ba4b4ca0c1198f827e17079bc",
+      "category": "report"
+    },
+    {
+      "path": "docs/executor-latency-plan-20261216.md",
+      "original_sha256": "ff2efa5f3771cf85b259679f0943946af2524a84bdf43a92fea6c1e69e0a5196",
+      "category": "report"
+    },
+    {
+      "path": "docs/executor-latency-plan-v2-20261216.md",
+      "original_sha256": "d90b6162e2eb23276933550749e87e15c15c30e55245b6249e48527ddab7174a",
+      "category": "report"
+    },
+    {
+      "path": "docs/fast-lane-allowlist-biopharma-20261215.md",
+      "original_sha256": "8d53027e9e9e302c6ddbabd206963bf366987dfe9552a483b4d8b38aa01a703e",
+      "category": "report"
+    },
+    {
+      "path": "docs/fast-lane-kod-absi-timing-review-20261215.md",
+      "original_sha256": "a947c7179b2ce2fbaff588006732d5078aeb05e4f904b2d553d08820dc1fe1e5",
+      "category": "report"
+    },
+    {
+      "path": "docs/hims-entry-book-timeout-root-cause-20261211.md",
+      "original_sha256": "4f02b74580f29f5eeb6de229ccbd4d5551566feee4a9b1f81b0b41d685641d72",
+      "category": "report"
+    },
+    {
+      "path": "docs/host-freeze-incident-diagnosis-20261215.md",
+      "original_sha256": "29a01b462e6d67840a081d1d9818e3700b9ab6e660e53111cde97ff3a6384e7d",
+      "category": "report"
+    },
+    {
+      "path": "docs/laes-manual-close-reconciliation-20261212.md",
+      "original_sha256": "029ff2469b0961ba6c2536c7a6d7b6ac83fcaa91948a3bc1fa0ce6c88f3006cf",
+      "category": "report"
+    },
+    {
+      "path": "docs/o2-maintain-business-investigation-20261215.md",
+      "original_sha256": "54407b3b89f206e2fcdb71c763c6622fe7ddc2e2ed28e1978c64214fbbaba80c",
+      "category": "report"
+    },
+    {
+      "path": "docs/o2-production-acceptance-20261216.md",
+      "original_sha256": "49c54b23bb98f003167e267ed008a793863dc94d7c638bb03c693898cdb5967b",
+      "category": "report"
+    },
+    {
+      "path": "docs/onds-manual-close-reconciliation-20261218.md",
+      "original_sha256": "18ebe312bf6f2289e0c448892efb5c14b82f3ddb357ce3652e61b4059cd26f68",
+      "category": "report"
+    },
+    {
+      "path": "docs/orka-manual-close-and-hedge-investigation-20261215.md",
+      "original_sha256": "7ecbb3df622cc04299aa58c0a09e6a2017658604e7c3319116271255e78f5eb8",
+      "category": "report"
+    },
+    {
+      "path": "docs/orka-reverse-position-investigation-20261215.md",
+      "original_sha256": "59482455b611a64d28178ef2b7cc92954435f5c95dffc1f37525de42771a5d19",
+      "category": "report"
+    },
+    {
+      "path": "docs/overview-overnight-empty-investigation-20261217.md",
+      "original_sha256": "3a34e4f5c632f9e8cc3768ba29956805fa0c05e58e11bca0a2035b3f6899495e",
+      "category": "report"
+    },
+    {
+      "path": "docs/platform-model-routing-audit-20261215.md",
+      "original_sha256": "fde0433b302327d5960f1ee2958b2e6e54684e63afcae12967f1eae01465d1a9",
+      "category": "report"
+    },
+    {
+      "path": "docs/release-omissions-business-review-20261217.md",
+      "original_sha256": "d27c170fb248b6c1e790bc821dc9dfacc190b7127e289d1243af8ca48a283194",
+      "category": "report"
+    },
+    {
+      "path": "docs/release-omissions-confirmed-review-20261217.md",
+      "original_sha256": "e722430421ade988522f9c919afa55c2658ba70920dac710d8937fc61429979f",
+      "category": "report"
+    },
+    {
+      "path": "docs/runtime-be-case-failure-investigation-20261214.md",
+      "original_sha256": "0f57da1ac2c138c2ff310641cd4d24a5407d2f8f65ed4c8569fb20f3434f90f8",
+      "category": "report"
+    },
+    {
+      "path": "docs/short-margin-downsize-plan-20261216.md",
+      "original_sha256": "5c499eed35cd0a5108a0ededa12fcabcdd783e23b6d6b23f7ee4a4adbee8027f",
+      "category": "report"
+    },
+    {
+      "path": "docs/three-entry-failures-gateway-unavailable-20261215.md",
+      "original_sha256": "a2e1bd06d84362606c5f29ac7a564aad97ceef81e9d7c39b653245ab69f7d740",
+      "category": "report"
+    },
+    {
+      "path": "docs/trading-slots-and-margin-review-20261216.md",
+      "original_sha256": "fb5f5bd5ece9498990b7fcd5dafe05c76e5596b12e09b07d9feedde4b9ab8481",
+      "category": "report"
+    },
+    {
+      "path": "docs/xene-halt-and-entry-book-review-20261217.md",
+      "original_sha256": "4e85faf58982246f5b1f33e3a58f9423f685b4a71a9fdb28712b945c2681fa75",
+      "category": "report"
+    },
+    {
+      "path": "docs/xene-intent-to-book-latency-review-20261217.md",
+      "original_sha256": "18edf5db6727db271ad51c511c27f87e341519432622f419d3f9bbe9a104b06b",
+      "category": "report"
+    }
+  ],
+  "excluded": [
+    "Pre-migration untracked files and W3 replay/reminder development",
+    "Raw conversation databases, credentials, private configuration and one-off settlement scripts",
+    "Duplicate deployed source snapshots and archives; their summaries and original hash indexes are retained",
+    "Large raw journal/job/owner dumps and binary sysstat files; selected causal evidence is retained"
+  ],
+  "audit_snapshot_files": [
+    "final-integrity-check.json",
+    "worktree-verified-summary.json",
+    "audit-validation.json",
+    "source-repair-vs-main.json",
+    "manual-close-current-check.json",
+    "renew-contract-proof.json"
+  ]
+}

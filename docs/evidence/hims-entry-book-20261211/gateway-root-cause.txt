@@ -1,0 +1,16 @@
+L63659: 2026-12-11 04:30:06.294 INFO  [JTS-SocketListener-53] - ArEServer: Adding 500513024 with id -
+L63661: 2026-12-11 04:30:06.295 INFO  [JTS-EServerSocket-29980] - [-:228:228:1:0:0:0:SYS] Starting new conversation with client on 127.0.0.1
+L308334: 2026-12-11 22:23:05.613 INFO  [JTS-EMsgPacer-147055] - Process immidiately open orders request: ReqOpenOrders(5) eServer: EServerSocket::[EServer::[m_serverId=82m_clientVersion=228m_subscribedToNews=POPUPm_accountDataRequestCode=m_reader=JTS-EServerSocket-88108m_logger=ELogger::[m_logLevel=2]m_logRec=ELogRecord::[m_logLevel=5m_message=m_requestMsgType=0m_responseMsgType=0m_bReset=truem_nestedException=null]]m_socket=4001m_dis=Setm_dos=Setm_data=Setm_writer=EWriter::[Thread[#88211,JTS-EWriter62-88110,6,main]s_threadNo=98m_data=Setm_outputStream=Set]
+L308335: 2026-12-11 22:23:05.621 INFO  [JTS-AsyncNonLocked-31] - Sending 8 execution reports to EServer 82
+L308346: 2026-12-11 22:23:06.360 INFO  [JTS-EMsgPacer-147062] - Sending completed orders request for serverId=82 ...
+L308347: 2026-12-11 22:23:06.366 INFO  [JTS-ActivityBus-33] - Received 6 completed order(s) for serverId=82
+L308355: 2026-12-11 22:23:08.024 INFO  [JTS-SocketListener-53] - State: HEADER, IsAPI: UNKNOWN
+L308357: 2026-12-11 22:23:08.026 INFO  [JTS-SocketListener-53] - ArEServer: Adding 1232816876 with id -
+L308364: 2026-12-11 22:23:08.042 INFO  [JTS-EMsgPacer-147073] - [190101:228:228:1:0:0:0:ERR] Unable to connect as the client id is already in use. Retry with a unique client id.
+L308375: 2026-12-11 22:23:08.391 INFO  [JTS-EServerSocket-29980] - [190101:228:228:1:0:0:0:ERR] Socket connection for client{190101} has closed. Reason: Connection terminated
+L308376: 2026-12-11 22:23:08.392 INFO  [JTS-EServerSocket-29980] - ArEServer: Removing 500513024 with id 190101
+L308384: 2026-12-11 22:23:08.544 INFO  [JTS-EMsgPacer-147073] - ArEServer: Removing 1232816876 with id 190101
+L308386: 2026-12-11 22:23:08.545 INFO  [JTS-EServerSocket-147070] - [190101:228:228:1:0:0:0:ERR] Socket connection for client{190101} has closed. Reason: Socket closed
+L308387: 2026-12-11 22:23:08.548 INFO  [JTS-EMsgPacer-147073] - Skipping request cleanup of client190101: refused as duplicate client ID, the ID belongs to another client
+L308405: 2026-12-11 22:23:08.549 INFO  [JTS-EServerSocket-29980] - [190101:228:228:1:0:0:0:SYS] Ending conversation with client{190101} at 127.0.0.1
+L308407: 2026-12-11 22:23:08.550 INFO  [JTS-EServerSocket-147070] - [190101:228:228:1:0:0:0:SYS] Ending conversation with client{190101} at 127.0.0.1

@@ -1,0 +1,378 @@
+{
+  "checked_at": "2026-12-15T13:01:42.387055+00:00",
+  "active_bundle": "b065602063a6b5ef2315e3714087a52d358742350945c90b8270f83716018bd7",
+  "models": {
+    "w12_model": "qwen3.8-flash",
+    "w12_effort": "medium",
+    "w12_timeout_seconds": 120,
+    "rounds": {
+      "W1:R1": {
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "openrouter",
+        "provider_endpoint": "google-vertex/global",
+        "reasoning_effort": "high",
+        "timeout_seconds": 120,
+        "transport": "chat_completions_json_schema",
+        "cache_ttl": "1h",
+        "provisional_cache_batch_size": 5
+      },
+      "W2:R1": {
+        "model": "gpt-6-luna",
+        "reasoning_effort": "high",
+        "timeout_seconds": 180,
+        "provider": "openai",
+        "provider_endpoint": "https://api.openai.com/v1/responses",
+        "cache_ttl": "12h",
+        "transport": "responses_json_schema",
+        "service_tier": "fast"
+      },
+      "W2:R3": {
+        "reasoning_effort": "high",
+        "model": "gpt-6-luna",
+        "provider": "openai",
+        "transport": "responses_json_schema",
+        "provider_endpoint": "https://api.openai.com/v1/responses",
+        "timeout_seconds": 300,
+        "cache_ttl": "30m",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1",
+        "service_tier": "fast"
+      },
+      "W1:R2": {
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "openrouter",
+        "provider_endpoint": "google-vertex/global",
+        "reasoning_effort": "high",
+        "transport": "chat_completions_json_schema",
+        "timeout_seconds": 300,
+        "cache_ttl": "1h",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1"
+      },
+      "W1:R3": {
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "openrouter",
+        "provider_endpoint": "google-vertex/global",
+        "reasoning_effort": "high",
+        "transport": "chat_completions_json_schema",
+        "timeout_seconds": 300,
+        "cache_ttl": "1h",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1"
+      },
+      "W2:R2": {
+        "model": "gpt-6-luna",
+        "provider": "openai",
+        "transport": "responses_json_schema",
+        "provider_endpoint": "https://api.openai.com/v1/responses",
+        "reasoning_effort": "high",
+        "timeout_seconds": 300,
+        "cache_ttl": "30m",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1",
+        "service_tier": "fast"
+      }
+    },
+    "w1_r1_input_view": "provisional-md-v1",
+    "recall_fallback": {
+      "W1:R1": {
+        "reasoning_effort": "high",
+        "model": "gpt-6-luna",
+        "provider": "openai",
+        "provider_endpoint": "https://api.openai.com/v1/responses",
+        "cache_ttl": "12h",
+        "provisional_cache_batch_size": 5,
+        "transport": "responses_json_schema",
+        "service_tier": "default",
+        "timeout_seconds": 120
+      },
+      "W2:R1": {
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "openrouter",
+        "provider_endpoint": "google-vertex/global",
+        "reasoning_effort": "high",
+        "timeout_seconds": 180,
+        "transport": "chat_completions_json_schema",
+        "cache_ttl": "1h",
+        "provisional_cache_batch_size": null
+      }
+    },
+    "case_fallback": {
+      "W2:R3": {
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "openrouter",
+        "provider_endpoint": "google-vertex/global",
+        "reasoning_effort": "high",
+        "transport": "chat_completions_json_schema",
+        "timeout_seconds": 300,
+        "cache_ttl": "1h",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1"
+      },
+      "W1:R2": {
+        "model": "gpt-6-luna",
+        "provider": "openai",
+        "transport": "responses_json_schema",
+        "provider_endpoint": "https://api.openai.com/v1/responses",
+        "reasoning_effort": "high",
+        "timeout_seconds": 300,
+        "cache_ttl": "30m",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1",
+        "service_tier": "fast"
+      },
+      "W1:R3": {
+        "model": "gpt-6-luna",
+        "provider": "openai",
+        "transport": "responses_json_schema",
+        "provider_endpoint": "https://api.openai.com/v1/responses",
+        "reasoning_effort": "medium",
+        "timeout_seconds": 300,
+        "cache_ttl": "30m",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1",
+        "service_tier": "default"
+      },
+      "W2:R2": {
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "openrouter",
+        "provider_endpoint": "google-vertex/global",
+        "reasoning_effort": "high",
+        "transport": "chat_completions_json_schema",
+        "timeout_seconds": 300,
+        "cache_ttl": "1h",
+        "output_contract": "case-output-invariants.v1",
+        "case_cache_layout": "case-static-prefix.v1"
+      }
+    },
+    "w1_r2_input_view": "w1-r2-fact-view-v1",
+    "w3_model": "gpt-6-luna",
+    "w3_effort": "max",
+    "codex_model": "gpt-6-luna",
+    "codex_effort": "max",
+    "codex_provider": null
+  },
+  "w4": {
+    "model": "gpt-6-luna",
+    "reasoning_effort": "xhigh",
+    "provider": "openai",
+    "provider_endpoint": "https://api.openai.com/v1/responses",
+    "transport": "responses_json_schema",
+    "service_tier": "fast",
+    "cache_ttl": "30m",
+    "timeout_seconds": 300
+  },
+  "source_sha256": {
+    "w4_config": "f1b9de40ea3f453a8ca1653f319456f3fcfba30197da4590c928edf86b33aba6",
+    "openrouter": "c012aac6448b5168702bf5c702503f25edb7bd2d521062064c20e134d17b063e",
+    "future_model_profiles": "de3de958c606f6b67ba9b522f47d74b772188a2e53b3b8b9ab11e948d3d0d145",
+    "openai_platform": "90577c72706549b1f2837553fb4e215d3e867d4c2eb3acbf5d3519e609cc05e5",
+    "service": "1453ddefcd2bdf4fe3e9ddb26bd806d4488ad2ab39aa7ded544c4c90ffc16fa1"
+  },
+  "recent_window": {
+    "count": 1000,
+    "newest": "2026-12-15T13:01:43.727488+00:00",
+    "oldest": "2026-12-15T06:38:20.274787+00:00"
+  },
+  "groups": [
+    {
+      "lane": "W1",
+      "round": "R2",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "status": "OK",
+      "error": null,
+      "count": 195
+    },
+    {
+      "lane": "W1",
+      "round": "R2",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "effort": "high",
+      "status": "PENDING_RETRY",
+      "error": "provider_balance_unavailable",
+      "count": 196
+    },
+    {
+      "lane": "W1",
+      "round": "R1",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "status": "OK",
+      "error": null,
+      "count": 26
+    },
+    {
+      "lane": "W4",
+      "round": "R1",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "effort": "xhigh",
+      "status": "OK",
+      "error": null,
+      "count": 224
+    },
+    {
+      "lane": "W1",
+      "round": "R1",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "effort": "high",
+      "status": "OK",
+      "error": null,
+      "count": 251
+    },
+    {
+      "lane": "W1",
+      "round": "R1",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "effort": "high",
+      "status": "PENDING_RETRY",
+      "error": "provider_balance_unavailable",
+      "count": 27
+    },
+    {
+      "lane": "W1",
+      "round": "R2",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "effort": "high",
+      "status": "OK",
+      "error": null,
+      "count": 81
+    }
+  ],
+  "samples": [
+    {
+      "case_id": "case_dc2ac52a9c53400893d1a5963fd1da9f",
+      "lane": "W1",
+      "round_name": "R2",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "high",
+      "service_tier": "fast",
+      "status": "OK",
+      "error_code": null,
+      "error_message": null,
+      "created_at": "2026-12-15T13:01:43.727488+00:00",
+      "actual": {
+        "service_tier": "fast",
+        "response_model": "gpt-6-luna",
+        "response_status": "completed"
+      }
+    },
+    {
+      "case_id": "case_0fa4ca3993bd425788966f46b38e7ca6",
+      "lane": "W1",
+      "round_name": "R2",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "reasoning_effort": "high",
+      "service_tier": null,
+      "status": "PENDING_RETRY",
+      "error_code": "provider_balance_unavailable",
+      "error_message": "OpenRouter returned HTTP 402",
+      "created_at": "2026-12-15T13:01:43.400029+00:00",
+      "actual": {
+        "service_tier": null,
+        "response_model": null,
+        "response_status": null
+      }
+    },
+    {
+      "case_id": "case_0fa4ca3993bd425788966f46b38e7ca6",
+      "lane": "W1",
+      "round_name": "R1",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "high",
+      "service_tier": "default",
+      "status": "OK",
+      "error_code": null,
+      "error_message": null,
+      "created_at": "2026-12-15T13:01:41.995692+00:00",
+      "actual": {
+        "service_tier": "default",
+        "response_model": "gpt-6-luna",
+        "response_status": "completed"
+      }
+    },
+    {
+      "case_id": "case_2e594e8eb2634da19314056de35a3d96",
+      "lane": "W4",
+      "round_name": "R1",
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "reasoning_effort": "xhigh",
+      "service_tier": "fast",
+      "status": "OK",
+      "error_code": null,
+      "error_message": null,
+      "created_at": "2026-12-15T13:01:41.071711+00:00",
+      "actual": {
+        "service_tier": "fast",
+        "response_model": "gpt-6-luna",
+        "response_status": "completed"
+      }
+    },
+    {
+      "case_id": "case_dc2ac52a9c53400893d1a5963fd1da9f",
+      "lane": "W1",
+      "round_name": "R1",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "reasoning_effort": "high",
+      "service_tier": null,
+      "status": "OK",
+      "error_code": null,
+      "error_message": null,
+      "created_at": "2026-12-15T13:01:40.678931+00:00",
+      "actual": {
+        "service_tier": null,
+        "response_model": null,
+        "response_status": null
+      }
+    },
+    {
+      "case_id": "case_2e594e8eb2634da19314056de35a3d96",
+      "lane": "W1",
+      "round_name": "R1",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "reasoning_effort": "high",
+      "service_tier": null,
+      "status": "PENDING_RETRY",
+      "error_code": "provider_balance_unavailable",
+      "error_message": "OpenRouter returned HTTP 402",
+      "created_at": "2026-12-15T13:01:39.898496+00:00",
+      "actual": {
+        "service_tier": null,
+        "response_model": null,
+        "response_status": null
+      }
+    },
+    {
+      "case_id": "case_53dc582c5ea24e21887b2e3e7b388377",
+      "lane": "W1",
+      "round_name": "R2",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "reasoning_effort": "high",
+      "service_tier": null,
+      "status": "OK",
+      "error_code": null,
+      "error_message": null,
+      "created_at": "2026-12-15T12:02:41.462670+00:00",
+      "actual": {
+        "service_tier": null,
+        "response_model": null,
+        "response_status": null
+      }
+    }
+  ],
+  "latest_times_error": "interrupted"
+}

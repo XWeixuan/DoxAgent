@@ -1,0 +1,9 @@
+{
+  "gateway_export_sha256": "e2ac7cd050c0408de56c29dcb684dca78cce47e0211d58e7f2dfe807a72897d5",
+  "gateway_export_bytes": 72590530,
+  "gateway_export_line_count": 330820,
+  "raw_export_location": "Server private directory: /home/doxagent-desktop/.hims-diagnosis-20261211/gateway-today.txt",
+  "historical_quotes_raw_sha256": "9717fea34e2186c7a018f376a0d3c78588047470b4c0fc869a0d26c09fb1333c",
+  "read_only": true,
+  "orders_submitted": 0
+}

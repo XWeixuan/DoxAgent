@@ -1,0 +1,3294 @@
+[
+  {
+    "at": "2026-12-16T05:14:41.702236+00:00",
+    "mono": 64295.038634402,
+    "roles": {
+      "executor": {
+        "cpu": 5.38,
+        "rss": 116484,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 0.89,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 30.29,
+        "rss": 233588,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5409.64,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61283.74,
+        "rss": 1132964,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1136.89,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 293.23,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3976.77,
+        "rss": 77460,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:14:33.681031+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:14:37.437645+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:14:37.568138+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:14:33.681031+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:14:08.329670+00:00",
+        null
+      ]
+    ],
+    "events": []
+  },
+  {
+    "at": "2026-12-16T05:15:11.702495+00:00",
+    "mono": 64325.038918538,
+    "roles": {
+      "executor": {
+        "cpu": 6.65,
+        "rss": 116996,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 0.94,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 43.25,
+        "rss": 275256,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5411.52,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61313.59,
+        "rss": 1133476,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1137.09,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 293.34,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3977.92,
+        "rss": 77588,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:15:03.743905+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:15:08.936098+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:15:07.659969+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:15:03.743905+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:14:43.328906+00:00",
+        null
+      ]
+    ],
+    "events": []
+  },
+  {
+    "at": "2026-12-16T05:15:41.702440+00:00",
+    "mono": 64355.038863616,
+    "roles": {
+      "executor": {
+        "cpu": 8.06,
+        "rss": 116996,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 55.98,
+        "rss": 276408,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5413.84,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61342.73,
+        "rss": 1134244,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1137.33,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 293.44,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3979.03,
+        "rss": 77460,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:15:33.812607+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:15:40.408030+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:15:37.773419+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:15:33.812607+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:15:13.329710+00:00",
+        null
+      ]
+    ],
+    "events": []
+  },
+  {
+    "at": "2026-12-16T05:16:11.702335+00:00",
+    "mono": 64385.038759767,
+    "roles": {
+      "executor": {
+        "cpu": 9.4,
+        "rss": 117508,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.04,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 69.33,
+        "rss": 287288,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5415.64,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61372.74,
+        "rss": 1135012,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1137.56,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 293.56,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3980.16,
+        "rss": 77716,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:16:03.864543+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:16:11.716643+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:16:07.862965+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:16:03.864543+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:15:48.328472+00:00",
+        null
+      ]
+    ],
+    "events": []
+  },
+  {
+    "at": "2026-12-16T05:16:41.702335+00:00",
+    "mono": 64415.038759428,
+    "roles": {
+      "executor": {
+        "cpu": 10.75,
+        "rss": 117508,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.09,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 83.72,
+        "rss": 314792,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5417.85,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61403,
+        "rss": 1135524,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1137.92,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 293.69,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3981.51,
+        "rss": 77844,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:16:33.913347+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:16:32.620313+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:16:37.945918+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:16:33.913347+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:16:18.328704+00:00",
+        null
+      ]
+    ],
+    "events": []
+  },
+  {
+    "at": "2026-12-16T05:17:11.702327+00:00",
+    "mono": 64445.03874965,
+    "roles": {
+      "executor": {
+        "cpu": 12.17,
+        "rss": 117508,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.13,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 98.1,
+        "rss": 380456,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5419.71,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61432.92,
+        "rss": 1136292,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1138.31,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 293.83,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3983.99,
+        "rss": 77844,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:17:03.974267+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:17:03.905900+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:17:08.019946+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:17:03.974267+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:16:48.330435+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        1
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:17:41.702329+00:00",
+    "mono": 64475.038750243,
+    "roles": {
+      "executor": {
+        "cpu": 13.54,
+        "rss": 117508,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.18,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 111.85,
+        "rss": 427792,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5421.73,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61463.3,
+        "rss": 1136548,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1138.55,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 293.98,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3985.39,
+        "rss": 77716,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:17:34.018179+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:17:35.156634+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:17:38.107935+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:17:34.018179+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:17:23.329133+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        2
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:18:11.702347+00:00",
+    "mono": 64505.038771295,
+    "roles": {
+      "executor": {
+        "cpu": 14.89,
+        "rss": 117636,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.23,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 124.83,
+        "rss": 434972,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5423.5,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61493.44,
+        "rss": 1136548,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1138.77,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 294.11,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3986.47,
+        "rss": 77460,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:18:04.064666+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:18:06.439638+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:18:08.180974+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:18:04.064666+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:17:53.329284+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        2
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:18:41.702361+00:00",
+    "mono": 64535.03878783,
+    "roles": {
+      "executor": {
+        "cpu": 16.23,
+        "rss": 117636,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.27,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 137.33,
+        "rss": 451612,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5425.53,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61523.72,
+        "rss": 1136804,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1139,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 294.28,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3987.57,
+        "rss": 77844,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:18:34.119894+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:18:37.688589+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:18:38.249920+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:18:34.119894+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:18:28.328479+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        2
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:19:11.702332+00:00",
+    "mono": 64565.038755815,
+    "roles": {
+      "executor": {
+        "cpu": 17.58,
+        "rss": 117892,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.32,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 149.62,
+        "rss": 451996,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5427.25,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61554.04,
+        "rss": 1136804,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1139.29,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 294.41,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3988.67,
+        "rss": 77588,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:19:04.162082+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:19:08.920115+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:19:08.330276+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:19:04.162082+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:18:58.329254+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        2
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:19:41.702324+00:00",
+    "mono": 64595.038745119,
+    "roles": {
+      "executor": {
+        "cpu": 18.92,
+        "rss": 117892,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.36,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 162.39,
+        "rss": 453020,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5429.43,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61584.47,
+        "rss": 1137572,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1139.51,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 294.52,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3989.75,
+        "rss": 77428,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:19:34.208690+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:19:40.144420+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:19:38.402889+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:19:34.208690+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:19:28.329507+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        2
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:20:11.702326+00:00",
+    "mono": 64625.038749851,
+    "roles": {
+      "executor": {
+        "cpu": 20.28,
+        "rss": 118404,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.4,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 174.32,
+        "rss": 463772,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5431.08,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61614.34,
+        "rss": 1138340,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1139.72,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 294.67,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3990.83,
+        "rss": 77456,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:20:04.256306+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:20:11.392650+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:20:08.471563+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:20:04.256306+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:20:03.328688+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        2
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:20:41.702856+00:00",
+    "mono": 64655.039278462,
+    "roles": {
+      "executor": {
+        "cpu": 21.67,
+        "rss": 114444,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.45,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 187.7,
+        "rss": 466460,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5433.38,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61644.35,
+        "rss": 1138468,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1139.93,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 294.79,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3991.94,
+        "rss": 77556,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:20:34.314901+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:20:32.235516+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:20:38.545991+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:20:34.314901+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:20:33.328890+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        2
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:21:11.702327+00:00",
+    "mono": 64685.038750355,
+    "roles": {
+      "executor": {
+        "cpu": 23.05,
+        "rss": 114572,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.5,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 200.97,
+        "rss": 482972,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5434.88,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61674.79,
+        "rss": 1138724,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1140.12,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 294.89,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3993.02,
+        "rss": 77428,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:21:04.363690+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:21:03.475846+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:21:08.623710+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:21:04.363690+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:21:03.329129+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        2
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:21:41.702333+00:00",
+    "mono": 64715.038756806,
+    "roles": {
+      "executor": {
+        "cpu": 24.42,
+        "rss": 114572,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.55,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 215.92,
+        "rss": 501660,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5437.36,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61705.32,
+        "rss": 1139364,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1140.36,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 295,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3994.21,
+        "rss": 77684,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:21:34.418033+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:21:34.796813+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:21:39.566897+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:21:34.418033+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:21:38.328482+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        2
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:22:11.702350+00:00",
+    "mono": 64745.038772148,
+    "roles": {
+      "executor": {
+        "cpu": 25.83,
+        "rss": 115596,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.6,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 229.33,
+        "rss": 506396,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5439.11,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61735.6,
+        "rss": 1139492,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1140.66,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 295.14,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3995.54,
+        "rss": 77556,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:22:04.466274+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:22:06.163500+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:22:09.647202+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:22:04.466274+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:22:08.328656+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:22:41.702348+00:00",
+    "mono": 64775.038769917,
+    "roles": {
+      "executor": {
+        "cpu": 27.2,
+        "rss": 115724,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.64,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 243.56,
+        "rss": 510108,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5441.44,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61765.75,
+        "rss": 1139492,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1140.93,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 295.26,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3996.75,
+        "rss": 77556,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:22:34.519767+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:22:37.575353+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:22:39.732932+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:22:34.519767+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:22:08.328656+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:23:11.702346+00:00",
+    "mono": 64805.038767652,
+    "roles": {
+      "executor": {
+        "cpu": 28.59,
+        "rss": 115724,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.69,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 256.84,
+        "rss": 511388,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5443.03,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61795.86,
+        "rss": 1139492,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1141.12,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 295.4,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3997.84,
+        "rss": 77684,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:23:04.575592+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:23:08.962301+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:23:09.812109+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:23:04.575592+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:22:43.328808+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:23:41.702345+00:00",
+    "mono": 64835.038769628,
+    "roles": {
+      "executor": {
+        "cpu": 30,
+        "rss": 115852,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.73,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 271.06,
+        "rss": 512896,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5445.33,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61825.81,
+        "rss": 1139620,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1141.32,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 295.54,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 3999.04,
+        "rss": 77556,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:23:34.639040+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:23:40.325820+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:23:39.891879+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:23:34.639040+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:23:13.328999+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:24:11.702323+00:00",
+    "mono": 64865.038755492,
+    "roles": {
+      "executor": {
+        "cpu": 31.36,
+        "rss": 115852,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.79,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 284.11,
+        "rss": 513408,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5446.93,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61856.14,
+        "rss": 1140004,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1141.56,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 295.68,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 4000.24,
+        "rss": 77428,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:24:04.691809+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:24:11.569895+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:24:09.979925+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:24:04.691809+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:23:48.329879+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:24:41.702334+00:00",
+    "mono": 64895.038759283,
+    "roles": {
+      "executor": {
+        "cpu": 32.78,
+        "rss": 115852,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.84,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 298.83,
+        "rss": 527744,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5449.35,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61886.57,
+        "rss": 1140388,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1141.89,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 295.83,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 4002.03,
+        "rss": 77300,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:24:34.740947+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:24:32.450535+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:24:40.053932+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:24:34.740947+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:24:23.328576+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:25:11.702326+00:00",
+    "mono": 64925.038746403,
+    "roles": {
+      "executor": {
+        "cpu": 34.18,
+        "rss": 115852,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.89,
+        "rss": 49100,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 312.32,
+        "rss": 548096,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5451.02,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61916.69,
+        "rss": 1140388,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1142.09,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 295.96,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 4003.52,
+        "rss": 77428,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:25:04.796372+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:25:03.742530+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:25:10.148006+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:25:04.796372+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:24:53.330115+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:25:41.702326+00:00",
+    "mono": 64955.038750856,
+    "roles": {
+      "executor": {
+        "cpu": 35.61,
+        "rss": 115852,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.94,
+        "rss": 49632,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 327.74,
+        "rss": 582792,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5453.49,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61946.64,
+        "rss": 1140388,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1142.37,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 296.15,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 4005.32,
+        "rss": 77684,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:25:34.862582+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:25:35.055073+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:25:40.232936+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:25:34.862582+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:25:28.329702+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:26:11.702336+00:00",
+    "mono": 64985.038758059,
+    "roles": {
+      "executor": {
+        "cpu": 37.07,
+        "rss": 115980,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 1.99,
+        "rss": 49632,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 341.73,
+        "rss": 594056,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5455.08,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 61975.85,
+        "rss": 1140388,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1142.59,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 296.31,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 4007.16,
+        "rss": 77300,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:26:04.918087+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:26:06.556821+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:26:10.306890+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:26:04.918087+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:26:03.328502+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:26:41.702335+00:00",
+    "mono": 65015.0387572,
+    "roles": {
+      "executor": {
+        "cpu": 38.48,
+        "rss": 115288,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 2.04,
+        "rss": 49632,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 355.83,
+        "rss": 597896,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5457.5,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 62005.71,
+        "rss": 1140772,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1142.77,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 296.43,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 4008.69,
+        "rss": 77428,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:26:34.987525+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:26:37.817527+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:26:40.384906+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:26:34.987525+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:26:33.328695+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:27:11.702326+00:00",
+    "mono": 65045.038750898,
+    "roles": {
+      "executor": {
+        "cpu": 39.9,
+        "rss": 116056,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 2.1,
+        "rss": 49632,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 368.63,
+        "rss": 615304,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5459.07,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 62036.41,
+        "rss": 1142180,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1142.97,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 296.56,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 4009.89,
+        "rss": 77684,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:27:05.046336+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:27:09.271648+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:27:10.478929+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:27:05.046336+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:27:03.329726+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:27:41.702331+00:00",
+    "mono": 65075.038752466,
+    "roles": {
+      "executor": {
+        "cpu": 41.3,
+        "rss": 116056,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 2.15,
+        "rss": 49632,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 382.58,
+        "rss": 615432,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5461.45,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 62066.31,
+        "rss": 1142308,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1143.16,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 296.7,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 4011.07,
+        "rss": 77812,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:27:35.109758+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:27:40.665249+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:27:40.577936+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:27:35.109758+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:27:38.329500+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:28:11.702331+00:00",
+    "mono": 65105.038754316,
+    "roles": {
+      "executor": {
+        "cpu": 42.67,
+        "rss": 116312,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 2.2,
+        "rss": 49632,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 395.72,
+        "rss": 623624,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5462.98,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 62096.28,
+        "rss": 1142436,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1143.6,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 296.82,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 4012.46,
+        "rss": 77428,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:28:05.158128+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:28:01.511665+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:28:10.659951+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:28:05.158128+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:27:38.329500+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:28:41.702331+00:00",
+    "mono": 65135.038754554,
+    "roles": {
+      "executor": {
+        "cpu": 44,
+        "rss": 116312,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 2.24,
+        "rss": 49632,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 410.9,
+        "rss": 645640,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5465.55,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 62126.22,
+        "rss": 1142436,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1143.8,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 296.94,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 4014.13,
+        "rss": 77556,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:28:35.217354+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:28:32.869636+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:28:40.744874+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:28:35.217354+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:28:13.329306+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:29:11.702329+00:00",
+    "mono": 65165.03874989,
+    "roles": {
+      "executor": {
+        "cpu": 45.32,
+        "rss": 116312,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 2.28,
+        "rss": 49632,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 424.17,
+        "rss": 645512,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5467.22,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 62156.85,
+        "rss": 1142564,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1144.09,
+        "rss": 985064,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 297.06,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 4015.58,
+        "rss": 77556,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:29:05.266407+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:29:04.151831+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:29:10.825905+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:29:05.266407+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:28:48.328929+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  },
+  {
+    "at": "2026-12-16T05:29:41.702322+00:00",
+    "mono": 65195.038745723,
+    "roles": {
+      "executor": {
+        "cpu": 46.76,
+        "rss": 116312,
+        "restarts": 0,
+        "status": "running",
+        "id": "9255e489c21a"
+      },
+      "delivery": {
+        "cpu": 2.33,
+        "rss": 49632,
+        "restarts": 0,
+        "status": "running",
+        "id": "aa5dbc9b39c3"
+      },
+      "scheduler": {
+        "cpu": 439.28,
+        "rss": 659976,
+        "restarts": 0,
+        "status": "running",
+        "id": "e5dc0d8f0b04"
+      },
+      "message-bus": {
+        "cpu": 5469.73,
+        "rss": 259392,
+        "restarts": 0,
+        "status": "running",
+        "id": "c573f0cd9bc4"
+      },
+      "message-collector": {
+        "cpu": 62186.58,
+        "rss": 1142820,
+        "restarts": 0,
+        "status": "running",
+        "id": "86cf4d764059"
+      },
+      "content-enrichment": {
+        "cpu": 1144.38,
+        "rss": 987368,
+        "restarts": 0,
+        "status": "running",
+        "id": "d23e19258bc7"
+      },
+      "api": {
+        "cpu": 297.6,
+        "rss": 70452,
+        "restarts": 0,
+        "status": "running",
+        "id": "59a6b0cd3963"
+      },
+      "projector": {
+        "cpu": 4017.27,
+        "rss": 77428,
+        "restarts": 0,
+        "status": "running",
+        "id": "33662d9bd26f"
+      }
+    },
+    "counts": [
+      214,
+      174,
+      0,
+      0,
+      0
+    ],
+    "heartbeats": [
+      [
+        "execution_scheduler",
+        "health",
+        null,
+        "2026-12-16T05:29:35.319834+00:00"
+      ],
+      [
+        "v2_workers",
+        "control",
+        "2026-12-16T05:29:35.508221+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "delivery",
+        "2026-12-16T05:29:40.926925+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "executor",
+        "2026-12-16T05:29:35.319834+00:00",
+        null
+      ],
+      [
+        "v2_workers",
+        "exit_strategy",
+        "2026-12-16T05:29:18.329038+00:00",
+        null
+      ]
+    ],
+    "events": [
+      [
+        "error",
+        3
+      ]
+    ]
+  }
+]

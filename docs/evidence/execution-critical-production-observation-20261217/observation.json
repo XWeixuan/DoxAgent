@@ -1,0 +1,361 @@
+{
+  "observed_at": "2026-12-17T02:54:40.408271+00:00",
+  "window": {
+    "start_utc": "2026-12-17T02:30:00Z",
+    "end_utc": "2026-12-17T02:50:00Z",
+    "start_beijing": "2026-12-17 10:30",
+    "end_beijing": "2026-12-17 10:50"
+  },
+  "window_results": {
+    "v2-executor": {
+      "lines": 8,
+      "counts": {
+        "account_time_update": 8,
+        "account_snapshot_ready": 0,
+        "account_funds_refreshed": 0,
+        "ERROR": 0,
+        "WARNING": 0,
+        "Traceback": 0,
+        "deferred": 0,
+        "stalled": 0,
+        "failed=True": 0
+      },
+      "warnings": []
+    },
+    "v2-delivery": {
+      "lines": 0,
+      "counts": {
+        "account_time_update": 0,
+        "account_snapshot_ready": 0,
+        "account_funds_refreshed": 0,
+        "ERROR": 0,
+        "WARNING": 0,
+        "Traceback": 0,
+        "deferred": 0,
+        "stalled": 0,
+        "failed=True": 0
+      },
+      "warnings": []
+    },
+    "v2-scheduler": {
+      "lines": 260,
+      "counts": {
+        "account_time_update": 0,
+        "account_snapshot_ready": 0,
+        "account_funds_refreshed": 0,
+        "ERROR": 0,
+        "WARNING": 3,
+        "Traceback": 0,
+        "deferred": 0,
+        "stalled": 0,
+        "failed=True": 236
+      },
+      "warnings": [
+        "2026-12-17T02:35:24.026424223Z 2026-12-17 02:35:24,026 WARNING doxagent.persistent_runtime_v2.journal runtime_transaction pid=7 operation=journal.snapshot:981 write=False elapsed_ms=250 wait_ms=0 sqlite_code=None hold_ms=250 commit_ms=0 db=runtime.sqlite3 case_id=None effect_id=None",
+        "2026-12-17T02:36:52.425108022Z 2026-12-17 02:36:52,424 WARNING doxagent.persistent_runtime_v2.journal runtime_transaction pid=7 operation=journal.snapshot:981 write=False elapsed_ms=368 wait_ms=0 sqlite_code=None hold_ms=368 commit_ms=0 db=runtime.sqlite3 case_id=None effect_id=None",
+        "2026-12-17T02:48:55.723928041Z 2026-12-17 02:48:55,723 WARNING doxagent.persistent_runtime_v2.journal runtime_transaction pid=7 operation=journal.snapshot:981 write=False elapsed_ms=297 wait_ms=0 sqlite_code=None hold_ms=297 commit_ms=0 db=runtime.sqlite3 case_id=None effect_id=None"
+      ]
+    },
+    "whole_account_events": [
+      "2026-12-16T20:02:08.810070830Z INFO:doxagent.trade_execution.ibkr_session:account_snapshot_ready generation=1 resident=True",
+      "2026-12-16T20:30:09.521086437Z INFO:doxagent.trade_execution.ibkr_session:account_snapshot_ready generation=1 resident=True",
+      "2026-12-17T01:03:11.781156768Z INFO:doxagent.trade_execution.ibkr_session:account_funds_refreshed generation=1 age=0"
+    ],
+    "resource": "doxagent-v2-v2-api-1 0.57% 659.1MiB / 4GiB\ndoxagent-v2-v2-scheduler-1 39.94% 1.19GiB / 8GiB\ndoxagent-v2-v2-delivery-1 0.04% 35.54MiB / 2GiB\ndoxagent-v2-v2-executor-1 3.78% 116.5MiB / 2GiB\ndoxagent-v2-codex-worker-1 4.35% 1.88GiB / 20GiB\ndoxagent-v2-v2-content-enrichment-1 0.49% 1.069GiB / 4GiB\ndoxagent-v2-v2-message-bus-1 3.48% 273MiB / 4GiB\ndoxagent-v2-v2-message-collector-1 161.16% 1.105GiB / 4GiB\ndoxagent-v2-v2-control-1 4.21% 86.88MiB / 2GiB\ndoxagent-v2-v2-site-access-1 106.99% 5.129GiB / 10GiB\ndoxagent-v2-v2-projector-1 3.20% 119.8MiB / 4GiB\ndoxagent-v2-v2-web-1 3.90% 9.086MiB / 512MiB\ndoxagent-v2-v2-initialization-1 1.46% 79.08MiB / 4GiB\ndoxagent-v2-v2-transport-maintenance-1 0.00% 60.86MiB / 2GiB\ndoxagent-v2-v2-chrome-supervisor-1 176.55% 8.472GiB / 12GiB\ndoxagent-v2-v2-o4-1 0.03% 63.39MiB / 4GiB\ndoxagent-v2-v2-maintenance-1 0.00% 52.78MiB / 2GiB\ndoxagent-v2-v2-cdecr-executor-1 0.91% 17.99MiB / 6GiB\ndoxagent-v2-v2-agent-mcp-tunnel-1 0.04% 80.05MiB / 384MiB\ndoxagent-egress-clash 3.33% 70.55MiB / 256MiB"
+  },
+  "connection_and_cycles": {
+    "cycles": [
+      {
+        "environment": "LIVE",
+        "cycle_id": "margin:2026-12-17",
+        "status": "ACTIVE",
+        "captured_at": "2026-12-16T20:30:09.739214+00:00"
+      },
+      {
+        "environment": "LIVE",
+        "cycle_id": "margin:2026-12-16",
+        "status": "CLOSED",
+        "captured_at": "2026-12-15T20:30:33.031123+00:00"
+      },
+      {
+        "environment": "LIVE",
+        "cycle_id": "margin:2026-12-15",
+        "status": "CLOSED",
+        "captured_at": "2026-12-14T20:30:38.094928+00:00"
+      },
+      {
+        "environment": "LIVE",
+        "cycle_id": "margin:2026-12-14",
+        "status": "CLOSED",
+        "captured_at": "2026-12-13T14:29:08.750013+00:00"
+      }
+    ],
+    "funds_context": [
+      "2026-12-17T01:00:06.502625842Z INFO:doxagent.trade_execution.ibkr_session:account_time_update generation=1 timestamp=09:00",
+      "2026-12-17T01:03:11.780884694Z INFO:doxagent.trade_execution.ibkr_session:account_time_update generation=1 timestamp=08:45",
+      "2026-12-17T01:03:11.780977059Z INFO:doxagent.trade_execution.ibkr_session:account_time_update generation=1 timestamp=09:00",
+      "2026-12-17T01:03:11.781156768Z INFO:doxagent.trade_execution.ibkr_session:account_funds_refreshed generation=1 age=0",
+      "2026-12-17T01:03:17.957445949Z INFO:doxagent.trade_execution.ibkr_session:account_time_update generation=1 timestamp=09:03"
+    ],
+    "full_sync_context": [
+      "2026-12-16T20:30:09.520174026Z INFO:doxagent.trade_execution.ibkr_session:account_time_update generation=1 timestamp=04:12",
+      "2026-12-16T20:30:09.520492707Z INFO:doxagent.trade_execution.ibkr_session:account_time_update generation=1 timestamp=04:27",
+      "2026-12-16T20:30:09.521086437Z INFO:doxagent.trade_execution.ibkr_session:account_snapshot_ready generation=1 resident=True",
+      "2026-12-16T20:30:17.057445111Z INFO:doxagent.trade_execution.ibkr_session:account_time_update generation=1 timestamp=04:30"
+    ],
+    "account_pushes": [
+      {
+        "at": "2026-12-17T02:30:18.210377+00:00",
+        "time": "10:30"
+      },
+      {
+        "at": "2026-12-17T02:33:18.225133+00:00",
+        "time": "10:33"
+      },
+      {
+        "at": "2026-12-17T02:36:18.231843+00:00",
+        "time": "10:36"
+      },
+      {
+        "at": "2026-12-17T02:39:18.390653+00:00",
+        "time": "10:39"
+      },
+      {
+        "at": "2026-12-17T02:42:18.244784+00:00",
+        "time": "10:42"
+      },
+      {
+        "at": "2026-12-17T02:45:18.252865+00:00",
+        "time": "10:45"
+      },
+      {
+        "at": "2026-12-17T02:48:18.264149+00:00",
+        "time": "10:48"
+      },
+      {
+        "at": "2026-12-17T02:49:52.344303+00:00",
+        "time": "10:49"
+      }
+    ],
+    "push_intervals_seconds": [
+      180.015,
+      180.007,
+      180.159,
+      179.854,
+      180.008,
+      180.011,
+      94.08
+    ],
+    "resident_mode": "all",
+    "monitored_eligible_count": 37,
+    "resident_scope_count": 39,
+    "sdk_available_diagnostics": "['_sync_snapshot', 'positions_snapshot', 'quote_snapshot', 'resident_snapshot']"
+  },
+  "containers": [
+    {
+      "name": "doxagent-v2-v2-api-1",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-scheduler-1",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "oom": false,
+      "memory_peak_bytes": "1974374400",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 22"
+    },
+    {
+      "name": "doxagent-v2-v2-delivery-1",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "oom": false,
+      "memory_peak_bytes": "43679744",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    },
+    {
+      "name": "doxagent-v2-v2-executor-1",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "oom": false,
+      "memory_peak_bytes": "136245248",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    },
+    {
+      "name": "doxagent-v2-codex-worker-1",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-content-enrichment-1",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-message-bus-1",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-message-collector-1",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-control-1",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-site-access-1",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-projector-1",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-web-1",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-initialization-1",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-transport-maintenance-1",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-chrome-supervisor-1",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-o4-1",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-maintenance-1",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-cdecr-executor-1",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-v2-v2-agent-mcp-tunnel-1",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "oom": false
+    },
+    {
+      "name": "doxagent-egress-clash",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "oom": false
+    }
+  ],
+  "resource_history": {
+    "cpu": "Linux 7.0.0-14-generic (VM-0-15-ubuntu) \t12/17/2026 \t_x86_64_\t(8 CPU)\n\n10:30:01 AM     CPU     %user     %nice   %system   %iowait    %steal     %idle\n10:40:01 AM     all     50.04      0.01      8.88      0.66      0.00     40.42\nAverage:        all     50.04      0.01      8.88      0.66      0.00     40.42",
+    "memory": "Linux 7.0.0-14-generic (VM-0-15-ubuntu) \t12/17/2026 \t_x86_64_\t(8 CPU)\n\n10:30:01 AM kbmemfree   kbavail kbmemused  %memused kbbuffers  kbcached  kbcommit   %commit  kbactive   kbinact   kbdirty\n10:40:01 AM   1774832  11193280  19446452     59.89    499012   7586524 124862068    361.24  16307344  10650348     18748\nAverage:      1774832  11193280  19446452     59.89    499012   7586524 124862068    361.24  16307344  10650348     18748",
+    "queue": "Linux 7.0.0-14-generic (VM-0-15-ubuntu) \t12/17/2026 \t_x86_64_\t(8 CPU)\n\n10:30:01 AM   runq-sz  plist-sz   ldavg-1   ldavg-5  ldavg-15   blocked\n10:40:01 AM        27      4838      7.98      6.61      5.98         0\nAverage:           27      4838      7.98      6.61      5.98         0",
+    "memory_pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=182818230\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=137387106\n"
+  },
+  "trading_queues": {
+    "jobs": [],
+    "effects": [],
+    "delivery_tasks": [
+      {
+        "status": "FAILED",
+        "n": 13,
+        "due": "2026-09-29T13:11:22.259166+00:00"
+      },
+      {
+        "status": "SUCCEEDED",
+        "n": 192,
+        "due": "2026-09-17T15:44:18.173865+00:00"
+      }
+    ],
+    "new_attempts": [],
+    "worker_jobs": []
+  },
+  "maintenance": {
+    "pre_release_samples": [
+      "2026-12-16T12:02:57.854653841Z 2026-12-16 12:02:57,854 INFO doxagent.persistent_runtime_v2.w3_execution w3_housekeeping scanned=64 lookups=0 registration_attempts=0 more=True failed=True elapsed_ms=153.4 cpu_ms=44.8",
+      "2026-12-16T12:03:03.020602070Z 2026-12-16 12:03:03,019 INFO doxagent.persistent_runtime_v2.w3_execution w3_housekeeping scanned=64 lookups=0 registration_attempts=0 more=True failed=True elapsed_ms=240.5 cpu_ms=78.2",
+      "2026-12-16T12:03:08.324764790Z 2026-12-16 12:03:08,323 INFO doxagent.persistent_runtime_v2.w3_execution w3_housekeeping scanned=64 lookups=0 registration_attempts=0 more=True failed=True elapsed_ms=436.4 cpu_ms=46.0"
+    ],
+    "errors": {
+      "w3_legacy_registration_errors": {
+        "count": 1,
+        "samples": [
+          [
+            "scan",
+            "database is locked"
+          ]
+        ]
+      },
+      "w3_ack_pending": {
+        "count": 0,
+        "samples": []
+      },
+      "w3_release_pending": {
+        "count": 0,
+        "samples": []
+      }
+    },
+    "cursor_changed": true,
+    "cycle_failed": true,
+    "legacy_cycle_failed": false
+  },
+  "validation_limits": [
+    "No existing safe process-level endpoint to call the running writer resident_snapshot or reader quote/contract cache",
+    "No new account, position or quote subscription was opened",
+    "Persisted te_sync_state does not contain current streaming account values and cannot prove current broker consistency",
+    "No orders, cancellations, WhatIf, fault injection or production database writes"
+  ]
+}

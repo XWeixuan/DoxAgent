@@ -1,0 +1,2 @@
+2026-12-11T22:23:13+08:00 VM-0-15-ubuntu socat[3770715]: 2026/12/11 22:23:13 socat[3770715] W connect(5, AF=2 127.0.0.1:4002, 16): Connection refused
+2026-12-11T22:23:13+08:00 VM-0-15-ubuntu socat[3770715]: 2026/12/11 22:23:13 socat[3770715] E TCP4:127.0.0.1:4002: Connection refused

@@ -1,0 +1,6 @@
+{
+  "doxagent.trade_execution.executor": "bdbafedca23ee590d67115a1127f9a6c0add8b08b8d52c4459e89a423d9305c4",
+  "doxagent.trade_execution.strategy": "b738a81ce5522d384b4ed408921771f60bb7f976595a439a68131de3ec1b4c3d",
+  "doxagent.trade_execution.ibkr_session": "079ab9106035313175ff3adbb0f3cd0092bc8598296aa9899821d5a0806fa4f0",
+  "doxagent.trade_execution.market_data": "4feed41f5bb763cb3aadd723d4d0cef827bc47692cf94ee7e6e9592ccd056e2c"
+}

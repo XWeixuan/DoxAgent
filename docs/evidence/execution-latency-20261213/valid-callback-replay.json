@@ -1,0 +1,89 @@
+{
+  "note": "No network. Synthetic valid ticks and real adapter, SQLite job gate, 200 ms scan emulation. Not full run_worker or IBKR latency.",
+  "trials": [
+    {
+      "mode": "valid_tick_replay_price",
+      "calls": 18,
+      "after_tick_ms": [
+        19.174,
+        18.11,
+        17.111,
+        16.11,
+        15.817,
+        14.005,
+        13.088,
+        12.308,
+        11.034,
+        10.085,
+        9.618,
+        8.424,
+        7.043,
+        6.075,
+        7.547,
+        4.096,
+        3.06,
+        2.057
+      ],
+      "median_ms": 10.5595
+    },
+    {
+      "mode": "shared",
+      "extra_calls": 0,
+      "average_ms": 0.021
+    },
+    {
+      "mode": "gate_scan_emulation",
+      "delay_ms": 50,
+      "gate_after_tick_ms": 159.191,
+      "checks": 2,
+      "observations": 2,
+      "requests": 2,
+      "gate_and_fresh_price_ms": 275.081
+    },
+    {
+      "mode": "gate_scan_emulation",
+      "delay_ms": 190,
+      "gate_after_tick_ms": 17.547,
+      "checks": 2,
+      "observations": 2,
+      "requests": 2,
+      "gate_and_fresh_price_ms": 414.992
+    },
+    {
+      "mode": "gate_scan_emulation",
+      "delay_ms": 250,
+      "gate_after_tick_ms": 162.424,
+      "checks": 3,
+      "observations": 3,
+      "requests": 2,
+      "gate_and_fresh_price_ms": 681.95
+    },
+    {
+      "mode": "gate_scan_emulation",
+      "delay_ms": 400,
+      "gate_after_tick_ms": 13.851,
+      "checks": 3,
+      "observations": 3,
+      "requests": 2,
+      "gate_and_fresh_price_ms": 824.985
+    },
+    {
+      "mode": "gate_scan_emulation",
+      "delay_ms": 550,
+      "gate_after_tick_ms": 70.033,
+      "checks": 4,
+      "observations": 4,
+      "requests": 2,
+      "gate_and_fresh_price_ms": 1191.807
+    },
+    {
+      "mode": "gate_scan_emulation",
+      "delay_ms": 604,
+      "gate_after_tick_ms": 16.57,
+      "checks": 4,
+      "observations": 4,
+      "requests": 2,
+      "gate_and_fresh_price_ms": 1234.526
+    }
+  ]
+}

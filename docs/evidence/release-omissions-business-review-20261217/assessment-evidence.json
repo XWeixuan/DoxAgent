@@ -1,0 +1,28 @@
+{
+  "renew_readonly_probe": {
+    "signature": "renew(self,key,token,*,execution_spent_ms=None,budget_checkpoint=None)",
+    "caller_passes_fetch_round": true,
+    "argument_bind_reproduction": "TypeError: LiveRepository.renew() got an unexpected keyword argument 'fetch_round'",
+    "database_body_entered": false,
+    "matching_log_lines_last_24h": 78,
+    "unit": "matching log lines, not unique jobs"
+  },
+  "m1_targeted_tests": {
+    "production_snapshot": "2 failed, 22 deselected",
+    "production_plus_two_guard_changes": "2 passed, 22 deselected",
+    "cases": [
+      "existing strong cross-source match",
+      "native match without BODY completion fingerprint"
+    ],
+    "boundary": "temporary local SQLite; mocked extractor; no production DB, website, model or trading requests"
+  },
+  "historical_hash_verified": true,
+  "production_mutations": false,
+  "m1_broader_regression": {
+    "variant": "production LiveRepository snapshot plus only the two M1 guard changes; remaining dependencies from local current source",
+    "suite": "tests/test_cross_source_live_dedup.py",
+    "result": "24 passed",
+    "seconds": 358.88,
+    "scope": "temporary local SQLite and mocked business fixtures"
+  }
+}

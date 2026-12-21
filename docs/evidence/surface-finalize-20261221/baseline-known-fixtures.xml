@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="41.064" timestamp="2026-12-21T23:42:50.926024+08:00" hostname="DESKTOP-6E6O9G2"><testcase classname="tests.test_public_listing" name="test_configuration_preserves_body_binding_semantics_and_is_idempotent" time="10.223"><failure message="ValueError: source retired: via_satellite">tests\test_public_listing.py:459: in test_configuration_preserves_body_binding_semantics_and_is_idempotent
+    bus.register_source(source)
+..\..\..\..\Documents\Codex\2026-12-21\surface-finalize\baseline\src\doxagent\message_bus_v2\service.py:357: in register_source
+    raise ValueError(f"source retired: {source.source_id}")
+E   ValueError: source retired: via_satellite</failure></testcase><testcase classname="tests.test_defense_sources" name="test_subscription_migration_is_atomic_idempotent_and_hebrew_is_scoped" time="12.693"><failure message="ValueError: /massive_l2/en: MASSIVE_TERMS_MISSING">tests\test_defense_sources.py:371: in test_subscription_migration_is_atomic_idempotent_and_hebrew_is_scoped
+    svc.apply(terms(ticker), actor="test")
+..\..\..\..\Documents\Codex\2026-12-21\surface-finalize\baseline\src\doxagent\message_bus_v2\monitoring_terms.py:193: in apply
+    raise ValueError(f"/massive_l2/{language}: MASSIVE_TERMS_MISSING")
+E   ValueError: /massive_l2/en: MASSIVE_TERMS_MISSING</failure></testcase><testcase classname="tests.test_defense_sources" name="test_initial_company_terms_are_created_only_when_absent" time="10.518"><failure message="ValueError: /massive_l2/en: MASSIVE_TERMS_MISSING">tests\test_defense_sources.py:534: in test_initial_company_terms_are_created_only_when_absent
+    first = configure(bus)
+            ^^^^^^^^^^^^^^
+scripts\ops\configure_defense_sources.py:51: in configure
+    revision = terms_service.apply(
+..\..\..\..\Documents\Codex\2026-12-21\surface-finalize\baseline\src\doxagent\message_bus_v2\monitoring_terms.py:193: in apply
+    raise ValueError(f"/massive_l2/{language}: MASSIVE_TERMS_MISSING")
+E   ValueError: /massive_l2/en: MASSIVE_TERMS_MISSING</failure></testcase></testsuite></testsuites>

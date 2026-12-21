@@ -1,0 +1,974 @@
+{
+  "case_id": "case_ca4e979ac38749329df7e28791fb04c3",
+  "tz": "UTC",
+  "sources": {
+    "v2-executor": {
+      "execution_wake.py": "1f173cd3d87245081c1c24d7d19de4dedcd2b54a7836290493bed061d835c32c",
+      "trade_execution/executor.py": "1b9286986f6a77d4e49a393720fb41c12c909ec1dffeab596f9bc8d71e7c1614",
+      "trade_execution/worker.py": "970d0478850c668fc0e1739015f3323c5daaa3d244b73b6ecaaa681deb2f45ce",
+      "trade_execution/market_data.py": "82fa3dd48695ea2a77aacd946f588a0d42468607be358766e524aa2802a98c50",
+      "trade_execution/ibkr_session.py": "8c045073d3500788cdf131b152f9e66469b6cd600ec0ec2f04daff5487142b10",
+      "persistent_runtime_v2/delivery_worker.py": "e9e8a50b8212737a56a7e4af9027eb1b351625390ceb25e6f2b25078740b851b",
+      "persistent_runtime_v2/trade_output.py": "fac3754a5a5a68b18c8bcc5348de9c14c238f88e7f96ace021bc3ec9fb60f150",
+      "persistent_runtime_v2/w3_execution.py": "8e600e47eaa2cb8de3dd5c91fde210489e58c529dc297be0edb86789c07471d6"
+    },
+    "v2-delivery": {
+      "execution_wake.py": "1f173cd3d87245081c1c24d7d19de4dedcd2b54a7836290493bed061d835c32c",
+      "trade_execution/executor.py": "1b9286986f6a77d4e49a393720fb41c12c909ec1dffeab596f9bc8d71e7c1614",
+      "trade_execution/worker.py": "970d0478850c668fc0e1739015f3323c5daaa3d244b73b6ecaaa681deb2f45ce",
+      "trade_execution/market_data.py": "82fa3dd48695ea2a77aacd946f588a0d42468607be358766e524aa2802a98c50",
+      "trade_execution/ibkr_session.py": "8c045073d3500788cdf131b152f9e66469b6cd600ec0ec2f04daff5487142b10",
+      "persistent_runtime_v2/delivery_worker.py": "e9e8a50b8212737a56a7e4af9027eb1b351625390ceb25e6f2b25078740b851b",
+      "persistent_runtime_v2/trade_output.py": "fac3754a5a5a68b18c8bcc5348de9c14c238f88e7f96ace021bc3ec9fb60f150",
+      "persistent_runtime_v2/w3_execution.py": "8e600e47eaa2cb8de3dd5c91fde210489e58c529dc297be0edb86789c07471d6"
+    },
+    "v2-scheduler": {
+      "execution_wake.py": "1f173cd3d87245081c1c24d7d19de4dedcd2b54a7836290493bed061d835c32c",
+      "trade_execution/executor.py": "7cfd95775da2fc1c877607b59d9589782c31b15760cc7800ee5ba1e401a32db0",
+      "trade_execution/worker.py": "970d0478850c668fc0e1739015f3323c5daaa3d244b73b6ecaaa681deb2f45ce",
+      "trade_execution/market_data.py": "82fa3dd48695ea2a77aacd946f588a0d42468607be358766e524aa2802a98c50",
+      "trade_execution/ibkr_session.py": "8c045073d3500788cdf131b152f9e66469b6cd600ec0ec2f04daff5487142b10",
+      "persistent_runtime_v2/delivery_worker.py": "e9e8a50b8212737a56a7e4af9027eb1b351625390ceb25e6f2b25078740b851b",
+      "persistent_runtime_v2/trade_output.py": "fac3754a5a5a68b18c8bcc5348de9c14c238f88e7f96ace021bc3ec9fb60f150",
+      "persistent_runtime_v2/w3_execution.py": "8e600e47eaa2cb8de3dd5c91fde210489e58c529dc297be0edb86789c07471d6"
+    }
+  },
+  "traces": [
+    {
+      "schema_version": "w3-boundary-timing-v1",
+      "trace_id": "65a56890187341608ec315226feb97e4",
+      "case_id": "case_ca4e979ac38749329df7e28791fb04c3",
+      "effect_id": "effect_214c507316974c90a605135f1fa29b0d",
+      "phase": "route_to_w3",
+      "lease_token": 1,
+      "effect_created_at": "2026-12-16T12:02:36.844360+00:00",
+      "effect_available_at": "2026-12-16T12:02:36.844354+00:00",
+      "effect_attempt_count": 0,
+      "effect_age_at_start_ms": 19702.15,
+      "future_done_at": "2026-12-16T12:02:56.546290+00:00",
+      "future_handoff_ms": 0.009,
+      "effect_thread_start_ms": 0.158,
+      "milestones": {
+        "phase.continuation_started": {
+          "at": "2026-12-16T12:02:56.560447+00:00",
+          "task_phase": "trade_decision"
+        },
+        "result.submitted": {
+          "at": "2026-12-16T12:02:56.603190+00:00"
+        },
+        "result.callback_started": {
+          "at": "2026-12-16T12:02:56.603799+00:00"
+        },
+        "result.callback_finished": {
+          "at": "2026-12-16T12:02:56.898964+00:00"
+        },
+        "result.owner_resumed": {
+          "at": "2026-12-16T12:02:56.899911+00:00"
+        },
+        "phase.business_committed": {
+          "at": "2026-12-16T12:02:56.913274+00:00",
+          "task_phase": "trade_decision"
+        },
+        "effect.body_return": {
+          "at": "2026-12-16T12:02:57.022068+00:00",
+          "result": 1
+        }
+      },
+      "decision_effective_at": "2026-12-16T12:02:56.913245+00:00",
+      "segment": "effect_owner",
+      "segment_complete": true,
+      "started_at": "2026-12-16T12:02:56.546546+00:00",
+      "finished_at": "2026-12-16T12:02:57.022152+00:00",
+      "elapsed_ms": 475.607,
+      "events": [
+        {
+          "span_id": 1,
+          "parent_span_id": null,
+          "name": "phase.continuation_started",
+          "offset_ms": 13.925,
+          "elapsed_ms": 0.014,
+          "error_type": null,
+          "at": "2026-12-16T12:02:56.560447+00:00",
+          "task_phase": "trade_decision"
+        },
+        {
+          "span_id": 2,
+          "parent_span_id": null,
+          "name": "case.read",
+          "offset_ms": 13.959,
+          "elapsed_ms": 16.637,
+          "error_type": null
+        },
+        {
+          "span_id": 3,
+          "parent_span_id": null,
+          "name": "journal.connect",
+          "offset_ms": 30.675,
+          "elapsed_ms": 0.121,
+          "error_type": null
+        },
+        {
+          "span_id": 4,
+          "parent_span_id": null,
+          "name": "journal.begin",
+          "offset_ms": 30.82,
+          "elapsed_ms": 0.021,
+          "error_type": null,
+          "write": false
+        },
+        {
+          "span_id": 5,
+          "parent_span_id": null,
+          "name": "journal.commit",
+          "offset_ms": 41.749,
+          "elapsed_ms": 0.043,
+          "error_type": null,
+          "write": false
+        },
+        {
+          "span_id": 6,
+          "parent_span_id": null,
+          "name": "journal.connect",
+          "offset_ms": 41.927,
+          "elapsed_ms": 0.013,
+          "error_type": null
+        },
+        {
+          "span_id": 7,
+          "parent_span_id": null,
+          "name": "journal.begin",
+          "offset_ms": 41.961,
+          "elapsed_ms": 0.012,
+          "error_type": null,
+          "write": false
+        },
+        {
+          "span_id": 8,
+          "parent_span_id": null,
+          "name": "journal.commit",
+          "offset_ms": 42.106,
+          "elapsed_ms": 0.019,
+          "error_type": null,
+          "write": false
+        },
+        {
+          "span_id": 9,
+          "parent_span_id": null,
+          "name": "result.submitted",
+          "offset_ms": 56.678,
+          "elapsed_ms": 0.015,
+          "error_type": null,
+          "at": "2026-12-16T12:02:56.603190+00:00"
+        },
+        {
+          "span_id": 11,
+          "parent_span_id": 10,
+          "name": "result.callback_started",
+          "offset_ms": 57.265,
+          "elapsed_ms": 0.134,
+          "error_type": null,
+          "at": "2026-12-16T12:02:56.603799+00:00"
+        },
+        {
+          "span_id": 13,
+          "parent_span_id": 12,
+          "name": "journal.connect",
+          "offset_ms": 57.475,
+          "elapsed_ms": 0.175,
+          "error_type": null
+        },
+        {
+          "span_id": 15,
+          "parent_span_id": 14,
+          "name": "journal.gate",
+          "offset_ms": 69.708,
+          "elapsed_ms": 0.03,
+          "error_type": null,
+          "operation": "w3_execution.commit:783"
+        },
+        {
+          "span_id": 16,
+          "parent_span_id": 14,
+          "name": "journal.sqlite_begin",
+          "offset_ms": 69.898,
+          "elapsed_ms": 0.026,
+          "error_type": null,
+          "operation": "w3_execution.commit:783"
+        },
+        {
+          "span_id": 14,
+          "parent_span_id": 12,
+          "name": "journal.begin",
+          "offset_ms": 57.746,
+          "elapsed_ms": 12.191,
+          "error_type": null,
+          "write": true
+        },
+        {
+          "span_id": 19,
+          "parent_span_id": 12,
+          "name": "journal.commit",
+          "offset_ms": 262.241,
+          "elapsed_ms": 0.374,
+          "error_type": null,
+          "write": false
+        },
+        {
+          "span_id": 12,
+          "parent_span_id": 10,
+          "name": "result.writer_callback",
+          "offset_ms": 57.423,
+          "elapsed_ms": 294.964,
+          "error_type": null
+        },
+        {
+          "span_id": 153,
+          "parent_span_id": 10,
+          "name": "result.callback_finished",
+          "offset_ms": 352.435,
+          "elapsed_ms": 0.007,
+          "error_type": null,
+          "at": "2026-12-16T12:02:56.898964+00:00"
+        },
+        {
+          "span_id": 10,
+          "parent_span_id": null,
+          "name": "io.write",
+          "offset_ms": 57.237,
+          "elapsed_ms": 295.218,
+          "error_type": null,
+          "queued_ms": 0.39,
+          "operation": "CodexW3AgentRunner.write_result.<locals>.write"
+        },
+        {
+          "span_id": 154,
+          "parent_span_id": null,
+          "name": "result.owner_resumed",
+          "offset_ms": 353.38,
+          "elapsed_ms": 0.008,
+          "error_type": null,
+          "at": "2026-12-16T12:02:56.899911+00:00"
+        },
+        {
+          "span_id": 155,
+          "parent_span_id": null,
+          "name": "phase.business_committed",
+          "offset_ms": 366.747,
+          "elapsed_ms": 0.013,
+          "error_type": null,
+          "at": "2026-12-16T12:02:56.913274+00:00",
+          "task_phase": "trade_decision"
+        },
+        {
+          "span_id": 156,
+          "parent_span_id": null,
+          "name": "case.ack_intent",
+          "offset_ms": 366.796,
+          "elapsed_ms": 0.037,
+          "error_type": null
+        },
+        {
+          "span_id": 157,
+          "parent_span_id": null,
+          "name": "effect.save",
+          "offset_ms": 366.936,
+          "elapsed_ms": 72.403,
+          "error_type": null
+        },
+        {
+          "span_id": 158,
+          "parent_span_id": null,
+          "name": "case.finish_control",
+          "offset_ms": 439.399,
+          "elapsed_ms": 35.963,
+          "error_type": null
+        },
+        {
+          "span_id": 159,
+          "parent_span_id": null,
+          "name": "effect.body_return",
+          "offset_ms": 475.545,
+          "elapsed_ms": 0.009,
+          "error_type": null,
+          "at": "2026-12-16T12:02:57.022068+00:00",
+          "result": 1
+        }
+      ],
+      "totals": {
+        "phase.continuation_started": {
+          "count": 1,
+          "elapsed_ms": 0.014,
+          "errors": 0
+        },
+        "case.read": {
+          "count": 1,
+          "elapsed_ms": 16.637,
+          "errors": 0
+        },
+        "journal.connect": {
+          "count": 48,
+          "elapsed_ms": 0.786,
+          "errors": 0
+        },
+        "journal.begin": {
+          "count": 48,
+          "elapsed_ms": 18.824,
+          "errors": 0
+        },
+        "journal.commit": {
+          "count": 48,
+          "elapsed_ms": 16.715,
+          "errors": 0
+        },
+        "result.submitted": {
+          "count": 1,
+          "elapsed_ms": 0.015,
+          "errors": 0
+        },
+        "result.callback_started": {
+          "count": 1,
+          "elapsed_ms": 0.134,
+          "errors": 0
+        },
+        "journal.gate": {
+          "count": 1,
+          "elapsed_ms": 0.03,
+          "errors": 0
+        },
+        "journal.sqlite_begin": {
+          "count": 1,
+          "elapsed_ms": 0.026,
+          "errors": 0
+        },
+        "result.writer_callback": {
+          "count": 1,
+          "elapsed_ms": 294.964,
+          "errors": 0
+        },
+        "result.callback_finished": {
+          "count": 1,
+          "elapsed_ms": 0.007,
+          "errors": 0
+        },
+        "io.write": {
+          "count": 1,
+          "elapsed_ms": 295.218,
+          "errors": 0,
+          "queued_ms": 0.39
+        },
+        "result.owner_resumed": {
+          "count": 1,
+          "elapsed_ms": 0.008,
+          "errors": 0
+        },
+        "phase.business_committed": {
+          "count": 1,
+          "elapsed_ms": 0.013,
+          "errors": 0
+        },
+        "case.ack_intent": {
+          "count": 1,
+          "elapsed_ms": 0.037,
+          "errors": 0
+        },
+        "effect.save": {
+          "count": 1,
+          "elapsed_ms": 72.403,
+          "errors": 0
+        },
+        "case.finish_control": {
+          "count": 1,
+          "elapsed_ms": 35.963,
+          "errors": 0
+        },
+        "effect.body_return": {
+          "count": 1,
+          "elapsed_ms": 0.009,
+          "errors": 0
+        }
+      },
+      "active_spans": [],
+      "events_truncated": true
+    },
+    {
+      "schema_version": "w3-boundary-timing-v1",
+      "trace_id": "fda5756680414f07a75c72835ae7948a",
+      "case_id": "case_ca4e979ac38749329df7e28791fb04c3",
+      "effect_id": "effect_80745b3059214f36ac4ef805c76cbb28",
+      "phase": "w3_post_decision",
+      "lease_token": 1,
+      "effect_created_at": "2026-12-16T12:02:56.589093+00:00",
+      "effect_available_at": "2026-12-16T12:02:56.589091+00:00",
+      "effect_attempt_count": 0,
+      "effect_age_at_start_ms": 499.857,
+      "effect_claim_started_at": "2026-12-16T12:02:56.948205+00:00",
+      "effect_claim_elapsed_ms": 140.486,
+      "effect_claim_batch_size": 1,
+      "effect_dispatched_at": "2026-12-16T12:02:57.088739+00:00",
+      "effect_thread_start_ms": 0.166,
+      "milestones": {
+        "effect.body_return": {
+          "at": "2026-12-16T12:02:57.414348+00:00",
+          "result": 0
+        }
+      },
+      "segment": "effect_owner",
+      "segment_complete": true,
+      "started_at": "2026-12-16T12:02:57.089007+00:00",
+      "finished_at": "2026-12-16T12:02:57.414425+00:00",
+      "elapsed_ms": 325.416,
+      "events": [
+        {
+          "span_id": 1,
+          "parent_span_id": null,
+          "name": "case.read",
+          "offset_ms": 0.187,
+          "elapsed_ms": 47.533,
+          "error_type": null
+        },
+        {
+          "span_id": 2,
+          "parent_span_id": null,
+          "name": "journal.connect",
+          "offset_ms": 47.767,
+          "elapsed_ms": 0.156,
+          "error_type": null
+        },
+        {
+          "span_id": 3,
+          "parent_span_id": null,
+          "name": "journal.begin",
+          "offset_ms": 47.941,
+          "elapsed_ms": 0.017,
+          "error_type": null,
+          "write": false
+        },
+        {
+          "span_id": 4,
+          "parent_span_id": null,
+          "name": "journal.commit",
+          "offset_ms": 83.65,
+          "elapsed_ms": 0.025,
+          "error_type": null,
+          "write": false
+        },
+        {
+          "span_id": 6,
+          "parent_span_id": 5,
+          "name": "journal.connect",
+          "offset_ms": 83.768,
+          "elapsed_ms": 0.009,
+          "error_type": null
+        },
+        {
+          "span_id": 7,
+          "parent_span_id": 5,
+          "name": "journal.begin",
+          "offset_ms": 83.792,
+          "elapsed_ms": 0.007,
+          "error_type": null,
+          "write": false
+        },
+        {
+          "span_id": 8,
+          "parent_span_id": 5,
+          "name": "journal.commit",
+          "offset_ms": 84.478,
+          "elapsed_ms": 0.023,
+          "error_type": null,
+          "write": false
+        },
+        {
+          "span_id": 10,
+          "parent_span_id": 9,
+          "name": "journal.connect",
+          "offset_ms": 84.617,
+          "elapsed_ms": 0.01,
+          "error_type": null
+        },
+        {
+          "span_id": 11,
+          "parent_span_id": 9,
+          "name": "journal.begin",
+          "offset_ms": 84.645,
+          "elapsed_ms": 0.01,
+          "error_type": null,
+          "write": false
+        },
+        {
+          "span_id": 12,
+          "parent_span_id": 9,
+          "name": "journal.commit",
+          "offset_ms": 84.688,
+          "elapsed_ms": 0.027,
+          "error_type": null,
+          "write": false
+        },
+        {
+          "span_id": 15,
+          "parent_span_id": 14,
+          "name": "journal.gate",
+          "offset_ms": 120.245,
+          "elapsed_ms": 0.024,
+          "error_type": null,
+          "operation": "w3_threads.begin_stage:178"
+        },
+        {
+          "span_id": 16,
+          "parent_span_id": 14,
+          "name": "journal.sqlite_begin",
+          "offset_ms": 120.287,
+          "elapsed_ms": 100.806,
+          "error_type": "OperationalError",
+          "operation": "w3_threads.begin_stage:178"
+        },
+        {
+          "span_id": 17,
+          "parent_span_id": 14,
+          "name": "journal.retry_wait",
+          "offset_ms": 221.163,
+          "elapsed_ms": 25.247,
+          "error_type": null,
+          "operation": "w3_threads.begin_stage:178"
+        },
+        {
+          "span_id": 18,
+          "parent_span_id": 14,
+          "name": "journal.gate",
+          "offset_ms": 246.467,
+          "elapsed_ms": 0.014,
+          "error_type": null,
+          "operation": "w3_threads.begin_stage:178"
+        },
+        {
+          "span_id": 19,
+          "parent_span_id": 14,
+          "name": "journal.sqlite_begin",
+          "offset_ms": 246.497,
+          "elapsed_ms": 4.04,
+          "error_type": null,
+          "operation": "w3_threads.begin_stage:178"
+        },
+        {
+          "span_id": 24,
+          "parent_span_id": 9,
+          "name": "stage.accepted",
+          "offset_ms": 255.206,
+          "elapsed_ms": 0.005,
+          "error_type": null,
+          "accepted_at": "2026-12-16T12:02:57.339773+00:00",
+          "status": "PENDING"
+        },
+        {
+          "span_id": 9,
+          "parent_span_id": 5,
+          "name": "stage.begin",
+          "offset_ms": 84.558,
+          "elapsed_ms": 170.664,
+          "error_type": null
+        },
+        {
+          "span_id": 45,
+          "parent_span_id": 44,
+          "name": "journal.gate",
+          "offset_ms": 274.479,
+          "elapsed_ms": 0.046,
+          "error_type": null,
+          "operation": "w3_execution.operations:1044"
+        },
+        {
+          "span_id": 46,
+          "parent_span_id": 44,
+          "name": "journal.sqlite_begin",
+          "offset_ms": 274.549,
+          "elapsed_ms": 5.13,
+          "error_type": null,
+          "operation": "w3_execution.operations:1044"
+        },
+        {
+          "span_id": 47,
+          "parent_span_id": 5,
+          "name": "history.global_snapshot",
+          "offset_ms": 279.771,
+          "elapsed_ms": 34.647,
+          "error_type": null
+        },
+        {
+          "span_id": 52,
+          "parent_span_id": 5,
+          "name": "context.prepare",
+          "offset_ms": 324.191,
+          "elapsed_ms": 0.285,
+          "error_type": null
+        },
+        {
+          "span_id": 5,
+          "parent_span_id": null,
+          "name": "case.operations",
+          "offset_ms": 83.709,
+          "elapsed_ms": 241.584,
+          "error_type": "W3Error"
+        },
+        {
+          "span_id": 62,
+          "parent_span_id": null,
+          "name": "effect.body_return",
+          "offset_ms": 325.352,
+          "elapsed_ms": 0.006,
+          "error_type": null,
+          "at": "2026-12-16T12:02:57.414348+00:00",
+          "result": 0
+        }
+      ],
+      "totals": {
+        "case.read": {
+          "count": 1,
+          "elapsed_ms": 47.533,
+          "errors": 0
+        },
+        "journal.connect": {
+          "count": 16,
+          "elapsed_ms": 1.04,
+          "errors": 0
+        },
+        "journal.begin": {
+          "count": 16,
+          "elapsed_ms": 188.609,
+          "errors": 0
+        },
+        "journal.commit": {
+          "count": 16,
+          "elapsed_ms": 7.153,
+          "errors": 0
+        },
+        "journal.gate": {
+          "count": 3,
+          "elapsed_ms": 0.084,
+          "errors": 0
+        },
+        "journal.sqlite_begin": {
+          "count": 3,
+          "elapsed_ms": 109.976,
+          "errors": 1
+        },
+        "journal.retry_wait": {
+          "count": 1,
+          "elapsed_ms": 25.247,
+          "errors": 0
+        },
+        "stage.accepted": {
+          "count": 1,
+          "elapsed_ms": 0.005,
+          "errors": 0
+        },
+        "stage.begin": {
+          "count": 1,
+          "elapsed_ms": 170.664,
+          "errors": 0
+        },
+        "history.global_snapshot": {
+          "count": 1,
+          "elapsed_ms": 34.647,
+          "errors": 0
+        },
+        "context.prepare": {
+          "count": 1,
+          "elapsed_ms": 0.285,
+          "errors": 0
+        },
+        "case.operations": {
+          "count": 1,
+          "elapsed_ms": 241.584,
+          "errors": 1
+        },
+        "effect.body_return": {
+          "count": 1,
+          "elapsed_ms": 0.006,
+          "errors": 0
+        }
+      },
+      "active_spans": [],
+      "events_truncated": true
+    }
+  ],
+  "gateway": [
+    {
+      "line": 286201,
+      "text": "2026-12-16 20:02:57.348 INFO  [JTS-EMsgPacer-137392] - Process immidiately open orders request: ReqOpenOrders(5) eServer: EServerSocket::[EServer::[m_serverId=82m_clientVersion=228m_subscribedToNews=POPUPm_accountDataRequestCode=m_reader=JTS-EServerSocket-98632m_logger=ELogger::[m_logLevel=2]m_logRec=ELogRecord::[m_logLevel=5m_message=m_requestMsgType=0m_responseMsgType=0m_bReset=truem_nestedException=null]]m_socket=4001m_dis=Setm_dos=Setm_data=Setm_writer=EWriter::[Thread[#98743,JTS-EWriter52-98634,6,main]s_threadNo=67m_data=Setm_outputStream=Set]"
+    },
+    {
+      "line": 286202,
+      "text": "2026-12-16 20:02:57.785 INFO  [JTS-AsyncNonLocked-31] - Sending 8 execution reports to EServer 82"
+    },
+    {
+      "line": 286204,
+      "text": "2026-12-16 20:02:57.982 INFO  [JTS-EMsgPacer-137393] - Positions are received for accounts: {LIVE_ACCOUNT=2}"
+    },
+    {
+      "line": 286207,
+      "text": "2026-12-16 20:02:58.101 INFO  [JTS-EMsgPacer-137395] - CM setting requested API account spec to LIVE_ACCOUNT.(API)"
+    },
+    {
+      "line": 286208,
+      "text": "2026-12-16 20:02:58.104 INFO  [JTS-EMsgPacer-137395] - CM Sending current account image LIVE_ACCOUNT to API"
+    },
+    {
+      "line": 286211,
+      "text": "2026-12-16 20:02:58.168 INFO  [JTS-EMsgPacer-137397] - Sending completed orders request for serverId=82 ..."
+    },
+    {
+      "line": 286213,
+      "text": "2026-12-16 20:02:58.187 INFO  [JTS-ActivityBus-33] - Received 12 completed order(s) for serverId=82"
+    }
+  ],
+  "gateway_sha256": "e0a2022c28d481f0708e2b6c03196be7f87afc0213926ce5dd8abad7d344449d",
+  "ledger": {
+    "intent_times": {
+      "decision_created_at": "2026-12-16T12:02:56.618543+00:00",
+      "released_at": "2026-12-16T12:02:56.856223+00:00",
+      "ready_accepted_at": "2026-12-16T12:02:56.856249+00:00"
+    },
+    "execution_created_at": "2026-12-16T12:02:57.120062+00:00",
+    "jobs": [
+      {
+        "role": "MAIN",
+        "state": "DONE",
+        "result": "FAILED",
+        "reason": "ENTRY_BOOK_TIMEOUT",
+        "due_at": "2026-12-16T12:03:28.535993+00:00",
+        "entry_book_started_at": "2026-12-16T12:02:58.535500+00:00",
+        "entry_book_passed_at": null,
+        "entry_book_diagnostic": {
+          "reason": "QUOTE_MISSING",
+          "scope": "contract",
+          "side": "BUY"
+        }
+      },
+      {
+        "role": "HEDGE",
+        "state": "DONE",
+        "result": "FAILED",
+        "reason": "MAIN_NOT_FILLED",
+        "due_at": "2026-12-16T12:03:28.540098+00:00",
+        "entry_book_started_at": null,
+        "entry_book_passed_at": null,
+        "entry_book_diagnostic": null
+      }
+    ],
+    "delivery": {
+      "status": "SUCCEEDED",
+      "failures": 0,
+      "lease_until": "2026-12-16T12:03:57.025871+00:00",
+      "due_at": "2026-12-16T12:02:56.992857+00:00",
+      "updated_at": "2026-12-16T12:02:57.422355+00:00"
+    },
+    "event_times": [
+      {
+        "id": 90630,
+        "kind": "fill",
+        "at": "2026-12-16T12:02:57.909598+00:00"
+      },
+      {
+        "id": 90631,
+        "kind": "fill",
+        "at": "2026-12-16T12:02:57.941669+00:00"
+      },
+      {
+        "id": 90632,
+        "kind": "fill",
+        "at": "2026-12-16T12:02:57.943742+00:00"
+      },
+      {
+        "id": 90633,
+        "kind": "fill",
+        "at": "2026-12-16T12:02:57.945789+00:00"
+      },
+      {
+        "id": 90634,
+        "kind": "fill",
+        "at": "2026-12-16T12:02:57.946834+00:00"
+      },
+      {
+        "id": 90635,
+        "kind": "fill",
+        "at": "2026-12-16T12:02:57.953984+00:00"
+      },
+      {
+        "id": 90636,
+        "kind": "fill",
+        "at": "2026-12-16T12:02:57.955551+00:00"
+      },
+      {
+        "id": 90637,
+        "kind": "fill",
+        "at": "2026-12-16T12:02:57.956624+00:00"
+      },
+      {
+        "id": 90638,
+        "kind": "fees",
+        "at": "2026-12-16T12:02:57.958197+00:00"
+      },
+      {
+        "id": 90639,
+        "kind": "fees",
+        "at": "2026-12-16T12:02:57.960062+00:00"
+      },
+      {
+        "id": 90640,
+        "kind": "fees",
+        "at": "2026-12-16T12:02:57.961284+00:00"
+      },
+      {
+        "id": 90641,
+        "kind": "fees",
+        "at": "2026-12-16T12:02:57.963744+00:00"
+      },
+      {
+        "id": 90642,
+        "kind": "fees",
+        "at": "2026-12-16T12:02:57.965292+00:00"
+      },
+      {
+        "id": 90643,
+        "kind": "fees",
+        "at": "2026-12-16T12:02:57.966078+00:00"
+      },
+      {
+        "id": 90644,
+        "kind": "fees",
+        "at": "2026-12-16T12:02:57.966894+00:00"
+      },
+      {
+        "id": 90645,
+        "kind": "fees",
+        "at": "2026-12-16T12:02:57.967602+00:00"
+      },
+      {
+        "id": 90646,
+        "kind": "order",
+        "at": "2026-12-16T12:02:58.317180+00:00"
+      },
+      {
+        "id": 90647,
+        "kind": "order",
+        "at": "2026-12-16T12:02:58.358302+00:00"
+      },
+      {
+        "id": 90648,
+        "kind": "order",
+        "at": "2026-12-16T12:02:58.359849+00:00"
+      },
+      {
+        "id": 90649,
+        "kind": "order",
+        "at": "2026-12-16T12:02:58.362310+00:00"
+      },
+      {
+        "id": 90650,
+        "kind": "order",
+        "at": "2026-12-16T12:02:58.365704+00:00"
+      },
+      {
+        "id": 90651,
+        "kind": "order",
+        "at": "2026-12-16T12:02:58.366963+00:00"
+      },
+      {
+        "id": 90652,
+        "kind": "order",
+        "at": "2026-12-16T12:02:58.368307+00:00"
+      },
+      {
+        "id": 90653,
+        "kind": "order",
+        "at": "2026-12-16T12:02:58.369713+00:00"
+      },
+      {
+        "id": 90654,
+        "kind": "order",
+        "at": "2026-12-16T12:02:58.377253+00:00"
+      },
+      {
+        "id": 90655,
+        "kind": "order",
+        "at": "2026-12-16T12:02:58.381556+00:00"
+      },
+      {
+        "id": 90656,
+        "kind": "order",
+        "at": "2026-12-16T12:02:58.384257+00:00"
+      },
+      {
+        "id": 90657,
+        "kind": "order",
+        "at": "2026-12-16T12:02:58.386665+00:00"
+      },
+      {
+        "id": 90658,
+        "kind": "position_baseline_adjusted",
+        "at": "2026-12-16T12:02:58.533858+00:00"
+      },
+      {
+        "id": 90659,
+        "kind": "quote_failure",
+        "at": "2026-12-16T12:03:28.537665+00:00"
+      }
+    ],
+    "attempts": 0
+  },
+  "readonly_sync": {
+    "connect_ms": 339.5731579948915,
+    "samples": [
+      {
+        "ms": 156.2284579995321,
+        "stage_seconds": {
+          "open_orders": 0.002,
+          "executions": 0.006,
+          "positions": 0.046,
+          "account": 0.084,
+          "completed_orders": 0.018
+        },
+        "events": {
+          "fill": 1,
+          "fees": 1
+        },
+        "complete": true,
+        "history_complete": true
+      },
+      {
+        "ms": 177.98681800195482,
+        "stage_seconds": {
+          "open_orders": 0.003,
+          "executions": 0.045,
+          "positions": 0.043,
+          "account": 0.084,
+          "completed_orders": 0.002
+        },
+        "events": {
+          "fill": 1,
+          "fees": 1
+        },
+        "complete": true,
+        "history_complete": true
+      },
+      {
+        "ms": 185.07310800487176,
+        "stage_seconds": {
+          "open_orders": 0.001,
+          "executions": 0.043,
+          "positions": 0.048,
+          "account": 0.089,
+          "completed_orders": 0.003
+        },
+        "events": {
+          "fill": 1,
+          "fees": 1
+        },
+        "complete": true,
+        "history_complete": true
+      }
+    ],
+    "forbidden": 0,
+    "at": "2026-12-16T18:20:11.451501+00:00"
+  }
+}

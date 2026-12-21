@@ -1,0 +1,140 @@
+{
+  "v2-executor": {
+    "checked": 35,
+    "differences": []
+  },
+  "v2-delivery": {
+    "checked": 31,
+    "differences": []
+  },
+  "v2-scheduler": {
+    "checked": 117,
+    "differences": [
+      "src/doxagent/codex_worker/app.py",
+      "src/doxagent/codex_worker/capsule_child.py",
+      "src/doxagent/codex_worker/capsules.py",
+      "src/doxagent/codex_worker/job_store.py",
+      "src/doxagent/codex_worker/jobs.py",
+      "src/doxagent/codex_worker/process_tree.py",
+      "src/doxagent/codex_worker/result_receipt.py",
+      "src/doxagent/codex_worker/sdk_runtime.py",
+      "src/doxagent/codex_worker/startup_admission.py",
+      "src/doxagent/codex_worker/thread_lifecycle.py",
+      "src/doxagent/codex_worker/w3_ready.py"
+    ]
+  },
+  "v2-message-bus": {
+    "checked": 164,
+    "differences": [
+      "src/doxagent/message_bus_v2/biopharma_body.py",
+      "src/doxagent/message_bus_v2/biopharma_sources.py",
+      "src/doxagent/message_bus_v2/collection_plane/acceptance.py",
+      "src/doxagent/message_bus_v2/collection_plane/bridge.py",
+      "src/doxagent/message_bus_v2/collection_plane/lean_store.py",
+      "src/doxagent/message_bus_v2/collection_plane/maintenance_upgrade.py",
+      "src/doxagent/message_bus_v2/collection_plane/worker.py",
+      "src/doxagent/message_bus_v2/corporate_ir/body.py",
+      "src/doxagent/message_bus_v2/hims_parsers.py",
+      "src/doxagent/message_bus_v2/lean_maintenance.py",
+      "src/doxagent/message_bus_v2/lean_migration.py",
+      "src/doxagent/message_bus_v2/live_repository.py",
+      "src/doxagent/message_bus_v2/manifests.py",
+      "src/doxagent/message_bus_v2/mobility_datacenter_parsers.py",
+      "src/doxagent/message_bus_v2/newswire_listing.py",
+      "src/doxagent/message_bus_v2/premium_publishers.py",
+      "src/doxagent/message_bus_v2/press_streams.py",
+      "src/doxagent/message_bus_v2/publisher_http.py",
+      "src/doxagent/message_bus_v2/rss_http_race.py",
+      "src/doxagent/message_bus_v2/scheduler.py",
+      "src/doxagent/message_bus_v2/schema.py",
+      "src/doxagent/message_bus_v2/sec_edgar/adapter.py",
+      "src/doxagent/message_bus_v2/sec_edgar/body.py",
+      "src/doxagent/message_bus_v2/sec_edgar/http.py",
+      "src/doxagent/message_bus_v2/service.py",
+      "src/doxagent/message_bus_v2/space_fcc.py",
+      "src/doxagent/message_bus_v2/space_http.py",
+      "src/doxagent/message_bus_v2/technology_body.py",
+      "src/doxagent/message_bus_v2/technology_sources.py"
+    ]
+  },
+  "v2-message-collector": {
+    "checked": 13,
+    "differences": [
+      "src/doxagent/message_bus_v2/collection_plane/bridge.py",
+      "src/doxagent/message_bus_v2/collection_plane/worker.py"
+    ]
+  },
+  "v2-content-enrichment": {
+    "checked": 23,
+    "differences": []
+  },
+  "v2-api": {
+    "checked": 102,
+    "differences": [
+      "src/doxagent/v2_read/outbox.py",
+      "src/doxagent/v2_read/projectors.py",
+      "src/doxagent/v2_read/serving_fields.py"
+    ]
+  },
+  "v2-projector": {
+    "checked": 58,
+    "differences": [
+      "src/doxagent/v2_read/calendar.py"
+    ]
+  },
+  "v2-site-access": {
+    "checked": 68,
+    "differences": []
+  },
+  "v2-control": {
+    "checked": 9,
+    "differences": [
+      "src/doxagent/v2_control/repository.py"
+    ]
+  },
+  "v2-initialization": {
+    "checked": 38,
+    "differences": [
+      "src/doxagent/ticker_initialization/runtime_inputs.py"
+    ]
+  },
+  "v2-transport-maintenance": {
+    "checked": 103,
+    "differences": [
+      "src/doxagent/codex_worker/app.py",
+      "src/doxagent/codex_worker/capsule_child.py",
+      "src/doxagent/codex_worker/capsules.py",
+      "src/doxagent/codex_worker/job_store.py",
+      "src/doxagent/codex_worker/jobs.py",
+      "src/doxagent/codex_worker/process_tree.py",
+      "src/doxagent/codex_worker/result_receipt.py",
+      "src/doxagent/codex_worker/schema.py",
+      "src/doxagent/codex_worker/sdk_runtime.py",
+      "src/doxagent/codex_worker/startup_admission.py",
+      "src/doxagent/codex_worker/thread_lifecycle.py",
+      "src/doxagent/codex_worker/w3_ready.py",
+      "src/doxagent/site_strategy/browser_runtime.py",
+      "src/doxagent/site_strategy/budget.py",
+      "src/doxagent/site_strategy/challenge_detection.py",
+      "src/doxagent/site_strategy/execution_upgrade.py",
+      "src/doxagent/site_strategy/fetch_anchors.py",
+      "src/doxagent/site_strategy/governance_models.py",
+      "src/doxagent/site_strategy/governance_repository.py",
+      "src/doxagent/site_strategy/health.py",
+      "src/doxagent/site_strategy/origin_listing.py",
+      "src/doxagent/site_strategy/repository.py",
+      "src/doxagent/site_strategy/retention.py",
+      "src/doxagent/site_strategy/runtime.py",
+      "src/doxagent/site_strategy/seeds.py",
+      "src/doxagent/site_strategy/service.py",
+      "src/doxagent/site_strategy/target_expiry.py",
+      "src/doxagent/site_strategy/telemetry.py",
+      "src/doxagent/site_strategy/worker_manager.py",
+      "src/doxagent/site_strategy/worker_runtime.py"
+    ]
+  },
+  "codex-worker": {
+    "checked": 35,
+    "differences": []
+  }
+}

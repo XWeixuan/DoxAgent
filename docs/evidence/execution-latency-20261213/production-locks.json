@@ -1,0 +1,521 @@
+{
+  "window_utc": [
+    "2026-12-11T16:49:08Z",
+    "2026-12-13T03:07:32Z"
+  ],
+  "note": "Only available runtime_transaction diagnostics. Asynchronous log timestamps. No unique blocker inference. Cross-role arrays [UTC Unix seconds,operation,write,elapsed_ms,wait_ms,sqlite_code,hold_ms,commit_ms]. Cross-role search 00:58–02:08 UTC Dec 12, currently retained logs only.",
+  "deferred": 49,
+  "all_apply130_locked": 49,
+  "byhour": {
+    "2026-12-12T05": 1,
+    "2026-12-12T09": 39,
+    "2026-12-12T10": 1,
+    "2026-12-12T15": 2,
+    "2026-12-12T21": 1,
+    "2026-12-13T03": 4,
+    "2026-12-13T09": 1
+  },
+  "config_failed_tx": {
+    "n": 39,
+    "min": 235,
+    "median": 248,
+    "max": 971
+  },
+  "config_corr_1s": 39,
+  "config_success_over_250": [
+    {
+      "end": "2026-12-12T09:01:41.475+08:00",
+      "op": "configuration.apply:130",
+      "elapsed_ms": 297,
+      "wait_ms": 290,
+      "code": "None",
+      "hold_ms": 5,
+      "commit_ms": 2
+    },
+    {
+      "end": "2026-12-12T09:02:23.619+08:00",
+      "op": "configuration.apply:130",
+      "elapsed_ms": 427,
+      "wait_ms": 8,
+      "code": "None",
+      "hold_ms": 418,
+      "commit_ms": 2
+    },
+    {
+      "end": "2026-12-12T09:08:25.028+08:00",
+      "op": "configuration.apply:130",
+      "elapsed_ms": 4760,
+      "wait_ms": 8,
+      "code": "None",
+      "hold_ms": 4751,
+      "commit_ms": 2
+    },
+    {
+      "end": "2026-12-12T09:08:29.227+08:00",
+      "op": "configuration.apply:130",
+      "elapsed_ms": 1948,
+      "wait_ms": 108,
+      "code": "None",
+      "hold_ms": 1838,
+      "commit_ms": 2
+    },
+    {
+      "end": "2026-12-12T09:15:32.317+08:00",
+      "op": "configuration.apply:130",
+      "elapsed_ms": 17350,
+      "wait_ms": 583,
+      "code": "None",
+      "hold_ms": 16766,
+      "commit_ms": 2
+    },
+    {
+      "end": "2026-12-12T09:41:44.682+08:00",
+      "op": "configuration.apply:130",
+      "elapsed_ms": 292,
+      "wait_ms": 284,
+      "code": "None",
+      "hold_ms": 6,
+      "commit_ms": 2
+    },
+    {
+      "end": "2026-12-12T09:47:52.806+08:00",
+      "op": "configuration.apply:130",
+      "elapsed_ms": 633,
+      "wait_ms": 8,
+      "code": "None",
+      "hold_ms": 624,
+      "commit_ms": 2
+    },
+    {
+      "end": "2026-12-12T09:59:33.560+08:00",
+      "op": "configuration.apply:130",
+      "elapsed_ms": 875,
+      "wait_ms": 10,
+      "code": "None",
+      "hold_ms": 863,
+      "commit_ms": 2
+    },
+    {
+      "end": "2026-12-12T23:34:26.349+08:00",
+      "op": "configuration.apply:130",
+      "elapsed_ms": 251,
+      "wait_ms": 237,
+      "code": "None",
+      "hold_ms": 12,
+      "commit_ms": 3
+    },
+    {
+      "end": "2026-12-13T09:00:09.546+08:00",
+      "op": "configuration.apply:130",
+      "elapsed_ms": 262,
+      "wait_ms": 250,
+      "code": "None",
+      "hold_ms": 10,
+      "commit_ms": 2
+    }
+  ],
+  "acceptance": [
+    {
+      "end": "2026-12-12T09:09:22.340+08:00",
+      "op": "acceptance.tick_suites:59",
+      "elapsed_ms": 9743,
+      "wait_ms": 9614,
+      "code": "None",
+      "hold_ms": 128,
+      "commit_ms": 2
+    },
+    {
+      "end": "2026-12-12T09:10:50.019+08:00",
+      "op": "acceptance.tick_suites:59",
+      "elapsed_ms": 482,
+      "wait_ms": 351,
+      "code": "None",
+      "hold_ms": 129,
+      "commit_ms": 1
+    },
+    {
+      "end": "2026-12-12T09:12:37.171+08:00",
+      "op": "acceptance.tick_suites:59",
+      "elapsed_ms": 11776,
+      "wait_ms": 11450,
+      "code": "None",
+      "hold_ms": 324,
+      "commit_ms": 1
+    },
+    {
+      "end": "2026-12-12T09:13:46.395+08:00",
+      "op": "acceptance.tick_suites:59",
+      "elapsed_ms": 623,
+      "wait_ms": 500,
+      "code": "None",
+      "hold_ms": 122,
+      "commit_ms": 2
+    },
+    {
+      "end": "2026-12-12T09:17:18.351+08:00",
+      "op": "acceptance.tick_suites:59",
+      "elapsed_ms": 30110,
+      "wait_ms": 30110,
+      "code": "5",
+      "hold_ms": 0,
+      "commit_ms": 0
+    },
+    {
+      "end": "2026-12-12T09:19:11.748+08:00",
+      "op": "acceptance.tick_suites:59",
+      "elapsed_ms": 30123,
+      "wait_ms": 30123,
+      "code": "5",
+      "hold_ms": 0,
+      "commit_ms": 0
+    },
+    {
+      "end": "2026-12-12T09:20:27.933+08:00",
+      "op": "acceptance.tick_suites:59",
+      "elapsed_ms": 30085,
+      "wait_ms": 30085,
+      "code": "5",
+      "hold_ms": 0,
+      "commit_ms": 0
+    },
+    {
+      "end": "2026-12-12T09:21:46.776+08:00",
+      "op": "acceptance.tick_suites:59",
+      "elapsed_ms": 30040,
+      "wait_ms": 30040,
+      "code": "5",
+      "hold_ms": 0,
+      "commit_ms": 0
+    },
+    {
+      "end": "2026-12-12T09:22:31.356+08:00",
+      "op": "acceptance.tick_suites:59",
+      "elapsed_ms": 6958,
+      "wait_ms": 6943,
+      "code": "None",
+      "hold_ms": 8,
+      "commit_ms": 7
+    },
+    {
+      "end": "2026-12-12T09:41:40.238+08:00",
+      "op": "acceptance.tick_suites:59",
+      "elapsed_ms": 7446,
+      "wait_ms": 7445,
+      "code": "None",
+      "hold_ms": 0,
+      "commit_ms": 1
+    },
+    {
+      "end": "2026-12-12T09:48:11.287+08:00",
+      "op": "acceptance.tick_suites:59",
+      "elapsed_ms": 415,
+      "wait_ms": 413,
+      "code": "None",
+      "hold_ms": 0,
+      "commit_ms": 2
+    }
+  ],
+  "slow_reads": [
+    {
+      "end": "2026-12-12T09:11:53.571+08:00",
+      "op": "repository.cleanup_prepared:801",
+      "elapsed_ms": 53170,
+      "wait_ms": 0,
+      "code": "None",
+      "hold_ms": 53168,
+      "commit_ms": 1
+    },
+    {
+      "end": "2026-12-12T09:18:39.896+08:00",
+      "op": "repository.cleanup_prepared:801",
+      "elapsed_ms": 47762,
+      "wait_ms": 0,
+      "code": "None",
+      "hold_ms": 47760,
+      "commit_ms": 2
+    },
+    {
+      "end": "2026-12-12T09:16:30.055+08:00",
+      "op": "repository.cleanup_prepared:801",
+      "elapsed_ms": 46859,
+      "wait_ms": 0,
+      "code": "None",
+      "hold_ms": 46858,
+      "commit_ms": 1
+    },
+    {
+      "end": "2026-12-12T09:13:25.773+08:00",
+      "op": "repository.cleanup_prepared:801",
+      "elapsed_ms": 46197,
+      "wait_ms": 0,
+      "code": "None",
+      "hold_ms": 46195,
+      "commit_ms": 1
+    },
+    {
+      "end": "2026-12-12T09:14:49.199+08:00",
+      "op": "repository.cleanup_prepared:801",
+      "elapsed_ms": 45248,
+      "wait_ms": 1,
+      "code": "None",
+      "hold_ms": 45246,
+      "commit_ms": 2
+    }
+  ],
+  "worst_event_cursor_checks": [
+    {
+      "end": "2026-12-12T09:22:23.866+08:00",
+      "op": "executor.drain_events:176",
+      "elapsed_ms": 1399,
+      "wait_ms": 0,
+      "code": "None",
+      "hold_ms": 1396,
+      "commit_ms": 3
+    },
+    {
+      "end": "2026-12-12T09:19:57.848+08:00",
+      "op": "executor.drain_events:176",
+      "elapsed_ms": 1253,
+      "wait_ms": 0,
+      "code": "None",
+      "hold_ms": 1251,
+      "commit_ms": 2
+    },
+    {
+      "end": "2026-12-12T09:18:41.116+08:00",
+      "op": "executor.drain_events:176",
+      "elapsed_ms": 1219,
+      "wait_ms": 0,
+      "code": "None",
+      "hold_ms": 1217,
+      "commit_ms": 1
+    }
+  ],
+  "slow_health": [
+    {
+      "end": "2026-12-12T09:12:36.845+08:00",
+      "op": "executor.health",
+      "elapsed_ms": 31012,
+      "wait_ms": 27830,
+      "code": "None",
+      "hold_ms": 1973,
+      "commit_ms": 1210
+    },
+    {
+      "end": "2026-12-12T09:21:07.331+08:00",
+      "op": "executor.health",
+      "elapsed_ms": 30054,
+      "wait_ms": 30054,
+      "code": "5",
+      "hold_ms": 0,
+      "commit_ms": 0
+    },
+    {
+      "end": "2026-12-12T09:19:51.324+08:00",
+      "op": "executor.health",
+      "elapsed_ms": 30027,
+      "wait_ms": 30027,
+      "code": "5",
+      "hold_ms": 0,
+      "commit_ms": 0
+    },
+    {
+      "end": "2026-12-12T09:17:07.984+08:00",
+      "op": "executor.health",
+      "elapsed_ms": 30001,
+      "wait_ms": 30001,
+      "code": "0",
+      "hold_ms": 0,
+      "commit_ms": 0
+    }
+  ],
+  "all_deferred_times": [
+    "2026-12-12T05:52:13.547+08:00",
+    "2026-12-12T09:01:14.637+08:00",
+    "2026-12-12T09:01:20.447+08:00",
+    "2026-12-12T09:01:24.799+08:00",
+    "2026-12-12T09:01:43.756+08:00",
+    "2026-12-12T09:01:48.275+08:00",
+    "2026-12-12T09:02:09.724+08:00",
+    "2026-12-12T09:02:12.010+08:00",
+    "2026-12-12T09:02:25.866+08:00",
+    "2026-12-12T09:02:30.129+08:00",
+    "2026-12-12T09:04:39.285+08:00",
+    "2026-12-12T09:07:58.270+08:00",
+    "2026-12-12T09:08:12.814+08:00",
+    "2026-12-12T09:08:15.267+08:00",
+    "2026-12-12T09:08:34.176+08:00",
+    "2026-12-12T09:09:11.825+08:00",
+    "2026-12-12T09:09:23.791+08:00",
+    "2026-12-12T09:10:49.537+08:00",
+    "2026-12-12T09:12:25.414+08:00",
+    "2026-12-12T09:13:47.403+08:00",
+    "2026-12-12T09:16:46.331+08:00",
+    "2026-12-12T09:18:41.353+08:00",
+    "2026-12-12T09:19:14.032+08:00",
+    "2026-12-12T09:20:28.169+08:00",
+    "2026-12-12T09:21:47.002+08:00",
+    "2026-12-12T09:30:05.779+08:00",
+    "2026-12-12T09:30:07.775+08:00",
+    "2026-12-12T09:30:12.980+08:00",
+    "2026-12-12T09:30:45.862+08:00",
+    "2026-12-12T09:30:48.101+08:00",
+    "2026-12-12T09:31:03.774+08:00",
+    "2026-12-12T09:41:33.655+08:00",
+    "2026-12-12T09:47:24.086+08:00",
+    "2026-12-12T09:47:32.543+08:00",
+    "2026-12-12T09:47:34.747+08:00",
+    "2026-12-12T09:47:40.086+08:00",
+    "2026-12-12T09:48:05.850+08:00",
+    "2026-12-12T09:48:10.869+08:00",
+    "2026-12-12T09:56:02.007+08:00",
+    "2026-12-12T09:59:30.683+08:00",
+    "2026-12-12T10:02:27.990+08:00",
+    "2026-12-12T15:00:19.868+08:00",
+    "2026-12-12T15:00:26.236+08:00",
+    "2026-12-12T21:00:09.047+08:00",
+    "2026-12-13T03:00:11.058+08:00",
+    "2026-12-13T03:00:59.301+08:00",
+    "2026-12-13T03:01:16.085+08:00",
+    "2026-12-13T03:01:26.548+08:00",
+    "2026-12-13T09:00:48.959+08:00"
+  ],
+  "cross_role": {
+    "counts": {
+      "v2-executor": [
+        53,
+        [
+          [
+            "executor.health",
+            30
+          ],
+          [
+            "value.execution_connections",
+            9
+          ],
+          [
+            "repository.heartbeat:200",
+            7
+          ],
+          [
+            "configuration.apply:130",
+            6
+          ],
+          [
+            "acceptance.tick_suites:59",
+            1
+          ]
+        ]
+      ],
+      "v2-control": [
+        64,
+        [
+          [
+            "value.v2_workers",
+            63
+          ],
+          [
+            "repository.activate_candidate:556",
+            1
+          ]
+        ]
+      ],
+      "v2-delivery": [
+        53,
+        [
+          [
+            "value.v2_workers",
+            53
+          ]
+        ]
+      ]
+    },
+    "longest": {
+      "v2-executor": [
+        [
+          1797038132.317726,
+          "configuration.apply:130",
+          "True",
+          17350,
+          583,
+          "None",
+          16766,
+          2
+        ],
+        [
+          1797038089.443317,
+          "repository.heartbeat:200",
+          "True",
+          5774,
+          32,
+          "None",
+          1,
+          5741
+        ]
+      ],
+      "v2-control": [
+        [
+          1797038170.815202,
+          "value.v2_workers",
+          "True",
+          3936,
+          1653,
+          "None",
+          1,
+          2282
+        ],
+        [
+          1797038098.263964,
+          "value.v2_workers",
+          "True",
+          5293,
+          3210,
+          "None",
+          627,
+          1456
+        ]
+      ],
+      "v2-delivery": [
+        [
+          1797038096.173389,
+          "value.v2_workers",
+          "True",
+          5976,
+          1688,
+          "None",
+          1,
+          4287
+        ],
+        [
+          1797038173.595921,
+          "value.v2_workers",
+          "True",
+          3529,
+          762,
+          "None",
+          1,
+          2766
+        ]
+      ]
+    },
+    "overlap_count": 13,
+    "overlaps": [
+      [
+        "('v2-executor', 'executor.health')",
+        6
+      ],
+      [
+        "('v2-delivery', 'value.v2_workers')",
+        5
+      ],
+      [
+        "('v2-control', 'value.v2_workers')",
+        2
+      ],
+      [
+        "('v2-executor', 'value.execution_connections')",
+        1
+      ]
+    ]
+  }
+}

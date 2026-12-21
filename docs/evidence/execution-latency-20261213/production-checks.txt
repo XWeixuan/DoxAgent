@@ -1,0 +1,44 @@
+worker 2 async def tick_suites(executor: Any) -> Any:
+    repo = executor.repository
+    with repo.journal.transaction() as db:
+        rows = db.execute(
+            "SELECT payload FROM te_acceptance_runs WHERE state IN "
+            "('WAIT_MARKET','WAIT_MARKET_DATA','READY','RUNNING') AND due_at<=?",
+            (repo.journal.clock().isoformat(),),
+
+hist (3,) [('connection', 11), ('error', 21), ('sync_failure', 3)]
+config last [('execution_config_active', '2026-12-10T22:00:19.212336+00:00', None), ('execution_config_desired', None, '2026-12-10T22:00:18.955055+00:00')]
+attempts window (0,)
+jobs recent (0,)
+dbjournal ('wal',)
+attempts source [('LIVE', 'live-data', 58), ('LIVE', 'paper-data', 10), ('PAPER', None, 69), ('PAPER', 'paper-data', 23)]
+busy default (path: 'str | Path', *, clock: 'Callable[[], datetime] | None' = None, initialize: 'bool' = True, busy_timeout_seconds: 'float' = 30) -> 'None'
+configuration same 101
+
+te_attempts 189 [('te_attempts_contract', ['account', None]), ('te_attempts_order', ['account', 'client_id', 'order_id']), ('te_attempts_job', ['job_id']), ('sqlite_autoindex_te_attempts_2', ['order_ref']), ('sqlite_autoindex_te_attempts_1', ['id'])]
+te_jobs 267 [('te_jobs_execution', ['execution_id']), ('te_jobs_scope', ['account', 'ticker', 'state']), ('te_jobs_due', ['state', 'due_at']), ('sqlite_autoindex_te_jobs_1', ['id'])]
+te_acceptance_runs 0 [('sqlite_autoindex_te_acceptance_runs_1', ['id'])]
+plan [(5, 0, 0, 'SEARCH j USING INDEX te_jobs_due (state=?)'), (24, 0, 0, 'SEARCH a USING INDEX te_attempts_job (job_id=?)')]
+acceptance states []
+event flags [('error', '2026-12-12T01:22:31.864395+00:00', 2103, None, None), ('error', '2026-12-12T01:22:31.902889+00:00', 2103, None, None), ('error', '2026-12-12T01:22:32.010630+00:00', 2157, None, None)]
+checked [('execution_account_profiles', 2), ('execution_capital_applied', 2), ('execution_capital_desired', 2), ('execution_config_active', 39), ('execution_config_desired', 39)]
+cal-versions [('calendar', 'XNYS:4.13.2', 107), ('calendar_bounds', None, 23), ('calendar_bounds', 'XNYS:4.13.2', 45)]
+def diagnostic_warning(name, message, *args):
+    import logging
+    diagnostic_call(logging.getLogger(name).warning, message, *args)
+
+    def enforce_entry_failure_limits(self, account: str | None = None) -> None:
+        # Includes jobs deferred by the shared cooldown, even when not due yet.
+        with self.repository.transaction(write=False) as db:
+            jobs = [
+                json.loads(r[0])
+                for r in db.execute(
+                    "SELECT payload FROM te_jobs WHERE leg='ENTRY' "
+                    "AND state NOT IN ('DONE','FAILED') "
+                    "AND (? IS NULL OR account=?)",
+                    (account, account),
+                )
+            ]
+        for job in jobs:
+            self.abandon_entry(job)
+        self.repository.cleanup_prepared()

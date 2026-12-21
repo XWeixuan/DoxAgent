@@ -1,0 +1,279 @@
+{
+  "ir_version": 37,
+  "endpoints": [
+    {
+      "endpoint_id": "cohr.corporate",
+      "owner_ticker": "COHR",
+      "display_name": "Coherent corporate releases",
+      "entry_url": "https://ir.coherent.com/news-events/corporate-releases",
+      "method": "html",
+      "parser_ref": "coherent",
+      "parser_parameters": {
+        "http_route": "de-standard-1"
+      },
+      "allowed_article_hosts": [
+        "ir.coherent.com"
+      ],
+      "fallback_urls": [],
+      "date_timezone": "America/New_York",
+      "enabled": true,
+      "target_interval_seconds": 20,
+      "revision": 4
+    },
+    {
+      "endpoint_id": "cohr.financial",
+      "owner_ticker": "COHR",
+      "display_name": "Coherent financial releases",
+      "entry_url": "https://ir.coherent.com/news-events/financial-releases",
+      "method": "html",
+      "parser_ref": "coherent",
+      "parser_parameters": {
+        "http_route": "de-standard-1"
+      },
+      "allowed_article_hosts": [
+        "ir.coherent.com"
+      ],
+      "fallback_urls": [],
+      "date_timezone": "America/New_York",
+      "enabled": true,
+      "target_interval_seconds": 20,
+      "revision": 4
+    },
+    {
+      "endpoint_id": "rklb.ir",
+      "owner_ticker": "RKLB",
+      "display_name": "Rocket Lab IR",
+      "entry_url": "https://investors.rocketlabcorp.com/rss.xml",
+      "method": "rss",
+      "parser_ref": "rss",
+      "parser_parameters": {
+        "http_rss_race": true,
+        "http_route": "de-standard-1"
+      },
+      "allowed_article_hosts": [
+        "investors.rocketlabcorp.com"
+      ],
+      "fallback_urls": [
+        "https://investors.rocketlabcorp.com/news"
+      ],
+      "date_timezone": "America/New_York",
+      "enabled": true,
+      "target_interval_seconds": 20,
+      "revision": 5
+    },
+    {
+      "endpoint_id": "xene.press",
+      "owner_ticker": "XENE",
+      "display_name": "Xenon Press Releases",
+      "entry_url": "https://investor.xenon-pharma.com/news-events/press-releases",
+      "method": "html",
+      "parser_ref": "nir",
+      "parser_parameters": {
+        "http_route": "de-standard-1",
+        "http_method": "POST"
+      },
+      "allowed_article_hosts": [
+        "investor.xenon-pharma.com"
+      ],
+      "fallback_urls": [],
+      "date_timezone": "America/New_York",
+      "enabled": true,
+      "target_interval_seconds": 20,
+      "revision": 3
+    },
+    {
+      "endpoint_id": "rgnx.press",
+      "owner_ticker": "RGNX",
+      "display_name": "REGENXBIO Press Releases",
+      "entry_url": "https://ir.regenxbio.com/press-releases",
+      "method": "html",
+      "parser_ref": "nir",
+      "parser_parameters": {
+        "http_route": "de-standard-1",
+        "http_method": "POST"
+      },
+      "allowed_article_hosts": [
+        "ir.regenxbio.com"
+      ],
+      "fallback_urls": [],
+      "date_timezone": "America/New_York",
+      "enabled": true,
+      "target_interval_seconds": 20,
+      "revision": 3
+    },
+    {
+      "endpoint_id": "prax.press",
+      "owner_ticker": "PRAX",
+      "display_name": "Praxis Press Releases",
+      "entry_url": "https://investor.praxismedicines.com/press-releases",
+      "method": "html",
+      "parser_ref": "nir",
+      "parser_parameters": {
+        "http_route": "de-standard-1",
+        "http_method": "POST"
+      },
+      "allowed_article_hosts": [
+        "investor.praxismedicines.com"
+      ],
+      "fallback_urls": [],
+      "date_timezone": "America/New_York",
+      "enabled": true,
+      "target_interval_seconds": 20,
+      "revision": 3
+    },
+    {
+      "endpoint_id": "cgem.press",
+      "owner_ticker": "CGEM",
+      "display_name": "Cullinan Press Releases",
+      "entry_url": "https://investors.cullinantherapeutics.com/news-releases/",
+      "method": "html",
+      "parser_ref": "nir",
+      "parser_parameters": {
+        "http_route": "de-standard-1",
+        "http_method": "POST"
+      },
+      "allowed_article_hosts": [
+        "investors.cullinantherapeutics.com"
+      ],
+      "fallback_urls": [],
+      "date_timezone": "America/New_York",
+      "enabled": true,
+      "target_interval_seconds": 20,
+      "revision": 3
+    },
+    {
+      "endpoint_id": "usar.press",
+      "owner_ticker": "USAR",
+      "display_name": "USA Rare Earth / News Releases",
+      "entry_url": "https://investors.usare.com/news-events/news-releases",
+      "method": "html",
+      "parser_ref": "nir",
+      "parser_parameters": {
+        "http_method": "POST",
+        "http_route": "de-standard-1"
+      },
+      "allowed_article_hosts": [
+        "investors.usare.com"
+      ],
+      "fallback_urls": [],
+      "date_timezone": "America/New_York",
+      "enabled": true,
+      "target_interval_seconds": 20,
+      "revision": 4
+    },
+    {
+      "endpoint_id": "gpcr.press",
+      "owner_ticker": "GPCR",
+      "display_name": "Structure Therapeutics Press Releases",
+      "entry_url": "https://ir.structuretx.com/press-releases",
+      "method": "html",
+      "parser_ref": "nir",
+      "parser_parameters": {
+        "http_route": "de-standard-1",
+        "http_method": "POST"
+      },
+      "allowed_article_hosts": [
+        "ir.structuretx.com"
+      ],
+      "fallback_urls": [],
+      "date_timezone": "America/New_York",
+      "enabled": true,
+      "target_interval_seconds": 2,
+      "revision": 3
+    },
+    {
+      "endpoint_id": "absi.press",
+      "owner_ticker": "ABSI",
+      "display_name": "Absci News Releases",
+      "entry_url": "https://investors.absci.com/news-and-events/news-releases",
+      "method": "html",
+      "parser_ref": "nir",
+      "parser_parameters": {
+        "http_route": "de-standard-1",
+        "http_method": "POST"
+      },
+      "allowed_article_hosts": [
+        "investors.absci.com"
+      ],
+      "fallback_urls": [],
+      "date_timezone": "America/New_York",
+      "enabled": true,
+      "target_interval_seconds": 2,
+      "revision": 3
+    },
+    {
+      "endpoint_id": "kod.press",
+      "owner_ticker": "KOD",
+      "display_name": "Kodiak Sciences News Releases",
+      "entry_url": "https://ir.kodiak.com/news-releases",
+      "method": "html",
+      "parser_ref": "nir",
+      "parser_parameters": {
+        "http_route": "de-standard-1",
+        "http_method": "POST"
+      },
+      "allowed_article_hosts": [
+        "ir.kodiak.com"
+      ],
+      "fallback_urls": [],
+      "date_timezone": "America/New_York",
+      "enabled": true,
+      "target_interval_seconds": 2,
+      "revision": 3
+    },
+    {
+      "endpoint_id": "leu.press",
+      "owner_ticker": "LEU",
+      "display_name": "Centrus News Releases",
+      "entry_url": "https://investors.centrusenergy.com/feed/PressRelease.svc/GetPressReleaseList?LanguageId=1&bodyType=0&pressReleaseDateFilter=1&categoryId=00000000-0000-0000-0000-000000000000&year=-1&pageNumber=0&pageSize=40&includeTags=true",
+      "method": "json",
+      "parser_ref": "q4",
+      "parser_parameters": {
+        "http_route": "sg-standard-1",
+        "midnight_date_only": true,
+        "include_revision": true
+      },
+      "allowed_article_hosts": [
+        "investors.centrusenergy.com"
+      ],
+      "fallback_urls": [],
+      "date_timezone": "America/New_York",
+      "enabled": true,
+      "target_interval_seconds": 20,
+      "revision": 2
+    }
+  ],
+  "nautilus_default_parameters": {
+    "rss_urls": [
+      "https://investors.nautilus.bio/rss/news-releases.xml"
+    ],
+    "http_routes": [
+      "de-standard-1"
+    ]
+  },
+  "bindings": {
+    "IONQ:ionq_nautilus_rss": {
+      "version": 5,
+      "source_parameters": {
+        "rss_urls": [
+          "https://investors.nautilus.bio/rss/news-releases.xml"
+        ],
+        "http_routes": [
+          "de-standard-1"
+        ]
+      }
+    },
+    "ORKA:investing_ticker_news": {
+      "version": 5,
+      "source_parameters": {
+        "listing_url": "https://www.investing.com/equities/arca-biopharma-news"
+      }
+    },
+    "BIOA:investing_ticker_news": {
+      "version": 5,
+      "source_parameters": {
+        "listing_url": "https://www.investing.com/equities/bioage-labs-inc-news"
+      }
+    }
+  }
+}

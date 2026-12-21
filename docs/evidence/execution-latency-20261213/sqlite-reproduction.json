@@ -1,0 +1,307 @@
+{
+  "note": "Isolated production image, network none, temporary SQLite. elapsed and loop_lag in seconds for lock_trials. Each write is [operation, requested timeout before short_write override, elapsed seconds]. The probe adds a 20 ms yield to elapsed. Fake broker used for submit edge.",
+  "lock_trials": [
+    {
+      "test": "cold",
+      "elapsed": 32.844,
+      "error": "database is locked",
+      "writes": [
+        [
+          "value.calendar",
+          2,
+          2.125
+        ],
+        [
+          "value.calendar",
+          2,
+          2.007
+        ],
+        [
+          "value.calendar",
+          2,
+          2.012
+        ],
+        [
+          "value.calendar",
+          2,
+          2.007
+        ],
+        [
+          "value.calendar",
+          2,
+          2.003
+        ],
+        [
+          "value.calendar",
+          2,
+          2.124
+        ],
+        [
+          "value.calendar",
+          2,
+          2.125
+        ],
+        [
+          "value.calendar",
+          2,
+          2.014
+        ],
+        [
+          "value.calendar",
+          2,
+          2.009
+        ],
+        [
+          "value.calendar",
+          2,
+          2.123
+        ],
+        [
+          "value.calendar",
+          2,
+          2.127
+        ],
+        [
+          "value.calendar",
+          2,
+          2.127
+        ],
+        [
+          "value.calendar",
+          2,
+          2.128
+        ]
+      ],
+      "stack": [
+        "base_events.py:1936:_run_once",
+        "events.py:84:_run",
+        "<stdin>:38:step",
+        "executor.py:337:step",
+        "executor.py:261:abandon_entry",
+        "market_clock.py:87:venue",
+        "market_clock.py:69:trading_date",
+        "market_clock.py:48:window",
+        "calendar.py:57:is_session",
+        "journal.py:832:set",
+        "journal.py:876:set_prepared",
+        "journal.py:58:retry_write",
+        "journal.py:861:save",
+        "contextlib.py:137:__enter__"
+      ],
+      "loop_lag": [
+        32.814
+      ],
+      "orders": 0
+    },
+    {
+      "test": "warm",
+      "elapsed": 0.256,
+      "error": "database is locked",
+      "writes": [
+        [
+          "repo",
+          0.2,
+          0.23
+        ]
+      ],
+      "stack": [
+        "<stdin>:47:<module>",
+        "<stdin>:42:run",
+        "runners.py:190:run",
+        "runners.py:118:run",
+        "base_events.py:641:run_until_complete",
+        "base_events.py:608:run_forever",
+        "base_events.py:1936:_run_once",
+        "events.py:84:_run",
+        "<stdin>:38:step",
+        "executor.py:337:step",
+        "executor.py:279:abandon_entry",
+        "repository.py:332:update_job",
+        "contextlib.py:137:__enter__"
+      ],
+      "loop_lag": [
+        0.225
+      ],
+      "orders": 0
+    },
+    {
+      "test": "short",
+      "elapsed": 0.13,
+      "error": "database is locked",
+      "writes": [
+        [
+          "value.calendar",
+          2,
+          0.103
+        ]
+      ],
+      "stack": [
+        "base_events.py:1936:_run_once",
+        "events.py:84:_run",
+        "<stdin>:38:step",
+        "executor.py:337:step",
+        "executor.py:261:abandon_entry",
+        "market_clock.py:87:venue",
+        "market_clock.py:69:trading_date",
+        "market_clock.py:48:window",
+        "calendar.py:57:is_session",
+        "journal.py:832:set",
+        "journal.py:876:set_prepared",
+        "journal.py:53:retry_write",
+        "journal.py:861:save",
+        "contextlib.py:137:__enter__"
+      ],
+      "loop_lag": [
+        0.099
+      ],
+      "orders": 0
+    },
+    {
+      "test": "config",
+      "elapsed": 0.249,
+      "error": "database is locked",
+      "writes": [
+        [
+          "repo",
+          0.2,
+          0.228
+        ]
+      ],
+      "stack": [
+        "<stdin>:47:<module>",
+        "<stdin>:42:run",
+        "runners.py:190:run",
+        "runners.py:118:run",
+        "base_events.py:641:run_until_complete",
+        "base_events.py:608:run_forever",
+        "base_events.py:1936:_run_once",
+        "events.py:84:_run",
+        "<stdin>:35:step",
+        "configuration.py:130:apply",
+        "contextlib.py:137:__enter__"
+      ],
+      "loop_lag": [
+        0.219
+      ],
+      "orders": 0
+    },
+    {
+      "test": "cursor",
+      "elapsed": 0.676,
+      "error": "ok",
+      "writes": [
+        [
+          "value.trade_execution",
+          2,
+          0.652
+        ]
+      ],
+      "stack": [
+        "<stdin>:42:run",
+        "runners.py:190:run",
+        "runners.py:118:run",
+        "base_events.py:641:run_until_complete",
+        "base_events.py:608:run_forever",
+        "base_events.py:1936:_run_once",
+        "events.py:84:_run",
+        "<stdin>:36:step",
+        "executor.py:200:drain_events",
+        "journal.py:832:set",
+        "journal.py:876:set_prepared",
+        "journal.py:58:retry_write",
+        "journal.py:861:save",
+        "contextlib.py:137:__enter__"
+      ],
+      "loop_lag": [
+        0.646
+      ],
+      "orders": 0
+    },
+    {
+      "test": "event",
+      "elapsed": 0.672,
+      "error": "ok",
+      "writes": [
+        [
+          "repo",
+          null,
+          0.651
+        ]
+      ],
+      "stack": [
+        "<stdin>:47:<module>",
+        "<stdin>:42:run",
+        "runners.py:190:run",
+        "runners.py:118:run",
+        "base_events.py:641:run_until_complete",
+        "base_events.py:608:run_forever",
+        "base_events.py:1936:_run_once",
+        "events.py:84:_run",
+        "<stdin>:37:step",
+        "repository.py:966:event",
+        "contextlib.py:137:__enter__"
+      ],
+      "loop_lag": [
+        0.642
+      ],
+      "orders": 0
+    }
+  ],
+  "config_39_active": [
+    {
+      "runs": 30,
+      "median_ms": 6.9605,
+      "max_ms": 8.456,
+      "total_row_changes": 0,
+      "sql_per_apply": {
+        "SELECT": 199,
+        "DELETE": 39,
+        "COMMIT": 1
+      }
+    },
+    {
+      "name": "config",
+      "elapsed_ms": 235.39,
+      "lag_ms": [
+        225.44
+      ],
+      "result": "database is locked"
+    },
+    {
+      "name": "acceptance",
+      "elapsed_ms": 757.79,
+      "lag_ms": [
+        747.85
+      ],
+      "result": "ok"
+    },
+    {
+      "name": "select_only",
+      "elapsed_ms": 0.88,
+      "lag_ms": [
+        1.01
+      ],
+      "result": "ok"
+    }
+  ],
+  "stale_edge": [
+    {
+      "lock": 0,
+      "observations": {
+        "age_at_mark_start": 4.9145,
+        "age_at_fake_broker": 4.9161
+      },
+      "fake_submit_count": 1,
+      "state": "ACTIVE"
+    },
+    {
+      "lock": 0.14,
+      "observations": {
+        "age_at_mark_start": 4.9108,
+        "age_at_fake_broker": 5.0615
+      },
+      "fake_submit_count": 1,
+      "state": "ACTIVE"
+    }
+  ]
+}

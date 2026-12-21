@@ -1,0 +1,58 @@
+{
+  "executor": {
+    "cpuOneCorePct": 4.6,
+    "rssStartKiB": 116484,
+    "rssEndKiB": 116312,
+    "rssPeakKiB": 118404,
+    "restarts": 0
+  },
+  "delivery": {
+    "cpuOneCorePct": 0.16,
+    "rssStartKiB": 49100,
+    "rssEndKiB": 49632,
+    "rssPeakKiB": 49632,
+    "restarts": 0
+  },
+  "scheduler": {
+    "cpuOneCorePct": 45.44,
+    "rssStartKiB": 233588,
+    "rssEndKiB": 659976,
+    "rssPeakKiB": 659976,
+    "restarts": 0
+  },
+  "message-bus": {
+    "cpuOneCorePct": 6.68,
+    "rssStartKiB": 259392,
+    "rssEndKiB": 259392,
+    "rssPeakKiB": 259392,
+    "restarts": 0
+  },
+  "message-collector": {
+    "cpuOneCorePct": 100.32,
+    "rssStartKiB": 1132964,
+    "rssEndKiB": 1142820,
+    "rssPeakKiB": 1142820,
+    "restarts": 0
+  },
+  "content-enrichment": {
+    "cpuOneCorePct": 0.83,
+    "rssStartKiB": 985064,
+    "rssEndKiB": 987368,
+    "rssPeakKiB": 987368,
+    "restarts": 0
+  },
+  "api": {
+    "cpuOneCorePct": 0.49,
+    "rssStartKiB": 70452,
+    "rssEndKiB": 70452,
+    "rssPeakKiB": 70452,
+    "restarts": 0
+  },
+  "projector": {
+    "cpuOneCorePct": 4.5,
+    "rssStartKiB": 77460,
+    "rssEndKiB": 77428,
+    "rssPeakKiB": 77844,
+    "restarts": 0
+  }
+}

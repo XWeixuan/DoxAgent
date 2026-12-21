@@ -1,0 +1,167 @@
+[
+  {
+    "group": "patches.json",
+    "file": "src/doxagent/message_bus_v2/sec_edgar/latest.py",
+    "exists_in_main": false,
+    "replacements": [
+      {
+        "before_present": false,
+        "after_present": false,
+        "before_preview": "    if len(tables) != 1:\n        raise ValueError(\"sec_latest_html_table_missing\")",
+        "after_preview": "    if not tables and root.xpath(\"//title[normalize-space()='Latest EDGAR Filings']\") and root.xpath(\"//*[not(*) and not(self::script or self::style) and normalize-space()='No matc"
+      }
+    ]
+  },
+  {
+    "group": "patches.json",
+    "file": "src/doxagent/message_bus_v2/fintech_sources.py",
+    "exists_in_main": true,
+    "replacements": [
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "('COIN',), route='jp-standard-6', parser='fintech_ledger')",
+        "after_preview": "('COIN',), route='tr-standard-1', parser='fintech_ledger')"
+      },
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "if s.parser in {'fintech_block','fintech_coindesk'",
+        "after_preview": "if s.parser in {'fintech_coindesk'"
+      },
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "url=OCC_API;method='POST'",
+        "after_preview": "url='https://www.occ.gov/news-events/newsroom/';method='GET'"
+      },
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "entries.append(Listing(feed,url,s.parser,",
+        "after_preview": "entries.append(Listing(feed,url,'fintech_occ_html' if s.parser=='fintech_occ' else s.parser,"
+      }
+    ]
+  },
+  {
+    "group": "patches.json",
+    "file": "src/doxagent/message_bus_v2/fintech_parsers.py",
+    "exists_in_main": true,
+    "replacements": [
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "    elif recipe.parser == 'fintech_occ':\n",
+        "after_preview": "    elif recipe.parser == 'fintech_occ_html':\n        for row in doc.xpath('//table//tr[td[@data-column=\"Title\"]]'):\n            kind = row.xpath('./td[@data-column=\"Type\"]')\n     "
+      }
+    ]
+  },
+  {
+    "group": "patches.json",
+    "file": "src/doxagent/message_bus_v2/space_sources.py",
+    "exists_in_main": true,
+    "replacements": [
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "        route=\"us-standard-5\",\n        parser=\"space_att\",",
+        "after_preview": "        route=\"tr-standard-1\",\n        parser=\"space_att\","
+      }
+    ]
+  },
+  {
+    "group": "patches.json",
+    "file": "src/doxagent/message_bus_v2/space_verizon.py",
+    "exists_in_main": true,
+    "replacements": [
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "        bundle = next((u for u in scripts if re.search(r\"/30217-[a-f0-9]+\\.js$\", u)), None)\n        if not bundle:\n            raise ValueEr",
+        "after_preview": "        # Next.js changes chunk IDs on deploy. Search the page's own bounded\n        # client chunks, newest page dependencies first, then keep the 1h cache.\n        bundles = [u f"
+      }
+    ]
+  },
+  {
+    "group": "patches.json",
+    "file": "src/doxagent/message_bus_v2/defense_sources.py",
+    "exists_in_main": true,
+    "replacements": [
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "                repair_due = known_good and time.monotonic() >= self.cse_context_repair_after",
+        "after_preview": "                # A cold process can inherit a refused public CSE context before\n                # its first success. Keep the existing one-reset / 300s ceiling.\n                re"
+      },
+      {
+        "before_present": true,
+        "after_present": true,
+        "before_preview": "                known_good = token_owner is not None and self.cse_good_owner is token_owner\n",
+        "after_preview": ""
+      }
+    ]
+  },
+  {
+    "group": "body-patches.json",
+    "file": "src/doxagent/message_bus_v2/fintech_sources.py",
+    "exists_in_main": true,
+    "replacements": [
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "('COIN',), route='jp-standard-6', parser='fintech_ledger')",
+        "after_preview": "('COIN',), route='tr-standard-1', parser='fintech_ledger')"
+      },
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "if s.parser in {'fintech_block','fintech_coindesk'",
+        "after_preview": "if s.parser in {'fintech_coindesk'"
+      },
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "url=OCC_API;method='POST'",
+        "after_preview": "url='https://www.occ.gov/news-events/newsroom/';method='GET'"
+      },
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "entries.append(Listing(feed,url,s.parser,",
+        "after_preview": "entries.append(Listing(feed,url,'fintech_occ_html' if s.parser=='fintech_occ' else s.parser,"
+      }
+    ]
+  },
+  {
+    "group": "body-patches.json",
+    "file": "src/doxagent/message_bus_v2/space_sources.py",
+    "exists_in_main": true,
+    "replacements": [
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "        route=\"us-standard-5\",\n        parser=\"space_att\",",
+        "after_preview": "        route=\"tr-standard-1\",\n        parser=\"space_att\","
+      }
+    ]
+  },
+  {
+    "group": "cse-patches.json",
+    "file": "src/doxagent/message_bus_v2/defense_sources.py",
+    "exists_in_main": true,
+    "replacements": [
+      {
+        "before_present": true,
+        "after_present": false,
+        "before_preview": "                repair_due = known_good and time.monotonic() >= self.cse_context_repair_after",
+        "after_preview": "                # A cold process can inherit a refused public CSE context before\n                # its first success. Keep the existing one-reset / 300s ceiling.\n                re"
+      },
+      {
+        "before_present": true,
+        "after_present": true,
+        "before_preview": "                known_good = token_owner is not None and self.cse_good_owner is token_owner\n",
+        "after_preview": ""
+      }
+    ]
+  }
+]

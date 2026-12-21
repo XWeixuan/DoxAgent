@@ -1,0 +1,18 @@
+{
+  "api_state_wire_identical": true,
+  "v2-message-bus": {
+    "guard_compares_json": false,
+    "prepare_publication_scope": false,
+    "binding_cache": false,
+    "batch_claim": false,
+    "initial_task_column": false
+  },
+  "v2-content-enrichment": {
+    "guard_compares_json": false,
+    "prepare_publication_scope": false,
+    "binding_cache": false,
+    "batch_claim": false,
+    "initial_task_column": false
+  },
+  "control_reader": true
+}

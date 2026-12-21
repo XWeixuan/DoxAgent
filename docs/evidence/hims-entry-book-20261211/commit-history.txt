@@ -1,0 +1,12 @@
+4e10f307 2026-12-09 06:13:49 +0800 fix(trading): raise initial ENTRY spread gate to five percent
+4616fb94 2026-12-07 06:58:49 +0800 fix(trading): discard EARLY main entries without extending execution budgets
+88d6ca0a 2026-12-07 05:52:37 +0800 feat(runtime): complete 23h closed-cycle processing, facts and selection lifecycle
+f92e4414 2026-12-07 04:04:00 +0800 feat(trading): add market clock, EARLY routing and bounded selection execution
+881d1688 2026-12-06 20:26:13 +0800 fix(trading): enforce one active ticker group and lower v3 caps
+4ce1f1b5 2026-12-02 21:38:51 +0800 feat(trading): add versioned independent main and ticker hedge budgets
+d6c2a6b7 2026-12-02 22:07:19 +0800 feat: support group-scoped conservative manual exit limits
+ab39686f 2026-11-27 04:50:12 +0800 fix: preserve IBKR tool failure contract during cooldown
+3d1b85b5 2026-11-25 22:37:42 +0800 fix(trading): reconcile manual close finances and cap margin ticker slots
+e6ebae16 2026-11-24 00:16:23 +0800 fix(trading): publish legacy failed-exit summaries without resuming jobs
+1e29a74f 2026-11-24 00:12:31 +0800 fix(trading): dynamic ownership and durable verified exit recovery
+b8b4422a 2026-11-19 07:22:38 +0800 fix(runtime): enforce WAL startup and remove background bootstrap overhead

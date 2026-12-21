@@ -1,0 +1,186 @@
+{
+  "trade:case_0bfba3a8b9024932bab510fc20a6f342": {
+    "ticker": "LAES",
+    "group_state": "CLOSED",
+    "exit_summary": [
+      {
+        "job_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342:exit",
+        "reason": "MANUALLY_CLOSED_BROKER_VERIFIED",
+        "remaining_quantity": "0",
+        "requires_manual_review": false,
+        "role": "MAIN",
+        "state": "DONE",
+        "unresolved_order": false
+      },
+      {
+        "job_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342:hedge:exit",
+        "reason": "MANUALLY_CLOSED_BROKER_VERIFIED",
+        "remaining_quantity": "0",
+        "requires_manual_review": false,
+        "role": "HEDGE",
+        "state": "DONE",
+        "unresolved_order": false
+      }
+    ],
+    "exit_jobs": [
+      {
+        "job_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342:exit",
+        "raw_state": "DONE",
+        "remaining_qty": 0,
+        "lock_resolution": "MANUALLY_CLOSED",
+        "unresolved_order_count": 0
+      },
+      {
+        "job_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342:hedge:exit",
+        "raw_state": "FAILED",
+        "remaining_qty": 0,
+        "lock_resolution": "MANUALLY_CLOSED",
+        "unresolved_order_count": 0
+      }
+    ]
+  },
+  "trade:case_63e7d350780d4040b5f39bf7936d4249": {
+    "ticker": "ORKA",
+    "group_state": "CLOSED",
+    "exit_summary": [
+      {
+        "job_id": "trade:case_63e7d350780d4040b5f39bf7936d4249:exit",
+        "reason": "MANUALLY_CLOSED_BROKER_VERIFIED",
+        "remaining_quantity": "0",
+        "requires_manual_review": false,
+        "role": "MAIN",
+        "state": "DONE",
+        "unresolved_order": false
+      }
+    ],
+    "exit_jobs": [
+      {
+        "job_id": "trade:case_63e7d350780d4040b5f39bf7936d4249:exit",
+        "raw_state": "FAILED",
+        "remaining_qty": 0,
+        "lock_resolution": "MANUALLY_CLOSED",
+        "unresolved_order_count": 0
+      }
+    ]
+  },
+  "trade:case_e1011149b86d4801b9d3160509507857": {
+    "ticker": "ORKA",
+    "group_state": "CLOSED",
+    "exit_summary": [
+      {
+        "job_id": "trade:case_e1011149b86d4801b9d3160509507857:exit",
+        "reason": "MANUALLY_CLOSED_BROKER_VERIFIED",
+        "remaining_quantity": "0",
+        "requires_manual_review": false,
+        "role": "MAIN",
+        "state": "DONE",
+        "unresolved_order": false
+      },
+      {
+        "job_id": "trade:case_e1011149b86d4801b9d3160509507857:hedge:exit",
+        "reason": "MANUALLY_CLOSED_BROKER_VERIFIED",
+        "remaining_quantity": "0",
+        "requires_manual_review": false,
+        "role": "HEDGE",
+        "state": "DONE",
+        "unresolved_order": false
+      }
+    ],
+    "exit_jobs": [
+      {
+        "job_id": "trade:case_e1011149b86d4801b9d3160509507857:exit",
+        "raw_state": "DONE",
+        "remaining_qty": 0,
+        "lock_resolution": "MANUALLY_CLOSED",
+        "unresolved_order_count": 0
+      },
+      {
+        "job_id": "trade:case_e1011149b86d4801b9d3160509507857:hedge:exit",
+        "raw_state": "FAILED",
+        "remaining_qty": 0,
+        "lock_resolution": "MANUALLY_CLOSED",
+        "unresolved_order_count": 0
+      }
+    ]
+  },
+  "trade:case_1b353afcd5e842d584407faacbee3d93": {
+    "ticker": "ANNX",
+    "group_state": "CLOSED",
+    "exit_summary": [
+      {
+        "job_id": "trade:case_1b353afcd5e842d584407faacbee3d93:exit",
+        "reason": "MANUALLY_CLOSED_BROKER_VERIFIED",
+        "remaining_quantity": "0",
+        "requires_manual_review": false,
+        "role": "MAIN",
+        "state": "DONE",
+        "unresolved_order": false
+      },
+      {
+        "job_id": "trade:case_1b353afcd5e842d584407faacbee3d93:hedge:exit",
+        "reason": "MANUALLY_CLOSED_BROKER_VERIFIED",
+        "remaining_quantity": "0",
+        "requires_manual_review": false,
+        "role": "HEDGE",
+        "state": "DONE",
+        "unresolved_order": false
+      }
+    ],
+    "exit_jobs": [
+      {
+        "job_id": "trade:case_1b353afcd5e842d584407faacbee3d93:exit",
+        "raw_state": "DONE",
+        "remaining_qty": 0,
+        "lock_resolution": "MANUALLY_CLOSED",
+        "unresolved_order_count": 0
+      },
+      {
+        "job_id": "trade:case_1b353afcd5e842d584407faacbee3d93:hedge:exit",
+        "raw_state": "DONE",
+        "remaining_qty": 0,
+        "lock_resolution": "MANUALLY_CLOSED",
+        "unresolved_order_count": 0
+      }
+    ]
+  },
+  "trade:case_b269da56f99a46c0878c4c15da5e36cd": {
+    "ticker": "ONDS",
+    "group_state": "CLOSED",
+    "exit_summary": [
+      {
+        "job_id": "trade:case_b269da56f99a46c0878c4c15da5e36cd:exit",
+        "reason": "MANUALLY_CLOSED_BROKER_VERIFIED",
+        "remaining_quantity": "0",
+        "requires_manual_review": false,
+        "role": "MAIN",
+        "state": "DONE",
+        "unresolved_order": false
+      },
+      {
+        "job_id": "trade:case_b269da56f99a46c0878c4c15da5e36cd:hedge:exit",
+        "reason": "MANUALLY_CLOSED_BROKER_VERIFIED",
+        "remaining_quantity": "0",
+        "requires_manual_review": false,
+        "role": "HEDGE",
+        "state": "DONE",
+        "unresolved_order": false
+      }
+    ],
+    "exit_jobs": [
+      {
+        "job_id": "trade:case_b269da56f99a46c0878c4c15da5e36cd:exit",
+        "raw_state": "DONE",
+        "remaining_qty": 0,
+        "lock_resolution": "MANUALLY_CLOSED",
+        "unresolved_order_count": 0
+      },
+      {
+        "job_id": "trade:case_b269da56f99a46c0878c4c15da5e36cd:hedge:exit",
+        "raw_state": "DONE",
+        "remaining_qty": 0,
+        "lock_resolution": "MANUALLY_CLOSED",
+        "unresolved_order_count": 0
+      }
+    ]
+  }
+}

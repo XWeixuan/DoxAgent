@@ -1,0 +1,352 @@
+{
+  "note": "Timestamps in ms. p90 = sorted[floor(0.9*(n-1))]. send means persisted sent_at during mark_submitting. All groups are conditional on that timestamp being present. LIVE data only, earlier versions.",
+  "sources": {
+    "unknown": 75,
+    "paper-data": 54,
+    "live-data": 60
+  },
+  "live_sent": 58,
+  "sessions": {
+    "('ENTRY', 'MAIN', 'OVERNIGHT', True)": 1,
+    "('ENTRY', 'MAIN', 'EXTENDED', True)": 8,
+    "('ENTRY', 'HEDGE', 'EXTENDED', True)": 8,
+    "('EXIT', 'MAIN', 'RTH', True)": 12,
+    "('EXIT', 'HEDGE', 'RTH', True)": 12,
+    "('ENTRY', 'MAIN', 'RTH', True)": 6,
+    "('ENTRY', 'HEDGE', 'RTH', True)": 6,
+    "('EXIT', 'MAIN', 'EXTENDED', True)": 1,
+    "('EXIT', 'MAIN', 'EXTENDED', False)": 1,
+    "('EXIT', 'HEDGE', 'EXTENDED', True)": 1,
+    "('EXIT', 'MAIN', 'RTH', False)": 1,
+    "('ENTRY', 'HEDGE', 'EXTENDED', False)": 1
+  },
+  "stats": {
+    "side_to_capture": {
+      "n": 58,
+      "min": 0.19,
+      "med": 9.87,
+      "p90": 18.65,
+      "max": 305.49
+    },
+    "within100ms": {
+      "n": 56,
+      "min": 0.19,
+      "med": 9.7,
+      "p90": 18.32,
+      "max": 21.97
+    },
+    "capture_to_send": {
+      "n": 58,
+      "min": 52.19,
+      "med": 1105.71,
+      "p90": 3326.72,
+      "max": 4014.51
+    },
+    "capture_to_prepare": {
+      "n": 58,
+      "min": 30.89,
+      "med": 621.33,
+      "p90": 2677.81,
+      "max": 3474.23
+    },
+    "main_created_to_send": {
+      "n": 15,
+      "min": 3800.42,
+      "med": 10051.86,
+      "p90": 18558.43,
+      "max": 20079.76
+    },
+    "gate_duration": {
+      "n": 17,
+      "min": 587.56,
+      "med": 894.76,
+      "p90": 6202.16,
+      "max": 8674.95
+    },
+    "pass_to_capture": {
+      "n": 17,
+      "min": 852.41,
+      "med": 3105.31,
+      "p90": 7288.99,
+      "max": 12436.95
+    },
+    "pass_to_side": {
+      "n": 17,
+      "min": 852.22,
+      "med": 3102.68,
+      "p90": 7287.04,
+      "max": 12418.33
+    },
+    "rth_main_created_to_send": {
+      "n": 6,
+      "min": 3800.42,
+      "med": 5808.77,
+      "p90": 9450.61,
+      "max": 11891.85
+    }
+  },
+  "pass_to_side": {
+    "after": 17
+  },
+  "acceptance_runs": 0,
+  "open_jobs": 0,
+  "cohorts": {
+    "stats": {
+      "ENTRY_MAIN_capture_to_send": {
+        "n": 15,
+        "min": 1472.31,
+        "med": 2509.42,
+        "p90": 3419.56,
+        "max": 4014.51
+      },
+      "ENTRY_MAIN_capture_to_prepare": {
+        "n": 15,
+        "min": 861.51,
+        "med": 1499.28,
+        "p90": 2745.62,
+        "max": 3439.78
+      },
+      "ENTRY_MAIN_prepare_to_send": {
+        "n": 15,
+        "min": 369.67,
+        "med": 724.31,
+        "p90": 1426.86,
+        "max": 1637.28
+      },
+      "MAIN_OVERNIGHT_creation_to_capture": {
+        "n": 1,
+        "min": 13332.35,
+        "med": 13332.35,
+        "p90": 13332.35,
+        "max": 13332.35
+      },
+      "MAIN_gate_to_price": {
+        "n": 9,
+        "min": 852.41,
+        "med": 3105.31,
+        "p90": 9893.01,
+        "max": 12436.95
+      },
+      "MAIN_gate": {
+        "n": 9,
+        "min": 762.79,
+        "med": 1065.78,
+        "p90": 6214.58,
+        "max": 8674.95
+      },
+      "side_to_capture": {
+        "n": 58,
+        "min": 0.19,
+        "med": 9.87,
+        "p90": 18.65,
+        "max": 305.49
+      },
+      "within100ms": {
+        "n": 56,
+        "min": 0.19,
+        "med": 9.7,
+        "p90": 18.32,
+        "max": 21.97
+      },
+      "capture_to_send": {
+        "n": 58,
+        "min": 52.19,
+        "med": 1105.71,
+        "p90": 3326.72,
+        "max": 4014.51
+      },
+      "capture_to_prepare": {
+        "n": 58,
+        "min": 30.89,
+        "med": 621.33,
+        "p90": 2677.81,
+        "max": 3474.23
+      },
+      "main_created_to_send": {
+        "n": 15,
+        "min": 3800.42,
+        "med": 10051.86,
+        "p90": 18558.43,
+        "max": 20079.76
+      },
+      "gate_duration": {
+        "n": 17,
+        "min": 587.56,
+        "med": 894.76,
+        "p90": 6202.16,
+        "max": 8674.95
+      },
+      "pass_to_capture": {
+        "n": 17,
+        "min": 852.41,
+        "med": 3105.31,
+        "p90": 7288.99,
+        "max": 12436.95
+      },
+      "pass_to_side": {
+        "n": 17,
+        "min": 852.22,
+        "med": 3102.68,
+        "p90": 7287.04,
+        "max": 12418.33
+      },
+      "MAIN_EXTENDED_creation_to_capture": {
+        "n": 8,
+        "min": 4196.48,
+        "med": 8200.9,
+        "p90": 17032.27,
+        "max": 17086.12
+      },
+      "ENTRY_HEDGE_capture_to_send": {
+        "n": 14,
+        "min": 1003.62,
+        "med": 1611.51,
+        "p90": 3099.56,
+        "max": 3893.41
+      },
+      "ENTRY_HEDGE_capture_to_prepare": {
+        "n": 14,
+        "min": 473.42,
+        "med": 1098.85,
+        "p90": 2697.64,
+        "max": 3474.23
+      },
+      "ENTRY_HEDGE_prepare_to_send": {
+        "n": 14,
+        "min": 375.03,
+        "med": 566.55,
+        "p90": 842.63,
+        "max": 1069.97
+      },
+      "HEDGE_gate_to_price": {
+        "n": 8,
+        "min": 1745.66,
+        "med": 3025.42,
+        "p90": 3431.21,
+        "max": 4553.41
+      },
+      "HEDGE_gate": {
+        "n": 8,
+        "min": 587.56,
+        "med": 696.38,
+        "p90": 949.92,
+        "max": 1130.34
+      },
+      "EXIT_MAIN_capture_to_send": {
+        "n": 13,
+        "min": 52.19,
+        "med": 137.57,
+        "p90": 175.74,
+        "max": 203.49
+      },
+      "EXIT_MAIN_capture_to_prepare": {
+        "n": 13,
+        "min": 30.89,
+        "med": 78.02,
+        "p90": 97.88,
+        "max": 145.12
+      },
+      "EXIT_MAIN_prepare_to_send": {
+        "n": 13,
+        "min": 21.31,
+        "med": 39.69,
+        "p90": 79.5,
+        "max": 92.87
+      },
+      "EXIT_HEDGE_capture_to_send": {
+        "n": 13,
+        "min": 56.99,
+        "med": 87.26,
+        "p90": 109.69,
+        "max": 847.26
+      },
+      "EXIT_HEDGE_capture_to_prepare": {
+        "n": 13,
+        "min": 32.28,
+        "med": 49.32,
+        "p90": 72.23,
+        "max": 817.96
+      },
+      "EXIT_HEDGE_prepare_to_send": {
+        "n": 13,
+        "min": 22,
+        "med": 30.25,
+        "p90": 37.94,
+        "max": 52.95
+      },
+      "MAIN_RTH_creation_to_capture": {
+        "n": 6,
+        "min": 1822.41,
+        "med": 3460.44,
+        "p90": 7031.8,
+        "max": 8402.53
+      },
+      "rth_main_created_to_send": {
+        "n": 6,
+        "min": 3800.42,
+        "med": 5808.77,
+        "p90": 9450.61,
+        "max": 11891.85
+      }
+    },
+    "first_main_w_hedge": [
+      15,
+      15
+    ]
+  },
+  "age": {
+    "age": {
+      "quote_age_at_submitting": {
+        "n": 58,
+        "min": 61.11,
+        "med": 1117.57,
+        "p90": 3333.08,
+        "max": 4019.97
+      },
+      "ENTRY_MAIN_age_at_submitting": {
+        "n": 15,
+        "min": 1490.45,
+        "med": 2509.63,
+        "p90": 3422.18,
+        "max": 4019.97
+      },
+      "ENTRY_HEDGE_age_at_submitting": {
+        "n": 15,
+        "min": 1017.51,
+        "med": 1598.93,
+        "p90": 3111.9,
+        "max": 3898.04
+      },
+      "EXIT_MAIN_age_at_submitting": {
+        "n": 15,
+        "min": 65.78,
+        "med": 164.15,
+        "p90": 193.17,
+        "max": 443.06
+      },
+      "EXIT_HEDGE_age_at_submitting": {
+        "n": 13,
+        "min": 61.11,
+        "med": 103.13,
+        "p90": 116.66,
+        "max": 858.85
+      }
+    },
+    "over5": 0,
+    "over4": 1,
+    "counts": [
+      [
+        "NOT_SENT",
+        29
+      ],
+      [
+        "SETTLED",
+        160
+      ]
+    ],
+    "date_range": [
+      "2026-11-12T07:41:34.109364+00:00",
+      "2026-12-10T22:46:09.817750+00:00"
+    ]
+  }
+}

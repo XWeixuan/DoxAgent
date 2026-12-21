@@ -1,0 +1,538 @@
+{
+  "image": "sha256:cf2e87f4ff8bcb1562a115dc6ab4d0927fdf6e19c4e42715d2fe59835c4bb6c7",
+  "commit": "aa73d9f7b3d4c7f55e9c64e4c74fe825f3a94c67",
+  "github": "595de68cf9349691444595eedd7f0975daf94a0b",
+  "tree": "ff503e26fc5bcee9bc0625486e3e473e1d0ec9e2",
+  "note": "Same offline experiment as replay.json. Historical callbacks only. No broker calls. First trial in each block excluded.",
+  "schema": 423,
+  "tables": {
+    "te_events": 14,
+    "te_attempts": 4,
+    "te_jobs": 4,
+    "te_executions": 1,
+    "te_profiles": 1,
+    "te_fills": 5,
+    "te_lots": 2,
+    "te_allocations": 5,
+    "ts_positions": 0,
+    "runtime_values": 48
+  },
+  "results": [
+    {
+      "reuse": false,
+      "after_warmup_median_ms": 411.53049999999996,
+      "trials": [
+        {
+          "ms": 390.449,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 37,
+          "physical_opens": 37,
+          "callback_write_ms": 148.125,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 210.241,
+            "fees": 109.374,
+            "order": 36.286
+          }
+        },
+        {
+          "ms": 404.739,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 36,
+          "callback_write_ms": 143.305,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 209.856,
+            "fees": 121.463,
+            "order": 47.623
+          }
+        },
+        {
+          "ms": 421.244,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 36,
+          "callback_write_ms": 160.31,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 226.326,
+            "fees": 121.515,
+            "order": 44.704
+          }
+        },
+        {
+          "ms": 392.631,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 36,
+          "callback_write_ms": 154.392,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 217.319,
+            "fees": 108.091,
+            "order": 39.646
+          }
+        },
+        {
+          "ms": 418.322,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 36,
+          "callback_write_ms": 156.311,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 230.985,
+            "fees": 117.997,
+            "order": 42.993
+          }
+        }
+      ]
+    },
+    {
+      "reuse": "reads",
+      "after_warmup_median_ms": 221.5005,
+      "trials": [
+        {
+          "ms": 202.431,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 21,
+          "callback_write_ms": 139.396,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 51.743,
+            "fees": 96.408,
+            "order": 35.697
+          }
+        },
+        {
+          "ms": 224.73,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 20,
+          "callback_write_ms": 145.632,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 51.025,
+            "fees": 117.242,
+            "order": 42.894
+          }
+        },
+        {
+          "ms": 218.271,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 20,
+          "callback_write_ms": 149.223,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 57.718,
+            "fees": 106.908,
+            "order": 37.557
+          }
+        },
+        {
+          "ms": 191.293,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 20,
+          "callback_write_ms": 142.005,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 54.408,
+            "fees": 88.87,
+            "order": 36.367
+          }
+        },
+        {
+          "ms": 233.84,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 20,
+          "callback_write_ms": 149.574,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 60.912,
+            "fees": 117.003,
+            "order": 42.326
+          }
+        }
+      ]
+    },
+    {
+      "reuse": true,
+      "after_warmup_median_ms": 5.9655000000000005,
+      "trials": [
+        {
+          "ms": 6.968,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 0,
+          "callback_write_ms": 3.501,
+          "callback_opens": 0,
+          "kind_ms": {
+            "fill": 3.575,
+            "fees": 1.645,
+            "order": 1.28
+          }
+        },
+        {
+          "ms": 5.94,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 0,
+          "callback_write_ms": 3.001,
+          "callback_opens": 0,
+          "kind_ms": {
+            "fill": 3.068,
+            "fees": 1.569,
+            "order": 0.893
+          }
+        },
+        {
+          "ms": 5.898,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 0,
+          "callback_write_ms": 2.977,
+          "callback_opens": 0,
+          "kind_ms": {
+            "fill": 3.052,
+            "fees": 1.54,
+            "order": 0.891
+          }
+        },
+        {
+          "ms": 6.156,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 0,
+          "callback_write_ms": 2.967,
+          "callback_opens": 0,
+          "kind_ms": {
+            "fill": 3.156,
+            "fees": 1.676,
+            "order": 0.9
+          }
+        },
+        {
+          "ms": 5.991,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 0,
+          "callback_write_ms": 2.989,
+          "callback_opens": 0,
+          "kind_ms": {
+            "fill": 3.072,
+            "fees": 1.585,
+            "order": 0.918
+          }
+        }
+      ]
+    },
+    {
+      "reuse": false,
+      "after_warmup_median_ms": 403.85,
+      "trials": [
+        {
+          "ms": 353.862,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 36,
+          "callback_write_ms": 137.314,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 191.968,
+            "fees": 95.796,
+            "order": 42.776
+          }
+        },
+        {
+          "ms": 416.132,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 36,
+          "callback_write_ms": 133.363,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 239.344,
+            "fees": 112.098,
+            "order": 38.972
+          }
+        },
+        {
+          "ms": 391.568,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 36,
+          "callback_write_ms": 147.261,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 210.761,
+            "fees": 120.161,
+            "order": 39.409
+          }
+        },
+        {
+          "ms": 422.157,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 36,
+          "callback_write_ms": 155.658,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 216.594,
+            "fees": 127.467,
+            "order": 48.066
+          }
+        },
+        {
+          "ms": 370.793,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 36,
+          "callback_write_ms": 158.223,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 206.473,
+            "fees": 100.014,
+            "order": 40.08
+          }
+        }
+      ]
+    },
+    {
+      "reuse": "reads",
+      "after_warmup_median_ms": 229.9635,
+      "trials": [
+        {
+          "ms": 211.716,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 21,
+          "callback_write_ms": 140.558,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 54.626,
+            "fees": 99.607,
+            "order": 36.748
+          }
+        },
+        {
+          "ms": 200.529,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 20,
+          "callback_write_ms": 135.688,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 52.055,
+            "fees": 88.793,
+            "order": 47.279
+          }
+        },
+        {
+          "ms": 242.51,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 20,
+          "callback_write_ms": 168.531,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 64.255,
+            "fees": 115.139,
+            "order": 47.258
+          }
+        },
+        {
+          "ms": 259.578,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 20,
+          "callback_write_ms": 157.544,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 66.636,
+            "fees": 127.794,
+            "order": 47.029
+          }
+        },
+        {
+          "ms": 217.417,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 20,
+          "callback_write_ms": 172.969,
+          "callback_opens": 14,
+          "kind_ms": {
+            "fill": 58.103,
+            "fees": 106.22,
+            "order": 40.712
+          }
+        }
+      ]
+    },
+    {
+      "reuse": true,
+      "after_warmup_median_ms": 7.9175,
+      "trials": [
+        {
+          "ms": 10.383,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 0,
+          "callback_write_ms": 5.137,
+          "callback_opens": 0,
+          "kind_ms": {
+            "fill": 5.654,
+            "fees": 2.327,
+            "order": 1.703
+          }
+        },
+        {
+          "ms": 8.923,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 0,
+          "callback_write_ms": 4.086,
+          "callback_opens": 0,
+          "kind_ms": {
+            "fill": 4.882,
+            "fees": 2.243,
+            "order": 1.214
+          }
+        },
+        {
+          "ms": 8.528,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 0,
+          "callback_write_ms": 4.092,
+          "callback_opens": 0,
+          "kind_ms": {
+            "fill": 4.457,
+            "fees": 2.335,
+            "order": 1.186
+          }
+        },
+        {
+          "ms": 6.122,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 0,
+          "callback_write_ms": 3.984,
+          "callback_opens": 0,
+          "kind_ms": {
+            "fill": 3.212,
+            "fees": 1.584,
+            "order": 0.902
+          }
+        },
+        {
+          "ms": 7.307,
+          "transactions": {
+            "read": 49,
+            "write": 20
+          },
+          "connect_requests": 36,
+          "physical_opens": 0,
+          "callback_write_ms": 2.999,
+          "callback_opens": 0,
+          "kind_ms": {
+            "fill": 3.592,
+            "fees": 2.29,
+            "order": 0.961
+          }
+        }
+      ]
+    }
+  ]
+}

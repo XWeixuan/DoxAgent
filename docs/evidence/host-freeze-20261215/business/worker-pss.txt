@@ -1,0 +1,24 @@
+2026-12-15T19:43:06.296937
+o2-incremental-edit runtime-maintain-056b74fb749c97b21fbda296-page-0001-o2 MU 45
+2fa946bd9f8b8571bdd9d6aa-trade_decision w3-ready-3eb1ccecfd1c427a99a6ef719ce8a26a KOD 196
+3892 3273 7 python doxagent.codex_worker {'Rss': 257688, 'Pss': 236640, 'Pss_Anon': 231580, 'Private_Dirty': 231580}
+6510 3892 45 python doxagent.codex_worker.capsule_child {'Rss': 146764, 'Pss': 116526, 'Pss_Anon': 113356, 'Private_Dirty': 113356}
+6774 6510 52 codex - {'Rss': 1080796, 'Pss': 951820, 'Pss_Anon': 916288, 'Private_Dirty': 916288}
+8505 3892 196 python doxagent.codex_worker.capsule_child {'Rss': 71012, 'Pss': 55708, 'Pss_Anon': 55196, 'Private_Dirty': 55196}
+8826 8505 225 codex - {'Rss': 208024, 'Pss': 77694, 'Pss_Anon': 57256, 'Private_Dirty': 57256}
+12826 3892 912 python doxagent.codex_worker.capsule_child {'Rss': 68708, 'Pss': 53517, 'Pss_Anon': 53016, 'Private_Dirty': 53016}
+13193 12826 953 codex - {'Rss': 193068, 'Pss': 69951, 'Pss_Anon': 49736, 'Private_Dirty': 49736}
+13375 3892 1019 python doxagent.codex_worker.capsule_child {'Rss': 68736, 'Pss': 53515, 'Pss_Anon': 53024, 'Private_Dirty': 53024}
+13676 13375 1031 codex - {'Rss': 197616, 'Pss': 70330, 'Pss_Anon': 52552, 'Private_Dirty': 52552}
+15131 3892 1433 python doxagent.codex_worker.capsule_child {'Rss': 69112, 'Pss': 53562, 'Pss_Anon': 53032, 'Private_Dirty': 53032}
+15250 15131 1438 codex - {'Rss': 195472, 'Pss': 70026, 'Pss_Anon': 51308, 'Private_Dirty': 51308}
+15973 6774 1595 python doxagent.mcp.data_server {'Rss': 142220, 'Pss': 111488, 'Pss_Anon': 108288, 'Private_Dirty': 108288}
+15974 6774 1596 python doxagent.mcp.source_capture_server {'Rss': 108504, 'Pss': 83823, 'Pss_Anon': 80384, 'Private_Dirty': 80384}
+16909 6774 1718 codex-code-mode - {'Rss': 34632, 'Pss': 31477, 'Pss_Anon': 10124, 'Private_Dirty': 10124}
+19735 3892 1898 codex - {'Rss': 157660, 'Pss': 70116, 'Pss_Anon': 56740, 'Private_Dirty': 56740}
+26081 3892 2574 python doxagent.codex_worker.capsule_child {'Rss': 69104, 'Pss': 53554, 'Pss_Anon': 53020, 'Private_Dirty': 53020}
+26147 26081 2577 codex - {'Rss': 194444, 'Pss': 67407, 'Pss_Anon': 49576, 'Private_Dirty': 49576}
+26209 3892 2638 python doxagent.codex_worker.capsule_child {'Rss': 68832, 'Pss': 53553, 'Pss_Anon': 53032, 'Private_Dirty': 53032}
+26220 26209 2640 codex - {'Rss': 195976, 'Pss': 71271, 'Pss_Anon': 52332, 'Private_Dirty': 52332}
+27258 3892 2793 python doxagent.codex_worker.capsule_child {'Rss': 68832, 'Pss': 53540, 'Pss_Anon': 53020, 'Private_Dirty': 53020}
+27275 27258 2804 codex - {'Rss': 196424, 'Pss': 69378, 'Pss_Anon': 51684, 'Private_Dirty': 51684}

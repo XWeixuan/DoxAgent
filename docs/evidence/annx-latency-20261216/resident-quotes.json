@@ -1,0 +1,1459 @@
+{
+  "baseline": "sha256:cf2e87f4ff8bcb1562a115dc6ab4d0927fdf6e19c4e42715d2fe59835c4bb6c7",
+  "date": "2026-12-16",
+  "venue": "SMART",
+  "time": "UTC",
+  "scope": "Independent read-only LIVE probes. No trading actions. SQLite read only.",
+  "qualification": {
+    "qualified": 39,
+    "closed": [],
+    "failed": [],
+    "seconds": 14.31,
+    "at": "2026-12-16T03:11:18.640647+00:00"
+  },
+  "units": {
+    "rows": [
+      "samples",
+      "type1",
+      "validAsk",
+      "validBid",
+      "both",
+      "bookReady",
+      "either"
+    ],
+    "rss": "KiB",
+    "cpu": "CPU seconds",
+    "app": "[one-core %, RSS delta KiB], first and last samples fully inside each phase",
+    "first": "ms until first valid pair, 5ms probe cadence",
+    "calls": "IB API callback/request counts",
+    "errors": "cumulative IB status codes",
+    "blocked": "attempts to use disabled order/account methods"
+  },
+  "phases": [
+    {
+      "at": "2026-12-16T03:11:18.640797+00:00",
+      "rssStart": 64340,
+      "done": "base",
+      "seconds": 15.012,
+      "cpu": 0.0077,
+      "rss": 64340,
+      "calls": {},
+      "rows": {},
+      "errors": {
+        "2104": 2,
+        "2106": 1,
+        "2158": 1
+      },
+      "gateway": [
+        [
+          1415.04,
+          742916
+        ],
+        [
+          1416.2,
+          742916
+        ]
+      ],
+      "processSample": null,
+      "summary": {
+        "k": "base",
+        "sec": null,
+        "app": {},
+        "all": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "watch": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fast": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "anygate": 0
+      }
+    },
+    {
+      "at": "2026-12-16T03:11:36.936372+00:00",
+      "rssStart": 64340,
+      "done": "fast",
+      "seconds": 24.055,
+      "cpu": 0.0422,
+      "rss": 64348,
+      "calls": {
+        "tickPrice": 27,
+        "tickSize": 126
+      },
+      "rows": {
+        "ABSI": [
+          96,
+          96,
+          37,
+          9,
+          9,
+          9,
+          37
+        ],
+        "ANNX": [
+          96,
+          96,
+          10,
+          46,
+          10,
+          10,
+          46
+        ],
+        "BIOA": [
+          96,
+          96,
+          12,
+          12,
+          12,
+          0,
+          12
+        ],
+        "CGEM": [
+          96,
+          96,
+          13,
+          13,
+          13,
+          0,
+          13
+        ],
+        "GPCR": [
+          96,
+          96,
+          14,
+          14,
+          14,
+          0,
+          14
+        ],
+        "KOD": [
+          96,
+          96,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "MNOV": [
+          96,
+          96,
+          15,
+          15,
+          15,
+          0,
+          15
+        ],
+        "ORKA": [
+          96,
+          96,
+          15,
+          15,
+          15,
+          0,
+          15
+        ],
+        "PRAX": [
+          96,
+          96,
+          15,
+          15,
+          15,
+          0,
+          15
+        ],
+        "RGNX": [
+          96,
+          96,
+          15,
+          15,
+          15,
+          0,
+          15
+        ],
+        "TQQQ": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "XENE": [
+          96,
+          96,
+          17,
+          17,
+          17,
+          0,
+          17
+        ]
+      },
+      "errors": {
+        "2104": 2,
+        "2106": 1,
+        "2158": 1
+      },
+      "gateway": [
+        [
+          1418.83,
+          758148
+        ],
+        [
+          1420.72,
+          758276
+        ]
+      ],
+      "processSample": [
+        {
+          "host": {
+            "executor": [
+              1200.65,
+              97984
+            ],
+            "scheduler": [
+              23826.57,
+              1192652
+            ],
+            "delivery": [
+              93.63,
+              50952
+            ],
+            "message-bus": [
+              4894.51,
+              259520
+            ],
+            "gateway": [
+              1419.26,
+              758276
+            ]
+          },
+          "mono": 56915.060974885
+        },
+        {
+          "host": {
+            "executor": [
+              1204.69,
+              97984
+            ],
+            "scheduler": [
+              23834.25,
+              1192652
+            ],
+            "delivery": [
+              93.66,
+              50952
+            ],
+            "message-bus": [
+              4896.63,
+              259520
+            ],
+            "gateway": [
+              1420.62,
+              758276
+            ]
+          },
+          "mono": 56933.066271539
+        }
+      ],
+      "summary": {
+        "k": "fast",
+        "sec": 18.00529665400245,
+        "app": {
+          "executor": [
+            22.44,
+            0
+          ],
+          "scheduler": [
+            42.65,
+            0
+          ],
+          "delivery": [
+            0.17,
+            0
+          ],
+          "message-bus": [
+            11.77,
+            0
+          ]
+        },
+        "all": [
+          1152,
+          1152,
+          274,
+          282,
+          246,
+          130,
+          310
+        ],
+        "watch": [
+          1056,
+          1056,
+          178,
+          186,
+          150,
+          34,
+          214
+        ],
+        "fast": [
+          1056,
+          1056,
+          178,
+          186,
+          150,
+          34,
+          214
+        ],
+        "anygate": 3
+      }
+    },
+    {
+      "at": "2026-12-16T03:12:05.854986+00:00",
+      "rssStart": 64364,
+      "done": "all",
+      "seconds": 42.143,
+      "cpu": 0.197,
+      "rss": 64424,
+      "calls": {
+        "tickPrice": 527,
+        "tickSize": 1275
+      },
+      "rows": {
+        "ABSI": [
+          168,
+          168,
+          40,
+          20,
+          0,
+          0,
+          60
+        ],
+        "ACHR": [
+          168,
+          168,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "ALM": [
+          168,
+          168,
+          3,
+          3,
+          3,
+          0,
+          3
+        ],
+        "ANNX": [
+          168,
+          168,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "APLD": [
+          168,
+          168,
+          24,
+          4,
+          4,
+          4,
+          24
+        ],
+        "ASTS": [
+          168,
+          168,
+          120,
+          82,
+          61,
+          61,
+          141
+        ],
+        "AUR": [
+          168,
+          168,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "BE": [
+          168,
+          168,
+          47,
+          69,
+          46,
+          46,
+          70
+        ],
+        "BIOA": [
+          168,
+          168,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "CEG": [
+          168,
+          168,
+          9,
+          29,
+          9,
+          9,
+          29
+        ],
+        "CGEM": [
+          168,
+          168,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "COHR": [
+          168,
+          168,
+          9,
+          29,
+          9,
+          9,
+          29
+        ],
+        "COIN": [
+          168,
+          168,
+          29,
+          62,
+          28,
+          28,
+          63
+        ],
+        "FLY": [
+          168,
+          168,
+          10,
+          10,
+          10,
+          0,
+          10
+        ],
+        "GPCR": [
+          168,
+          168,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "HIMS": [
+          168,
+          168,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "INTC": [
+          168,
+          168,
+          168,
+          164,
+          164,
+          164,
+          168
+        ],
+        "IONQ": [
+          168,
+          168,
+          122,
+          49,
+          49,
+          49,
+          122
+        ],
+        "KOD": [
+          168,
+          168,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "LAES": [
+          168,
+          168,
+          168,
+          145,
+          145,
+          145,
+          168
+        ],
+        "LEU": [
+          168,
+          168,
+          13,
+          13,
+          13,
+          0,
+          13
+        ],
+        "MNOV": [
+          168,
+          168,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "MU": [
+          168,
+          168,
+          168,
+          142,
+          142,
+          142,
+          168
+        ],
+        "NBIS": [
+          168,
+          168,
+          168,
+          162,
+          162,
+          162,
+          168
+        ],
+        "NTRA": [
+          168,
+          168,
+          13,
+          13,
+          13,
+          0,
+          13
+        ],
+        "ONDS": [
+          168,
+          168,
+          17,
+          13,
+          13,
+          13,
+          17
+        ],
+        "ORKA": [
+          168,
+          168,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "PRAX": [
+          168,
+          168,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "QUBT": [
+          168,
+          168,
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "RGNX": [
+          168,
+          168,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "RKLB": [
+          168,
+          168,
+          13,
+          85,
+          13,
+          13,
+          85
+        ],
+        "SECZ": [
+          168,
+          168,
+          14,
+          37,
+          14,
+          0,
+          37
+        ],
+        "SNOW": [
+          168,
+          168,
+          14,
+          34,
+          14,
+          0,
+          34
+        ],
+        "SOXL": [
+          168,
+          168,
+          168,
+          168,
+          168,
+          168,
+          168
+        ],
+        "TEM": [
+          168,
+          168,
+          58,
+          38,
+          38,
+          38,
+          58
+        ],
+        "TQQQ": [
+          168,
+          168,
+          168,
+          168,
+          168,
+          168,
+          168
+        ],
+        "UAMY": [
+          168,
+          168,
+          17,
+          17,
+          17,
+          0,
+          17
+        ],
+        "USAR": [
+          168,
+          168,
+          17,
+          40,
+          17,
+          17,
+          40
+        ],
+        "XENE": [
+          168,
+          168,
+          0,
+          21,
+          0,
+          0,
+          21
+        ]
+      },
+      "errors": {
+        "2104": 2,
+        "2106": 1,
+        "2158": 1
+      },
+      "gateway": [
+        [
+          1424.59,
+          758276
+        ],
+        [
+          1428.21,
+          758532
+        ]
+      ],
+      "processSample": [
+        {
+          "host": {
+            "executor": [
+              1206.47,
+              97984
+            ],
+            "scheduler": [
+              23837.62,
+              1192396
+            ],
+            "delivery": [
+              93.68,
+              50952
+            ],
+            "message-bus": [
+              4897.31,
+              259520
+            ],
+            "gateway": [
+              1424.89,
+              758276
+            ]
+          },
+          "mono": 56941.069648127
+        },
+        {
+          "host": {
+            "executor": [
+              1215.32,
+              97984
+            ],
+            "scheduler": [
+              23855.21,
+              1192524
+            ],
+            "delivery": [
+              93.75,
+              50952
+            ],
+            "message-bus": [
+              4898.71,
+              259520
+            ],
+            "gateway": [
+              1428.18,
+              758532
+            ]
+          },
+          "mono": 56981.082114842
+        }
+      ],
+      "summary": {
+        "k": "all",
+        "sec": 40.01246671500121,
+        "app": {
+          "executor": [
+            22.12,
+            0
+          ],
+          "scheduler": [
+            43.96,
+            128
+          ],
+          "delivery": [
+            0.17,
+            0
+          ],
+          "message-bus": [
+            3.5,
+            0
+          ]
+        },
+        "all": [
+          6552,
+          6552,
+          1630,
+          1650,
+          1353,
+          1269,
+          1927
+        ],
+        "watch": [
+          6216,
+          6216,
+          1294,
+          1314,
+          1017,
+          933,
+          1591
+        ],
+        "fast": [
+          1848,
+          1848,
+          40,
+          41,
+          0,
+          0,
+          81
+        ],
+        "anygate": 19
+      }
+    },
+    {
+      "at": "2026-12-16T03:12:52.844646+00:00",
+      "rssStart": 64428,
+      "done": "fast2",
+      "seconds": 22.046,
+      "cpu": 0.0407,
+      "rss": 64432,
+      "calls": {
+        "tickPrice": 39,
+        "tickSize": 145
+      },
+      "rows": {
+        "ABSI": [
+          88,
+          88,
+          0,
+          20,
+          0,
+          0,
+          20
+        ],
+        "ANNX": [
+          88,
+          88,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "BIOA": [
+          88,
+          88,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "CGEM": [
+          88,
+          88,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "GPCR": [
+          88,
+          88,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "KOD": [
+          88,
+          88,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "MNOV": [
+          88,
+          88,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ORKA": [
+          88,
+          88,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "PRAX": [
+          88,
+          88,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "RGNX": [
+          88,
+          88,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "TQQQ": [
+          88,
+          88,
+          88,
+          88,
+          88,
+          88,
+          88
+        ],
+        "XENE": [
+          88,
+          88,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "errors": {
+        "2104": 2,
+        "2106": 1,
+        "2158": 1
+      },
+      "gateway": [
+        [
+          1428.63,
+          758660
+        ],
+        [
+          1430.27,
+          758660
+        ]
+      ],
+      "processSample": [
+        {
+          "host": {
+            "executor": [
+              1216.61,
+              97984
+            ],
+            "scheduler": [
+              23857.43,
+              1192652
+            ],
+            "delivery": [
+              93.75,
+              50952
+            ],
+            "message-bus": [
+              4899.54,
+              259520
+            ],
+            "gateway": [
+              1428.68,
+              758660
+            ]
+          },
+          "mono": 56987.083819225
+        },
+        {
+          "host": {
+            "executor": [
+              1220.94,
+              97984
+            ],
+            "scheduler": [
+              23866.43,
+              1192524
+            ],
+            "delivery": [
+              93.78,
+              50952
+            ],
+            "message-bus": [
+              4901.48,
+              259520
+            ],
+            "gateway": [
+              1430.16,
+              758660
+            ]
+          },
+          "mono": 57007.089666158
+        }
+      ],
+      "summary": {
+        "k": "fast2",
+        "sec": 20.005846932996064,
+        "app": {
+          "executor": [
+            21.64,
+            0
+          ],
+          "scheduler": [
+            44.99,
+            -128
+          ],
+          "delivery": [
+            0.15,
+            0
+          ],
+          "message-bus": [
+            9.7,
+            0
+          ]
+        },
+        "all": [
+          1056,
+          1056,
+          88,
+          108,
+          88,
+          88,
+          108
+        ],
+        "watch": [
+          968,
+          968,
+          0,
+          20,
+          0,
+          0,
+          20
+        ],
+        "fast": [
+          968,
+          968,
+          0,
+          20,
+          0,
+          0,
+          20
+        ],
+        "anygate": 0
+      }
+    },
+    {
+      "at": "2026-12-16T03:13:18.158152+00:00",
+      "rssStart": 64432,
+      "done": "end",
+      "seconds": 12.014,
+      "cpu": 0.0062,
+      "rss": 64432,
+      "calls": {},
+      "rows": {},
+      "errors": {
+        "2104": 2,
+        "2106": 1,
+        "2158": 1
+      },
+      "gateway": [
+        [
+          1430.5,
+          758660
+        ],
+        [
+          1431.44,
+          758660
+        ]
+      ],
+      "processSample": [
+        {
+          "host": {
+            "executor": [
+              1222.33,
+              97984
+            ],
+            "scheduler": [
+              23869.54,
+              1192652
+            ],
+            "delivery": [
+              93.79,
+              50952
+            ],
+            "message-bus": [
+              4901.81,
+              259520
+            ],
+            "gateway": [
+              1430.66,
+              758660
+            ]
+          },
+          "mono": 57013.091281512
+        },
+        {
+          "host": {
+            "executor": [
+              1224.42,
+              97984
+            ],
+            "scheduler": [
+              23873.75,
+              1192652
+            ],
+            "delivery": [
+              93.81,
+              50952
+            ],
+            "message-bus": [
+              4902.34,
+              259520
+            ],
+            "gateway": [
+              1431.42,
+              758660
+            ]
+          },
+          "mono": 57023.094411289
+        }
+      ],
+      "summary": {
+        "k": "end",
+        "sec": 10.003129776996502,
+        "app": {
+          "executor": [
+            20.89,
+            0
+          ],
+          "scheduler": [
+            42.09,
+            0
+          ],
+          "delivery": [
+            0.2,
+            0
+          ],
+          "message-bus": [
+            5.3,
+            0
+          ]
+        },
+        "all": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "watch": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fast": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "anygate": 0
+      }
+    }
+  ],
+  "end": {
+    "calls": {
+      "error": 4,
+      "reqMktData": 39,
+      "tickPrice": 832,
+      "tickSize": 1985,
+      "cancelMktData": 39
+    },
+    "errors": {
+      "2104": 2,
+      "2106": 1,
+      "2158": 1
+    },
+    "owners": 0,
+    "blocked": 0,
+    "at": "2026-12-16T03:13:30.290785+00:00"
+  },
+  "staleProbe": [
+    {
+      "at": "2026-12-16T03:14:19.765606+00:00",
+      "timeout": 5
+    },
+    {
+      "t": "ANNX",
+      "first": 686.355,
+      "gate": true
+    },
+    {
+      "t": "KOD",
+      "first": 501.567,
+      "gate": true
+    },
+    {
+      "t": "ORKA",
+      "first": 760.691,
+      "gate": false
+    },
+    {
+      "t": "LAES",
+      "first": 788.269,
+      "gate": true
+    },
+    {
+      "t": "TQQQ",
+      "first": 559.698,
+      "gate": true
+    },
+    {
+      "t": "SOXL",
+      "first": 460.627,
+      "gate": true
+    },
+    {
+      "t": "ANNX",
+      "hit": false,
+      "peek_us": 65.68,
+      "quote_including_peek_ms": 839.753,
+      "gate": true,
+      "requests": 1,
+      "owners": 1
+    },
+    {
+      "t": "KOD",
+      "hit": false,
+      "peek_us": 47.49,
+      "quote_including_peek_ms": 751.156,
+      "gate": true,
+      "requests": 1,
+      "owners": 1
+    },
+    {
+      "t": "ORKA",
+      "hit": false,
+      "peek_us": 65.76,
+      "quote_including_peek_ms": 921.709,
+      "gate": false,
+      "requests": 1,
+      "owners": 1
+    },
+    {
+      "t": "LAES",
+      "hit": false,
+      "peek_us": 173.92,
+      "quote_including_peek_ms": 750.008,
+      "gate": true,
+      "requests": 1,
+      "owners": 1
+    },
+    {
+      "t": "TQQQ",
+      "hit": true,
+      "peek_us": 81.87,
+      "quote_including_peek_ms": 0.139,
+      "gate": true,
+      "requests": 0,
+      "owners": 1
+    },
+    {
+      "t": "SOXL",
+      "hit": true,
+      "peek_us": 73.56,
+      "quote_including_peek_ms": 0.126,
+      "gate": true,
+      "requests": 0,
+      "owners": 1
+    },
+    {
+      "calls": {
+        "error": 4,
+        "reqMktData": 10,
+        "tickPrice": 82,
+        "tickSize": 209,
+        "cancelMktData": 10
+      },
+      "errors": {
+        "2104": 2,
+        "2106": 1,
+        "2158": 1
+      },
+      "owners": 0,
+      "blocked": 0,
+      "at": "2026-12-16T03:14:34.337570+00:00"
+    }
+  ],
+  "coldProbe": [
+    {
+      "at": "2026-12-16T03:17:00.641975+00:00"
+    },
+    {
+      "at": "2026-12-16T03:17:01.467202+00:00",
+      "t": "ANNX",
+      "path": "direct",
+      "before_ms": 0.151,
+      "wire_callback_ms": 824.759,
+      "after_ms": 0.116
+    },
+    {
+      "at": "2026-12-16T03:17:02.323641+00:00",
+      "t": "ANNX",
+      "path": "quote",
+      "before_ms": 0.284,
+      "wire_callback_ms": 497.641,
+      "after_ms": 8.347
+    },
+    {
+      "at": "2026-12-16T03:17:03.179049+00:00",
+      "t": "KOD",
+      "path": "quote",
+      "before_ms": 0.199,
+      "wire_callback_ms": 501.889,
+      "after_ms": 3.169
+    },
+    {
+      "at": "2026-12-16T03:17:04.026576+00:00",
+      "t": "KOD",
+      "path": "direct",
+      "before_ms": 0.213,
+      "wire_callback_ms": 496.689,
+      "after_ms": 0.121
+    },
+    {
+      "at": "2026-12-16T03:17:04.875693+00:00",
+      "t": "TQQQ",
+      "path": "direct",
+      "before_ms": 0.167,
+      "wire_callback_ms": 498.518,
+      "after_ms": 0.075
+    },
+    {
+      "at": "2026-12-16T03:17:05.734850+00:00",
+      "t": "TQQQ",
+      "path": "quote",
+      "before_ms": 0.204,
+      "wire_callback_ms": 496.731,
+      "after_ms": 11.997
+    },
+    {
+      "at": "2026-12-16T03:17:06.550943+00:00",
+      "t": "SOXL",
+      "path": "quote",
+      "before_ms": 0.258,
+      "wire_callback_ms": 456.729,
+      "after_ms": 8.935
+    },
+    {
+      "at": "2026-12-16T03:17:07.460156+00:00",
+      "t": "SOXL",
+      "path": "direct",
+      "before_ms": 0.187,
+      "wire_callback_ms": 558.579,
+      "after_ms": 0.18
+    },
+    {
+      "at": "2026-12-16T03:17:08.412799+00:00",
+      "t": "ANNX",
+      "path": "quote",
+      "before_ms": 0.18,
+      "wire_callback_ms": 592.944,
+      "after_ms": 9.36
+    },
+    {
+      "at": "2026-12-16T03:17:09.260890+00:00",
+      "t": "ANNX",
+      "path": "direct",
+      "before_ms": 0.153,
+      "wire_callback_ms": 497.635,
+      "after_ms": 0.089
+    },
+    {
+      "at": "2026-12-16T03:17:10.114203+00:00",
+      "t": "KOD",
+      "path": "direct",
+      "before_ms": 0.192,
+      "wire_callback_ms": 502.704,
+      "after_ms": 0.098
+    },
+    {
+      "at": "2026-12-16T03:17:10.975070+00:00",
+      "t": "KOD",
+      "path": "quote",
+      "before_ms": 0.281,
+      "wire_callback_ms": 497.756,
+      "after_ms": 12.606
+    },
+    {
+      "at": "2026-12-16T03:17:11.962185+00:00",
+      "t": "TQQQ",
+      "path": "quote",
+      "before_ms": 0.178,
+      "wire_callback_ms": 625.489,
+      "after_ms": 11.162
+    },
+    {
+      "at": "2026-12-16T03:17:12.814435+00:00",
+      "t": "TQQQ",
+      "path": "direct",
+      "before_ms": 0.827,
+      "wire_callback_ms": 499.763,
+      "after_ms": 0.581
+    },
+    {
+      "at": "2026-12-16T03:17:13.631664+00:00",
+      "t": "SOXL",
+      "path": "direct",
+      "before_ms": 0.167,
+      "wire_callback_ms": 460.386,
+      "after_ms": 4.431
+    },
+    {
+      "at": "2026-12-16T03:17:14.443100+00:00",
+      "t": "SOXL",
+      "path": "quote",
+      "before_ms": 0.159,
+      "wire_callback_ms": 457.522,
+      "after_ms": 3.46
+    },
+    {
+      "calls": {
+        "error": 4,
+        "reqMktData": 16,
+        "tickPrice": 77,
+        "tickSize": 125,
+        "cancelMktData": 16
+      },
+      "errors": {
+        "2104": 2,
+        "2106": 1,
+        "2158": 1
+      },
+      "owners": 0,
+      "blocked": 0,
+      "at": "2026-12-16T03:17:14.840056+00:00"
+    }
+  ],
+  "notes": [
+    "First phase started after contract qualification. Ramps and 2s settling time excluded. CPU includes active 250ms sampling. Application main process samples exclude docker-init and test probe.",
+    "See staleProbe.first and coldProbe for latency. Phase coverage is time sampled, not signal weighted.",
+    "coldProbe uses four symbols, alternating direct and quote order in two rounds. wire_callback_ms runs from reqMktData to last of real-time type, positive bid/ask and sizes. after_ms includes return and cleanup for quote, excludes cancel for direct. No spread gate in this timing."
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "base_main": "2efa7789f768b5b51d4a35eae049285bb2682f6f",
+  "observed_images": {
+    "collector": "sha256:b14a1cf1386fab9c164e351a60d1cba23436806d3a037edd43a0a05a375bca40",
+    "body": "sha256:7a91e24177548d7e11a95ca058f485fb715c17a6f4a1f9e08855eb5cebb968ae"
+  },
+  "integration": [
+    {
+      "path": "src/doxagent/message_bus_v2/fintech_sources.py",
+      "policy": "production source; full diff reviewed",
+      "production_sha256": "e1423463a9e2f83027e9ee83ba58367e74d97f0571bb800e36af437bc56cc228",
+      "integrated_sha256": "e1423463a9e2f83027e9ee83ba58367e74d97f0571bb800e36af437bc56cc228",
+      "base_diff_lines": 31
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/fintech_parsers.py",
+      "policy": "production source; full diff reviewed",
+      "production_sha256": "a361207a19c947283b71f2d09d924d6cf9dd53cfff44017cc2e4532eddba979c",
+      "integrated_sha256": "a361207a19c947283b71f2d09d924d6cf9dd53cfff44017cc2e4532eddba979c",
+      "base_diff_lines": 19
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/space_sources.py",
+      "policy": "production source; full diff reviewed",
+      "production_sha256": "0253660e5cabc70795a5197eb63eac461f0d9f3fea3ef99c97847b885e2983cc",
+      "integrated_sha256": "0253660e5cabc70795a5197eb63eac461f0d9f3fea3ef99c97847b885e2983cc",
+      "base_diff_lines": 11
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/space_verizon.py",
+      "policy": "production source; full diff reviewed",
+      "production_sha256": "e4a1c54c0e58dcb637989db7a4a4c7a4f216355809977d15b991f48fc70dddcc",
+      "integrated_sha256": "e4a1c54c0e58dcb637989db7a4a4c7a4f216355809977d15b991f48fc70dddcc",
+      "base_diff_lines": 30
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/defense_sources.py",
+      "policy": "production source; full diff reviewed",
+      "production_sha256": "c9248844dfcfb1de4bee7907a7d71e602ad82617dfb9cd58f3e8f1c668d6735f",
+      "integrated_sha256": "c9248844dfcfb1de4bee7907a7d71e602ad82617dfb9cd58f3e8f1c668d6735f",
+      "base_diff_lines": 14
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/sec_edgar/latest.py",
+      "policy": "production source; full diff reviewed",
+      "production_sha256": "9f3e438fc255fb6767a7500fd0c5517b6c845aae3697eb6016087695c1e20b94",
+      "integrated_sha256": "9f3e438fc255fb6767a7500fd0c5517b6c845aae3697eb6016087695c1e20b94",
+      "base_diff_lines": 469
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/sec_edgar/http.py",
+      "policy": "production source; full diff reviewed",
+      "production_sha256": "83bebea8caefef8f552ff8f1cde1e65d1a1f2ca0a6a18911490114b517a45d8a",
+      "integrated_sha256": "057044a3caa0d71223ba2f38166d871ac0e861070ed7b9376fb7053756e7bf03",
+      "base_diff_lines": 133
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/sec_edgar/adapter.py",
+      "policy": "production source; full diff reviewed",
+      "production_sha256": "e4257726a9d2a6371f3602149c23cb603ada22d2d47b98aebfe7ef589ae9ad37",
+      "integrated_sha256": "9b3ad43668bdb0d70f0fae646662779bb2972f04e57e1b28e61c79509da48f21",
+      "base_diff_lines": 19
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/sec_edgar/body.py",
+      "policy": "production source; full diff reviewed",
+      "production_sha256": "f07cebc55fc95e8062ca7a0e0bdd6bafbfc77b42f0ffe6ef2beef899b62a9ba8",
+      "integrated_sha256": "9f34c3435c94355ce7625447004fc7a8f91f1351bcaf1c8341b0088b6cf03d99",
+      "base_diff_lines": 15
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/schema.py",
+      "policy": "additive SEC integration only",
+      "hunks": [
+        "@@ -810,6 +810,8 @@"
+      ],
+      "production_sha256": "63559561a09751ecb4fcfc5d17b759af12ed6b96d07a6f0b0a9e625404b23c94",
+      "integrated_sha256": "62c63aefcfc08136b6789575c28ec2817b71a2072b1b068cc68408762e1c94f7",
+      "base_diff_lines": 11
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/scheduler.py",
+      "policy": "additive SEC integration only",
+      "hunks": [
+        "@@ -616,6 +616,8 @@"
+      ],
+      "production_sha256": "1955ab20d0ae92b69a8ca095cb88a147419d1d0ebf70c6683c7cdb1735d4ca22",
+      "integrated_sha256": "1955ab20d0ae92b69a8ca095cb88a147419d1d0ebf70c6683c7cdb1735d4ca22",
+      "base_diff_lines": 11
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/manifests.py",
+      "policy": "additive SEC integration only",
+      "hunks": [
+        "@@ -91,6 +91,7 @@",
+        "@@ -121,6 +122,7 @@",
+        "@@ -473,6 +475,11 @@"
+      ],
+      "production_sha256": "44c791723c096ca2ce72918f22761916beaaf58d03c0a6df7478c4e3046947ca",
+      "integrated_sha256": "e404643a03db601d2436b051d8cc2e380acb8815080f71e9aaeecc811a1320b6",
+      "base_diff_lines": 30
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/collection_plane/worker.py",
+      "policy": "additive SEC integration only",
+      "hunks": [
+        "@@ -537,6 +537,13 @@",
+        "@@ -617,6 +624,8 @@",
+        "@@ -861,6 +870,15 @@"
+      ],
+      "production_sha256": "96e9988946b305635e53e6e79c11f7f60733ede791648f1a694b1aed122cdf2b",
+      "integrated_sha256": "497b20edaf52c10b954f00790fde5ab12e256233d8e734c5ed1a6d786b1dc282",
+      "base_diff_lines": 41
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/service.py",
+      "policy": "production source; full diff reviewed",
+      "production_sha256": "769227e442b5e8928574019875d367205cf8bd95522a298ab527a15a40f27596",
+      "integrated_sha256": "dcdc41973f05295a06b78dfbb3798b71c0505f6cae16c40908c6b1d023aed046",
+      "base_diff_lines": 25
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/collection_plane/bridge.py",
+      "policy": "SEC ingress only; retain main readonly wrapper",
+      "production_sha256": "5bd76f679b551bcaa3175e80ec8d99f6a49888b07aa1558329a732fd08beefd6",
+      "integrated_sha256": "a3d9460cde12d722f684e02183e9bf2040519f041dd6a01a6024f13084a8dbb3",
+      "base_diff_lines": 14
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/live_repository.py",
+      "policy": "SEC same-accession dedup only; retain every main performance/CAS change",
+      "production_sha256": "fd23e2bcdcb00efb5527d45d74f72a80584e5d085babff7078a6068a4bc5d1df",
+      "integrated_sha256": "8dcd8af4bf2a0f3f817fabfc376174aac0bf35b14f16f980de135774d994962b",
+      "base_diff_lines": 22
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/corporate_ir/catalog.py",
+      "policy": "12 approved endpoint route/parser contracts only; preserve later endpoints and intervals",
+      "production_sha256": "3544c93f214b4af810e29899d4c68190c8f7bfa3b1e2cf0478d6dd40f4b46404",
+      "integrated_sha256": "d3848540de591fe25efb01408ab2b07775cb714897b790d629b84eb0236aa798",
+      "base_diff_lines": 30
+    },
+    {
+      "path": "src/doxagent/message_bus_v2/market_locators.py",
+      "policy": "approved ORKA/BIOA locator fallback; explicit overrides keep precedence",
+      "production_sha256": "7b0cb31c21129122ea95f55d481a9bc193656560d97653e0ee0255e5e9fd6bec",
+      "integrated_sha256": "156f127502f925af16be9b0ca02df58e4b88b26b4ed49fec42df9d73a42ec25b",
+      "base_diff_lines": 11
+    }
+  ],
+  "main_retained": [
+    "repository.py",
+    "live.py",
+    "dispatch_store.py",
+    "distribution.py",
+    "jev.py",
+    "technology_body.py",
+    "biopharma_body.py",
+    "corporate_ir/body.py",
+    "lean_maintenance.py",
+    "lean_migration.py",
+    "test_delivery.py"
+  ],
+  "production_mutations": false
+}

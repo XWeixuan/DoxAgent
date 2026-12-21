@@ -1,0 +1,73 @@
+total 1.8M
+-rw-r----- 1 www-data adm 487K Dec 15 19:15 access.log
+-rw-r----- 1 www-data adm 527K Dec 15 00:14 access.log.1
+-rw-r----- 1 www-data adm  11K Dec  6 00:23 access.log.10.gz
+-rw-r----- 1 www-data adm  17K Dec  5 00:45 access.log.11.gz
+-rw-r----- 1 www-data adm  15K Dec  4 00:11 access.log.12.gz
+-rw-r----- 1 www-data adm  16K Dec  3 00:16 access.log.13.gz
+-rw-r----- 1 www-data adm  11K Dec  2 00:04 access.log.14.gz
+-rw-r----- 1 www-data adm 9.2K Dec 14 00:26 access.log.2.gz
+-rw-r----- 1 www-data adm  41K Dec 13 00:13 access.log.3.gz
+-rw-r----- 1 www-data adm 6.6K Dec 12 00:51 access.log.4.gz
+-rw-r----- 1 www-data adm 6.5K Dec 11 00:06 access.log.5.gz
+-rw-r----- 1 www-data adm 9.4K Dec 10 00:36 access.log.6.gz
+-rw-r----- 1 www-data adm  16K Dec  8 23:58 access.log.7.gz
+-rw-r----- 1 www-data adm  11K Dec  8 00:15 access.log.8.gz
+-rw-r----- 1 www-data adm 9.5K Dec  7 00:40 access.log.9.gz
+-rw-r----- 1 www-data adm  83K Dec 15 19:14 doxagent-dashboard.access.log
+-rw-r----- 1 www-data adm 141K Dec 14 23:54 doxagent-dashboard.access.log.1
+-rw-r----- 1 www-data adm 8.4K Dec  6 00:26 doxagent-dashboard.access.log.10.gz
+-rw-r----- 1 www-data adm  24K Dec  5 00:45 doxagent-dashboard.access.log.11.gz
+-rw-r----- 1 www-data adm  27K Dec  4 00:11 doxagent-dashboard.access.log.12.gz
+-rw-r----- 1 www-data adm  19K Dec  3 00:16 doxagent-dashboard.access.log.13.gz
+-rw-r----- 1 www-data adm  26K Dec  2 00:35 doxagent-dashboard.access.log.14.gz
+-rw-r----- 1 www-data adm 9.7K Dec 14 00:26 doxagent-dashboard.access.log.2.gz
+-rw-r----- 1 www-data adm  11K Dec 13 00:13 doxagent-dashboard.access.log.3.gz
+-rw-r----- 1 www-data adm  25K Dec 12 00:50 doxagent-dashboard.access.log.4.gz
+-rw-r----- 1 www-data adm  14K Dec 11 00:06 doxagent-dashboard.access.log.5.gz
+-rw-r----- 1 www-data adm  21K Dec 10 00:34 doxagent-dashboard.access.log.6.gz
+-rw-r----- 1 www-data adm  17K Dec  8 23:48 doxagent-dashboard.access.log.7.gz
+-rw-r----- 1 www-data adm  32K Dec  8 00:06 doxagent-dashboard.access.log.8.gz
+-rw-r----- 1 www-data adm  13K Dec  7 00:48 doxagent-dashboard.access.log.9.gz
+-rw-r----- 1 www-data adm 1.4K Dec 15 19:13 doxagent-dashboard.error.log
+-rw-r----- 1 www-data adm  252 Dec 14 16:24 doxagent-dashboard.error.log.1
+-rw-r----- 1 www-data adm  202 Nov 15 23:57 doxagent-dashboard.error.log.10.gz
+-rw-r----- 1 www-data adm  415 Nov 10 04:31 doxagent-dashboard.error.log.11.gz
+-rw-r----- 1 www-data adm  203 Nov  6 18:05 doxagent-dashboard.error.log.12.gz
+-rw-r----- 1 www-data adm  382 Nov  1 06:42 doxagent-dashboard.error.log.13.gz
+-rw-r----- 1 www-data adm  332 Oct 29 00:18 doxagent-dashboard.error.log.14.gz
+-rw-r----- 1 www-data adm  241 Dec 13 18:16 doxagent-dashboard.error.log.2.gz
+-rw-r----- 1 www-data adm  208 Dec 11 19:35 doxagent-dashboard.error.log.3.gz
+-rw-r----- 1 www-data adm  198 Dec 11 00:06 doxagent-dashboard.error.log.4.gz
+-rw-r----- 1 www-data adm  495 Dec  7 10:16 doxagent-dashboard.error.log.5.gz
+-rw-r----- 1 www-data adm  182 Dec  5 11:42 doxagent-dashboard.error.log.6.gz
+-rw-r----- 1 www-data adm  200 Nov 30 08:53 doxagent-dashboard.error.log.7.gz
+-rw-r----- 1 www-data adm  279 Nov 23 19:12 doxagent-dashboard.error.log.8.gz
+-rw-r----- 1 www-data adm  326 Nov 19 20:13 doxagent-dashboard.error.log.9.gz
+-rw-r----- 1 www-data adm   81 Dec 15 19:22 error.log
+-rw-r----- 1 www-data adm  372 Nov 26 18:40 error.log.1
+-rw-r----- 1 www-data adm  189 Sep 18 00:22 error.log.2.gz
+-rw-r----- 1 www-data adm  188 Sep 13 16:12 error.log.3.gz
+-rw-r----- 1 www-data adm  151 Sep 11 01:51 error.log.4.gz
+  docker-33662d9bd26f4d0a8abcfb3bb9250e60b0fd79a240c645f070b95219dfaab61d.scope                                          loaded    active   running   libcontainer container 33662d9bd26f4d0a8abcfb3bb9250e60b0fd79a240c645f070b95219dfaab61d
+  docker-4da1b70a2fd84805478ab866266a6e293540f21f778b78426722433dc65c4029.scope                                          loaded    active   running   libcontainer container 4da1b70a2fd84805478ab866266a6e293540f21f778b78426722433dc65c4029
+  docker-4e6a3834fd54bf5915774eb4ad9ab6e16f130c1b6b6c1576d16ffd90f4ca2af4.scope                                          loaded    active   running   libcontainer container 4e6a3834fd54bf5915774eb4ad9ab6e16f130c1b6b6c1576d16ffd90f4ca2af4
+  docker-605a7571f2aaeccef17e3989f6f84bc49b787b5de024226eec9610741f9f9df8.scope                                          loaded    active   running   libcontainer container 605a7571f2aaeccef17e3989f6f84bc49b787b5de024226eec9610741f9f9df8
+  docker-6489fdedb9a95d84f5e78059203b0b9507e9cc3f204acbc8235a3800573cf980.scope                                          loaded    active   running   libcontainer container 6489fdedb9a95d84f5e78059203b0b9507e9cc3f204acbc8235a3800573cf980
+  docker-6c30058e3626637e481d0b70bd421574a21520b9f8ceeec732b17b10a589976a.scope                                          loaded    active   running   libcontainer container 6c30058e3626637e481d0b70bd421574a21520b9f8ceeec732b17b10a589976a
+  docker-86cf4d764059531e4b4d347fb853a93f30d3c6c37a7d982e747039fad74b099f.scope                                          loaded    active   running   libcontainer container 86cf4d764059531e4b4d347fb853a93f30d3c6c37a7d982e747039fad74b099f
+  docker-92aad5c6c8c85a271c5dce4bb1911169aca6f7b95b2f12f5925997f9a82a39d5.scope                                          loaded    active   running   libcontainer container 92aad5c6c8c85a271c5dce4bb1911169aca6f7b95b2f12f5925997f9a82a39d5
+  docker-9c1421d0d44ee6f10a449a319255c10e564fc3a319fbaae42f31d02e92d3ccda.scope                                          loaded    active   running   libcontainer container 9c1421d0d44ee6f10a449a319255c10e564fc3a319fbaae42f31d02e92d3ccda
+  docker-9fd3c0fecd502bafa7fd44cdc50e946da0553e52b681abc617cc8fb12248f970.scope                                          loaded    active   running   libcontainer container 9fd3c0fecd502bafa7fd44cdc50e946da0553e52b681abc617cc8fb12248f970
+  docker-a0347d06f9c6e6b02bb1a4ccb015a8a2a0d2ca9d4ecc2e91a18f7428e72afd86.scope                                          loaded    active   running   libcontainer container a0347d06f9c6e6b02bb1a4ccb015a8a2a0d2ca9d4ecc2e91a18f7428e72afd86
+  docker-a82c3fea62bb47b29875798fcf072643ce87b652820c9274c8f2b9cf87b821b9.scope                                          loaded    active   running   libcontainer container a82c3fea62bb47b29875798fcf072643ce87b652820c9274c8f2b9cf87b821b9
+  docker-b2305940cc3f7222188ebd0e20450a3baa69876f16b6a33c2ff3034ef625a27c.scope                                          loaded    active   running   libcontainer container b2305940cc3f7222188ebd0e20450a3baa69876f16b6a33c2ff3034ef625a27c
+  docker-c573f0cd9bc4fbfe2355fd086b208ef05aff1efbff1ad3b8893c37abf9334566.scope                                          loaded    active   running   libcontainer container c573f0cd9bc4fbfe2355fd086b208ef05aff1efbff1ad3b8893c37abf9334566
+  docker-d23e19258bc735954b43a1cd10e833e79636713deeae28ab4364f34b8a2da1b2.scope                                          loaded    active   running   libcontainer container d23e19258bc735954b43a1cd10e833e79636713deeae28ab4364f34b8a2da1b2
+  docker-d911f384e0a2e6b21133345cbc340f2da15b21a32857496f0797216685896714.scope                                          loaded    active   running   libcontainer container d911f384e0a2e6b21133345cbc340f2da15b21a32857496f0797216685896714
+  docker-ea9859b26173563c176e4772a6330eb724a03ecfac59cfb9baa5969d41b92284.scope                                          loaded    active   running   libcontainer container ea9859b26173563c176e4772a6330eb724a03ecfac59cfb9baa5969d41b92284
+  docker-f113a98afbf8c7c2c2315d0eda599022ae5f0f9597a5ca1f2e817c0c87dc72b7.scope                                          loaded    active   running   libcontainer container f113a98afbf8c7c2c2315d0eda599022ae5f0f9597a5ca1f2e817c0c87dc72b7
+  doxagent-ibkr-live-relay.service                                                                                       loaded    active   running   Private Docker bridge to loopback IB Gateway Live API
+  doxagent-ibkr-paper-relay.service                                                                                      loaded    active   running   Private Docker bridge to loopback IB Gateway Paper API
+host_https=200 time=0.004976
+api_proxy=401 time=0.001424

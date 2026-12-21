@@ -1,0 +1,48 @@
+[
+  {
+    "first_ms": 648.3615830002236,
+    "complete": true,
+    "history": true,
+    "stages": {
+      "open_orders": 0.001,
+      "executions": 0.067,
+      "positions": 0.043,
+      "account": 0.084,
+      "completed_orders": 0.072
+    },
+    "calls": {
+      "sync": 1
+    }
+  },
+  {
+    "reused": true,
+    "calls": {
+      "sync": 1
+    },
+    "positions": 2,
+    "portfolio": 4
+  },
+  {
+    "age_refreshed": true,
+    "consistent": true,
+    "calls": {
+      "sync": 2
+    }
+  },
+  {
+    "force_refreshed": true,
+    "consistent": true,
+    "calls": {
+      "sync": 3
+    }
+  },
+  {
+    "generation_refresh": true,
+    "consistent": true,
+    "calls": {
+      "sync": 4
+    },
+    "blocked": 0,
+    "local_events": 113
+  }
+]

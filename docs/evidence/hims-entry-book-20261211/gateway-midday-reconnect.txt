@@ -1,0 +1,4 @@
+L183958: 2026-12-11 13:12:58.957 INFO  [JTS-CCPListenerS2-17] - Socket for connection ndc1.ibllc.com:4001 (SSL) was closed by peer.
+L183960: 2026-12-11 13:12:59.062 INFO  [JTS-Fuse-ClosedSocket-87811] - Disconnecting ndc1.ibllc.com:4001 (SSL) [disconnectDetails=DisconnectDetails[sessionID=2,endPoint=ndc1.ibllc.com:4001 (SSL),reason=DISCONNECT_ON_BROKEN_SOCKET,cause=null,systemMessage=recv: EOF,keepSocketOpen=false]]...
+L184798: 2026-12-11 13:14:05.102 INFO  [AWT-EventQueue-0] - IBGateway connection to ccp succeeded
+L184854: 2026-12-11 13:14:05.243 INFO  [AWT-EventQueue-0] - Reconnected! session:22

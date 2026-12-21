@@ -1,0 +1,18 @@
+{
+  "window": "2026-12-16T05:14:41Z/2026-12-16T05:30:24Z",
+  "previous15minErrors": 0,
+  "requests500": 174,
+  "errorTraceStarts": 348,
+  "types": {
+    "threadNotLoaded": 172,
+    "forkHistoryReference": 2
+  },
+  "first": "2026-12-16T05:20:31Z",
+  "last": "2026-12-16T05:27:16Z",
+  "caller": "v2-scheduler",
+  "path": "W3 housekeeping -> thread_status / delete_thread",
+  "workerCodeChanged": false,
+  "housekeepingCodeChanged": false,
+  "postCheckSameErrorCount": 0,
+  "limitation": "Global no-new-errors criterion did not pass. Historical rows were not force-deleted."
+}

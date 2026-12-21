@@ -1,0 +1,6 @@
+{
+  "signature": "(self, key, token, *, execution_spent_ms=None, budget_checkpoint=None)",
+  "accepts_actual_call": false,
+  "error": "got an unexpected keyword argument 'fetch_round'",
+  "scope": "Pure signature binding; no imported production module, database access, task, or network request."
+}

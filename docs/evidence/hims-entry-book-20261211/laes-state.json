@@ -1,0 +1,173 @@
+{
+  "group": {
+    "id": "trade:case_0bfba3a8b9024932bab510fc20a6f342",
+    "group_state": "OPEN",
+    "created_at": "2026-12-11T06:45:42.027248+08:00",
+    "entry_result": "FILLED",
+    "exit_summary": [
+      {
+        "job_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342:exit",
+        "reason": null,
+        "remaining_quantity": "426",
+        "requires_manual_review": false,
+        "role": "MAIN",
+        "state": "READY",
+        "unresolved_order": false
+      },
+      {
+        "job_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342:hedge:exit",
+        "reason": null,
+        "remaining_quantity": "19",
+        "requires_manual_review": false,
+        "role": "HEDGE",
+        "state": "WAIT_MAIN",
+        "unresolved_order": false
+      }
+    ],
+    "leg_quantities": {
+      "HEDGE": "-19",
+      "MAIN": "426"
+    },
+    "budget_usd": "1502.32500",
+    "plan": {
+      "hedge_quantity": 19,
+      "main_cap": "1500",
+      "main_quantity": 426
+    }
+  },
+  "lots": [
+    {
+      "con_id": 631370187,
+      "first_fill_at": "2026-12-11T06:45:48+08:00",
+      "group_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342",
+      "id": "trade:case_0bfba3a8b9024932bab510fc20a6f342",
+      "origin_ticker": "LAES",
+      "ownership_version": 2,
+      "remaining_qty": 426,
+      "role": "MAIN",
+      "scheduled_exit": "2026-12-12T04:30:00+08:00",
+      "sign": 1,
+      "ticker": "LAES"
+    },
+    {
+      "con_id": 72539702,
+      "first_fill_at": "2026-12-11T06:45:58+08:00",
+      "group_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342",
+      "id": "trade:case_0bfba3a8b9024932bab510fc20a6f342:hedge",
+      "origin_ticker": "LAES",
+      "ownership_version": 2,
+      "remaining_qty": 19,
+      "role": "HEDGE",
+      "scheduled_exit": "2026-12-12T04:30:00+08:00",
+      "sign": -1,
+      "ticker": "TQQQ"
+    }
+  ],
+  "jobs": [
+    {
+      "cycle_id": "margin:2026-12-11",
+      "due_at": "2026-12-11T06:45:51.636864+08:00",
+      "entry_book_passed_at": "2026-12-11T06:45:44.663506+08:00",
+      "entry_book_started_at": "2026-12-11T06:45:43.597723+08:00",
+      "execution_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342",
+      "failures": 0,
+      "generation": 0,
+      "grant_usd": "1500",
+      "id": "trade:case_0bfba3a8b9024932bab510fc20a6f342:entry",
+      "leg": "ENTRY",
+      "leg_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342",
+      "reason": "ORDER_FILLED",
+      "reserved_open_usd": "0",
+      "result": "FILLED",
+      "role": "MAIN",
+      "side": "BUY",
+      "state": "DONE",
+      "ticker": "LAES",
+      "traded_ticker": "LAES"
+    },
+    {
+      "cycle_id": "margin:2026-12-11",
+      "due_at": "2026-12-11T06:46:16.157244+08:00",
+      "entry_book_passed_at": "2026-12-11T06:45:54.163212+08:00",
+      "entry_book_started_at": "2026-12-11T06:45:53.532517+08:00",
+      "execution_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342",
+      "failures": 0,
+      "generation": 0,
+      "grant_usd": "966.5500",
+      "id": "trade:case_0bfba3a8b9024932bab510fc20a6f342:hedge:entry",
+      "leg": "ENTRY",
+      "leg_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342:hedge",
+      "main_notional_usd": "1487.00",
+      "planning_diagnostic": {
+        "capped": false,
+        "lower": "669.1500",
+        "requested": "817.8500",
+        "target": "817.8500",
+        "upper": "966.5500"
+      },
+      "reason": "HEDGE_TARGET_SATISFIED",
+      "reserved_open_usd": "0",
+      "result": "FILLED",
+      "role": "HEDGE",
+      "side": "SELL",
+      "state": "DONE",
+      "ticker": "LAES",
+      "traded_ticker": "TQQQ"
+    },
+    {
+      "due_at": "2026-12-12T04:30:00+08:00",
+      "execution_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342",
+      "failures": 0,
+      "generation": 0,
+      "id": "trade:case_0bfba3a8b9024932bab510fc20a6f342:exit",
+      "leg": "EXIT",
+      "leg_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342",
+      "role": "MAIN",
+      "state": "READY",
+      "ticker": "LAES",
+      "traded_ticker": "LAES"
+    },
+    {
+      "due_at": "2026-12-12T04:30:00+08:00",
+      "execution_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342",
+      "failures": 0,
+      "generation": 0,
+      "id": "trade:case_0bfba3a8b9024932bab510fc20a6f342:hedge:exit",
+      "leg": "EXIT",
+      "leg_id": "trade:case_0bfba3a8b9024932bab510fc20a6f342:hedge",
+      "role": "HEDGE",
+      "state": "WAIT_MAIN",
+      "ticker": "LAES",
+      "traded_ticker": "TQQQ"
+    }
+  ],
+  "manual_fills": [
+    {
+      "event_id": 88185,
+      "created_at": "2026-12-11T22:23:05.97491+08:00",
+      "client_id": 0,
+      "con_id": 631370187,
+      "cum_qty": "426",
+      "exec_id": "00010358.6b1b7402.01.01",
+      "order_id": 0,
+      "order_ref": "",
+      "perm_id": 1745165908,
+      "price": "3.35",
+      "quantity": "426",
+      "side": "SELL",
+      "time": "2026-12-11T17:14:15+08:00"
+    }
+  ],
+  "adjustments": [],
+  "latest_live_sync": {
+    "at": "2026-12-11T23:45:22.131521+08:00",
+    "complete": true,
+    "history_complete": true,
+    "positions": {
+      "72539702": "-19",
+      "73340487": "0",
+      "584127832": "0",
+      "631370187": "0"
+    }
+  }
+}

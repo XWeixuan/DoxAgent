@@ -1,0 +1,1 @@
+{"network_calls": 0, "orders_submitted": 0, "injected_original_code": 326, "returned_exception": "IBKR_HANDSHAKE_TIMEOUT", "elapsed_seconds": 0.0548, "configured_handshake_timeout": 0.05, "assertions_passed": true}

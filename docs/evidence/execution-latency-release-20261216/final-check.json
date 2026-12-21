@@ -1,0 +1,133 @@
+{
+  "at": "2026-12-16T05:30:24.611005+00:00",
+  "logs": {
+    "/doxagent-v2-v2-scheduler-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": null
+    },
+    "/doxagent-v2-v2-delivery-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": null
+    },
+    "/doxagent-v2-v2-executor-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": null
+    },
+    "/doxagent-v2-codex-worker-1": {
+      "errors": 348,
+      "restarts": 0,
+      "status": "running",
+      "health": "healthy"
+    },
+    "/doxagent-v2-v2-api-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": "healthy"
+    },
+    "/doxagent-v2-v2-content-enrichment-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": null
+    },
+    "/doxagent-v2-v2-message-bus-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": null
+    },
+    "/doxagent-v2-v2-message-collector-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": "healthy"
+    },
+    "/doxagent-v2-v2-control-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": null
+    },
+    "/doxagent-v2-v2-site-access-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": "healthy"
+    },
+    "/doxagent-v2-v2-projector-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": null
+    },
+    "/doxagent-v2-v2-web-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": "healthy"
+    },
+    "/doxagent-v2-v2-initialization-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": null
+    },
+    "/doxagent-v2-v2-transport-maintenance-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": null
+    },
+    "/doxagent-v2-v2-chrome-supervisor-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": "healthy"
+    },
+    "/doxagent-v2-v2-o4-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": null
+    },
+    "/doxagent-v2-v2-maintenance-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": null
+    },
+    "/doxagent-v2-v2-cdecr-executor-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": "healthy"
+    },
+    "/doxagent-v2-v2-agent-mcp-tunnel-1": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": "healthy"
+    },
+    "/doxagent-egress-clash": {
+      "errors": 0,
+      "restarts": 0,
+      "status": "running",
+      "health": null
+    }
+  },
+  "collector_hour_latest": [
+    159718,
+    "2026-12-16T05:00:00+00:00",
+    29,
+    29,
+    29,
+    0
+  ]
+}

@@ -1,0 +1,16 @@
+2026-12-15T19:32:37+08:00
+ 19:32:37 up 9 min,  1 user,  load average: 3.03, 10.01, 7.78
+               total        used        free      shared  buff/cache   available
+Mem:           31706        7923        6382           5       17852       23782
+Swap:           2047           0        2047
+some avg10=0.00 avg60=0.00 avg300=0.00 total=15295
+full avg10=0.00 avg60=0.00 avg300=0.00 total=14508
+/doxagent-v2-v2-site-access-1 exited
+/doxagent-v2-v2-chrome-supervisor-1 exited
+host_https=200
+  HTTP/1.1 200 OK
+  date: Tue, 15 Dec 2026 11:32:37 GMT
+  server: uvicorn
+  content-length: 30
+  content-type: application/json
+  connection: close

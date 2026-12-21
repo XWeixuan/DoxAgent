@@ -1,0 +1,31 @@
+{
+  "scope": [
+    "S1",
+    "S2",
+    "S3",
+    "Surface-period reports and necessary supporting evidence"
+  ],
+  "base_main": "2efa7789f768b5b51d4a35eae049285bb2682f6f",
+  "tests": {
+    "passed": 324,
+    "baseline_deselected": 3,
+    "offline": true,
+    "baseline_verified_on_clean_main": true,
+    "duration_seconds": 177.88
+  },
+  "preserved_main_implementations": 11,
+  "archived_period_reports": 29,
+  "archived_support_files": 68,
+  "distinct_changelog_notes": 66,
+  "excluded": [
+    "S4 W3 replay",
+    "S5 W3 reminder configuration",
+    "pre-migration files",
+    "other unresolved issue fixes",
+    "private raw data and credentials"
+  ],
+  "production_deployed": false,
+  "source_integrity_review": "source-integration.json",
+  "archive_manifest": "archive-manifest.json",
+  "implementation_commit": "3e0f8ca36d7aff8d6a4d583945add906485f00e5"
+}
