@@ -137,6 +137,14 @@ RECIPES = {
     ),
 }
 
+# Explicit publisher-scoped policies reuse the existing physical units/checkpoints.
+LANE_POLICIES = {
+    "register_software_cloud_security": {"parallel", "http_primary"},
+    "power_magazine_energy": {"parallel", "rss_only"},
+    "wccftech_hardware": {"parallel", "http_only"},
+    "quantum_insider": {"parallel", "http_only"},
+}
+
 # Endpoint recipes remain inside the existing corporate IR source identity.
 IR_RECIPES = {
     "onds.press": Listing(
@@ -210,10 +218,16 @@ def endpoint_units(source, binding=None):
     return {"FEED:" + sha256_text(r.feed)[:24]: r for r in recipes}
 
 
-async def execute(context, runners):
+async def execute(context, runners, *, primary=None):
     """Keep lane checkpoints/errors separate; never cancel a healthy slow coverage path."""
     from .poll_trace import REQUESTS, validate_listing
     from .collection_override import CollectionStopped
+
+    if primary is not None and (
+        context.source.source_id != "register_software_cloud_security"
+        or primary != "http" or set(runners) != {"http", "rss"}
+    ):
+        raise ValueError("unverified_primary_race_policy")
 
     outer = REQUESTS.get()
     previous = context.checkpoint.get("race_lanes") or {"rss": dict(context.checkpoint)}
@@ -268,10 +282,33 @@ async def execute(context, runners):
         finally:
             REQUESTS.reset(token)
 
-    tasks = [asyncio.create_task(one(name, runner)) for name, runner in runners.items()]
+    tasks = ([] if primary else
+        [asyncio.create_task(one(name, runner)) for name, runner in runners.items()])
+
+    async def completed():
+        if primary:
+            first = asyncio.create_task(one(primary, runners[primary]))
+            tasks.append(first)
+            done, _ = await asyncio.wait({first}, timeout=1.0)
+            if done:
+                result = await first
+                yield result
+                if not result[4]:  # Only a validated success can skip RSS.
+                    fallback = asyncio.create_task(one("rss", runners["rss"]))
+                    tasks.append(fallback)
+                    yield await fallback
+            else:
+                # Bound the fallback launch delay, not the primary's network budget.
+                # Both healthy coverage paths then finish under their existing limits.
+                tasks.append(asyncio.create_task(one("rss", runners["rss"])))
+                for task in asyncio.as_completed(tasks):
+                    yield await task
+        else:
+            for task in asyncio.as_completed(tasks):
+                yield await task
+
     try:
-        for task in asyncio.as_completed(tasks):
-            name, result, events, proven, success, error, seconds = await task
+        async for name, result, events, proven, success, error, seconds in completed():
             for event in events:
                 event["race_lane"] = name
             if outer is not None:
@@ -312,6 +349,8 @@ async def execute(context, runners):
             if not task.done():
                 task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
+    if primary and winner == primary and "rss" not in observations:
+        observations["rss"] = {"enabled": False, "reason": "validated_http_primary"}
     failures = []
     if winner is None:
         failures = [
@@ -323,7 +362,8 @@ async def execute(context, runners):
                     "shared:" + context.source.source_id,
                 ),
                 ticker=getattr(context, "ticker", "*"),
-                error_code="HTTP_RSS_BOTH_FAILED",
+                error_code=("HTTP_RSS_BOTH_FAILED" if len(runners) > 1 else
+                    "HTTP_LISTING_FAILED" if "http" in runners else "RSS_LISTING_FAILED"),
                 error_message="; ".join(
                     name + ":" + str(o["error"]) for name, o in observations.items()
                 ),
@@ -353,6 +393,13 @@ async def poll(adapter, context, *, shared):
     recipe = units.get(context.acquisition_unit)
     if recipe is None:
         raise ValueError("race_requires_one_subscribed_feed_unit")
+    policy = context.source.default_parameters.get("rss_http_policy", "parallel")
+    if policy not in LANE_POLICIES.get(context.source.source_id, {"parallel"}):
+        raise ValueError("unverified_primary_race_policy")
+    if policy == "http_primary":
+        # Match the original RSS head length before opting out of its healthy lane.
+        recipe = replace(recipe, parser="race_register_primary",
+            url=recipe.url.replace("limit=30", "limit=50") + ",modified")
 
     async def http(checkpoint):
         c = copy.copy(context)
@@ -431,7 +478,16 @@ async def poll(adapter, context, *, shared):
         return result
 
     runners = {"http": http, "rss": rss} if recipe.parser != "race_rss_only" else {"rss": rss}
-    result = await execute(context, runners)
+    if policy in {"http_only", "rss_only"}:
+        lane = policy.split("_")[0]
+        if lane not in runners:
+            raise ValueError("source_policy_lane_unavailable")
+        runners = {lane: runners[lane]}
+    result = await execute(context, runners, primary="http" if policy == "http_primary" else None)
+    if policy in {"http_only", "rss_only"}:
+        disabled = "rss" if policy == "http_only" else "http"
+        result.acquisition_metadata["race"]["channels"][disabled] = {
+            "enabled": False, "reason": "source_" + policy}
     if recipe.parser == "race_rss_only":
         result.acquisition_metadata["race"]["channels"]["http"] = {
             "enabled": False,
@@ -525,14 +581,28 @@ def parse_listing(recipe, spec, raw, now):
     from .technology_sources import article
     from .public_listing import text
 
-    doc = None if recipe.parser in {"race_register", "race_ir_q4"} else html.fromstring(raw)
+    doc = None if recipe.parser in {"race_register", "race_register_primary", "race_ir_q4"} else html.fromstring(raw)
     rows = []
-    if recipe.parser == "race_register":
+    register_details = {}
+    if recipe.parser in {"race_register", "race_register_primary"}:
         spec = replace(spec, domain="theregister.com")
-        for row in json.loads(raw)["result"]:
+        register_rows = json.loads(raw)["result"]
+        if recipe.parser == "race_register_primary" and not any("modified" in row for row in register_rows):
+            raise ValueError("register_primary_revision_contract_missing")
+        for row in register_rows:
+            article_url = "https://www.theregister.com" + row["published_url"]
+            if recipe.parser == "race_register_primary":
+                # Retain the RSS abstract and a publisher revision signal before
+                # skipping RSS. Contract failures must fall back, not look empty.
+                if "subtitle" not in row:
+                    raise ValueError("register_primary_metadata_missing")
+                # The public API omits null modified values for unedited rows.
+                modified = row.get("modified")
+                updated = None if modified is None else datetime.fromtimestamp(int(modified), UTC).isoformat()
+                register_details[article_url] = (row["subtitle"], updated)
             rows.append(
                 (
-                    "https://www.theregister.com" + row["published_url"],
+                    article_url,
                     row["title"],
                     row["published"],
                 )
@@ -634,8 +704,11 @@ def parse_listing(recipe, spec, raw, now):
         raise ValueError("unknown_race_parser:" + recipe.parser)
     result = []
     for url, title, date in rows:
+        summary, updated = register_details.get(url, (None, None))
         m = article(
-            spec, urljoin(recipe.url, url), title, date, now, payload={"listing_url": recipe.url}
+            spec, urljoin(recipe.url, url), title, date, now, summary=summary,
+            payload={"listing_url": recipe.url,
+                **({"updated_at": updated} if register_details else {})}
         )
         if m:
             m.metadata.update(discovery_method="http_listing", listing_url=recipe.url)

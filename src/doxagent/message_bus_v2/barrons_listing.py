@@ -57,6 +57,15 @@ def available_exit(adapter, context, routes):
     return min(enumerate(routes),key=lambda pair:(admission_delay(limiters[pair[0]]),pair[0]))[1]
 
 
+def _etag(headers):
+    value = headers.get('etag', headers.get('ETag', ''))
+    if (isinstance(value, str) and len(value) <= 1024
+            and value.startswith(('"', 'W/"')) and value.endswith('"')
+            and not any(ord(c) < 32 or ord(c) == 127 for c in value)):
+        return value
+    return None
+
+
 async def poll(adapter, context, url):
     from .industry_sources import parse_barrons_ticker_listing
     from .publisher_http import PublisherClients, source_http_scope
@@ -97,17 +106,29 @@ async def poll(adapter, context, url):
         detail={'http_status':None,'transport':None,'route':route}
         observation['channels'][channel]=detail
         rows, ids = None, []
+        validators=checkpoint.setdefault('barrons_http_validators', {})
+        next_validator=None
         try:
             if not available:
                 detail['retry_at']=min(health[r] for r in routes)
                 raise RuntimeError('barrons_exits_cooling')
-            api=('https://www.barrons.com/market-data/api/news?channel='+channel+
+            api_base=('https://www.barrons.com/market-data/api/news?channel='+channel+
                  '&chartingSymbol=stock%2F%2F%2F'+quote(context.ticker.lower(),safe='')+
-                 '&pageNumber=0&count=40&_='+str(time.time_ns()))
+                 '&pageNumber=0&count=40')
+            api=api_base+'&_='+str(time.time_ns())
+            signature=sha256_text(repr(('barrons-native-v1',api_base,route,
+                context.source.version,context.binding.binding_id,context.binding.version)))
+            previous=validators.get(channel) or {}
+            headers={'Cache-Control':'no-cache'}
+            # Validators are committed with the successfully consumed listing,
+            # never from a HEAD, an unparsed response, or a browser fallback.
+            if (not context.is_bootstrap and not context.is_gap_recovery
+                    and previous.get('signature')==signature and _etag(previous)):
+                headers['If-None-Match']=previous['etag']
             async with exit_permit(adapter, context, route):
                 response=await adapter._public_clients.request(('www.barrons.com',route),'GET',api,
                     proxy=HTTP_EGRESSES[route],timeout=min(8,max(.01,deadline-time.monotonic())),
-                    allow_redirects=False,headers={'Cache-Control':'no-cache'})
+                    allow_redirects=False,headers=headers)
             event=getattr(response,'bus_request_event',None)
             if event is not None:
                 event.update(response_received_at=utc_now().isoformat(),status_code=response.status_code)
@@ -118,12 +139,22 @@ async def poll(adapter, context, url):
                 delay=retry_after(getattr(response, 'headers', {}).get('retry-after')) or 0
                 health[route]=max(health.get(route, 0), now+max(300 if response.status_code==429 else 60, delay))
                 checkpoint['barrons_ticker_routes'][route]={'retry_at':health[route]}
-            html=render_news_feeds([{'status':response.status_code,'text':response.text}],channels=[channel])
-            rows=parse_barrons_ticker_listing(html,ticker=context.ticker,now=context.requested_at)
+            if response.status_code==304 and 'If-None-Match' in headers:
+                rows=[]
+                next_validator=previous
+                detail['not_modified']=True
+            else:
+                html=render_news_feeds([{'status':response.status_code,'text':response.text}],channels=[channel])
+                rows=parse_barrons_ticker_listing(html,ticker=context.ticker,now=context.requested_at)
+                etag=_etag(getattr(response,'headers',{}))
+                if etag:
+                    next_validator={'signature':signature,'etag':etag}
             detail['transport']='http'
             observation['http_completed']+=1
         except Exception as exc:
             detail['http_error']=type(exc).__name__
+        # A failed HTTP attempt cannot establish/retain a baseline through Chrome.
+        validators.pop(channel, None)
         if rows is None:
             try:
                 # Do not turn a known denied exit into three Chrome requests,
@@ -158,6 +189,8 @@ async def poll(adapter, context, url):
                         'http_status':detail['http_status'],'retry_at':detail.get('retry_at')}))
                 continue
         proposed=copy.deepcopy(checkpoint)
+        if next_validator is not None:
+            proposed['barrons_http_validators'][channel]=next_validator
         proposed.setdefault('channels',{})[channel]={'received_at':utc_now().isoformat(),'transport':detail['transport']}
         if context.on_page:
             await context.on_page(rows,checkpoint=proposed,validated_request_ids=ids)

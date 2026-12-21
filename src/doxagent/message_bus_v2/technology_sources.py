@@ -279,6 +279,8 @@ def initial_sources():
             default_polling_config=PollingConfig(target_interval_seconds=60, active_windows=[]),
             distribution_policy=DistributionPolicy(jev_enabled=True, require_complete_body=True),
             parameter_schema={"type": "object", "additionalProperties": False, "properties": {
+                **({"rss_http_policy": {"type": "string", "enum": ["parallel", "http_primary"]}}
+                   if spec.source_id == "register_software_cloud_security" else {}),
                 **({"discovery_mode": {"type": "string", "enum": ["http_rss_race", "rss"] if spec.source_id == "quantum_insider" else ["http_listing", "rss"]}}
                    if spec.source_id in {"quantum_zeitgeist", "quantum_insider"} else {}),
             }},
@@ -310,6 +312,28 @@ class TechnologyHttp:
         self.stdlib_slots = asyncio.Semaphore(sized(4,16))
         self.purpose = purpose
         self.browser_client = browser_client
+
+    @staticmethod
+    def _decode_public_gzip(capture, *, binary=False):
+        """Decode the tested public-feed encoding within the existing 4 MiB bound."""
+        import gzip
+        import io
+        from email.message import Message
+
+        raw = capture.raw_bytes or b""
+        encoding = capture.headers.get("content-encoding", "").strip().lower()
+        if encoding == "gzip":
+            with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+                raw = stream.read(4 * 1024 * 1024 + 1)
+        elif encoding not in {"", "identity"}:
+            raise ValueError("unsupported_public_feed_encoding")
+        if len(raw) > 4 * 1024 * 1024:
+            raise ValueError("technology_response_exceeds_4mib")
+        message = Message()
+        message["content-type"] = capture.headers.get("content-type", "")
+        return replace(capture, body="" if binary else raw.decode(
+            message.get_content_charset() or "utf-8", errors="replace"),
+            bytes_received=len(raw), raw_bytes=raw if binary else None)
 
     async def _browser_fetch(self, url, spec):
         from doxagent.settings import DoxAgentSettings
@@ -360,9 +384,20 @@ class TechnologyHttp:
                         options = {**({'method':method} if method != 'GET' else {}),
                                    **({'data':data} if data is not None else {}),
                                    **({'binary':True} if binary else {})}
+                        # QZ's approved POST feed was verified byte-identical with gzip.
+                        # Do not change the shared IR transport or other publishers.
+                        compressed = (spec.source_id == "quantum_zeitgeist"
+                            and method == "POST" and url in spec.urls)
+                        request_headers = {"User-Agent": "Mozilla/5.0",
+                            **({"Accept-Encoding": "gzip"} if compressed else {}),
+                            **extra_headers, **(headers or {})}
+                        if compressed:
+                            options["binary"] = True
                         def read():
                             started=time.monotonic()
-                            result=PublicHttp._stdlib_read(url,{"User-Agent":"Mozilla/5.0",**extra_headers,**(headers or {})},HTTP_EGRESSES[spec.route],**options)
+                            result=PublicHttp._stdlib_read(url,request_headers,HTTP_EGRESSES[spec.route],**options)
+                            if compressed:
+                                result = self._decode_public_gzip(result, binary=binary)
                             return result,int((time.monotonic()-started)*1000)
                         result,access_ms = await StorageLane._execute(read,(),{})
                     capture = Capture(result.status, result.url, result.body, result.headers,
