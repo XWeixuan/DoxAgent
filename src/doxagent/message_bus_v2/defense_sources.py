@@ -634,8 +634,9 @@ class DefenseAdapter:
                 # the same route; a fresh-token refusal remains a real error.
                 aged = token_expires_at - time.monotonic() <= 240
                 changed = token_owner is not None and self._cse_transport_owner(e) is not token_owner
-                known_good = token_owner is not None and self.cse_good_owner is token_owner
-                repair_due = known_good and time.monotonic() >= self.cse_context_repair_after
+                # A cold process can inherit a refused public CSE context before
+                # its first success. Keep the existing one-reset / 300s ceiling.
+                repair_due = token_owner is not None and time.monotonic() >= self.cse_context_repair_after
                 if attempt == 0 and (_cse_token_invalid(capture.text) or
                                      (capture.status == 403 and (aged or changed or repair_due))):
                     if self.cse and self.cse[1] is fields:

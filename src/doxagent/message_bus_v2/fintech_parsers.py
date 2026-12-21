@@ -160,6 +160,16 @@ def parse_listing(recipe, raw, now):
             if links and cells:
                 date=datetime.strptime(text(cells[0]),'%m/%d/%Y').date().isoformat()
                 add(links[0].get('href'),text(links[0]),date)
+    elif recipe.parser == 'fintech_occ_html':
+        for row in doc.xpath('//table//tr[td[@data-column="Title"]]'):
+            kind = row.xpath('./td[@data-column="Type"]')
+            links = row.xpath('./td[@data-column="Title"]/a[@href]')
+            dates = row.xpath('./td[@data-column="Date"]')
+            if not kind or text(kind[0]) not in {'News Release','Bulletin','Speech','Congressional Testimony','Advisory Letter'}:
+                continue
+            if not links or not dates:
+                raise ValueError('occ_newsroom_row_contract_changed')
+            add(links[0].get('href'), text(links[0]), stamp(text(dates[0])))
     elif recipe.parser == 'fintech_occ':
         value=json.loads(raw)
         for row in value['NewsItems']:

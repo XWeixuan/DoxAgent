@@ -1,0 +1,78 @@
+[
+  {
+    "file": "sec_edgar/latest.py",
+    "before_sha256": "9de6a7ab5c46bdd08527a60f22cdaf829845311c7e0a3a68ac9677928b75285a",
+    "replacements": [
+      {
+        "before": "    if len(tables) != 1:\n        raise ValueError(\"sec_latest_html_table_missing\")",
+        "after": "    if not tables and root.xpath(\"//title[normalize-space()='Latest EDGAR Filings']\") and root.xpath(\"//*[not(*) and not(self::script or self::style) and normalize-space()='No matching filings.']\"):\n        # SEC's terminal pagination page has no table. Accept only its explicit\n        # empty-list contract, never an access-denied or changed response.\n        return []\n    if len(tables) != 1:\n        raise ValueError(\"sec_latest_html_table_missing\")"
+      }
+    ]
+  },
+  {
+    "file": "fintech_sources.py",
+    "before_sha256": "1f08368ec54bc71df060e4569b7bbfa2e732e864d893cafd3f57f4f4fec85a15",
+    "replacements": [
+      {
+        "before": "('COIN',), route='jp-standard-6', parser='fintech_ledger')",
+        "after": "('COIN',), route='tr-standard-1', parser='fintech_ledger')"
+      },
+      {
+        "before": "if s.parser in {'fintech_block','fintech_coindesk'",
+        "after": "if s.parser in {'fintech_coindesk'"
+      },
+      {
+        "before": "url=OCC_API;method='POST'",
+        "after": "url='https://www.occ.gov/news-events/newsroom/';method='GET'"
+      },
+      {
+        "before": "entries.append(Listing(feed,url,s.parser,",
+        "after": "entries.append(Listing(feed,url,'fintech_occ_html' if s.parser=='fintech_occ' else s.parser,"
+      }
+    ]
+  },
+  {
+    "file": "fintech_parsers.py",
+    "before_sha256": "5109620719b59ef5d10eae8beedf0446aea69cf8036c6732b695ee4c00d1d4ff",
+    "replacements": [
+      {
+        "before": "    elif recipe.parser == 'fintech_occ':\n",
+        "after": "    elif recipe.parser == 'fintech_occ_html':\n        for row in doc.xpath('//table//tr[td[@data-column=\"Title\"]]'):\n            kind = row.xpath('./td[@data-column=\"Type\"]')\n            links = row.xpath('./td[@data-column=\"Title\"]/a[@href]')\n            dates = row.xpath('./td[@data-column=\"Date\"]')\n            if not kind or text(kind[0]) not in {'News Release','Bulletin','Speech','Congressional Testimony','Advisory Letter'}:\n                continue\n            if not links or not dates:\n                raise ValueError('occ_newsroom_row_contract_changed')\n            add(links[0].get('href'), text(links[0]), stamp(text(dates[0])))\n    elif recipe.parser == 'fintech_occ':\n"
+      }
+    ]
+  },
+  {
+    "file": "space_sources.py",
+    "before_sha256": "bff0bac420be89826e0079ab4e2a9b05edb5df83e4a5499306744fa9eeed0ae9",
+    "replacements": [
+      {
+        "before": "        route=\"us-standard-5\",\n        parser=\"space_att\",",
+        "after": "        route=\"tr-standard-1\",\n        parser=\"space_att\","
+      }
+    ]
+  },
+  {
+    "file": "space_verizon.py",
+    "before_sha256": "5d68a162ade46a93f7034f558aec83d7888cbc531a4069af5c22e5d0a41b7334",
+    "replacements": [
+      {
+        "before": "        bundle = next((u for u in scripts if re.search(r\"/30217-[a-f0-9]+\\.js$\", u)), None)\n        if not bundle:\n            raise ValueError(\"verizon_public_client_changed\")\n        js = await adapter._fetch(urljoin(recipe.feed, bundle), spec)\n        match = re.search(\n            r'\\[\"(https://www\\.verizon\\.com/about/nextgen/api)\",\"([^\"\\s]+)\"\\]', js.text\n        )\n        if js.status != 200 or not match:\n            raise ValueError(\"verizon_public_api_config_missing\")",
+        "after": "        # Next.js changes chunk IDs on deploy. Search the page's own bounded\n        # client chunks, newest page dependencies first, then keep the 1h cache.\n        bundles = [u for u in scripts if re.search(r\"/\\d+-[a-f0-9]+\\.js$\", u)][-8:]\n        match = None\n        for bundle in reversed(bundles):\n            js = await adapter._fetch(urljoin(recipe.feed, bundle), spec)\n            if js.status == 200:\n                match = re.search(\n                    r'\\[\"(https://www\\.verizon\\.com/about/nextgen/api)\",\"([^\"\\s]+)\"\\]', js.text\n                )\n            if match:\n                break\n        if not match:\n            raise ValueError(\"verizon_public_api_config_missing\")"
+      }
+    ]
+  },
+  {
+    "file": "defense_sources.py",
+    "before_sha256": "46bd956cb3b01891527cce862bb67905a787653ce0dc62ef80f36254d4a25250",
+    "replacements": [
+      {
+        "before": "                repair_due = known_good and time.monotonic() >= self.cse_context_repair_after",
+        "after": "                # A cold process can inherit a refused public CSE context before\n                # its first success. Keep the existing one-reset / 300s ceiling.\n                repair_due = token_owner is not None and time.monotonic() >= self.cse_context_repair_after"
+      },
+      {
+        "before": "                known_good = token_owner is not None and self.cse_good_owner is token_owner\n",
+        "after": ""
+      }
+    ]
+  }
+]

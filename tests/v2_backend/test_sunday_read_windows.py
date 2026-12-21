@@ -74,7 +74,7 @@ def test_real_view_metrics_and_message_filter_share_sunday_alias_without_reproje
     now = datetime(2026, 12, 7, 10, tzinfo=UTC)
     for page, ticker in [("OVERVIEW", None), ("MESSAGE_BUS", "MU"), ("RUNTIME", "MU")]:
         wire = views.create("owner", page, ticker, "CURRENT_TRADING_DAY", now=now)
-        view = views.get("owner", wire["view_id"])
+        view = store.token(wire["view_id"], "owner", view=True, now=now)
         assert measures(store, view, ["MU"], ["messages"])["messages"]["current"]["value"] == "2"
         items = store.page("message", "MU", view["seq"], days=wire["period"]["current"]["trading_days"], limit=20)
         assert {item["id"] for item in items} == {"2026-12-06", "2026-12-07"}

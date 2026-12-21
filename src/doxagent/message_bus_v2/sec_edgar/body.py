@@ -37,7 +37,11 @@ class SecBodyReader:
         failure_status = None
         try:
             index_url = base + filing["accession"] + "-index.html"
-            status, _, index = await self.http.get(index_url, max_bytes=2 * 1024 * 1024)
+            latest_index=job.message.metadata.get('sec_latest_index') or {}
+            if latest_index.get('url') in {index_url,index_url.removesuffix('.html')+'.htm'} and latest_index.get('html'):
+                status,index=200,latest_index['html'].encode('utf-8')
+            else:
+                status, _, index = await self.http.get(index_url, max_bytes=2 * 1024 * 1024)
             attempts.append(FetchAttempt(url=index_url, phase="direct", status_code=status))
             manifest, skipped = document_manifest(index, base, primary, filing["form"])
             # Serial within one filing bounds memory; other filings and ticker

@@ -153,6 +153,11 @@ class PageCalendar:
                 "comparison_applicable": False,
                 "comparison_reasons": ["NO_PREVIOUS_WINDOW"],
             }
+        # The market date advances at the evening open; projected facts keep
+        # their ET02 bucket. Do not select tomorrow's empty statistics overnight.
+        # Closed periods still use the next market date to find the last session.
+        if not semantic and now < boundary(day) and market.closed_cycle(now) is None:
+            day = self.display_day(semantic_day(now))
         if semantic:
             day = self.display_day(day)
         if selected == "PREVIOUS_TRADING_DAY":

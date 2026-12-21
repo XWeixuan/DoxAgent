@@ -78,7 +78,7 @@ CATALOG = (
         "att.com",
         ("https://about.att.com/aboutus/newsarticle-search.html",),
         ("ASTS",),
-        route="us-standard-5",
+        route="tr-standard-1",
         parser="space_att",
     ),
     AviationSource(

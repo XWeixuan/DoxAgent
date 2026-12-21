@@ -616,6 +616,8 @@ class GlobalPollScheduler:
         if listing_enabled(source) and source.acquisition_mode is not AcquisitionMode.BY_SEARCH:
             units = [(unit, {"request_multiplier": 2} if source.default_parameters.get("discovery_mode") == "http_rss_race" else {})
                      for unit in listing_units(source, binding)]
+        elif source.source_id == "sec_latest_filings":
+            units = [("LATEST:"+channel,{}) for channel in source.default_parameters.get('channels',['html','atom'])]
         elif source.adapter_ref == "builtin:newswire_massive@1":
             from .newswire_sources import endpoint_units
             units = [(unit, {}) for unit in endpoint_units(source)]

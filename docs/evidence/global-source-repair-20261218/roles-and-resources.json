@@ -1,0 +1,26 @@
+{
+  "roles": [
+    {
+      "name": "/doxagent-v2-v2-message-collector-1",
+      "image": "sha256:63b9ef794b775d64327b70da9dcfdc07cc07979073a756a8c0069019ce530599",
+      "started": "2026-12-18T07:37:22.241725799Z",
+      "restart_count": 0,
+      "oom_killed": false
+    },
+    {
+      "name": "/doxagent-v2-v2-content-enrichment-1",
+      "image": "sha256:f9e93be17fa5c707756d9d21c3f709496d10b71f05691281da9458b64d0bcdf5",
+      "started": "2026-12-18T07:10:17.363347108Z",
+      "restart_count": 0,
+      "oom_killed": false
+    },
+    {
+      "name": "/doxagent-v2-v2-site-access-1",
+      "image": "sha256:ea6586da27ee9201b249f56b46a7dc0870d83fb010c5dcbdbd4848889496e2a1",
+      "started": "2026-12-15T12:08:08.702356654Z",
+      "restart_count": 0,
+      "oom_killed": false
+    }
+  ],
+  "stats": "doxagent-v2-v2-message-collector-1 71.31% 1006MiB / 4GiB\ndoxagent-v2-v2-content-enrichment-1 0.55% 240.4MiB / 4GiB\ndoxagent-v2-v2-site-access-1 130.26% 3.772GiB / 10GiB\n"
+}

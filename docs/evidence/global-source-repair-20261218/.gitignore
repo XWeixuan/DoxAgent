@@ -1,0 +1,9 @@
+*
+!.gitignore
+!acceptance-summary.json
+!deployed-hashes.json
+!roles-and-resources.json
+!ir-body-canary.jsonl
+!decrypt-canary.jsonl
+!decrypt-url-control.jsonl
+!remaining-runtime.json

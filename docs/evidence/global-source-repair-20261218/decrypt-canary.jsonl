@@ -1,0 +1,4 @@
+{"url": "https://decrypt.co/news", "status": 200, "seconds": 3.846, "cache": {"cache-control": "public, s-maxage=10, stale-while-revalidate=59", "age": "0", "x-cache": "MISS", "cf-cache-status": "DYNAMIC"}, "items": 12}
+{"url": "https://decrypt.co/news/business", "status": 404, "seconds": 5.185, "cache": {"cache-control": "public, s-maxage=10, stale-while-revalidate=59", "age": "0", "x-cache": "MISS", "cf-cache-status": "DYNAMIC"}, "error": "'dehydratedState'", "query_heads": []}
+{"url": "https://decrypt.co/news/technology", "status": 200, "seconds": 1.738, "cache": {"cache-control": "public, s-maxage=10, stale-while-revalidate=59", "age": "0", "x-cache": "MISS", "cf-cache-status": "DYNAMIC"}, "items": 12}
+{"url": "https://decrypt.co/news/defi", "status": 200, "seconds": 2.115, "cache": {"cache-control": "public, s-maxage=10, stale-while-revalidate=59", "age": "0", "x-cache": "MISS", "cf-cache-status": "DYNAMIC"}, "items": 12}

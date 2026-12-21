@@ -1,0 +1,5 @@
+FROM doxagent-v2:source-repair-accepted-934d46fa
+COPY apply.py /tmp/doxagent-source-repair/apply.py
+COPY cse-patches.json /tmp/doxagent-source-repair/patches.json
+RUN python /tmp/doxagent-source-repair/apply.py && rm /tmp/doxagent-source-repair/apply.py /tmp/doxagent-source-repair/patches.json
+LABEL io.doxagent.global-source-cse-repair="20261218"

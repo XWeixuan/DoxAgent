@@ -113,14 +113,17 @@ class MessageBusV2Service:
     def _ensure_sec_bindings(self, ticker: str | None = None) -> None:
         """Universal SEC default, including custom profiles; explicit opt-outs survive."""
         from .sec_edgar import SOURCE_ID
+        from .sec_edgar.latest import SOURCE_ID as LATEST_SOURCE_ID
 
         tickers = [ticker] if ticker else [s.ticker for s in self.repository.list_ticker_states()]
         for symbol in tickers:
-            if self.repository.get_binding(f"{symbol}:{SOURCE_ID}", include_tombstoned=True) is None:
-                self.configure_binding(
-                    ticker=symbol, source_id=SOURCE_ID, actor=UpdateActor.SYSTEM,
-                    reason="universal SEC EDGAR official filings subscription",
-                )
+            for source_id in (SOURCE_ID,LATEST_SOURCE_ID):
+                if (self.repository.get_source(source_id) is not None and
+                        self.repository.get_binding(f"{symbol}:{source_id}", include_tombstoned=True) is None):
+                    self.configure_binding(
+                        ticker=symbol, source_id=source_id, actor=UpdateActor.SYSTEM,
+                        reason="universal SEC official filings subscription (issuer CIK)",
+                    )
 
     def _upgrade_rss_route_schema(self) -> None:
         source = self.repository.get_source("newswire_rss")

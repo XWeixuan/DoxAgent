@@ -1,4 +1,4 @@
-"""Identified HTTP only; two independent host-shared 2 rps lanes, no Chrome."""
+"""Identified HTTP; host-shared 9 rps budget across SEC lanes, no Chrome."""
 
 import asyncio
 import json
@@ -75,6 +75,8 @@ class SecHttp:
         )
         self.root.mkdir(parents=True, exist_ok=True)
         self.slots = asyncio.Semaphore(4 if lane == "discovery" else 2)
+        self._latest_lock = asyncio.Lock()
+        self._latest_at = 0.0
 
     def _new_client(self):
         client = httpx.AsyncClient(
@@ -82,7 +84,8 @@ class SecHttp:
             trust_env=False,
             follow_redirects=False,
             timeout=httpx.Timeout(15, connect=5),
-            limits=httpx.Limits(max_connections=4 if self.lane == "discovery" else 2, max_keepalive_connections=2),
+            limits=httpx.Limits(max_connections=4 if self.lane == "discovery" else 2,
+                max_keepalive_connections=4 if self.lane == "discovery" else 2),
         )
         from ..poll_trace import httpx_request
         client.event_hooks['request'].append(httpx_request)
@@ -131,7 +134,8 @@ class SecHttp:
             with os.fdopen(fd, "w", encoding="utf-8") as stream:
                 json.dump(state, stream)
                 stream.flush()
-                os.fsync(stream.fileno())
+                # Pacing state is transient, not a business receipt. Atomic
+                # replace under rate.lock is enough; no disk fsync per request.
             os.replace(name, self.root / "rate.json")
         finally:
             Path(name).unlink(missing_ok=True)
@@ -145,7 +149,7 @@ class SecHttp:
             if not isinstance(state, dict) or any(
                 not isinstance(state.get(k, 0), (int, float))
                 or not math.isfinite(state.get(k, 0))
-                for k in ("discovery", "body", "cooldown")
+                for k in ("discovery", "body", "cooldown", "global")
             ):
                 raise ValueError("invalid rate state")
             return state
@@ -157,17 +161,27 @@ class SecHttp:
             log.warning("SEC rate state repaired; shared 60s cooldown applied")
             return state
 
-    def _reserve(self):
+    def _reserve(self, *, priority=False):
         with locked(self.root / "rate.lock"):
             state = self._read_state()
             now = time.time()
             cooldown = state.get("cooldown", 0)
             if cooldown > now:
                 raise SecHttpError("sec_rate_cooldown", retry_seconds=cooldown - now)
-            at = max(now, state.get(self.lane, 0))
-            state[self.lane] = at + (0.4 if self.lane == "discovery" else 0.5)
+            # All SEC lanes/processes share one 9/s budget, below the official
+            # 10/s maximum. Do not partition 2.5/s discovery from idle BODY
+            # capacity: 35 tickers/10s already require 3.5/s.
+            at = max(now, state.get("global", max(state.get('discovery',0),state.get('body',0))))
+            # Ordinary lists may use a slot only when it is due, never book
+            # future slots ahead of an already identified filing. Index/BODY
+            # can book the next slot across processes using this same file.
+            # A waiting list only reads state; it adds no pacing-file writes.
+            if not priority and at > now:
+                return at - now, False
+            state['global'] = at + 1 / 9
+            state[self.lane] = at + 1 / 9
             self._write_state(state)
-            return max(0, at - now)
+            return max(0, at - now), True
 
     def _cooldown(self, seconds):
         with locked(self.root / "rate.lock"):
@@ -175,16 +189,42 @@ class SecHttp:
             state["cooldown"] = max(state.get("cooldown", 0), time.time() + seconds)
             self._write_state(state)
 
-    async def get(self, url, *, headers=None, max_bytes=20 * 1024 * 1024):
+    async def get(self, url, *, headers=None, max_bytes=20 * 1024 * 1024, priority=False):
         parsed = urlsplit(url)
         if parsed.scheme != "https" or parsed.hostname not in {"www.sec.gov", "data.sec.gov"}:
             raise ValueError("sec_unapproved_url")
+        from time import monotonic
+        from ..schema import utc_now
+        get_started_at=utc_now().isoformat()
+        priority = priority or self.lane == 'body'
+        started=monotonic()
         async with self.slots:
-            await asyncio.sleep(await asyncio.to_thread(self._reserve))
-            from ..schema import utc_now
+            slot_ms=(monotonic()-started)*1000
+            if self.lane=='latest' and not priority:
+                # Only list/recovery requests share the 2/s feed cap. A known
+                # target's Index is latency-critical like BODY, not a poll.
+                async with self._latest_lock:
+                    await asyncio.sleep(max(0,self._latest_at-monotonic()))
+                    self._latest_at=monotonic()+.5
+            reserve_started=monotonic()
+            while True:
+                delay, reserved = await asyncio.to_thread(self._reserve, priority=priority)
+                await asyncio.sleep(delay)
+                if reserved:
+                    break
+            rate_ms=(monotonic()-reserve_started)*1000
+            from ..scheduler import POLL_TIMINGS
+            timings=POLL_TIMINGS.get()
+            if timings is not None:
+                timings['sec_rate_wait_ms']=round(timings.get('sec_rate_wait_ms',0)+rate_ms,3)
+                timings['sec_slot_wait_ms']=round(timings.get('sec_slot_wait_ms',0)+slot_ms,3)
+            granted_at=utc_now().isoformat()
             async with self._lease() as client, asyncio.timeout(20):
                 async with client.stream("GET", url, headers=headers or {}) as response:
                     event=response.request.extensions.get('_bus_poll_event')
+                    if event is not None:event.update(sec_lane=self.lane,sec_slot_wait_ms=round(slot_ms,3),
+                        sec_rate_wait_ms=round(rate_ms,3),sec_get_started_at=get_started_at,
+                        sec_rate_granted_at=granted_at)
                     if response.status_code in {403, 429}:
                         delay = max(60, retry_after(response.headers.get("retry-after")) or 0)
                         await asyncio.to_thread(self._cooldown, delay)
@@ -208,7 +248,7 @@ class SecHttp:
                     if not data:
                         raise SecHttpError("sec_empty_response")
                     if event is not None:event.update(response_received_at=utc_now().isoformat(),status_code=200,
-                        validators={k:v for k,v in response.headers.items() if k.lower() in {'date','age','etag','last-modified'}})
+                        validators={k:v for k,v in response.headers.items() if k.lower() in {'date','age','etag','last-modified','cache-control','expires','via','x-cache'}})
                     return 200, dict(response.headers), bytes(data)
 
     async def close(self):

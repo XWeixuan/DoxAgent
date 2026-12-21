@@ -1,0 +1,36 @@
+{
+  "expected": {
+    "sec_edgar/latest.py": "9f3e438fc255fb6767a7500fd0c5517b6c845aae3697eb6016087695c1e20b94",
+    "fintech_sources.py": "e1423463a9e2f83027e9ee83ba58367e74d97f0571bb800e36af437bc56cc228",
+    "fintech_parsers.py": "a361207a19c947283b71f2d09d924d6cf9dd53cfff44017cc2e4532eddba979c",
+    "space_sources.py": "0253660e5cabc70795a5197eb63eac461f0d9f3fea3ef99c97847b885e2983cc",
+    "space_verizon.py": "e4a1c54c0e58dcb637989db7a4a4c7a4f216355809977d15b991f48fc70dddcc",
+    "defense_sources.py": "c9248844dfcfb1de4bee7907a7d71e602ad82617dfb9cd58f3e8f1c668d6735f",
+    "market_sources.py": "1aa4914a7c6eea9302d54c6531dc6e74f368bcd578d83d4b381652f1d71ea563",
+    "scheduler.py": "1955ab20d0ae92b69a8ca095cb88a147419d1d0ebf70c6683c7cdb1735d4ca22",
+    "publisher_http.py": "1d6190ad90f7590e87204603d03ce715e0f8ca992b0f8875e36490cfc474f0fa"
+  },
+  "actual": {
+    "sec_edgar/latest.py": "9f3e438fc255fb6767a7500fd0c5517b6c845aae3697eb6016087695c1e20b94",
+    "fintech_sources.py": "e1423463a9e2f83027e9ee83ba58367e74d97f0571bb800e36af437bc56cc228",
+    "fintech_parsers.py": "a361207a19c947283b71f2d09d924d6cf9dd53cfff44017cc2e4532eddba979c",
+    "space_sources.py": "0253660e5cabc70795a5197eb63eac461f0d9f3fea3ef99c97847b885e2983cc",
+    "space_verizon.py": "e4a1c54c0e58dcb637989db7a4a4c7a4f216355809977d15b991f48fc70dddcc",
+    "defense_sources.py": "c9248844dfcfb1de4bee7907a7d71e602ad82617dfb9cd58f3e8f1c668d6735f",
+    "market_sources.py": "1aa4914a7c6eea9302d54c6531dc6e74f368bcd578d83d4b381652f1d71ea563",
+    "scheduler.py": "1955ab20d0ae92b69a8ca095cb88a147419d1d0ebf70c6683c7cdb1735d4ca22",
+    "publisher_http.py": "1d6190ad90f7590e87204603d03ce715e0f8ca992b0f8875e36490cfc474f0fa"
+  },
+  "matches": {
+    "sec_edgar/latest.py": true,
+    "fintech_sources.py": true,
+    "fintech_parsers.py": true,
+    "space_sources.py": true,
+    "space_verizon.py": true,
+    "defense_sources.py": true,
+    "market_sources.py": true,
+    "scheduler.py": true,
+    "publisher_http.py": true
+  },
+  "baseline_note": "scheduler.py differs from captured baseline only by CRLF to LF normalization; decoded source is identical."
+}

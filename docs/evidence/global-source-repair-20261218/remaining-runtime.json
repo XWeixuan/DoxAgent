@@ -1,0 +1,225 @@
+{
+  "at": "2026-12-18T07:52:26.702589+00:00",
+  "runtime": {
+    "scope:source:reuters_site_search": {
+      "active": "reuters-backup",
+      "combinations": {
+        "digitimes-de-1": {
+          "state": "READY",
+          "cooldown_until": null,
+          "last_failure": "TimeoutError:trace=6db2c25f62d54a81",
+          "last_failure_at": "2026-11-09T19:49:22.419181Z",
+          "last_success_at": "2026-11-18T22:20:54.436584Z",
+          "last_browser_result": "SUCCESS",
+          "last_browser_at": "2026-11-18T22:20:54.436598Z",
+          "manual_attention_required": false
+        },
+        "reuters-backup": {
+          "state": "READY",
+          "cooldown_until": null,
+          "last_failure": "verification_document_retained",
+          "last_failure_at": "2026-12-14T15:47:41.225433Z",
+          "last_success_at": "2026-12-18T07:12:25.713828Z",
+          "last_browser_result": "SUCCESS",
+          "last_browser_at": "2026-12-18T07:12:25.713843Z",
+          "manual_attention_required": true
+        },
+        "reuters-backup2": {
+          "state": "COOLDOWN",
+          "cooldown_until": "2026-12-16T16:35:03.349601Z",
+          "last_failure": "verification_document_retained",
+          "last_failure_at": "2026-12-16T16:34:03.349567Z",
+          "last_success_at": "2026-12-16T15:48:37.039524Z",
+          "last_browser_result": "ACCESS_CHALLENGE",
+          "last_browser_at": "2026-12-16T16:34:03.349593Z",
+          "manual_attention_required": true
+        },
+        "reuters-active-3": {
+          "state": "READY",
+          "cooldown_until": null,
+          "last_failure": "browser_driver_unavailable",
+          "last_failure_at": "2026-12-14T07:09:50.362668Z",
+          "last_success_at": "2026-12-15T06:23:05.333389Z",
+          "last_browser_result": "SUCCESS",
+          "last_browser_at": "2026-12-15T06:23:05.333402Z",
+          "manual_attention_required": true
+        }
+      }
+    },
+    "scope:source:investing_ticker_news": {
+      "active": "investing-cold-2",
+      "combinations": {
+        "public-markets-nl": {
+          "state": "COOLDOWN",
+          "cooldown_until": "2026-12-18T07:58:54.745309Z",
+          "last_failure": "http_429",
+          "last_failure_at": "2026-12-18T07:43:54.743811Z",
+          "last_success_at": "2026-12-18T07:43:53.862492Z",
+          "last_browser_result": "ACCESS_RATE_LIMIT",
+          "last_browser_at": "2026-12-18T07:43:54.743819Z",
+          "manual_attention_required": false
+        },
+        "investing-backup": {
+          "state": "COOLDOWN",
+          "cooldown_until": "2026-12-18T07:56:38.018464Z",
+          "last_failure": "http_429",
+          "last_failure_at": "2026-12-18T07:41:38.017676Z",
+          "last_success_at": "2026-12-18T07:26:29.462013Z",
+          "last_browser_result": "ACCESS_RATE_LIMIT",
+          "last_browser_at": "2026-12-18T07:41:38.017683Z",
+          "manual_attention_required": false
+        },
+        "investing-cold-1": {
+          "state": "COOLDOWN",
+          "cooldown_until": "2026-12-18T07:53:45.250041Z",
+          "last_failure": "http_429",
+          "last_failure_at": "2026-12-18T07:38:45.248976Z",
+          "last_success_at": "2026-12-17T18:25:34.781831Z",
+          "last_browser_result": "ACCESS_RATE_LIMIT",
+          "last_browser_at": "2026-12-18T07:38:45.248989Z",
+          "manual_attention_required": false
+        },
+        "investing-cold-2": {
+          "state": "COOLDOWN",
+          "cooldown_until": "2026-12-18T07:59:55.357443Z",
+          "last_failure": "http_429",
+          "last_failure_at": "2026-12-18T07:44:55.356583Z",
+          "last_success_at": "2026-12-18T06:49:35.660341Z",
+          "last_browser_result": "ACCESS_RATE_LIMIT",
+          "last_browser_at": "2026-12-18T07:44:55.356591Z",
+          "manual_attention_required": false
+        }
+      }
+    }
+  },
+  "recoveries": [
+    {
+      "identity_id": "reuters-backup",
+      "phase": "BACKOFF",
+      "handling_mode": "HUMAN",
+      "manual_review_reason": null,
+      "challenge_task_id": "challenge_defe23b38237464ab11fc2cb19cdd801",
+      "page_status": "PRESENT",
+      "attempt_count": 5,
+      "last_real_probe_at": "2026-12-18T07:47:55.214238Z",
+      "last_error": "challenge_retry_limit_manual_review",
+      "verified_contexts": [],
+      "resolved_at": null
+    },
+    {
+      "identity_id": "public-markets-nl",
+      "phase": "RESOLVED",
+      "handling_mode": "AUTO",
+      "manual_review_reason": null,
+      "challenge_task_id": null,
+      "page_status": "LOST",
+      "attempt_count": 0,
+      "last_real_probe_at": null,
+      "last_error": null,
+      "verified_contexts": [
+        "1cd1a6d7bc0a90f58f8ae0c5ab6f2e92c3ef7bebf31e9687a22503bd5d125aef"
+      ],
+      "resolved_at": "2026-12-18T07:02:49.153781Z"
+    },
+    {
+      "identity_id": "investing-backup",
+      "phase": "RESOLVED",
+      "handling_mode": "AUTO",
+      "manual_review_reason": null,
+      "challenge_task_id": null,
+      "page_status": "LOST",
+      "attempt_count": 0,
+      "last_real_probe_at": null,
+      "last_error": null,
+      "verified_contexts": [
+        "1f9ce4bff47186f89b74d115e522d6935cafc55b3b541f2b58511ea7b859e43a"
+      ],
+      "resolved_at": "2026-12-18T07:25:36.055559Z"
+    },
+    {
+      "identity_id": "reuters-backup2",
+      "phase": "BACKOFF",
+      "handling_mode": "HUMAN",
+      "manual_review_reason": "recovery_contract_not_satisfied",
+      "challenge_task_id": "challenge_08306c832b854e7c9cea0b8b1990eeec",
+      "page_status": "PRESENT",
+      "attempt_count": 492,
+      "last_real_probe_at": "2026-12-18T07:45:21.489804Z",
+      "last_error": "recovery_contract_not_satisfied",
+      "verified_contexts": [],
+      "resolved_at": null
+    },
+    {
+      "identity_id": "reuters-active-3",
+      "phase": "BACKOFF",
+      "handling_mode": "HUMAN",
+      "manual_review_reason": "recovery_contract_not_satisfied",
+      "challenge_task_id": "challenge_a0e6c0e10bc14e62b7e6e229b2ed36d7",
+      "page_status": "PRESENT",
+      "attempt_count": 592,
+      "last_real_probe_at": "2026-12-18T07:44:49.091508Z",
+      "last_error": "recovery_contract_not_satisfied",
+      "verified_contexts": [],
+      "resolved_at": null
+    },
+    {
+      "identity_id": "investing-cold-2",
+      "phase": "RESOLVED",
+      "handling_mode": "AUTO",
+      "manual_review_reason": null,
+      "challenge_task_id": null,
+      "page_status": "LOST",
+      "attempt_count": 0,
+      "last_real_probe_at": null,
+      "last_error": null,
+      "verified_contexts": [
+        "a737e9d637134284408b4e88f894e6a557044e119604ac41b19da69dcb82ff96"
+      ],
+      "resolved_at": "2026-12-18T06:48:32.348242Z"
+    },
+    {
+      "identity_id": "investing-cold-1",
+      "phase": "RESOLVED",
+      "handling_mode": "AUTO",
+      "manual_review_reason": null,
+      "challenge_task_id": null,
+      "page_status": "LOST",
+      "attempt_count": 0,
+      "last_real_probe_at": null,
+      "last_error": null,
+      "verified_contexts": [
+        "f04e53140a7fcce692725e551912a81b122c1708fb71e35d7af0019c229a17f0"
+      ],
+      "resolved_at": "2026-12-14T16:26:23.323449Z"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "challenge_a0e6c0e10bc14e62b7e6e229b2ed36d7",
+      "identity_id": "reuters-active-3",
+      "state": "WAITING_HUMAN",
+      "challenge_type": null,
+      "risk_type": null,
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "task_id": "challenge_08306c832b854e7c9cea0b8b1990eeec",
+      "identity_id": "reuters-backup2",
+      "state": "WAITING_HUMAN",
+      "challenge_type": null,
+      "risk_type": null,
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "task_id": "challenge_defe23b38237464ab11fc2cb19cdd801",
+      "identity_id": "reuters-backup",
+      "state": "WAITING_HUMAN",
+      "challenge_type": null,
+      "risk_type": null,
+      "created_at": null,
+      "updated_at": null
+    }
+  ]
+}

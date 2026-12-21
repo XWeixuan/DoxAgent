@@ -70,7 +70,8 @@ def main():
                     check_code = ('import hashlib;from datetime import datetime;'
                                   'from doxagent.v2_read.calendar import PageCalendar;'
                                   'assert hashlib.sha256(open("/app/' + CALENDAR + '","rb").read()).hexdigest()=="' + digest + '";'
-                                  'assert PageCalendar().period("CURRENT_TRADING_DAY",datetime.fromisoformat("2026-12-07T10:00:00+00:00"))["current"]["trading_days"]==["2026-12-06","2026-12-07"]')
+                                  'assert PageCalendar().period("CURRENT_TRADING_DAY",datetime.fromisoformat("2026-12-07T10:00:00+00:00"))["current"]["trading_days"]==["2026-12-06","2026-12-07"];'
+                                  'assert PageCalendar().period("CURRENT_TRADING_DAY",datetime.fromisoformat("2026-12-17T02:41:38+00:00"))["current"]["trading_days"]==["2026-12-16"]')
                     checks = [['docker', 'exec', name, 'python', '-c', check_code]]
                     manifest['hashes'][role] = {CALENDAR: digest}
                 else:

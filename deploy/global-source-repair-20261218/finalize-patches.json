@@ -1,0 +1,34 @@
+[
+  {
+    "file": "market_sources.py",
+    "before_sha256": "6f0a06ce7fa42275b7ebfdfc107400c607477263425022060be6a0d7e16bb0f6",
+    "replacements": [
+      {
+        "before": "        self.browser, self.variant = browser, variant\n\n    async def close(self):\n        if getattr(self, \"listing_http\", None) is not None:\n            await self.listing_http.close()\n\n",
+        "after": "        self.browser, self.variant = browser, variant\n"
+      },
+      {
+        "before": "            route = context.binding.source_parameters.get(\"http_listing_route\") or context.source.default_parameters.get(\"http_listing_route\")\n            if self.variant == \"investing\" and route:\n                # Same uncached official instrument document and exact parser;\n                # verified HTTP avoids ad-heavy browser rate/queue contention.\n                from .technology_sources import TechnologyHttp, TechnologySource\n                from .publisher_http import source_http_scope\n                if getattr(self, \"listing_http\", None) is None:\n                    self.listing_http = TechnologyHttp()\n                recipe = TechnologySource(\"investing_ticker_news\", \"Investing.com\", \"investing.com\", (url,), (), route=route)\n                async with source_http_scope(context.request_permit):\n                    capture = await self.listing_http.fetch(url, recipe)\n                status, final, html = capture.status, capture.url, capture.text\n                if status == 429:\n                    from doxagent.content_enrichment.transport import retry_after\n                    delay = max(60, retry_after(capture.headers.get('retry-after')) or 0)\n                    return PollResult(window_done=False,\n                        site_access_retry_not_before=datetime.now(UTC) + timedelta(seconds=delay),\n                        failures=[_failure(context, 'HTTP_RATE_LIMIT', 'Investing HTTP 429',\n                            {'http_status': 429, 'retry_after_seconds': delay})],\n                        acquisition_metadata={'http_status': 429, 'retry_after_seconds': delay})\n            else:\n                async with context.request_permit():\n                    status, final, _, html = await self.browser.get(\n                        url,\n                        operation_id=context.poll_run_id + \":\" + self.variant,\n                        remaining_budget_ms=45_000,\n                        **(\n                            {\"recipe_parameters\": {\"ticker\": context.ticker}}\n                            if getattr(self.browser, \"site_managed\", False)\n                            else {}\n                        ),\n                    )",
+        "after": "            async with context.request_permit():\n                status, final, _, html = await self.browser.get(\n                    url,\n                    operation_id=context.poll_run_id + \":\" + self.variant,\n                    remaining_budget_ms=45_000,\n                    **(\n                        {\"recipe_parameters\": {\"ticker\": context.ticker}}\n                        if getattr(self.browser, \"site_managed\", False)\n                        else {}\n                    ),\n                )"
+      }
+    ]
+  },
+  {
+    "file": "scheduler.py",
+    "before_sha256": "b02e43d0c55c3c88bda7bc734cfbcd92c70a6e4aec7e71a23aff5a11f72afd81",
+    "replacements": [
+      {
+        "before": "        if verified_market_http:\n            browser_owned = False\n        if browser_owned:\n            constraints = constraints.model_copy(update={\"minimum_request_gap_seconds\": 0})",
+        "after": "        if browser_owned:\n            constraints = constraints.model_copy(update={\"minimum_request_gap_seconds\": 0})"
+      },
+      {
+        "before": "        elif ENABLED and not verified_market_http and source.source_id not in {'sec_edgar','x_stream','ibkr_news'}:",
+        "after": "        elif ENABLED and source.source_id not in {'sec_edgar','x_stream','ibkr_news'}:"
+      },
+      {
+        "before": "        constraints = source.scheduler_constraints\n        verified_market_http = source.source_id == \"investing_ticker_news\" and bool(source.default_parameters.get(\"http_listing_route\"))\n        if ENABLED and source.source_id",
+        "after": "        constraints = source.scheduler_constraints\n        if ENABLED and source.source_id"
+      }
+    ]
+  }
+]

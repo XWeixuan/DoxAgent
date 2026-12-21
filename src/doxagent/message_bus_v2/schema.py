@@ -810,6 +810,8 @@ class SharedPollContext(BusModel):
     requested_at: datetime = Field(default_factory=utc_now)
     request_permit: RequestPermitFactory = Field(exclude=True)
     on_page: Callable[..., Any] | None = Field(default=None, exclude=True)
+    # Optional issuer roster for deterministic shared feeds (SEC), not keywords.
+    bindings: list[TickerSourceBinding] = Field(default_factory=list, exclude=True)
 
     model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
 

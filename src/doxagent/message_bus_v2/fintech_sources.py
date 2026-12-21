@@ -20,7 +20,7 @@ CATALOG = (
     FintechSource('bankingdive_fintech', 'Banking Dive / Fintech', 'bankingdive.com', ('https://www.bankingdive.com/topic/fintech/',), ('COIN',), parser='fintech_banking', transport='urllib'),
     FintechSource('bleepingcomputer_crypto', 'BleepingComputer / Cryptocurrency', 'bleepingcomputer.com', ('https://www.bleepingcomputer.com/news/cryptocurrency/',), ('COIN',), route='us-standard-5', parser='fintech_bleeping'),
     FintechSource('sbcamericas_prediction_markets', 'SBC Americas / Prediction Markets', 'sbcamericas.com', ('https://sbcamericas.com/category/prediction-markets/feed/',), ('COIN',), route='us-standard-5', parser='rss'),
-    FintechSource('ledgerinsights_news', 'Ledger Insights / News', 'ledgerinsights.com', ('https://www.ledgerinsights.com/category/news/',), ('COIN',), route='jp-standard-6', parser='fintech_ledger'),
+    FintechSource('ledgerinsights_news', 'Ledger Insights / News', 'ledgerinsights.com', ('https://www.ledgerinsights.com/category/news/',), ('COIN',), route='tr-standard-1', parser='fintech_ledger'),
     FintechSource('thedefiant_fintech_regulation', 'The Defiant / TradFi & Fintech, Regulation & Politics', 'thedefiant.io', tuple('https://thedefiant.io/news/'+p for p in ('tradfi-and-fintech','regulation')), ('COIN',), route='us-standard-5', parser='fintech_defiant'),
     FintechSource('cftc_trading_rules', 'CFTC / Coinbase & Kalshi Trading Organization Rules', 'cftc.gov', tuple('https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationRules?Organization='+p+'&dir=DESC&col=Date' for p in ('COIN','KEX')), ('COIN',), route='us-standard-5', transport='urllib', parser='fintech_cftc_rules', mode=AcquisitionMode.BY_TICKER),
     FintechSource('cftc_press_releases', 'CFTC / Press Releases', 'cftc.gov', ('https://www.cftc.gov/PressRoom/PressReleases',), ('COIN',), route='us-standard-5', transport='urllib', parser='fintech_cftc_press'),
@@ -53,7 +53,7 @@ def listing_recipes():
         entries=[]
         for feed in s.urls:
             url, method, fresh, fallback = feed, 'GET', False, False
-            if s.parser in {'fintech_block','fintech_coindesk','fintech_rg','fintech_decrypt','fintech_cointelegraph','fintech_ledger','fintech_defiant'}:
+            if s.parser in {'fintech_coindesk','fintech_rg','fintech_decrypt','fintech_cointelegraph','fintech_ledger','fintech_defiant'}:
                 method='POST'
             if s.parser=='fintech_unchained':
                 topic=feed.removesuffix('feed/').rstrip('/').split('/')[-1]
@@ -69,8 +69,8 @@ def listing_recipes():
             if s.parser=='fintech_banking':
                 fresh=True
             if s.parser=='fintech_occ':
-                url=OCC_API;method='POST'
-            entries.append(Listing(feed,url,s.parser,
+                url='https://www.occ.gov/news-events/newsroom/';method='GET'
+            entries.append(Listing(feed,url,'fintech_occ_html' if s.parser=='fintech_occ' else s.parser,
                 s.route,s.transport,fresh,max_age_seconds=30,method=method,rss_fallback=fallback,
                 cache_diagnostic_only=True,
                 coverage_review=None))

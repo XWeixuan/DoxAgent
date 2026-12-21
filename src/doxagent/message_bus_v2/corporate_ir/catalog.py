@@ -297,6 +297,27 @@ def initial_endpoints():
             entry_url="https://ir.applieddigital.com/news-events/press-releases", method="html", parser_ref="mobility_datacenter",
             allowed_article_hosts=["ir.applieddigital.com"], target_interval_seconds=20),
     ])
+    # Accepted 2026-12-18 repairs; retain all later endpoints and cadence.
+    repaired_parameters = {'cohr.corporate': {'http_route': 'de-standard-1'},
+     'cohr.financial': {'http_route': 'de-standard-1'},
+     'rklb.ir': {'http_rss_race': True, 'http_route': 'de-standard-1'},
+     'xene.press': {'http_route': 'de-standard-1', 'http_method': 'POST'},
+     'rgnx.press': {'http_route': 'de-standard-1', 'http_method': 'POST'},
+     'prax.press': {'http_route': 'de-standard-1', 'http_method': 'POST'},
+     'cgem.press': {'http_route': 'de-standard-1', 'http_method': 'POST'},
+     'usar.press': {'http_method': 'POST', 'http_route': 'de-standard-1'},
+     'gpcr.press': {'http_route': 'de-standard-1', 'http_method': 'POST'},
+     'absi.press': {'http_route': 'de-standard-1', 'http_method': 'POST'},
+     'kod.press': {'http_route': 'de-standard-1', 'http_method': 'POST'}}
+    specs = [s.model_copy(update={"parser_parameters": {**s.parser_parameters, **repaired_parameters[s.endpoint_id]}})
+             if s.endpoint_id in repaired_parameters else s for s in specs]
+    leu_contract = {'entry_url': 'https://investors.centrusenergy.com/feed/PressRelease.svc/GetPressReleaseList?LanguageId=1&bodyType=0&pressReleaseDateFilter=1&categoryId=00000000-0000-0000-0000-000000000000&year=-1&pageNumber=0&pageSize=40&includeTags=true',
+     'method': 'json',
+     'parser_ref': 'q4',
+     'parser_parameters': {'http_route': 'sg-standard-1',
+                           'midnight_date_only': True,
+                           'include_revision': True}}
+    specs = [s.model_copy(update=leu_contract) if s.endpoint_id == "leu.press" else s for s in specs]
     return [s.model_copy(update={
         'parser_parameters': {**s.parser_parameters, 'http_rss_race': True},
         'revision': max(3, s.revision),

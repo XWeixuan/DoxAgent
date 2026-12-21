@@ -60,6 +60,11 @@ class CaptureBridge:
                 "capture_committed_at":row["committed_at"],
                 **{"bridge"+k:row[k] for k in ("_prepare_queued_at","_prepare_started_at") if row.get(k)}}}}) for m in payload["result"]["messages"]]
         from ..schema import PollResult
+        if source_id == 'sec_latest_filings':
+            from ..sec_edgar.latest import prepare_ingress
+            return prepare_ingress(self.repo,self.bus.live_queue.repository,source,targets,messages,
+                observed_at=row['observed_at'],unit=row['unit'],
+                admission=AdmissionContext.model_validate(payload['admission']))
         from ..google_news_rules import filter_google_news_result
         filtered = filter_google_news_result(source_id, PollResult(messages=messages))
         messages = self.bus.hidden_news_policy.apply(source_id, filtered).messages

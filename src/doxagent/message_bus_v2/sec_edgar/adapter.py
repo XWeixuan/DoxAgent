@@ -54,10 +54,16 @@ class SecEdgarAdapter:
         self.mapping_lock = asyncio.Lock()
         self.cik_locks = {}
         self.recent = {}
+        from .latest import LatestFilings
+        self.latest = LatestFilings(self)
 
     async def close(self):
+        await self.latest.close()
         if self._http is not None:
             await self._http.close()
+
+    async def poll_shared(self, context):
+        return await self.latest.poll(context)
 
     @property
     def http(self):

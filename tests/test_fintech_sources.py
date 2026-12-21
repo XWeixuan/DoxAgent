@@ -51,9 +51,13 @@ def test_cftc_filters_actual_rows_even_if_endpoint_ignores_requested_org():
 
 
 def test_occ_enforces_all_five_types_without_alerts():
-    raw=json.dumps({'NewsItems':[dict(NewsType=t,NewsTitle='OCC announcement '+str(t),
-        Url='https://www.occ.gov/news-issuances/news-releases/2026/'+str(t)+'.html',PubDate='2026-11-24T16:00:00Z')
-        for t in range(7)]})
+    types = ['News Release', 'Bulletin', 'Alert', 'Speech',
+             'Congressional Testimony', 'Advisory Letter', 'Other']
+    raw = '<table>' + ''.join(
+        '<tr><td data-column="Type">'+kind+'</td><td data-column="Date">11/24/2026</td>'
+        '<td data-column="Title"><a href="/news-issuances/news-releases/2026/'+str(t)+'.html">'
+        'OCC announcement '+str(t)+'</a></td></tr>' for t, kind in enumerate(types)
+    ) + '</table>'
     rows=parse('occ_newsroom',raw)
     assert {r.title for r in rows}=={'OCC announcement '+str(t) for t in [0,1,3,4,5]}
     assert all(r.publication_time_basis=='EXACT' for r in rows)

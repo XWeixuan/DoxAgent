@@ -269,6 +269,19 @@ class LiveRepository:
             reason = evaluate_admission(
                 message.published_at, context, utc_now(), message.publication_time_basis
             )
+            if source.source_id == 'sec_edgar' and prior:
+                # Latest HTML/Atom and Submissions describe the same accepted
+                # accession with different list labels/version fingerprints.
+                # A sibling discovery is not a document content revision.
+                saved = self.load(prior[0]) if message.metadata.get('sec_latest') else None
+                if saved is None:
+                    candidate=self.load(prior[0])
+                    if candidate.get('metadata',{}).get('sec_latest'):saved=candidate
+                if (saved and saved.get('external_id')==message.external_id
+                        and saved.get('metadata',{}).get('sec_filing',{}).get('cik')
+                        ==message.metadata.get('sec_filing',{}).get('cik')):
+                    message=RawMessageInput.model_validate(saved)
+                    hint=prior[4]
             legacy_known = None
             if targets and not prior and source.delivery_mode != "test":
                 first = binding_for(targets[0][0])

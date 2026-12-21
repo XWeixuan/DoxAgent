@@ -46,7 +46,7 @@ async def test_pool_exhaustion_retires_owned_client_for_next_poll_without_rate_r
         first=json.loads((tmp_path/'rate.json').read_text())['discovery']
         assert reader.client is None
         assert (await reader.get('https://data.sec.gov/submissions/CIK0000789019.json'))[0]==200
-        assert json.loads((tmp_path/'rate.json').read_text())['discovery']>=first+.39
+        assert json.loads((tmp_path/'rate.json').read_text())['global']>=first+.10
         await asyncio.sleep(0)
         assert old.is_closed and not new.is_closed and reader.slots._value==4
     finally:await reader.close()
@@ -61,7 +61,7 @@ async def test_pool_retirement_drains_peer_request_before_closing(tmp_path, monk
         raise httpx.PoolTimeout('exhausted')
     old=httpx.AsyncClient(transport=httpx.MockTransport(handle))
     monkeypatch.setattr(SecHttp,'_new_client',lambda self:old)
-    reader=SecHttp(rate_root=tmp_path);monkeypatch.setattr(reader,'_reserve',lambda:0)
+    reader=SecHttp(rate_root=tmp_path);monkeypatch.setattr(reader,'_reserve',lambda **kwargs:(0,True))
     peer=asyncio.create_task(reader.get('https://data.sec.gov/peer'))
     await started.wait()
     try:
@@ -562,16 +562,21 @@ def test_current_future_custom_profile_and_explicit_disabled_binding(tmp_path):
     repo.close()
 
 
-async def test_official_rate_limit_is_shared_between_instances_and_body_lane_is_independent(
+async def test_sec_lanes_share_global_budget_and_body_can_reserve_next_slot(
     tmp_path, monkeypatch
 ):
     monkeypatch.setenv("SEC_USER_AGENT", "DoxAgent test ops@doxagent.test")
+    monkeypatch.setattr("doxagent.message_bus_v2.sec_edgar.http.time.time", lambda: 1000.)
     one = SecHttp(rate_root=tmp_path)
     two = SecHttp(rate_root=tmp_path)
     body = SecHttp("body", rate_root=tmp_path)
-    assert one._reserve() < 0.1
-    assert 0.3 < two._reserve() < 0.6
-    assert body._reserve() < 0.1  # BODY reservations never occupy the discovery lane
+    assert one._reserve() == (0, True)
+    previous = (tmp_path / 'rate.json').read_bytes()
+    delay, reserved = two._reserve()
+    assert delay == pytest.approx(1 / 9) and not reserved
+    assert (tmp_path / 'rate.json').read_bytes() == previous
+    delay, reserved = body._reserve(priority=True)
+    assert delay == pytest.approx(1 / 9) and reserved
     one._cooldown(60)
     with pytest.raises(SecHttpError, match="cooldown"):
         body._reserve()
@@ -611,9 +616,11 @@ async def test_corrupt_rate_state_recovers_once_with_shared_cooldown(tmp_path, m
                 reader._reserve()
             assert error.value.retry_seconds == 60
         now[0] += 61
-        assert one._reserve() == 0
-        assert body._reserve() == 0
-        assert one._reserve() == pytest.approx(.4)
+        assert one._reserve() == (0, True)
+        delay, reserved = body._reserve(priority=True)
+        assert delay == pytest.approx(1 / 9) and reserved
+        delay, reserved = one._reserve()
+        assert delay == pytest.approx(2 / 9) and not reserved
         assert not list(tmp_path.glob('rate-*.tmp'))
     finally:
         await one.close()

@@ -91,6 +91,7 @@ def _source(
 def initial_sources() -> list[SourceDefinition]:
     from .defense_sources import initial_sources as defense_sources
     from .sec_edgar import initial_source as initial_sec_source
+    from .sec_edgar.latest import initial_source as initial_latest_sec_source
     from .technology_sources import initial_sources as technology_sources
     from .energy_catalog import initial_sources as energy_sources
     from .fintech_sources import initial_sources as fintech_sources
@@ -121,6 +122,7 @@ def initial_sources() -> list[SourceDefinition]:
         x_source(),
         *press_sources(),
         initial_sec_source(),
+        initial_latest_sec_source(),
         *defense_sources(),
         *technology_sources(),
         *energy_sources(),
@@ -471,6 +473,11 @@ def initial_default_profile() -> DefaultMonitoringProfile:
             DefaultProfileEntry(
                 source_id="sec_edgar",
                 polling=PollingConfig(target_interval_seconds=30),
+                streaming=StreamingConfig(),
+            ),
+            DefaultProfileEntry(
+                source_id="sec_latest_filings",
+                polling=PollingConfig(target_interval_seconds=1),
                 streaming=StreamingConfig(),
             ),
         ],

@@ -1,0 +1,1072 @@
+{
+  "at": "2026-12-18T07:55:39.701165+00:00",
+  "basis": "OWNER_BINDING_REDUCER",
+  "active_source_count": 172,
+  "all_bindings_successful_source_count": 166,
+  "calcalist_active_units": [
+    {
+      "unit": "QUERY:a722f622909e3065f624592f",
+      "status": "succeeded",
+      "success": "2026-12-18T07:54:34.335774+00:00",
+      "error": null
+    },
+    {
+      "unit": "QUERY:2067d196f1f7674ebe7d83e1",
+      "status": "succeeded",
+      "success": "2026-12-18T07:54:14.283228+00:00",
+      "error": null
+    },
+    {
+      "unit": "QUERY:ac9a1008bec859658acd7233",
+      "status": "succeeded",
+      "success": "2026-12-18T07:54:54.978534+00:00",
+      "error": null
+    }
+  ],
+  "sources": {
+    "barrons_ticker_news": {
+      "active_bindings": 29,
+      "succeeded": 27,
+      "errors": {
+        "BARRONS_CHANNEL_FAILED": 2
+      },
+      "latency_median_ms": 14522
+    },
+    "benzinga_news": {
+      "active_bindings": 37,
+      "succeeded": 37,
+      "errors": {},
+      "latency_median_ms": 972
+    },
+    "canary_media": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 1098
+    },
+    "corporate_ir_press_releases": {
+      "active_bindings": 37,
+      "succeeded": 37,
+      "errors": {},
+      "latency_median_ms": 490
+    },
+    "data_center_frontier": {
+      "active_bindings": 7,
+      "succeeded": 7,
+      "errors": {},
+      "latency_median_ms": 495
+    },
+    "dcd_energy_ticker": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 324
+    },
+    "dcd_infrastructure_rss": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 411
+    },
+    "digitimes_semiconductors": {
+      "active_bindings": 5,
+      "succeeded": 5,
+      "errors": {},
+      "latency_median_ms": 6632
+    },
+    "digitimes_tw_rss": {
+      "active_bindings": 5,
+      "succeeded": 5,
+      "errors": {},
+      "latency_median_ms": 632
+    },
+    "doe_energy_news": {
+      "active_bindings": 4,
+      "succeeded": 4,
+      "errors": {},
+      "latency_median_ms": 164.0
+    },
+    "etnews_rss": {
+      "active_bindings": 5,
+      "succeeded": 5,
+      "errors": {},
+      "latency_median_ms": 368
+    },
+    "finnhub_company_news": {
+      "active_bindings": 37,
+      "succeeded": 37,
+      "errors": {},
+      "latency_median_ms": 21978
+    },
+    "google_news_search_rss": {
+      "active_bindings": 31,
+      "succeeded": 31,
+      "errors": {},
+      "latency_median_ms": 193
+    },
+    "huggingnews_rss": {
+      "active_bindings": 5,
+      "succeeded": 5,
+      "errors": {},
+      "latency_median_ms": 888
+    },
+    "ibkr_news": {
+      "active_bindings": 37,
+      "succeeded": 37,
+      "errors": {},
+      "latency_median_ms": 255
+    },
+    "investing_ticker_news": {
+      "active_bindings": 26,
+      "succeeded": 9,
+      "errors": {
+        "SiteAccessError": 17
+      },
+      "latency_median_ms": 223.0
+    },
+    "investorshub_ticker_news": {
+      "active_bindings": 26,
+      "succeeded": 26,
+      "errors": {},
+      "latency_median_ms": 3442.5
+    },
+    "power_engineering_energy": {
+      "active_bindings": 4,
+      "succeeded": 4,
+      "errors": {},
+      "latency_median_ms": 364.0
+    },
+    "power_magazine_energy": {
+      "active_bindings": 4,
+      "succeeded": 4,
+      "errors": {},
+      "latency_median_ms": 1685.0
+    },
+    "reuters_site_search": {
+      "active_bindings": 24,
+      "succeeded": 0,
+      "errors": {
+        "recovery_contract_not_satisfied": 24
+      },
+      "latency_median_ms": 136.0
+    },
+    "sec_edgar": {
+      "active_bindings": 37,
+      "succeeded": 37,
+      "errors": {},
+      "latency_median_ms": 80
+    },
+    "technews_hardware": {
+      "active_bindings": 5,
+      "succeeded": 5,
+      "errors": {},
+      "latency_median_ms": 1210
+    },
+    "thefly_ticker_news": {
+      "active_bindings": 36,
+      "succeeded": 36,
+      "errors": {},
+      "latency_median_ms": 578.5
+    },
+    "thelec_semiconductors_rss": {
+      "active_bindings": 5,
+      "succeeded": 5,
+      "errors": {},
+      "latency_median_ms": 343
+    },
+    "tomshardware_rss": {
+      "active_bindings": 5,
+      "succeeded": 5,
+      "errors": {},
+      "latency_median_ms": 511
+    },
+    "trendforce_news": {
+      "active_bindings": 5,
+      "succeeded": 5,
+      "errors": {},
+      "latency_median_ms": 309
+    },
+    "trendforce_press_releases": {
+      "active_bindings": 5,
+      "succeeded": 5,
+      "errors": {},
+      "latency_median_ms": 411
+    },
+    "utility_dive": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 2060
+    },
+    "wccftech_hardware": {
+      "active_bindings": 5,
+      "succeeded": 5,
+      "errors": {},
+      "latency_median_ms": 357
+    },
+    "yahoo_finance_news": {
+      "active_bindings": 30,
+      "succeeded": 30,
+      "errors": {},
+      "latency_median_ms": 874.0
+    },
+    "ans_nuclear_newswire": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 1107.0
+    },
+    "nrc_event_notifications": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 434.0
+    },
+    "nrc_news_releases": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 55.0
+    },
+    "world_nuclear_news": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 302.0
+    },
+    "ctee_semiconductor": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 3567.0
+    },
+    "darpa_news": {
+      "active_bindings": 9,
+      "succeeded": 9,
+      "errors": {},
+      "latency_median_ms": 354
+    },
+    "optical_systems_official_rss": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 12
+    },
+    "sdxcentral_news": {
+      "active_bindings": 5,
+      "succeeded": 5,
+      "errors": {},
+      "latency_median_ms": 3197
+    },
+    "siliconangle_ai": {
+      "active_bindings": 5,
+      "succeeded": 5,
+      "errors": {},
+      "latency_median_ms": 839
+    },
+    "venturebeat_ai": {
+      "active_bindings": 5,
+      "succeeded": 5,
+      "errors": {},
+      "latency_median_ms": 347
+    },
+    "nbis_official_actor_rss": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 802
+    },
+    "army_news_releases": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 821.0
+    },
+    "army_news_rss": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 430
+    },
+    "calcalist_search": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 544
+    },
+    "defensescoop_drones": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 496.0
+    },
+    "dod_contracts": {
+      "active_bindings": 7,
+      "succeeded": 7,
+      "errors": {},
+      "latency_median_ms": 38
+    },
+    "dod_releases": {
+      "active_bindings": 6,
+      "succeeded": 6,
+      "errors": {},
+      "latency_median_ms": 864.0
+    },
+    "shephard_uncrewed": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 1122.0
+    },
+    "unmannedairspace_counteruas": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 600
+    },
+    "airspaceforces_space": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 617
+    },
+    "aviationweek_rocketlab": {
+      "active_bindings": 4,
+      "succeeded": 4,
+      "errors": {},
+      "latency_median_ms": 987.5
+    },
+    "aviationweek_rss": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 1264.0
+    },
+    "breakingdefense_space": {
+      "active_bindings": 4,
+      "succeeded": 4,
+      "errors": {},
+      "latency_median_ms": 366.0
+    },
+    "defensescoop_space": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 15
+    },
+    "iridium_press_releases": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 263
+    },
+    "nasa_2026_releases": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 122.0
+    },
+    "spacecom_launches": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 433
+    },
+    "spacenews_rss": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 1219
+    },
+    "ssc_newsroom": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 521
+    },
+    "aws_platform_marketplace_rss": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 458.0
+    },
+    "crn_cloud_security_datacenter": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 349.0
+    },
+    "enterprise_apps_official_rss": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 573
+    },
+    "lakehouse_platform_official_rss": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 660
+    },
+    "register_software_cloud_security": {
+      "active_bindings": 4,
+      "succeeded": 4,
+      "errors": {},
+      "latency_median_ms": 885.0
+    },
+    "siliconangle_software": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 732.0
+    },
+    "venturebeat_software": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 47
+    },
+    "ionq_nautilus_rss": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 356
+    },
+    "ionq_quantum_actors_rss": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 515
+    },
+    "national_quantum_initiative": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 22
+    },
+    "nist_news": {
+      "active_bindings": 4,
+      "succeeded": 4,
+      "errors": {},
+      "latency_median_ms": 1368.0
+    },
+    "nro_press_releases": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 580.0
+    },
+    "nsf_news": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 1598
+    },
+    "quantum_computing_report": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 977
+    },
+    "quantum_insider": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 929
+    },
+    "quantum_zeitgeist": {
+      "active_bindings": 3,
+      "succeeded": 0,
+      "errors": {
+        "HTTP_RATE_LIMIT": 3
+      },
+      "latency_median_ms": 3258
+    },
+    "access_newswire_massive": {
+      "active_bindings": 37,
+      "succeeded": 37,
+      "errors": {},
+      "latency_median_ms": 402
+    },
+    "businesswire_massive": {
+      "active_bindings": 37,
+      "succeeded": 37,
+      "errors": {},
+      "latency_median_ms": 344
+    },
+    "globenewswire_massive": {
+      "active_bindings": 37,
+      "succeeded": 37,
+      "errors": {},
+      "latency_median_ms": 272
+    },
+    "prnewswire_massive": {
+      "active_bindings": 37,
+      "succeeded": 37,
+      "errors": {},
+      "latency_median_ms": 457
+    },
+    "tmx_newsfile_massive": {
+      "active_bindings": 33,
+      "succeeded": 33,
+      "errors": {},
+      "latency_median_ms": 271
+    },
+    "bloomberg_massive": {
+      "active_bindings": 29,
+      "succeeded": 0,
+      "errors": {
+        "BLOOMBERG_LATEST_FAILED": 29
+      },
+      "latency_median_ms": 1847
+    },
+    "bankingdive_fintech": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 614
+    },
+    "bleepingcomputer_crypto": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 1613
+    },
+    "cftc_press_releases": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 3244
+    },
+    "cftc_trading_rules": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 2454
+    },
+    "coindesk_crypto": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 841.0
+    },
+    "cointelegraph_crypto": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 247
+    },
+    "decrypt_crypto": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 3684
+    },
+    "ledgerinsights_news": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 1268.0
+    },
+    "occ_newsroom": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 575
+    },
+    "rg_prediction_markets": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 946
+    },
+    "sbcamericas_prediction_markets": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 1080
+    },
+    "theblock_crypto": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 329.0
+    },
+    "thedefiant_fintech_regulation": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 824
+    },
+    "unchained_crypto": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 360.0
+    },
+    "endpoints_biopharma": {
+      "active_bindings": 10,
+      "succeeded": 10,
+      "errors": {},
+      "latency_median_ms": 579.0
+    },
+    "fda_release": {
+      "active_bindings": 10,
+      "succeeded": 10,
+      "errors": {},
+      "latency_median_ms": 245.0
+    },
+    "fiercebiotech_biotech": {
+      "active_bindings": 10,
+      "succeeded": 10,
+      "errors": {},
+      "latency_median_ms": 352.0
+    },
+    "stat_biotech_trials": {
+      "active_bindings": 10,
+      "succeeded": 10,
+      "errors": {},
+      "latency_median_ms": 1427.0
+    },
+    "taiho_press_releases": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 1880
+    },
+    "marketsmedia_exchanges": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 772.0
+    },
+    "sec_crypto_newsroom": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 68.0
+    },
+    "sifma_advocacy_press": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 1828.5
+    },
+    "exchange_infrastructure_press": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 481
+    },
+    "tzero_press_releases": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 262
+    },
+    "dod_materials_releases_contracts": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 84
+    },
+    "doe_critical_minerals": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 1689
+    },
+    "exim_news": {
+      "active_bindings": 4,
+      "succeeded": 4,
+      "errors": {},
+      "latency_median_ms": 1334.0
+    },
+    "mining_critical_minerals": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 516
+    },
+    "mofcom_announcements": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 14
+    },
+    "smm_critical_materials": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 211
+    },
+    "whitehouse_presidential_actions": {
+      "active_bindings": 9,
+      "succeeded": 9,
+      "errors": {},
+      "latency_median_ms": 31
+    },
+    "dla_strategic_materials": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 760
+    },
+    "financial_times_massive": {
+      "active_bindings": 33,
+      "succeeded": 33,
+      "errors": {},
+      "latency_median_ms": 423
+    },
+    "the_information_massive": {
+      "active_bindings": 33,
+      "succeeded": 33,
+      "errors": {},
+      "latency_median_ms": 153
+    },
+    "cyberscoop_news": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 41
+    },
+    "doe_genesis_news": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 945
+    },
+    "frontier_ai_labs": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 836
+    },
+    "nsa_press_releases": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 51
+    },
+    "achr_related_newsrooms": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 994
+    },
+    "sett_actualidad": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 1665
+    },
+    "wisekey_press_releases": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 1034
+    },
+    "photonics_news": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 2363
+    },
+    "poet_ciena_press_releases": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 1398
+    },
+    "fcc_space_filings": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 3915.5
+    },
+    "sda_news_releases": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 339
+    },
+    "ain_futureflight": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 807
+    },
+    "evtol_insights_news": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 2184
+    },
+    "faa_press_releases": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 70.0
+    },
+    "war_zone_air": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 87
+    },
+    "advancedtv_asts": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 1451
+    },
+    "asts_commercial_newsrooms": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 616
+    },
+    "att_news": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 592
+    },
+    "blueorigin_news": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 388
+    },
+    "fierce_network_d2d": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 199
+    },
+    "lightreading_satellite": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 235
+    },
+    "spaceflightnow_asts": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 156.0
+    },
+    "ars_space": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 670
+    },
+    "nasaspaceflight_news": {
+      "active_bindings": 3,
+      "succeeded": 3,
+      "errors": {},
+      "latency_median_ms": 2571
+    },
+    "nucnet_news": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 3540.0
+    },
+    "ftc_press_releases": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 3230
+    },
+    "hims_related_press_releases": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 412
+    },
+    "hunterbrook_hims": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 4168
+    },
+    "acla_news": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 1104.0
+    },
+    "cms_medicare_coverage": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 588.0
+    },
+    "cms_newsroom": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 179.0
+    },
+    "genomeweb_news": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 45.0
+    },
+    "medtech_dive_diagnostics": {
+      "active_bindings": 2,
+      "succeeded": 2,
+      "errors": {},
+      "latency_median_ms": 2455.0
+    },
+    "ntra_customer_news": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 999
+    },
+    "fly_commercial_newsrooms": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 992
+    },
+    "tem_customer_news": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 1322
+    },
+    "bisnow_datacenter": {
+      "active_bindings": 4,
+      "succeeded": 4,
+      "errors": {},
+      "latency_median_ms": 149.0
+    },
+    "ferc_news": {
+      "active_bindings": 4,
+      "succeeded": 0,
+      "errors": {
+        "HTTP_LISTING_FAILED": 4
+      },
+      "latency_median_ms": 672.0
+    },
+    "aur_partner_news": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 180
+    },
+    "aur_state_dmv": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 744
+    },
+    "federal_register_transport": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 274
+    },
+    "freightwaves_news": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 243
+    },
+    "landline_news": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 282
+    },
+    "teamsters_driverless": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 53
+    },
+    "techcrunch_transportation": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 180
+    },
+    "transport_topics_autonomous": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 326
+    },
+    "trucking_dive": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 653
+    },
+    "interfax_rosatom": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 951
+    },
+    "leu_nuclear_partners": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 652
+    },
+    "yonhap_energy_resources": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 138
+    },
+    "apld_customer_news": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 573
+    },
+    "apld_local_projects": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 192
+    },
+    "sec_latest_filings": {
+      "active_bindings": 33,
+      "succeeded": 33,
+      "errors": {},
+      "latency_median_ms": 106
+    },
+    "tdnet_medicinova": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 997
+    },
+    "ema_chmp_highlights": {
+      "active_bindings": 1,
+      "succeeded": 1,
+      "errors": {},
+      "latency_median_ms": 1249
+    },
+    "ibkr_broadtape_press": {
+      "active_bindings": 33,
+      "succeeded": 33,
+      "errors": {},
+      "latency_median_ms": null
+    },
+    "synoptic_prnewswire": {
+      "active_bindings": 33,
+      "succeeded": 33,
+      "errors": {},
+      "latency_median_ms": null
+    }
+  }
+}

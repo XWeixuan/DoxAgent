@@ -1,0 +1,34 @@
+[
+  {
+    "file": "fintech_sources.py",
+    "before_sha256": "1f08368ec54bc71df060e4569b7bbfa2e732e864d893cafd3f57f4f4fec85a15",
+    "replacements": [
+      {
+        "before": "('COIN',), route='jp-standard-6', parser='fintech_ledger')",
+        "after": "('COIN',), route='tr-standard-1', parser='fintech_ledger')"
+      },
+      {
+        "before": "if s.parser in {'fintech_block','fintech_coindesk'",
+        "after": "if s.parser in {'fintech_coindesk'"
+      },
+      {
+        "before": "url=OCC_API;method='POST'",
+        "after": "url='https://www.occ.gov/news-events/newsroom/';method='GET'"
+      },
+      {
+        "before": "entries.append(Listing(feed,url,s.parser,",
+        "after": "entries.append(Listing(feed,url,'fintech_occ_html' if s.parser=='fintech_occ' else s.parser,"
+      }
+    ]
+  },
+  {
+    "file": "space_sources.py",
+    "before_sha256": "bff0bac420be89826e0079ab4e2a9b05edb5df83e4a5499306744fa9eeed0ae9",
+    "replacements": [
+      {
+        "before": "        route=\"us-standard-5\",\n        parser=\"space_att\",",
+        "after": "        route=\"tr-standard-1\",\n        parser=\"space_att\","
+      }
+    ]
+  }
+]

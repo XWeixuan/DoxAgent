@@ -1,0 +1,5 @@
+FROM doxagent-v2:source-repair-body-baseline-a547f594
+COPY apply.py /tmp/doxagent-source-repair/apply.py
+COPY body-patches.json /tmp/doxagent-source-repair/patches.json
+RUN python /tmp/doxagent-source-repair/apply.py && rm /tmp/doxagent-source-repair/apply.py /tmp/doxagent-source-repair/patches.json
+LABEL io.doxagent.global-source-repair="20261218"

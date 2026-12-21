@@ -537,6 +537,13 @@ class Collector:
                 if observed_at
                 else utc_now().isoformat()
             )
+            if source.source_id in {'sec_edgar','sec_latest_filings'} and listings:
+                request=listings[-1]
+                fields=('request_started_at','response_received_at','sec_get_started_at',
+                        'sec_rate_granted_at','sec_rate_wait_ms','sec_slot_wait_ms','validators')
+                proof={key:request[key] for key in fields if key in request}
+                proof.update(poll_started_at=now.isoformat(),source_wait_ms=http_timings.get('source_wait_ms',0))
+                messages=[m.model_copy(update={'metadata':{**m.metadata,'sec_listing_timing':proof}}) for m in messages]
             messages = await self.persist(
                 self.store.normalize_unknown, source.source_id, messages, observed
             )
@@ -617,6 +624,8 @@ class Collector:
                                 acquisition_unit=unit,
                                 checkpoint=checkpoint,
                                 force_refresh=bool(options.get('force_refresh')),
+                                bindings=[self.config.bindings.get(t.ticker+':sec_edgar',t) for t in targets]
+                                    if source.source_id=='sec_latest_filings' else [],
                                 requested_at=now,
                                 request_permit=self.planner._limiter(source, unit).permit,
                                 on_page=on_page,
@@ -860,6 +869,15 @@ class Collector:
 
     def add_payload(self, pages, source, targets, unit, messages, observed, run_id, bootstrap, *, associated=False):
         if not messages:
+            return
+        if source.source_id == 'sec_latest_filings' and not associated:
+            groups=defaultdict(list)
+            for message in messages:
+                tickers=message.metadata.get('sec_latest',{}).get('target_tickers',[])
+                indexes=tuple(i for i,b in enumerate(targets) if b.ticker in tickers)
+                if indexes:groups[indexes].append(message)
+            for indexes,subset in groups.items():
+                self.add_payload(pages,source,[targets[i] for i in indexes],unit,subset,observed,run_id,False,associated=True)
             return
         if source.source_id == 'benzinga_news' and not associated:
             from ..adapters import _benzinga_row_has_ticker

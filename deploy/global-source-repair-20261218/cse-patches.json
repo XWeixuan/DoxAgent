@@ -1,0 +1,16 @@
+[
+  {
+    "file": "defense_sources.py",
+    "before_sha256": "46bd956cb3b01891527cce862bb67905a787653ce0dc62ef80f36254d4a25250",
+    "replacements": [
+      {
+        "before": "                repair_due = known_good and time.monotonic() >= self.cse_context_repair_after",
+        "after": "                # A cold process can inherit a refused public CSE context before\n                # its first success. Keep the existing one-reset / 300s ceiling.\n                repair_due = token_owner is not None and time.monotonic() >= self.cse_context_repair_after"
+      },
+      {
+        "before": "                known_good = token_owner is not None and self.cse_good_owner is token_owner\n",
+        "after": ""
+      }
+    ]
+  }
+]
