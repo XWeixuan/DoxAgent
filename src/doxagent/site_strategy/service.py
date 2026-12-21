@@ -2922,8 +2922,11 @@ class SiteStrategyService:
                     except RuntimeError:
                         pass
                 if category is FailureCategory.RUNTIME_UNAVAILABLE:
+                    recycled_renderer = (resolved.site_id == 'investing'
+                        and reason == 'browser_cdp_attach_failed'
+                        and getattr(exc, 'controller_recycled', False))
                     if (getattr(exc, "control_recovery_attempted", False)
-                            or getattr(exc, "controller_recycled", False)) and reason in {
+                            or recycled_renderer) and reason in {
                         "browser_cdp_attach_failed",
                         "browser_driver_unavailable",
                         "identity_worker_disconnected",
@@ -2932,8 +2935,7 @@ class SiteStrategyService:
                         identity = (await registry_io(self.repository.get_identity, identity_id))
                         if identity and identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
                             self._schedule_native_drain(identity,
-                                probe_renderer=reason == 'browser_cdp_attach_failed'
-                                    and getattr(exc, 'controller_recycled', False))
+                                probe_renderer=recycled_renderer)
             elapsed = int((time.monotonic() - started) * 1000)
             attempt_queue = sum(response.stage_timings.get(k,0) for k in ("global_wait_ms","worker_wait_ms","worker_command_wait_ms"))
             queued_ms += attempt_queue
