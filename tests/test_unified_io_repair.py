@@ -70,12 +70,13 @@ async def test_controller_failure_does_not_drain_healthy_native(monkeypatch):
     stop=AsyncMock()
     service.runtime=SimpleNamespace(supervisor_socket='/unused',controller_id='owner',
         browser_runtimes=SimpleNamespace(stop_identity=stop))
-    service.profile_use=SimpleNamespace(_condition=asyncio.Condition())
+    condition=asyncio.Condition()
+    service.profile_use=SimpleNamespace(_profile_condition=lambda _:condition)
     def unwanted(*args):pytest.fail('healthy native entered profile drain')
     service.repository=SimpleNamespace(get_profile=unwanted)
     probe=AsyncMock(return_value={'running':True,'cdp_ready':True,'instance_id':'same-native'})
     monkeypatch.setattr(ChromeSupervisorClient,'_request',probe)
-    identity=SimpleNamespace(identity_id='investing-backup')
+    identity=SimpleNamespace(identity_id='investing-backup',profile_id='investing-backup')
     service._schedule_native_drain(identity)
     await service._native_drains[identity.identity_id]
     stop.assert_not_awaited()

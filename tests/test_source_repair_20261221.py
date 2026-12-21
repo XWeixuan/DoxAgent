@@ -56,3 +56,19 @@ async def test_renderer_probe_does_not_navigate_or_create_pages(monkeypatch,fail
     result=await module._native_renderer_responsive({'cdp_websocket_url':'ws://127.0.0.1/browser'})
     assert result is (not isinstance(failure,TimeoutError))
     assert calls==['Target.getTargets','Target.attachToTarget','Runtime.evaluate','detach']
+
+@pytest.mark.asyncio
+async def test_native_drain_wakes_on_actual_profile_business_release(setup,monkeypatch):
+    repo,service,store,scope=setup;identity=repo.get_identity(scope.primary_identity_id)
+    stop=AsyncMock(return_value=True)
+    service.runtime=SimpleNamespace(supervisor_socket='/unused',controller_id='owner',browser_runtimes=SimpleNamespace(stop_identity=stop))
+    monkeypatch.setattr(ChromeSupervisorClient,'_request',AsyncMock(return_value={'running':True,'cdp_ready':True,'instance_id':'frozen'}))
+    entered=asyncio.Event()
+    async def frozen(native):entered.set();return False
+    monkeypatch.setattr(module,'_native_renderer_responsive',frozen)
+    async with service.profile_use.business(identity.profile_id):
+        service._schedule_native_drain(identity,probe_renderer=True)
+        await entered.wait();await asyncio.sleep(.03)
+        stop.assert_not_awaited()
+    await asyncio.wait_for(service._native_drains[identity.identity_id],.5)
+    stop.assert_awaited_once()

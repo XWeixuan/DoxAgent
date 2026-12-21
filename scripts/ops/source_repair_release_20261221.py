@@ -8,12 +8,12 @@ if __name__=='__main__':
  assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==SHA
  # Stop if a concurrent Site Access release changed this reviewed baseline.
  if 'build' in __import__('sys').argv:
-  expected='sha256:ea6586da27ee9201b249f56b46a7dc0870d83fb010c5dcbdbd4848889496e2a1'
+  expected='sha256:02b2ddddcd60fc4d13b74c83a7845f9b4aef47e43fb18bf25c6b4141e922ceae'
   current=subprocess.check_output(['docker','inspect','--format','{{.Image}}','doxagent-v2-v2-site-access-1'],text=True).strip()
   assert current==expected
   path='src/doxagent/site_strategy/service.py'
   raw=subprocess.check_output(['docker','exec','doxagent-v2-v2-site-access-1','cat','/app/'+path])
-  base=release.git('17dec4663',path)
+  base=release.git('756f40b3a',path)
   assert raw==base
  original=release.git
  release.git=lambda commit,path:OWNER.read_bytes()if path=='scripts/ops/storage_release.py'else original(commit,path)

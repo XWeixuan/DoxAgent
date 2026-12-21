@@ -2989,6 +2989,7 @@ class SiteStrategyService:
 
         async def drain():
             reserved_revision = None
+            condition = self.profile_use._profile_condition(identity.profile_id)
             try:
                 from .governance_repository import GovernanceRepository
                 # Independent native evidence, not a second failed driver command.
@@ -3011,9 +3012,9 @@ class SiteStrategyService:
                         return
                 if not native.get('running'):
                     return  # ensure owns actual missing-process recreation, not drain.
-                async with asyncio.timeout(5), self.profile_use._condition:
+                async with asyncio.timeout(5), condition:
                     while self.profile_use._active.get(identity.profile_id, 0):
-                        await self.profile_use._condition.wait()
+                        await condition.wait()
                     profile = self.repository.get_profile(identity.profile_id)
                     if not profile or profile.maintenance_session_id:
                         return  # Native human scenes are never automatically drained.
@@ -3048,12 +3049,13 @@ class SiteStrategyService:
                         payload={"identity_id": identity.identity_id, "stopped": stopped},
                     )
                 )
-            except Exception:
+            except Exception as exc:
                 logger.warning(
-                    "native graceful recovery unconfirmed identity=%s", identity.identity_id
+                    "native graceful recovery unconfirmed identity=%s error=%s",
+                    identity.identity_id, type(exc).__name__
                 )
             finally:
-                async with self.profile_use._condition:
+                async with condition:
                     profile = self.repository.get_profile(identity.profile_id) if reserved_revision is not None else None
                     if (
                         profile
@@ -3068,7 +3070,7 @@ class SiteStrategyService:
                                 }
                             )
                         )
-                    self.profile_use._condition.notify_all()
+                    condition.notify_all()
 
         self._native_drains[identity.identity_id] = asyncio.create_task(
             drain(),
