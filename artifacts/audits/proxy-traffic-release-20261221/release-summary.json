@@ -1,0 +1,67 @@
+{
+  "deployed_code_commit": "5c3866250fd423e937008b2cf6e7dab33c21480d",
+  "release_roles": [
+    "v2-message-collector"
+  ],
+  "collector": {
+    "image": "sha256:5a3df59da6c204a919157b801ebf7914d6cebe3f8908edb6f85f9eab6d7bdab3",
+    "started": "2026-12-21T10:51:20.641538176Z",
+    "restart_count": 0,
+    "running": true,
+    "release_commit": "5c3866250fd423e937008b2cf6e7dab33c21480d"
+  },
+  "deployed_hashes": {
+    "v2-message-collector": {
+      "src/doxagent/message_bus_v2/technology_sources.py": "1f40ea0d0f221035833717dd5d5a356589ed1e83ae5f3e28aff3f24fd7ecaac4",
+      "src/doxagent/message_bus_v2/rss_http_race.py": "d9e550d7b69853a969bd2a239064b8ebcb34c85179b2ba1304fa0d8acacff5ae",
+      "src/doxagent/message_bus_v2/barrons_listing.py": "4f7eea3141158ff16d8ca0fedd95bc4cd0fa37708cda2c0ec56bfea98e654261"
+    }
+  },
+  "policies": [
+    {
+      "policy_after": "rss_only",
+      "policy_before": "rss_only",
+      "source_id": "power_magazine_energy",
+      "version_before": 5
+    },
+    {
+      "policy_after": "http_only",
+      "policy_before": "http_only",
+      "source_id": "wccftech_hardware",
+      "version_before": 5
+    },
+    {
+      "policy_after": "http_only",
+      "policy_before": "http_only",
+      "source_id": "quantum_insider",
+      "version_before": 5
+    },
+    {
+      "policy_after": "http_primary",
+      "policy_before": "http_primary",
+      "source_id": "register_software_cloud_security",
+      "version_before": 4
+    }
+  ],
+  "ir_digest": "b15e90e84c806fefad592f1f6b1b414b7aac5fc6d64f213d0dbf6b6ee5984377",
+  "ir_unchanged": true,
+  "regressions_passed": 102,
+  "acceptance_start": "2026-12-21T10:53:40.598862+00:00",
+  "acceptance_end": "2026-12-21T10:58:02.118098+00:00",
+  "final_successful_units": {
+    "barrons_ticker_news": 28,
+    "corporate_ir_press_releases": 47,
+    "investorshub_ticker_news": 26,
+    "power_magazine_energy": 8,
+    "quantum_insider": 4,
+    "quantum_zeitgeist": 5,
+    "register_software_cloud_security": 3,
+    "wccftech_hardware": 3
+  },
+  "main_original_changes_preserved": true,
+  "forecast_gb_per_day": [
+    8,
+    10
+  ],
+  "ih_optimization_saving": 0
+}

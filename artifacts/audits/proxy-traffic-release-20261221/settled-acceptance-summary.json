@@ -1,0 +1,125 @@
+{
+  "start": "2026-12-21T10:53:40.598862+00:00",
+  "end": "2026-12-21T10:58:02.118098+00:00",
+  "seconds": 261.519236,
+  "sources": {
+    "barrons_ticker_news": {
+      "active_units": 28,
+      "latest_statuses": {
+        "succeeded": 28
+      },
+      "counter_delta": {
+        "requests": -147,
+        "refreshes": -47,
+        "failures": 35,
+        "deferred": 0
+      },
+      "disabled_lanes": {}
+    },
+    "corporate_ir_press_releases": {
+      "active_units": 47,
+      "latest_statuses": {
+        "succeeded": 47
+      },
+      "counter_delta": {
+        "requests": 2396,
+        "refreshes": 2306,
+        "failures": -58,
+        "deferred": 0
+      },
+      "disabled_lanes": {}
+    },
+    "investorshub_ticker_news": {
+      "active_units": 26,
+      "latest_statuses": {
+        "succeeded": 26
+      },
+      "counter_delta": {
+        "requests": 130,
+        "refreshes": 92,
+        "failures": 26,
+        "deferred": 0
+      },
+      "disabled_lanes": {}
+    },
+    "power_magazine_energy": {
+      "active_units": 8,
+      "latest_statuses": {
+        "succeeded": 8
+      },
+      "counter_delta": {
+        "requests": 108,
+        "refreshes": 108,
+        "failures": 0,
+        "deferred": 2
+      },
+      "disabled_lanes": {
+        "http": 8
+      }
+    },
+    "quantum_insider": {
+      "active_units": 4,
+      "latest_statuses": {
+        "succeeded": 4
+      },
+      "counter_delta": {
+        "requests": -301,
+        "refreshes": -122,
+        "failures": 0,
+        "deferred": 3
+      },
+      "disabled_lanes": {
+        "rss": 4
+      }
+    },
+    "quantum_zeitgeist": {
+      "active_units": 5,
+      "latest_statuses": {
+        "succeeded": 5
+      },
+      "counter_delta": {
+        "requests": 24,
+        "refreshes": 23,
+        "failures": 0,
+        "deferred": 0
+      },
+      "disabled_lanes": {}
+    },
+    "register_software_cloud_security": {
+      "active_units": 3,
+      "latest_statuses": {
+        "succeeded": 3
+      },
+      "counter_delta": {
+        "requests": 45,
+        "refreshes": 40,
+        "failures": 1,
+        "deferred": 2
+      },
+      "disabled_lanes": {
+        "rss": 3
+      }
+    },
+    "wccftech_hardware": {
+      "active_units": 3,
+      "latest_statuses": {
+        "succeeded": 3
+      },
+      "counter_delta": {
+        "requests": 40,
+        "refreshes": 40,
+        "failures": 0,
+        "deferred": 1
+      },
+      "disabled_lanes": {
+        "rss": 3
+      }
+    }
+  },
+  "barrons_latest_success_channel_statuses": {
+    "200": 67,
+    "304": 17
+  },
+  "counter_deltas_valid_for_rates": false,
+  "counter_delta_note": "Historical aggregate counters are not monotonic across cleanup/plan changes; exclude all these deltas from traffic/failure-rate claims."
+}

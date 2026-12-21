@@ -1,0 +1,37 @@
+{
+  "basis": "encoded HTTP response body; decimal GB; samples from prior targeted tests",
+  "qz_round_identity_bytes": 1429994,
+  "qz_round_gzip_bytes": 218131,
+  "power_html_bytes": [
+    148349,
+    147505,
+    148555,
+    146809,
+    146980,
+    146477,
+    146830,
+    148293
+  ],
+  "wcc_rss_bytes": [
+    14167,
+    13475,
+    13750
+  ],
+  "qi_successful_rss_bytes": [
+    26710,
+    22639,
+    23590
+  ],
+  "register_round_rss_bytes": 249051,
+  "register_old_json30_bytes": 13151,
+  "register_new_json50_modified_bytes": 22156,
+  "estimated_combined_gb_per_day": [
+    8,
+    10
+  ],
+  "estimated_combined_gb_per_30_days": [
+    240,
+    300
+  ],
+  "not_a_billing_guarantee": true
+}
