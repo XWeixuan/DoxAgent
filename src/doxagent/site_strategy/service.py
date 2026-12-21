@@ -703,6 +703,35 @@ class ProfileUseCoordinator:
                 self._profile_condition(profile_id).notify_all()
 
 
+async def _native_renderer_responsive(native):
+    """After a failed CDP attach, distinguish a live browser from a frozen page.
+
+    No navigation, publisher request or new page. Called off the request path,
+    only after governance has excluded retained human/recovery scenes.
+    """
+    from .runtime import _RawBrowserCDP
+    channel = _RawBrowserCDP(native['cdp_websocket_url'])
+    try:
+        async with asyncio.timeout(3):
+            await channel.start(manage_popups=False)
+            targets = (await channel.send('Target.getTargets'))['targetInfos']
+            page = next((t for t in targets if t.get('type') == 'page'
+                         and t.get('url', '').startswith(('https://', 'http://'))), None)
+            if page is None:
+                return True  # Missing pages alone do not prove a native failure.
+            session = await channel.send('Target.attachToTarget',
+                {'targetId': page['targetId'], 'flatten': True})
+            await channel.send('Runtime.evaluate', {'expression': '1', 'returnByValue': True},
+                               session_id=session['sessionId'])
+            return True
+    except TimeoutError:
+        return False
+    except Exception:
+        return True  # A disappearing target/transport is not a frozen renderer proof.
+    finally:
+        await channel.detach_transport()
+
+
 class SiteStrategyService:
     def __init__(
         self,
@@ -2893,7 +2922,8 @@ class SiteStrategyService:
                     except RuntimeError:
                         pass
                 if category is FailureCategory.RUNTIME_UNAVAILABLE:
-                    if getattr(exc, "control_recovery_attempted", False) and reason in {
+                    if (getattr(exc, "control_recovery_attempted", False)
+                            or getattr(exc, "controller_recycled", False)) and reason in {
                         "browser_cdp_attach_failed",
                         "browser_driver_unavailable",
                         "identity_worker_disconnected",
@@ -2901,7 +2931,9 @@ class SiteStrategyService:
                         identity_id = combination.identity_id or profile.profile_id
                         identity = (await registry_io(self.repository.get_identity, identity_id))
                         if identity and identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
-                            self._schedule_native_drain(identity)
+                            self._schedule_native_drain(identity,
+                                probe_renderer=reason == 'browser_cdp_attach_failed'
+                                    and getattr(exc, 'controller_recycled', False))
             elapsed = int((time.monotonic() - started) * 1000)
             attempt_queue = sum(response.stage_timings.get(k,0) for k in ("global_wait_ms","worker_wait_ms","worker_command_wait_ms"))
             queued_ms += attempt_queue
@@ -2950,7 +2982,7 @@ class SiteStrategyService:
         assert last is not None
         return last
 
-    def _schedule_native_drain(self, identity):
+    def _schedule_native_drain(self, identity, *, probe_renderer=False):
         previous = self._native_drains.get(identity.identity_id)
         if previous and not previous.done():
             return
@@ -2958,6 +2990,7 @@ class SiteStrategyService:
         async def drain():
             reserved_revision = None
             try:
+                from .governance_repository import GovernanceRepository
                 # Independent native evidence, not a second failed driver command.
                 from .supervisor_client import ChromeSupervisorClient
                 client = ChromeSupervisorClient(self.runtime.supervisor_socket,
@@ -2965,7 +2998,17 @@ class SiteStrategyService:
                 async with asyncio.timeout(5):
                     native = await client._request('probe', {'identity_id': identity.identity_id})
                 if native.get('running') and native.get('cdp_ready'):
-                    return  # Replace/reattach the controller; keep native and warm pages.
+                    if not probe_renderer:
+                        return  # Healthy native needs only controller reattachment.
+                    store = GovernanceRepository(self.repository)
+                    profile = await registry_io(self.repository.get_profile, identity.profile_id)
+                    recovery = await registry_io(store.get_recovery, identity.identity_id)
+                    if (not profile or profile.maintenance_session_id
+                            or await registry_io(store.current_challenge, identity.identity_id)
+                            or (recovery and recovery.phase != 'RESOLVED')):
+                        return  # Never probe/drain a retained human or recovery scene.
+                    if await _native_renderer_responsive(native):
+                        return
                 if not native.get('running'):
                     return  # ensure owns actual missing-process recreation, not drain.
                 async with asyncio.timeout(5), self.profile_use._condition:
@@ -2974,6 +3017,12 @@ class SiteStrategyService:
                     profile = self.repository.get_profile(identity.profile_id)
                     if not profile or profile.maintenance_session_id:
                         return  # Native human scenes are never automatically drained.
+                    if probe_renderer:
+                        store = GovernanceRepository(self.repository)
+                        recovery = store.get_recovery(identity.identity_id)
+                        if (store.current_challenge(identity.identity_id)
+                                or (recovery and recovery.phase != 'RESOLVED')):
+                            return
                     reserved_revision = profile.operational_revision + 1
                     self.repository.save_profile(
                         profile.model_copy(
@@ -2989,6 +3038,7 @@ class SiteStrategyService:
                     stopped = await self.runtime.browser_runtimes.stop_identity(
                         identity,
                         reason="unhealthy_native_graceful_recovery",
+                        expected_instance_id=native.get('instance_id'),
                     )
                 self.repository.append_event(
                     AccessEvent(
