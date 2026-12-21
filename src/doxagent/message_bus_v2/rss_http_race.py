@@ -362,7 +362,9 @@ async def execute(context, runners, *, primary=None):
                     "shared:" + context.source.source_id,
                 ),
                 ticker=getattr(context, "ticker", "*"),
-                error_code=("HTTP_RSS_BOTH_FAILED" if len(runners) > 1 else
+                error_code=("HTTP_RSS_BOTH_FAILED" if len(runners) > 1 or
+                    context.source.source_id not in {
+                        "power_magazine_energy", "wccftech_hardware", "quantum_insider"} else
                     "HTTP_LISTING_FAILED" if "http" in runners else "RSS_LISTING_FAILED"),
                 error_message="; ".join(
                     name + ":" + str(o["error"]) for name, o in observations.items()

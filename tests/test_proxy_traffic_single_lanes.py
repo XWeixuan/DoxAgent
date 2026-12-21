@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from doxagent.message_bus_v2.rss_http_race import endpoint_units, poll
+from doxagent.message_bus_v2.rss_http_race import endpoint_units, execute, poll
 from tests.test_rss_http_race import context, response
 
 
@@ -72,3 +72,14 @@ async def test_failed_selected_lane_never_reintroduces_removed_network_branch(si
     result = await poll(SimpleNamespace(_one=http, delegate=SimpleNamespace(poll_shared=rss)), ctx, shared=True)
     assert calls == [lane] and len(result.failures) == 1
     assert result.failures[0].error_code == ('HTTP_LISTING_FAILED' if lane == 'http' else 'RSS_LISTING_FAILED')
+
+
+async def test_ir_single_lane_failure_keeps_original_error_contract():
+    ctx = context()
+    ctx.source = ctx.source.model_copy(update={'source_id': 'corporate_ir_press_releases'})
+
+    async def failed(cp):
+        raise TimeoutError('offline test')
+
+    result = await execute(ctx, {'http': failed})
+    assert result.failures[0].error_code == 'HTTP_RSS_BOTH_FAILED'
