@@ -207,6 +207,9 @@ async def test_acceptance_sample_is_bounded_and_records_real_commit(tmp_path, mo
         sample=worker._capture_samples[0]
         assert sample['capture_id'] and sample['begin_ms']>=0 and sample['commit_ms']>=0
         assert sample['prepared_at']<=sample['durable_return_at']
+        for _ in range(2):
+            await worker.acquire(*next(iter(worker.desired.values())))
+        assert len(worker._capture_samples)==1 and worker._capture_noop==2
         worker._capture_summary(force=True)
         assert 'collector_capture_summary' in caplog.text
         monkeypatch.delenv('DOXAGENT_SOURCE_ACCEPTANCE_UNTIL')

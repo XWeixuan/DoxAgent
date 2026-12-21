@@ -104,6 +104,8 @@ class Collector:
         self._storage = StorageLane(log_slow=False)
         self._capture_samples = []
         self._capture_logged = self._capture_dropped = 0
+        self._capture_noop = 0
+        self._capture_noop_max_ms = 0.0
         self._capture_summary_at = time.monotonic()
         self._owns_store = store is None
         self.store = store or AcquisitionStore(path_for(settings.message_bus_v2_sqlite_path), keep_wal=True)
@@ -153,13 +155,17 @@ class Collector:
         finally:
             sample.update(page_ms=(time.monotonic()-(_capture_started or queued))*1000,
                           durable_return_at=utc_now().isoformat())
-            if len(self._capture_samples) < 2048:
-                self._capture_samples.append(sample)
+            if sample.get('capture_id') or sample.get('error'):
+                if len(self._capture_samples) < 2048:
+                    self._capture_samples.append(sample)
+                else:
+                    self._capture_dropped += 1
+                if sample['page_ms'] >= 500 and self._capture_logged < 64:
+                    self._capture_logged += 1
+                    log.warning('collector_capture_slow %s', canonical_json(sample))
             else:
-                self._capture_dropped += 1
-            if sample['page_ms'] >= 500 and self._capture_logged < 64:
-                self._capture_logged += 1
-                log.warning('collector_capture_slow %s', canonical_json(sample))
+                self._capture_noop += 1
+                self._capture_noop_max_ms = max(self._capture_noop_max_ms, sample['page_ms'])
 
     def _capture_summary(self, *, force=False):
         if not self._capture_samples or (not force and acceptance_active()
@@ -183,7 +189,8 @@ class Collector:
                     result[key] = {'n':len(values), **{label:percentile(values,q)
                                      for label,q in [('p50',.5),('p95',.95),('p99',.99),('max',1)]}}
             sources[source] = result
-        log.warning('collector_capture_summary %s', canonical_json({'sources':sources,'dropped':self._capture_dropped}))
+        log.warning('collector_capture_summary %s', canonical_json({'sources':sources,'dropped':self._capture_dropped,
+                    'noop':self._capture_noop,'noop_max_ms':round(self._capture_noop_max_ms,3)}))
         self._capture_summary_at = time.monotonic()
         if not acceptance_active():
             self._capture_samples.clear()

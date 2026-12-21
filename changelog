@@ -4080,3 +4080,5 @@ Validation:62 focused cold-standby, maintenance and source-repair regressions pa
 2026-12-22 Fast Lane 来源白名单：仅追加 IBKR 个股新闻 ibkr_news，保留原8个来源和17个Ticker；同步部署示例，复用原Release Owner与现役Scheduler镜像，仅改变 DOXAGENT_FAST_LANE_SOURCE_IDS。既有REALTIME/LIGHTWEIGHT准入、双模型、25秒决策时限、真实交易权限及其他服务配置保持；不重放历史Case，不注入测试消息或订单。
 
 2026-12-22 Collector Capture交付修复：并行回调独立组包并保留轮询失败耐久交接，跳过无效UNKNOWN归一化排队；复用单Writer执行器及现有公平优先级，统一BroadTape/Synoptic/X入口，收拢取消和SDK回调生命周期；复用稳定连接、按需状态读取与Plan主键代次校验，保留schema3、输入去重、游标及ACK合同；验收仅启用有期限、有界的内存计时，不新增审计写入或业务并发。
+
+2026-12-22 Collector验收计时收敛：首次自然观察发现重复输入挤占样本额度，改为仅新Capture/错误保留有界明细，空操作只记数量和最大等待；不改变业务执行、数据库写入、容量或并发。
