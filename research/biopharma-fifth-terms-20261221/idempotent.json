@@ -1,0 +1,63 @@
+{
+  "at": "2026-12-21T10:21:32.260964+00:00",
+  "applied": true,
+  "live": {
+    "BHVN": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "e1d9ba8029e4e13b9e06f3b585f8f416eb05c9d01de3c227374911fa4b22d83d",
+      "effective_sha256": "cf0a1b5da79bf7c3e4ef8583c4621bf168120c6b4c82257d57d86958ad9f04c9",
+      "term_source_count": 17,
+      "switch_changes": [],
+      "state": "running",
+      "x_accounts": [
+        "biohaven"
+      ]
+    },
+    "TARA": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "9a6a571818b363f9534ebd384c800f70172b38885c4e5376532f7e993765c69e",
+      "effective_sha256": "6a352048bea18869295f1f3d9df999b38524b31b3a56b477a9e41a33f1d2c4d1",
+      "term_source_count": 16,
+      "switch_changes": [],
+      "state": "running",
+      "x_accounts": []
+    },
+    "TGTX": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "b5b341abe7dc38156144eedb6781f933ea851f6421d2ed38f128feb65092c33b",
+      "effective_sha256": "793c47745ac0e3d52de3fff06eaf2f1cb1ac7c093b96235b1587ec5a8cb4341b",
+      "term_source_count": 16,
+      "switch_changes": [],
+      "state": "running",
+      "x_accounts": [
+        "tgtherapeutics"
+      ]
+    },
+    "IGC": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "4b4b7c8667ad16eda9f34fe1623ec3868f84db8d00e9f267dcfecc106567398c",
+      "effective_sha256": "6bccd02f6fd8563446c83a64a046510bd20b48f91036255adcf13a054b1412e5",
+      "term_source_count": 16,
+      "switch_changes": [],
+      "state": "running",
+      "x_accounts": [
+        "igcir"
+      ]
+    },
+    "OCS": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "cd894879e413dd00212004e27cacadcdccbd8197ebdcb9c80d4857c507947e76",
+      "effective_sha256": "8b476c93b88b2f410be9f52412b5fe1b18c9ad58bb2b44f85e6d0ae16cb25422",
+      "term_source_count": 16,
+      "switch_changes": [],
+      "state": "running",
+      "x_accounts": []
+    }
+  },
+  "candidates": {}
+}

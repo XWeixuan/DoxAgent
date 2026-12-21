@@ -1,0 +1,13 @@
+{
+  "commit": "18acb12b7",
+  "tickers": [
+    "BHVN",
+    "TARA",
+    "TGTX",
+    "IGC",
+    "OCS"
+  ],
+  "image": "sha256:8b9ad24f5ca6b15454f5ed64d9b325659eab0d4d6c840205077f572875f745b6",
+  "before": "CGEM,GPCR,PRAX,RGNX,XENE,ABSI,IVA,KOD,ANNX,ORKA,MNOV,BIOA",
+  "after": "CGEM,GPCR,PRAX,RGNX,XENE,ABSI,IVA,KOD,ANNX,ORKA,MNOV,BIOA,BHVN,TARA,TGTX,IGC,OCS"
+}

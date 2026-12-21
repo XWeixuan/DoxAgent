@@ -1,0 +1,149 @@
+{
+  "at": "2026-12-21T10:20:14.151361+00:00",
+  "applied": true,
+  "live": {
+    "BHVN": {
+      "revision": 1,
+      "terms_changed": true,
+      "input_sha256": "e1d9ba8029e4e13b9e06f3b585f8f416eb05c9d01de3c227374911fa4b22d83d",
+      "effective_sha256": "cf0a1b5da79bf7c3e4ef8583c4621bf168120c6b4c82257d57d86958ad9f04c9",
+      "term_source_count": 17,
+      "switch_changes": [
+        "BHVN:access_newswire_massive",
+        "BHVN:bloomberg_massive",
+        "BHVN:businesswire_massive",
+        "BHVN:endpoints_biopharma",
+        "BHVN:fda_release",
+        "BHVN:fiercebiotech_biotech",
+        "BHVN:financial_times_massive",
+        "BHVN:globenewswire_massive",
+        "BHVN:google_news_search_rss",
+        "BHVN:ibkr_broadtape_press",
+        "BHVN:prnewswire_massive",
+        "BHVN:reuters_site_search",
+        "BHVN:sec_latest_filings",
+        "BHVN:stat_biotech_trials",
+        "BHVN:synoptic_prnewswire",
+        "BHVN:the_information_massive",
+        "BHVN:tmx_newsfile_massive"
+      ],
+      "state": "running",
+      "x_accounts": [
+        "biohaven"
+      ]
+    },
+    "TARA": {
+      "revision": 1,
+      "terms_changed": true,
+      "input_sha256": "9a6a571818b363f9534ebd384c800f70172b38885c4e5376532f7e993765c69e",
+      "effective_sha256": "6a352048bea18869295f1f3d9df999b38524b31b3a56b477a9e41a33f1d2c4d1",
+      "term_source_count": 16,
+      "switch_changes": [
+        "TARA:access_newswire_massive",
+        "TARA:bloomberg_massive",
+        "TARA:businesswire_massive",
+        "TARA:endpoints_biopharma",
+        "TARA:fda_release",
+        "TARA:fiercebiotech_biotech",
+        "TARA:financial_times_massive",
+        "TARA:globenewswire_massive",
+        "TARA:google_news_search_rss",
+        "TARA:ibkr_broadtape_press",
+        "TARA:prnewswire_massive",
+        "TARA:sec_latest_filings",
+        "TARA:stat_biotech_trials",
+        "TARA:synoptic_prnewswire",
+        "TARA:the_information_massive",
+        "TARA:tmx_newsfile_massive"
+      ],
+      "state": "running",
+      "x_accounts": []
+    },
+    "TGTX": {
+      "revision": 1,
+      "terms_changed": true,
+      "input_sha256": "b5b341abe7dc38156144eedb6781f933ea851f6421d2ed38f128feb65092c33b",
+      "effective_sha256": "793c47745ac0e3d52de3fff06eaf2f1cb1ac7c093b96235b1587ec5a8cb4341b",
+      "term_source_count": 16,
+      "switch_changes": [
+        "TGTX:access_newswire_massive",
+        "TGTX:bloomberg_massive",
+        "TGTX:businesswire_massive",
+        "TGTX:endpoints_biopharma",
+        "TGTX:fda_release",
+        "TGTX:fiercebiotech_biotech",
+        "TGTX:financial_times_massive",
+        "TGTX:globenewswire_massive",
+        "TGTX:google_news_search_rss",
+        "TGTX:ibkr_broadtape_press",
+        "TGTX:prnewswire_massive",
+        "TGTX:sec_latest_filings",
+        "TGTX:stat_biotech_trials",
+        "TGTX:synoptic_prnewswire",
+        "TGTX:the_information_massive",
+        "TGTX:tmx_newsfile_massive"
+      ],
+      "state": "running",
+      "x_accounts": [
+        "tgtherapeutics"
+      ]
+    },
+    "IGC": {
+      "revision": 1,
+      "terms_changed": true,
+      "input_sha256": "4b4b7c8667ad16eda9f34fe1623ec3868f84db8d00e9f267dcfecc106567398c",
+      "effective_sha256": "6bccd02f6fd8563446c83a64a046510bd20b48f91036255adcf13a054b1412e5",
+      "term_source_count": 16,
+      "switch_changes": [
+        "IGC:access_newswire_massive",
+        "IGC:bloomberg_massive",
+        "IGC:businesswire_massive",
+        "IGC:endpoints_biopharma",
+        "IGC:fda_release",
+        "IGC:fiercebiotech_biotech",
+        "IGC:financial_times_massive",
+        "IGC:globenewswire_massive",
+        "IGC:google_news_search_rss",
+        "IGC:ibkr_broadtape_press",
+        "IGC:prnewswire_massive",
+        "IGC:sec_latest_filings",
+        "IGC:stat_biotech_trials",
+        "IGC:synoptic_prnewswire",
+        "IGC:the_information_massive",
+        "IGC:tmx_newsfile_massive"
+      ],
+      "state": "running",
+      "x_accounts": [
+        "igcir"
+      ]
+    },
+    "OCS": {
+      "revision": 1,
+      "terms_changed": true,
+      "input_sha256": "cd894879e413dd00212004e27cacadcdccbd8197ebdcb9c80d4857c507947e76",
+      "effective_sha256": "8b476c93b88b2f410be9f52412b5fe1b18c9ad58bb2b44f85e6d0ae16cb25422",
+      "term_source_count": 16,
+      "switch_changes": [
+        "OCS:access_newswire_massive",
+        "OCS:bloomberg_massive",
+        "OCS:businesswire_massive",
+        "OCS:endpoints_biopharma",
+        "OCS:fda_release",
+        "OCS:fiercebiotech_biotech",
+        "OCS:financial_times_massive",
+        "OCS:globenewswire_massive",
+        "OCS:google_news_search_rss",
+        "OCS:ibkr_broadtape_press",
+        "OCS:prnewswire_massive",
+        "OCS:sec_latest_filings",
+        "OCS:stat_biotech_trials",
+        "OCS:synoptic_prnewswire",
+        "OCS:the_information_massive",
+        "OCS:tmx_newsfile_massive"
+      ],
+      "state": "running",
+      "x_accounts": []
+    }
+  },
+  "candidates": {}
+}
