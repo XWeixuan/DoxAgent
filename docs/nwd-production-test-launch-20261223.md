@@ -79,6 +79,8 @@ Bus 内存 **245.6→245.1 MiB**；Collector **945.7 MiB→1.062 GiB**，Schedul
 
 ## Git 与本地主工作树
 
-本地原有 2,233 项 eval 删除及 11 项修改未提交到本轮主干。修改文件、原始补丁、重叠未跟踪文件与文件清单已保存在 `C:\Users\WEIXUANXIE\Desktop\DoxAgent-local-backups\nwd-launch-20261223`，其余未跟踪文件留在原位。主干同步完成后按哈希、存在状态及 changelog 原始字节前缀核对。
+本地原有 2,233 项 eval 删除及 11 项修改未提交到本轮主干。修改文件、原始补丁、重叠未跟踪文件与文件清单已保存在 `C:\Users\WEIXUANXIE\Desktop\DoxAgent-local-backups\nwd-launch-20261223`，其余未跟踪文件留在原位。主干同步已完成，按哈希、存在状态及 changelog 原始字节前缀核对通过，index 无暂存项。同步前校验还识别到其他工作追加的 725 字节 changelog，补充备份后完整保留。
 
-代码已推送 `origin/main`，最终验收文档提交另同步主工作树；最终文档提交以本文件 Git 历史为准，文档提交不再触发服务重启。公开证据见 [发布与哈希](evidence/nwd-production-test-launch-20261223/deployment.json)、[首次启动问题](evidence/nwd-production-test-launch-20261223/startup-incident.json)、[发布前 Bus](evidence/nwd-production-test-launch-20261223/bus-before.json)、[发布后观察](evidence/nwd-production-test-launch-20261223/after.json)、[普通 W3](evidence/nwd-production-test-launch-20261223/runtime-after.json)、[锁与健康检查](evidence/nwd-production-test-launch-20261223/health-after.json)、[流式来源](evidence/nwd-production-test-launch-20261223/streams-after.json)。私有 Compose/环境清单仍只保存在生产 Release Owner 目录，不进入 Git。
+本地主工作树、开发分支和 `origin/main` 已同步；首次整合回执见 [main-sync.json](evidence/nwd-production-test-launch-20261223/main-sync.json)。最终文档提交以本文件 Git 历史为准，补回执不再触发服务重启。隔离探针容器和正文夹具已清理，无新增采样常驻进程或定时检查，NWD 保持启用，见 [清理记录](evidence/nwd-production-test-launch-20261223/cleanup.json)。
+
+公开证据见 [发布与哈希](evidence/nwd-production-test-launch-20261223/deployment.json)、[首次启动问题](evidence/nwd-production-test-launch-20261223/startup-incident.json)、[发布前 Bus](evidence/nwd-production-test-launch-20261223/bus-before.json)、[发布后观察](evidence/nwd-production-test-launch-20261223/after.json)、[普通 W3](evidence/nwd-production-test-launch-20261223/runtime-after.json)、[锁与健康检查](evidence/nwd-production-test-launch-20261223/health-after.json)、[流式来源](evidence/nwd-production-test-launch-20261223/streams-after.json)。私有 Compose/环境清单仍只保存在生产 Release Owner 目录，不进入 Git。
