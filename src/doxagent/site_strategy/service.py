@@ -2924,21 +2924,23 @@ class SiteStrategyService:
                         ))
                     except RuntimeError:
                         pass
-                if category is FailureCategory.RUNTIME_UNAVAILABLE:
+                renderer_timeout = (resolved.site_id in {'investing', 'yahoo_finance'}
+                    and request.mode is AccessMode.BROWSER and isinstance(exc, TimeoutError))
+                if category is FailureCategory.RUNTIME_UNAVAILABLE or renderer_timeout:
                     recycled_renderer = (resolved.site_id in {'investing', 'yahoo_finance'}
                         and reason == 'browser_cdp_attach_failed'
                         and getattr(exc, 'controller_recycled', False))
-                    if (getattr(exc, "control_recovery_attempted", False)
+                    if renderer_timeout or ((getattr(exc, "control_recovery_attempted", False)
                             or recycled_renderer) and reason in {
                         "browser_cdp_attach_failed",
                         "browser_driver_unavailable",
                         "identity_worker_disconnected",
-                    }:
+                    }):
                         identity_id = combination.identity_id or profile.profile_id
                         identity = (await registry_io(self.repository.get_identity, identity_id))
                         if identity and identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
                             self._schedule_native_drain(identity,
-                                probe_renderer=recycled_renderer)
+                                probe_renderer=recycled_renderer or renderer_timeout)
             elapsed = int((time.monotonic() - started) * 1000)
             attempt_queue = sum(response.stage_timings.get(k,0) for k in ("global_wait_ms","worker_wait_ms","worker_command_wait_ms"))
             queued_ms += attempt_queue

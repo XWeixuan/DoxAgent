@@ -116,3 +116,22 @@ async def test_automatic_cold_switch_rechecks_challenge_created_after_selection(
  result=await investing_standby._replace(service,scope)
  assert result['reason']=='profile_retained'and not order and live==set(ids[:2])
  assert scope_active_identity_ids(scope,repo.get_runtime('scope:'+scope.scope_id))==ids[:2]
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('site,probe',[('yahoo_finance',True),('investing',True),('reuters',False),('bloomberg',False)])
+async def test_parent_browser_deadline_still_reaches_independent_renderer_proof(setup,monkeypatch,site,probe):
+ from unittest.mock import Mock
+ from doxagent.site_strategy.schema import AccessCombination,AccessRequest
+ repo,service,store,scope=setup;identity=repo.get_identity(scope.primary_identity_id)
+ from doxagent.site_strategy.schema import BrowserRuntimeKind
+ repo.apply_identity(identity.model_copy(update={'runtime_kind':BrowserRuntimeKind.EXTERNAL_CHROME}),expected_revision=identity.revision,actor='test')
+ identity=repo.get_identity(identity.identity_id)
+ request=AccessRequest(operation_id='parent-deadline',url='https://www.investing.com/equities/intel-corp-news',purpose='CRAWLER',mode='BROWSER',execution_budget_ms=1)
+ resolved=service.resolve(request.url).model_copy(update={'site_id':site,'match_evidence':{}})
+ combination=AccessCombination(id=identity.identity_id,identity_id=identity.identity_id)
+ async def timeout(*args):await asyncio.sleep(.025);raise TimeoutError()
+ service.runtime=SimpleNamespace(execute=AsyncMock(side_effect=timeout));schedule=Mock();monkeypatch.setattr(service,'_schedule_native_drain',schedule)
+ await service._attempt(request,resolved,combination,repo.get_profile(identity.profile_id),repo.get_egress(identity.egress_id))
+ service.runtime.execute.assert_awaited_once()
+ if probe:schedule.assert_called_once_with(identity,probe_renderer=True)
+ else:schedule.assert_not_called()
