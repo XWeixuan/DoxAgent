@@ -17,6 +17,12 @@ def native_article(message: RawMessageInput) -> Candidate | None:
     payload = message.raw_payload
     provider = message.metadata.get("provider")
     complete_sdk_article = False
+    if provider == 'ibkr' and payload.get('wire_parts'):
+        from doxagent.message_bus_v2.wire_stories import assembled_content
+        body = assembled_content(payload)
+        if body is None or body != message.body:
+            return None
+        return Candidate(body, 'native_provider_assembly', True, message.title or '', 30, complete=True)
     if provider == "yahoo_finance" and isinstance(payload.get("captured_article_html"), str):
         from .quality import choose_candidate, inspect_html
 
@@ -27,6 +33,11 @@ def native_article(message: RawMessageInput) -> Candidate | None:
     if provider == "ibkr" and payload.get("articleType") == 0 and payload.get("articleId"):
         from doxagent.message_bus_v2.ibkr_identity import native_content, story_id
         content = native_content(payload)
+        if (re.search(r'\s+-(?:[2-9]|[1-9][0-9]+)-\s*$', content.title or '') or
+            message.metadata.get('wire_fragment', {}).get('part', 1) > 1 or
+            content.kind == 'article' and re.search(
+                r'\(MORE TO FOLLOW\)\s+Dow Jones Newswires', str(payload.get('articleText')))):
+            return None
         if content.body != message.body or not content.body or content.kind == 'empty':
             return None
         if content.kind == 'flash':

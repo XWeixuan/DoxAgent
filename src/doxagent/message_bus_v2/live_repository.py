@@ -155,6 +155,17 @@ class LiveRepository:
             db.execute("INSERT OR IGNORE INTO artifact_ref VALUES(?,?,?)", (owner, key, digest))
 
     def prepare_input(
+        self, source, targets, messages, *, observed_at, unit,
+        bootstrap=False, admission=None, recheck=False,
+    ):
+        from .wire_stories import SOURCES, WireStories
+        if source.source_id in SOURCES:
+            return WireStories(self).prepare(source, targets, messages, observed_at=observed_at,
+                unit=unit, bootstrap=bootstrap, admission=admission, recheck=recheck)
+        return self._prepare_input(source, targets, messages, observed_at=observed_at,
+            unit=unit, bootstrap=bootstrap, admission=admission, recheck=recheck)
+
+    def _prepare_input(
         self,
         source,
         targets,
@@ -423,6 +434,14 @@ class LiveRepository:
         return rows
 
     def accept(self, rows, *, capture_id=None):
+        from .wire_stories import WireBatch
+        if isinstance(rows, WireBatch):
+            with self.bus.atomic_intake() as db:
+                if capture_id and db.execute('SELECT 1 FROM collection_acceptances WHERE capture_id=?',
+                                              (capture_id,)).fetchone():
+                    return []
+                rows.commit(db)
+                return self.accept(list(rows), capture_id=capture_id)
         keys = []
         now = utc_now().isoformat()
         with self.bus.transaction() as db:
@@ -491,7 +510,7 @@ class LiveRepository:
                             "NOT_APPLICABLE"
                             if (rejected or baseline) and not item.get("recheck")
                             else "FETCH_DUE",
-                            now,
+                            item.get('body_due') or now,
                             item["title"],
                             item["observed"],
                             item["kind"],

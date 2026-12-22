@@ -524,7 +524,8 @@ class LiveDeliveryWorker:
                 return
         from .distribution_repository import _complete_body_required, _complete_body_verified
 
-        if _complete_body_required(source) and not _complete_body_verified(message):
+        wire = message.metadata.get('wire_material', {})
+        if (_complete_body_required(source) or wire and not wire.get('complete')) and not _complete_body_verified(message):
             await self._decision(decisions, row, "NO_PUBLIC_BODY")
             return
         from .google_news_rules import google_requires_relevance

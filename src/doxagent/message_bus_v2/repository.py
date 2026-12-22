@@ -404,6 +404,8 @@ class MessageBusV2Repository:
             LiveRepository.migrate(connection)
             from doxagent.v2_read.artifact_registry import migrate as migrate_artifacts
             migrate_artifacts(connection)
+            from .wire_stories import WireStories
+            WireStories.migrate(connection)
             from .monitoring_terms import migrate as migrate_terms
             migrate_terms(connection)
             connection.execute(
