@@ -225,7 +225,7 @@ def ir_rows(spec, raw):
                     False,
                     "",
                     "",
-                    {"guid": r["sys"]["id"], "provider_version": str(r["sys"]["revision"])},
+                    {"guid": r["sys"]["id"], "provider_version": str(r["sys"].get("revision", ""))},
                 )
             )
     else:

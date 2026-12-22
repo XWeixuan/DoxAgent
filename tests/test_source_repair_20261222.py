@@ -1,0 +1,95 @@
+import asyncio,json
+from unittest.mock import AsyncMock
+from types import SimpleNamespace
+import pytest
+from tests.test_browser_recovery import setup
+from doxagent.site_strategy import service as module
+from doxagent.site_strategy.supervisor_client import ChromeSupervisorClient
+from doxagent.site_strategy.service import ProfileUnavailableError
+
+@pytest.mark.asyncio
+async def test_frozen_native_drain_fences_new_browser_users_until_old_user_releases(setup,monkeypatch):
+ repo,service,store,scope=setup;identity=repo.get_identity(scope.primary_identity_id)
+ stop=AsyncMock(return_value=True);service.runtime=SimpleNamespace(supervisor_socket='/unused',controller_id='owner',browser_runtimes=SimpleNamespace(stop_identity=stop))
+ monkeypatch.setattr(ChromeSupervisorClient,'_request',AsyncMock(return_value={'running':True,'cdp_ready':True,'instance_id':'same-native'}))
+ monkeypatch.setattr(module,'_native_renderer_responsive',AsyncMock(return_value=False))
+ async with service.profile_use.business(identity.profile_id):
+  service._schedule_native_drain(identity,probe_renderer=True)
+  for _ in range(100):
+   if identity.profile_id in service.profile_use._exclusive:break
+   await asyncio.sleep(.01)
+  assert identity.profile_id in service.profile_use._exclusive
+  with pytest.raises(ProfileUnavailableError,match='profile_control_in_progress'):
+   async with service.profile_use.business(identity.profile_id):pytest.fail('new user entered drain')
+  stop.assert_not_awaited()
+ await asyncio.wait_for(service._native_drains[identity.identity_id],1)
+ stop.assert_awaited_once_with(identity,reason='unhealthy_native_graceful_recovery',expected_instance_id='same-native')
+ assert not service.profile_use._exclusive and not service.profile_use._active
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('url,expected',[('about:blank',False),('chrome://extensions/',True)])
+async def test_native_probe_checks_initial_blank_but_never_browser_ui(monkeypatch,url,expected):
+ from doxagent.site_strategy import runtime
+ calls=[]
+ class Raw:
+  def __init__(self,url):pass
+  async def start(self,**kw):assert kw=={'manage_popups':False}
+  async def send(self,method,params=None,**kw):
+   calls.append(method)
+   if method=='Target.getTargets':return {'targetInfos':[{'type':'page','targetId':'initial','url':url}]}
+   if method=='Target.attachToTarget':return {'sessionId':'s'}
+   if method=='Runtime.evaluate':raise TimeoutError()
+   return {}
+  async def detach_transport(self):pass
+ monkeypatch.setattr(runtime,'_RawBrowserCDP',Raw)
+ assert await module._native_renderer_responsive({'cdp_websocket_url':'ws://local'})is expected
+ assert ('Runtime.evaluate'in calls)==(url=='about:blank')
+
+def test_aurora_missing_revision_retains_official_article_identity_and_updates():
+ from doxagent.message_bus_v2.corporate_ir.catalog import initial_endpoints
+ from doxagent.message_bus_v2.corporate_ir.parsers import parse_listing,listing_fingerprint
+ spec=next(s for s in initial_endpoints()if s.endpoint_id=='aur.newsroom')
+ row={'sys':{'id':'same-id','contentType':{'sys':{'id':'newsPage'}}},'fields':{'title':{'en-US':'Aurora Announces New Trucking Program'},'slug':{'en-US':'new-program'},'publishedAt':{'en-US':'2026-12-22T10:00:00Z'}}}
+ first=parse_listing(spec,json.dumps({'hits':[row]}))[0][0]
+ assert first.raw_payload['guid']=='same-id' and first.raw_payload['provider_version']==''
+ row['fields']['title']['en-US']='Aurora Announces Updated Trucking Program';second=parse_listing(spec,json.dumps({'hits':[row]}))[0][0]
+ assert first.url==second.url and listing_fingerprint(first)!=listing_fingerprint(second)
+ row['sys']['revision']=4;assert parse_listing(spec,json.dumps({'hits':[row]}))[0][0].raw_payload['provider_version']=='4'
+
+def test_asts_custom_allows_exact_official_ir_host_and_still_rejects_other_hosts():
+ from doxagent.message_bus_v2.corporate_ir.catalog import initial_endpoints
+ from doxagent.message_bus_v2.corporate_ir.parsers import parse_listing,IrContractError
+ spec=next(s for s in initial_endpoints()if s.endpoint_id=='asts.custom')
+ row={'topic':'ASTS','permalink':'https://investors.ast-science.com/press-releases/company-update','headline':'AST SpaceMobile Announces Company Update','datetime':1797933600,'newsid':''}
+ assert len(parse_listing(spec,json.dumps([row]))[0])==1
+ row['permalink']='https://investors.ast-science.com.example.org/press-releases/company-update'
+ with pytest.raises(IrContractError):parse_listing(spec,json.dumps([row]))
+
+
+def test_ir_control_patch_is_idempotent_and_preserves_every_other_endpoint(tmp_path):
+ from tests.fixtures.message_bus_v2 import _bus
+ from scripts.ops.configure_ir_host_repair_20261222 import apply
+ from doxagent.message_bus_v2.schema import UpdateActor
+ repo,bus=_bus(tmp_path/'bus.db');source=bus.require_source('corporate_ir_press_releases')
+ entries=[dict(v)for v in source.default_parameters['endpoints']]
+ row=next(v for v in entries if v['endpoint_id']=='asts.custom');row['allowed_article_hosts']=[v for v in row['allowed_article_hosts']if v!='investors.ast-science.com']
+ params={**source.default_parameters,'endpoints':entries,'endpoint_intervals':{'asts.custom':7,'aur.newsroom':8}}
+ before=bus.update_source(source.source_id,{'default_parameters':params},actor=UpdateActor.USER)
+ try:
+  assert apply(bus)['changed'];after=bus.require_source(source.source_id)
+  assert after.default_parameters['endpoint_intervals']==params['endpoint_intervals']
+  assert [v for v in after.default_parameters['endpoints']if v['endpoint_id']!='asts.custom']==[v for v in entries if v['endpoint_id']!='asts.custom']
+  assert apply(bus)=={'changed':False,'version':after.version}
+ finally:repo.close()
+
+from tests.test_investing_cold_standby import pool
+@pytest.mark.asyncio
+async def test_manual_cold_slot_can_drain_a_browser_past_old_five_second_bound(pool):
+ from doxagent.site_strategy.maintenance import MaintenanceController
+ repo,service,_,scope,ids,live,order=pool
+ async with service.profile_use.business(ids[1],browser=True):
+  task=asyncio.create_task(MaintenanceController(service)._prepare_cold_maintenance(scope,ids[2]))
+  await asyncio.sleep(5.1)
+  assert not task.done() and not order
+ await asyncio.wait_for(task,1)
+ assert order==[('stop',ids[1]),('start',ids[2])]and len(live)==2

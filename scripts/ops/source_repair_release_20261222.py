@@ -1,0 +1,22 @@
+"""Reviewed source deltas on accepted role bytes; canonical Owner remains unchanged."""
+import hashlib,subprocess,tempfile,sys
+from pathlib import Path
+import dynamic_ownership_release as release
+OWNER=Path('/var/lib/doxagent/releases/storage_release.py')
+OWNER_SHA='dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb'
+BASE='c60b2bed1'
+FILES={'site':('v2-site-access',{'src/doxagent/site_strategy/service.py':'ac7de44bc0a7c8ccc0975d0ebafd16349cf1d878cfa953fb46588c98e4b20561','src/doxagent/site_strategy/investing_standby.py':'847866156f3320287ae7c3c1c0d2dfc77cb005086927c41b9f9fc819ef976597'}),'collector':('v2-message-collector',{'src/doxagent/message_bus_v2/mobility_datacenter_parsers.py':'8d7078fc7654dd5a4e7b2eea21bd71ef0cb9798f1d96ada65069ac5434ed403d'})}
+def transform(role,path,desired):
+ raw=subprocess.check_output(['docker','exec','doxagent-v2-'+role+'-1','cat','/app/'+path]);assert hashlib.sha256(raw).hexdigest()==expected[path],path
+ patch=subprocess.check_output(['sudo','-u','ubuntu','git','-C',str(release.REPO),'diff',BASE,COMMIT,'--',path]);assert patch
+ with tempfile.TemporaryDirectory(dir=release.ROOT,prefix='source-repair-20261222-')as folder:
+  crlf=b'\r\n'in raw and raw.count(b'\r\n')==raw.count(b'\n');p=Path(folder)/path;p.parent.mkdir(parents=True);p.write_bytes(raw.replace(b'\r\n',b'\n')if crlf else raw)
+  subprocess.run(['git','apply','--check','-'],input=patch,cwd=folder,check=True);subprocess.run(['git','apply','--whitespace=nowarn','-'],input=patch,cwd=folder,check=True)
+  result=p.read_bytes();return result.replace(b'\n',b'\r\n')if crlf else result
+if __name__=='__main__':
+ role=sys.argv.pop(1);name,expected=FILES[role];COMMIT=sys.argv[sys.argv.index('--commit')+1]
+ assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==OWNER_SHA
+ original=release.git;release.git=lambda c,p:OWNER.read_bytes()if p=='scripts/ops/storage_release.py'else original(c,p)
+ release.ROLES=[name];release.FILES_BY_ROLE={name:list(expected)};release.SOURCE_TRANSFORM=transform
+ release.COPY_ROOTS=('src/doxagent',);release.main()
+ assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==OWNER_SHA

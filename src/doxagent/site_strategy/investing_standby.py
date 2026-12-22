@@ -139,7 +139,7 @@ async def _replace(service, scope, *, maintenance_identity_id=None):
                 async with AsyncExitStack() as controls:
                     if maintenance_identity_id:
                         await controls.enter_async_context(service.profile_use.control(
-                            identity.profile_id, retired, deadline=time.monotonic() + 5))
+                            identity.profile_id, retired))
                     reserved = None
                     try:
                         async with service.profile_use._condition:

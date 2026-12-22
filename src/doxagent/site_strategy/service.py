@@ -718,6 +718,9 @@ async def _native_renderer_responsive(native):
             page = next((t for t in targets if t.get('type') == 'page'
                          and t.get('url', '').startswith(('https://', 'http://'))), None)
             if page is None:
+                page = next((t for t in targets if t.get('type') == 'page'
+                             and t.get('url') == 'about:blank'), None)
+            if page is None:
                 return True  # Missing pages alone do not prove a native failure.
             session = await channel.send('Target.attachToTarget',
                 {'targetId': page['targetId'], 'flatten': True})
@@ -2922,7 +2925,7 @@ class SiteStrategyService:
                     except RuntimeError:
                         pass
                 if category is FailureCategory.RUNTIME_UNAVAILABLE:
-                    recycled_renderer = (resolved.site_id == 'investing'
+                    recycled_renderer = (resolved.site_id in {'investing', 'yahoo_finance'}
                         and reason == 'browser_cdp_attach_failed'
                         and getattr(exc, 'controller_recycled', False))
                     if (getattr(exc, "control_recovery_attempted", False)
@@ -3014,9 +3017,9 @@ class SiteStrategyService:
                         return
                 if not native.get('running'):
                     return  # ensure owns actual missing-process recreation, not drain.
-                async with asyncio.timeout(5), condition:
-                    while self.profile_use._active.get(identity.profile_id, 0):
-                        await condition.wait()
+                # Fence new browser users before draining the old ones. Merely
+                # waiting for an empty profile starves under a continuous backlog.
+                async with self.profile_use.control(identity.profile_id, identity.identity_id):
                     profile = self.repository.get_profile(identity.profile_id)
                     if not profile or profile.maintenance_session_id:
                         return  # Native human scenes are never automatically drained.
@@ -3037,20 +3040,20 @@ class SiteStrategyService:
                             }
                         )
                     )
-                async with asyncio.timeout(30):
-                    stopped = await self.runtime.browser_runtimes.stop_identity(
-                        identity,
-                        reason="unhealthy_native_graceful_recovery",
-                        expected_instance_id=native.get('instance_id'),
+                    async with asyncio.timeout(30):
+                        stopped = await self.runtime.browser_runtimes.stop_identity(
+                            identity,
+                            reason="unhealthy_native_graceful_recovery",
+                            expected_instance_id=native.get('instance_id'),
+                        )
+                    self.repository.append_event(
+                        AccessEvent(
+                            operation_id=f"native-drain:{identity.identity_id}:{reserved_revision}",
+                            category="NATIVE_GRACEFUL_DRAIN",
+                            site_id=profile.site_id,
+                            payload={"identity_id": identity.identity_id, "stopped": stopped},
+                        )
                     )
-                self.repository.append_event(
-                    AccessEvent(
-                        operation_id=f"native-drain:{identity.identity_id}:{reserved_revision}",
-                        category="NATIVE_GRACEFUL_DRAIN",
-                        site_id=profile.site_id,
-                        payload={"identity_id": identity.identity_id, "stopped": stopped},
-                    )
-                )
             except Exception as exc:
                 logger.warning(
                     "native graceful recovery unconfirmed identity=%s error=%s",
