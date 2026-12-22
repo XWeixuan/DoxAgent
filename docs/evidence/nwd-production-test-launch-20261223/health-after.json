@@ -1,0 +1,69 @@
+{
+  "at": "2026-12-22T18:14:22.922667+00:00",
+  "logs": {
+    "v2-scheduler": {
+      "lines": 246,
+      "database_locked": 0,
+      "nwd_exceptions": 0,
+      "tracebacks": 0,
+      "transaction_over_1s": [
+        "2026-12-22T18:12:05.980700126Z 2026-12-22 18:12:05,980 WARNING doxagent.persistent_runtime_v2.journal runtime_transaction pid=7 operation=maintenance_recovery.health:177 write=False elapsed_ms=1487 wait_ms=0 sqlite_code=None hold_ms=1487 commit_ms=0 db=runtime.sqlite3 case_id=None effect_id=None",
+        "2026-12-22T18:12:48.695749486Z 2026-12-22 18:12:48,695 WARNING doxagent.persistent_runtime_v2.journal runtime_transaction pid=7 operation=case.global_input.read write=False elapsed_ms=1396 wait_ms=0 sqlite_code=None hold_ms=1396 commit_ms=0 db=runtime.sqlite3 case_id=case_bc7e4cd7f5dc40c084e7cc051bbc65b9 effect_id=effect_ba4513666ab6416e8b02e94433176653"
+      ]
+    },
+    "v2-delivery": {
+      "lines": 0,
+      "database_locked": 0,
+      "nwd_exceptions": 0,
+      "tracebacks": 0,
+      "transaction_over_1s": []
+    },
+    "v2-executor": {
+      "lines": 3,
+      "database_locked": 0,
+      "nwd_exceptions": 0,
+      "tracebacks": 0,
+      "transaction_over_1s": []
+    }
+  },
+  "http": {
+    "http://127.0.0.1:8000/healthz": 200,
+    "http://127.0.0.1:8000/api/doxagent/v2/strategies/nwd": 401,
+    "web/strategies/nwd": {
+      "exit": 0,
+      "bytes": 803,
+      "html": true
+    },
+    "web/healthz": {
+      "exit": 0,
+      "bytes": 3,
+      "html": false
+    }
+  },
+  "unsettled_attempts": 0,
+  "nwd_roots": [
+    [
+      "4836c03f4eef26903d8a52fe5317729fcb850b4254f52ce6520c181df8bc00c9",
+      "\"01a29ee6-1b2b-73e1-a9d8-26e7eaa4ace9\""
+    ]
+  ],
+  "nwd_indexes": [
+    [
+      "nwd_case_pending"
+    ],
+    [
+      "nwd_case_created"
+    ],
+    [
+      "nwd_case_ack"
+    ]
+  ],
+  "primary_key_plan": [
+    [
+      3,
+      0,
+      0,
+      "SEARCH runtime_values USING INDEX nwd_case_pending (namespace=? AND <expr>=?)"
+    ]
+  ]
+}

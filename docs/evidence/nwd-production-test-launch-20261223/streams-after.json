@@ -1,0 +1,17 @@
+{
+  "synoptic_prnewswire": {
+    "state": "CONNECTED",
+    "last_capture_at": "2026-12-22T18:12:38.792446+00:00",
+    "provider_keepalive_at": "2026-12-22T18:14:00.758944+00:00",
+    "subscription_ack_at": "2026-12-22T18:04:31.289843+00:00",
+    "error": "ConnectionClosedOK",
+    "active_bindings": 36,
+    "nwd_bound": true
+  },
+  "ibkr_broadtape_press": {
+    "state": "CONNECTED",
+    "last_capture_at": "2026-12-22T18:13:00.823821+00:00",
+    "active_bindings": 36,
+    "nwd_bound": true
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "initial_commit": "4d3100d2a961c363b6bbe42172eb7c8909c853d5",
+  "startup_fix_commit": "594f892834b985e518c955370f2064c3e18b8266",
+  "roles": {
+    "v2-message-collector": {
+      "image": "sha256:ec7ffee53b44dcbab914447621e12bfbad5f04960f8a4dbaa77dccbc4eacf325",
+      "state": "running",
+      "health": "healthy",
+      "restart_count": 0,
+      "files_checked": 1,
+      "hash_mismatches": [],
+      "environment_changed_keys": []
+    },
+    "v2-message-bus": {
+      "image": "sha256:bb853d13985413e2ecc720fedf7ad72fe69776b28821a36b54584990787793ba",
+      "state": "running",
+      "health": null,
+      "restart_count": 0,
+      "files_checked": 13,
+      "hash_mismatches": [],
+      "environment_changed_keys": []
+    },
+    "v2-delivery": {
+      "image": "sha256:9a3bcedf1c9fe3e2140bddd468c67999cf471eac11982804ece6c90c938daaa5",
+      "state": "running",
+      "health": null,
+      "restart_count": 0,
+      "files_checked": 2,
+      "hash_mismatches": [],
+      "environment_changed_keys": []
+    },
+    "v2-api": {
+      "image": "sha256:f011f3097df1c715094ae31063f178739158540396d1315f02e73dd7ab37d672",
+      "state": "running",
+      "health": "healthy",
+      "restart_count": 0,
+      "files_checked": 14,
+      "hash_mismatches": [],
+      "environment_changed_keys": [
+        "DOXAGENT_NWD_INSTALLED"
+      ]
+    },
+    "v2-web": {
+      "image": "sha256:280e5c82e4de63388d0808f742e20e088946871670bf3ccd4c3441fd17faebbb",
+      "state": "running",
+      "health": "healthy",
+      "restart_count": 0,
+      "files_checked": 44,
+      "hash_mismatches": [],
+      "environment_changed_keys": []
+    },
+    "codex-worker": {
+      "image": "sha256:13065dc18b0d7d7483d810b602f670341d2f2e917c76d15556ec1a1869365b10",
+      "state": "running",
+      "health": "healthy",
+      "restart_count": 0,
+      "files_checked": 2,
+      "hash_mismatches": [],
+      "environment_changed_keys": []
+    },
+    "v2-scheduler": {
+      "image": "sha256:79e8f29e51c73a6968120a201ad29cd3d510d36be73841911696c4650fe2ff21",
+      "state": "running",
+      "health": null,
+      "restart_count": 0,
+      "files_checked": 15,
+      "hash_mismatches": [],
+      "environment_changed_keys": [
+        "DOXAGENT_NWD_INSTALLED"
+      ]
+    }
+  },
+  "unrelated_compose_unchanged": true,
+  "owner_sha256": "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb"
+}

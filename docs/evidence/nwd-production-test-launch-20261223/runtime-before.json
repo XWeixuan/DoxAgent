@@ -1,0 +1,35 @@
+{
+  "since": "2026-12-22T17:22:10.907931+00:00",
+  "until": "2026-12-22T17:42:10.907931+00:00",
+  "limit": 1000,
+  "sampled_rows": 1000,
+  "modes": {
+    "normal": {
+      "cases": 12,
+      "phases": {
+        "post_decision_operations": {
+          "n": 12,
+          "status": {
+            "COMMITTED": 12
+          },
+          "completed": 12,
+          "p50": 61.494068,
+          "p95": 74.047062
+        },
+        "trade_decision": {
+          "n": 12,
+          "status": {
+            "COMMITTED": 12
+          },
+          "completed": 12,
+          "p50": 9.241182,
+          "p95": 15.584142
+        }
+      }
+    },
+    "fast": {
+      "cases": 0,
+      "phases": {}
+    }
+  }
+}

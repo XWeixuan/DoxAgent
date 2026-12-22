@@ -1,0 +1,26 @@
+{
+  "kind": "NWD_INITIAL_SCHEMA_SCAN",
+  "runtime_main_file_bytes": 40123940864,
+  "ended_at": "2026-12-22T17:56:07.400+00:00",
+  "write_transaction_ms": 162036,
+  "writer_hold_ms": 162016,
+  "writer_wait_ms": 8,
+  "impact": [
+    "activation timed out",
+    "Delivery heartbeat deferred",
+    "Executor exit tick and maintenance deferred"
+  ],
+  "source_log": "runtime_transaction operation=repository.__init__:21 write=True elapsed_ms=162036 wait_ms=8 hold_ms=162016 commit_ms=11",
+  "fix_commit": "594f892834b985e518c955370f2064c3e18b8266",
+  "final_scheduler_started_at": "2026-12-22T18:03:56.175942478Z",
+  "fix": "No strategy DDL at startup; namespace primary-key range queries; no online DROP or rebuild",
+  "nwd_enabled_at": "2026-12-22T17:56:47+00:00",
+  "enabled_config": {
+    "enabled": true,
+    "test_mode": true,
+    "service_tier": "default",
+    "revision": 1,
+    "epoch": 1,
+    "freshness_seconds": 90
+  }
+}

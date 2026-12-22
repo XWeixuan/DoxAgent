@@ -18,8 +18,10 @@ def overlay(original):
     change(
         "        for value in messages:\n",
         "        original_targets = targets\n"
-        "        nwd_binding = next((self.bus.get_binding(t[0]) for t in targets if t[1] == 'NWD'), None)\n"
-        "        nwd_seconds = 90 if nwd_binding and nwd_binding.source_parameters.get('nwd_test_mode', False) else 60\n"
+        "        nwd_binding = next((self.bus.get_binding(t[0]) for t in targets "
+        "if t[1] == 'NWD'), None)\n"
+        "        nwd_seconds = 90 if nwd_binding and "
+        "nwd_binding.source_parameters.get('nwd_test_mode', False) else 60\n"
         "        for value in messages:\n",
     )
     marker = (

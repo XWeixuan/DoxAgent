@@ -1,0 +1,96 @@
+{
+  "false": {
+    "mode": "enabled",
+    "diagnostic": {
+      "raw_messages": 8,
+      "standard_messages": 8,
+      "stream_items": 8,
+      "buffer_entries": 0,
+      "dispatch": [],
+      "negative": [],
+      "raw": [
+        false
+      ]
+    },
+    "articles": 8,
+    "extractor_calls": 8,
+    "normal_publications": 8,
+    "nwd_publications": 0,
+    "cpu_seconds": 0.481,
+    "peak_rss_kib": 82344,
+    "first_ms": 189.705,
+    "normal_p50_ms": 54.458,
+    "normal_p95_ms": 67.389,
+    "p50_ms": 55.34,
+    "p95_ms": 68.144,
+    "storage": {
+      "read_queue_s": 0.0007434495491907,
+      "thread_cpu_s": 0.302868093,
+      "read_cpu_s": 0.027406388999999993,
+      "read_work_s": 0.07497973984573036,
+      "read_calls": 28,
+      "writer_queue_s": 0.0013749251374974847,
+      "writer_cpu_s": 0.024018097000000002,
+      "writer_attempts": 35,
+      "writer_work_s": 0.03575484221801162,
+      "begin_wait_ms": 1.1590000000000003,
+      "transaction_ms": 14.636000000000001,
+      "commit_ms": 2.9650000000000007,
+      "prepare_queue_s": 0.0006683692336082458,
+      "prepare_cpu_s": 0.24928519899999999,
+      "prepare_work_s": 0.3228764820378274,
+      "prepare_calls": 50,
+      "cpu_queue_s": 1.7423066310584545e-05,
+      "match_cpu_s": 0.002158408,
+      "match_work_s": 0.005826151929795742,
+      "match_calls": 8
+    }
+  },
+  "true": {
+    "mode": "enabled",
+    "diagnostic": {
+      "raw_messages": 16,
+      "standard_messages": 16,
+      "stream_items": 16,
+      "buffer_entries": 0,
+      "dispatch": [],
+      "negative": [],
+      "raw": [
+        false
+      ]
+    },
+    "articles": 8,
+    "extractor_calls": 8,
+    "normal_publications": 8,
+    "nwd_publications": 8,
+    "cpu_seconds": 0.547,
+    "peak_rss_kib": 91188,
+    "first_ms": 213.348,
+    "normal_p50_ms": 44.11,
+    "normal_p95_ms": 63.381,
+    "p50_ms": 68.257,
+    "p95_ms": 84.171,
+    "storage": {
+      "read_queue_s": 0.0004041928332298994,
+      "thread_cpu_s": 0.38419421,
+      "read_cpu_s": 0.016434344000000004,
+      "read_work_s": 0.02314456505700946,
+      "read_calls": 28,
+      "writer_queue_s": 0.00130371970590204,
+      "writer_cpu_s": 0.028236115000000003,
+      "writer_attempts": 43,
+      "writer_work_s": 0.03741572448052466,
+      "begin_wait_ms": 1.1950000000000003,
+      "transaction_ms": 17.275,
+      "commit_ms": 5.115,
+      "prepare_queue_s": 0.0005347469123080373,
+      "prepare_cpu_s": 0.286873143,
+      "prepare_work_s": 0.4034356322372332,
+      "prepare_calls": 58,
+      "cpu_queue_s": 2.7308589778840542e-05,
+      "match_cpu_s": 0.052650607999999995,
+      "match_work_s": 0.10675972735043615,
+      "match_calls": 16
+    }
+  }
+}
