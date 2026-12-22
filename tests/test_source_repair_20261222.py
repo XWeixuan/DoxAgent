@@ -169,7 +169,9 @@ async def test_outer_access_deadline_corroborates_native_without_marking_site_he
  monkeypatch.setattr(service,'_resolve_request',lambda request:resolved)
  async def blocked(*a,**kw):await asyncio.sleep(1)
  monkeypatch.setattr(service,'_execute_uncached',blocked);schedule=Mock();monkeypatch.setattr(service,'_schedule_native_drain',schedule)
- result=await service._execute_deadlined(request)
+ async def entry(request):return await service._execute_deadlined(request)
+ monkeypatch.setattr(service,'_execute_entry',entry)
+ result=await service.execute(request)
  assert result.reason_code=='access_budget_exhausted' and not service._scope_inflight
  if probe:schedule.assert_called_once_with(identity,probe_renderer=True)
  else:schedule.assert_not_called()
@@ -182,3 +184,20 @@ async def test_recovery_without_an_original_page_does_not_pin_a_frozen_native(se
  stop=AsyncMock(return_value=True);service.runtime=SimpleNamespace(supervisor_socket='/unused',controller_id='owner',browser_runtimes=SimpleNamespace(stop_identity=stop))
  monkeypatch.setattr(ChromeSupervisorClient,'_request',AsyncMock(return_value={'running':True,'cdp_ready':True,'instance_id':'frozen'}));monkeypatch.setattr(module,'_native_renderer_responsive',AsyncMock(return_value=False))
  service._schedule_native_drain(identity,probe_renderer=True);await service._native_drains[identity.identity_id];stop.assert_awaited_once()
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('mode',['BROWSER','BROWSER_FETCH'])
+async def test_real_yahoo_scope_public_execute_deadline_reaches_both_external_identities(setup,monkeypatch,mode):
+ from unittest.mock import Mock
+ from doxagent.site_strategy.schema import AccessRequest,BrowserRuntimeKind
+ repo,service,store,_=setup;scope=store.get_scope('source:yahoo_finance_news');assert scope
+ for identity_id in [scope.primary_identity_id,scope.fallback_identity_id]:
+  identity=repo.get_identity(identity_id);repo.apply_identity(identity.model_copy(update={'runtime_kind':BrowserRuntimeKind.EXTERNAL_CHROME}),expected_revision=identity.revision,actor='test')
+ request=AccessRequest(operation_id='real-yahoo-deadline',origin_scope_id=scope.scope_id,url='https://finance.yahoo.com/quote/SNOW/latest-news/',purpose='CRAWLER',mode=mode,remaining_budget_ms=150)
+ async def blocked(*args):await asyncio.sleep(2)
+ service.runtime.execute=AsyncMock(side_effect=blocked);schedule=Mock();monkeypatch.setattr(service,'_schedule_native_drain',schedule)
+ result=await service.execute(request)
+ if service._inflight:await asyncio.wait_for(asyncio.gather(*list(service._inflight.values()),return_exceptions=True),1)
+ assert result.reason_code=='access_budget_exhausted'
+ assert {call.args[0].identity_id for call in schedule.call_args_list}=={scope.primary_identity_id,scope.fallback_identity_id}
+ assert all(call.kwargs=={'probe_renderer':True}for call in schedule.call_args_list)

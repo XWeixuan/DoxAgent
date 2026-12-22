@@ -1531,12 +1531,30 @@ class SiteStrategyService:
             return result.model_copy(update={"stage_timings":{**result.stage_timings,
                 "total_elapsed_ms":int((time.monotonic()-started)*1000)}})
         except TimeoutError:
+            await self._corroborate_browser_timeout(request)
             return AccessResult(request_id=request.request_id,operation_id=request.operation_id,
                 site_id="unknown",runtime_key="unknown",strategy_revision=0,
                 disposition=AccessDisposition.BUDGET_DEFERRED,failure_category=FailureCategory.BUDGET_DEFERRED,
                 reason_code="access_budget_exhausted",stage_timings={"total_elapsed_ms":int((time.monotonic()-started)*1000)})
         finally:
             ACCESS_DEADLINE.reset(token)
+
+    async def _corroborate_browser_timeout(self, request):
+        if request.mode is AccessMode.HTTP_PUBLIC:
+            return
+        try:
+            resolved = await registry_io(self._resolve_request, request)
+            if resolved.site_id not in {'investing', 'yahoo_finance'}:
+                return
+            for combination in resolved.access.combinations:
+                if not combination.enabled:
+                    continue
+                identity = await registry_io(self.repository.get_identity,
+                    combination.identity_id or combination.profile_id or '')
+                if identity and identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
+                    self._schedule_native_drain(identity, probe_renderer=True)
+        except Exception as exc:
+            logger.warning('browser timeout corroboration deferred error=%s', type(exc).__name__)
 
     async def _execute_http_public(self,request):
         """Public network work has no Chrome/profile/session admission gates."""
@@ -1911,16 +1929,6 @@ class SiteStrategyService:
         except TimeoutError:
             # Queue/storage/HTTP budget exhaustion is not browser capability
             # evidence. Real typed access failures own fallback activation.
-            # A parent deadline can cancel the attempt before it reports its
-            # attach error. Only independent native proof may authorize a drain.
-            if request.mode is not AccessMode.HTTP_PUBLIC and resolved.site_id in {'investing', 'yahoo_finance'}:
-                for combination in resolved.access.combinations:
-                    if not combination.enabled:
-                        continue
-                    identity = await registry_io(self.repository.get_identity,
-                        combination.identity_id or combination.profile_id or '')
-                    if identity and identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
-                        self._schedule_native_drain(identity, probe_renderer=True)
             return self._result(
                 request,
                 resolved,
