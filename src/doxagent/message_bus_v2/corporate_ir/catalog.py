@@ -149,7 +149,7 @@ def initial_endpoints():
     ])
     rows.append(("achr.press","ACHR","Archer IR press releases",ARCHER_API,"json","q4",["investors.archer.com"]))
     rows.append(("asts.press","ASTS","AST SpaceMobile IR press releases",ASTS_API,"json","astspacemobile",["investors.ast-science.com","feeds.issuerdirect.com","www.accessnewswire.com"]))
-    rows.append(("asts.custom","ASTS","AST SpaceMobile IR custom releases","https://feeds.issuerdirect.com/data/custom_pr_feed.json","json","astspacemobile",["feeds.issuerdirect.com","www.businesswire.com"]))
+    rows.append(("asts.custom","ASTS","AST SpaceMobile IR custom releases","https://feeds.issuerdirect.com/data/custom_pr_feed.json","json","astspacemobile",["feeds.issuerdirect.com","www.businesswire.com","investors.ast-science.com"]))
     from ..hims_sources import HIMS_Q4,HIMS_NEWS
     rows.extend([("hims.press","HIMS","Hims & Hers IR press releases",HIMS_Q4,"json","q4",["investors.hims.com"]),("hims.newsroom","HIMS","Hims & Hers Newsroom",HIMS_NEWS,"html","biopharma",["news.hims.com"])])
     specs = [

@@ -207,6 +207,10 @@ def ir_rows(spec, raw):
     out = []
     if spec.endpoint_id == "aur.newsroom":
         for r in json.loads(raw)["hits"]:
+            # Published CMS entries have revisions. Malformed search-index rows
+            # must not become issuer news or abort the other valid articles.
+            if r["sys"].get("revision") is None:
+                continue
             if r["sys"]["contentType"]["sys"]["id"] != "newsPage":
                 raise ValueError("aurora_newsroom_content_type_mismatch")
             f = r["fields"]
