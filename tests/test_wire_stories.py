@@ -16,6 +16,19 @@ TITLE = 'Press Release: Micron Technology Announces New Clinical Results'
 PREFIX = 'Press Release: Micron Technology Announces'
 
 
+@pytest.fixture(autouse=True)
+def fixed_provider_clock(monkeypatch):
+    # Publication time belongs to the provider. It must not advance as this
+    # test simulates delayed/duplicate channel deliveries across wall seconds.
+    from tests.test_ibkr_channel_dedup import sdk_message as create
+    stamp=utc_now().replace(microsecond=0)
+    def fixed(*args,**kwargs):
+        msg=create(*args,**kwargs)
+        return msg.model_copy(update={'published_at':stamp,'raw_payload':{
+            **msg.raw_payload,'time':stamp.strftime('%Y-%m-%d %H:%M:%S')}})
+    monkeypatch.setattr(__name__+'.sdk_message',fixed)
+
+
 def part(n, *, total=3, channel='DJ-N', core=None, body=None):
     msg = sdk_message(channel, core=core or str(1000+n),
         title=TITLE if n == 1 else PREFIX + f' -{n}-', body=body or (BODY + f' Part number {n}.'))
@@ -171,6 +184,12 @@ def test_same_alias_conflicting_content_without_revision_order_is_held(pipeline)
     a=part(2,body=BODY+' ICANS in 5 patients.')
     b=part(2,body=BODY+' ICANS in 6 patients.')
     assert not prepare(pipeline,[part(1),a,b,part(3)])
+
+
+def test_published_clock_skew_does_not_defeat_out_of_order_arrival(pipeline):
+    from datetime import timedelta
+    tail=part(2).model_copy(update={'published_at':part(1).published_at-timedelta(seconds=1)})
+    assert prepare(pipeline,[tail,part(1),part(3)])
 
 
 def test_fallback_uses_only_a_matching_original_release(pipeline):

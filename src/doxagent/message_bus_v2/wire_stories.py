@@ -276,12 +276,12 @@ class WireStories:
             if f['marker'] == 'MORE' and f['kind'] != 'flash':
                 for o in values:
                     p = o['fragment']
-                    if not p['is_part'] or not 0 <= p['stamp'] - f['stamp'] <= WINDOW:
+                    if not p['is_part'] or abs(p['stamp'] - f['stamp']) > WINDOW:
                         continue
                     candidates = [k for k, rr in roots.items() if
                         any(r['fragment']['marker'] == 'MORE' and r['fragment']['kind'] != 'flash'
                             and r['fragment']['title'].startswith(p['prefix'])
-                            and 0 <= p['stamp'] - r['fragment']['stamp'] <= WINDOW for r in rr)]
+                            and abs(p['stamp'] - r['fragment']['stamp']) <= WINDOW for r in rr)]
                     if candidates == [identity] and len(p['prefix']) >= 20:
                         members.setdefault(p['part'], []).append(o)
                 nums = sorted(members)
