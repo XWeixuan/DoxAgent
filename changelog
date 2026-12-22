@@ -4120,3 +4120,4 @@ Production acceptance 2026-12-22: final Collector040dcce503ad and Site b8c6d4fa2
 2026-12-23 NWD：新增独立 test_mode，测试时效 90 秒、正式时效 60 秒；Bus、W4N、W3/Worker 发送门槛统一并冻结 Case 配置，切换模式使旧 epoch 失效。独立界面支持切换，保留 Sol High 普通/Fast 可选。使用现有 Release Owner 按实际角色基底发布，生产启用与验收结果见 docs/nwd-production-test-launch-20261223.md。
 2026-12-23 发布工具：目录 COPY 只应用于该角色实际覆盖的目录，避免多角色 NWD 增量构建尝试复制不存在的目录；不改变应用运行逻辑或现有 Owner。
 2026-12-23 NWD 生产首次启动发现三个局部索引建表扫描 40 GB Runtime 并持锁 162 秒；移除启动 DDL，改用已有 (namespace,key) 主键范围查询，保留已存在索引，不在线 DROP/重建。补发 API/Scheduler，复核启用状态和共享链路恢复。
+`n2026-12-23 NWD 展示：新增六项累计 KPI 和复用 V2 DetailPanel 的按需 Case 侧栏；展示只读投影隔离内部运行记录与 Worker 回执，适配 Resource 契约及 Native 内容。保留手动刷新、无轮询/SSE/统计写入，NWD 客户端缓存有界并修复旧缓存不更新详情；累计统计不限最近50条，不扫描普通 Case 历史。详见 docs/nwd-ui-acceptance-20261223.md。
