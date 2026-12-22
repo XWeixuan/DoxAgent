@@ -13,6 +13,7 @@ from doxagent.nwd.factory import installed
 from doxagent.nwd.repository import NwdRepository
 
 from .errors import ApiFailure
+from .nwd_view import NwdView
 
 
 class Configure(BaseModel):
@@ -54,14 +55,11 @@ def install(app):
             raise ApiFailure("VALIDATION_FAILED", 422)
 
         def read():
-            r = repo()
             return {
                 "strategy_id": "NWD",
                 "mode": "INTENTS_ONLY",
                 "installed": installed(),
-                "config": r.config().model_dump(),
-                "effective": r.journal.get("nwd_control", "applied"),
-                "cases": r.list_cases(limit),
+                **NwdView(app.state.control.journal).status(limit),
             }
 
         return respond(request, await asyncio.to_thread(read))
@@ -87,7 +85,7 @@ def install(app):
 
     @app.get("/api/doxagent/v2/strategies/nwd/cases/{identity}")
     async def detail(identity: str, request: Request):
-        value = await asyncio.to_thread(repo().detail, identity)
+        value = await asyncio.to_thread(NwdView(app.state.control.journal).case, identity)
         if value is None:
             raise ApiFailure("RESOURCE_NOT_FOUND", 404)
         return respond(request, value)

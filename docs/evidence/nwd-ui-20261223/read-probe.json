@@ -1,0 +1,33 @@
+{
+  "old_status": {
+    "milliseconds": [
+      54.558,
+      2.875,
+      2.7
+    ],
+    "json_bytes": 102962,
+    "listed": 47
+  },
+  "new_status": {
+    "milliseconds": [
+      1.352,
+      1.133,
+      1.253
+    ],
+    "json_bytes": 21485,
+    "listed": 47
+  },
+  "metrics": {
+    "admitted": 47,
+    "w4n_pass": 2,
+    "w4n_drop": 45,
+    "intents": 0,
+    "active": 0,
+    "expired": 0,
+    "failed": 0
+  },
+  "schema_status_ok": true,
+  "detail_ms": 2.206,
+  "schema_detail_ok": true,
+  "mode": "production volume read-only, no network, no Worker/model requests"
+}

@@ -4135,3 +4135,8 @@ Production acceptance 2026-12-23: Collector a851 and Site 7c68 released through 
 2026-12-23 乱序边界验收：分发关联允许根篇与续篇发布时间在既有 120 秒检索范围内双向偏差，仍要求唯一根篇、连续篇号和终止证明；修正测试夹具将发布时间错误绑定到墙钟到达时刻的问题，保留原始发布时钟并新增负向时钟偏差回归。
 2026-12-23 正文修订边界：保留 A→B→A 的真实内容更正；仅当 SDK 证明新回包且非缓存、时序晚于当前版本时更新已见内容的代次，同内容重复轮询不增加写入，晚到缓存不回滚当前正文。六组真实完整正文通过隔离 Bus→Stream→Runtime 冻结入料，保持一次 Case。
 2026-12-23 并发入料收尾：分片快照 CAS 竞争在现有 CaptureBridge 并发界限内立即重新准备，避免误用来源故障的 2 秒退避；仅处理明确的快照代次变化，失败仍不 ACK，其他重试策略不变。新增 15 条跨频道分片并发回归，未加后台服务、统一等待窗口或新队列。
+
+2026-12-23 NWD 展示：新增六项累计 KPI 和复用 V2 DetailPanel 的按需 Case 侧栏；展示只读投影隔离内部运行记录与 Worker 回执，适配 Resource 契约及 Native 内容。保留手动刷新、无轮询/SSE/统计写入，NWD 客户端缓存有界并修复旧缓存不更新详情；累计统计不限最近50条，不扫描普通 Case 历史。详见 docs/nwd-ui-acceptance-20261223.md。
+2026-12-23 NWD UI 验收发布：API/Web 窄覆盖 healthy、45文件哈希一致，Scheduler/Worker/Bus 未重启，策略仍90秒测试模式。4项API/契约测试、5项浏览器测试通过；生产只读对照列表JSON约103KB降到21KB，新读取约1.1–1.4ms，无自动轮询/统计写入/模型调用。
+
+2026-12-23 Investing three-active activation: user authorizes third resident Chrome. Existing scope Owner atomically expands persisted actual membership 2→3, preserving swapped members, cooling deadlines, valid capability fingerprints and site budget; fourth identity stays cold. No new services, probes, retries or polling-frequency change. Regression covers persisted pair migration, proof continuity, stale revision and simulated three-member switching.

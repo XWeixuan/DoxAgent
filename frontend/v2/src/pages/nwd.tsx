@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
+import { MetricStrip } from "@/components/business-metrics";
+import { sourceNames, statusNames, nwdMetric } from "@/core/nwd";
+import { formatInstant } from "@/core/format";
+import NwdCaseDetails from "./nwd-case";
 import { useRuntime } from "@/core/runtime";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -24,61 +28,33 @@ import {
 } from "@/components/ui/select";
 import "./nwd.css";
 
-const sourceNames: Record<string, string> = {
-  businesswire_massive: "Business Wire",
-  prnewswire_massive: "PR Newswire",
-  globenewswire_massive: "GlobeNewswire",
-  access_newswire_massive: "ACCESS Newswire",
-  tmx_newsfile_massive: "TMX Newsfile",
-  synoptic_prnewswire: "Synoptic PR Newswire",
-  ibkr_broadtape_press: "IBKR BroadTape",
-};
-const statuses: Record<string, string> = {
-  W4N_PENDING: "W4N 待研判",
-  W4N_RUNNING: "W4N 研判中",
-  W3_PENDING: "W3 待研判",
-  W3_RUNNING: "W3 研判中",
-  INTENT_RECORDED: "意图已记录",
-  NO_TRADE: "不交易",
-  DROPPED: "已筛除",
-  FAILED: "失败",
-  EXPIRED: "已过期",
-  CANCELLED: "已取消",
-};
-const timeLabel = (value: string) =>
-  new Intl.DateTimeFormat("zh-CN", {
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  }).format(new Date(value));
-
 export default function Nwd() {
   const runtime = useRuntime(),
     cache = useQueryClient();
   const [selected, setSelected] = useState<string | null>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const open = (identity: string, button: HTMLButtonElement | null) => {
+    opener.current = button;
+    setSelected(identity);
+  };
+  const close = () => {
+    setSelected(null);
+    requestAnimationFrame(() => opener.current?.focus());
+  };
   const key = [runtime.scope, "nwd"];
   const status = useQuery({
     queryKey: key,
     queryFn: ({ signal }) =>
       runtime.api.request("NwdStatus", "/strategies/nwd", { signal }),
+    staleTime: 30_000,
+    gcTime: 60_000,
+    refetchOnMount: true,
   });
   const principal = useQuery({
     queryKey: [runtime.scope, "principal"],
     queryFn: ({ signal }) =>
       runtime.api.request("Principal", "/auth/me", { signal }),
-  });
-  const detail = useQuery({
-    queryKey: [...key, selected],
-    enabled: selected !== null,
-    queryFn: ({ signal }) =>
-      runtime.api.request(
-        "NwdCase",
-        `/strategies/nwd/cases/${encodeURIComponent(selected!)}`,
-        { signal },
-      ),
   });
   const write = useMutation({
     mutationFn: (values: {
@@ -90,7 +66,7 @@ export default function Nwd() {
         method: "POST",
         body: { revision: status.data!.data.config.revision, ...values },
       }),
-    onSuccess: () => cache.invalidateQueries({ queryKey: key }),
+    onSuccess: () => cache.invalidateQueries({ queryKey: key, exact: true }),
   });
   const data = status.data?.data,
     cfg = data?.config;
@@ -166,8 +142,23 @@ export default function Nwd() {
           )}
           <Button
             variant="outline"
-            disabled={status.isFetching}
-            onClick={() => void status.refetch()}
+            disabled={status.isFetching || refreshing}
+            onClick={async () => {
+              setRefreshing(true);
+              try {
+                await Promise.all([
+                  status.refetch(),
+                  selected &&
+                    cache.refetchQueries({
+                      queryKey: [runtime.scope, "nwd-case", selected],
+                      exact: true,
+                      type: "active",
+                    }),
+                ]);
+              } finally {
+                setRefreshing(false);
+              }
+            }}
           >
             <RefreshCw data-icon="inline-start" />
             刷新
@@ -182,6 +173,64 @@ export default function Nwd() {
       {data?.installed && cfg && data.effective?.revision !== cfg.revision && (
         <Notice>配置等待生效。</Notice>
       )}
+      {data && (
+        <section aria-label="NWD 累计指标">
+          <div className="nwd-section-heading">
+            <h2>累计指标</h2>
+            <span>截至 {formatInstant(status.data!.meta.as_of)}</span>
+          </div>
+          <MetricStrip
+            period="ALL"
+            items={[
+              {
+                label: "总准入 · W4N",
+                metric: nwdMetric("admitted", data.metrics.admitted),
+              },
+              {
+                label: "W4N PASS / DROP",
+                passRatioTitle:
+                  "W4N PASS ÷ (PASS + DROP)；不含尚未产生 W4N 判定的 Case。",
+                metric: nwdMetric("pass", data.metrics.w4n_pass),
+                secondary: nwdMetric("drop", data.metrics.w4n_drop),
+                passRatio: nwdMetric(
+                  "pass_ratio",
+                  data.metrics.w4n_pass + data.metrics.w4n_drop
+                    ? data.metrics.w4n_pass /
+                        (data.metrics.w4n_pass + data.metrics.w4n_drop)
+                    : null,
+                  true,
+                ),
+              },
+              {
+                label: "交易意图",
+                metric: nwdMetric("intents", data.metrics.intents),
+              },
+              {
+                label: "处理中",
+                metric: nwdMetric("active", data.metrics.active),
+              },
+              {
+                label: "过期",
+                metric: nwdMetric("expired", data.metrics.expired),
+              },
+              {
+                label: "失败",
+                metric: nwdMetric("failed", data.metrics.failed),
+              },
+            ]}
+          />
+        </section>
+      )}
+      <div className="nwd-section-heading">
+        <h2>最近 Case</h2>
+        <span>
+          {data
+            ? `最近 ${data.cases.length} 条`
+            : status.isPending
+              ? "读取中"
+              : "未加载"}
+        </span>
+      </div>
       <div className="nwd-results">
         <section className="nwd-cases" aria-label="NWD Cases">
           <Table>
@@ -200,30 +249,29 @@ export default function Nwd() {
                 <TableRow
                   key={c.case_id}
                   data-state={selected === c.case_id ? "selected" : undefined}
+                  onClick={(e) => {
+                    if (!(e.target as Element).closest("button,a"))
+                      open(c.case_id, e.currentTarget.querySelector("button"));
+                  }}
                 >
-                  <TableCell>
-                    <Button
-                      variant="link"
-                      onClick={() => setSelected(c.case_id)}
-                    >
-                      {timeLabel(c.created_at)}
-                    </Button>
-                  </TableCell>
+                  <TableCell>{formatInstant(c.created_at)}</TableCell>
                   <TableCell>
                     {sourceNames[c.source_id] ?? c.source_id}
                   </TableCell>
                   <TableCell>
-                    <span
-                      className="block max-w-60 truncate"
+                    <Button
+                      variant="link"
+                      className="nwd-case-link"
                       title={c.title ?? undefined}
+                      onClick={(e) => open(c.case_id, e.currentTarget)}
                     >
                       {c.title ?? "—"}
-                    </span>
+                    </Button>
                   </TableCell>
                   <TableCell>{c.target_ticker ?? "—"}</TableCell>
-                  <TableCell>{statuses[c.status] ?? c.status}</TableCell>
+                  <TableCell>{statusNames[c.status] ?? c.status}</TableCell>
                   <TableCell>
-                    {c.w3_result?.decision ?? c.w4n_result?.decision ?? "—"}
+                    {c.w3_decision ?? c.w4n_decision ?? "—"}
                   </TableCell>
                 </TableRow>
               ))}
@@ -237,46 +285,8 @@ export default function Nwd() {
             </Empty>
           )}
         </section>
-        {selected && (
-          <section className="nwd-detail" aria-label="Case 详情">
-            <Button variant="ghost" onClick={() => setSelected(null)}>
-              关闭详情
-            </Button>
-            {detail.error && <Notice danger>{detail.error.message}</Notice>}
-            {detail.data && (
-              <>
-                <h2>{detail.data.data.target_ticker ?? "候选筛选"}</h2>
-                <p>{detail.data.data.w4n_result?.reason}</p>
-                <p>{detail.data.data.w3_result?.reason}</p>
-                {detail.data.data.w3_result?.prior_expectation && (
-                  <p>
-                    原有认识：{detail.data.data.w3_result.prior_expectation}
-                  </p>
-                )}
-                {detail.data.data.w3_result?.expectation_delta && (
-                  <p>
-                    本次修订：{detail.data.data.w3_result.expectation_delta}
-                  </p>
-                )}
-                {detail.data.data.publication && (
-                  <p>
-                    公开时间（
-                    {detail.data.data.publication.precision === "minute"
-                      ? "分钟"
-                      : "秒"}
-                    精度）：{detail.data.data.publication.lower}
-                  </p>
-                )}
-                {detail.data.data.error && (
-                  <Notice danger>{detail.data.data.error}</Notice>
-                )}
-                <h3>{detail.data.data.message?.title}</h3>
-                <p className="nwd-body">{detail.data.data.message?.body}</p>
-              </>
-            )}
-          </section>
-        )}
       </div>
+      {selected && <NwdCaseDetails identity={selected} close={close} />}
     </main>
   );
 }

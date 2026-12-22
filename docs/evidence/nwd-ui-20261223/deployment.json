@@ -1,0 +1,74 @@
+{
+  "api_commit": "8391a357eb6affb241f8ba86f1f4260cace60f36",
+  "web_commit": "69abdd97bad1fd8b2fd5a1ad0dafb15e4c7be235",
+  "roles": {
+    "v2-api": {
+      "image": "sha256:9b5a30fcf29c9670c752154fbd4fd13affcd5847a67958bfe1bb6dfb2d44074a",
+      "health": "healthy",
+      "restart_count": 0,
+      "hash_checked": 2,
+      "hash_mismatches": []
+    },
+    "v2-web": {
+      "image": "sha256:caed79733d33071774d34b94794c923dc87359d81204ae54af593cc3a6014302",
+      "health": "healthy",
+      "restart_count": 0,
+      "hash_checked": 43,
+      "hash_mismatches": []
+    }
+  },
+  "unchanged_roles": {
+    "v2-scheduler": {
+      "image": "sha256:79e8f29e51c73a6968120a201ad29cd3d510d36be73841911696c4650fe2ff21",
+      "started_at": "2026-12-22T18:03:56.175942478Z"
+    },
+    "codex-worker": {
+      "image": "sha256:13065dc18b0d7d7483d810b602f670341d2f2e917c76d15556ec1a1869365b10",
+      "started_at": "2026-12-22T17:52:08.868328199Z"
+    },
+    "v2-message-bus": {
+      "image": "sha256:bb853d13985413e2ecc720fedf7ad72fe69776b28821a36b54584990787793ba",
+      "started_at": "2026-12-22T17:49:28.263720795Z"
+    }
+  },
+  "nwd_config": {
+    "active": {
+      "enabled": true,
+      "test_mode": true,
+      "service_tier": "default",
+      "revision": 1,
+      "epoch": 1
+    },
+    "applied": {
+      "enabled": true,
+      "test_mode": true,
+      "service_tier": "default",
+      "revision": 1,
+      "epoch": 1
+    }
+  },
+  "owner_sha256": "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb",
+  "stats": [
+    "doxagent-ibkr-stock-probe-20261223 98.73% 384.9MiB / 2GiB",
+    "doxagent-v2-v2-web-1 0.01% 11.8MiB / 512MiB",
+    "doxagent-v2-v2-api-1 0.32% 683.3MiB / 4GiB",
+    "doxagent-v2-v2-site-access-1 115.77% 4.466GiB / 10GiB",
+    "doxagent-v2-v2-message-collector-1 92.12% 977.6MiB / 4GiB",
+    "doxagent-v2-v2-scheduler-1 78.61% 1.176GiB / 8GiB",
+    "doxagent-v2-codex-worker-1 39.53% 1.373GiB / 20GiB",
+    "doxagent-v2-v2-delivery-1 0.04% 35.68MiB / 2GiB",
+    "doxagent-v2-v2-message-bus-1 3.60% 272.3MiB / 4GiB",
+    "doxagent-v2-v2-content-enrichment-1 1.17% 684.7MiB / 4GiB",
+    "doxagent-v2-v2-executor-1 4.25% 133.6MiB / 2GiB",
+    "doxagent-v2-v2-control-1 4.56% 69.63MiB / 2GiB",
+    "doxagent-v2-v2-projector-1 14.45% 106.9MiB / 4GiB",
+    "doxagent-v2-v2-initialization-1 1.00% 144.8MiB / 4GiB",
+    "doxagent-v2-v2-transport-maintenance-1 0.00% 59.91MiB / 2GiB",
+    "doxagent-v2-v2-chrome-supervisor-1 112.31% 7.735GiB / 12GiB",
+    "doxagent-v2-v2-o4-1 0.03% 22.51MiB / 4GiB",
+    "doxagent-v2-v2-maintenance-1 31.06% 49.97MiB / 2GiB",
+    "doxagent-v2-v2-cdecr-executor-1 1.21% 139.3MiB / 6GiB",
+    "doxagent-v2-v2-agent-mcp-tunnel-1 0.04% 87.25MiB / 384MiB",
+    "doxagent-egress-clash 3.34% 77.95MiB / 256MiB"
+  ]
+}

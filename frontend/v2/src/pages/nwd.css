@@ -1,9 +1,116 @@
-.nwd-page { display: flex; flex-direction: column; gap: 16px; }
-.nwd-toolbar { display: flex; align-items: center; gap: 12px; }
-.nwd-toolbar h1 { font-size: 24px; margin: 0; }
-.nwd-controls { display: flex; gap: 8px; margin-left: auto; }
-.nwd-controls [data-slot="select-trigger"] { width: 185px; }
-.nwd-results { display: flex; gap: 16px; align-items: flex-start; min-width: 0; }
-.nwd-cases { flex: 1; min-width: 0; max-height: calc(100vh - 220px); overflow: auto; }
-.nwd-detail { width: 40%; min-width: 300px; max-height: calc(100vh - 220px); overflow: auto; overflow-wrap: anywhere; }
-.nwd-body { white-space: pre-wrap; }
+.nwd-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.nwd-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nwd-toolbar h1 {
+  font-size: 24px;
+  margin: 0;
+}
+.nwd-controls {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.nwd-controls [data-slot="select-trigger"] {
+  width: 185px;
+}
+.nwd-results {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.nwd-cases {
+  flex: 1;
+  min-width: 0;
+  max-height: calc(100vh - 350px);
+  overflow: auto;
+}
+.nwd-page .business-metrics {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 8px 0 0;
+}
+.nwd-page .business-metrics article > span:first-child {
+  font-size: 14px;
+}
+.nwd-section-heading,
+.nwd-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nwd-section-heading {
+  justify-content: space-between;
+}
+.nwd-section-heading h2 {
+  font-size: 16px;
+  margin: 0;
+}
+.nwd-section-heading > span {
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.nwd-cases tbody tr {
+  cursor: pointer;
+}
+.nwd-cases .nwd-case-link {
+  max-width: min(440px, 34vw);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  padding-inline: 0;
+}
+.nwd-drawer {
+  overflow-wrap: anywhere;
+}
+.nwd-drawer dl.nwd-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
+  margin: 20px 0;
+  font-size: 14px;
+}
+.nwd-facts dt {
+  color: var(--muted-foreground);
+  margin-bottom: 4px;
+}
+.nwd-facts dd {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.nwd-stage {
+  padding-block: 16px;
+  border-top: 1px solid var(--border);
+}
+.nwd-stage > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.nwd-stage h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.nwd-stage h4 {
+  margin-block: 12px 4px;
+  font-size: 14px;
+}
+.nwd-stage p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.nwd-body {
+  white-space: pre-wrap;
+}

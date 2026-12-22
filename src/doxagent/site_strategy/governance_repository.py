@@ -260,6 +260,36 @@ class GovernanceRepository:
                 ).fetchone()
                 if owner and owner[0] != scope.scope_id:
                     raise ValueError(f"identity {member} already owned by {owner[0]}")
+            # Growing the existing Investing pool is a routing-only change.
+            # Keep its actual (possibly replaced) pair and all health evidence;
+            # scope and durable membership must change in this same transaction.
+            from .governance_models import investing_cold_pool, scope_active_identity_ids
+
+            if (investing_cold_pool(previous_scope) and investing_cold_pool(scope)
+                    and previous_scope.verification_plan.get('active_identity_count', 2)
+                    != scope.verification_plan.get('active_identity_count', 2)):
+                if scope.verification_plan.get('active_identity_count', 2) != 3:
+                    raise ValueError('drain the third Investing member before reducing the active pool')
+                route = self.repository.get_runtime('scope:' + scope.scope_id)
+                active = scope_active_identity_ids(previous_scope, route)
+                for member in scope_active_identity_ids(scope):
+                    if member not in active:
+                        active.append(member)
+                    if len(active) == 3:
+                        break
+                if len(active) != 3 or not set(active) <= set(members):
+                    raise ValueError('cannot preserve Investing active members in the expanded scope')
+                from .schema import CombinationRuntime
+
+                anchor = route.combinations.setdefault(scope.primary_identity_id, CombinationRuntime())
+                anchor.capabilities['POOL_ROUTING'] = {'active_identity_ids': active}
+                route.generation += 1
+                route.updated_at = utc_now()
+                connection.execute(
+                    'insert into site_runtime values(?,?,?,?) on conflict(runtime_key) do update set '
+                    'data_json=excluded.data_json,generation=excluded.generation,updated_at=excluded.updated_at',
+                    (route.runtime_key, route.model_dump_json(), route.generation, route.updated_at.isoformat()),
+                )
             stored = scope.model_copy(update={"revision": (current or 0) + 1})
             if independent_capacity:
                 def contract(spec):
@@ -268,6 +298,9 @@ class GovernanceRepository:
                         if k not in {'crawler_routing', 'body_routing', 'additional_active_identity_ids',
                                      'max_parallel_concurrency', 'min_parallel_interval_ms',
                                      '_routing_capability_revision'}}
+                    if set(scope_identity_ids(scope)) == set(scope_identity_ids(previous_scope)):
+                        value['verification_plan'].pop('active_identity_count', None)
+                        value['verification_plan'].pop('cold_standby_identity_ids', None)
                     return value
 
                 plan = dict(stored.verification_plan)
