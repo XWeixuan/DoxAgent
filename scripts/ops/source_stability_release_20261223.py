@@ -1,8 +1,8 @@
 import sys,hashlib,subprocess,tempfile
 from pathlib import Path
 import dynamic_ownership_release as release
-BASE='055f6d14c6ff88737d86babab5d378369553eb1c'
-EXPECTED={'site':{'src/doxagent/site_strategy/service.py':'64641bf138276aeff57ec31a6fb0ff0e6a1b08e9f51623308ea5fd4bc5dd5a12','src/doxagent/site_strategy/governance_models.py':'a6b5bda8c6b6137602b335fda807a3f68689c27ce93257cac6d2e9de2592732c'}}
+BASE='8d943d2c548a4c7caf68a524d4b9ad98489705a1'
+EXPECTED={'site':{'src/doxagent/site_strategy/governance_repository.py':'5711cf0628ce965c4b51c86d8fb1a4dc022e72f921c9b69088022ec0b832d34e'}}
 ROLE={'site':'v2-site-access'}
 OWNER=Path('/var/lib/doxagent/releases/storage_release.py');OWNER_SHA='dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb'
 def transform(role,path,desired):
