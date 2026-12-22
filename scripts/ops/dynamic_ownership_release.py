@@ -76,14 +76,16 @@ def main():
                     check=['docker','exec',container,'wget','-q','-T','3','--spider','http://127.0.0.1/index.html']
                 else:
                     role_files = FILES_BY_ROLE.get(role, FILES)
+                    copy_roots = [root for root in COPY_ROOTS
+                                  if any(path.startswith(root+'/') for path in role_files)]
                     for path in role_files:
                         raw=git(commit,path)
                         if SOURCE_TRANSFORM is not None:raw=SOURCE_TRANSFORM(role,path,raw)
                         target=context/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw)
                         hashes[path]=hashlib.sha256(raw).hexdigest()
-                        if not any(path.startswith(root+'/') for root in COPY_ROOTS):
+                        if not any(path.startswith(root+'/') for root in copy_roots):
                             recipe+=['COPY --chmod=0644 '+path+' /app/'+path]
-                    recipe+=['COPY '+root+'/ /app/'+root+'/' for root in COPY_ROOTS]
+                    recipe+=['COPY '+root+'/ /app/'+root+'/' for root in copy_roots]
                     compile_paths = sorted({str(Path('/app') / Path(path).parent) for path in role_files if path.endswith('.py')})
                     if compile_paths:
                         recipe+=['RUN umask 022 && python -m compileall -q --invalidation-mode checked-hash '+ ' '.join(shlex.quote(p) for p in compile_paths)]
