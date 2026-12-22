@@ -120,15 +120,16 @@ async def test_automatic_cold_switch_rechecks_challenge_created_after_selection(
  assert scope_active_identity_ids(scope,repo.get_runtime('scope:'+scope.scope_id))==ids[:2]
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize('mode',['BROWSER','BROWSER_FETCH'])
 @pytest.mark.parametrize('site,probe',[('yahoo_finance',True),('investing',True),('reuters',False),('bloomberg',False)])
-async def test_parent_browser_deadline_still_reaches_independent_renderer_proof(setup,monkeypatch,site,probe):
+async def test_parent_browser_deadline_still_reaches_independent_renderer_proof(setup,monkeypatch,site,probe,mode):
  from unittest.mock import Mock
  from doxagent.site_strategy.schema import AccessCombination,AccessRequest
  repo,service,store,scope=setup;identity=repo.get_identity(scope.primary_identity_id)
  from doxagent.site_strategy.schema import BrowserRuntimeKind
  repo.apply_identity(identity.model_copy(update={'runtime_kind':BrowserRuntimeKind.EXTERNAL_CHROME}),expected_revision=identity.revision,actor='test')
  identity=repo.get_identity(identity.identity_id)
- request=AccessRequest(operation_id='parent-deadline',url='https://www.investing.com/equities/intel-corp-news',purpose='CRAWLER',mode='BROWSER',execution_budget_ms=1)
+ request=AccessRequest(operation_id='parent-deadline',url='https://www.investing.com/equities/intel-corp-news',purpose='CRAWLER',mode=mode,execution_budget_ms=1)
  resolved=service.resolve(request.url).model_copy(update={'site_id':site,'match_evidence':{}})
  combination=AccessCombination(id=identity.identity_id,identity_id=identity.identity_id)
  async def timeout(*args):await asyncio.sleep(.025);raise TimeoutError()
@@ -156,13 +157,14 @@ async def test_evidenced_investorshub_attach_failure_uses_existing_native_proof(
  else:schedule.assert_not_called()
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize('mode',['BROWSER','BROWSER_FETCH'])
 @pytest.mark.parametrize('site,probe',[('yahoo_finance',True),('investing',True),('reuters',False),('bloomberg',False)])
-async def test_outer_access_deadline_corroborates_native_without_marking_site_health(setup,monkeypatch,site,probe):
+async def test_outer_access_deadline_corroborates_native_without_marking_site_health(setup,monkeypatch,site,probe,mode):
  from unittest.mock import Mock
  from doxagent.site_strategy.schema import AccessCombination,AccessRequest,BrowserRuntimeKind
  repo,service,store,scope=setup;identity=repo.get_identity(scope.primary_identity_id)
  repo.apply_identity(identity.model_copy(update={'runtime_kind':BrowserRuntimeKind.EXTERNAL_CHROME}),expected_revision=identity.revision,actor='test');identity=repo.get_identity(identity.identity_id)
- request=AccessRequest(operation_id='outer-deadline',url='https://www.investing.com/equities/intel-corp-news',purpose='CRAWLER',mode='BROWSER',remaining_budget_ms=20)
+ request=AccessRequest(operation_id='outer-deadline',url='https://www.investing.com/equities/intel-corp-news',purpose='CRAWLER',mode=mode,remaining_budget_ms=20)
  resolved=service.resolve(request.url).model_copy(update={'site_id':site});resolved=resolved.model_copy(update={'access':resolved.access.model_copy(update={'combinations':[AccessCombination(id=identity.identity_id,identity_id=identity.identity_id)]})})
  monkeypatch.setattr(service,'_resolve_request',lambda request:resolved)
  async def blocked(*a,**kw):await asyncio.sleep(1)

@@ -1913,7 +1913,7 @@ class SiteStrategyService:
             # evidence. Real typed access failures own fallback activation.
             # A parent deadline can cancel the attempt before it reports its
             # attach error. Only independent native proof may authorize a drain.
-            if request.mode is AccessMode.BROWSER and resolved.site_id in {'investing', 'yahoo_finance'}:
+            if request.mode is not AccessMode.HTTP_PUBLIC and resolved.site_id in {'investing', 'yahoo_finance'}:
                 for combination in resolved.access.combinations:
                     if not combination.enabled:
                         continue
@@ -2935,7 +2935,7 @@ class SiteStrategyService:
                     except RuntimeError:
                         pass
                 renderer_timeout = (resolved.site_id in {'investing', 'yahoo_finance'}
-                    and request.mode is AccessMode.BROWSER and isinstance(exc, TimeoutError))
+                    and request.mode is not AccessMode.HTTP_PUBLIC and isinstance(exc, TimeoutError))
                 if category is FailureCategory.RUNTIME_UNAVAILABLE or renderer_timeout:
                     recycled_renderer = (resolved.site_id in {'investing', 'yahoo_finance', 'investorshub'}
                         and reason == 'browser_cdp_attach_failed'
