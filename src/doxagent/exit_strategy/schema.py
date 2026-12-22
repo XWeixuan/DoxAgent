@@ -25,6 +25,7 @@ class ExitPolicy(BaseModel):
 
 
 EXIT_REASONS = {
+    "OPPOSITE_INTENT",
     "MANUAL_EARLY_EXIT",
     "VERIFIED_FAILED_EXIT_RESUME",
     "TRAILING_PROFIT",

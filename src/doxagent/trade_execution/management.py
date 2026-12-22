@@ -284,27 +284,10 @@ def apply(repo, pending, snapshot=None):
                 if request["action"] == "EARLY_EXIT"
                 else "VERIFIED_FAILED_EXIT_RESUME"
             )
-            from doxagent.exit_strategy.repository import ExitRepository
-
-            managed = db.execute(
-                "SELECT payload FROM ts_positions WHERE id=?", (identity,)
-            ).fetchone()
-            if managed:
-                managed_value = json.loads(managed[0])
-                allowed_legs = {leg["id"] for leg in group.get("legs", [])}
-                if (
-                    managed_value["account"] != group["account"]
-                    or not {leg["lot_id"] for leg in managed_value["legs"]} <= allowed_legs
-                ):
-                    raise ValueError("MANAGEMENT_POSITION_GROUP_MISMATCH")
-                ExitRepository(repo.journal)._request_in(
-                    db,
-                    identity,
-                    reason,
-                    now.isoformat(),
-                    evidence=dict(request_id=rid, actor=request["actor"]),
-                )
-            groups.request_exit(db, identity, now.isoformat(), reason)
+            groups.request_group_exit(
+                repo, db, group, now.isoformat(), reason,
+                evidence=dict(request_id=rid, actor=request["actor"]),
+            )
             # Existing exit-request idempotency may return early; make newly approved
             # remaining jobs due through the same group dependency calculation.
         groups.advance(repo, identity, db=db)

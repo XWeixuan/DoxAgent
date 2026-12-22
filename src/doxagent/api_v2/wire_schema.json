@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "source_sha256": "be3d401025f707cb8b0a3abbe1416671e6074b33f42f1c1a17a1aa5bf2483b78",
+  "source_sha256": "e42fcfe5474df98a20a96a91ebba5f22fd8825bc99ac2bd11c306bd6eb75329a",
   "$defs": {
     "Id": {
       "type": "string"
@@ -6176,24 +6176,19 @@
       ]
     },
     "ExecutionState": {
-      "anyOf": [
-        {
-          "const": "PENDING"
-        },
-        {
-          "const": "UNKNOWN"
-        },
-        {
-          "const": "EXECUTED"
-        },
-        {
-          "const": "NOT_EXECUTED"
-        }
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "UNKNOWN",
+        "EXECUTED",
+        "NOT_EXECUTED",
+        "EXIT_SIGNAL"
       ]
     },
     "CaseTradeState": {
       "anyOf": [
         {
+          "type": "string",
           "const": "NOT_APPLICABLE"
         },
         {
@@ -10181,6 +10176,59 @@
     "ExecutionSummary": {
       "type": "object",
       "properties": {
+        "intent_action": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "EXIT_EXISTING_GROUP",
+                "ENTRY_BLOCKED"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "target_execution_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "target_case_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "locked_until": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Instant"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "reason",
+            "target_execution_id",
+            "target_case_id",
+            "locked_until"
+          ],
+          "additionalProperties": false
+        },
         "exit_summary": {
           "type": "array",
           "items": {
@@ -10279,6 +10327,7 @@
             "PARTIAL_FILLED",
             "FAILED",
             "DIRECTION_DISABLED",
+            "SIGNAL_ONLY",
             null
           ]
         },

@@ -707,13 +707,20 @@ class Executor:
 
             with repo.transaction(write=False) as db:
                 active_config = active_in(db, job["ticker"])
+                from .opposite_exit import LOCKED, entry_lock
+
+                cycle_locked = entry_lock(db, execution)
             blocked = groups.entry_block_reason(
                 execution,
                 job,
                 self.journal.clock(),
                 active_config["configuration"] if active_config else None,
             )
-            if blocked == "BANNED_TRADE_DAY":
+            if cycle_locked:
+                blocked = LOCKED
+            if blocked == "BANNED_TRADE_DAY" or (
+                blocked == LOCKED and not job.get("entry_abandoned_at")
+            ):
                 job = repo.update_job(
                     job,
                     entry_abandoned_at=self.journal.clock().isoformat(),

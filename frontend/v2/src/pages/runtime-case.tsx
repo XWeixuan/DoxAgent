@@ -64,9 +64,12 @@ export default function CaseDetails({
             <span>交易研判 {d.summary.w3_model_seconds.toFixed(0)}s</span>
           )}
           <div className="case-results">
-            {d.summary.trade_disposition && closedDispositionNames[d.summary.trade_disposition] && (
-              <Badge variant="secondary" className="text-sm">{closedDispositionNames[d.summary.trade_disposition]}</Badge>
-            )}
+            {d.summary.trade_disposition &&
+              closedDispositionNames[d.summary.trade_disposition] && (
+                <Badge variant="secondary" className="text-sm">
+                  {closedDispositionNames[d.summary.trade_disposition]}
+                </Badge>
+              )}
             {(d.summary.first_round_tags ?? []).map((tag) => (
               <span className="domain-tag" key={tag}>
                 {
@@ -1102,15 +1105,34 @@ function Executions({
                       ? "投递失败，执行待核对"
                       : {
                           EXECUTED: "交易执行",
+                          EXIT_SIGNAL: "反向退出信号",
                           NOT_EXECUTED: "交易未执行",
                           PENDING: "等待执行",
                           UNKNOWN: "执行结果未知",
                         }[e.execution_state]}
                 </span>
-                <span>{e.entry_result ?? e.intake_status}</span>
+                <span>
+                  {e.intent_action
+                    ? e.intent_action.kind === "EXIT_EXISTING_GROUP"
+                      ? "已请求原交易组退出"
+                      : "新开仓已拦截"
+                    : (e.entry_result ?? e.intake_status)}
+                </span>
               </header>
               <ExitFailureStatus exits={e.exit_summary} />
               <dl>
+                {e.intent_action && (
+                  <>
+                    <dt>关联交易组</dt>
+                    <dd>{e.intent_action.target_execution_id ?? "—"}</dd>
+                    {e.intent_action.locked_until && (
+                      <>
+                        <dt>本周期开仓锁定至</dt>
+                        <dd>{formatInstant(e.intent_action.locked_until)}</dd>
+                      </>
+                    )}
+                  </>
+                )}
                 {e.execution_group && (
                   <>
                     <dt>交易组</dt>
@@ -1164,6 +1186,13 @@ function Executions({
                 <dt>首次成交</dt>
                 <dd>{valueText(e.first_fill_at, formatInstant)}</dd>
               </dl>
+              {e.intent_action?.target_case_id && (
+                <SignalTarget
+                  ticker={ticker}
+                  caseId={e.intent_action.target_case_id}
+                  view={view}
+                />
+              )}
               {e.exit_strategy && (
                 <ExitStrategyStatus value={e.exit_strategy} />
               )}
@@ -1171,6 +1200,15 @@ function Executions({
                 <p>
                   {(
                     {
+                      OPPOSITE_INTENT: "反向意图已用于原交易组退出，未开反向仓",
+                      OPPOSITE_EXIT_CYCLE_LOCKED:
+                        "反向退出后的本周期锁定仍有效，新开仓已拦截",
+                      FAILED_EXIT_REQUIRES_REVIEW:
+                        "原交易组退出失败，须人工核验后受控恢复",
+                      GROUP_EXIT_UNSUPPORTED:
+                        "原交易组归属结构不支持自动整组退出，需人工处理",
+                      OPPOSITE_EXIT_TARGET_AMBIGUOUS:
+                        "发现多个活跃交易组，需核实退出对象",
                       NO_VALID_INTEGER_COMBINATION:
                         "预算与整数股约束下无合格组合",
                       HEDGE_UNREPRESENTABLE_AFTER_PARTIAL:
@@ -1192,6 +1230,26 @@ function Executions({
         <LoadMore onClick={() => void q.fetchNextPage()}>更多执行</LoadMore>
       )}
     </section>
+  );
+}
+
+function SignalTarget({
+  ticker,
+  caseId,
+  view,
+}: {
+  ticker: string;
+  caseId: string;
+  view: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <Button variant="outline" onClick={() => setOpen(!open)}>
+        {open ? "收起原交易组" : "查看原交易组退出状态"}
+      </Button>
+      {open && <Executions ticker={ticker} caseId={caseId} view={view} />}
+    </div>
   );
 }
 

@@ -411,6 +411,7 @@ export async function collectRuntimeCases(
       环境: e.environment.value ?? null,
       意图产生时间: e.triggered_at.value ?? null,
       执行结果: e.execution_state,
+      意图用途: e.intent_action ?? null,
       原因: e.entry_reason ?? (e.execution_reason_codes.join(", ") || null),
       成交数量: e.filled_quantity.value ?? null,
       成交金额USD: e.filled_notional_usd.value ?? null,

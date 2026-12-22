@@ -93,9 +93,8 @@ def test_market_rule_cache_never_swallows_order_rejection():
     events = []
     session = IbkrSession(profile(), event_sink=lambda k, v: events.append((k, v)))
     app = session._make_app()
-    session.app = SimpleNamespace(
-        reqMarketRule=lambda n: app.marketRule(n, [SimpleNamespace(lowEdge=0, increment=0.01)])
-    )
+    session.app = app
+    app.reqMarketRule = lambda n: app.marketRule(n, [SimpleNamespace(lowEdge=0, increment=0.01)])
     session.market_rules(
         {"exchange": "SMART", "valid_exchanges": ["SMART"], "market_rule_ids": ["26"]}
     )

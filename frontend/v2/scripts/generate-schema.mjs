@@ -117,6 +117,7 @@ if (existsSync(backendPath)) {
     "BusRoundCoverage",
     "MessageSummary",
     "ExecutionSummary",
+    "ExecutionState", "CaseTradeState",
     "OrderSummary",
     "Fill",
     "ModelAttempt",

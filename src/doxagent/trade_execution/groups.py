@@ -12,7 +12,7 @@ from .strategy import decimal
 TERMINAL = {"DONE", "FAILED"}
 
 
-def active_executions(db, account, *, ticker=None, exclude=""):
+def active_executions(db, account, *, ticker=None, exclude="", limit=1):
     """Use durable group/order/lot state, including legacy and ambiguous orders.
 
     No broker calls: a CLOSED label alone cannot release an unresolved group.
@@ -20,6 +20,8 @@ def active_executions(db, account, *, ticker=None, exclude=""):
     """
     scope = " AND e.ticker=?" if ticker is not None else ""
     params = (account, exclude, ticker) if ticker is not None else (account, exclude)
+    if ticker is not None:
+        params += (limit,)
     rows = db.execute(
         "SELECT e.payload FROM te_executions e WHERE e.account=? AND e.id!=?" + scope + " AND ("
         "COALESCE(json_extract(e.payload,'$.group_state'),'CLOSED')!='CLOSED' OR "
@@ -31,7 +33,7 @@ def active_executions(db, account, *, ticker=None, exclude=""):
         "EXISTS(SELECT 1 FROM te_lots l WHERE l.id IN (e.id,e.id||':hedge') AND "
         "(CAST(json_extract(l.payload,'$.remaining_qty') AS REAL)!=0 OR "
         "CAST(json_extract(l.payload,'$.unattributed_qty') AS REAL)!=0)))"
-        + (" LIMIT 1" if ticker is not None else ""),
+        + (" LIMIT ?" if ticker is not None else ""),
         params,
     )
     return [json.loads(r[0]) for r in rows]
@@ -111,10 +113,55 @@ def request_exit(db, identity, now, reason):
                 job.update(state="DONE", result="FAILED", reason="POSITION_EXIT_REQUESTED")
             save_job(db, job)
         elif job["leg"] == "EXIT" and job["state"] != "DONE":
-            job.update(exit_requested_at=now, exit_reason=reason)
-            if job.get("role", "MAIN") == "MAIN":
+            job.setdefault("exit_requested_at", execution["exit_requested_at"])
+            job.setdefault("exit_reason", execution["exit_reason"])
+            if job.get("role", "MAIN") == "MAIN" and job["state"] not in {
+                "ACTIVE", "RECONCILE_REQUIRED", "FAILED"
+            }:
                 job["due_at"] = min(now, job["due_at"])
             save_job(db, job)
+
+
+def request_group_exit(repo, db, execution, now, reason, *, evidence=None):
+    """Shared managed/group handoff; orders stay in the existing Executor."""
+    from doxagent.exit_strategy.repository import ExitRepository
+
+    from .exit_guard import locked
+
+    identity = execution["id"]
+    if execution.get("ownership_version") != 2:
+        raise ValueError("GROUP_EXIT_UNSUPPORTED")
+    exits = [json.loads(r[0]) for r in db.execute(
+        "SELECT payload FROM te_jobs WHERE execution_id=? AND leg='EXIT'", (identity,)
+    )]
+    exit_ids = {j["id"] for j in exits} | {
+        leg["id"] + ":exit" for leg in execution.get("legs", [])
+    }
+    if any(j["state"] == "FAILED" for j in exits) or any(locked(db, j) for j in exit_ids):
+        raise ValueError("FAILED_EXIT_REQUIRES_REVIEW")
+    first_reason = execution.get("exit_reason") or next(
+        (j["exit_reason"] for j in exits if j.get("exit_reason")), None
+    )
+    if not first_reason:
+        # Plain scheduled EXIT can already own an order before a group-level
+        # request exists. A later signal joins that lifecycle without relabeling it.
+        started = db.execute(
+            "SELECT 1 FROM te_attempts a JOIN te_jobs j ON j.id=a.job_id "
+            "WHERE j.execution_id=? AND j.leg='EXIT' AND a.state!='NOT_SENT' LIMIT 1",
+            (identity,),
+        ).fetchone()
+        first_reason = "SESSION_CUTOFF" if started else reason
+    managed = db.execute("SELECT payload FROM ts_positions WHERE id=?", (identity,)).fetchone()
+    if managed:
+        value = json.loads(managed[0])
+        if (value["account"] != execution["account"]
+                or not {leg["lot_id"] for leg in value["legs"]}
+                <= {leg["id"] for leg in execution.get("legs", [])}):
+            raise ValueError("MANAGEMENT_POSITION_GROUP_MISMATCH")
+        ExitRepository(repo.journal)._request_in(
+            db, identity, first_reason, now, evidence=evidence
+        )
+    request_exit(db, identity, now, first_reason)
 
 
 def main_notional(repo, db, identity, account):
@@ -237,7 +284,9 @@ def advance(repo, identity, *, db=None):
         for job in jobs.values():
             if job["leg"] != "EXIT" or job["state"] in TERMINAL:
                 continue
-            if job.get("role", "MAIN") == "MAIN":
+            if job.get("role", "MAIN") == "MAIN" and job["state"] not in {
+                "ACTIVE", "RECONCILE_REQUIRED"
+            }:
                 job.update(due_at=min(now, job["due_at"]))
                 save_job(db, job)
     unsettled = [
@@ -263,10 +312,11 @@ def advance(repo, identity, *, db=None):
         if hedge_exit and hedge_exit["state"] not in TERMINAL:
             hedge_exit.update(
                 state="READY" if hedge_exit["state"] == "WAIT_MAIN" else hedge_exit["state"],
-                due_at=min(now, hedge_exit["due_at"]),
                 exit_requested_at=execution.get("exit_requested_at", now),
                 exit_reason=execution.get("exit_reason", "MAIN_CLOSED"),
             )
+            if hedge_exit["state"] not in {"ACTIVE", "RECONCILE_REQUIRED"}:
+                hedge_exit["due_at"] = min(now, hedge_exit["due_at"])
             save_job(db, hedge_exit)
     leg_ids = {leg["id"] for leg in execution.get("legs", [])}
     lots = [

@@ -4132,3 +4132,6 @@ Production acceptance 2026-12-23: Collector a851 and Site 7c68 released through 
 
 2026-12-23 NWD 展示：新增六项累计 KPI 和复用 V2 DetailPanel 的按需 Case 侧栏；展示只读投影隔离内部运行记录与 Worker 回执，适配 Resource 契约及 Native 内容。保留手动刷新、无轮询/SSE/统计写入，NWD 客户端缓存有界并修复旧缓存不更新详情；累计统计不限最近50条，不扫描普通 Case 历史。详见 docs/nwd-ui-acceptance-20261223.md。
 2026-12-23 NWD UI 验收发布：API/Web 窄覆盖 healthy、45文件哈希一致，Scheduler/Worker/Bus 未重启，策略仍90秒测试模式。4项API/契约测试、5项浏览器测试通过；生产只读对照列表JSON约103KB降到21KB，新读取约1.1–1.4ms，无自动轮询/统计写入/模型调用。
+
+2026-12-23 反向意图整组退出（本地开发）：统一 W3 v5/v6 REALTIME 正式反向意图复用原 Executor 退出主仓及对冲，成功请求与账户/原始 Ticker 周期锁、信号用途同事务持久化；锁定周期内后续 LONG/SHORT 不开新仓，延迟或重复意图不随解锁复活。预留和提交关口复核锁，不新增表、后台扫描或常规券商请求。保留 NWD INTENTS_ONLY、账户隔离、FAILED EXIT 持久保护及原资金规则。
+2026-12-23 退出合流与展示：复用整组管理接入，保留首次退出原因、人工限价及 ACTIVE/RECONCILE_REQUIRED 等待时间；已开始的定时退出不被重新解释。Read/UI 区分退出信号和新开仓、按需查看原组，收益页移除信号的待开仓投影，费用及盈亏仍归原组。修复收益页冻结日历缓存的轻量视图兼容；校准旧测试的浮点超时边界、有效 socket 身份及跨平台契约换行校验。仅本地模拟测试，未发布或发送真实订单。
