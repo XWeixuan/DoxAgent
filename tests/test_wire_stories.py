@@ -192,6 +192,18 @@ def test_published_clock_skew_does_not_defeat_out_of_order_arrival(pipeline):
     assert prepare(pipeline,[tail,part(1),part(3)])
 
 
+def test_explicit_fresh_correction_can_return_to_an_earlier_content_version(pipeline):
+    live=pipeline[1].live_queue.repository
+    def version(body,second,cache=False):
+        msg=part(2,body=body)
+        return msg.model_copy(update={'raw_payload':{**msg.raw_payload,'sdk_body':{
+            'result_at':f'2026-12-23T01:00:{second:02d}+00:00','cache_reused':cache}}})
+    a=BODY+' ICANS in 5 patients.';b=BODY+' ICANS in 6 patients.'
+    for msg in [part(1),version(a,0),part(3),version(b,1),version(a,2)]:
+        rows=prepare(pipeline,[msg]);live.accept(rows)
+    assert '5 patients' in live.load(rows[0]['ref'])['body']
+
+
 def test_fallback_uses_only_a_matching_original_release(pipeline):
     root=part(1)
     href='https://www.globenewswire.com/news-release/2026/12/23/123/en/Micron-Technology-Announces-New-Clinical-Results.html'

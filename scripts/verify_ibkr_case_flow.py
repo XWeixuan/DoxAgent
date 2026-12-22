@@ -5,6 +5,7 @@ and model quality. Original SDK bodies, publication/capture times are retained.
 No model request, production write, trade intent or broker call.
 """
 import argparse,asyncio,json,tempfile
+from contextlib import nullcontext
 from pathlib import Path
 from replay_ibkr_wire_history import RawMessageInput
 from verify_ibkr_story_gold import GOLD
@@ -21,7 +22,9 @@ async def run(args):
  history=json.loads(args.inputs.read_text(encoding='utf-8-sig'));history.sort(key=lambda v:v['capture_committed_at'])
  results=[]
  for ticker,chars,ids in GOLD:
-  with tempfile.TemporaryDirectory(prefix='case-flow-',dir=args.output.parent) as temporary:
+  # Keep the isolated databases as auditable evidence. Windows SQLite readers
+  # may retain a handle until GC; cleanup is not part of this acceptance probe.
+  with nullcontext(tempfile.mkdtemp(prefix='case-flow-',dir=args.output.parent)) as temporary:
    root=Path(temporary);repo,bus,_,_=_setup(root);bus.live_queue=LiveQueue(bus)
    source=bus.require_source('ibkr_news');pipeline=(repo,bus,Extractor())
    binding=bus.configure_binding(ticker=ticker.upper().replace('-',''),source_id=source.source_id,
@@ -46,7 +49,7 @@ async def run(args):
    finally:coordinator.close()
    results.append(dict(family=ticker,body_chars=len(body),stream_items=1,case_tasks=1,
        content_frozen=frozen['message_content_frozen'],ICANS='ICANS' in body,extractor_calls=len(pipeline[2].calls)))
-   repo.close()
+   await bus.storage.close();repo.close()
  args.output.write_text(json.dumps(dict(results=results,method=__doc__),ensure_ascii=False,indent=2),encoding='utf8')
  print(json.dumps(dict(passed=len(results))))
 if __name__=='__main__':

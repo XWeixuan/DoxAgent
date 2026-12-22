@@ -200,9 +200,21 @@ class WireStories:
                 old = known.get(item['id'])
                 if old:
                     union = sorted({tuple(t) for t in old['targets'] + item['targets']})
-                    if union == sorted(tuple(t) for t in old['targets']):
+                    sdk=item['message']['raw_payload'].get('sdk_body') or {}
+                    peers=[v for v in known.values() if v['fragment']['alias']==item['fragment']['alias']
+                           and v['fragment']['scope_key']==item['fragment']['scope_key']]
+                    def physical_time(value):
+                        p=value['message']['raw_payload'].get('sdk_body') or {}
+                        return datetime.fromisoformat((p.get('result_at') or value['observed_at']).replace('Z','+00:00')).timestamp()
+                    newest=max(peers,key=physical_time)
+                    # A real A -> B -> A correction is different from a late
+                    # cached copy of A. Unchanged fresh polls still do no write.
+                    returned_revision=bool(sdk.get('result_at') and not sdk.get('cache_reused')
+                        and newest['fragment']['digest']!=item['fragment']['digest']
+                        and physical_time(item)>physical_time(newest))
+                    if union == sorted(tuple(t) for t in old['targets']) and not returned_revision:
                         continue
-                    item = dict(old, targets=[list(t) for t in union])
+                    item = dict(item if returned_revision else old, targets=[list(t) for t in union])
                 # Preserve the first canonical identity even if another channel
                 # or a different provider article ID carries identical content.
                 f = item['fragment']
