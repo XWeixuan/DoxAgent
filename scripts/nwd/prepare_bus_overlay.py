@@ -17,7 +17,10 @@ def overlay(original):
 
     change(
         "        for value in messages:\n",
-        "        original_targets = targets\n        for value in messages:\n",
+        "        original_targets = targets\n"
+        "        nwd_binding = next((self.bus.get_binding(t[0]) for t in targets if t[1] == 'NWD'), None)\n"
+        "        nwd_seconds = 90 if nwd_binding and nwd_binding.source_parameters.get('nwd_test_mode', False) else 60\n"
+        "        for value in messages:\n",
     )
     marker = (
         '            message = message.model_copy(update={"metadata": {**message.metadata, '
@@ -29,9 +32,7 @@ def overlay(original):
         + """            targets = original_targets
             if any(t[1] == 'NWD' for t in targets):
                 from doxagent.nwd.freshness import early_expired
-                nwd_binding = binding_for(next(t[0] for t in targets if t[1] == 'NWD'))
-                seconds = 90 if nwd_binding.source_parameters.get('nwd_test_mode', False) else 60
-                if early_expired(message, source.source_id, utc_now(), seconds):
+                if early_expired(message, source.source_id, utc_now(), nwd_seconds):
                     targets = [t for t in targets if t[1] != 'NWD']
                     if not targets:
                         continue
