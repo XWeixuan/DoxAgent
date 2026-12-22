@@ -1,8 +1,8 @@
 import sys,hashlib,subprocess,tempfile
 from pathlib import Path
 import dynamic_ownership_release as release
-BASE='a85177a4b7d05a198ef91b0d0cb03bff52e18206'
-EXPECTED={'collector': {'src/doxagent/message_bus_v2/benzinga_batch.py': '4d4c564b5c78949f63f91256e3b3e7443ffe07c35ef1f72985e20de1a0191ec5', 'src/doxagent/message_bus_v2/collection_plane/worker.py': '7a017e7aa15c577e0a02c496cf6af97c76c068c360e2142da896e1a0a7013138', 'src/doxagent/message_bus_v2/premium_publishers.py': '08bee334841026a50a40cc5dd366b1aec1d62fc79bc4e56962ce08bd22632892'}, 'site': {'src/doxagent/site_strategy/service.py': '23ce2afaddd2edd23e80d06b15703de9154c9936647f04a76b43030571656bfc', 'src/doxagent/site_strategy/governance_models.py': 'a6b5bda8c6b6137602b335fda807a3f68689c27ce93257cac6d2e9de2592732c'}}
+BASE='055f6d14c6ff88737d86babab5d378369553eb1c'
+EXPECTED={'site':{'src/doxagent/site_strategy/service.py':'64641bf138276aeff57ec31a6fb0ff0e6a1b08e9f51623308ea5fd4bc5dd5a12','src/doxagent/site_strategy/governance_models.py':'a6b5bda8c6b6137602b335fda807a3f68689c27ce93257cac6d2e9de2592732c'}}
 ROLE={'site':'v2-site-access'}
 OWNER=Path('/var/lib/doxagent/releases/storage_release.py');OWNER_SHA='dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb'
 def transform(role,path,desired):

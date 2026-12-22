@@ -3877,12 +3877,17 @@ class SiteStrategyService:
             report.verification_url = safe_display_url(url)
             try:
                 identity = (await registry_io(self.repository.get_identity, session.identity_id))
+                retain_probe = {"_retain_recovery_probe": True} if (
+                    scope.owner_site_id == "ft" and identity.execution_mode == "identity"
+                ) else {}
                 capture = await self.runtime.probe_recovery(
                     AccessRequest(
                         operation_id=f"verify-body:{uuid4().hex}",
                         url=url,
                         purpose=SitePurpose.BODY,
                         mode=AccessMode.BROWSER,
+                        origin_scope_id=scope.scope_id,
+                        recipe_parameters=retain_probe,
                         remaining_budget_ms=max(
                             1, min(75000, int((deadline - time.monotonic()) * 1000))
                         ),
@@ -3900,6 +3905,8 @@ class SiteStrategyService:
                                 url=url,
                                 purpose=SitePurpose.BODY,
                                 mode=AccessMode.BROWSER,
+                                origin_scope_id=scope.scope_id,
+                                recipe_parameters=retain_probe,
                                 remaining_budget_ms=max(
                                     1, min(75000, int((deadline - time.monotonic()) * 1000))
                                 ),
@@ -3914,6 +3921,14 @@ class SiteStrategyService:
                     body.reason,
                 )
                 report.body_reason = body.reason
+                if body.challenge in {"BLOCKED", "UNKNOWN"} and body.reason in {
+                    "challenge_required", "verification_evidence_incomplete"
+                }:
+                    report.challenge = body.challenge
+                if capture.challenge_token:
+                    task = await registry_io(store.current_challenge, session.identity_id)
+                    if task and task.task_id == capture.challenge_token:
+                        report.challenge_task_id = task.task_id
                 report.verification_url = safe_display_url(capture.final_url)
                 report.runtime_instance_id = (
                     capture.provenance.instance_id if capture.provenance else None
