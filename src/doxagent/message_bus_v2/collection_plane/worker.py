@@ -297,9 +297,11 @@ class Collector:
             for offset in range(0,len(members),5):
                 batch=members[offset:offset+5]
                 targets=[x[0] for x in batch]
+                from ..benzinga_batch import common_branch_frontiers
+                frontiers=common_branch_frontiers([self.states.get((b.binding_id,'HEAD'),{}).get('state',{}) for b in targets])
                 fingerprint=sha256_text(canonical_json([(b.binding_id,b.source_parameters) for b in targets]))
                 desired[('benzinga:'+fingerprint,'HEAD')]=[batch[0][1],targets,'HEAD',
-                    {**batch[0][2],'benzinga_tickers':[b.ticker for b in targets],'request_multiplier':2}]
+                    {**batch[0][2],'benzinga_tickers':[b.ticker for b in targets],'benzinga_branch_since':frontiers,'request_multiplier':2}]
         barrons=sorted((key for key,value in desired.items() if value[0].source_id=='barrons_ticker_news'),
                        key=lambda key:desired[key][1][0].ticker)
         from ..barrons_listing import ordered_routes
@@ -716,7 +718,7 @@ class Collector:
                             (source.source_id, b.ticker)
                         )
                         if options.get('benzinga_tickers'):
-                            plan={**(plan or {}),'benzinga_tickers':options['benzinga_tickers']}
+                            plan={**(plan or {}),'benzinga_tickers':options['benzinga_tickers'], 'benzinga_branch_since':options.get('benzinga_branch_since',{})}
                         result = await adapter.poll(
                             PollContext(
                                 poll_run_id=run_id,

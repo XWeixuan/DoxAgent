@@ -409,7 +409,7 @@ async def test_challenge_reconnect_uses_durable_session_not_current_login_projec
     assert recovered.challenge_url == task.original_url
 
 
-def test_worker_resolves_released_challenge_binding_after_login_projection_changed(setup):
+async def test_worker_resolves_released_challenge_binding_after_login_projection_changed(setup):
     from doxagent.site_strategy.worker_runtime import WorkerSiteAccessRuntime
 
     repo, _, _, _, task, old = setup
@@ -417,7 +417,7 @@ def test_worker_resolves_released_challenge_binding_after_login_projection_chang
     repo.save_profile(profile.model_copy(update={"maintenance_session_id": "another-login"}))
     runtime = WorkerSiteAccessRuntime.__new__(WorkerSiteAccessRuntime)
     runtime.repository, runtime._tokens = repo, {}
-    site, identity, _ = runtime._binding(old.control_token)
+    site, identity, _ = await runtime._binding(old.control_token)
     assert site == task.site_id and identity.identity_id == task.identity_id
 
 

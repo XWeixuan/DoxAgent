@@ -1,0 +1,798 @@
+{
+  "date": "2026-12-23 Asia/Shanghai",
+  "commits": [
+    "a85177a4b7d05a198ef91b0d0cb03bff52e18206",
+    "055f6d14c6ff88737d86babab5d378369553eb1c",
+    "7c68e02e35331ca0412aea5161af3d214d75b7ac"
+  ],
+  "releases": {
+    "collector_image": "sha256:6bb9582c8b5186109556a6629aa41de95bc4edb633dd29e90a7a332c3cfc6f86",
+    "site_image": "sha256:5289ebfaed2a03fb9a01c63a83b152cc3d9483448a013f5fc69ce0bb18c52e92",
+    "owner_sha256": "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb",
+    "files": {
+      "service": "b98c17df506b84cf4dbbc2a11aafdbad3ffcf611e1f22d7a2349dcb0e072b1c6",
+      "governance_models": "2e939e7ca9a4c5bec1bf6717a14f618cbb79d0d609dc3d546964f7f835982b29"
+    }
+  },
+  "ssrdog_finite_probe": {
+    "nodes": [
+      {
+        "node": "SSRDOG / 🇸🇬 Singapore丨01",
+        "ip": "188.253.121.25",
+        "country": "SG",
+        "https_status": 200,
+        "reuters_status": 401,
+        "datadome_protected": true
+      },
+      {
+        "node": "SSRDOG / 🇯🇵 Japan丨01",
+        "ip": "185.220.239.50",
+        "country": "JP",
+        "https_status": 200,
+        "reuters_status": 401,
+        "datadome_protected": true
+      },
+      {
+        "node": "SSRDOG / 🇺🇸 United States丨01",
+        "ip": "2602:fbf1:b001::210",
+        "country": "US",
+        "https_status": 200,
+        "reuters_status": 401,
+        "datadome_protected": true
+      },
+      {
+        "node": "SSRDOG / 🇩🇪 Germany | 01",
+        "error": "URLError"
+      },
+      {
+        "node": "SSRDOG / 🇹🇷 Turkey丨01",
+        "error": "URLError"
+      },
+      {
+        "node": "SSRDOG / 🇭🇰 Hong Kong丨01",
+        "ip": "188.253.115.13",
+        "country": "HK",
+        "https_status": 200,
+        "reuters_status": 401,
+        "datadome_protected": true
+      }
+    ],
+    "temporary_container_removed": true,
+    "cleanup_verification": "Subsequent exact-name docker ps -a returned no container; immediate stop receipt previously raced --rm."
+  },
+  "google_24h_existing_work": {
+    "at": "2026-12-22T18:39:22.036316+00:00",
+    "groups": {
+      "primary": {
+        "seq": 73665,
+        "failures": 1919,
+        "requests": 75977,
+        "refreshes": 71753
+      },
+      "direct": {
+        "seq": 61132,
+        "failures": 1671,
+        "requests": 61132,
+        "refreshes": 59467
+      }
+    },
+    "current_queries": {
+      "primary": 18,
+      "direct": 15
+    }
+  },
+  "snapshots": [
+    {
+      "at": "2026-12-22T18:45:30.944384+00:00",
+      "sources": {
+        "benzinga_news": {
+          "count": 37,
+          "states": {
+            "succeeded": 36,
+            "disabled": 1
+          },
+          "errors": {}
+        },
+        "corporate_ir_press_releases": {
+          "count": 37,
+          "states": {
+            "succeeded": 37
+          },
+          "errors": {}
+        },
+        "google_news_search_rss": {
+          "count": 33,
+          "states": {
+            "succeeded": 33
+          },
+          "errors": {}
+        },
+        "investing_ticker_news": {
+          "count": 26,
+          "states": {
+            "partial": 2,
+            "succeeded": 24
+          },
+          "errors": {
+            "scope_activation_in_progress": 2
+          }
+        },
+        "reuters_site_search": {
+          "count": 24,
+          "states": {
+            "succeeded": 24
+          },
+          "errors": {}
+        },
+        "financial_times_massive": {
+          "count": 35,
+          "states": {
+            "succeeded": 35
+          },
+          "errors": {}
+        }
+      }
+    },
+    {
+      "at": "2026-12-22T18:59:16.345771+00:00",
+      "sources": {
+        "benzinga_news": {
+          "count": 37,
+          "states": {
+            "succeeded": 36,
+            "disabled": 1
+          },
+          "errors": {}
+        },
+        "corporate_ir_press_releases": {
+          "count": 37,
+          "states": {
+            "succeeded": 37
+          },
+          "errors": {}
+        },
+        "google_news_search_rss": {
+          "count": 33,
+          "states": {
+            "succeeded": 33
+          },
+          "errors": {}
+        },
+        "investing_ticker_news": {
+          "count": 26,
+          "states": {
+            "partial": 26
+          },
+          "errors": {
+            "SiteAccessError": 22,
+            "egress_unavailable": 4
+          }
+        },
+        "reuters_site_search": {
+          "count": 24,
+          "states": {
+            "succeeded": 24
+          },
+          "errors": {}
+        },
+        "financial_times_massive": {
+          "count": 35,
+          "states": {
+            "succeeded": 35
+          },
+          "errors": {}
+        }
+      }
+    },
+    {
+      "at": "2026-12-22T19:06:43.433498+00:00",
+      "sources": {
+        "benzinga_news": {
+          "count": 37,
+          "states": {
+            "succeeded": 36,
+            "disabled": 1
+          },
+          "errors": {}
+        },
+        "corporate_ir_press_releases": {
+          "count": 37,
+          "states": {
+            "succeeded": 37
+          },
+          "errors": {}
+        },
+        "google_news_search_rss": {
+          "count": 33,
+          "states": {
+            "succeeded": 30,
+            "partial": 3
+          },
+          "errors": {
+            "HTTP_RATE_LIMIT": 3
+          }
+        },
+        "investing_ticker_news": {
+          "count": 26,
+          "states": {
+            "partial": 26
+          },
+          "errors": {
+            "SiteAccessError": 22,
+            "egress_unavailable": 4
+          }
+        },
+        "reuters_site_search": {
+          "count": 24,
+          "states": {
+            "succeeded": 24
+          },
+          "errors": {}
+        },
+        "financial_times_massive": {
+          "count": 35,
+          "states": {
+            "succeeded": 35
+          },
+          "errors": {}
+        }
+      }
+    },
+    {
+      "at": "2026-12-22T19:15:45.046146+00:00",
+      "sources": {
+        "benzinga_news": {
+          "count": 37,
+          "states": {
+            "succeeded": 36,
+            "disabled": 1
+          },
+          "errors": {}
+        },
+        "corporate_ir_press_releases": {
+          "count": 37,
+          "states": {
+            "succeeded": 37
+          },
+          "errors": {}
+        },
+        "google_news_search_rss": {
+          "count": 33,
+          "states": {
+            "succeeded": 30,
+            "partial": 3
+          },
+          "errors": {
+            "HTTP_RATE_LIMIT": 3
+          }
+        },
+        "investing_ticker_news": {
+          "count": 26,
+          "states": {
+            "partial": 26
+          },
+          "errors": {
+            "SiteAccessError": 26
+          }
+        },
+        "reuters_site_search": {
+          "count": 24,
+          "states": {
+            "succeeded": 24
+          },
+          "errors": {}
+        },
+        "financial_times_massive": {
+          "count": 35,
+          "states": {
+            "succeeded": 35
+          },
+          "errors": {}
+        }
+      }
+    },
+    {
+      "at": "2026-12-22T19:19:17.082643+00:00",
+      "sources": {
+        "benzinga_news": {
+          "count": 37,
+          "states": {
+            "succeeded": 36,
+            "disabled": 1
+          },
+          "errors": {}
+        },
+        "corporate_ir_press_releases": {
+          "count": 37,
+          "states": {
+            "succeeded": 37
+          },
+          "errors": {}
+        },
+        "google_news_search_rss": {
+          "count": 33,
+          "states": {
+            "succeeded": 32,
+            "partial": 1
+          },
+          "errors": {
+            "HTTP_RATE_LIMIT": 1
+          }
+        },
+        "investing_ticker_news": {
+          "count": 26,
+          "states": {
+            "succeeded": 18,
+            "partial": 8
+          },
+          "errors": {
+            "scope_activation_in_progress": 6,
+            "SiteAccessError": 2
+          }
+        },
+        "reuters_site_search": {
+          "count": 24,
+          "states": {
+            "succeeded": 24
+          },
+          "errors": {}
+        },
+        "financial_times_massive": {
+          "count": 35,
+          "states": {
+            "succeeded": 35
+          },
+          "errors": {}
+        }
+      }
+    }
+  ],
+  "access_stage_window": {
+    "from": "2026-12-22T18:49:46+00:00",
+    "to": "2026-12-22T19:10:45.216463+00:00",
+    "groups": [
+      {
+        "site": "reuters",
+        "purpose": "CRAWLER",
+        "disposition": "SUCCESS",
+        "count": 474,
+        "reasons": {
+          "ok": 474
+        },
+        "identities": {
+          "reuters-backup": 474
+        },
+        "network_ms": {
+          "samples": 474,
+          "mean": 800.6,
+          "p95": 1758
+        },
+        "queue_ms": {
+          "samples": 474,
+          "mean": 605.7,
+          "p95": 4973
+        }
+      },
+      {
+        "site": "investing",
+        "purpose": "CRAWLER",
+        "disposition": "ACCESS_EXHAUSTED",
+        "count": 725,
+        "reasons": {
+          "access_combinations_unavailable": 715,
+          "risk_combinations_exhausted": 10
+        },
+        "identities": {
+          "None": 725
+        },
+        "network_ms": {
+          "samples": 725,
+          "mean": 19.1,
+          "p95": 0
+        },
+        "queue_ms": {
+          "samples": 725,
+          "mean": 14.2,
+          "p95": 0
+        }
+      },
+      {
+        "site": "investing",
+        "purpose": "CRAWLER",
+        "disposition": "BUDGET_DEFERRED",
+        "count": 31,
+        "reasons": {
+          "scope_activation_in_progress": 31
+        },
+        "identities": {
+          "None": 31
+        },
+        "network_ms": {
+          "samples": 31,
+          "mean": 0,
+          "p95": 0
+        },
+        "queue_ms": {
+          "samples": 31,
+          "mean": 0,
+          "p95": 0
+        }
+      },
+      {
+        "site": "investing",
+        "purpose": "CRAWLER",
+        "disposition": "SERVICE_UNAVAILABLE",
+        "count": 5,
+        "reasons": {
+          "egress_unavailable": 4,
+          "identity_instance_restarting": 1
+        },
+        "identities": {
+          "None": 5
+        },
+        "network_ms": {
+          "samples": 5,
+          "mean": 2.2,
+          "p95": 11
+        },
+        "queue_ms": {
+          "samples": 5,
+          "mean": 0.2,
+          "p95": 1
+        }
+      },
+      {
+        "site": "investing",
+        "purpose": "CRAWLER",
+        "disposition": "SUCCESS",
+        "count": 81,
+        "reasons": {
+          "ok": 81
+        },
+        "identities": {
+          "investing-cold-2": 39,
+          "public-markets-nl": 42
+        },
+        "network_ms": {
+          "samples": 81,
+          "mean": 2035.9,
+          "p95": 5381
+        },
+        "queue_ms": {
+          "samples": 81,
+          "mean": 450.9,
+          "p95": 2658
+        }
+      },
+      {
+        "site": "ft",
+        "purpose": "BODY",
+        "disposition": "ACCESS_EXHAUSTED",
+        "count": 2,
+        "reasons": {
+          "access_combinations_unavailable": 2
+        },
+        "identities": {
+          "None": 2
+        },
+        "network_ms": {
+          "samples": 2,
+          "mean": 0,
+          "p95": 0
+        },
+        "queue_ms": {
+          "samples": 2,
+          "mean": 0,
+          "p95": 0
+        }
+      }
+    ],
+    "recoveries": [
+      {
+        "identity_id": "ft-1",
+        "site_id": "ft",
+        "phase": "BACKOFF",
+        "handling_mode": "AUTO",
+        "original_target_id": "D35E024BA443A49ABB451914F18E75E1",
+        "manual_review_reason": null
+      },
+      {
+        "identity_id": "reuters-active-3",
+        "site_id": "reuters",
+        "phase": "BACKOFF",
+        "handling_mode": "HUMAN",
+        "original_target_id": "6799F8F47F4F08CCD4DB23433EDCCD49",
+        "manual_review_reason": "datadome_ip_banned"
+      },
+      {
+        "identity_id": "reuters-backup2",
+        "site_id": "reuters",
+        "phase": "BACKOFF",
+        "handling_mode": "HUMAN",
+        "original_target_id": "D04CEEB8117971F5CE6BB0F3D2DBA6D5",
+        "manual_review_reason": "datadome_ip_banned"
+      }
+    ]
+  },
+  "ft": {
+    "identity_change": {
+      "identity": "ft-1",
+      "before_mode": "public_identity",
+      "mode": "identity",
+      "revision": 3,
+      "open_sessions_preserved": 1,
+      "profile_preserved": true,
+      "egress_preserved": true
+    },
+    "viewer_release": {
+      "released": true,
+      "page_preserved": true
+    },
+    "verification": {
+      "action": "VERIFY_LOGIN",
+      "idempotency_key": "stability-20261223-ft-verify-retain-2",
+      "scope_id": "publisher:ft",
+      "identity_id": "ft-1",
+      "session_id": "maintenance_0d5543f9324445c49b4210c5f5b883bc",
+      "task_id": null,
+      "verification_url": "https://www.ft.com/content/2268b715-b715-41a8-9d78-bce3e77811af",
+      "confirm_discard": false,
+      "operation_id": "maintenance_op_324a19905876460ab99e5bfcbf6cafe9",
+      "state": "DONE",
+      "stage": "DONE",
+      "stage_started_at": "2026-12-22T19:10:08.809244Z",
+      "deadline_at": "2026-12-22T19:11:53.809191Z",
+      "result": {
+        "challenge": "UNKNOWN",
+        "authentication": "UNKNOWN",
+        "crawler": "NOT_TESTED",
+        "body": "NOT_TESTED",
+        "reason": "verification_evidence_incomplete",
+        "health_applied": true,
+        "session_closed": false,
+        "cleanup_pending": false,
+        "challenge_task_id": "challenge_bf73cc6792df4b2bbb9c3f856fbca5e5",
+        "verification_url": "https://www.ft.com/content/2268b715-b715-41a8-9d78-bce3e77811af",
+        "runtime_instance_id": "3045e467d94446ebb6ea8c6e361fdeeb",
+        "crawler_reason": null,
+        "body_reason": "verification_evidence_incomplete",
+        "original_page_kind": "unknown",
+        "verification_kind": "NONE",
+        "presence_state": "PRESENT",
+        "presence_checked_at": "2026-12-22T19:10:09.898561+00:00",
+        "route_ready": false,
+        "route_identity_id": "ft-1",
+        "solver_state": null,
+        "solver_cost": null,
+        "business_recovered_by": null,
+        "business_recovered_at": null
+      },
+      "error": null,
+      "updated_at": "2026-12-22T19:10:17.269470Z"
+    },
+    "retained_target_observation": {
+      "instance": "3045e467d94446ebb6ea8c6e361fdeeb",
+      "targets": [
+        {
+          "id": "59382FF18E7FCB42A10F3F96B665AB46",
+          "title": "Home - Financial Times",
+          "url": "https://www.ft.com/",
+          "present": true,
+          "page_kind": "unknown",
+          "access_reason": null,
+          "chars": 375024
+        },
+        {
+          "id": "D35E024BA443A49ABB451914F18E75E1",
+          "title": "Cinven tries a high-stakes way to beat the private equity cash drought",
+          "url": "https://www.ft.com/content/2268b715-b715-41a8-9d78-bce3e77811af?syn-25a6b1a6=1",
+          "present": true,
+          "page_kind": "article",
+          "access_reason": null,
+          "chars": 191296
+        }
+      ],
+      "task": null,
+      "recovery": {
+        "phase": "BACKOFF",
+        "handling_mode": "AUTO",
+        "original_target_id": "D35E024BA443A49ABB451914F18E75E1",
+        "assessment": {
+          "provider": "UNKNOWN",
+          "kind": "UNKNOWN",
+          "interaction": "UNKNOWN",
+          "confidence": "UNKNOWN",
+          "provider_confidence": "UNKNOWN",
+          "signals": [],
+          "observed_at": "2026-12-22T19:12:21.511943+00:00",
+          "sample_id": "sample_dd50ab0a2e5a4914a9a651908ab51d68",
+          "source": "document",
+          "handling_mode": "AUTO",
+          "policy_reason": "site_unknown_policy"
+        },
+        "manual_review_reason": null,
+        "challenge_task_id": "challenge_bf73cc6792df4b2bbb9c3f856fbca5e5"
+      },
+      "linked_task": {
+        "task_id": "challenge_bf73cc6792df4b2bbb9c3f856fbca5e5",
+        "state": "RESOLVED",
+        "reason": "interactive_challenge",
+        "resolution_reason": "RECLASSIFIED_AUTOMATIC_VERIFICATION",
+        "original_target_id": "D35E024BA443A49ABB451914F18E75E1"
+      }
+    },
+    "body_capability": {
+      "result": "FULL",
+      "checked_at": "2026-12-22T19:13:31.288250+00:00",
+      "fingerprint": "4760ac457ef6e8db6114905a1e8256cc17579435a2cd563b8474f3e0f2085619",
+      "instance_id": "3045e467d94446ebb6ea8c6e361fdeeb",
+      "article_samples": [
+        "c8c58f32658a599e72024c4ed0d579cd3e05fda3824241b5cb48d9abbf15003b",
+        "566b31ba0184b8c29615046436622724d060f0dc05ec1708f5b6a101c0e1e083"
+      ],
+      "subscription_samples": [
+        "c8c58f32658a599e72024c4ed0d579cd3e05fda3824241b5cb48d9abbf15003b",
+        "566b31ba0184b8c29615046436622724d060f0dc05ec1708f5b6a101c0e1e083"
+      ],
+      "last_url": "https://www.ft.com/content/49e6962e-3fe0-4744-ab06-924bca5e447d",
+      "state": "VERIFIED_WARM",
+      "contract": "body_v2.2/listing_v1",
+      "authenticated": true
+    },
+    "profile_state_at_1914": "AVAILABLE",
+    "normal_body_result": {
+      "succeeded": true,
+      "reason": null,
+      "http_status": 200,
+      "diagnostics": {
+        "site_id": "ft",
+        "strategy_ref": "builtin:generic@1",
+        "outcome": "FULL",
+        "reason_code": null,
+        "public_http_status": 403,
+        "public_http_reason": "publisher_http_403"
+      },
+      "length_measurement_note": "raw canary sampled record.body rather than result.content; omit chars. succeeded property requires nonempty result.content."
+    },
+    "later_recovery": {
+      "phase": "BACKOFF",
+      "resolved_by": null,
+      "resolved_at": null,
+      "handling_mode": "AUTO",
+      "original_target_id": "FAB8C167E0C1A64D86DD12649E80C801",
+      "cleanup_pending": false
+    },
+    "later_retained_target": {
+      "instance": "771d4b240de448cbbaf182498172166c",
+      "targets": [
+        {
+          "id": "59382FF18E7FCB42A10F3F96B665AB46",
+          "error": "RuntimeError"
+        },
+        {
+          "id": "FAB8C167E0C1A64D86DD12649E80C801",
+          "title": "Anthropic’s internal controls insufficient to detect ‘rogue’ AI agents, study finds",
+          "url": "https://www.ft.com/content/20bb3042-cc31-44fa-b5a6-cdc2c728fe46?syn-25a6b1a6=1",
+          "present": true,
+          "page_kind": "article",
+          "access_reason": null,
+          "chars": 191700
+        }
+      ],
+      "task": null,
+      "recovery": {
+        "phase": "BACKOFF",
+        "handling_mode": "AUTO",
+        "original_target_id": "FAB8C167E0C1A64D86DD12649E80C801",
+        "assessment": {
+          "provider": "UNKNOWN",
+          "kind": "UNKNOWN",
+          "interaction": "UNKNOWN",
+          "confidence": "UNKNOWN",
+          "provider_confidence": "UNKNOWN",
+          "signals": [],
+          "observed_at": "2026-12-22T19:18:11.057426+00:00",
+          "sample_id": "sample_d5741a9184fe4d879c53f63c9e3090d3",
+          "source": "document",
+          "handling_mode": "AUTO",
+          "policy_reason": "site_unknown_policy"
+        },
+        "manual_review_reason": null,
+        "challenge_task_id": "challenge_bb34a2cf85f0412295ffbf5949c9f6a7"
+      },
+      "linked_task": {
+        "task_id": "challenge_bb34a2cf85f0412295ffbf5949c9f6a7",
+        "state": "RESOLVED",
+        "reason": "interactive_challenge",
+        "resolution_reason": "RECLASSIFIED_AUTOMATIC_VERIFICATION",
+        "original_target_id": "FAB8C167E0C1A64D86DD12649E80C801"
+      }
+    }
+  },
+  "resources": {
+    "before": {
+      "at": "2026-12-22T18:41:06.766930+00:00",
+      "memory_limit": 12884901888,
+      "oom_killed": true,
+      "profiles": [
+        {
+          "profile": "dowjones-backup",
+          "processes": 10,
+          "pss_mib": 94.5
+        },
+        {
+          "profile": "reuters-backup2",
+          "processes": 15,
+          "pss_mib": 321.4
+        },
+        {
+          "profile": "reuters-active-3",
+          "processes": 17,
+          "pss_mib": 465.8
+        },
+        {
+          "profile": "investorshub-main",
+          "processes": 16,
+          "pss_mib": 646.7
+        },
+        {
+          "profile": "investorshub-backup",
+          "processes": 15,
+          "pss_mib": 759.7
+        },
+        {
+          "profile": "reuters-backup",
+          "processes": 17,
+          "pss_mib": 1452.8
+        },
+        {
+          "profile": "ft-1",
+          "processes": 17,
+          "pss_mib": 409.8
+        },
+        {
+          "profile": "yahoo-backup",
+          "processes": 15,
+          "pss_mib": 899.7
+        },
+        {
+          "profile": "investing-cold-2",
+          "processes": 12,
+          "pss_mib": 249.6
+        },
+        {
+          "profile": "dowjones-main",
+          "processes": 14,
+          "pss_mib": 324.6
+        },
+        {
+          "profile": "sdxcentral-news-backup",
+          "processes": 13,
+          "pss_mib": 251.7
+        },
+        {
+          "profile": "bloomberg-latest-lab-1",
+          "processes": 12,
+          "pss_mib": 243.5
+        },
+        {
+          "profile": "public-markets-nl",
+          "processes": 13,
+          "pss_mib": 282.0
+        }
+      ]
+    },
+    "after_checks": "/doxagent-v2-v2-message-collector-1 sha256:6bb9582c8b5186109556a6629aa41de95bc4edb633dd29e90a7a332c3cfc6f86 2026-12-22T18:43:15.844623464Z\n/doxagent-v2-v2-site-access-1 sha256:5289ebfaed2a03fb9a01c63a83b152cc3d9483448a013f5fc69ce0bb18c52e92 2026-12-22T19:09:10.259181449Z\nb98c17df506b84cf4dbbc2a11aafdbad3ffcf611e1f22d7a2349dcb0e072b1c6  /app/src/doxagent/site_strategy/service.py\n2e939e7ca9a4c5bec1bf6717a14f618cbb79d0d609dc3d546964f7f835982b29  /app/src/doxagent/site_strategy/governance_models.py\ndad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb  /var/lib/doxagent/releases/storage_release.py\nlow 0\nhigh 0\nmax 2845998\noom 2\noom_kill 55\noom_group_kill 0\nsock_throttled 108902\n8917393408\n12885024768\n               total        used        free      shared  buff/cache   available\nMem:           31706       17413        3400         778       12117       14293\nSwap:           2047        1443         604\n 03:13:15 up 7 days,  7:50,  3 users,  load average: 9.53, 11.19, 11.03\ndoxagent-v2-v2-chrome-supervisor-1 80.92% 6.829GiB / 12GiB\ndoxagent-v2-v2-site-access-1 63.64% 2.915GiB / 10GiB\n",
+    "kernel_oom_excerpt": "Dec 22 07:57:40 VM-0-15-ubuntu kernel: oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=cron.service,mems_allowed=0,global_oom,task_memcg=/doxagent.slice/doxagent-app.slice/docker-3bb8018c2800f75d47f950b382cc863313889556c1e9621281462ce2597bf31f.scope,task=chrome,pid=791726,uid=10001\nDec 22 07:57:40 VM-0-15-ubuntu kernel: Out of memory: Killed process 791726 (chrome) total-vm:1518347600kB, anon-rss:20640kB, file-rss:8kB, shmem-rss:276kB, UID:10001 pgtables:680kB oom_score_adj:300\nDec 22 07:57:40 VM-0-15-ubuntu kernel: Chrome_ChildIOT invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE|__GFP_COMP), order=0, oom_score_adj=200\nDec 22 07:57:40 VM-0-15-ubuntu kernel: oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=docker-3bb8018c2800f75d47f950b382cc863313889556c1e9621281462ce2597bf31f.scope,mems_allowed=0,global_oom,task_memcg=/doxagent.slice/doxagent-app.slice/docker-3bb8018c2800f75d47f950b382cc863313889556c1e9621281462ce2597bf31f.scope,task=chrome,pid=794245,uid=10001\nDec 22 07:57:40 VM-0-15-ubuntu kernel: Out of memory: Killed process 794245 (chrome) total-vm:1518347600kB, anon-rss:10724kB, file-rss:8kB, shmem-rss:248kB, UID:10001 pgtables:668kB oom_score_adj:300\nDec 22 07:57:40 VM-0-15-ubuntu kernel: sshd-session invoked oom-killer: gfp_mask=0x440dc0(GFP_KERNEL_ACCOUNT|__GFP_ZERO|__GFP_COMP), order=0, oom_score_adj=0\nDec 22 07:57:40 VM-0-15-ubuntu kernel: oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=ssh.service,mems_allowed=0,global_oom,task_memcg=/doxagent.slice/doxagent-app.slice/docker-013b5574836383150bbcb8e1ff20a7f7dadc017229fa6c81a8d0910d0f642844.scope,task=chrome,pid=795179,uid=10001\nDec 22 07:57:40 VM-0-15-ubuntu kernel: Out of memory: Killed process 795179 (chrome) total-vm:1518328412kB, anon-rss:20060kB, file-rss:8kB, shmem-rss:224kB, UID:10001 pgtables:668kB oom_score_adj:300\nDec 22 07:57:40 VM-0-15-ubuntu kernel: sshd-session invoked oom-killer: gfp_mask=0x440dc0(GFP_KERNEL_ACCOUNT|__GFP_ZERO|__GFP_COMP), order=0, oom_score_adj=0\nDec 22 07:57:40 VM-0-15-ubuntu kernel: oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=ssh.service,mems_allowed=0,global_oom,task_memcg=/doxagent.slice/doxagent-app.slice/docker-013b5574836383150bbcb8e1ff20a7f7dadc017229fa6c81a8d0910d0f642844.scope,task=chrome,pid=802227,uid=10001\nDec 22 07:57:40 VM-0-15-ubuntu kernel: Out of memory: Killed process 802227 (chrome) total-vm:1518328412kB, anon-rss:20368kB, file-rss:8kB, shmem-rss:208kB, UID:10001 pgtables:660kB oom_score_adj:300\nDec 22 07:57:40 VM-0-15-ubuntu kernel: sshd-session invoked oom-killer: gfp_mask=0x440dc0(GFP_KERNEL_ACCOUNT|__GFP_ZERO|__GFP_COMP), order=0, oom_score_adj=0\nDec 22 07:57:40 VM-0-15-ubuntu kernel: oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=ssh.service,mems_allowed=0,global_oom,task_memcg=/doxagent.slice/doxagent-app.slice/docker-e264ebc99cb3e6954747aadb5853dd2416e4b370a80e9b6f8c6b6234f4d6b960.scope,task=python,pid=802336,uid=0\nDec 22 07:57:40 VM-0-15-ubuntu kernel: Out of memory: Killed process 802336 (python) total-vm:8110500kB, anon-rss:7991884kB, file-rss:16kB, shmem-rss:0kB, UID:0 pgtables:15956kB oom_score_adj:0\n",
+    "incremental_investing_cpu_peak_measured": false,
+    "investing_active_count_enabled": 2,
+    "normal_cadence_or_site_budget_increased": false
+  },
+  "tests": {
+    "final_source_maintenance_investing_group": "64 passed in 92.78s",
+    "routing_reuters_body_group": "29 passed in 18.45s, overlaps other group",
+    "prior_benzinga_feed_budget_regression": "64 passed before final FT addition",
+    "baseline_yahoo_tests": "2 failures reproduced with unchanged baseline service: storage_unavailable; not counted as pass"
+  },
+  "final_site_observation_seconds": 607
+}
