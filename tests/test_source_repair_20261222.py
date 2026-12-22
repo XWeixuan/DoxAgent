@@ -154,3 +154,29 @@ async def test_evidenced_investorshub_attach_failure_uses_existing_native_proof(
  service.runtime.execute.assert_awaited_once()
  if probe:schedule.assert_called_once_with(identity,probe_renderer=True)
  else:schedule.assert_not_called()
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('site,probe',[('yahoo_finance',True),('investing',True),('reuters',False),('bloomberg',False)])
+async def test_outer_access_deadline_corroborates_native_without_marking_site_health(setup,monkeypatch,site,probe):
+ from unittest.mock import Mock
+ from doxagent.site_strategy.schema import AccessCombination,AccessRequest,BrowserRuntimeKind
+ repo,service,store,scope=setup;identity=repo.get_identity(scope.primary_identity_id)
+ repo.apply_identity(identity.model_copy(update={'runtime_kind':BrowserRuntimeKind.EXTERNAL_CHROME}),expected_revision=identity.revision,actor='test');identity=repo.get_identity(identity.identity_id)
+ request=AccessRequest(operation_id='outer-deadline',url='https://www.investing.com/equities/intel-corp-news',purpose='CRAWLER',mode='BROWSER',remaining_budget_ms=20)
+ resolved=service.resolve(request.url).model_copy(update={'site_id':site});resolved=resolved.model_copy(update={'access':resolved.access.model_copy(update={'combinations':[AccessCombination(id=identity.identity_id,identity_id=identity.identity_id)]})})
+ monkeypatch.setattr(service,'_resolve_request',lambda request:resolved)
+ async def blocked(*a,**kw):await asyncio.sleep(1)
+ monkeypatch.setattr(service,'_execute_uncached',blocked);schedule=Mock();monkeypatch.setattr(service,'_schedule_native_drain',schedule)
+ result=await service._execute_deadlined(request)
+ assert result.reason_code=='access_budget_exhausted' and not service._scope_inflight
+ if probe:schedule.assert_called_once_with(identity,probe_renderer=True)
+ else:schedule.assert_not_called()
+
+@pytest.mark.asyncio
+async def test_recovery_without_an_original_page_does_not_pin_a_frozen_native(setup,monkeypatch):
+ from doxagent.site_strategy.governance_repository import GovernanceRepository
+ repo,service,store,scope=setup;identity=repo.get_identity(scope.primary_identity_id)
+ monkeypatch.setattr(GovernanceRepository,'get_recovery',lambda *args:SimpleNamespace(phase='BACKOFF',original_target_id=None))
+ stop=AsyncMock(return_value=True);service.runtime=SimpleNamespace(supervisor_socket='/unused',controller_id='owner',browser_runtimes=SimpleNamespace(stop_identity=stop))
+ monkeypatch.setattr(ChromeSupervisorClient,'_request',AsyncMock(return_value={'running':True,'cdp_ready':True,'instance_id':'frozen'}));monkeypatch.setattr(module,'_native_renderer_responsive',AsyncMock(return_value=False))
+ service._schedule_native_drain(identity,probe_renderer=True);await service._native_drains[identity.identity_id];stop.assert_awaited_once()

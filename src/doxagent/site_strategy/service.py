@@ -1911,6 +1911,16 @@ class SiteStrategyService:
         except TimeoutError:
             # Queue/storage/HTTP budget exhaustion is not browser capability
             # evidence. Real typed access failures own fallback activation.
+            # A parent deadline can cancel the attempt before it reports its
+            # attach error. Only independent native proof may authorize a drain.
+            if request.mode is AccessMode.BROWSER and resolved.site_id in {'investing', 'yahoo_finance'}:
+                for combination in resolved.access.combinations:
+                    if not combination.enabled:
+                        continue
+                    identity = await registry_io(self.repository.get_identity,
+                        combination.identity_id or combination.profile_id or '')
+                    if identity and identity.runtime_kind is BrowserRuntimeKind.EXTERNAL_CHROME:
+                        self._schedule_native_drain(identity, probe_renderer=True)
             return self._result(
                 request,
                 resolved,
@@ -3013,7 +3023,7 @@ class SiteStrategyService:
                     recovery = await registry_io(store.get_recovery, identity.identity_id)
                     if (not profile or profile.maintenance_session_id
                             or await registry_io(store.current_challenge, identity.identity_id)
-                            or (recovery and recovery.phase != 'RESOLVED')):
+                            or (recovery and recovery.phase != 'RESOLVED' and recovery.original_target_id)):
                         return  # Never probe/drain a retained human or recovery scene.
                     if await _native_renderer_responsive(native):
                         return
@@ -3029,7 +3039,7 @@ class SiteStrategyService:
                         store = GovernanceRepository(self.repository)
                         recovery = store.get_recovery(identity.identity_id)
                         if (store.current_challenge(identity.identity_id)
-                                or (recovery and recovery.phase != 'RESOLVED')):
+                                or (recovery and recovery.phase != 'RESOLVED' and recovery.original_target_id)):
                             return
                     reserved_revision = profile.operational_revision + 1
                     self.repository.save_profile(

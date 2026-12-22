@@ -5,7 +5,7 @@ import dynamic_ownership_release as release
 OWNER=Path('/var/lib/doxagent/releases/storage_release.py')
 OWNER_SHA='dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb'
 BASE='c60b2bed1'
-FILES={'site':('v2-site-access',{'src/doxagent/site_strategy/service.py':'a22f05ccd053749f8191f5ab8927a87946bbfe741ff91a0e6b0222be70cba211','src/doxagent/site_strategy/investing_standby.py':'19560f4db4001374bbabd26a288b2def5c59f26985a4f972a03c48436db44751'}),'collector':('v2-message-collector',{'src/doxagent/message_bus_v2/mobility_datacenter_parsers.py':'d5f35ff1993a5a09d38c2d6dd97197d43121c8a4b3f054b7274fa90ebae14025'})}
+FILES={'site':('v2-site-access',{'src/doxagent/site_strategy/service.py':'3837cecee799180c0e6e91b8712740170427d75bc771695344400d9bb300d870','src/doxagent/site_strategy/investing_standby.py':'19560f4db4001374bbabd26a288b2def5c59f26985a4f972a03c48436db44751'}),'collector':('v2-message-collector',{'src/doxagent/message_bus_v2/mobility_datacenter_parsers.py':'d5f35ff1993a5a09d38c2d6dd97197d43121c8a4b3f054b7274fa90ebae14025'})}
 def transform(role,path,desired):
  raw=subprocess.check_output(['docker','exec','doxagent-v2-'+role+'-1','cat','/app/'+path]);assert hashlib.sha256(raw).hexdigest()==expected[path],path
  if raw.replace(b'\r\n',b'\n')==desired.replace(b'\r\n',b'\n'):return raw
@@ -15,7 +15,7 @@ def transform(role,path,desired):
   subprocess.run(['git','apply','--check','-'],input=patch,cwd=folder,check=True);subprocess.run(['git','apply','--whitespace=nowarn','-'],input=patch,cwd=folder,check=True)
   result=p.read_bytes();return result.replace(b'\n',b'\r\n')if crlf else result
 if __name__=='__main__':
- role=sys.argv.pop(1);name,expected=FILES[role];BASE='89e37752e7bcfd19886dafcb2d2170d7f02dc36d'if role=='site'else '880a2ddfabd30e05b7b35881a8d8049850c43376';COMMIT=sys.argv[sys.argv.index('--commit')+1]
+ role=sys.argv.pop(1);name,expected=FILES[role];BASE='040dcce503ad5154c0ef38ade581c9b5f57d76a9'if role=='site'else '880a2ddfabd30e05b7b35881a8d8049850c43376';COMMIT=sys.argv[sys.argv.index('--commit')+1]
  assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==OWNER_SHA
  original=release.git;release.git=lambda c,p:OWNER.read_bytes()if p=='scripts/ops/storage_release.py'else original(c,p)
  release.ROLES=[name];release.FILES_BY_ROLE={name:list(expected)};release.SOURCE_TRANSFORM=transform
