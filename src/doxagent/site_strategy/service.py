@@ -1485,7 +1485,8 @@ class SiteStrategyService:
             tail = min(60, ramp_seconds)
             if elapsed >= ramp_seconds - tail and elapsed < ramp_seconds + tail:
                 identity = self.repository.get_identity(identity_id)
-                if identity and identity.owner_scope_id == 'source:reuters_site_search':
+                if identity and (identity.owner_scope_id == 'source:reuters_site_search'
+                        or self.repository.get_profile(identity.profile_id).site_id == 'reuters'):
                     # Spread the old final minute over two minutes. Continuous
                     # rate, zero terminal slope, never faster than the old ramp.
                     start = max(configured, protected - (protected-configured)*(ramp_seconds-tail)/ramp_seconds)

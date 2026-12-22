@@ -83,12 +83,13 @@ async def test_public_deadline_diagnostic_keeps_budget_result(setup,monkeypatch,
  assert event.category=='ACCESS_RESULT' and event.site_id=='investing' and event.payload['boundary']=='public_execute'
 
 
-def test_reuters_ramp_never_exceeds_old_load_and_finishes_smoothly(monkeypatch):
+@pytest.mark.parametrize('legacy',[False,True])
+def test_reuters_ramp_never_exceeds_old_load_and_finishes_smoothly(monkeypatch,legacy):
  from contextlib import nullcontext
  from doxagent.site_strategy import service as module
  now=datetime.now(UTC);state=SimpleNamespace(probation_until=now,recovered_at=now-timedelta(seconds=300),natural_success_at=now,capability_windows={})
  state.probation_interval_ms=10000
- repo=SimpleNamespace(read_scope=nullcontext,get_identity_runtime=lambda k:state,get_identity=lambda k:SimpleNamespace(owner_scope_id='source:reuters_site_search'))
+ repo=SimpleNamespace(read_scope=nullcontext,get_identity_runtime=lambda k:state,get_identity=lambda k:SimpleNamespace(owner_scope_id=None if legacy else 'source:reuters_site_search',profile_id=k),get_profile=lambda k:SimpleNamespace(site_id='reuters'))
  service=SimpleNamespace(repository=repo);intervals=[]
  for second in range(0,362):
   monkeypatch.setattr(module,'utc_now',lambda second=second:now+timedelta(seconds=second))
