@@ -4134,3 +4134,5 @@ Production acceptance 2026-12-23: Collector a851 and Site 7c68 released through 
 2026-12-23 NWD UI 验收发布：API/Web 窄覆盖 healthy、45文件哈希一致，Scheduler/Worker/Bus 未重启，策略仍90秒测试模式。4项API/契约测试、5项浏览器测试通过；生产只读对照列表JSON约103KB降到21KB，新读取约1.1–1.4ms，无自动轮询/统计写入/模型调用。
 
 2026-12-23 Investing three-active activation: user authorizes third resident Chrome. Existing scope Owner atomically expands persisted actual membership 2→3, preserving swapped members, cooling deadlines, valid capability fingerprints and site budget; fourth identity stays cold. No new services, probes, retries or polling-frequency change. Regression covers persisted pair migration, proof continuity, stale revision and simulated three-member switching.
+
+Investing three-active production acceptance: scope9→10 at19:54:11 UTC, three native instances observed, real cold-1 HTTP429 at19:55:25 replaced by cold-2 after confirmed close. Aggregate budget6/500ms unchanged; no new OOM. Subsequent genuine429 affected all four identities and26 bindings remained partial at20:01; preserve3+1 configuration and existing cooldowns. See docs/investing-three-active-enable-and-acceptance-20261223.md.
