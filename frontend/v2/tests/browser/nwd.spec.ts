@@ -9,6 +9,9 @@ for (const width of [1262, 1559])
     await expect(
       page.getByRole("heading", { name: "NWD", exact: true }),
     ).toBeVisible();
+    await page.getByRole("combobox", { name: "时效模式" }).click();
+    await page.getByRole("option", { name: "测试 · 90 秒", exact: true }).click();
+    await expect(page.getByRole("combobox", { name: "时效模式" })).toContainText("90 秒");
     await page.getByRole("button", { name: "启用", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "暂停", exact: true }),

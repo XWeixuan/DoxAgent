@@ -3,6 +3,7 @@ export interface NwdConfig {
   revision: number;
   epoch: number;
   service_tier: "default" | "fast";
+  test_mode: boolean;
   horizon: string;
 }
 export interface NwdCase {

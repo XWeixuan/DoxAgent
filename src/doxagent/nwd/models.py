@@ -58,7 +58,7 @@ class Models:
 
             if case.get("publication"):
                 reason = Publication.model_validate(case["publication"]).admission(
-                    datetime.now(UTC)
+                    datetime.now(UTC), case.get("freshness_seconds", 60)
                 )
                 if reason:
                     raise TimeoutError("NWD_INPUT_EXPIRED_BEFORE_W4N:" + reason)
@@ -191,7 +191,7 @@ class Models:
                     case_id=case["case_id"], started_at_utc=case["created_at"]
                 ),
                 dispatch_not_after=datetime.fromisoformat(case["publication"]["lower"])
-                + timedelta(seconds=60),
+                + timedelta(seconds=case.get("freshness_seconds", 60)),
             )
         )
         job = await self.worker.run(req)

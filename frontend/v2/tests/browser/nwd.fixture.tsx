@@ -16,6 +16,7 @@ const config: NwdConfig = {
   revision: 0,
   epoch: 0,
   service_tier: "default",
+  test_mode: false,
   horizon: "intraday",
 };
 const item: NwdCase = {

@@ -29,7 +29,9 @@ def overlay(original):
         + """            targets = original_targets
             if any(t[1] == 'NWD' for t in targets):
                 from doxagent.nwd.freshness import early_expired
-                if early_expired(message, source.source_id, utc_now()):
+                nwd_binding = binding_for(next(t[0] for t in targets if t[1] == 'NWD'))
+                seconds = 90 if nwd_binding.source_parameters.get('nwd_test_mode', False) else 60
+                if early_expired(message, source.source_id, utc_now(), seconds):
                     targets = [t for t in targets if t[1] != 'NWD']
                     if not targets:
                         continue

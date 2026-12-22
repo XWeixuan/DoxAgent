@@ -18,6 +18,76 @@ from doxagent.nwd.service import NwdService
 from doxagent.persistent_runtime_v2.journal import RuntimeJournal
 
 
+@pytest.mark.parametrize(
+    "test_mode,age,accepted",
+    [(False, 60, True), (False, 61, False), (True, 89, True), (True, 90, True), (True, 91, False)],
+)
+def test_test_mode_freshness_boundary(test_mode, age, accepted):
+    from doxagent.nwd.schema import NwdConfig
+
+    now = utc_now()
+    p = Publication(
+        lower=now - timedelta(seconds=age),
+        upper=now - timedelta(seconds=age - 1),
+        precision="second",
+        evidence="test",
+    )
+    assert (p.admission(now, NwdConfig(test_mode=test_mode).freshness_seconds) is None) == accepted
+
+
+async def test_mode_is_frozen_and_change_fences_pending_cases(tmp_path):
+    r = repository(tmp_path)
+    cfg = r.configure({"test_mode": True}, 1)
+    c = accept(r, "test-mode")
+    assert c["freshness_seconds"] == 90 and c["test_mode"] is True
+    s = NwdService(r, None, None)
+    s.clock = lambda: datetime.fromisoformat(c["publication"]["lower"]) + timedelta(seconds=75)
+    assert await s.fresh(c)
+    formal = r.configure({"test_mode": False}, cfg.revision)
+    assert formal.epoch == cfg.epoch + 1
+    assert r.transition(c["case_id"], "W3_PENDING") == "CANCELLED"
+    assert r.detail(c["case_id"])["freshness_seconds"] == 90
+
+
+@pytest.mark.parametrize("test_mode,seconds", [(False, 60), (True, 90)])
+async def test_w3_worker_deadline_uses_case_mode(tmp_path, test_mode, seconds):
+    captured = []
+
+    class Worker:
+        async def prepare_thread(self, request):
+            return {"thread_id": "child"}
+
+        async def run(self, request):
+            captured.append(request)
+            return SimpleNamespace(
+                status="succeeded",
+                final_response='{"decision":"NO_TRADE",'
+                '"reason":"test","prior_expectation":null,"expectation_delta":null}',
+                job_id="job",
+                thread_id="child",
+                telemetry=None,
+            )
+
+    r = repository(tmp_path)
+    r.configure({"test_mode": test_mode}, 1)
+    c = accept(r)
+    c["target_ticker"] = "MU"
+    m = Models(Worker(), None, None, "prompts/persistent_runtime_v2")
+
+    async def warm(tier):
+        return "parent"
+
+    async def allowed():
+        return True
+
+    m.warm = warm
+    await m.w3(c, allowed)
+    assert captured[0].dispatch_not_after == datetime.fromisoformat(
+        c["publication"]["lower"]
+    ) + timedelta(seconds=seconds)
+    m.close()
+
+
 def message(age=0, **updates):
     return RawMessageInput(
         title="Micron announces new supply agreement",

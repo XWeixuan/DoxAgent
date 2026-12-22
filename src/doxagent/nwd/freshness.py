@@ -61,6 +61,6 @@ def publication(message, source_id):
     )
 
 
-def early_expired(message, source_id, now):
+def early_expired(message, source_id, now, seconds=60):
     p = publication(message, source_id)
-    return bool(p and (now - p.upper).total_seconds() > 60)
+    return bool(p and (now - p.upper).total_seconds() > seconds)

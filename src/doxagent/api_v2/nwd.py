@@ -20,6 +20,7 @@ class Configure(BaseModel):
     revision: int = Field(ge=0)
     enabled: bool
     service_tier: str = "default"
+    test_mode: bool | None = None
 
 
 def install(app):
@@ -73,7 +74,7 @@ def install(app):
             body = Configure.model_validate(await request.json())
             if body.enabled and not installed():
                 raise ApiFailure("NWD_NOT_INSTALLED", 409)
-            values = body.model_dump(exclude={"revision"})
+            values = body.model_dump(exclude={"revision"}, exclude_none=True)
             value = await asyncio.to_thread(repo().configure, values, body.revision)
             return respond(request, value.model_dump())
         except ValueError as exc:

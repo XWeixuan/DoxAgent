@@ -136,7 +136,9 @@ class NwdService:
             log.exception("NWD root warm-up failed; Case recovery retains the same job identity")
 
     async def fresh(self, case):
-        reason = Publication.model_validate(case["publication"]).admission(self.clock())
+        reason = Publication.model_validate(case["publication"]).admission(
+            self.clock(), case.get("freshness_seconds", 60)
+        )
         if reason:
             await self.transition(case, "EXPIRED", error=reason)
             return False

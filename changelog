@@ -4090,3 +4090,5 @@ Validation:62 focused cold-standby, maintenance and source-repair regressions pa
 2026-12-22 NWD 隔离与恢复收尾：普通发布先完成，NWD 复用后台低优先写入；切换 Sol 服务档位不重建采集绑定；已完成 Job 的 ACK 可在丢失响应或策略暂停后恢复，保留单 Case/意图幂等及版本隔离。新增定向回归与两档桌面浏览器验收记录。
 
 2026-12-22 NWD 采集入口兼容：修正 Synoptic/BroadTape 共享流在 NWD 无监测词时的修订号读取，保留普通标的修订号与消息幂等；NWD 继承现有来源轮询配置。新增混合订阅与共享物理计划复用回归，避免影响现役普通标的消息捕获。
+
+2026-12-23 NWD：新增独立 test_mode，测试时效 90 秒、正式时效 60 秒；Bus、W4N、W3/Worker 发送门槛统一并冻结 Case 配置，切换模式使旧 epoch 失效。独立界面支持切换，保留 Sol High 普通/Fast 可选。使用现有 Release Owner 按实际角色基底发布，生产启用与验收结果见 docs/nwd-production-test-launch-20261223.md。

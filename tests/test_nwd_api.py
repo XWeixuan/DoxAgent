@@ -32,10 +32,15 @@ def test_strategy_auth_control_and_cases(tmp_path, monkeypatch):
         )
         monkeypatch.setenv("DOXAGENT_NWD_INSTALLED", "true")
         result = client.post(
-            route, headers=headers, json={"revision": 0, "enabled": True, "service_tier": "default"}
+            route,
+            headers=headers,
+            json={"revision": 0, "enabled": True, "service_tier": "default", "test_mode": True},
         )
         assert result.status_code == 200, result.text
         assert result.json()["data"]["revision"] == 1
+        assert result.json()["data"]["test_mode"] is True
+        kept = client.post(route, headers=headers, json={"revision": 1, "enabled": True})
+        assert kept.status_code == 200 and kept.json()["data"]["test_mode"] is True
         assert (
             client.post(route, headers=headers, json={"revision": 0, "enabled": False}).status_code
             == 409

@@ -84,6 +84,7 @@ export default function Nwd() {
     mutationFn: (values: {
       enabled: boolean;
       service_tier: "default" | "fast";
+      test_mode?: boolean;
     }) =>
       runtime.api.request("NwdConfig", "/strategies/nwd", {
         method: "POST",
@@ -104,6 +105,29 @@ export default function Nwd() {
         )}
         <span>实验交易意图</span>
         <div className="nwd-controls">
+          {cfg && (
+            <Select
+              value={cfg.test_mode ? "test" : "production"}
+              disabled={!canOperate}
+              onValueChange={(v) =>
+                write.mutate({
+                  enabled: cfg.enabled,
+                  service_tier: cfg.service_tier,
+                  test_mode: v === "test",
+                })
+              }
+            >
+              <SelectTrigger aria-label="时效模式">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="test">测试 · 90 秒</SelectItem>
+                  <SelectItem value="production">正式 · 60 秒</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          )}
           {cfg && (
             <Select
               value={cfg.service_tier}

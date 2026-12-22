@@ -48,7 +48,11 @@ class NwdRepository:
             candidate = candidate.model_copy(
                 update={
                     "revision": revision + 1,
-                    "epoch": current.epoch + int(candidate.enabled != current.enabled),
+                    "epoch": current.epoch
+                    + int(
+                        candidate.enabled != current.enabled
+                        or candidate.test_mode != current.test_mode
+                    ),
                 }
             )
             self.put(db, "nwd_control", "active", candidate.model_dump())
@@ -82,6 +86,8 @@ class NwdRepository:
             publication=publication,
             epoch=config.epoch,
             service_tier=config.service_tier,
+            test_mode=config.test_mode,
+            freshness_seconds=config.freshness_seconds,
             horizon=config.horizon,
             attempts=0,
         )

@@ -10,7 +10,12 @@ class NwdConfig(BaseModel):
     revision: int = 0
     epoch: int = 0
     service_tier: Literal["default", "fast"] = "default"
+    test_mode: bool = False
     horizon: str = "本美股交易日的信息驱动机会；不以跨日长期兑现替代当前时效。仅实验判断，无订单。"
+
+    @property
+    def freshness_seconds(self) -> int:
+        return 90 if self.test_mode else 60
 
 
 class W4NResult(BaseModel):
@@ -38,10 +43,10 @@ class Publication(BaseModel):
     precision: Literal["second", "minute"]
     evidence: str
 
-    def admission(self, now: datetime) -> str | None:
+    def admission(self, now: datetime, seconds: int = 60) -> str | None:
         age = (now - self.lower).total_seconds()
         if age < -2:
             return "FUTURE_PUBLICATION"
-        if age <= 60:
+        if age <= seconds:
             return None
-        return "EXPIRED" if (now - self.upper).total_seconds() > 60 else "TIME_UNCERTAIN"
+        return "EXPIRED" if (now - self.upper).total_seconds() > seconds else "TIME_UNCERTAIN"
