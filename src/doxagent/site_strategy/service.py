@@ -2927,7 +2927,7 @@ class SiteStrategyService:
                 renderer_timeout = (resolved.site_id in {'investing', 'yahoo_finance'}
                     and request.mode is AccessMode.BROWSER and isinstance(exc, TimeoutError))
                 if category is FailureCategory.RUNTIME_UNAVAILABLE or renderer_timeout:
-                    recycled_renderer = (resolved.site_id in {'investing', 'yahoo_finance'}
+                    recycled_renderer = (resolved.site_id in {'investing', 'yahoo_finance', 'investorshub'}
                         and reason == 'browser_cdp_attach_failed'
                         and getattr(exc, 'controller_recycled', False))
                     if renderer_timeout or ((getattr(exc, "control_recovery_attempted", False)

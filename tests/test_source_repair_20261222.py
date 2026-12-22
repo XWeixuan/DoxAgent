@@ -45,13 +45,15 @@ async def test_native_probe_checks_initial_blank_but_never_browser_ui(monkeypatc
  assert await module._native_renderer_responsive({'cdp_websocket_url':'ws://local'})is expected
  assert ('Runtime.evaluate'in calls)==(url=='about:blank')
 
-def test_aurora_missing_revision_retains_official_article_identity_and_updates():
+def test_aurora_malformed_index_row_does_not_abort_valid_cms_articles():
  from doxagent.message_bus_v2.corporate_ir.catalog import initial_endpoints
  from doxagent.message_bus_v2.corporate_ir.parsers import parse_listing,listing_fingerprint
  spec=next(s for s in initial_endpoints()if s.endpoint_id=='aur.newsroom')
- row={'sys':{'id':'same-id','contentType':{'sys':{'id':'newsPage'}}},'fields':{'title':{'en-US':'Aurora Announces New Trucking Program'},'slug':{'en-US':'new-program'},'publishedAt':{'en-US':'2026-12-22T10:00:00Z'}}}
- first=parse_listing(spec,json.dumps({'hits':[row]}))[0][0]
- assert first.raw_payload['guid']=='same-id' and first.raw_payload['provider_version']==''
+ row={'sys':{'revision':3,'id':'same-id','contentType':{'sys':{'id':'newsPage'}}},'fields':{'title':{'en-US':'Aurora Announces New Trucking Program'},'slug':{'en-US':'new-program'},'publishedAt':{'en-US':'2026-12-22T10:00:00Z'}}}
+ bad={'sys':{'id':'invalid-test-entry','contentType':{'sys':{'id':'newsPage'}}},'fields':{'title':{'en-US':'Invalid markup test entry'},'slug':{'en-US':'missing-page'}}}
+ messages=parse_listing(spec,json.dumps({'hits':[bad,row]}))[0];assert len(messages)==1;first=messages[0]
+ assert first.raw_payload['guid']=='same-id' and first.raw_payload['provider_version']=='3'
+ with pytest.raises(ValueError,match='empty_or_changed'):parse_listing(spec,json.dumps({'hits':[bad]}))
  row['fields']['title']['en-US']='Aurora Announces Updated Trucking Program';second=parse_listing(spec,json.dumps({'hits':[row]}))[0][0]
  assert first.url==second.url and listing_fingerprint(first)!=listing_fingerprint(second)
  row['sys']['revision']=4;assert parse_listing(spec,json.dumps({'hits':[row]}))[0][0].raw_payload['provider_version']=='4'
@@ -131,6 +133,23 @@ async def test_parent_browser_deadline_still_reaches_independent_renderer_proof(
  combination=AccessCombination(id=identity.identity_id,identity_id=identity.identity_id)
  async def timeout(*args):await asyncio.sleep(.025);raise TimeoutError()
  service.runtime=SimpleNamespace(execute=AsyncMock(side_effect=timeout));schedule=Mock();monkeypatch.setattr(service,'_schedule_native_drain',schedule)
+ await service._attempt(request,resolved,combination,repo.get_profile(identity.profile_id),repo.get_egress(identity.egress_id))
+ service.runtime.execute.assert_awaited_once()
+ if probe:schedule.assert_called_once_with(identity,probe_renderer=True)
+ else:schedule.assert_not_called()
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('site,probe',[('investorshub',True),('bloomberg',False)])
+async def test_evidenced_investorshub_attach_failure_uses_existing_native_proof(setup,monkeypatch,site,probe):
+ from unittest.mock import Mock
+ from doxagent.site_strategy.schema import AccessCombination,AccessRequest,BrowserRuntimeKind
+ from doxagent.site_strategy.worker_manager import IdentityOperationError
+ repo,service,store,scope=setup;identity=repo.get_identity(scope.primary_identity_id)
+ repo.apply_identity(identity.model_copy(update={'runtime_kind':BrowserRuntimeKind.EXTERNAL_CHROME}),expected_revision=identity.revision,actor='test');identity=repo.get_identity(identity.identity_id)
+ request=AccessRequest(operation_id='typed-attach',url='https://www.investing.com/equities/intel-corp-news',purpose='CRAWLER',mode='BROWSER')
+ resolved=service.resolve(request.url).model_copy(update={'site_id':site,'match_evidence':{}});combination=AccessCombination(id=identity.identity_id,identity_id=identity.identity_id)
+ exc=IdentityOperationError('RUNTIME_UNAVAILABLE','browser_cdp_attach_failed');exc.controller_recycled=True
+ service.runtime=SimpleNamespace(execute=AsyncMock(side_effect=exc));schedule=Mock();monkeypatch.setattr(service,'_schedule_native_drain',schedule)
  await service._attempt(request,resolved,combination,repo.get_profile(identity.profile_id),repo.get_egress(identity.egress_id))
  service.runtime.execute.assert_awaited_once()
  if probe:schedule.assert_called_once_with(identity,probe_renderer=True)
