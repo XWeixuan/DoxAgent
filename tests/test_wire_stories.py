@@ -159,6 +159,18 @@ def test_latest_physical_revision_wins_over_late_cached_channel(pipeline):
         batch=prepare(pipeline,[msg]);live.accept(batch)
     msg=RawMessageInput.model_validate(live.load(batch[0]['ref']))
     assert '6 patients' in msg.body and '5 patients' not in msg.body
+    with pipeline[0]._connect() as db:
+        for member in msg.metadata['wire_material']['members']:
+            row=db.execute('SELECT payload FROM wire_story_inputs WHERE id=?',(member['input_id'],)).fetchone()
+            import json
+            saved=json.loads(row[0])
+            assert saved['fragment']['digest']==member['digest']
+
+
+def test_same_alias_conflicting_content_without_revision_order_is_held(pipeline):
+    a=part(2,body=BODY+' ICANS in 5 patients.')
+    b=part(2,body=BODY+' ICANS in 6 patients.')
+    assert not prepare(pipeline,[part(1),a,b,part(3)])
 
 
 def test_fallback_uses_only_a_matching_original_release(pipeline):

@@ -241,6 +241,7 @@ class WireStories:
         # Keep the latest observed revision of each native article. Arrival order
         # cannot let an old cached edition overwrite a newer physical SDK result.
         latest = {}
+        conflicts = set()
         for o in observations:
             msg = o['message']; f = o['fragment']
             sdk = msg['raw_payload'].get('sdk_body') or {}
@@ -249,12 +250,19 @@ class WireStories:
             rank = (f['kind'] == 'article' and bool(f['body']), at)
             if key not in latest or rank > latest[key][0]:
                 latest[key] = (rank, o)
+                conflicts.discard(key)
+            elif rank == latest[key][0] and f['digest'] != latest[key][1]['fragment']['digest']:
+                conflicts.add(key)
         # Content versions are global, but targets and their admission owners
         # remain attached to each original source observation.
         values = []
         for o in observations:
-            selected = latest[(o['fragment']['scope_key'], o['fragment']['alias'])][1]
-            values.append(dict(o, message=selected['message'], fragment=selected['fragment']))
+            key=(o['fragment']['scope_key'], o['fragment']['alias'])
+            if key in conflicts:
+                continue
+            selected = latest[key][1]
+            values.append(dict(o, message=selected['message'], fragment=selected['fragment'],
+                evidence_id=selected['id'],evidence_observed_at=selected['observed_at']))
         roots = {}
         for o in values:
             f = o['fragment']
@@ -285,7 +293,7 @@ class WireStories:
                     chosen = [min(members[n], key=lambda v: v['observed_at']) for n in nums]
                     parts = [o['message']['raw_payload'] for o in chosen]
                     body = assembled_content({'wire_parts': parts})
-                    complete = body is not None and len(body) <= 120_000
+                    complete = body is not None and len(body) <= 1_000_000
                 if not complete:
                     target = publisher_url(root['message'], f['title'])
                     if not target:
@@ -312,7 +320,8 @@ class WireStories:
                 legacy_keys=legacy_keys,
                 status='READY' if complete else 'AWAITING_VERIFIED_FULL_BODY',
                 members=[dict(article_id=o['message']['raw_payload']['articleId'],
-                              input_id=o['id'], digest=o['fragment']['digest']) for o in chosen])
+                              input_id=o['evidence_id'], observed_at=o['evidence_observed_at'],
+                              digest=o['fragment']['digest']) for o in chosen])
             raw = dict(msg.raw_payload)
             if parts:
                 raw['wire_parts'] = parts

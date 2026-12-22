@@ -184,14 +184,33 @@ async def inventory(input):
                         parent_thread_id=config['parent_thread_id'],profile=config['profile'],
                         w3_entry_version=config['w3_entry_version']))
                     claims.append(dict(ms=(time.monotonic()-began)*1000,**value))
+            began=time.monotonic()
+            ordinary_claim=await slots.claim(dict(case_id='ordinary-control',record_id='ordinary',
+                parent_thread_id=ordinary['parent_thread_id'],profile=ordinary['profile'],
+                w3_entry_version=ordinary['w3_entry_version']))
+            ordinary_claim['ms']=(time.monotonic()-began)*1000
+            assert ordinary_claim['claim_kind']=='POOL_HIT'
+            from doxagent.codex_worker.schema import WorkerRunRequest
+            from doxagent.codex_worker.startup_admission import startup_scope
+            o2=WorkerRunRequest(run_id='o2-startup-control',ticker='GLOBAL',node='event_library_o2_maintain',
+                agent_role='o2_event_library_maintainer',attempt_id='probe',prompt='',output_schema={},
+                model=ordinary['profile']['model'],effort=ordinary['profile']['effort'],
+                read_only=True,data_mcp_enabled=False,research_assets_mcp_enabled=False,web_search_mode='disabled')
+            cwd=root/'o2-startup-control';cwd.mkdir()
+            began=time.monotonic()
+            with startup_scope(key='o2-startup-control',priority=0,o2=True):
+                o2_thread=await runtime.prepare_fork(o2,cwd,ordinary['parent_thread_id'])
+            o2_startup_s=time.monotonic()-began
             await settled();refill_s=time.monotonic()-start;peak=resources()
             with closing(jobs.store.connect()) as db:
                 recovered=db.execute("SELECT coalesce(json_extract(config,'$.profile.inventory_group'),'ordinary'),count(*) FROM w3_ready_slots WHERE state='READY' AND case_id IS NULL GROUP BY 1").fetchall()
                 bound=[r[0] for r in db.execute("SELECT thread_id FROM w3_ready_slots WHERE case_id IS NOT NULL")]
             assert sorted(recovered)==sorted(counts)
             for thread in bound:await runtime.release_thread(thread)
+            await runtime.release_thread(o2_thread)
             results.append(dict(target=target,before=before,warm=warm,warm_s=warm_s,counts=counts,
                 claims=claims,refill_s=refill_s,recovered=recovered,peak=peak,released_bound=resources()))
+            results[-1].update(ordinary_claim=ordinary_claim,o2_startup_s=o2_startup_s)
         finally:
             await slots.close();await jobs.thread_lifecycle.close();await runtime.close()
         results[-1]['after_close']=resources()
