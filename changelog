@@ -4144,3 +4144,5 @@ Production acceptance 2026-12-23: Collector a851 and Site 7c68 released through 
 2026-12-23 全文回退负例补强：仅明确原稿声明/已核验URL可入候选，核对完整标题、关键数字及 GlobeNewswire 发布日期，避免把同域旧稿引用误认作当前全文；正常单篇、Flash 和在线齐篇路径不变。回归新增引用/旧日期/数字不同负例。发布工具支持已安装组装模块的后续窄覆盖及仅 P0 角色补发，保留 Worker 常态 2+2 和既有运行配置。
 
 Investing three-active production acceptance: scope9→10 at19:54:11 UTC, three native instances observed, real cold-1 HTTP429 at19:55:25 replaced by cold-2 after confirmed close. Aggregate budget6/500ms unchanged; no new OOM. Subsequent genuine429 affected all four identities and26 bindings remained partial at20:01; preserve3+1 configuration and existing cooldowns. See docs/investing-three-active-enable-and-acceptance-20261223.md.
+
+2026-12-23 IBKR / Fast Lane 发布验收：通过既有 Release Owner 发布 Worker 75b4e6c7d1d4、Bus/Enrichment 66daccb0907c，16文件摘要及运行配置核验一致，实际公共库存2+2、普通6。6728条保留历史输入按真实Capture顺序回放，46项重点正文、13项实际分页边界及六组Bus→Stream→冻结/W3正文投影通过；最后52项wire/Collection Plane回归通过。保留43个历史未齐篇身份及自然O2/分篇交易无样本边界；实际资源、普通W3、Collector/Enrichment观察和一次性Scheduler发布暂停均如实列入 docs/ibkr-story-integrity-development-release-acceptance-20261223.md。不新增动态扩容、常驻服务、模型测试交易或决策超时。

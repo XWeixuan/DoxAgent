@@ -1,0 +1,392 @@
+{
+  "before": {
+    "start": "2026-12-22T19:06:26.569757+00:00",
+    "end": "2026-12-22T19:11:26.569841+00:00",
+    "samples": 31,
+    "roles": {
+      "codex-worker": {
+        "median_mib": 1981.9140625,
+        "max_sample_mib": 2309.90234375,
+        "cpu_cores": 0.13282548,
+        "ids": [
+          "f5bd2826c3cd4fdc53c5a2c26ece57173936e563596e6b7b68facc733b69ad27"
+        ]
+      },
+      "v2-scheduler": {
+        "median_mib": 1702.515625,
+        "max_sample_mib": 1735.6875,
+        "cpu_cores": 0.6563282533333333,
+        "ids": [
+          "594a75beeb66e123f49c9df64f91e508f409f909a7e7ee91aa531ac9fb15d7ad"
+        ]
+      },
+      "v2-message-collector": {
+        "median_mib": 1008.98046875,
+        "max_sample_mib": 1019.82421875,
+        "cpu_cores": 0.98618623,
+        "ids": [
+          "6a9d57f6bda6a40501af24f6bddf998d3753af1dc8c58f7f15e68a373241244a"
+        ]
+      },
+      "v2-content-enrichment": {
+        "median_mib": 848.01171875,
+        "max_sample_mib": 848.6328125,
+        "cpu_cores": 0.01498004,
+        "ids": [
+          "3abadddc6b3078b09b43f2bae6364d5a4de93acbe551bbf6720668e0bce24c77"
+        ]
+      },
+      "v2-message-bus": {
+        "median_mib": 514.45703125,
+        "max_sample_mib": 515.96875,
+        "cpu_cores": 0.08756926333333333,
+        "ids": [
+          "37d9a2abf9aa8e87384f613ae136e7cc58eae2219f04a5f7713a16b0ad6d0782"
+        ]
+      },
+      "v2-maintenance": {
+        "median_mib": 97.1328125,
+        "max_sample_mib": 97.7109375,
+        "cpu_cores": 0.06608120666666667,
+        "ids": [
+          "a82c3fea62bb47b29875798fcf072643ce87b652820c9274c8f2b9cf87b821b9"
+        ]
+      },
+      "v2-initialization": {
+        "median_mib": 145.08984375,
+        "max_sample_mib": 145.33984375,
+        "cpu_cores": 0.010095263333333333,
+        "ids": [
+          "b2305940cc3f7222188ebd0e20450a3baa69876f16b6a33c2ff3034ef625a27c"
+        ]
+      },
+      "v2-site-access": {
+        "median_mib": 3902.4921875,
+        "max_sample_mib": 4590.2734375,
+        "cpu_cores": null,
+        "ids": [
+          "4a5e010d5ff1720e879a82d09e866fa9e03042a8b48d7d89f925a22f25d51d4c",
+          "a22d11aea05b1a0cf4ae131c6a2b90f682721791139958af6acac76350e04c5a"
+        ],
+        "cpu_boundary": "Container replaced during window; cross-container cumulative CPU subtraction invalid."
+      }
+    },
+    "host": {
+      "min_available_mib": 12450.1875,
+      "max_cpu_psi10": 77.3,
+      "max_memory_psi10": 0.0
+    },
+    "articles": 24,
+    "jobs": 7
+  },
+  "shadow": {
+    "start": "2026-12-22T19:20:25.894600+00:00",
+    "end": "2026-12-22T19:25:25.894667+00:00",
+    "samples": 31,
+    "roles": {
+      "codex-worker": {
+        "median_mib": 2019.89453125,
+        "max_sample_mib": 2203.98828125,
+        "cpu_cores": 0.12398281333333333,
+        "ids": [
+          "f5bd2826c3cd4fdc53c5a2c26ece57173936e563596e6b7b68facc733b69ad27"
+        ]
+      },
+      "v2-scheduler": {
+        "median_mib": 1891.4296875,
+        "max_sample_mib": 1920.73046875,
+        "cpu_cores": 0.63647138,
+        "ids": [
+          "594a75beeb66e123f49c9df64f91e508f409f909a7e7ee91aa531ac9fb15d7ad"
+        ]
+      },
+      "v2-message-collector": {
+        "median_mib": 981.72265625,
+        "max_sample_mib": 1001.88671875,
+        "cpu_cores": 1.0121587233333333,
+        "ids": [
+          "6a9d57f6bda6a40501af24f6bddf998d3753af1dc8c58f7f15e68a373241244a"
+        ]
+      },
+      "v2-content-enrichment": {
+        "median_mib": 851.39453125,
+        "max_sample_mib": 852.1484375,
+        "cpu_cores": 0.01223333,
+        "ids": [
+          "3abadddc6b3078b09b43f2bae6364d5a4de93acbe551bbf6720668e0bce24c77"
+        ]
+      },
+      "v2-message-bus": {
+        "median_mib": 525.08984375,
+        "max_sample_mib": 525.99609375,
+        "cpu_cores": 0.08332805,
+        "ids": [
+          "37d9a2abf9aa8e87384f613ae136e7cc58eae2219f04a5f7713a16b0ad6d0782"
+        ]
+      },
+      "v2-maintenance": {
+        "median_mib": 97.2421875,
+        "max_sample_mib": 97.41796875,
+        "cpu_cores": 0.07530506333333334,
+        "ids": [
+          "a82c3fea62bb47b29875798fcf072643ce87b652820c9274c8f2b9cf87b821b9"
+        ]
+      },
+      "v2-initialization": {
+        "median_mib": 145.26953125,
+        "max_sample_mib": 145.5234375,
+        "cpu_cores": 0.010098223333333333,
+        "ids": [
+          "b2305940cc3f7222188ebd0e20450a3baa69876f16b6a33c2ff3034ef625a27c"
+        ]
+      },
+      "v2-site-access": {
+        "median_mib": 4506.0625,
+        "max_sample_mib": 4665.02734375,
+        "cpu_cores": 1.2308690366666666,
+        "ids": [
+          "4a5e010d5ff1720e879a82d09e866fa9e03042a8b48d7d89f925a22f25d51d4c"
+        ]
+      }
+    },
+    "host": {
+      "min_available_mib": 11560.2109375,
+      "max_cpu_psi10": 79.87,
+      "max_memory_psi10": 0.0
+    },
+    "articles": 18,
+    "jobs": 6
+  },
+  "load": {
+    "start": "2026-12-22T19:36:23.664292+00:00",
+    "end": "2026-12-22T19:41:23.664401+00:00",
+    "samples": 31,
+    "roles": {
+      "codex-worker": {
+        "median_mib": 1577.0,
+        "max_sample_mib": 1778.83984375,
+        "cpu_cores": 0.11543451,
+        "ids": [
+          "f5bd2826c3cd4fdc53c5a2c26ece57173936e563596e6b7b68facc733b69ad27"
+        ]
+      },
+      "v2-scheduler": {
+        "median_mib": 2036.48046875,
+        "max_sample_mib": 2054.54296875,
+        "cpu_cores": 0.61495556,
+        "ids": [
+          "594a75beeb66e123f49c9df64f91e508f409f909a7e7ee91aa531ac9fb15d7ad"
+        ]
+      },
+      "v2-message-collector": {
+        "median_mib": 982.9140625,
+        "max_sample_mib": 1078.30078125,
+        "cpu_cores": 1.0159778533333332,
+        "ids": [
+          "6a9d57f6bda6a40501af24f6bddf998d3753af1dc8c58f7f15e68a373241244a"
+        ]
+      },
+      "v2-content-enrichment": {
+        "median_mib": 838.453125,
+        "max_sample_mib": 853.89453125,
+        "cpu_cores": 0.012169863333333333,
+        "ids": [
+          "3abadddc6b3078b09b43f2bae6364d5a4de93acbe551bbf6720668e0bce24c77"
+        ]
+      },
+      "v2-message-bus": {
+        "median_mib": 532.29296875,
+        "max_sample_mib": 532.86328125,
+        "cpu_cores": 0.08331862,
+        "ids": [
+          "37d9a2abf9aa8e87384f613ae136e7cc58eae2219f04a5f7713a16b0ad6d0782"
+        ]
+      },
+      "v2-maintenance": {
+        "median_mib": 96.94921875,
+        "max_sample_mib": 97.56640625,
+        "cpu_cores": 0.0795298,
+        "ids": [
+          "a82c3fea62bb47b29875798fcf072643ce87b652820c9274c8f2b9cf87b821b9"
+        ]
+      },
+      "v2-initialization": {
+        "median_mib": 140.54296875,
+        "max_sample_mib": 145.27734375,
+        "cpu_cores": 0.010140936666666666,
+        "ids": [
+          "b2305940cc3f7222188ebd0e20450a3baa69876f16b6a33c2ff3034ef625a27c"
+        ]
+      },
+      "v2-site-access": {
+        "median_mib": 5063.56640625,
+        "max_sample_mib": 5492.26953125,
+        "cpu_cores": 1.2054693333333333,
+        "ids": [
+          "4a5e010d5ff1720e879a82d09e866fa9e03042a8b48d7d89f925a22f25d51d4c"
+        ]
+      }
+    },
+    "host": {
+      "min_available_mib": 9425.7578125,
+      "max_cpu_psi10": 69.54,
+      "max_memory_psi10": 0.67
+    },
+    "articles": 16,
+    "jobs": 3
+  },
+  "post_initial": {
+    "start": "2026-12-22T20:09:08.582888+00:00",
+    "end": "2026-12-22T20:14:13.286998+00:00",
+    "samples": 31,
+    "incomplete_json_lines": 0,
+    "roles": {
+      "codex-worker": {
+        "median_mib": 1708.5625,
+        "max_sample_mib": 1912.265625,
+        "lifetime_cgroup_peak_mib": 1918.75,
+        "cpu_cores": 0.12931932884003433,
+        "events_last": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+      },
+      "v2-scheduler": {
+        "median_mib": 544.51171875,
+        "max_sample_mib": 571.05078125,
+        "lifetime_cgroup_peak_mib": 572.27734375,
+        "cpu_cores": 0.6095017917546304,
+        "events_last": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+      },
+      "v2-message-collector": {
+        "median_mib": 959.59375,
+        "max_sample_mib": 1053.53515625,
+        "lifetime_cgroup_peak_mib": 1176.49609375,
+        "cpu_cores": 1.0012068265176994,
+        "events_last": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 512\n"
+      },
+      "v2-content-enrichment": {
+        "median_mib": 143.25390625,
+        "max_sample_mib": 149.15625,
+        "lifetime_cgroup_peak_mib": 149.671875,
+        "cpu_cores": 0.009956006172676831,
+        "events_last": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+      },
+      "v2-message-bus": {
+        "median_mib": 385.57421875,
+        "max_sample_mib": 387.4375,
+        "lifetime_cgroup_peak_mib": 387.6875,
+        "cpu_cores": 0.07591607149637725,
+        "events_last": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+      }
+    },
+    "host": {
+      "min_available_mib": 12841.02734375,
+      "max_cpu_psi10": 59.51,
+      "max_memory_psi10": 0.0
+    }
+  },
+  "post_confirm": {
+    "start": "2026-12-22T20:23:03.258454+00:00",
+    "end": "2026-12-22T20:28:03.258544+00:00",
+    "samples": 31,
+    "incomplete_json_lines": 0,
+    "roles": {
+      "codex-worker": {
+        "median_mib": 2074.6640625,
+        "max_sample_mib": 2336.76953125,
+        "lifetime_cgroup_peak_mib": 2348.4140625,
+        "cpu_cores": 0.14529056307949775,
+        "events_last": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+      },
+      "v2-scheduler": {
+        "median_mib": 767.3359375,
+        "max_sample_mib": 881.3828125,
+        "lifetime_cgroup_peak_mib": 882.59375,
+        "cpu_cores": 0.6194903041529087,
+        "events_last": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+      },
+      "v2-message-collector": {
+        "median_mib": 978.40234375,
+        "max_sample_mib": 1050.03515625,
+        "lifetime_cgroup_peak_mib": 1176.49609375,
+        "cpu_cores": 0.9928783854698177,
+        "events_last": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 725\n"
+      },
+      "v2-content-enrichment": {
+        "median_mib": 198.05078125,
+        "max_sample_mib": 207.47265625,
+        "lifetime_cgroup_peak_mib": 217.8046875,
+        "cpu_cores": 0.011853596443921068,
+        "events_last": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+      },
+      "v2-message-bus": {
+        "median_mib": 414.76953125,
+        "max_sample_mib": 417.6328125,
+        "lifetime_cgroup_peak_mib": 443.98828125,
+        "cpu_cores": 0.0906627761345005,
+        "events_last": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+      }
+    },
+    "host": {
+      "min_available_mib": 10516.59375,
+      "max_cpu_psi10": 62.62,
+      "max_memory_psi10": 1.34
+    }
+  },
+  "collector_intervals": [
+    {
+      "start": "2026-12-22T20:05:00.055815+00:00",
+      "end": "2026-12-22T20:07:29.493847+00:00",
+      "seconds": 149.438032,
+      "delta": {
+        "requests": 7508,
+        "refreshes": 6620,
+        "failures": 204,
+        "deferred": 0,
+        "latency_ms": 11431715
+      },
+      "requests_per_second": 50.24156099700242,
+      "failure_to_refresh_ratio": 0.03081570996978852
+    },
+    {
+      "start": "2026-12-22T20:11:19.416018+00:00",
+      "end": "2026-12-22T20:26:48.106175+00:00",
+      "seconds": 928.690157,
+      "delta": {
+        "requests": 47556,
+        "refreshes": 41907,
+        "failures": 1272,
+        "deferred": 0,
+        "latency_ms": 69594841
+      },
+      "requests_per_second": 51.20760637070045,
+      "failure_to_refresh_ratio": 0.030352924332450425
+    }
+  ],
+  "current_stock": [
+    {
+      "inventory_group": "fast_deepseek",
+      "state": "READY",
+      "n": 2
+    },
+    {
+      "inventory_group": "fast_sol",
+      "state": "READY",
+      "n": 2
+    },
+    {
+      "inventory_group": "fast_sol",
+      "state": "RETIRING",
+      "n": 5
+    },
+    {
+      "inventory_group": "ordinary",
+      "state": "READY",
+      "n": 6
+    },
+    {
+      "inventory_group": "ordinary",
+      "state": "RETIRING",
+      "n": 628
+    }
+  ],
+  "first_post_sampler_terminated": "SSH transport timeout; incomplete line excluded; confirmation window collected separately"
+}

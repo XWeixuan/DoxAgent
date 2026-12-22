@@ -1,0 +1,594 @@
+{
+  "cohort_sha256": "cdfde2941ed98f0fdc7dd46a6bc2c1d25cf61143959fc53b87bcc243a9578272",
+  "replay": {
+    "captures": 6728,
+    "supported_captures": 6725,
+    "unique_capture_ids": 6725,
+    "complete_material_versions": 3031,
+    "assembled_material_versions": 415,
+    "partial_releases": [],
+    "latency_ms": {
+      "p50": 4.052449017763138,
+      "p95": 18.52064102422446,
+      "max": 90.5345130013302
+    },
+    "parser_ms": {
+      "n": 6725,
+      "p50": 0.8125819731503725,
+      "p95": 1.793309929780662,
+      "max": 5.1739130867645144
+    },
+    "assembled_commit_ms": {
+      "n": 415,
+      "p50": 10.3231220273301,
+      "p95": 20.97072498872876,
+      "max": 50.66316807642579
+    },
+    "single_commit_ms": {
+      "n": 4434,
+      "p50": 3.444232454057783,
+      "p95": 13.206518022343516,
+      "max": 90.5345130013302
+    },
+    "method": "original capture_committed_at; production prepare/native/CAS; no model/broker"
+  },
+  "gold": {
+    "checks": [
+      {
+        "family": "CGEM",
+        "variant": "order0",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "CGEM",
+        "variant": "order1",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "CGEM",
+        "variant": "order2",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "CGEM",
+        "variant": "missing0",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "CGEM",
+        "variant": "missing1",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "CGEM",
+        "variant": "missing2",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "CGEM",
+        "variant": "duplicate",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "BIOA",
+        "variant": "order0",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "BIOA",
+        "variant": "order1",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "BIOA",
+        "variant": "order2",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "BIOA",
+        "variant": "missing0",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "BIOA",
+        "variant": "missing1",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "BIOA",
+        "variant": "duplicate",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "MU",
+        "variant": "order0",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "MU",
+        "variant": "order1",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "MU",
+        "variant": "order2",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "MU",
+        "variant": "missing0",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "MU",
+        "variant": "missing1",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "MU",
+        "variant": "missing2",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "MU",
+        "variant": "duplicate",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "HIMS",
+        "variant": "order0",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "HIMS",
+        "variant": "order1",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "HIMS",
+        "variant": "order2",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "HIMS",
+        "variant": "missing0",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "HIMS",
+        "variant": "missing1",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "HIMS",
+        "variant": "duplicate",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "Novo",
+        "variant": "order0",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "Novo",
+        "variant": "order1",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "Novo",
+        "variant": "order2",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "Novo",
+        "variant": "missing0",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "Novo",
+        "variant": "missing1",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "Novo",
+        "variant": "missing2",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "Novo",
+        "variant": "duplicate",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "Merck-Moderna",
+        "variant": "order0",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "Merck-Moderna",
+        "variant": "order1",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "Merck-Moderna",
+        "variant": "order2",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      },
+      {
+        "family": "Merck-Moderna",
+        "variant": "missing0",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "Merck-Moderna",
+        "variant": "missing1",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "Merck-Moderna",
+        "variant": "missing2",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "Merck-Moderna",
+        "variant": "missing3",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "Merck-Moderna",
+        "variant": "missing4",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "Merck-Moderna",
+        "variant": "missing5",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "Merck-Moderna",
+        "variant": "missing6",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "Merck-Moderna",
+        "variant": "missing7",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "Merck-Moderna",
+        "variant": "missing8",
+        "expected_complete": false,
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "Merck-Moderna",
+        "variant": "duplicate",
+        "expected_complete": true,
+        "versions": 1,
+        "passed": true
+      }
+    ],
+    "count": 46,
+    "gold": [
+      [
+        "CGEM",
+        25496,
+        [
+          "DJ-N$2014cb8d",
+          "DJ-N$2014cb8f",
+          "DJ-N$2014cb90"
+        ]
+      ],
+      [
+        "BIOA",
+        12645,
+        [
+          "DJ-N$2014cbb3",
+          "DJ-GM$2014cbb4"
+        ]
+      ],
+      [
+        "MU",
+        18571,
+        [
+          "DJ-RTA$200dcb79",
+          "DJ-RTA$200dcb7f",
+          "DJ-RTG$200dcb88"
+        ]
+      ],
+      [
+        "HIMS",
+        12345,
+        [
+          "DJ-N$200f5a3a",
+          "DJ-GM$200f5a3f"
+        ]
+      ],
+      [
+        "Novo",
+        19329,
+        [
+          "DJ-N$200e0f74",
+          "DJ-N$200e0f75",
+          "DJ-GM$200e0f76"
+        ]
+      ],
+      [
+        "Merck-Moderna",
+        86125,
+        [
+          "DJ-N$2014c7a8",
+          "DJ-N$2014c7a9",
+          "DJ-N$2014c7ab",
+          "DJ-N$2014c7ae",
+          "DJ-N$2014c7b2",
+          "DJ-N$2014c7b5",
+          "DJ-N$2014c7b7",
+          "DJ-N$2014c7b8",
+          "DJ-GM$2014c7b9"
+        ]
+      ]
+    ]
+  },
+  "edge_history": {
+    "count": 13,
+    "checks": [
+      {
+        "family": "Forward",
+        "mode": "original capture order",
+        "versions": 1,
+        "body_chars": 27008,
+        "passed": true
+      },
+      {
+        "family": "Forward",
+        "mode": "all competing editions already visible",
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "ZenaTech",
+        "mode": "original capture order",
+        "versions": 1,
+        "body_chars": 12312,
+        "passed": true
+      },
+      {
+        "family": "ZenaTech",
+        "mode": "all competing editions already visible",
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "Mango",
+        "mode": "original capture order",
+        "versions": 1,
+        "body_chars": 16256,
+        "passed": true
+      },
+      {
+        "family": "Mango",
+        "mode": "all competing editions already visible",
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "CFA Technology",
+        "mode": "original",
+        "versions": 1,
+        "parts": 5,
+        "body_chars": 23491,
+        "passed": true
+      },
+      {
+        "family": "CFA Technology",
+        "mode": "reverse",
+        "versions": 1,
+        "parts": 5,
+        "body_chars": 23491,
+        "passed": true
+      },
+      {
+        "family": "CFA Technology",
+        "mode": "missing part 1",
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "CFA Technology",
+        "mode": "missing part 2",
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "CFA Technology",
+        "mode": "missing part 3",
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "CFA Technology",
+        "mode": "missing part 4",
+        "versions": 0,
+        "passed": true
+      },
+      {
+        "family": "CFA Technology",
+        "mode": "missing part 5",
+        "versions": 0,
+        "passed": true
+      }
+    ],
+    "boundary": "Online acceptance uses evidence available on arrival. A coherent edition may publish before a later conflicting edition; known ambiguous editions never form a new mixed material. No universal waiting window."
+  },
+  "case_flow": {
+    "results": [
+      {
+        "family": "CGEM",
+        "ticker": "CGEM",
+        "body_chars": 25496,
+        "stream_items": 1,
+        "case_tasks": 1,
+        "content_frozen": true,
+        "w3_message_body_exact": true,
+        "ICANS": true,
+        "extractor_calls": 0
+      },
+      {
+        "family": "BIOA",
+        "ticker": "BIOA",
+        "body_chars": 12645,
+        "stream_items": 1,
+        "case_tasks": 1,
+        "content_frozen": true,
+        "w3_message_body_exact": true,
+        "ICANS": false,
+        "extractor_calls": 0
+      },
+      {
+        "family": "MU",
+        "ticker": "MU",
+        "body_chars": 18571,
+        "stream_items": 1,
+        "case_tasks": 1,
+        "content_frozen": true,
+        "w3_message_body_exact": true,
+        "ICANS": false,
+        "extractor_calls": 0
+      },
+      {
+        "family": "HIMS",
+        "ticker": "HIMS",
+        "body_chars": 12345,
+        "stream_items": 1,
+        "case_tasks": 1,
+        "content_frozen": true,
+        "w3_message_body_exact": true,
+        "ICANS": false,
+        "extractor_calls": 0
+      },
+      {
+        "family": "Novo",
+        "ticker": "HIMS",
+        "body_chars": 19329,
+        "stream_items": 1,
+        "case_tasks": 1,
+        "content_frozen": true,
+        "w3_message_body_exact": true,
+        "ICANS": false,
+        "extractor_calls": 0
+      },
+      {
+        "family": "Merck-Moderna",
+        "ticker": "TEM",
+        "body_chars": 86125,
+        "stream_items": 1,
+        "case_tasks": 1,
+        "content_frozen": true,
+        "w3_message_body_exact": true,
+        "ICANS": false,
+        "extractor_calls": 0
+      }
+    ],
+    "method": "Six real bodies through isolated Bus -> Stream -> Runtime frozen input.\n\nLocal direct ticker bindings isolate transport/body correctness from relevance\nand model quality. Original SDK bodies, publication/capture times are retained.\nNo model request, production write, trade intent or broker call.\n"
+  },
+  "unresolved": {
+    "multipart_root_identities": 458,
+    "assembled_identities": 415,
+    "unresolved_in_retained_inputs": 43
+  },
+  "storage_isolated_replay": {
+    "sqlite_mib": 80.43359375,
+    "native_files_mib": 9.84489631652832
+  },
+  "cohort_boundary": "Retained latest immutable input_ref per live article, not erased revision history; capture_committed_at and capture_id retain actual order."
+}

@@ -1,0 +1,130 @@
+{
+  "initial": {
+    "commit": "75b4e6c7d1d4ac3ba655830de9b03c198799f29f",
+    "components": {
+      "v2-content-enrichment": {
+        "id": "47a99741ad2bf17864ae83b7ae744f47aabbc12f6029a46a39c06aeae1a15d22",
+        "image": "sha256:9fd85a19e69e22e516a57f032074e504e5883b43ce1e0f08c5dca742f4bda59e",
+        "started": "2026-12-22T20:05:17.746782841Z",
+        "health": null,
+        "accepted_commit": "75b4e6c7d1d4ac3ba655830de9b03c198799f29f",
+        "files": {
+          "src/doxagent/message_bus_v2/ibkr_identity.py": "63b58be83573e1042973329095317cfa556fe7a5537d3afe7662198d4fbff8f0",
+          "src/doxagent/message_bus_v2/wire_stories.py": "d208c698e19665f8267978a003ba18acf87b77d5dcaeac29b9a32a74c4970a58",
+          "src/doxagent/message_bus_v2/live_repository.py": "b5609fe30e5f10dabb6a1d6b71c29854c17f860516d00878a175905a9b4019de",
+          "src/doxagent/message_bus_v2/repository.py": "e6531a47571c183d72203b73c1e3727241450ed1da3afcf70fba24e57ca45446",
+          "src/doxagent/message_bus_v2/live.py": "c353d00bb259709087cd0a641aa9de33c6508b3610cd916e363903c97b64d26d",
+          "src/doxagent/message_bus_v2/deduplication.py": "82cc7f150ef09e0d2f56db2a308b4538c03e1aa1826cf37144dd7ac584446eef",
+          "src/doxagent/content_enrichment/native.py": "6371c8bd67bd6e7728b3c74ebf806a100de880e35560f47281843a2a520c04a8"
+        },
+        "configuration_unchanged": true,
+        "baseline": "sha256:7a91e24177548d7e11a95ca058f485fb715c17a6f4a1f9e08855eb5cebb968ae"
+      },
+      "v2-message-bus": {
+        "id": "ebdb2ea8a4e1c829e0cfd80d60df9fa769dc9c8109ff9453bbb9f32fc66d6e01",
+        "image": "sha256:2dc6d17c9f98f41df339f762e96017893978e7e9c855c8a82a6d1b893bef0493",
+        "started": "2026-12-22T20:05:52.502585964Z",
+        "health": null,
+        "accepted_commit": "75b4e6c7d1d4ac3ba655830de9b03c198799f29f",
+        "files": {
+          "src/doxagent/message_bus_v2/ibkr_identity.py": "63b58be83573e1042973329095317cfa556fe7a5537d3afe7662198d4fbff8f0",
+          "src/doxagent/message_bus_v2/wire_stories.py": "d208c698e19665f8267978a003ba18acf87b77d5dcaeac29b9a32a74c4970a58",
+          "src/doxagent/message_bus_v2/live_repository.py": "5f7b45d48710ec3840227c7c38a91d170210b815821d890981e1e210292e528b",
+          "src/doxagent/message_bus_v2/repository.py": "e6531a47571c183d72203b73c1e3727241450ed1da3afcf70fba24e57ca45446",
+          "src/doxagent/message_bus_v2/live.py": "e507eb4cdb51a92fd0315dbb6dca0875d568fba405b6814474599d64b13ed1fd",
+          "src/doxagent/message_bus_v2/deduplication.py": "82cc7f150ef09e0d2f56db2a308b4538c03e1aa1826cf37144dd7ac584446eef",
+          "src/doxagent/content_enrichment/native.py": "a8b8e8006531d0b836401976a6ffa33d42359a3e3488eaf6cc55efc5834639b0",
+          "src/doxagent/message_bus_v2/collection_plane/bridge.py": "8f9b47fb1ebddba273446d7228923c88b14753abcdf213699d1b76047f3e81af"
+        },
+        "configuration_unchanged": true,
+        "baseline": "sha256:bb853d13985413e2ecc720fedf7ad72fe69776b28821a36b54584990787793ba"
+      },
+      "codex-worker": {
+        "id": "b5a4006c8d3b978db3959c4514b8d6deff2c289f6478c9a8368c273c7746cd01",
+        "image": "sha256:648abaf533f932278efef20c6bb337309f38d89ece836c6ecb4154c2a6e49d56",
+        "started": "2026-12-22T20:07:46.846793422Z",
+        "health": "healthy",
+        "accepted_commit": "75b4e6c7d1d4ac3ba655830de9b03c198799f29f",
+        "files": {
+          "src/doxagent/codex_worker/w3_ready.py": "7da8807a89a75fa1c7b0058b0a120ebfe8df2a837b5b6aa38a6432f7bcd61022"
+        },
+        "configuration_unchanged": true,
+        "baseline": "sha256:13065dc18b0d7d7483d810b602f670341d2f2e917c76d15556ec1a1869365b10"
+      }
+    },
+    "owner_sha": "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb"
+  },
+  "final": {
+    "at": "2026-12-22T20:54:28.737636+00:00",
+    "components": {
+      "v2-content-enrichment": {
+        "id": "095d39b81f46299c06cb9ecbe81b3af5c8aa992a5c34cfb0682cffc7cdd85af7",
+        "image": "sha256:9a83ce2d0353a86ab27a03e46c64cbe4a70a91f79a7bada701a88a8943994369",
+        "started": "2026-12-22T20:48:41.053198702Z",
+        "health": null,
+        "accepted_commit": "66daccb0907c5cdce752ad60cb7a40724d345049",
+        "files": {
+          "src/doxagent/message_bus_v2/ibkr_identity.py": "63b58be83573e1042973329095317cfa556fe7a5537d3afe7662198d4fbff8f0",
+          "src/doxagent/message_bus_v2/wire_stories.py": "d5d7df28868655017fb1eab620e734ade5fe62b4522114d2205e74f17f6cc597",
+          "src/doxagent/message_bus_v2/live_repository.py": "b5609fe30e5f10dabb6a1d6b71c29854c17f860516d00878a175905a9b4019de",
+          "src/doxagent/message_bus_v2/repository.py": "e6531a47571c183d72203b73c1e3727241450ed1da3afcf70fba24e57ca45446",
+          "src/doxagent/message_bus_v2/live.py": "c353d00bb259709087cd0a641aa9de33c6508b3610cd916e363903c97b64d26d",
+          "src/doxagent/message_bus_v2/deduplication.py": "82cc7f150ef09e0d2f56db2a308b4538c03e1aa1826cf37144dd7ac584446eef",
+          "src/doxagent/content_enrichment/native.py": "6371c8bd67bd6e7728b3c74ebf806a100de880e35560f47281843a2a520c04a8"
+        },
+        "configuration_unchanged": true,
+        "baseline": "sha256:9fd85a19e69e22e516a57f032074e504e5883b43ce1e0f08c5dca742f4bda59e"
+      },
+      "v2-message-bus": {
+        "id": "cf6eff5d795b7b2b129165250af5bb79dbc9b46afa23aa31f1609dc0a692003c",
+        "image": "sha256:c1a6f325c38cf8ac1056f00ef459210467215f83f4581b8ebbf160c89789e8b0",
+        "started": "2026-12-22T20:49:20.208628494Z",
+        "health": null,
+        "accepted_commit": "66daccb0907c5cdce752ad60cb7a40724d345049",
+        "files": {
+          "src/doxagent/message_bus_v2/ibkr_identity.py": "63b58be83573e1042973329095317cfa556fe7a5537d3afe7662198d4fbff8f0",
+          "src/doxagent/message_bus_v2/wire_stories.py": "d5d7df28868655017fb1eab620e734ade5fe62b4522114d2205e74f17f6cc597",
+          "src/doxagent/message_bus_v2/live_repository.py": "5f7b45d48710ec3840227c7c38a91d170210b815821d890981e1e210292e528b",
+          "src/doxagent/message_bus_v2/repository.py": "e6531a47571c183d72203b73c1e3727241450ed1da3afcf70fba24e57ca45446",
+          "src/doxagent/message_bus_v2/live.py": "e507eb4cdb51a92fd0315dbb6dca0875d568fba405b6814474599d64b13ed1fd",
+          "src/doxagent/message_bus_v2/deduplication.py": "82cc7f150ef09e0d2f56db2a308b4538c03e1aa1826cf37144dd7ac584446eef",
+          "src/doxagent/content_enrichment/native.py": "a8b8e8006531d0b836401976a6ffa33d42359a3e3488eaf6cc55efc5834639b0",
+          "src/doxagent/message_bus_v2/collection_plane/bridge.py": "8f9b47fb1ebddba273446d7228923c88b14753abcdf213699d1b76047f3e81af"
+        },
+        "configuration_unchanged": true,
+        "baseline": "sha256:2dc6d17c9f98f41df339f762e96017893978e7e9c855c8a82a6d1b893bef0493"
+      },
+      "codex-worker": {
+        "id": "b5a4006c8d3b978db3959c4514b8d6deff2c289f6478c9a8368c273c7746cd01",
+        "image": "sha256:648abaf533f932278efef20c6bb337309f38d89ece836c6ecb4154c2a6e49d56",
+        "started": "2026-12-22T20:07:46.846793422Z",
+        "health": "healthy",
+        "accepted_commit": "75b4e6c7d1d4ac3ba655830de9b03c198799f29f",
+        "files": {
+          "src/doxagent/codex_worker/w3_ready.py": "7da8807a89a75fa1c7b0058b0a120ebfe8df2a837b5b6aa38a6432f7bcd61022"
+        },
+        "configuration_unchanged": true,
+        "baseline": "sha256:13065dc18b0d7d7483d810b602f670341d2f2e917c76d15556ec1a1869365b10"
+      }
+    },
+    "owner_sha": "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb",
+    "public_stock": [
+      {
+        "group": "fast_deepseek",
+        "state": "READY",
+        "count": 2
+      },
+      {
+        "group": "fast_sol",
+        "state": "READY",
+        "count": 2
+      },
+      {
+        "group": "ordinary",
+        "state": "READY",
+        "count": 6
+      }
+    ],
+    "capture_pending": 0
+  }
+}

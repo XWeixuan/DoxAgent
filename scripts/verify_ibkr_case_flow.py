@@ -17,6 +17,7 @@ from doxagent.persistent_runtime_v2.schema import SourceMessageEnvelope
 from doxagent.persistent_runtime_v2.message_content import prepare_message_inputs
 from doxagent.persistent_runtime_v2.journal import RuntimeJournal
 from doxagent.persistent_runtime_v2.coordinator import RuntimeCoordinator
+from doxagent.persistent_runtime_v2.message_pin import message_content
 
 async def run(args):
  history=json.loads(args.inputs.read_text(encoding='utf-8-sig'));history.sort(key=lambda v:v['capture_committed_at'])
@@ -27,7 +28,8 @@ async def run(args):
   with nullcontext(tempfile.mkdtemp(prefix='case-flow-',dir=args.output.parent)) as temporary:
    root=Path(temporary);repo,bus,_,_=_setup(root);bus.live_queue=LiveQueue(bus)
    source=bus.require_source('ibkr_news');pipeline=(repo,bus,Extractor())
-   binding=bus.configure_binding(ticker=ticker.upper().replace('-',''),source_id=source.source_id,
+   target={'Novo':'HIMS','Merck-Moderna':'TEM'}.get(ticker,ticker)
+   binding=bus.configure_binding(ticker=target,source_id=source.source_id,
        source_parameters={},actor=UpdateActor.SYSTEM)
    members=[next(v for v in history if v['input']['raw_payload'].get('articleId')==identity) for identity in ids]
    for item in sorted(members,key=lambda v:v['capture_committed_at']):
@@ -40,6 +42,8 @@ async def run(args):
    source_message=SourceMessageEnvelope.from_stream_item(stream[0])
    frozen=prepare_message_inputs(dict(mode='REALTIME',source=source_message.model_dump(mode='json')),path=repo.path)
    body=frozen['source']['snapshot']['body'];assert len(body)==chars,(ticker,len(body),chars)
+   # Both W3 LIGHTWEIGHT and FULL payloads use this production projection.
+   assert message_content(frozen['source'])['body']==body
    if ticker=='CGEM':assert 'ICANS' in body
    journal=RuntimeJournal(root/'runtime.sqlite3');coordinator=RuntimeCoordinator(None,journal)
    coordinator.mode=lambda *_:('OPEN',None)
@@ -47,8 +51,9 @@ async def run(args):
     coordinator.accept_stream(stream[0]);coordinator.accept_stream(stream[0])
     assert len(journal.tasks(kind='CASE'))==1
    finally:coordinator.close()
-   results.append(dict(family=ticker,body_chars=len(body),stream_items=1,case_tasks=1,
-       content_frozen=frozen['message_content_frozen'],ICANS='ICANS' in body,extractor_calls=len(pipeline[2].calls)))
+   results.append(dict(family=ticker,ticker=binding.ticker,body_chars=len(body),stream_items=1,case_tasks=1,
+       content_frozen=frozen['message_content_frozen'],w3_message_body_exact=True,
+       ICANS='ICANS' in body,extractor_calls=len(pipeline[2].calls)))
    await bus.storage.close();repo.close()
  args.output.write_text(json.dumps(dict(results=results,method=__doc__),ensure_ascii=False,indent=2),encoding='utf8')
  print(json.dumps(dict(passed=len(results))))
