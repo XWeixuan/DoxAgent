@@ -2,6 +2,7 @@
 
 import hashlib
 import subprocess
+import sys
 from pathlib import Path
 
 import dynamic_ownership_release as release
@@ -30,5 +31,8 @@ if __name__ == "__main__":
         return candidate
 
     release.SOURCE_TRANSFORM = transform
+    if "--web-only" in sys.argv:
+        sys.argv.remove("--web-only")
+        release.ROLES = ["v2-web"]
     release.main()
     assert hashlib.sha256(OWNER.read_bytes()).hexdigest() == OWNER_SHA

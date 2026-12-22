@@ -188,6 +188,8 @@ export default function Nwd() {
               },
               {
                 label: "W4N PASS / DROP",
+                passRatioTitle:
+                  "W4N PASS ÷ (PASS + DROP)；不含尚未产生 W4N 判定的 Case。",
                 metric: nwdMetric("pass", data.metrics.w4n_pass),
                 secondary: nwdMetric("drop", data.metrics.w4n_drop),
                 passRatio: nwdMetric(

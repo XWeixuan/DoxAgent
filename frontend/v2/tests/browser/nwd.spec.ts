@@ -13,6 +13,9 @@ for (const width of [1262, 1559])
     await expect(
       page.getByRole("region", { name: "NWD 累计指标" }),
     ).toContainText("20.2%");
+    await expect(
+      page.locator(".metric-comparisons span[title]"),
+    ).toHaveAttribute("title", /W4N PASS/);
     await page.screenshot({
       path: `../../docs/evidence/nwd-ui-20261223/page-${width}.png`,
       fullPage: true,
@@ -31,7 +34,9 @@ for (const width of [1262, 1559])
     const box = await drawer.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(width);
     expect(box!.width).toBeGreaterThan(600);
-    expect((await drawer.locator(".nwd-facts > div").first().boundingBox())!.width).toBeGreaterThan(250);
+    expect(
+      (await drawer.locator(".nwd-facts > div").first().boundingBox())!.width,
+    ).toBeGreaterThan(250);
     await page.screenshot({
       path: `../../docs/evidence/nwd-ui-20261223/drawer-${width}.png`,
       fullPage: true,
@@ -104,4 +109,25 @@ test("NWD readonly controls and detail failure remain explicit", async ({
   await expect(page.getByRole("dialog")).toContainText("数据正在更新");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();
+});
+
+test("NWD controls update only the status query", async ({ page }) => {
+  await page.goto("/tests/browser/nwd.html");
+  await page.getByRole("combobox", { name: "时效模式" }).click();
+  await page.getByRole("option", { name: "测试 · 90 秒", exact: true }).click();
+  await page.getByRole("combobox", { name: "W3 服务档位" }).click();
+  await page
+    .getByRole("option", { name: "Sol High Fast", exact: true })
+    .click();
+  await page.getByRole("button", { name: "启用", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "暂停", exact: true }),
+  ).toBeEnabled();
+  const reads = await page.evaluate(
+    () =>
+      (window as unknown as { nwdReads: { detail: number; writes: number } })
+        .nwdReads,
+  );
+  expect(reads.writes).toBe(3);
+  expect(reads.detail).toBe(0);
 });

@@ -69,108 +69,128 @@ export function MetricStrip({
     money?: boolean;
     secondary?: Metric;
     passRatio?: Metric;
+    passRatioTitle?: string;
   }[];
   period: Period;
 }) {
   return (
     <div className="business-metrics">
-      {items.map(({ label, metric, current, money, secondary, passRatio }) => (
-        <article key={label} data-current={current || undefined}>
-          <span>
-            {(() => {
-              const Icon = metricIcons[label] ?? ChartNoAxesCombined;
-              return <Icon aria-hidden="true" />;
-            })()}
-            {label === "LONG / SHORT" ? "方向占比" : label}
-          </span>
-          {label === "LONG / SHORT" && secondary ? (
-            <div className="direction-split">
-              <span className="long">
-                <small>LONG</small>
-                <b>
-                  {valueText(
-                    metric.current,
-                    (v) => decimal(new Decimal(v).mul(100).toString(), 1) + "%",
-                  )}
-                </b>
-              </span>
-              <span className="short">
-                <small>SHORT</small>
-                <b>
-                  {valueText(
-                    secondary.current,
-                    (v) => decimal(new Decimal(v).mul(100).toString(), 1) + "%",
-                  )}
-                </b>
-              </span>
-            </div>
-          ) : (
-            <>
-              {" "}
-              <strong
-                data-ratio-pair={
-                  (metric.unit === "RATIO" && secondary?.unit === "RATIO") ||
-                  undefined
-                }
-                data-unavailable={
-                  metric.current.state !== "AVAILABLE" ||
-                  (secondary && secondary.current.state !== "AVAILABLE") ||
-                  undefined
-                }
-              >
-                {metric.unit === "RATIO"
-                  ? valueText(
+      {items.map(
+        ({
+          label,
+          metric,
+          current,
+          money,
+          secondary,
+          passRatio,
+          passRatioTitle,
+        }) => (
+          <article key={label} data-current={current || undefined}>
+            <span>
+              {(() => {
+                const Icon = metricIcons[label] ?? ChartNoAxesCombined;
+                return <Icon aria-hidden="true" />;
+              })()}
+              {label === "LONG / SHORT" ? "方向占比" : label}
+            </span>
+            {label === "LONG / SHORT" && secondary ? (
+              <div className="direction-split">
+                <span className="long">
+                  <small>LONG</small>
+                  <b>
+                    {valueText(
                       metric.current,
                       (v) =>
                         decimal(new Decimal(v).mul(100).toString(), 1) + "%",
-                    )
-                  : passRatio && metric.current.state !== "AVAILABLE"
-                    ? "—"
-                    : metricText(metric, money)}
-                {secondary && (
-                  <>
-                    {" "}
-                    /{" "}
-                    {secondary.unit === "RATIO"
-                      ? valueText(
-                          secondary.current,
-                          (v) =>
-                            decimal(new Decimal(v).mul(100).toString(), 1) +
-                            "%",
-                        )
-                      : passRatio && secondary.current.state !== "AVAILABLE"
-                        ? "—"
-                        : metricText(secondary)}
-                  </>
-                )}
-              </strong>
-            </>
-          )}
-          <MetricNote metric={metric} />
-          <div className="metric-comparisons">
-            {passRatio && (
-              <span title="成功模型判定的 PASS ÷ (PASS + DROP)；含 W1 OLD，不含来源豁免、技术失败或未完成判定。">
-                PASS 比例{" "}
-                {passRatio.current.state === "AVAILABLE"
-                  ? decimal(
-                      new Decimal(passRatio.current.value).mul(100).toString(),
-                      1,
-                    ) + "%"
-                  : "—"}
-              </span>
+                    )}
+                  </b>
+                </span>
+                <span className="short">
+                  <small>SHORT</small>
+                  <b>
+                    {valueText(
+                      secondary.current,
+                      (v) =>
+                        decimal(new Decimal(v).mul(100).toString(), 1) + "%",
+                    )}
+                  </b>
+                </span>
+              </div>
+            ) : (
+              <>
+                {" "}
+                <strong
+                  data-ratio-pair={
+                    (metric.unit === "RATIO" && secondary?.unit === "RATIO") ||
+                    undefined
+                  }
+                  data-unavailable={
+                    metric.current.state !== "AVAILABLE" ||
+                    (secondary && secondary.current.state !== "AVAILABLE") ||
+                    undefined
+                  }
+                >
+                  {metric.unit === "RATIO"
+                    ? valueText(
+                        metric.current,
+                        (v) =>
+                          decimal(new Decimal(v).mul(100).toString(), 1) + "%",
+                      )
+                    : passRatio && metric.current.state !== "AVAILABLE"
+                      ? "—"
+                      : metricText(metric, money)}
+                  {secondary && (
+                    <>
+                      {" "}
+                      /{" "}
+                      {secondary.unit === "RATIO"
+                        ? valueText(
+                            secondary.current,
+                            (v) =>
+                              decimal(new Decimal(v).mul(100).toString(), 1) +
+                              "%",
+                          )
+                        : passRatio && secondary.current.state !== "AVAILABLE"
+                          ? "—"
+                          : metricText(secondary)}
+                    </>
+                  )}
+                </strong>
+              </>
             )}
-            {!passRatio && !current && period !== "ALL" && (
-              <Comparison
-                label={secondary ? label.split(" / ")[0] : undefined}
-                metric={metric}
-              />
-            )}
-            {!passRatio && secondary && !current && period !== "ALL" && (
-              <Comparison label={label.split(" / ")[1]} metric={secondary} />
-            )}
-          </div>
-        </article>
-      ))}
+            <MetricNote metric={metric} />
+            <div className="metric-comparisons">
+              {passRatio && (
+                <span
+                  title={
+                    passRatioTitle ??
+                    "成功模型判定的 PASS ÷ (PASS + DROP)；含 W1 OLD，不含来源豁免、技术失败或未完成判定。"
+                  }
+                >
+                  PASS 比例{" "}
+                  {passRatio.current.state === "AVAILABLE"
+                    ? decimal(
+                        new Decimal(passRatio.current.value)
+                          .mul(100)
+                          .toString(),
+                        1,
+                      ) + "%"
+                    : "—"}
+                </span>
+              )}
+              {!passRatio && !current && period !== "ALL" && (
+                <Comparison
+                  label={secondary ? label.split(" / ")[0] : undefined}
+                  metric={metric}
+                />
+              )}
+              {!passRatio && secondary && !current && period !== "ALL" && (
+                <Comparison label={label.split(" / ")[1]} metric={secondary} />
+              )}
+            </div>
+          </article>
+        ),
+      )}
     </div>
   );
 }
