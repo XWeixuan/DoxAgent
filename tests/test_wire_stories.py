@@ -8,6 +8,7 @@ from doxagent.content_enrichment.native import native_article
 from doxagent.message_bus_v2.ibkr_identity import normalize_message
 from doxagent.message_bus_v2.schema import utc_now
 from doxagent.message_bus_v2.wire_stories import WireBatch, assembled_content
+from doxagent.message_bus_v2.wire_stories import publisher_url
 from tests.test_ibkr_channel_dedup import sdk_message, pipeline
 from tests.test_cross_source_live_dedup import capture, drain, publications
 from tests.test_message_bus_v2_deduplication import BODY
@@ -218,6 +219,19 @@ async def test_concurrent_capture_members_retry_cas_without_source_backoff(pipel
     assert len(acknowledged)==15 and not retries
     await drain(pipeline)
     assert len(publications(pipeline))==1
+
+
+@pytest.mark.parametrize('reason',['reference','old_date','changed_number'])
+def test_publisher_fallback_rejects_reference_or_stale_release(reason):
+    title='Micron Technology Announces New Clinical Results Dose 5 mg'
+    url='https://www.globenewswire.com/news-release/2026/12/23/123/en/Micron-Technology-Announces-New-Clinical-Results-Dose-5-mg.html'
+    label='Original release'
+    if reason=='reference':label='Prior study'
+    if reason=='old_date':url=url.replace('/2026/','/2025/')
+    if reason=='changed_number':url=url.replace('Dose-5','Dose-3')
+    msg=sdk_message(title=title).model_dump(mode='json')
+    msg['raw_payload']['articleText']+='<a href="'+url+'">'+label+'</a>'
+    assert publisher_url(msg,title) is None
 
 
 def test_fallback_uses_only_a_matching_original_release(pipeline):

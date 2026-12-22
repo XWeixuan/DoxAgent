@@ -27,12 +27,16 @@ def publisher_url(message, title):
     Discovery does not certify completeness: existing Enrichment must verify
     the fetched title/body and LiveDelivery still requires FULL/SHORT_FULL.
     """
-    urls = re.findall(r'href=[\"\'](https?://[^\"\']+)',
-                      message['raw_payload'].get('articleText', ''), re.I)
+    html=message['raw_payload'].get('articleText', '')
+    urls=[]
+    for match in re.finditer(r'<a\b[^>]*href=[\"\'](https?://[^\"\']+)[\"\'][^>]*>.*?</a>',html,re.I|re.S):
+        label=unescape(re.sub(r'<[^>]+>',' ',html[max(0,match.start()-100):match.end()]))
+        if re.search(r'\b(?:view\s+original\s+content|original\s+(?:press\s+)?release|'
+                     r'original\s+(?:news\s+)?article|read\s+(?:the\s+)?full\s+(?:press\s+)?release)\b',label,re.I):
+            urls.append(match[1])
     evidence = message['metadata'].get('identity_evidence', {})
     urls += list(evidence.get('verified_urls', []))
-    words = re.findall(r'[a-z0-9]+', title.casefold())
-    required = set(words[:12])
+    required = set(re.findall(r'[a-z0-9]+', title.casefold()))
     if len(required) < 6:
         return None
     found = set()
@@ -42,8 +46,16 @@ def publisher_url(message, title):
         valid = ((host == 'globenewswire.com' and '/news-release/' in p.path) or
                  (host == 'prnewswire.com' and '/news-releases/' in p.path) or
                  (host == 'businesswire.com' and '/news/home/' in p.path))
-        slug = set(re.findall(r'[a-z0-9]+', unquote(p.path).casefold()))
-        if valid and not p.username and len(required & slug) / len(required) >= .85:
+        slug_text=unquote(p.path.rsplit('/',1)[-1]).casefold()
+        slug = set(re.findall(r'[a-z0-9]+',slug_text))
+        numbers=set(re.findall(r'\d+',title))
+        if host=='globenewswire.com':
+            date=re.search(r'/news-release/(\d{4}/\d{2}/\d{2})/',p.path)
+            if not date or abs((datetime.strptime(date[1],'%Y/%m/%d').date()-
+                datetime.fromisoformat(message['published_at'].replace('Z','+00:00')).date()).days)>1:
+                continue
+        if (valid and not p.username and len(required & slug) / len(required) >= .85
+            and numbers <= set(re.findall(r'\d+',slug_text))):
             found.add(value)
     return next(iter(found)) if len(found) == 1 else None
 

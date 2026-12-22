@@ -6,6 +6,7 @@ import dynamic_ownership_release as release
 OWNER=Path('/var/lib/doxagent/releases/storage_release.py')
 OWNER_SHA='dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb'
 BASE='87f64dad1414153d6dac67607cc69dc98edbe275'
+PREVIOUS='75b4e6c7d1d4ac3ba655830de9b03c198799f29f'
 SHARED=['src/doxagent/message_bus_v2/'+p for p in (
     'ibkr_identity.py','wire_stories.py','live_repository.py','repository.py','live.py','deduplication.py')]
 SHARED+=['src/doxagent/content_enrichment/native.py']
@@ -14,7 +15,9 @@ if __name__=='__main__':
     assert hashlib.sha256(OWNER.read_bytes()).hexdigest()==OWNER_SHA
     original=release.git
     release.git=lambda c,p:OWNER.read_bytes() if p=='scripts/ops/storage_release.py' else original(c,p)
-    release.ROLES=['v2-content-enrichment','v2-message-bus','codex-worker']
+    p0_only='--p0-only' in sys.argv
+    if p0_only:sys.argv.remove('--p0-only')
+    release.ROLES=['v2-content-enrichment','v2-message-bus']+([] if p0_only else ['codex-worker'])
     release.FILES_BY_ROLE={r:SHARED for r in release.ROLES[:2]}
     release.FILES_BY_ROLE['v2-message-bus']=[*SHARED,'src/doxagent/message_bus_v2/collection_plane/bridge.py']
     release.FILES_BY_ROLE['codex-worker']=['src/doxagent/codex_worker/w3_ready.py']
@@ -26,8 +29,12 @@ if __name__=='__main__':
         if result.returncode:
             assert path.endswith('/wire_stories.py') and b'No such file' in result.stderr
             return candidate
-        actual=result.stdout.replace(b'\r\n',b'\n');base=original(BASE,path).replace(b'\r\n',b'\n')
+        actual=result.stdout.replace(b'\r\n',b'\n')
         candidate=candidate.replace(b'\r\n',b'\n')
+        if path.endswith('/wire_stories.py'):
+            assert actual in (original(PREVIOUS,path).replace(b'\r\n',b'\n'),candidate)
+            return candidate
+        base=original(BASE,path).replace(b'\r\n',b'\n')
         folder=receipt/role/path;folder.parent.mkdir(parents=True,exist_ok=True)
         folder.with_suffix('.actual.py').write_bytes(actual)
         if path.endswith('/collection_plane/bridge.py'):
@@ -38,8 +45,11 @@ if __name__=='__main__':
                  b'            await self.bus.storage.call(self.commit, row, prepared, _lane_priority=0)\n')
             start=candidate.index(b'            # Concurrent members')
             end=candidate.index(b'            await asyncio.to_thread(self.store.acknowledge',start)
-            assert actual.count(old)==1
-            merged=actual.replace(old,candidate[start:end])
+            if actual.count(old)==1:
+                merged=actual.replace(old,candidate[start:end])
+            else:
+                assert candidate[start:end] in actual
+                merged=actual
             def without_deliver(raw):
                 tree=ast.parse(raw)
                 for node in ast.walk(tree):
