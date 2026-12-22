@@ -30,6 +30,25 @@ if __name__=='__main__':
         candidate=candidate.replace(b'\r\n',b'\n')
         folder=receipt/role/path;folder.parent.mkdir(parents=True,exist_ok=True)
         folder.with_suffix('.actual.py').write_bytes(actual)
+        if path.endswith('/collection_plane/bridge.py'):
+            # This accepted role predates the optional diagnostic/read-scope
+            # wrapper in BASE. Apply only the reviewed admission retry delta.
+            import ast
+            old=(b'            prepared = await self.bus.storage.prepare(self.prepare, row)\n'
+                 b'            await self.bus.storage.call(self.commit, row, prepared, _lane_priority=0)\n')
+            start=candidate.index(b'            # Concurrent members')
+            end=candidate.index(b'            await asyncio.to_thread(self.store.acknowledge',start)
+            assert actual.count(old)==1
+            merged=actual.replace(old,candidate[start:end])
+            def without_deliver(raw):
+                tree=ast.parse(raw)
+                for node in ast.walk(tree):
+                    if isinstance(node,ast.ClassDef) and node.name=='CaptureBridge':
+                        node.body=[v for v in node.body if getattr(v,'name',None)!='deliver']
+                return ast.dump(tree)
+            assert without_deliver(actual)==without_deliver(merged)
+            folder.write_bytes(merged)
+            return merged
         with tempfile.TemporaryDirectory(dir=receipt) as temporary:
             paths=[Path(temporary)/name for name in ('candidate','base','actual')]
             for target,data in zip(paths,(candidate,base,actual)):target.write_bytes(data)

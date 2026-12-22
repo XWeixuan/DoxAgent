@@ -4140,3 +4140,4 @@ Production acceptance 2026-12-23: Collector a851 and Site 7c68 released through 
 2026-12-23 NWD UI 验收发布：API/Web 窄覆盖 healthy、45文件哈希一致，Scheduler/Worker/Bus 未重启，策略仍90秒测试模式。4项API/契约测试、5项浏览器测试通过；生产只读对照列表JSON约103KB降到21KB，新读取约1.1–1.4ms，无自动轮询/统计写入/模型调用。
 
 2026-12-23 Investing three-active activation: user authorizes third resident Chrome. Existing scope Owner atomically expands persisted actual membership 2→3, preserving swapped members, cooling deadlines, valid capability fingerprints and site budget; fourth identity stays cold. No new services, probes, retries or polling-frequency change. Regression covers persisted pair migration, proof continuity, stale revision and simulated three-member switching.
+2026-12-23 IBKR 发布适配：在实际运行基底的 CaptureBridge 上仅应用已验证的 CAS 快速重试块，AST 核验其他函数不变；保留已接受角色差异，通过既有 Canonical Release Owner/锁/空闲门槛发布。主干同期 NWD UI 与 Investing 发布并入 Git，分别保留来源与资源观测边界。
