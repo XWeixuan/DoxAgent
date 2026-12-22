@@ -1482,6 +1482,17 @@ class SiteStrategyService:
                         and datetime.fromisoformat(window["recovered_at"]) == state.recovered_at):
                     ramp_start = max(ramp_start, datetime.fromisoformat(first_use))
             elapsed = max(0, (now - ramp_start).total_seconds())
+            tail = min(60, ramp_seconds)
+            if elapsed >= ramp_seconds - tail and elapsed < ramp_seconds + tail:
+                identity = self.repository.get_identity(identity_id)
+                if identity and identity.owner_scope_id == 'source:reuters_site_search':
+                    # Spread the old final minute over two minutes. Continuous
+                    # rate, zero terminal slope, never faster than the old ramp.
+                    start = max(configured, protected - (protected-configured)*(ramp_seconds-tail)/ramp_seconds)
+                    fraction = min(1, (elapsed-(ramp_seconds-tail))/(2*tail))
+                    smooth = fraction*fraction*(3-2*fraction)
+                    rate = (1-smooth)/start + smooth/configured
+                    return max(configured, round(1/rate))
             if elapsed < ramp_seconds:
                 return max(configured, round(protected - (protected - configured)
                                              * elapsed / ramp_seconds))
@@ -1532,8 +1543,20 @@ class SiteStrategyService:
                 "total_elapsed_ms":int((time.monotonic()-started)*1000)}})
         except TimeoutError:
             await self._corroborate_browser_timeout(request)
+            resolved = None
+            try:
+                resolved = await registry_io(self._resolve_request, request)
+                await self._append_diagnostic(AccessEvent(operation_id=request.operation_id,
+                    site_id=resolved.site_id,category="ACCESS_RESULT",payload={
+                        "request_id":request.request_id,"purpose":request.purpose.value,
+                        "effective_scope_id":request.origin_scope_id,
+                        "disposition":"BUDGET_DEFERRED","failure_category":"BUDGET_DEFERRED",
+                        "reason":"access_budget_exhausted","boundary":"public_execute",
+                        "stage_timings":{"total_elapsed_ms":int((time.monotonic()-started)*1000)}}))
+            except Exception as exc:
+                logger.warning('public budget diagnostic unavailable error=%s',type(exc).__name__)
             return AccessResult(request_id=request.request_id,operation_id=request.operation_id,
-                site_id="unknown",runtime_key="unknown",strategy_revision=0,
+                site_id=resolved.site_id if resolved else "unknown",runtime_key=resolved.runtime_key if resolved else "unknown",strategy_revision=resolved.strategy_revision if resolved else 0,
                 disposition=AccessDisposition.BUDGET_DEFERRED,failure_category=FailureCategory.BUDGET_DEFERRED,
                 reason_code="access_budget_exhausted",stage_timings={"total_elapsed_ms":int((time.monotonic()-started)*1000)})
         finally:

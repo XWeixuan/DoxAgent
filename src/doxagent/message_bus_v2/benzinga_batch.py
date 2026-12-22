@@ -3,6 +3,7 @@ import asyncio
 import copy
 from datetime import datetime, UTC, timedelta
 import time
+import httpx
 
 
 def merge_row(previous, current):
@@ -28,10 +29,16 @@ async def poll(adapter, context):
         raise ValueError('Benzinga batch must contain one to five tickers')
     scope = sha256_text(canonical_json([tickers, context.binding.source_parameters, bool(context.window_cutoff)]))
     cp = copy.deepcopy(context.checkpoint) if context.checkpoint.get('benzinga_batch') == scope else {'benzinga_batch': scope, 'branches': {}}
+    # Rebuilt batches inherit only the common proven branch frontier. No page
+    # offset from a different ticker set is transferable.
+    if not cp['branches'] and not context.window_cutoff:
+        for kind, since in (context.query_plan or {}).get('benzinga_branch_since', {}).items():
+            cp['branches'][kind] = {'since': since, 'page': 0}
     start = context.window_start or context.requested_at - timedelta(days=30)
     cutoff = context.window_cutoff or context.requested_at
     parent = REQUESTS.get()
     rows_by_id, failures, validated, done = {}, [], [], {}
+    retries = []
     commit_lock = asyncio.Lock()
     deadline = time.monotonic() + 35
     async def branch(kind):
@@ -89,6 +96,17 @@ async def poll(adapter, context):
                     return
                 page += 1
             failures.append(adapter._failure(context,'benzinga_query_pending',kind+' pagination will continue',{}))
+        except httpx.HTTPStatusError as exc:
+            from doxagent.content_enrichment.transport import retry_after
+            status = exc.response.status_code
+            delay = retry_after(exc.response.headers.get('retry-after'))
+            if status == 429:
+                delay = max(60, delay or 0)
+            if delay is not None:
+                retries.append(datetime.now(UTC) + timedelta(seconds=delay))
+            failures.append(adapter._failure(context, 'HTTP_RATE_LIMIT' if status == 429 else
+                'BENZINGA_HTTP_' + str(status), kind + ':HTTP ' + str(status),
+                {'http_status': status, 'retry_after_seconds': delay}))
         except Exception as exc:
             # No token or full request URL in durable error details.
             failures.append(adapter._failure(context,'benzinga_query_failed',kind+':'+type(exc).__name__,{}))
@@ -97,6 +115,22 @@ async def poll(adapter, context):
     await asyncio.gather(branch('tickers'),branch('topics'))
     result = adapter._rows(context,list(rows_by_id.values()),query_mode='batch_tickers_topics')
     return result.model_copy(update={'failures':failures,'next_checkpoint':cp,
+        'site_access_retry_not_before':max(retries) if retries else None,
         'window_done':len(done)==2,'window_coverage':'UNKNOWN' if len(done)==2 else 'PARTIAL',
         'acquisition_metadata':{**result.acquisition_metadata,'validated_request_ids':validated,
                                 'benzinga_tickers':tickers,'query_branches_done':sorted(done)}})
+
+
+def common_branch_frontiers(states):
+    """Only carry coverage established by every member; unfinished pages replay."""
+    result = {}
+    if not states or not all(s.get('bootstrap_complete') for s in states):
+        return result
+    for kind in ('tickers', 'topics'):
+        branches = [s.get('checkpoint', {}).get('branches', {}).get(kind, {}) for s in states]
+        if all(b.get('since') for b in branches):
+            try:
+                result[kind] = min(datetime.fromisoformat(b['since']) for b in branches).isoformat()
+            except (ValueError, TypeError):
+                pass
+    return result

@@ -100,6 +100,22 @@ def canonical_url(sid, url):
     return urlunsplit(("https", "www." + domain, p.path.rstrip("/"), "", ""))
 
 
+def ft_non_article_kind(parts):
+    """Known publisher content families; unknown aliases remain partial errors."""
+    if parts.scheme != 'https' or parts.hostname not in {'www.ft.com', 'ft.com'}:
+        return None
+    path = parts.path.rstrip('/')
+    if path.startswith('/reports/'):
+        return 'report_collection'
+    if re.fullmatch(r'/video/[a-fA-F0-9-]{36}', path):
+        return 'video'
+    if re.fullmatch(r'/year-in-a-word-20[0-9]{2}', path):
+        return 'editorial_package'
+    if path == '/ft-seasonal-appeal':
+        return 'campaign_landing'
+    return None
+
+
 def parse_feed(sid, raw, now, *, authenticated=False, diagnostics=None):
     root = ET.fromstring(raw)
     if root.tag.rsplit("}", 1)[-1] not in {"rss", "feed", "RDF"}:
@@ -114,21 +130,12 @@ def parse_feed(sid, raw, now, *, authenticated=False, diagnostics=None):
         if not title or not link:
             continue
         parts = urlsplit(link)
-        if (
-            sid == "financial_times_massive"
-            and parts.scheme == "https"
-            and parts.hostname in {"www.ft.com", "ft.com"}
-            and (parts.path.startswith("/reports/") or parts.path.rstrip('/') == '/ft-seasonal-appeal' or bool(re.fullmatch(r'/video/[a-fA-F0-9-]{36}', parts.path)))
-        ):
-            # Observed FT Wealth issue indexes are collections, not article bodies.
-            # Keep this visible without making their presence fail every news item.
+        non_article_kind = ft_non_article_kind(parts) if sid == 'financial_times_massive' else None
+        if non_article_kind:
             if diagnostics is not None:
-                diagnostics.setdefault("non_article_entries", []).append(
-                    {
-                        "url": urlunsplit(("https", "www.ft.com", parts.path, "", "")),
-                        "kind": "report_collection" if parts.path.startswith('/reports/') else 'video' if bool(re.fullmatch(r'/video/[a-fA-F0-9-]{36}', parts.path)) else 'campaign_landing',
-                    }
-                )
+                diagnostics.setdefault('non_article_entries', []).append({
+                    'url':urlunsplit(('https','www.ft.com',parts.path,'','')),
+                    'kind':non_article_kind})
             continue
         try:
             url = canonical_url(sid, link)

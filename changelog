@@ -4120,3 +4120,7 @@ Production acceptance 2026-12-22: final Collector040dcce503ad and Site b8c6d4fa2
 2026-12-23 NWD：新增独立 test_mode，测试时效 90 秒、正式时效 60 秒；Bus、W4N、W3/Worker 发送门槛统一并冻结 Case 配置，切换模式使旧 epoch 失效。独立界面支持切换，保留 Sol High 普通/Fast 可选。使用现有 Release Owner 按实际角色基底发布，生产启用与验收结果见 docs/nwd-production-test-launch-20261223.md。
 2026-12-23 发布工具：目录 COPY 只应用于该角色实际覆盖的目录，避免多角色 NWD 增量构建尝试复制不存在的目录；不改变应用运行逻辑或现有 Owner。
 2026-12-23 NWD 生产首次启动发现三个局部索引建表扫描 40 GB Runtime 并持锁 162 秒；移除启动 DDL，改用已有 (namespace,key) 主键范围查询，保留已存在索引，不在线 DROP/重建。补发 API/Scheduler，复核启用状态和共享链路恢复。
+
+2026-12-23 source stability batch1: preserve Benzinga HTTP status/Retry-After and independently committed branch cursors; rebase changed batches only to the common proven per-member frontier, never transfer foreign page offsets or skip uninitialized history. Preserve public budget exhaustion attribution through existing asynchronous ACCESS_RESULT diagnostics. No retries/cadence/budget expansion.
+FT content-family classifier recognizes annual editorial packages alongside reports/video/campaign; unknown aliases still fail explicitly and valid neighboring articles remain deliverable. Investing scope model accepts opt-in three-active/one-cold ownership while retaining default two-active behavior and all cold restrictions.
+Reuters recovery only: spread the existing ramp final60s across120s using smooth rate interpolation, never faster than the old curve; normal configured interval stays unchanged. Explicit cost: up to60s additional recovery transition, no healthy-path query or new persistent state.

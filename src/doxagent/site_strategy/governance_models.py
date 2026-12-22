@@ -52,7 +52,8 @@ def scope_active_identity_ids(scope, state=None):
     members = (anchor.capabilities.get('POOL_ROUTING', {}).get('active_identity_ids')
                if anchor else None) or (state.active_pool_identity_ids if state else None)
     if investing_cold_pool(scope) and members:
-        if len(members) != 2 or len(set(members)) != 2 or not set(members) <= set(scope_identity_ids(scope)):
+        count = scope.verification_plan.get('active_identity_count', 2)
+        if len(members) != count or len(set(members)) != count or not set(members) <= set(scope_identity_ids(scope)):
             raise ValueError('invalid Investing active pair')
         return list(members)
     return configured
@@ -78,9 +79,15 @@ class SourceAccessScope(SiteModel):
         if (not isinstance(extra, list) or len(extra) > 1
                 or any(not isinstance(member, str) or not member for member in extra)):
             raise ValueError("at most one additional active identity is supported")
-        if extra and not (self.owner_site_id == "reuters" and self.source_id == "reuters_site_search"
+        if extra and not ((self.owner_site_id == "reuters" and self.source_id == "reuters_site_search" or
+                           self.owner_site_id == "investing" and self.source_id == "investing_ticker_news")
                           and self.verification_plan.get("crawler_routing") == "active_pool"):
             raise ValueError("additional identity requires Reuters active pool")
+        count = self.verification_plan.get('active_identity_count', 2)
+        if type(count) is not int or count not in (2, 3):
+            raise ValueError('Investing active count must be two or three')
+        if count == 3 and not (investing_cold_pool(self) and len(extra) == 1):
+            raise ValueError('three active members require Investing cold pool and one extra member')
         cold = self.verification_plan.get('cold_standby_identity_ids', [])
         if (not isinstance(cold, list) or len(cold) > 2
                 or any(not isinstance(i, str) or not i for i in cold)):
