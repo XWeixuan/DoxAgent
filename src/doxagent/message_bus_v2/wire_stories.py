@@ -41,7 +41,9 @@ def publisher_url(message, title):
         return None
     found = set()
     for value in urls:
-        value = unescape(value); p = urlsplit(value)
+        value = unescape(value)
+        try:p = urlsplit(value)
+        except ValueError:continue
         host = (p.hostname or '').removeprefix('www.')
         valid = ((host == 'globenewswire.com' and '/news-release/' in p.path) or
                  (host == 'prnewswire.com' and '/news-releases/' in p.path) or
@@ -51,8 +53,12 @@ def publisher_url(message, title):
         numbers=set(re.findall(r'\d+',title))
         if host=='globenewswire.com':
             date=re.search(r'/news-release/(\d{4}/\d{2}/\d{2})/',p.path)
-            if not date or abs((datetime.strptime(date[1],'%Y/%m/%d').date()-
-                datetime.fromisoformat(message['published_at'].replace('Z','+00:00')).date()).days)>1:
+            if not date:continue
+            try:
+                age=abs((datetime.strptime(date[1],'%Y/%m/%d').date()-
+                    datetime.fromisoformat(message['published_at'].replace('Z','+00:00')).date()).days)
+            except ValueError:continue
+            if age>1:
                 continue
         if (valid and not p.username and len(required & slug) / len(required) >= .85
             and numbers <= set(re.findall(r'\d+',slug_text))):
