@@ -129,15 +129,21 @@ def test_clinical_comparisons_survive_markup_cleaning():
 
 def test_scope_and_language_do_not_join(pipeline):
     tail = part(3)
-    for metadata in [{'body_access_scope': 'private:another'}, {'_delivery_mode': 'test'}]:
-        # Delivery mode is owned by the source, not by a message override.
-        if '_delivery_mode' in metadata:
-            continue
+    for metadata in [{'body_access_scope': 'private:another'}]:
         different = tail.model_copy(update={'metadata': {**tail.metadata, **metadata}})
         assert not prepare(pipeline, [part(1), part(2), different])
     different = tail.model_copy(update={'raw_payload': {**tail.raw_payload,
         'headline': tail.raw_payload['headline'].replace('L:en', 'L:fr')}})
     assert not prepare(pipeline, [part(1), part(2), different])
+
+
+async def test_same_native_id_cannot_merge_different_entitlements(pipeline):
+    for scope in ['private:first','private:second']:
+        msg=sdk_message()
+        msg=msg.model_copy(update={'metadata':{**msg.metadata,'body_access_scope':scope}})
+        capture(pipeline,'ibkr_news',msg)
+        await drain(pipeline)
+    assert len(publications(pipeline))==2
 
 
 def test_latest_physical_revision_wins_over_late_cached_channel(pipeline):

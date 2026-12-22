@@ -105,18 +105,25 @@ def assembled_content(payload):
             return None
         if not c.body or c.kind != 'article' or (c.complete != (n == len(parts))):
             return None
-        if n < len(parts) and not re.search(r'\(MORE TO FOLLOW\)\s+Dow Jones Newswires', p.get('articleText', '')):
+        if n < len(parts) and c.terminal != 'MORE':
             return None
         bodies.append(c.body)
     return '\n\n'.join(bodies)
 
 
 class WireBatch(list):
-    def __init__(self, rows, snapshots, updates):
+    def __init__(self, rows, snapshots, updates, aliases=()):
         super().__init__(rows)
         self.snapshots, self.updates = snapshots, updates
+        self.aliases = aliases
 
     def commit(self, db):
+        for keys, expected in self.aliases:
+            current = [(r[0], r[1]) for r in db.execute(
+                'SELECT id,revision FROM wire_story_inputs WHERE alias IN '
+                '(SELECT value FROM json_each(?)) ORDER BY id', (canonical_json(keys),))]
+            if current != expected:
+                raise RuntimeError('wire_story_snapshot_changed')
         for bucket, low, high, expected in self.snapshots:
             current = [(r[0], r[1]) for r in db.execute(
                 'SELECT id,revision FROM wire_story_inputs WHERE bucket=? AND stamp BETWEEN ? AND ? ORDER BY id',
@@ -124,7 +131,7 @@ class WireBatch(list):
             if current != expected:
                 raise RuntimeError('wire_story_snapshot_changed')
         for row in self.updates:
-            db.execute('INSERT INTO wire_story_inputs(id,bucket,stamp,revision,payload) VALUES(?,?,?,1,?) '
+            db.execute('INSERT INTO wire_story_inputs(id,bucket,stamp,alias,revision,payload) VALUES(?,?,?,?,1,?) '
                        'ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,revision=revision+1', row)
 
 
@@ -135,9 +142,10 @@ class WireStories:
     @staticmethod
     def migrate(db):
         db.execute('CREATE TABLE IF NOT EXISTS wire_story_inputs('
-                   'id TEXT PRIMARY KEY,bucket TEXT NOT NULL,stamp REAL NOT NULL,'
+                   'id TEXT PRIMARY KEY,bucket TEXT NOT NULL,stamp REAL NOT NULL,alias TEXT NOT NULL,'
                    'revision INTEGER NOT NULL,payload TEXT NOT NULL)')
         db.execute('CREATE INDEX IF NOT EXISTS wire_story_window ON wire_story_inputs(bucket,stamp,id)')
+        db.execute('CREATE INDEX IF NOT EXISTS wire_story_alias ON wire_story_inputs(alias,id)')
         from doxagent.v2_read.artifact_registry import native_triggers
         native_triggers(db, 'wire_story_inputs', ['payload'], 'NEW.id')
 
@@ -171,13 +179,22 @@ class WireStories:
             low, high = f['stamp'] - WINDOW, f['stamp'] + WINDOW
             previous = ranges.get(bucket)
             ranges[bucket] = (min(low, previous[0]), max(high, previous[1])) if previous else (low, high)
-        snapshots, updates = [], []
+        snapshots, updates, aliases = [], [], []
         for bucket, (low, high) in ranges.items():
             with repo._connect() as db:
                 stored = db.execute('SELECT id,revision,payload FROM wire_story_inputs '
                     'WHERE bucket=? AND stamp BETWEEN ? AND ? ORDER BY id', (bucket, low, high)).fetchall()
             snapshots.append((bucket, low, high, [(r[0], r[1]) for r in stored]))
             known = {r[0]: json.loads(r[2]) if isinstance(r[2], str) else r[2] for r in stored}
+            keys = sorted({sha256_text(canonical_json([v['fragment']['scope_key'], v['fragment']['alias']]))
+                for v in [*known.values(), *(v for v in incoming if v['fragment']['bucket'] == bucket)]})
+            # A correction can change every headline word. Resolve native aliases
+            # independently of the title-prefix assembly index, including CAS.
+            with repo._connect() as db:
+                related = db.execute('SELECT id,revision,payload FROM wire_story_inputs WHERE alias IN '
+                    '(SELECT value FROM json_each(?)) ORDER BY id', (canonical_json(keys),)).fetchall()
+            aliases.append((keys, [(r[0],r[1]) for r in related]))
+            known.update({r[0]: json.loads(r[2]) if isinstance(r[2], str) else r[2] for r in related})
             changed = False
             for item in (v for v in incoming if v['fragment']['bucket'] == bucket):
                 old = known.get(item['id'])
@@ -190,20 +207,21 @@ class WireStories:
                 # or a different provider article ID carries identical content.
                 f = item['fragment']
                 equivalent = [v for v in known.values() if
-                    v['fragment']['alias'] == f['alias'] or
-                    (v['fragment']['stamp'] == f['stamp'] and v['fragment']['digest'] == f['digest'])]
+                    v['fragment']['scope_key'] == f['scope_key'] and (v['fragment']['alias'] == f['alias'] or
+                    (v['fragment']['stamp'] == f['stamp'] and v['fragment']['digest'] == f['digest']))]
                 item['material_identity'] = (min(equivalent, key=lambda v: v['observed_at'])['material_identity']
                     if equivalent else 'ibkr:material:' + sha256_text(canonical_json([f['scope_key'], f['alias']])))
                 known[item['id']] = item
                 changed = True
                 encoded = repo.content.encode(item)
-                updates.append((item['id'], bucket, f['stamp'], encoded))
+                updates.append((item['id'], bucket, f['stamp'],
+                    sha256_text(canonical_json([f['scope_key'],f['alias']])), encoded))
             if not changed:
                 continue
             for output in self.materials(list(known.values())):
                 origin, message, output_targets = output
                 selected = source if origin['source_id'] == source.source_id else repo.get_source(origin['source_id'])
-                if selected is None:
+                if selected is None or selected.delivery_mode != message.metadata.get('_delivery_mode','production'):
                     continue
                 from .admission import AdmissionContext
                 context = AdmissionContext.model_validate(origin['admission']) if origin['admission'] else admission
@@ -216,7 +234,7 @@ class WireStories:
                     for row in prepared:
                         row['body_due'] = due
                 rows.extend(prepared)
-        return WireBatch(rows, snapshots, updates)
+        return WireBatch(rows, snapshots, updates, aliases)
 
     @staticmethod
     def materials(observations):
@@ -276,7 +294,22 @@ class WireStories:
             else:
                 chosen, parts, body = [root], None, f['body']
             msg = RawMessageInput.model_validate(root['message'])
-            material = dict(identity=identity, digest=sha256_text(body or ''), complete=complete,
+            from .body_results import article_key
+            legacy = article_key(msg, root['source_id'])
+            from .body_results import access_scope
+            from .deduplication import language
+            core = msg.raw_payload['articleId'].split('$')[-1]
+            legacy_keys = [legacy]
+            # Bounded migration aliases for the old channel-scoped generic URL
+            # owners. No history scan/backfill or replay of old Cases.
+            for sid in sorted(SOURCES):
+                for channel in DJ_CHANNELS:
+                    locator = sid + ':' + channel + ':' + channel + '$' + core
+                    for lang in {language(msg,sid), ''}:
+                        old = sha256_text(canonical_json([locator,access_scope(msg,sid),lang]))
+                        legacy_keys.append(('test_' if msg.metadata.get('_delivery_mode')=='test' else '')+old)
+            material = dict(identity=identity, digest=sha256_text(canonical_json([heading(msg.title),body or ''])), complete=complete,
+                legacy_keys=legacy_keys,
                 status='READY' if complete else 'AWAITING_VERIFIED_FULL_BODY',
                 members=[dict(article_id=o['message']['raw_payload']['articleId'],
                               input_id=o['id'], digest=o['fragment']['digest']) for o in chosen])
@@ -288,7 +321,7 @@ class WireStories:
                 raw_payload=raw, external_id=identity, source_item_key=identity,
                 metadata={**msg.metadata, 'wire_material': material,
                     'identity_evidence': {'id_kind': 'stable_article', 'url_kind': 'generic' if complete else 'article',
-                                         'verified_article_aliases': [identity]},
+                                         'verified_article_aliases': [identity, 'ibkr:dowjones:'+core.lower()]},
                     'wire_original_url': msg.url}))
             # A global observation can add targets; each source still owns its
             # original bindings/admission. Existing article/ticker uniqueness
@@ -296,8 +329,12 @@ class WireStories:
             origins = {}
             relevant = equivalents + [o for os in members.values() for o in os]
             for o in relevant:
-                origins.setdefault(o['source_id'], [o, set()])[1].update(tuple(t) for t in o['targets'])
+                entry=origins.setdefault(o['source_id'], [o, {}])
+                if o['observed_at'] > entry[0]['observed_at']:
+                    entry[0]=o
+                for binding,ticker,revision in o['targets']:
+                    entry[1][(binding,ticker)]=max(revision,entry[1].get((binding,ticker),revision))
             for origin, ts in origins.values():
                 if ts:
-                    results.append((origin, msg, [list(t) for t in sorted(ts)]))
+                    results.append((origin, msg, [[*t,rev] for t,rev in sorted(ts.items())]))
         return results

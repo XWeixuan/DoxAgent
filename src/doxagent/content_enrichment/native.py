@@ -35,8 +35,7 @@ def native_article(message: RawMessageInput) -> Candidate | None:
         content = native_content(payload)
         if (re.search(r'\s+-(?:[2-9]|[1-9][0-9]+)-\s*$', content.title or '') or
             message.metadata.get('wire_fragment', {}).get('part', 1) > 1 or
-            content.kind == 'article' and re.search(
-                r'\(MORE TO FOLLOW\)\s+Dow Jones Newswires', str(payload.get('articleText')))):
+            content.kind == 'article' and content.terminal == 'MORE'):
             return None
         if content.body != message.body or not content.body or content.kind == 'empty':
             return None

@@ -29,6 +29,7 @@ class NativeContent(NamedTuple):
     kind: str
     language: str | None
     complete: bool
+    terminal: str
 
 
 def native_content(payload):
@@ -48,16 +49,17 @@ def native_content(payload):
     kind = 'article'
     footer = None
     if code in DJ_CHANNELS:
-        footers = list(re.finditer(r'\((END|MORE TO FOLLOW)\)\s+Dow Jones Newswires\b', body))
+        footers = list(re.finditer(r'\((END|MORE TO FOLLOW)\)\s+Dow Jones Newswires\b', body, re.I))
         footer = footers[-1] if footers else None
         if footer:
             body = body[:footer.start()].strip()
             if not body:
-                kind = 'flash' if title and footer[1] == 'MORE TO FOLLOW' else 'empty'
+                kind = 'flash' if title and footer[1].upper() == 'MORE TO FOLLOW' else 'empty'
                 body = title if kind == 'flash' else ''
     languages = sorted(set(v.strip().lower() for v in language[1].split(','))) if language else []
     return NativeContent(title, body or None, kind, ','.join(languages) or None,
-                         bool(footer and footer[1] == 'END'))
+                         bool(footer and footer[1].upper() == 'END'),
+                         'END' if footer and footer[1].upper() == 'END' else 'MORE' if footer else 'UNKNOWN')
 
 
 def normalize_message(message):
@@ -70,8 +72,7 @@ def normalize_message(message):
         return message
     content = native_content(payload)
     part = re.search(r'\s+-([0-9]+)-\s*$', content.title or '')
-    fragment = {'part': int(part[1]) if part else 1, 'terminal': 'END' if content.complete else
-                'MORE' if 'MORE TO FOLLOW' in str(payload.get('articleText')) else 'UNKNOWN',
+    fragment = {'part': int(part[1]) if part else 1, 'terminal': content.terminal,
                 'kind': content.kind, 'complete': bool(content.complete and not part)}
     evidence = dict(message.metadata.get('identity_evidence', {}))
     if identity := story_id(message):

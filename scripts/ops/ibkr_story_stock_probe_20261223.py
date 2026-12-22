@@ -40,7 +40,7 @@ def host():
     shutil.copyfile(__file__,ROOT/'probe.py')
     image=subprocess.check_output(['docker','inspect','--format','{{.Image}}','doxagent-v2-codex-worker-1'],text=True).strip()
     cmd=['docker','run','--rm','--name','doxagent-ibkr-stock-probe-20261223','--network','none',
-         '--read-only','--cpus','1','--memory','2g','--pids-limit','160','--tmpfs','/tmp:rw,size=128m',
+         '--read-only','--cpus','1','--memory','2g','--pids-limit','1024','--tmpfs','/tmp:rw,size=128m',
          '--mount',f'type=bind,src={ROOT}/data,dst=/data',
          '--mount',f'type=bind,src={ROOT}/input.json,dst=/input.json,readonly',
          '--mount',f'type=bind,src={ROOT}/probe.py,dst=/probe.py,readonly',
@@ -48,6 +48,11 @@ def host():
          '-e','DOXAGENT_CODEX_RUNTIME_BIN=/opt/doxagent/codex-runtime/codex',
          '-e','DOXAGENT_CODEX_CAPABILITY_SECRET=isolated-benchmark-only-no-production-capability',
          '--entrypoint','python',image,'/probe.py','--container']
+    if '--inventory' in sys.argv:
+        candidate=Path('/tmp/ibkr-candidate-w3-ready.py')
+        assert candidate.is_file()
+        cmd[2:2]=['--mount',f'type=bind,src={candidate},dst=/app/src/doxagent/codex_worker/w3_ready.py,readonly']
+        cmd.append('--inventory')
     subprocess.run(cmd,check=True,timeout=240)
 
 def resources():
@@ -62,20 +67,26 @@ def resources():
 
 async def container():
     input=json.loads(Path('/input.json').read_text());results=[]
+    if '--inventory' in sys.argv:
+        return await inventory(input)
     seeded=False
     for n in (2,4,8):
         processes=[];before=resources();started=time.monotonic()
         async def reply(proc,kind):
             while True:
                 line=await asyncio.wait_for(proc.stdout.readline(),45)
-                if not line:raise RuntimeError('capsule EOF')
+                if not line:
+                    logs='\n'.join(p.read_text(errors='replace')[-1500:] for p in Path('/data').glob('capsule-*.err'))
+                    raise RuntimeError('capsule EOF: '+logs[-3000:])
                 value=json.loads(line)
                 if value['type']=='error':raise RuntimeError(str(value))
                 if value['type']==kind:return value
         async def boot():
+            log=open('/data/capsule-'+str(len(processes))+'.err','w')
             proc=await asyncio.create_subprocess_exec(sys.executable,'-m','doxagent.codex_worker.capsule_child',
-                stdin=-1,stdout=-1,stderr=asyncio.subprocess.DEVNULL,
+                stdin=-1,stdout=-1,stderr=log,
                 env={**os.environ,'DOXAGENT_CAPSULE_W3':'1'})
+            log.close()
             processes.append(proc);return proc,await reply(proc,'boot_ready')
         try:
             boots=await asyncio.gather(*(boot() for _ in range(n)))
@@ -118,6 +129,73 @@ async def container():
                 except TimeoutError:proc.kill();await proc.wait()
         results[-1]['after_close']=resources()
     print(json.dumps(dict(method='real SDK, frozen production templates, no turn/network/auth/production volume; 1CPU 2GiB',results=results)))
+
+async def inventory(input):
+    from types import SimpleNamespace
+    from contextlib import closing
+    from doxagent.codex_worker.capsules import CapsuleRuntime
+    from doxagent.codex_worker.job_store import JobStore
+    from doxagent.codex_worker.workspace_store import LocalWorkspaceStore
+    from doxagent.codex_worker.thread_lifecycle import WorkerThreadLifecycle
+    from doxagent.codex_worker.w3_ready import W3ReadySlots
+    results=[]
+    for target in (1,2):
+        root=Path('/data')/('inventory-'+str(target)+'-'+str(time.time_ns()))
+        workspace=LocalWorkspaceStore(root);runtime=CapsuleRuntime(root)
+        jobs=SimpleNamespace(store=JobStore(root),_runtime=runtime,_startup=asyncio.Semaphore(3),
+            _active_lanes={'remote_wait':'realtime'},_processes_recovered=True,generation='isolated-probe')
+        jobs.thread_lifecycle=WorkerThreadLifecycle(jobs,workspace)
+        settings=SimpleNamespace(w3_ready_sol=6,w3_ready_luna=6,w3_prepare_timeout_seconds=180)
+        class Slots(W3ReadySlots):
+            def target(self,config):
+                if config['profile'].get('inventory_group') in ('fast_sol','fast_deepseek'):
+                    return target
+                return super().target(config)
+        slots=Slots(jobs,workspace,settings,SimpleNamespace(ready={}))
+        configs=json.loads(json.dumps(input['configs']))
+        for config in configs:config['profile']['research_assets_mcp_enabled']='false'
+        ordinary=json.loads(json.dumps(next(c for c in configs if c['profile']['inventory_group']=='fast_sol')))
+        ordinary['profile'].pop('inventory_group');configs.append(ordinary)
+        with closing(jobs.store.connect()) as db,db:
+            for parent in {c['parent_thread_id'] for c in configs}:
+                db.execute("INSERT OR IGNORE INTO w3_thread_registry VALUES(?,'TEMPLATE',NULL,?,'ACTIVE')",(parent,parent))
+        async def settled():
+            until=time.monotonic()+90
+            while slots.tasks:
+                assert time.monotonic()<until,'stock did not converge'
+                await asyncio.sleep(.1)
+            with closing(jobs.store.connect()) as db:
+                errors=db.execute("SELECT error FROM w3_ready_slots WHERE error IS NOT NULL").fetchall()
+            assert not errors,errors
+        try:
+            start=time.monotonic();before=resources()
+            for config in configs:await slots.configure(config)
+            await settled();warm=resources();warm_s=time.monotonic()-start
+            with closing(jobs.store.connect()) as db:
+                counts=db.execute("SELECT coalesce(json_extract(config,'$.profile.inventory_group'),'ordinary'),count(*) FROM w3_ready_slots WHERE state='READY' AND case_id IS NULL GROUP BY 1").fetchall()
+            assert sorted(counts)==[('fast_deepseek',target),('fast_sol',target),('ordinary',6)]
+            claims=[];start=time.monotonic()
+            # Four independent materials, two branches each; remote jobs remain
+            # active throughout so the old starvation check cannot mask refill.
+            for case in range(4):
+                for config in configs[:2]:
+                    began=time.monotonic()
+                    value=await slots.claim(dict(case_id='case'+str(case),record_id=config['profile']['inventory_group'],
+                        parent_thread_id=config['parent_thread_id'],profile=config['profile'],
+                        w3_entry_version=config['w3_entry_version']))
+                    claims.append(dict(ms=(time.monotonic()-began)*1000,**value))
+            await settled();refill_s=time.monotonic()-start;peak=resources()
+            with closing(jobs.store.connect()) as db:
+                recovered=db.execute("SELECT coalesce(json_extract(config,'$.profile.inventory_group'),'ordinary'),count(*) FROM w3_ready_slots WHERE state='READY' AND case_id IS NULL GROUP BY 1").fetchall()
+                bound=[r[0] for r in db.execute("SELECT thread_id FROM w3_ready_slots WHERE case_id IS NOT NULL")]
+            assert sorted(recovered)==sorted(counts)
+            for thread in bound:await runtime.release_thread(thread)
+            results.append(dict(target=target,before=before,warm=warm,warm_s=warm_s,counts=counts,
+                claims=claims,refill_s=refill_s,recovered=recovered,peak=peak,released_bound=resources()))
+        finally:
+            await slots.close();await jobs.thread_lifecycle.close();await runtime.close()
+        results[-1]['after_close']=resources()
+    print(json.dumps(dict(method='actual candidate ReadySlots/CapsuleRuntime, ordinary stock6, frozen templates, active realtime job flag, no model/production effects; 1CPU 2GiB',results=results)))
 
 if __name__=='__main__':
     if '--container' in sys.argv:asyncio.run(container())
