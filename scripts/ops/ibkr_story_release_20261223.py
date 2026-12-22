@@ -16,6 +16,7 @@ if __name__=='__main__':
     release.git=lambda c,p:OWNER.read_bytes() if p=='scripts/ops/storage_release.py' else original(c,p)
     release.ROLES=['v2-content-enrichment','v2-message-bus','codex-worker']
     release.FILES_BY_ROLE={r:SHARED for r in release.ROLES[:2]}
+    release.FILES_BY_ROLE['v2-message-bus']=[*SHARED,'src/doxagent/message_bus_v2/collection_plane/bridge.py']
     release.FILES_BY_ROLE['codex-worker']=['src/doxagent/codex_worker/w3_ready.py']
     commit=sys.argv[sys.argv.index('--commit')+1]
     receipt=release.ROOT/('ibkr-story-'+commit[:12]);receipt.mkdir(exist_ok=True,mode=0o700)

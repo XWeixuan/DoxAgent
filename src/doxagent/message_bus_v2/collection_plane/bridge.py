@@ -81,8 +81,19 @@ class CaptureBridge:
         try:
             if acceptance_active():
                 row['_prepare_queued_at']=utc_now().isoformat()
-            prepared = await self.bus.storage.prepare(self.prepare, row)
-            await self.bus.storage.call(self.commit, row, prepared, _lane_priority=0)
+            # Concurrent members can invalidate a prepared wire snapshot. Retry
+            # that optimistic race immediately, within the existing 16-capture
+            # concurrency bound; it is not a network/source failure requiring
+            # the acquisition store's two-second backoff. No ACK before commit.
+            for attempt in range(16):
+                prepared = await self.bus.storage.prepare(self.prepare, row)
+                try:
+                    await self.bus.storage.call(self.commit, row, prepared, _lane_priority=0)
+                    break
+                except RuntimeError as exc:
+                    if str(exc) != 'wire_story_snapshot_changed' or attempt == 15:
+                        raise
+                    await asyncio.sleep(0)
             await asyncio.to_thread(self.store.acknowledge, row["capture_id"])
         except Exception as exc:
             log.warning(

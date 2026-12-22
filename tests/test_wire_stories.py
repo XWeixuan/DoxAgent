@@ -204,6 +204,22 @@ def test_explicit_fresh_correction_can_return_to_an_earlier_content_version(pipe
     assert '5 patients' in live.load(rows[0]['ref'])['body']
 
 
+async def test_concurrent_capture_members_retry_cas_without_source_backoff(pipeline):
+    import asyncio
+    from doxagent.message_bus_v2.collection_plane.bridge import CaptureBridge
+    acknowledged=[];retries=[]
+    store=SimpleNamespace(acknowledge=lambda key:acknowledged.append(key),
+                          retry=lambda key,error:retries.append((key,error)))
+    bridge=CaptureBridge(pipeline[1],store=store)
+    bridge.prepare=lambda row:prepare(pipeline,[row['message']])
+    rows=[dict(capture_id=code+str(n),message=part(n,channel=code))
+          for code in ['DJ-N','DJ-GM','DJ-RTA','DJ-RTE','DJ-RTG'] for n in [2,1,3]]
+    await asyncio.gather(*(bridge.deliver(row) for row in rows))
+    assert len(acknowledged)==15 and not retries
+    await drain(pipeline)
+    assert len(publications(pipeline))==1
+
+
 def test_fallback_uses_only_a_matching_original_release(pipeline):
     root=part(1)
     href='https://www.globenewswire.com/news-release/2026/12/23/123/en/Micron-Technology-Announces-New-Clinical-Results.html'
