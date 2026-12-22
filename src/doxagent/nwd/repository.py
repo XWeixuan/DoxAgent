@@ -14,24 +14,10 @@ def now():
 
 
 class NwdRepository:
-    def __init__(self, journal, *, initialize=True):
+    def __init__(self, journal):
         self.journal = journal
-        if not initialize:
-            return
-        with journal.transaction() as db:
-            db.execute(
-                "CREATE INDEX IF NOT EXISTS nwd_case_pending ON runtime_values("
-                "namespace,json_extract(payload,'$.status'),key) WHERE namespace='nwd_cases'"
-            )
-            db.execute(
-                "CREATE INDEX IF NOT EXISTS nwd_case_created ON runtime_values("
-                "namespace,json_extract(payload,'$.created_at') DESC,key) "
-                "WHERE namespace='nwd_cases'"
-            )
-            db.execute(
-                "CREATE INDEX IF NOT EXISTS nwd_case_ack ON runtime_values(key) "
-                "WHERE namespace='nwd_cases' AND json_extract(payload,'$.ack_pending')=1"
-            )
+        # The existing (namespace,key) primary key bounds all strategy queries.
+        # Never scan the shared historical Runtime table to create indexes at startup.
 
     def config(self):
         return NwdConfig.model_validate(self.journal.get("nwd_control", "active", {}))

@@ -18,6 +18,14 @@ from doxagent.nwd.service import NwdService
 from doxagent.persistent_runtime_v2.journal import RuntimeJournal
 
 
+def test_strategy_startup_does_not_write_shared_schema():
+    class Journal:
+        def transaction(self, **kwargs):
+            raise AssertionError("strategy startup must not scan/lock the shared database")
+
+    assert NwdRepository(Journal()).journal is not None
+
+
 @pytest.mark.parametrize(
     "test_mode,age,accepted",
     [(False, 60, True), (False, 61, False), (True, 89, True), (True, 90, True), (True, 91, False)],

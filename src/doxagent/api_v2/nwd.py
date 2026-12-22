@@ -46,7 +46,7 @@ def install(app):
         )
 
     def repo():
-        return NwdRepository(app.state.control.journal, initialize=False)
+        return NwdRepository(app.state.control.journal)
 
     @app.get("/api/doxagent/v2/strategies/nwd")
     async def status(request: Request, limit: int = 50):
