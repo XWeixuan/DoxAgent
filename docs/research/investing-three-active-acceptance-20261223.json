@@ -1,0 +1,930 @@
+{
+  "code_commit": "f807d13da471a4d912a0b31b95292aa34b9e1236",
+  "scope_activation": {
+    "changed": true,
+    "revision": 10,
+    "active": [
+      "investing-backup",
+      "investing-cold-1",
+      "public-markets-nl"
+    ],
+    "cold": [
+      "investing-cold-2"
+    ],
+    "site_concurrency": 6,
+    "site_min_interval_ms": 500,
+    "no_publisher_probe": true
+  },
+  "before": {
+    "at": "2026-12-22T19:52:18.060668+00:00",
+    "revision": 9,
+    "plan": {
+      "network_redundancy": "IP_DISTINCT_SAME_REGION",
+      "fallback_state": "UNVERIFIED",
+      "contract": "body_v2.2/listing_v1",
+      "default_publisher": true,
+      "crawler": {
+        "url": "https://www.investing.com/equities/intel-corp-news",
+        "recipe_parameters": {
+          "ticker": "INTC"
+        }
+      },
+      "body_url": null,
+      "crawler_routing": "active_pool",
+      "max_parallel_concurrency": 6,
+      "min_parallel_interval_ms": 500,
+      "cold_standby_identity_ids": [
+        "investing-cold-1",
+        "investing-cold-2"
+      ],
+      "_routing_capability_revision": 8
+    },
+    "active": [
+      "investing-backup",
+      "investing-cold-1"
+    ],
+    "identities": {
+      "public-markets-nl": {
+        "profile": "public-markets-nl",
+        "egress": "nl-standard-2",
+        "ip": "205.198.126.114",
+        "access": {
+          "max_concurrency": 3,
+          "min_interval_ms": 500
+        },
+        "profile_state": "AVAILABLE",
+        "cooldown_until": "2026-12-22T19:22:33.652005+00:00",
+        "native": {
+          "instance_id": null,
+          "status": null,
+          "phase": null,
+          "pid": null
+        }
+      },
+      "investing-backup": {
+        "profile": "investing-backup",
+        "egress": "de-standard-1",
+        "ip": "205.198.126.113",
+        "access": {
+          "max_concurrency": 3,
+          "min_interval_ms": 500
+        },
+        "profile_state": "AVAILABLE",
+        "cooldown_until": null,
+        "native": {
+          "instance_id": "2a4dc78cb15247c280cf81db50b378c5",
+          "status": null,
+          "phase": null,
+          "pid": 3580519
+        }
+      },
+      "investing-cold-1": {
+        "profile": "investing-cold-1",
+        "egress": "tr-standard-1",
+        "ip": "185.40.106.84",
+        "access": {
+          "max_concurrency": 3,
+          "min_interval_ms": 500
+        },
+        "profile_state": "AVAILABLE",
+        "cooldown_until": null,
+        "native": {
+          "instance_id": "137588c1ab65412395f5fe6141d45a27",
+          "status": null,
+          "phase": null,
+          "pid": 3581022
+        }
+      },
+      "investing-cold-2": {
+        "profile": "investing-cold-2",
+        "egress": "sg-standard-1",
+        "ip": "188.253.121.25",
+        "access": {
+          "max_concurrency": 3,
+          "min_interval_ms": 500
+        },
+        "profile_state": "AVAILABLE",
+        "cooldown_until": "2026-12-22T19:25:22.597206+00:00",
+        "native": {
+          "instance_id": null,
+          "status": null,
+          "phase": null,
+          "pid": null
+        }
+      }
+    },
+    "counts_10m": [
+      {
+        "purpose": "CRAWLER",
+        "identity": "investing-backup",
+        "disposition": "SUCCESS",
+        "reason": "ok",
+        "count": 247
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "investing-cold-1",
+        "disposition": "SUCCESS",
+        "reason": "ok",
+        "count": 256
+      }
+    ]
+  },
+  "first_native_three": {
+    "at": "2026-12-22T19:54:30.877830+00:00",
+    "revision": 10,
+    "plan": {
+      "network_redundancy": "IP_DISTINCT_SAME_REGION",
+      "fallback_state": "UNVERIFIED",
+      "contract": "body_v2.2/listing_v1",
+      "default_publisher": true,
+      "crawler": {
+        "url": "https://www.investing.com/equities/intel-corp-news",
+        "recipe_parameters": {
+          "ticker": "INTC"
+        }
+      },
+      "body_url": null,
+      "crawler_routing": "active_pool",
+      "max_parallel_concurrency": 6,
+      "min_parallel_interval_ms": 500,
+      "cold_standby_identity_ids": [
+        "investing-cold-2"
+      ],
+      "active_identity_count": 3,
+      "additional_active_identity_ids": [
+        "investing-cold-1"
+      ],
+      "_routing_capability_revision": 8
+    },
+    "active": [
+      "investing-backup",
+      "investing-cold-1",
+      "public-markets-nl"
+    ],
+    "identities": {
+      "public-markets-nl": {
+        "profile": "public-markets-nl",
+        "egress": "nl-standard-2",
+        "ip": "205.198.126.114",
+        "access": {
+          "max_concurrency": 3,
+          "min_interval_ms": 500
+        },
+        "profile_state": "AVAILABLE",
+        "cooldown_until": "2026-12-22T19:22:33.652005+00:00",
+        "native": {
+          "instance_id": "2e37c91ef6634202b42b72d7b9ad3e1a",
+          "status": null,
+          "phase": null,
+          "pid": 3595996
+        }
+      },
+      "investing-backup": {
+        "profile": "investing-backup",
+        "egress": "de-standard-1",
+        "ip": "205.198.126.113",
+        "access": {
+          "max_concurrency": 3,
+          "min_interval_ms": 500
+        },
+        "profile_state": "AVAILABLE",
+        "cooldown_until": null,
+        "native": {
+          "instance_id": "2a4dc78cb15247c280cf81db50b378c5",
+          "status": null,
+          "phase": null,
+          "pid": 3580519
+        }
+      },
+      "investing-cold-1": {
+        "profile": "investing-cold-1",
+        "egress": "tr-standard-1",
+        "ip": "185.40.106.84",
+        "access": {
+          "max_concurrency": 3,
+          "min_interval_ms": 500
+        },
+        "profile_state": "AVAILABLE",
+        "cooldown_until": null,
+        "native": {
+          "instance_id": "137588c1ab65412395f5fe6141d45a27",
+          "status": null,
+          "phase": null,
+          "pid": 3581022
+        }
+      },
+      "investing-cold-2": {
+        "profile": "investing-cold-2",
+        "egress": "sg-standard-1",
+        "ip": "188.253.121.25",
+        "access": {
+          "max_concurrency": 3,
+          "min_interval_ms": 500
+        },
+        "profile_state": "AVAILABLE",
+        "cooldown_until": "2026-12-22T19:25:22.597206+00:00",
+        "native": {
+          "instance_id": null,
+          "status": null,
+          "phase": null,
+          "pid": null
+        }
+      }
+    },
+    "counts_10m": [
+      {
+        "purpose": "CRAWLER",
+        "identity": "investing-cold-1",
+        "disposition": "SUCCESS",
+        "reason": "ok",
+        "count": 234
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "investing-backup",
+        "disposition": "SUCCESS",
+        "reason": "ok",
+        "count": 221
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "BUDGET_DEFERRED",
+        "reason": "site_queue_timeout",
+        "count": 14
+      }
+    ]
+  },
+  "final": {
+    "at": "2026-12-22T20:01:19.414403+00:00",
+    "revision": 10,
+    "plan": {
+      "network_redundancy": "IP_DISTINCT_SAME_REGION",
+      "fallback_state": "UNVERIFIED",
+      "contract": "body_v2.2/listing_v1",
+      "default_publisher": true,
+      "crawler": {
+        "url": "https://www.investing.com/equities/intel-corp-news",
+        "recipe_parameters": {
+          "ticker": "INTC"
+        }
+      },
+      "body_url": null,
+      "crawler_routing": "active_pool",
+      "max_parallel_concurrency": 6,
+      "min_parallel_interval_ms": 500,
+      "cold_standby_identity_ids": [
+        "investing-cold-2"
+      ],
+      "active_identity_count": 3,
+      "additional_active_identity_ids": [
+        "investing-cold-1"
+      ],
+      "_routing_capability_revision": 8
+    },
+    "active": [
+      "investing-backup",
+      "investing-cold-2",
+      "public-markets-nl"
+    ],
+    "identities": {
+      "public-markets-nl": {
+        "profile": "public-markets-nl",
+        "egress": "nl-standard-2",
+        "ip": "205.198.126.114",
+        "access": {
+          "max_concurrency": 3,
+          "min_interval_ms": 500
+        },
+        "profile_state": "AVAILABLE",
+        "cooldown_until": "2026-12-22T20:11:08.926985+00:00",
+        "crawler": {
+          "result": "ACCESS_RATE_LIMIT",
+          "checked_at": "2026-12-22T19:56:08.920881+00:00",
+          "fingerprint": "69b9cf1d936076df5192bf55585fbc2700a26ef74febd958b6fec1c54a4e6b21",
+          "instance_id": null,
+          "article_samples": [],
+          "subscription_samples": [],
+          "last_url": "https://www.investing.com/equities/firefly-aerospace-inc-news",
+          "state": "VERIFIED_WARM",
+          "contract": "body_v2.2/listing_v1",
+          "authenticated": false
+        },
+        "mode": "identity",
+        "lifecycle": {
+          "residency": "always_on",
+          "idle_seconds": 43200,
+          "max_context_pages": null
+        },
+        "candidate": {
+          "selectable": false,
+          "eligible": false,
+          "skip_reasons": [
+            "cooldown"
+          ],
+          "proof_ready": false
+        },
+        "native": {
+          "instance_id": "9093b4ae4b60458b85c0e132a494271e",
+          "status": null,
+          "phase": null,
+          "pid": 3598507
+        }
+      },
+      "investing-backup": {
+        "profile": "investing-backup",
+        "egress": "de-standard-1",
+        "ip": "205.198.126.113",
+        "access": {
+          "max_concurrency": 3,
+          "min_interval_ms": 500
+        },
+        "profile_state": "AVAILABLE",
+        "cooldown_until": "2026-12-22T20:12:01.075591+00:00",
+        "crawler": {
+          "result": "ACCESS_RATE_LIMIT",
+          "checked_at": "2026-12-22T19:57:01.653111+00:00",
+          "fingerprint": "20f99c67cceac8e0e1d6b284f591553d9ade85b15097e4b681f604093a9cca06",
+          "instance_id": null,
+          "article_samples": [],
+          "subscription_samples": [],
+          "last_url": "https://www.investing.com/equities/yandex-nv-news",
+          "state": "VERIFIED_WARM",
+          "contract": "body_v2.2/listing_v1",
+          "authenticated": false
+        },
+        "mode": "identity",
+        "lifecycle": {
+          "residency": "on_demand",
+          "idle_seconds": 120,
+          "max_context_pages": null
+        },
+        "candidate": {
+          "selectable": false,
+          "eligible": false,
+          "skip_reasons": [
+            "cooldown"
+          ],
+          "proof_ready": false
+        },
+        "native": {
+          "instance_id": "2d9c1daa45664d38b72f39e2d20e3eca",
+          "status": null,
+          "phase": null,
+          "pid": 3599993
+        }
+      },
+      "investing-cold-1": {
+        "profile": "investing-cold-1",
+        "egress": "tr-standard-1",
+        "ip": "185.40.106.84",
+        "access": {
+          "max_concurrency": 3,
+          "min_interval_ms": 500
+        },
+        "profile_state": "AVAILABLE",
+        "cooldown_until": "2026-12-22T20:10:25.458885+00:00",
+        "crawler": {
+          "result": "ACCESS_RATE_LIMIT",
+          "checked_at": "2026-12-22T19:55:26.647703+00:00",
+          "fingerprint": "a64b4d44167c89ece374f7a658196f49183d9c49b25f014092c5d8883ad414b8",
+          "instance_id": null,
+          "article_samples": [],
+          "subscription_samples": [],
+          "last_url": "https://www.investing.com/equities/reinvent-technology-partners-y-news",
+          "state": "VERIFIED_WARM",
+          "contract": "body_v2.2/listing_v1",
+          "authenticated": false
+        },
+        "mode": "identity",
+        "lifecycle": {
+          "residency": "on_demand",
+          "idle_seconds": 60,
+          "max_context_pages": null
+        },
+        "candidate": {
+          "selectable": false,
+          "eligible": false,
+          "skip_reasons": [
+            "cold_standby"
+          ],
+          "proof_ready": false
+        },
+        "native": {
+          "instance_id": null,
+          "status": null,
+          "phase": null,
+          "pid": null
+        }
+      },
+      "investing-cold-2": {
+        "profile": "investing-cold-2",
+        "egress": "sg-standard-1",
+        "ip": "188.253.121.25",
+        "access": {
+          "max_concurrency": 3,
+          "min_interval_ms": 500
+        },
+        "profile_state": "AVAILABLE",
+        "cooldown_until": "2026-12-22T20:14:25.364217+00:00",
+        "crawler": {
+          "result": "ACCESS_RATE_LIMIT",
+          "checked_at": "2026-12-22T19:59:25.360066+00:00",
+          "fingerprint": "b029e7933a21c4adcfd56d728bae248c3544d608bdad3bd4f3f96767303c6d4d",
+          "instance_id": null,
+          "article_samples": [],
+          "subscription_samples": [],
+          "last_url": "https://www.investing.com/equities/constellation-energy-news",
+          "state": "VERIFIED_WARM",
+          "contract": "body_v2.2/listing_v1",
+          "authenticated": false
+        },
+        "mode": "identity",
+        "lifecycle": {
+          "residency": "on_demand",
+          "idle_seconds": 60,
+          "max_context_pages": null
+        },
+        "candidate": {
+          "selectable": false,
+          "eligible": false,
+          "skip_reasons": [
+            "cooldown"
+          ],
+          "proof_ready": false
+        },
+        "native": {
+          "instance_id": "b1b0eda2b0d6427a80c28e944f8adb0e",
+          "status": null,
+          "phase": null,
+          "pid": 3601700
+        }
+      }
+    },
+    "counts_10m": [
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "ACCESS_EXHAUSTED",
+        "reason": "access_combinations_unavailable",
+        "count": 96
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "ACCESS_EXHAUSTED",
+        "reason": "risk_combinations_exhausted",
+        "count": 4
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "investing-cold-2",
+        "disposition": "SUCCESS",
+        "reason": "ok",
+        "count": 34
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "SERVICE_UNAVAILABLE",
+        "reason": "identity_instance_restarting",
+        "count": 1
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "BUDGET_DEFERRED",
+        "reason": "access_budget_exhausted",
+        "count": 1
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "SERVICE_UNAVAILABLE",
+        "reason": "egress_unavailable",
+        "count": 4
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "investing-backup",
+        "disposition": "SUCCESS",
+        "reason": "ok",
+        "count": 81
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "investing-cold-2",
+        "disposition": "RECOVERY_PENDING",
+        "reason": "site_recovery_pending",
+        "count": 1
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "public-markets-nl",
+        "disposition": "SUCCESS",
+        "reason": "ok",
+        "count": 31
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "BUDGET_DEFERRED",
+        "reason": "site_queue_timeout",
+        "count": 23
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "BUDGET_DEFERRED",
+        "reason": "scope_activation_in_progress",
+        "count": 12
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "investing-cold-1",
+        "disposition": "SUCCESS",
+        "reason": "ok",
+        "count": 92
+      }
+    ],
+    "activation_at": "2026-12-22T19:54:11.198170+00:00",
+    "since_activation": [
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "ACCESS_EXHAUSTED",
+        "reason": "access_combinations_unavailable",
+        "count": 96
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "ACCESS_EXHAUSTED",
+        "reason": "risk_combinations_exhausted",
+        "count": 4
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "investing-cold-2",
+        "disposition": "SUCCESS",
+        "reason": "ok",
+        "count": 34
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "SERVICE_UNAVAILABLE",
+        "reason": "identity_instance_restarting",
+        "count": 1
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "BUDGET_DEFERRED",
+        "reason": "access_budget_exhausted",
+        "count": 1
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "SERVICE_UNAVAILABLE",
+        "reason": "egress_unavailable",
+        "count": 4
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "investing-backup",
+        "disposition": "SUCCESS",
+        "reason": "ok",
+        "count": 28
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "investing-cold-2",
+        "disposition": "RECOVERY_PENDING",
+        "reason": "site_recovery_pending",
+        "count": 1
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "public-markets-nl",
+        "disposition": "SUCCESS",
+        "reason": "ok",
+        "count": 31
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "BUDGET_DEFERRED",
+        "reason": "site_queue_timeout",
+        "count": 9
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "None",
+        "disposition": "BUDGET_DEFERRED",
+        "reason": "scope_activation_in_progress",
+        "count": 12
+      },
+      {
+        "purpose": "CRAWLER",
+        "identity": "investing-cold-1",
+        "disposition": "SUCCESS",
+        "reason": "ok",
+        "count": 35
+      }
+    ],
+    "routing_members_since_activation": {
+      "None": 97,
+      "1": 97,
+      "2": 62
+    }
+  },
+  "cold_switch": {
+    "health": {
+      "public-markets-nl": {
+        "state": "COOLDOWN",
+        "last_failure": "http_429",
+        "last_failure_at": "2026-12-22T19:56:08.925718+00:00",
+        "cooldown_until": "2026-12-22T20:11:08.926985+00:00",
+        "last_success_at": "2026-12-22T19:56:08.420399+00:00"
+      },
+      "investing-backup": {
+        "state": "COOLDOWN",
+        "last_failure": "http_429",
+        "last_failure_at": "2026-12-22T19:57:01.074330+00:00",
+        "cooldown_until": "2026-12-22T20:12:01.075591+00:00",
+        "last_success_at": "2026-12-22T19:57:00.741039+00:00"
+      },
+      "investing-cold-1": {
+        "state": "COOLDOWN",
+        "last_failure": "http_429",
+        "last_failure_at": "2026-12-22T19:55:25.456831+00:00",
+        "cooldown_until": "2026-12-22T20:10:25.458885+00:00",
+        "last_success_at": "2026-12-22T19:55:24.160891+00:00"
+      },
+      "investing-cold-2": {
+        "state": "READY",
+        "last_failure": "http_429",
+        "last_failure_at": "2026-12-22T19:10:22.595895+00:00",
+        "cooldown_until": null,
+        "last_success_at": "2026-12-22T19:59:07.192108+00:00"
+      }
+    },
+    "events": [
+      {
+        "at": "2026-12-22T19:55:29.654738+00:00",
+        "category": "INVESTING_COLD_SWITCH",
+        "payload": {
+          "active_identity_ids": [
+            "investing-backup",
+            "investing-cold-2",
+            "public-markets-nl"
+          ],
+          "cooldown_until": "2026-12-22T20:10:25.458885+00:00",
+          "replacement_identity_id": "investing-cold-2",
+          "retired_identity_id": "investing-cold-1",
+          "retired_stopped": true,
+          "scope_id": "source:investing_ticker_news",
+          "verification": "next_budgeted_business_request"
+        }
+      }
+    ]
+  },
+  "resource_before": {
+    "native": {
+      "at": "2026-12-22T19:51:46.610739+00:00",
+      "memory_limit": 12884901888,
+      "oom_killed": true,
+      "profiles": [
+        {
+          "profile": "dowjones-backup",
+          "processes": 10,
+          "pss_mib": 95.2
+        },
+        {
+          "profile": "reuters-backup2",
+          "processes": 15,
+          "pss_mib": 345.8
+        },
+        {
+          "profile": "investorshub-main",
+          "processes": 15,
+          "pss_mib": 741.0
+        },
+        {
+          "profile": "investorshub-backup",
+          "processes": 14,
+          "pss_mib": 778.0
+        },
+        {
+          "profile": "reuters-backup",
+          "processes": 16,
+          "pss_mib": 1458.5
+        },
+        {
+          "profile": "yahoo-backup",
+          "processes": 15,
+          "pss_mib": 877.9
+        },
+        {
+          "profile": "investing-backup",
+          "processes": 20,
+          "pss_mib": 775.0
+        },
+        {
+          "profile": "investing-cold-1",
+          "processes": 15,
+          "pss_mib": 598.5
+        },
+        {
+          "profile": "reuters-active-3",
+          "processes": 17,
+          "pss_mib": 883.8
+        },
+        {
+          "profile": "sdxcentral-news-backup",
+          "processes": 13,
+          "pss_mib": 257.6
+        },
+        {
+          "profile": "bloomberg-latest-lab-1",
+          "processes": 12,
+          "pss_mib": 246.2
+        }
+      ]
+    },
+    "docker_stats": [
+      "doxagent-v2-v2-chrome-supervisor-1 96.61% 8.339GiB / 12GiB",
+      "doxagent-v2-v2-site-access-1 169.75% 4.676GiB / 10GiB",
+      ""
+    ]
+  },
+  "resource_first": {
+    "native": {
+      "at": "2026-12-22T19:54:44.164146+00:00",
+      "memory_limit": 12884901888,
+      "oom_killed": true,
+      "profiles": [
+        {
+          "profile": "dowjones-backup",
+          "processes": 10,
+          "pss_mib": 94.5
+        },
+        {
+          "profile": "reuters-backup2",
+          "processes": 15,
+          "pss_mib": 339.6
+        },
+        {
+          "profile": "investorshub-main",
+          "processes": 19,
+          "pss_mib": 754.3
+        },
+        {
+          "profile": "investorshub-backup",
+          "processes": 16,
+          "pss_mib": 559.9
+        },
+        {
+          "profile": "reuters-backup",
+          "processes": 16,
+          "pss_mib": 744.4
+        },
+        {
+          "profile": "investing-backup",
+          "processes": 19,
+          "pss_mib": 750.6
+        },
+        {
+          "profile": "investing-cold-1",
+          "processes": 36,
+          "pss_mib": 1083.5
+        },
+        {
+          "profile": "reuters-active-3",
+          "processes": 15,
+          "pss_mib": 604.8
+        },
+        {
+          "profile": "sdxcentral-news-backup",
+          "processes": 13,
+          "pss_mib": 255.4
+        },
+        {
+          "profile": "bloomberg-latest-lab-1",
+          "processes": 12,
+          "pss_mib": 242.8
+        },
+        {
+          "profile": "public-markets-nl",
+          "processes": 17,
+          "pss_mib": 708.3
+        },
+        {
+          "profile": "yahoo-main",
+          "processes": 16,
+          "pss_mib": 290.2
+        }
+      ]
+    },
+    "docker_stats": [
+      "doxagent-v2-v2-chrome-supervisor-1 409.14% 8.309GiB / 12GiB",
+      "doxagent-v2-v2-site-access-1 212.31% 3.521GiB / 10GiB",
+      ""
+    ]
+  },
+  "resource_final": {
+    "native": {
+      "at": "2026-12-22T20:01:17.501157+00:00",
+      "memory_limit": 12884901888,
+      "oom_killed": true,
+      "profiles": [
+        {
+          "profile": "dowjones-backup",
+          "processes": 10,
+          "pss_mib": 94.8
+        },
+        {
+          "profile": "reuters-backup2",
+          "processes": 15,
+          "pss_mib": 351.0
+        },
+        {
+          "profile": "investorshub-main",
+          "processes": 15,
+          "pss_mib": 500.9
+        },
+        {
+          "profile": "investorshub-backup",
+          "processes": 14,
+          "pss_mib": 433.6
+        },
+        {
+          "profile": "reuters-backup",
+          "processes": 16,
+          "pss_mib": 969.3
+        },
+        {
+          "profile": "reuters-active-3",
+          "processes": 16,
+          "pss_mib": 742.9
+        },
+        {
+          "profile": "sdxcentral-news-backup",
+          "processes": 12,
+          "pss_mib": 246.6
+        },
+        {
+          "profile": "bloomberg-latest-lab-1",
+          "processes": 12,
+          "pss_mib": 252.5
+        },
+        {
+          "profile": "yahoo-backup",
+          "processes": 15,
+          "pss_mib": 864.9
+        },
+        {
+          "profile": "public-markets-nl",
+          "processes": 14,
+          "pss_mib": 371.5
+        },
+        {
+          "profile": "investing-backup",
+          "processes": 14,
+          "pss_mib": 374.1
+        },
+        {
+          "profile": "seeking-alpha-main",
+          "processes": 12,
+          "pss_mib": 238.0
+        },
+        {
+          "profile": "investing-cold-2",
+          "processes": 14,
+          "pss_mib": 437.9
+        }
+      ]
+    },
+    "docker_stats": [
+      "doxagent-v2-v2-chrome-supervisor-1 71.42% 7.208GiB / 12GiB",
+      "doxagent-v2-v2-site-access-1 315.14% 4.172GiB / 10GiB",
+      ""
+    ]
+  },
+  "resource_mid_check": "low 0\nhigh 0\nmax 2845998\noom 2\noom_kill 55\noom_group_kill 0\nsock_throttled 108902\n9567158272\nd9fec4ec2bf818b2b2d4c35a2accf784703a36bb7d77e7f8af6033185c5a023b  /app/src/doxagent/site_strategy/governance_repository.py\n               total        used        free      shared  buff/cache   available\nMem:           31706       19314        2572         954       11220       12392\nSwap:           2047        1491         556\n",
+  "final_owner_and_oom": "low 0\nhigh 0\nmax 2845998\noom 2\noom_kill 55\noom_group_kill 0\nsock_throttled 108902\nsha256:d17358289cf8d826fad47ca59688ee3ae6c2132cfad27f5ed899aaa097c05855 2026-12-22T19:53:25.033237727Z\n",
+  "binding_state": {
+    "count": 26,
+    "states": {
+      "partial": 26
+    },
+    "errors": {
+      "SiteAccessError": 26
+    }
+  },
+  "tests": "40 passed in 56.39s",
+  "scope": "Configuration, three physical instances, and real 429 replacement accepted; long-term healthy three-member routing and original cooling member re-entry not accepted in this window."
+}
