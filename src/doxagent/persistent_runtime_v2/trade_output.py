@@ -158,6 +158,8 @@ class TradeOutputService:
         disposition_override: str | None = None,
     ) -> str:
         standalone = db is None
+        if case.ticker == 'NWD' or case.frozen_inputs.get('strategy_id') == 'NWD':
+            raise ValueError('NWD_INTENTS_ONLY')
         from .fast_lane import is_fast, expired as fast_expired
         if is_fast(case) and case.frozen_inputs['fast_lane'].get('shadow_only', True):
             identity = f"trade:{case.case_id}"

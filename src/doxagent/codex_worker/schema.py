@@ -89,6 +89,7 @@ class W3TimeAwarenessContext(WorkerModel):
 
 
 class WorkerRunRequest(WorkerModel):
+    dispatch_not_after: AwareDatetime | None = Field(default=None, exclude_if=lambda v: v is None)
     w3_time_awareness: W3TimeAwarenessContext | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

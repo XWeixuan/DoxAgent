@@ -5,6 +5,7 @@ import "./global-actions.css";
 export function GlobalActions() {
   return (
     <nav className="global-actions" aria-label="全局工具">
+      <NavLink to="/strategies/nwd">NWD</NavLink>
       <NavLink to="/message-bus/sources">
         <LibraryBig aria-hidden="true" />
         全部消息源

@@ -5,6 +5,9 @@ import schema from "./wire-schema.json";
 
 export const API_PREFIX = "/api/doxagent/v2";
 export type Endpoints = {
+  NwdStatus: S.WireNwdStatus;
+  NwdConfig: S.WireNwdConfig;
+  NwdCase: S.WireNwdCase;
   SourceCatalog: S.WireSourceCatalog;
   RevenueSnapshot: S.WireRevenueSnapshot;
   RevenueEvaluation: S.WireRevenueEvaluation;

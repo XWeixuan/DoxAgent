@@ -1,0 +1,822 @@
+[
+  {
+    "symbol": "ADAM",
+    "name": "Adamas Trust, Inc. - Common Stock",
+    "exchange": "NASDAQ"
+  },
+  {
+    "symbol": "CDZIP",
+    "name": "Cadiz, Inc. - Depositary Shares",
+    "exchange": "NASDAQ"
+  },
+  {
+    "symbol": "DHC",
+    "name": "Diversified Healthcare Trust  - Common Shares of Beneficial Interest",
+    "exchange": "NASDAQ"
+  },
+  {
+    "symbol": "GOOD",
+    "name": "Gladstone Commercial Corporation - Real Estate Investment Trust",
+    "exchange": "NASDAQ"
+  },
+  {
+    "symbol": "MDBH",
+    "name": "MDB Capital Holdings, LLC - Class A common ",
+    "exchange": "NASDAQ"
+  },
+  {
+    "symbol": "MNSBP",
+    "name": "MainStreet Bancshares, Inc. - Depositary Shares",
+    "exchange": "NASDAQ"
+  },
+  {
+    "symbol": "ORGO",
+    "name": "Organogenesis Holdings Inc.  - Class A ",
+    "exchange": "NASDAQ"
+  },
+  {
+    "symbol": "PAGP",
+    "name": "Plains GP Holdings, L.P. - Class A Shares representing limited partner interests",
+    "exchange": "NASDAQ"
+  },
+  {
+    "symbol": "RETO",
+    "name": "ReTo Eco-Solutions, Inc. - Class A Shares",
+    "exchange": "NASDAQ"
+  },
+  {
+    "symbol": "RNW",
+    "name": "ReNew Energy Global plc - Class A Shares",
+    "exchange": "NASDAQ"
+  },
+  {
+    "symbol": "SQFT",
+    "name": "Presidio Property Trust, Inc. - Class A Common Stock",
+    "exchange": "NASDAQ"
+  },
+  {
+    "symbol": "STHO",
+    "name": "Star Holdings - Shares of Beneficial Interest",
+    "exchange": "NASDAQ"
+  },
+  {
+    "symbol": "WAFDP",
+    "name": "WaFd, Inc. - Depositary Shares",
+    "exchange": "NASDAQ"
+  },
+  {
+    "symbol": "AAP",
+    "name": "Advance Auto Parts Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "AAT",
+    "name": "American Assets Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "ACEL",
+    "name": "Accel Entertainment, Inc. ",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "AME",
+    "name": "AMETEK, Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "AMN",
+    "name": "AMN Healthcare Services Inc",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "ARCO",
+    "name": "Arcos Dorados Holdings Inc. Class A Shares",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "ARR",
+    "name": "ARMOUR Residential REIT, Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "ASA",
+    "name": "ASA  Gold and Precious Metals Limited",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "AZZ",
+    "name": "AZZ Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BAM",
+    "name": "Brookfield Asset Management Inc Class A Limited Voting Shares",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BBWI",
+    "name": "Bath & Body Works, Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BCAT",
+    "name": "BlackRock Capital Allocation Term Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BDJ",
+    "name": "Blackrock Enhanced Equity Dividend Trust",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BGR",
+    "name": "BlackRock Energy and Resources Trust",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BGT",
+    "name": "BlackRock Floating Rate Income Trust",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BGY",
+    "name": "Blackrock Enhanced International Dividend Trust",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BIT",
+    "name": "BlackRock Multi-Sector Income Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BKT",
+    "name": "BlackRock Income Trust Inc. (The)",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BLW",
+    "name": "Blackrock Limited Duration Income Trust",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BME",
+    "name": "Blackrock Health Sciences Trust",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BMEZ",
+    "name": "BlackRock Health Sciences Term Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BMN",
+    "name": "BlackRock 2037 Municipal Target Term Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BN",
+    "name": "Brookfield Corporation Ltd. Class A Limited Voting Shares",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BOE",
+    "name": "Blackrock Enhanced Global Dividend Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BRSL",
+    "name": "Brightstar Lottery PLC ",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BST",
+    "name": "BlackRock Science and Technology Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BSTZ",
+    "name": "BlackRock Science and Technology Term Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BTT",
+    "name": "BlackRock Municipal 2030 Target Term Trust",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BTX",
+    "name": "BlackRock Technology and Private Equity Term Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BTZ",
+    "name": "BlackRock Credit Allocation Income Trust",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BUI",
+    "name": "BlackRock Utility, Infrastructure & Power Opportunities Trust",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BVN",
+    "name": "Buenaventura Mining Company Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BXDC",
+    "name": "Blackstone Digital Infrastructure Trust Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "BXMT",
+    "name": "Blackstone Mortgage Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "CCK",
+    "name": "Crown Holdings, Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "CHCT",
+    "name": "Community Healthcare Trust Incorporated Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "CHE",
+    "name": "Chemed Corp",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "CHT",
+    "name": "Chunghwa Telecom Co., Ltd.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "CMTG",
+    "name": "Claros Mortgage Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "CODI",
+    "name": "D/B/A Compass Diversified Holdings Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "CPF",
+    "name": "Central Pacific Financial Corp New",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "CPT",
+    "name": "Camden Property Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "CRT",
+    "name": "Cross Timbers Royalty Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "DHT",
+    "name": "DHT Holdings, Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "ECAT",
+    "name": "BlackRock ESG Capital Allocation Term Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "EFT",
+    "name": "Eaton Vance Floating Rate Income Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "EOT",
+    "name": "Eaton Vance Municipal Income Trust EATON VANCE NATIONAL MUNICIPAL OPPORTUNITIES TRUST",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "EQNR",
+    "name": "Equinor ASA",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "EROK",
+    "name": "EagleRock Land, LLC Class A shares representing limited liability company interests",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "ESS",
+    "name": "Essex Property Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "ETX",
+    "name": "Eaton Vance Municipal Income 2028 Term Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "EVF",
+    "name": "Eaton Vance Senior Income Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "EVN",
+    "name": "Eaton Vance Municipal Income Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "FCPT",
+    "name": "Four Corners Property Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "FINS",
+    "name": "Angel Oak Financial Strategies Income Term Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "FNV",
+    "name": "Franco-Nevada Corporation",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "FT",
+    "name": "Franklin Universal Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "GAB",
+    "name": "Gabelli Equity Trust, Inc. (The) Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "GDV",
+    "name": "Gabelli Dividend & Income Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "GEO",
+    "name": "Geo Group Inc (The) REIT",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "GGT",
+    "name": "Gabelli Multi-Media Trust, Inc. (The) Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "GGZ",
+    "name": "Gabelli Global Small and Mid Cap Value Trust (The) Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "GJH",
+    "name": "Synthetic Fixed-Income Securities Inc 6.375% (STRATS) Cl A-1",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "GJO",
+    "name": "Synthetic Fixed-Income Securities, Inc. on behalf of STRATS(SM) Trust for Wal-Mart Stores, Inc. Securities, Series 2004-5",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "GJR",
+    "name": "Synthetic Fixed-Income Securities, Inc. STRATS Trust for Procter&Gamble Securities, Series 2006-1",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "GJS",
+    "name": "Goldman Sachs Group Securities STRATS Trust for Goldman Sachs Group Securities, Series 2006-2",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "GNT",
+    "name": "GAMCO Natural Resources, Gold & Income Trust",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "GPK",
+    "name": "Graphic Packaging Holding Company",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "GRX",
+    "name": "The Gabelli Healthcare & Wellness Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "GUT",
+    "name": "Gabelli Utility Trust (The) Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "HESM",
+    "name": "Hess Midstream LP Class A Representing Limited Partner Interests",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "HMY",
+    "name": "Harmony Gold Mining Company Limited",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "HQH",
+    "name": "abrdn Healthcare Investors Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "HQL",
+    "name": "abrdn Life Sciences Investors Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "HTH",
+    "name": "Hilltop Holdings Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "IGI",
+    "name": "Western Asset Investment Grade Opportunity Trust Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "IIM",
+    "name": "Invesco Value Municipal Income Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "IQI",
+    "name": "Invesco Quality Municipal Income Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "JBK",
+    "name": "Lehman ABS 3.50 3.50% Adjustable Corp Backed Tr Certs GS Cap I",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "JHI",
+    "name": "John Hancock Investors Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "JHS",
+    "name": "John Hancock Income Securities Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "KB",
+    "name": "KB Financial Group Inc",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "KMPR",
+    "name": "Kemper Corporation",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "KMX",
+    "name": "CarMax Inc",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "KNX",
+    "name": "Knight-Swift Transportation Holdings Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "KODK",
+    "name": "Eastman Kodak Company Common New",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "LCII",
+    "name": "LCI Industries",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "LEN.B",
+    "name": "Lennar Corporation Class B",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "LFT",
+    "name": "Lument Finance Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "MFA",
+    "name": "MFA Financial, Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "MITT",
+    "name": "TPG Mortgage Investment Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "MO",
+    "name": "Altria Group, Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "MSB",
+    "name": "Mesabi Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "MTR",
+    "name": "Mesa Royalty Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "MTRN",
+    "name": "Materion Corporation",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "NBR",
+    "name": "Nabors Industries Ltd.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "NEM",
+    "name": "Newmont Corporation",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "NRP",
+    "name": "Natural Resource Partners LP Limited Partnership",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "NRT",
+    "name": "North European Oil Royality Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "NXRT",
+    "name": "NexPoint Residential Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "OIA",
+    "name": "Invesco Municipal Income Opportunities Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "ORN",
+    "name": "Orion Group Holdings, Inc. Common",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "OVV",
+    "name": "Ovintiv Inc. (DE)",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "PAC",
+    "name": "Grupo Aeroportuario Del Pacifico, S.A. B. de C.V. Grupo Aeroportuario Del Pacifico, S.A. de C.V. (each representing 10 Series B shares)",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "PAM",
+    "name": "Pampa Energia S.A.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "PEB",
+    "name": "Pebblebrook Hotel Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "PIM",
+    "name": "Franklin Master Intermediate Income Trust Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "PINE",
+    "name": "Alpine Income Property Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "PMM",
+    "name": "Franklin Managed Municipal Income Trust Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "PMO",
+    "name": "Franklin Municipal Opportunities Trust Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "PMT",
+    "name": "PennyMac Mortgage Investment Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "PPT",
+    "name": "Franklin Premier Income Trust Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "PYT",
+    "name": "PPlus Tr GSC-2 Tr Ctf Fltg Rate",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "REX",
+    "name": "REX American Resources Corporation",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "RGT",
+    "name": "Royce Global Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "RHP",
+    "name": "Ryman Hospitality Properties, Inc. (REIT)",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "RLJ",
+    "name": "RLJ Lodging Trust Common Shares of Beneficial Interest $0.01 par value",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "RMT",
+    "name": "Royce Micro-Cap Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "RPT",
+    "name": "Rithm Property Trust Inc. Common stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "RVT",
+    "name": "Royce Small-Cap Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "RWT",
+    "name": "Redwood Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "SAR",
+    "name": "Saratoga Investment Corp New",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "SBR",
+    "name": "Sabine Royalty Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "SFL",
+    "name": "SFL Corporation Ltd",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "SJT",
+    "name": "San Juan Basin Royalty Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "SOR",
+    "name": "Source Capital, Inc. Cmn Shs of BI",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "SRL",
+    "name": "Scully Royalty Ltd.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "STWD",
+    "name": "STARWOOD PROPERTY TRUST, INC. Starwood Property Trust Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "T",
+    "name": "AT&T Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "TEO",
+    "name": "Telecom Argentina SA",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "THG",
+    "name": "Hanover Insurance Group Inc",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "TLK",
+    "name": "PT Telekomunikasi Indonesia, Tbk",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "TNK",
+    "name": "Teekay Tankers Ltd.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "TNL",
+    "name": "Travel   Leisure Co. Common  Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "TRTX",
+    "name": "TPG RE Finance Trust, Inc. Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "TSM",
+    "name": "Taiwan Semiconductor Manufacturing Company Ltd.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "TT",
+    "name": "Trane Technologies plc",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "V",
+    "name": "Visa Inc.",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "VCV",
+    "name": "Invesco California Value Municipal Income Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "VET",
+    "name": "Vermilion Energy Inc. Common (Canada)",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "VGM",
+    "name": "Invesco Trust for Investment Grade Municipals Common Stock (DE)",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "VKQ",
+    "name": "Invesco Municipal Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "VLT",
+    "name": "Invesco High Income Trust II",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "VMO",
+    "name": "Invesco Municipal Opportunity Trust Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "VPV",
+    "name": "Invesco Pennsylvania Value Municipal Income Trust Common Stock (DE)",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "VTN",
+    "name": "Invesco Trust for Investment Grade New York Municipals Common Stock",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "VVR",
+    "name": "Invesco Senior Income Trust Common Stock (DE)",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "WBI",
+    "name": "WaterBridge Infrastructure LLC Class A Shares Representing Limited Liability Company Interests",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "WPC",
+    "name": "W. P. Carey Inc. REIT",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "XFLT",
+    "name": "XAI Floating Rate & Alternative Income Trust Common Shares of Beneficial Interest",
+    "exchange": "NYSE"
+  },
+  {
+    "symbol": "YUM",
+    "name": "Yum! Brands, Inc.",
+    "exchange": "NYSE"
+  }
+]

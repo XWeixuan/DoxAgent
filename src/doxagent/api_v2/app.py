@@ -561,4 +561,6 @@ def create_app(
     from .openapi import install as install_openapi
 
     install_openapi(app)
+    from .nwd import install as install_nwd
+    install_nwd(app)
     return app

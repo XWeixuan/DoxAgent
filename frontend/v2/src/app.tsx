@@ -24,6 +24,7 @@ const TickerWorkspace = lazy(() => import("@/pages/ticker-workspace"));
 const Audit = lazy(() => import("@/pages/audit"));
 const Overview = lazy(() => import("@/pages/overview"));
 const SourceCatalog = lazy(() => import("@/pages/source-catalog"));
+const Nwd = lazy(() => import("@/pages/nwd"));
 export class ErrorBoundary extends Component<
   { children: ReactNode },
   { error: boolean }
@@ -179,6 +180,7 @@ function Workspace() {
           }
         >
           <Routes>
+            <Route path="/strategies/nwd" element={<Nwd />} />
             <Route
               path="/message-bus/sources"
               element={

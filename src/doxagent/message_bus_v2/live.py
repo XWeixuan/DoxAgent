@@ -480,7 +480,8 @@ class LiveDeliveryWorker:
             prepared = await self.bus.storage.prepare(
                 self.repository.prepare_publication, self.bus, row, source, binding, message)
             try:
-                result = await self.bus.storage.call(self.repository.publish, prepared, _lane_priority=0)
+                result = await self.bus.storage.call(self.repository.publish, prepared,
+                    _lane_priority=1 if row['ticker'] == 'NWD' else 0)
             except RuntimeError as exc:
                 if str(exc) not in {"live_publication_configuration_changed", "live_publication_terms_changed", "live_publication_extra_relevance_changed"}:
                     raise
@@ -509,6 +510,9 @@ class LiveDeliveryWorker:
         if not source or not binding or not binding.enabled:
             await self._decision(decisions, row, "CANCELLED")
             return
+        if row['ticker'] == 'NWD':
+            from doxagent.nwd.bus import process
+            return await process(self, row, source, binding, message, decisions)
         if source.source_id == "fda_release" and not row.get("raw_id"):
             from .biopharma_parsers import calendar_entry_current
 
@@ -592,7 +596,7 @@ class LiveDeliveryWorker:
             prepared = [r for r in prepared if not r[0].get('_prepare_error')]
             eligible = []
             for row, msg, source, binding, found in prepared:
-                if source and source.acquisition_mode is AcquisitionMode.MASSIVE_DISTRIBUTION:
+                if source and (row['ticker'] == 'NWD' or source.acquisition_mode is AcquisitionMode.MASSIVE_DISTRIBUTION):
                     # Recovered L2_DUE rows must also obey the regex-only boundary.
                     await self.process(row, (msg, source, binding, found))
                     continue
@@ -731,6 +735,9 @@ class LiveDeliveryWorker:
                 self.configuration_repair_pending = resumed >= 2048
                 sources = await self.bus.storage.read(self.bus.repository.list_sources)
                 self.bus.repository.advanced_dedup.configure(sources)
+                discovery_dedup = getattr(self.bus.repository, '_nwd_dedup', None)
+                if discovery_dedup is not None:
+                    discovery_dedup.configure(sources)
                 self.configuration_revision = revision
             self.configuration_checked_at = time.monotonic()
         for task in tuple(self.decisions):
@@ -857,9 +864,12 @@ class LiveDeliveryWorker:
                                 error=type(exc).__name__,retry=True,
                                 regex=bool(row.get('_positive_regex') or row.get('regex_result')),
                                 score=row.get('_extra_model_score',row.get('jev_result')))
-            positives=[asyncio.create_task(target(row,facts)) for row,*facts in prepared]
+            positives=[asyncio.create_task(target(row,facts)) for row,*facts in prepared if row['ticker'] != 'NWD']
             await asyncio.gather(*positives)
             if race is not None:race['regex_done'].set()
+            discoveries=[asyncio.create_task(target(row,facts)) for row,*facts in prepared if row['ticker'] == 'NWD']
+            positives.extend(discoveries)
+            if discoveries:await asyncio.gather(*discoveries)
             if decisions:await self.bus.storage.call(self.repository.decisions,decisions)
         finally:
             if race is not None:race['regex_done'].set()

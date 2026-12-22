@@ -163,9 +163,7 @@ class PressStream:
                         (
                             b.binding_id,
                             b.version,
-                            self.owner.config.terms[b.ticker][0]
-                            if b.ticker in self.owner.config.terms
-                            else 0,
+                            (self.owner.config.terms.get(b.ticker) or (0, None))[0],
                         )
                         for b in bs
                     ],
@@ -184,7 +182,7 @@ class PressStream:
                 {
                     "binding_id": b.binding_id,
                     "ticker": b.ticker,
-                    "terms_revision": terms[b.ticker][0] if b.ticker in terms else 0,
+                    "terms_revision": (terms.get(b.ticker) or (0, None))[0],
                 }
                 for b in bs
             ],

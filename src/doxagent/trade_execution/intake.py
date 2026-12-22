@@ -16,6 +16,8 @@ class ExecutionIntake:
         return {"ready": True, "mode": "durable_execution_intake"}
 
     async def submit(self, intent: Any) -> Any:
+        if intent.get('strategy_id') == 'NWD' or str(intent.get('case_id', '')).startswith('nwd:'):
+            raise ValueError('NWD_INTENTS_ONLY')
         if not intent.get("execution_pin"):
             return await self.local.submit(intent)
         from doxagent.execution_wake import notify

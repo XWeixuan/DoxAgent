@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="15.307" timestamp="2026-12-22T19:30:50.705059+08:00" hostname="DESKTOP-BQ2H2TD"><testcase classname="tests.test_pipeline_freshness_delivery" name="test_l2_wait_is_durable_and_does_not_hold_regex_article_slot" time="7.331"><failure message="ValueError: /massive_l2/en: MASSIVE_TERMS_MISSING">tmp_path = WindowsPath('C:/Temp/nwd-baseline-original/test_l2_wait_is_durable_and_do0')
+
+    async def test_l2_wait_is_durable_and_does_not_hold_regex_article_slot(tmp_path):
+        from doxagent.message_bus_v2.admission import AdmissionContext
+        from doxagent.message_bus_v2.distribution import DistributionWorker
+        from doxagent.message_bus_v2.distribution_repository import DistributionRepository
+        from doxagent.message_bus_v2.monitoring_terms import MonitoringTermsService
+        from doxagent.message_bus_v2.schema import UpdateActor
+        from tests.test_message_bus_distribution import _terms
+
+        repo,bus,_,_ = _setup(tmp_path)
+        source = bus.update_source('ctee_semiconductor', {'enabled':True, 'distribution_policy':{'jev_enabled':True}},actor=UpdateActor.SYSTEM)
+        terms = MonitoringTermsService(repo)
+        roster=[]
+        for ticker,literal in [('MU','Micron'),('NVDA','Nvidia')]:
+            if ticker != 'MU':bus.start_ticker(ticker)
+            binding=bus.configure_binding(ticker=ticker,source_id=source.source_id,actor=UpdateActor.SYSTEM)
+&gt;           terms.apply(_terms(ticker,literal),actor='test')
+
+tests\test_pipeline_freshness_delivery.py:351:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;doxagent.message_bus_v2.monitoring_terms.MonitoringTermsService object at 0x000001D12ADFC5D0&gt;
+terms = TickerMonitoringTerms(ticker='MU', expected_revision=0, x_accounts=[], l1_concepts=[L1Concept(concept_id='company', ex...False)], all=[], none=[])])}, massive_l2={}, definition=RelevanceDefinition(relevant='Micron', irrelevant='unrelated'))
+
+    def apply(self, terms: TickerMonitoringTerms, *, actor: str) -&gt; int:
+        # A requested X binding can be prepared before a candidate ticker has
+        # its first governed terms. Seed once; later explicit clears stay clear.
+        if terms.ticker in {'COIN','XENE','RGNX','PRAX','CGEM','SMMT'} and terms.expected_revision == 0 and not terms.x_accounts:
+            from .x_official import ACCOUNTS, SOURCE_ID
+            binding = self.repository.get_binding(terms.ticker+':'+SOURCE_ID)
+            if binding and binding.enabled and terms.ticker in ACCOUNTS:
+                terms = terms.model_copy(update={'x_accounts':[a.lower() for a in ACCOUNTS[terms.ticker]]})
+        payload = canonical_json(terms.model_dump(mode="json"))
+        if len(payload.encode("utf-8")) &gt; 65536:
+            raise ValueError("monitoring terms exceed 64 KiB")
+        validate_terms(terms, self.required_languages(terms.ticker))
+        for language in language_requirements(self.repository.list_sources(), self.repository.list_bindings(ticker=terms.ticker), massive=True):
+            if language not in terms.massive_l2 or not terms.massive_l2[language].groups:
+&gt;               raise ValueError(f"/massive_l2/{language}: MASSIVE_TERMS_MISSING")
+E               ValueError: /massive_l2/en: MASSIVE_TERMS_MISSING
+
+src\doxagent\message_bus_v2\monitoring_terms.py:193: ValueError</failure></testcase><testcase classname="tests.test_pipeline_freshness_delivery" name="test_dispatch_ticks_reuse_query_plans_until_real_terms_revision_changes" time="7.196"><failure message="ValueError: /massive_l2/en: MASSIVE_TERMS_MISSING">tmp_path = WindowsPath('C:/Temp/nwd-baseline-original/test_dispatch_ticks_reuse_quer0')
+
+    async def test_dispatch_ticks_reuse_query_plans_until_real_terms_revision_changes(tmp_path):
+        from unittest.mock import Mock
+        from doxagent.message_bus_v2.scheduler import GlobalPollScheduler
+        from doxagent.message_bus_v2.monitoring_terms import MonitoringTermsService
+        from doxagent.message_bus_v2.schema import UpdateActor
+        from tests.test_message_bus_distribution import _terms
+        repo,bus,_,_=_setup(tmp_path)
+        bus.configure_binding(ticker='MU',source_id='google_news_search_rss',source_parameters={'search_terms':['Micron'],'domains':[]},actor=UpdateActor.SYSTEM)
+        scheduler=GlobalPollScheduler(repo,bus,SimpleNamespace())
+        scheduler.terms.get=Mock(wraps=scheduler.terms.get)
+        try:
+            await scheduler.prepare_cycle(utc_now())
+            first=scheduler.terms.get.call_count
+            await scheduler.prepare_cycle(utc_now())
+            assert first and scheduler.terms.get.call_count==first
+&gt;           MonitoringTermsService(repo).apply(_terms('MU','Micron'),actor='test')
+
+tests\test_pipeline_freshness_delivery.py:595:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;doxagent.message_bus_v2.monitoring_terms.MonitoringTermsService object at 0x000001D12B225990&gt;
+terms = TickerMonitoringTerms(ticker='MU', expected_revision=0, x_accounts=[], l1_concepts=[L1Concept(concept_id='company', ex...False)], all=[], none=[])])}, massive_l2={}, definition=RelevanceDefinition(relevant='Micron', irrelevant='unrelated'))
+
+    def apply(self, terms: TickerMonitoringTerms, *, actor: str) -&gt; int:
+        # A requested X binding can be prepared before a candidate ticker has
+        # its first governed terms. Seed once; later explicit clears stay clear.
+        if terms.ticker in {'COIN','XENE','RGNX','PRAX','CGEM','SMMT'} and terms.expected_revision == 0 and not terms.x_accounts:
+            from .x_official import ACCOUNTS, SOURCE_ID
+            binding = self.repository.get_binding(terms.ticker+':'+SOURCE_ID)
+            if binding and binding.enabled and terms.ticker in ACCOUNTS:
+                terms = terms.model_copy(update={'x_accounts':[a.lower() for a in ACCOUNTS[terms.ticker]]})
+        payload = canonical_json(terms.model_dump(mode="json"))
+        if len(payload.encode("utf-8")) &gt; 65536:
+            raise ValueError("monitoring terms exceed 64 KiB")
+        validate_terms(terms, self.required_languages(terms.ticker))
+        for language in language_requirements(self.repository.list_sources(), self.repository.list_bindings(ticker=terms.ticker), massive=True):
+            if language not in terms.massive_l2 or not terms.massive_l2[language].groups:
+&gt;               raise ValueError(f"/massive_l2/{language}: MASSIVE_TERMS_MISSING")
+E               ValueError: /massive_l2/en: MASSIVE_TERMS_MISSING
+
+src\doxagent\message_bus_v2\monitoring_terms.py:193: ValueError</failure></testcase></testsuite></testsuites>

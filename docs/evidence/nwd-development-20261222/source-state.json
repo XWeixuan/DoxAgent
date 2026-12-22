@@ -1,0 +1,71 @@
+{
+  "sources": [
+    {
+      "source_id": "businesswire_massive",
+      "enabled": true,
+      "version": 5,
+      "delivery_mode": "production",
+      "acquisition_mode": "massive_distribution",
+      "content_enrichment_mode": "enrich",
+      "advanced_dedup_enabled": true
+    },
+    {
+      "source_id": "prnewswire_massive",
+      "enabled": true,
+      "version": 5,
+      "delivery_mode": "production",
+      "acquisition_mode": "massive_distribution",
+      "content_enrichment_mode": "enrich",
+      "advanced_dedup_enabled": true
+    },
+    {
+      "source_id": "globenewswire_massive",
+      "enabled": true,
+      "version": 5,
+      "delivery_mode": "production",
+      "acquisition_mode": "massive_distribution",
+      "content_enrichment_mode": "enrich",
+      "advanced_dedup_enabled": true
+    },
+    {
+      "source_id": "access_newswire_massive",
+      "enabled": true,
+      "version": 5,
+      "delivery_mode": "production",
+      "acquisition_mode": "massive_distribution",
+      "content_enrichment_mode": "enrich",
+      "advanced_dedup_enabled": true
+    },
+    {
+      "source_id": "tmx_newsfile_massive",
+      "enabled": true,
+      "version": 6,
+      "delivery_mode": "production",
+      "acquisition_mode": "massive_distribution",
+      "content_enrichment_mode": "enrich",
+      "advanced_dedup_enabled": true
+    },
+    {
+      "source_id": "ibkr_broadtape_press",
+      "enabled": true,
+      "version": 1,
+      "delivery_mode": "production",
+      "acquisition_mode": "massive_distribution",
+      "content_enrichment_mode": "enrich",
+      "advanced_dedup_enabled": true
+    },
+    {
+      "source_id": "synoptic_prnewswire",
+      "enabled": true,
+      "version": 1,
+      "delivery_mode": "production",
+      "acquisition_mode": "massive_distribution",
+      "content_enrichment_mode": "enrich",
+      "advanced_dedup_enabled": true
+    }
+  ],
+  "production_processing_columns": [
+    "processing_input_revision",
+    "processing_started_at"
+  ]
+}

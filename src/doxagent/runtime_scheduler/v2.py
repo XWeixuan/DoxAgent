@@ -29,6 +29,9 @@ class V2Scheduler(UnifiedRuntimeSchedulerService):
         Runs between ingress rounds. Existing owner locks close the claim/effect
         submission gap; a busy request leaves normal admission untouched.
         """
+        if getattr(self, 'nwd', None) is not None and (self.nwd.active or self.nwd.pumping or self.nwd.queued
+                or self.nwd._warm_task is not None and not self.nwd._warm_task.done()):
+            return False
         runtime = self.runtime_v2_service
         coordinator = runtime.coordinator
         with ExitStack() as held:
@@ -151,6 +154,8 @@ class V2Scheduler(UnifiedRuntimeSchedulerService):
                 logging.getLogger(__name__).warning("scheduler health snapshot unavailable")
 
     def _run_admitted_once(self, admitted, *, now, event_limit, include_detail=True):
+        if getattr(self, 'nwd', None) is not None:
+            self.nwd.wake(self.runtime_v2_service._w3_agent._loop)
         from doxagent.v2_control.repository import ControlRepository
         from doxagent.w3_timing import span
 
@@ -226,6 +231,8 @@ def build(settings=None):
         message_bus_v2_enabled=True,
     )
     service.initialization_control_path = settings.ticker_initialization_control_path
+    from doxagent.nwd.factory import build as build_nwd
+    service.nwd = build_nwd(settings, runtime, bus)
     return service
 
 
@@ -278,6 +285,9 @@ def main():
                     stop.wait(max(0, args.interval - (time.monotonic() - began)))
         finally:
             stop.set()
+            if scheduler.nwd is not None:
+                import asyncio
+                asyncio.run_coroutine_threadsafe(scheduler.nwd.close(), scheduler.runtime_v2_service._w3_agent._loop).result(timeout=5)
             recovery = getattr(scheduler, "_recovery_thread", None)
             if recovery is not None:
                 recovery.join(timeout=2)

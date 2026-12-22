@@ -181,6 +181,7 @@ class LiveRepository:
             if identity not in bindings:
                 bindings[identity] = self.bus.get_binding(identity)
             return bindings[identity]
+        original_targets = targets
         for value in messages:
             message = (
                 value
@@ -188,6 +189,13 @@ class LiveRepository:
                 else RawMessageInput.model_validate(value)
             )
             message = message.model_copy(update={"metadata": {**message.metadata, "_delivery_mode": source.delivery_mode}})
+            targets = original_targets
+            if any(t[1] == 'NWD' for t in targets):
+                from doxagent.nwd.freshness import early_expired
+                if early_expired(message, source.source_id, utc_now()):
+                    targets = [t for t in targets if t[1] != 'NWD']
+                    if not targets:
+                        continue
             if target := mappings.get(message.url):
                 from urllib.parse import urlsplit
                 host = (urlsplit(target).hostname or '').removeprefix('www.')
@@ -1436,7 +1444,7 @@ class LiveRepository:
         from .advanced_deduplication import features
         advanced = None
         if source.advanced_dedup_enabled and raw.streaming_config.publication_mode.value == 'immediate':
-            engine = self.bus.advanced_dedup
+            engine = self._dedup_engine(ticker)
             engine.warm(self.bus, ticker)
             feature = features(raw, source)
             hit, epoch = engine.check(feature)
@@ -1473,12 +1481,13 @@ class LiveRepository:
         )
 
     def publish(self, prepared):
-        with self.bus.advanced_dedup.commit_lock:
+        with self._dedup_engine(prepared['row']['ticker']).commit_lock:
             return self._publish_checked(prepared)
 
     def _publish_checked(self, prepared):
+        dedup = self._dedup_engine(prepared['row']['ticker'])
         advanced = prepared.get('advanced')
-        if advanced and self.bus.advanced_dedup.epochs[prepared['row']['ticker']] != advanced[1]:
+        if advanced and dedup.epochs[prepared['row']['ticker']] != advanced[1]:
             return False
         if prepared.get('advanced_hit'):
             gate, representative = prepared['advanced_hit']
@@ -1487,8 +1496,14 @@ class LiveRepository:
             return
         receipt = self._publish(prepared)
         if receipt and isinstance(receipt, tuple) and advanced:
-            self.bus.advanced_dedup.remember(advanced[0], receipt[0], receipt[1])
+            dedup.remember(advanced[0], receipt[0], receipt[1])
         return receipt
+
+    def _dedup_engine(self, ticker):
+        if ticker == 'NWD':
+            from doxagent.nwd.bus import engine
+            return engine(self.bus, ticker)
+        return self.bus.advanced_dedup
 
     def _publish(self, prepared):
         if prepared.get("test"):
@@ -1553,6 +1568,8 @@ class LiveRepository:
                     (key, ticker),
                 )
                 return
+            if ticker == 'NWD' and active[0] != prepared['binding_version']:
+                raise RuntimeError('live_publication_configuration_changed')
             if ('_extra_relevance_checked' in row and
                     active[0] != prepared['binding_version']):
                 latest = db.execute(

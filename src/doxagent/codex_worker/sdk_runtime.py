@@ -919,6 +919,8 @@ class OpenAICodexRuntime:
                  model=execution_model, effort=request.effort)
         if request.deadline_at and str(request.node) == "persistent_runtime_w3" and datetime.now(UTC) >= request.deadline_at:
             raise TimeoutError
+        if request.dispatch_not_after is not None and datetime.now(UTC) > request.dispatch_not_after:
+            raise TimeoutError('NWD_INPUT_EXPIRED_BEFORE_SEND')
         handle = await measured(
             "sdk.turn_start",
             thread.turn(

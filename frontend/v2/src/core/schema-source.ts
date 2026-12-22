@@ -1,4 +1,8 @@
 import type * as W from "@contract";
+import type { NwdCase, NwdConfig, NwdStatus } from "./nwd";
+export type WireNwdStatus = W.Response<NwdStatus>;
+export type WireNwdConfig = W.Response<NwdConfig>;
+export type WireNwdCase = W.Response<NwdCase>;
 export type WireSourceCatalog = W.Response<W.Resource<W.SourceCatalog>>;
 export type WireOperationsOverview = W.Response<W.Resource<W.AgentOperationsPage>>;
 export type WireRevenueSnapshot = W.Response<W.RevenueSnapshot>;
