@@ -1,0 +1,43 @@
+{
+  "cycles": 40,
+  "latency": {
+    "admit": {
+      "p50_ms": 3.1147,
+      "p95_ms": 3.626
+    },
+    "entry": {
+      "p50_ms": 129.2909,
+      "p95_ms": 152.8442
+    },
+    "exit": {
+      "p50_ms": 111.4404,
+      "p95_ms": 124.0846
+    },
+    "roundtrip": {
+      "p50_ms": 244.0073,
+      "p95_ms": 272.7371
+    }
+  },
+  "transactions": {
+    "read_transactions": 8200,
+    "write_statements_including_triggers": 15480,
+    "write_transactions": 1880
+  },
+  "write_transaction_latency": {
+    "p50_ms": 2.7068,
+    "p95_ms": 7.8544
+  },
+  "broker_calls": {
+    "sync": 280,
+    "quote": 120,
+    "what_if": 40,
+    "submit": 80
+  },
+  "concurrent_admit": {
+    "tasks": 40,
+    "workers": 4,
+    "errors": [],
+    "p50_ms": 11.899,
+    "p95_ms": 12.0962
+  }
+}

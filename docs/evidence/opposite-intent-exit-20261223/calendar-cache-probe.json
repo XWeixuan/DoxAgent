@@ -1,0 +1,17 @@
+{
+  "cached_rows": 15,
+  "production_calendar_version": "4.13.2",
+  "cycles": [
+    {
+      "id": "2026-12-22",
+      "exit_at": "2026-12-22T20:30:00+00:00"
+    },
+    {
+      "id": "2026-12-23",
+      "exit_at": "2026-12-23T20:30:00+00:00"
+    }
+  ],
+  "exchange_calendars_imported": false,
+  "pandas_imported": false,
+  "python_peak_bytes": 15495
+}

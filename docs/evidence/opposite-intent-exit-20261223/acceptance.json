@@ -1,0 +1,298 @@
+{
+  "at": "2026-12-22T20:02:45.308340+00:00",
+  "branch": "codex/opposite-intent-exit-20261223",
+  "code_commit": "767462557c3aed6de0ac63e4f7e6c5886ccef3d9",
+  "base_commit": "8d943d2c548a4c7caf68a524d4b9ad98489705a1",
+  "deployed": false,
+  "real_orders": false,
+  "tests": {
+    "final-regression.xml": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "4",
+        "tests": "580",
+        "time": "193.110",
+        "timestamp": "2026-12-23T03:47:19.509273+08:00",
+        "hostname": "DESKTOP-BQ2H2TD"
+      }
+    ],
+    "last-guard.xml": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "3",
+        "tests": "121",
+        "time": "46.236",
+        "timestamp": "2026-12-23T03:51:52.315345+08:00",
+        "hostname": "DESKTOP-BQ2H2TD"
+      }
+    ],
+    "integrated.xml": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "86",
+        "time": "81.847",
+        "timestamp": "2026-12-23T03:57:11.186488+08:00",
+        "hostname": "DESKTOP-BQ2H2TD"
+      }
+    ],
+    "production-adapter-final.xml": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "3",
+        "time": "1.046",
+        "timestamp": "2026-12-23T03:59:30.576472+08:00",
+        "hostname": "DESKTOP-BQ2H2TD"
+      }
+    ]
+  },
+  "frontend": {
+    "unit_passed": 85,
+    "typecheck": "passed",
+    "build": "passed",
+    "eslint_changed_files": "passed"
+  },
+  "production_ibapi": {
+    "version": "1053.1",
+    "archive_sha256": "71d319170bcac7fee71042f9fbb7414f07367b3b99fab105c4fd20a767b62d4a",
+    "read_only": true,
+    "local_test": true,
+    "test_protobuf_version": "7.36.2"
+  },
+  "performance": {
+    "baseline": {
+      "cycles": 40,
+      "latency": {
+        "admit": {
+          "p50_ms": 3.1147,
+          "p95_ms": 3.626
+        },
+        "entry": {
+          "p50_ms": 129.2909,
+          "p95_ms": 152.8442
+        },
+        "exit": {
+          "p50_ms": 111.4404,
+          "p95_ms": 124.0846
+        },
+        "roundtrip": {
+          "p50_ms": 244.0073,
+          "p95_ms": 272.7371
+        }
+      },
+      "transactions": {
+        "read_transactions": 8200,
+        "write_statements_including_triggers": 15480,
+        "write_transactions": 1880
+      },
+      "write_transaction_latency": {
+        "p50_ms": 2.7068,
+        "p95_ms": 7.8544
+      },
+      "broker_calls": {
+        "sync": 280,
+        "quote": 120,
+        "what_if": 40,
+        "submit": 80
+      },
+      "concurrent_admit": {
+        "tasks": 40,
+        "workers": 4,
+        "errors": [],
+        "p50_ms": 11.899,
+        "p95_ms": 12.0962
+      }
+    },
+    "current": {
+      "cycles": 40,
+      "latency": {
+        "admit": {
+          "p50_ms": 4.0283,
+          "p95_ms": 4.2249
+        },
+        "entry": {
+          "p50_ms": 110.6751,
+          "p95_ms": 146.6369
+        },
+        "exit": {
+          "p50_ms": 89.3747,
+          "p95_ms": 124.9644
+        },
+        "roundtrip": {
+          "p50_ms": 209.2828,
+          "p95_ms": 275.7299
+        }
+      },
+      "transactions": {
+        "read_transactions": 8240,
+        "write_statements_including_triggers": 15240,
+        "write_transactions": 1880
+      },
+      "write_transaction_latency": {
+        "p50_ms": 2.5476,
+        "p95_ms": 6.9475
+      },
+      "broker_calls": {
+        "sync": 280,
+        "quote": 120,
+        "what_if": 40,
+        "submit": 80
+      },
+      "concurrent_admit": {
+        "tasks": 40,
+        "workers": 4,
+        "errors": [],
+        "p50_ms": 11.9343,
+        "p95_ms": 17.0099
+      }
+    }
+  },
+  "files": {
+    "changelog": {
+      "before_sha256_lf": "f961bbce56d1372086d48d63bc50de2562f61a151d99e1948d707e8e2cf01f9e",
+      "sha256_lf": "c697afe1406957efe889f864a4531ee10a37421cf9de458062cf66f46789395a"
+    },
+    "dev_plan/workflow_v2/api_contract/doxagent-v2-api.types.ts": {
+      "before_sha256_lf": "be3d401025f707cb8b0a3abbe1416671e6074b33f42f1c1a17a1aa5bf2483b78",
+      "sha256_lf": "e42fcfe5474df98a20a96a91ebba5f22fd8825bc99ac2bd11c306bd6eb75329a"
+    },
+    "frontend/v2/scripts/generate-schema.mjs": {
+      "before_sha256_lf": "e8019dd1b564251e806911c4ad68788b5f9ed48f8a5683561d0be390a96620f5",
+      "sha256_lf": "7553f47205efb8cf6b5467c9417e9cdde8a491a5d0e9200edab8dc46e1c3a925"
+    },
+    "frontend/v2/src/core/runtime-case-export.ts": {
+      "before_sha256_lf": "c0fc9ed6e62758ac00fc71dbe693f1b8963f16c910bdf8e08350d9dcb70e789e",
+      "sha256_lf": "36a3d114465b92b1f5440e42148f35e9c086d320ebef98127d1c1d72737752a4"
+    },
+    "frontend/v2/src/core/wire-schema.json": {
+      "before_sha256_lf": "1191be81afe8a6949d9bf5d4ffb5f8bda4bce7658b5a1bb4778b91ca4e0b853e",
+      "sha256_lf": "70bebebdcf0553ace8827f7283ff7dec5f3e5c1d6baeb9e9d322e9ccef353fa9"
+    },
+    "frontend/v2/src/pages/runtime-case.tsx": {
+      "before_sha256_lf": "cfc10a5c9e23a9c51175e4f3f30cc6fdaa04983bd083cd948478a6990922da31",
+      "sha256_lf": "4d845c67f1fe605aa68cacf0811a3242a96b13993ee3eeaad814d41f102c7dc8"
+    },
+    "frontend/v2/src/pages/runtime.tsx": {
+      "before_sha256_lf": "6a009c5ac3776ff15e23d12a57c84999f1fec1215344b47ac0f2c30a9e0a7e5c",
+      "sha256_lf": "500c2b2cb738758ef69f2b54225e653ba0da7558e23c0396d57f5196c49cea9a"
+    },
+    "frontend/v2/src/refinement.css": {
+      "before_sha256_lf": "9227321e6290ceb43df23470c39bda432437d217bcef7e5133041238bc97c61a",
+      "sha256_lf": "12450c7bb8eda0e4fae5b82225c7bd6d47502ec8b201ded657166ca4cd30e0b6"
+    },
+    "frontend/v2/tests/opposite-exit.test.tsx": {
+      "before_sha256_lf": null,
+      "sha256_lf": "e04cc17e60e59098a0ec47eceed8d189016f320b1e2c4f01fc129fcd0c1e0dbf"
+    },
+    "src/doxagent/api_v2/wire_schema.json": {
+      "before_sha256_lf": "61f138ba6c69d7f89bff5fb5e90111573263db98651d05dd053ebe42e1cd1dfe",
+      "sha256_lf": "83947240fbc49b9b40a823291c10636f77db6872de776a412f329ff1ca43aa2b"
+    },
+    "src/doxagent/exit_strategy/repository.py": {
+      "before_sha256_lf": "9dc97f509475bd3498234aeb86850a0e89981d990d5b9bc0bb73679cc4c609ea",
+      "sha256_lf": "0ef189effc2691da32ac3737f0b79f585f7da42c865a5900c977fc6bc5db5743"
+    },
+    "src/doxagent/exit_strategy/schema.py": {
+      "before_sha256_lf": "d736a77fecbba17cb4deda3efe6bf6f422d80a26f9518c54c8afdf0166f3c352",
+      "sha256_lf": "07aa518edd87b8e122444f8762ec3c186f2552d4e4780ecde194143a4ec0177a"
+    },
+    "src/doxagent/persistent_runtime_v2/trade_output.py": {
+      "before_sha256_lf": "585a6a74e47154e179e518e588da31b32e3e6fb9d8561572fee353d0481af776",
+      "sha256_lf": "d478a5b014e7412581b75b74fc22137d5c2d7b5cabca9f3a82013eba87d7298f"
+    },
+    "src/doxagent/revenue_audit/projection.py": {
+      "before_sha256_lf": "37a26f3960bd4a7051bb5a4ebc357c15d9db8d2e510b5787026d1934f9908e05",
+      "sha256_lf": "2c93708c408d167a923b7706bd1174489d3e3040f1b00e8031a55571fb3e12a0"
+    },
+    "src/doxagent/revenue_audit/service.py": {
+      "before_sha256_lf": "3d46c4a95dfdd89320f90f56b3faee9421f2afe7f46e322fbdb8c558487c91c4",
+      "sha256_lf": "a08ecc115afed1bc4763d7359b3699f18f9a3d42d3eb67958236960a134ea6d9"
+    },
+    "src/doxagent/trade_execution/executor.py": {
+      "before_sha256_lf": "f18325e7dacedc391d435b259e92027fd15c998aeb3c425bdb2a2be61befc809",
+      "sha256_lf": "a333c1bdb18db2cacc638d8ab7a9b6a323b604bb0cbcff2bd94b470c5d28d679"
+    },
+    "src/doxagent/trade_execution/groups.py": {
+      "before_sha256_lf": "77edc0fd2f8732294fd893946d32b6e7f39a40ce1dc95dd8a59c4e0e70b0a8d0",
+      "sha256_lf": "2036ea58a65328d112ee6980a6b45161a30ffc31650a3f071a0cddbf3963354d"
+    },
+    "src/doxagent/trade_execution/intake.py": {
+      "before_sha256_lf": "79d860061036ec62bad8b1a4e5ee3c045383839b94a2dd5ee59dea4a2782a69c",
+      "sha256_lf": "61eafeed7318298ba95645724150fbecd02ee1ef8ff0285040974ce80854fa85"
+    },
+    "src/doxagent/trade_execution/management.py": {
+      "before_sha256_lf": "301663cb0d3744b3f3281d0982239469354ed38fc3a720cd1c0552088d3807f6",
+      "sha256_lf": "113dd6dc75fa0d384adb615cec4ae8b99833f7757a08de28d501759f4bfca647"
+    },
+    "src/doxagent/trade_execution/opposite_exit.py": {
+      "before_sha256_lf": null,
+      "sha256_lf": "ae73bbd095a224a1ee6c37ffb9e1a8d10644481f581ac47f3b24bf6ba3348cdd"
+    },
+    "src/doxagent/trade_execution/repository.py": {
+      "before_sha256_lf": "515b935aa07aff3fb80c343ebb103326f4ece53ae8edfe7a2164325cbe749a67",
+      "sha256_lf": "a0330455c24eeeca6f5c1d905ad9ef99458f00b2ed50aaebc3e97b3c97ee67ae"
+    },
+    "src/doxagent/trade_execution/sessions.py": {
+      "before_sha256_lf": "41d7f9a7ad193a9d2970fe64997d31531f12d1b41a27fc379ffc73c660ca3888",
+      "sha256_lf": "1e590d3e5b93412eebda11dcc4910c9ab832a60835c13f7433a660c4fdf56557"
+    },
+    "src/doxagent/v2_read/executions.py": {
+      "before_sha256_lf": "9dc994f005d814afa6dace191a0eb8a8c72f9539a087a7a5674a30eb3fee902c",
+      "sha256_lf": "a828af913a6070be3a5167b7796476014d45ae4cd00d6398e5838fc0fe9c050d"
+    },
+    "src/doxagent/v2_read/trade_outcomes.py": {
+      "before_sha256_lf": "5d78550581c20ace714f464547be3d8d1d9d4d53e5cb046dd5cbe67f19849bd7",
+      "sha256_lf": "c78024e04966f9612b659113f41126ec856a02a72d13bca935fe9866db129508"
+    },
+    "tests/test_fast_lane_live.py": {
+      "before_sha256_lf": "4d1d71ab881606fad1c556325419489e791c0ae3ccef339f06aacfa569aac422",
+      "sha256_lf": "53f6d907365068951ae0c6950f0b655759037aefc6e7350e54985c99b39b5210"
+    },
+    "tests/test_opposite_intent_exit.py": {
+      "before_sha256_lf": null,
+      "sha256_lf": "2850893e4ba7ddcd377e219537c3a9bbf44d0a03d9c4b33a37de7980c1788b0e"
+    },
+    "tests/test_trade_execution_adapter.py": {
+      "before_sha256_lf": "02ec0ae94f2f337bcdb087a6954efd45a791a9e3ab02d20ffadb87b5fde40e13",
+      "sha256_lf": "81a87c5cfe8b1c70f032fab20a09edaf17e45254691363911452b2babbf1d192"
+    },
+    "tests/test_trade_quote_recovery.py": {
+      "before_sha256_lf": "d8578c141a6f9a966a4ff84a3c73664576261730af1a54f28a2795172a3bcb65",
+      "sha256_lf": "362bbe276ab36f037a7ff91e3458280bdfdc94c933574ead983f74f7eee71419"
+    },
+    "tests/test_trade_upgrade_regressions.py": {
+      "before_sha256_lf": "071ce8bc37d53de218cf0d9864831f912793ef51261802e348a0792f70b870bf",
+      "sha256_lf": "d72671a85c43f590905cf17e54107531b860b40a36f417a9f60273f87f6d837e"
+    },
+    "tests/v2_backend/test_wire.py": {
+      "before_sha256_lf": "3e5500cdd2c48e3da6ccf30deb8fbb32dcab99871f127d8f30647af76b00cfc8",
+      "sha256_lf": "792c75412d9e9ab74b5ac6109c39d645e1aa28757aad3ffe6ad126592acabd4b"
+    }
+  },
+  "calendar_cache_probe": {
+    "cached_rows": 15,
+    "production_calendar_version": "4.13.2",
+    "cycles": [
+      {
+        "id": "2026-12-22",
+        "exit_at": "2026-12-22T20:30:00+00:00"
+      },
+      {
+        "id": "2026-12-23",
+        "exit_at": "2026-12-23T20:30:00+00:00"
+      }
+    ],
+    "exchange_calendars_imported": false,
+    "pandas_imported": false,
+    "python_peak_bytes": 15495
+  }
+}
