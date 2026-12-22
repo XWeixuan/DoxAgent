@@ -75,7 +75,9 @@ def replacement(service, scope, *, maintenance_identity_id=None):
             continue
         old = repo.get_identity(retired)
         profile = repo.get_profile(old.profile_id)
-        if retired in sessions or profile.maintenance_session_id or store.current_challenge(retired):
+        recovery = store.get_recovery(retired)
+        if (retired in sessions or profile.maintenance_session_id or store.current_challenge(retired)
+                or recovery and recovery.phase != 'RESOLVED' and recovery.original_target_id):
             continue
         active_ips = {repo.get_egress(repo.get_identity(i).egress_id).observed_ip for i in active}
         for candidate in scope_identity_ids(scope):
@@ -137,15 +139,18 @@ async def _replace(service, scope, *, maintenance_identity_id=None):
                 retired, candidate = pair
                 identity = await registry_io(service.repository.get_identity, retired)
                 async with AsyncExitStack() as controls:
-                    if maintenance_identity_id:
-                        await controls.enter_async_context(service.profile_use.control(
-                            identity.profile_id, retired))
+                    await controls.enter_async_context(service.profile_use.control(
+                        identity.profile_id, retired))
                     reserved = None
                     try:
                         async with service.profile_use._condition:
                             profile = await registry_io(service.repository.get_profile, identity.profile_id)
-                            if profile.maintenance_session_id or (not maintenance_identity_id and service.profile_use._active.get(profile.profile_id, 0)):
-                                return {'reason': 'profile_busy', 'retry_at': time.monotonic() + 30}
+                            store = GovernanceRepository(service.repository)
+                            recovery = await registry_io(store.get_recovery, retired)
+                            if (profile.maintenance_session_id
+                                    or await registry_io(store.current_challenge, retired)
+                                    or recovery and recovery.phase != 'RESOLVED' and recovery.original_target_id):
+                                return {'reason': 'profile_retained', 'retry_at': time.monotonic() + 30}
                             reserved = profile.operational_revision + 1
                             await registry_io(service.repository.save_profile, profile.model_copy(update={
                                 'operational_state': ProfileOperationalState.DRAINING_FOR_MAINTENANCE,

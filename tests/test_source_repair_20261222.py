@@ -93,3 +93,26 @@ async def test_manual_cold_slot_can_drain_a_browser_past_old_five_second_bound(p
   assert not task.done() and not order
  await asyncio.wait_for(task,1)
  assert order==[('stop',ids[1]),('start',ids[2])]and len(live)==2
+
+@pytest.mark.asyncio
+async def test_automatic_cold_switch_rechecks_challenge_created_after_selection(pool,monkeypatch):
+ from contextlib import asynccontextmanager
+ from tests.test_investing_cold_standby import limited
+ from doxagent.site_strategy import investing_standby
+ from doxagent.site_strategy.governance_repository import GovernanceRepository
+ from doxagent.site_strategy.governance_models import scope_active_identity_ids
+ repo,service,store,scope,ids,live,order=pool;await limited(pool,ids[0])
+ original=GovernanceRepository.current_challenge;late={'challenge':False};control=service.profile_use.control
+ def challenge(self,identity):
+  if late['challenge']and identity==ids[0]:return SimpleNamespace(state='OPEN')
+  return original(self,identity)
+ monkeypatch.setattr(GovernanceRepository,'current_challenge',challenge)
+ @asynccontextmanager
+ async def interleave(profile,identity,**kw):
+  async with control(profile,identity,**kw)as value:
+   late['challenge']=True
+   yield value
+ monkeypatch.setattr(service.profile_use,'control',interleave)
+ result=await investing_standby._replace(service,scope)
+ assert result['reason']=='profile_retained'and not order and live==set(ids[:2])
+ assert scope_active_identity_ids(scope,repo.get_runtime('scope:'+scope.scope_id))==ids[:2]
