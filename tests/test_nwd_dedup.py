@@ -78,7 +78,7 @@ def test_translation_matches_old_committed_url_without_changing_ordinary_languag
 
 
 def test_prn_regional_ids_and_cross_source_translation():
-    first = incoming(PR + SLUG + "-302973771.html")
+    first = incoming(PR + SLUG + "-302973861.html")
     de = PR + "hitgen-geht-strategische-multi-target-kooperation-mit-pfizer-ein-302973975.html"
     translated = incoming(
         de, "de", [de, PR + SLUG + "-302973861.html"], "German title", "German body"

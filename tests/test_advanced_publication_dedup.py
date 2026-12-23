@@ -248,10 +248,12 @@ async def test_live_exact_title_suppression_and_restart_warm(tmp_path):
     await drain(pipeline)
     with repo._connect() as db:
         assert db.execute("SELECT count(*) FROM stream_items").fetchone()[0] == 1
+        # Terminal targets are compacted by the current DispatchStore contract.
         row = db.execute(
-            "SELECT last_error FROM live_deliveries WHERE state='DEDUPLICATED'"
+            "SELECT json_extract(targets_json,'$.MU.state') FROM live_negative_facts"
         ).fetchone()
-        assert row and row[0].startswith("ADV_DUPLICATE:title:")
+        assert row and row[0] == "DEDUPLICATED"
+    assert repo.advanced_dedup.metrics['title'] == 1
 
 
 async def test_buffer_gate_filters_members_and_empty_batch(tmp_path):

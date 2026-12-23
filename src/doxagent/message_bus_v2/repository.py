@@ -136,8 +136,8 @@ class MessageBusV2Repository:
         from .polling import PollJournal
 
         self.polling = PollJournal(self)
-        from .advanced_deduplication import AdvancedDeduplication
-        self.advanced_dedup = AdvancedDeduplication()
+        from .publisher_deduplication import PublisherDeduplication
+        self.advanced_dedup = PublisherDeduplication()
 
     def _connect(self) -> sqlite3.Connection:
         borrowed = self._atomic_connection.get() or self._scope_connection.get()
@@ -2589,7 +2589,6 @@ class MessageBusV2Repository:
         return item
 
     def finalize_standard(self, *, raw, message, streaming):
-        from .advanced_deduplication import features
         source = self.get_source(message.source_id)
         if source is None or not source.advanced_dedup_enabled or streaming.publication_mode is not PublicationMode.IMMEDIATE:
             return self._finalize_standard(raw=raw, message=message, streaming=streaming)
@@ -2600,7 +2599,7 @@ class MessageBusV2Repository:
             # content. Keep it out of the cross-publication commit lock, and
             # compare the exact message which will be committed.
             prepared = self.prepare_finalization(raw=raw, message=message, streaming=streaming)
-            feature = features(prepared['message'], source)
+            feature = engine.features(prepared['message'], source)
             published_key = prepared['message'].standard_message_id
             hit, epoch = engine.check(feature)
             with engine.commit_lock:
@@ -2723,16 +2722,15 @@ class MessageBusV2Repository:
         normalized_ticker = ticker.strip().upper()
         if any(message.ticker != normalized_ticker for message in messages):
             raise ValueError("all stream members must belong to the stream ticker")
-        from .advanced_deduplication import AdvancedDeduplication, features
         engine = self.advanced_dedup
         engine.warm(self, normalized_ticker)
         sources = {s.source_id: s for s in self.list_sources()}
         for _ in range(3):
             epoch = engine.epochs[normalized_ticker]
-            local, survivors, prepared = AdvancedDeduplication(), [], {}
+            local, survivors, prepared = type(engine)(), [], {}
             for message in messages:
                 source = sources.get(message.source_id)
-                f = features(message, source) if source else None
+                f = engine.features(message, source) if source else None
                 hit = engine.check(f)[0] or local.check(f)[0]
                 if not hit or hit[1] == message.standard_message_id:
                     survivors.append(message)
@@ -2753,17 +2751,16 @@ class MessageBusV2Repository:
         raise RuntimeError('advanced_publication_changed')
 
     def publish_buffered(self, ticker, messages):
-        from .advanced_deduplication import AdvancedDeduplication, features
         engine = self.advanced_dedup
         engine.warm(self, ticker)
         sources = {s.source_id: s for s in self.list_sources()}
         for _ in range(3):
             epoch = engine.epochs[ticker]
-            local = AdvancedDeduplication()
+            local = type(engine)()
             survivors, discarded, prepared = [], [], {}
             for message in messages:
                 source = sources.get(message.source_id)
-                f = features(message, source) if source else None
+                f = engine.features(message, source) if source else None
                 hit, _ = engine.check(f)
                 hit = hit or local.check(f)[0]
                 if hit and hit[1] != message.standard_message_id:
