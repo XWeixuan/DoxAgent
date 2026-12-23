@@ -1,0 +1,107 @@
+{
+  "before": {
+    "start": "2026-12-23T11:40:16.429323+00:00",
+    "end": "2026-12-23T11:41:16.429417+00:00",
+    "seconds": 60.000094,
+    "samples": 7,
+    "roles": {
+      "v2-message-bus": {
+        "cpu_one_core_percent": 7.315,
+        "memory_min_mib": 366.625,
+        "memory_max_mib": 367.164,
+        "oom_delta": 0
+      },
+      "v2-content-enrichment": {
+        "cpu_one_core_percent": 0.789,
+        "memory_min_mib": 444.0,
+        "memory_max_mib": 444.281,
+        "oom_delta": 0
+      },
+      "v2-scheduler": {
+        "cpu_one_core_percent": 64.043,
+        "memory_min_mib": 1111.805,
+        "memory_max_mib": 1147.066,
+        "oom_delta": 0
+      },
+      "codex-worker": {
+        "cpu_one_core_percent": 10.009,
+        "memory_min_mib": 2480.129,
+        "memory_max_mib": 2492.328,
+        "oom_delta": 0
+      },
+      "v2-message-collector": {
+        "cpu_one_core_percent": 86.695,
+        "memory_min_mib": 1056.863,
+        "memory_max_mib": 1057.68,
+        "oom_delta": 0
+      }
+    },
+    "observed_new_articles": 0,
+    "observed_new_jobs": 0,
+    "observed_job_phases": [],
+    "host_available_memory_min_mib": 10437.0,
+    "observer_work_p95_ms": 196.49
+  },
+  "after": {
+    "start": "2026-12-23T11:49:33.855246+00:00",
+    "end": "2026-12-23T11:52:33.855337+00:00",
+    "seconds": 180.000091,
+    "samples": 19,
+    "roles": {
+      "v2-message-bus": {
+        "cpu_one_core_percent": 7.602,
+        "memory_min_mib": 254.445,
+        "memory_max_mib": 283.969,
+        "oom_delta": 0
+      },
+      "v2-content-enrichment": {
+        "cpu_one_core_percent": 1.047,
+        "memory_min_mib": 455.668,
+        "memory_max_mib": 456.254,
+        "oom_delta": 0
+      },
+      "v2-scheduler": {
+        "cpu_one_core_percent": 66.607,
+        "memory_min_mib": 1056.621,
+        "memory_max_mib": 1070.562,
+        "oom_delta": 0
+      },
+      "codex-worker": {
+        "cpu_one_core_percent": 8.981,
+        "memory_min_mib": 2479.148,
+        "memory_max_mib": 2483.25,
+        "oom_delta": 0
+      },
+      "v2-message-collector": {
+        "cpu_one_core_percent": 92.341,
+        "memory_min_mib": 1048.234,
+        "memory_max_mib": 1067.695,
+        "oom_delta": 0
+      }
+    },
+    "observed_new_articles": 4,
+    "observed_new_jobs": 0,
+    "observed_job_phases": [],
+    "host_available_memory_min_mib": 10722.9,
+    "observer_work_p95_ms": 184.82
+  },
+  "business": {
+    "nwd_config": {
+      "enabled": true,
+      "revision": 1,
+      "epoch": 1,
+      "service_tier": "default",
+      "test_mode": true,
+      "horizon": "\u672c\u7f8e\u80a1\u4ea4\u6613\u65e5\u7684\u4fe1\u606f\u9a71\u52a8\u673a\u4f1a\uff1b\u4e0d\u4ee5\u8de8\u65e5\u957f\u671f\u5151\u73b0\u66ff\u4ee3\u5f53\u524d\u65f6\u6548\u3002\u4ec5\u5b9e\u9a8c\u5224\u65ad\uff0c\u65e0\u8ba2\u5355\u3002"
+    },
+    "bus_started": "2026-12-23T11:47:27.639000+00:00",
+    "recent_stream_scan": 200,
+    "post_start_publications": [
+      {
+        "ticker": "INTC",
+        "published_at": "2026-12-23T11:52:44.651060+00:00",
+        "offset": 15589
+      }
+    ]
+  }
+}
