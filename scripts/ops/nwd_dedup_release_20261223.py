@@ -1,6 +1,7 @@
 """NWD alias delta over actual Bus/BODY roles; canonical Owner remains unchanged."""
 
 import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -38,6 +39,13 @@ def main():
     release.ROLES = list(FILES)
     release.FILES_BY_ROLE = FILES
     release.COPY_ROOTS = ("src/doxagent",)
+    compact = json.loads((release.ROOT / "nwd-dedup-compact-base-20261223.json").read_text())
+    actual = release.run(
+        ["docker", "inspect", "--format", "{{.Image}}", "doxagent-v2-v2-message-bus-1"]
+    )
+    if actual == compact["baseline"]:
+        assert compact["config_equal"] and compact["compact_layers"] == 1
+        release.BASE_IMAGES_BY_ROLE = {"v2-message-bus": compact["image"]}
     commit = sys.argv[sys.argv.index("--commit") + 1]
     receipt = release.ROOT / ("nwd-dedup-" + commit[:12])
     receipt.mkdir(exist_ok=True, mode=0o700)
@@ -53,6 +61,8 @@ def main():
             assert b"No such file" in result.stderr
             return candidate
         actual = result.stdout.replace(b"\r\n", b"\n")
+        if actual == candidate:
+            return candidate
         base = original(BASE, path).replace(b"\r\n", b"\n")
         folder = receipt / role / path
         folder.parent.mkdir(parents=True, exist_ok=True)

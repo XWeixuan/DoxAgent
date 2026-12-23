@@ -1,0 +1,26 @@
+{
+  "existing_regression_passed": 124,
+  "new_regression_final_passed": 7,
+  "new_regression_log": ".......                                                                  [100%]\n7 passed in 12.41s",
+  "known_baseline_failures": [
+    {
+      "test": "test_live_exact_title_suppression_and_restart_warm",
+      "reason": "Existing early dedup stores compact negative fact instead of retained live_deliveries row; baseline LiveRepository reproduces the same assertion."
+    },
+    {
+      "test": "test_managed_http_uses_original_public_post_not_reader_or_browser",
+      "reason": "Existing transport adds empty _body_demand context; tested transport is unchanged from baseline."
+    },
+    {
+      "test": "test_oldest_delivery_executes_before_short_round_budget[False/True]",
+      "count": 2,
+      "reason": "Existing LiveDeliveryWorker scheduling contract differs from old test mocks; live.py unchanged from baseline."
+    }
+  ],
+  "baseline": "8cc539bd5",
+  "logs": {
+    "baseline-test.log": "65d7fc2ec955ed75f579098b8980e543ca57745381f0a8499a7a5264e3c0e11f",
+    "existing-tests.log": "875de65832a32f398d573f24f5f2d59cf78c909233c801cf6f433d8e1b973d96",
+    "final-tests.log": "9d48894c34411affffcd4da214ff2617cfb11a94b5988f4f83c17d2292e60f2c"
+  }
+}

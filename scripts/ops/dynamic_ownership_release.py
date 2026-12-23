@@ -22,6 +22,7 @@ COPY_ROOTS = ()  # Optional package copies avoid a separate image layer per modu
 FILES_BY_ROLE = {}  # Optional smaller overlays when components have different bases.
 ENV_BY_ROLE = {}  # Explicit component-local environment increments, recorded in manifest.
 SOURCE_TRANSFORM = None  # Optional reviewed delta over an accepted role's actual file.
+BASE_IMAGES_BY_ROLE = {}  # Optional verified equivalent, compacted immutable bases.
 
 
 def run(args):
@@ -60,7 +61,7 @@ def main():
                 manifest['baselines'][role]=info['Image']
                 context=directory/('build-'+role);context.mkdir(exist_ok=True)
                 base='doxagent-v2:ownership-base-'+role+'-'+info['Image'][7:19]
-                subprocess.run(['docker','tag',info['Image'],base],check=True)
+                subprocess.run(['docker','tag',BASE_IMAGES_BY_ROLE.get(role, info['Image']),base],check=True)
                 recipe=['FROM '+base,'USER root','LABEL org.opencontainers.image.revision='+commit]
                 hashes={}
                 if role=='v2-web':
