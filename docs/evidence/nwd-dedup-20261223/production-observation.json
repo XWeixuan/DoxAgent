@@ -1,0 +1,144 @@
+{
+  "before": {
+    "start": "2026-12-23T09:28:57.293205+00:00",
+    "end": "2026-12-23T09:29:57.293641+00:00",
+    "seconds": 60.000436,
+    "samples": 7,
+    "roles": {
+      "v2-message-bus": {
+        "cpu_one_core_percent": 7.57,
+        "memory_min_mib": 523.047,
+        "memory_max_mib": 524.273,
+        "oom_delta": 0
+      },
+      "v2-content-enrichment": {
+        "cpu_one_core_percent": 1.21,
+        "memory_min_mib": 577.367,
+        "memory_max_mib": 577.848,
+        "oom_delta": 0
+      },
+      "v2-scheduler": {
+        "cpu_one_core_percent": 68.116,
+        "memory_min_mib": 1652.867,
+        "memory_max_mib": 1653.578,
+        "oom_delta": 0
+      },
+      "codex-worker": {
+        "cpu_one_core_percent": 10.584,
+        "memory_min_mib": 2289.055,
+        "memory_max_mib": 2291.059,
+        "oom_delta": 0
+      },
+      "v2-message-collector": {
+        "cpu_one_core_percent": 104.131,
+        "memory_min_mib": 1062.777,
+        "memory_max_mib": 1065.262,
+        "oom_delta": 0
+      }
+    },
+    "observed_new_articles": 1,
+    "observed_new_jobs": 0,
+    "observed_job_phases": [],
+    "host_available_memory_min_mib": 9424.6,
+    "observer_work_p95_ms": 222.1
+  },
+  "after": {
+    "start": "2026-12-23T09:31:51.831353+00:00",
+    "end": "2026-12-23T09:34:51.831462+00:00",
+    "seconds": 180.000109,
+    "samples": 19,
+    "roles": {
+      "v2-message-bus": {
+        "cpu_one_core_percent": 8.204,
+        "memory_min_mib": 294.668,
+        "memory_max_mib": 311.477,
+        "oom_delta": 0
+      },
+      "v2-content-enrichment": {
+        "cpu_one_core_percent": 0.903,
+        "memory_min_mib": 158.93,
+        "memory_max_mib": 171.523,
+        "oom_delta": 0
+      },
+      "v2-scheduler": {
+        "cpu_one_core_percent": 66.974,
+        "memory_min_mib": 1654.93,
+        "memory_max_mib": 1664.59,
+        "oom_delta": 0
+      },
+      "codex-worker": {
+        "cpu_one_core_percent": 15.961,
+        "memory_min_mib": 2391.109,
+        "memory_max_mib": 2777.023,
+        "oom_delta": 0
+      },
+      "v2-message-collector": {
+        "cpu_one_core_percent": 102.079,
+        "memory_min_mib": 1065.938,
+        "memory_max_mib": 1186.699,
+        "oom_delta": 0
+      }
+    },
+    "observed_new_articles": 4,
+    "observed_new_jobs": 3,
+    "observed_job_phases": [
+      {
+        "id": "22d609eda078719b2c8abfd66c2f814b32253290021473f43e29c4c2c52327e0",
+        "node": "persistent_runtime_w3",
+        "phase": "trade_decision",
+        "ticker": "MU",
+        "status": "running"
+      },
+      {
+        "id": "da8108b0093c655e7093a6e14a9971bf8a79558319731ca6d750114d91375462",
+        "node": "persistent_runtime_w3",
+        "phase": "trade_decision",
+        "ticker": "INTC",
+        "status": "running"
+      },
+      {
+        "id": "65e91ece4a42aba1714d1834e65eb8ba1a09062646503444c81c1f47d74fcaff",
+        "node": "persistent_runtime_w3",
+        "phase": "post_decision_operations",
+        "ticker": "MU",
+        "status": "running"
+      }
+    ],
+    "host_available_memory_min_mib": 8401.2,
+    "observer_work_p95_ms": 278.09
+  },
+  "business": {
+    "nwd_config": {
+      "enabled": true,
+      "revision": 1,
+      "epoch": 1,
+      "service_tier": "default",
+      "test_mode": true,
+      "horizon": "\u672c\u7f8e\u80a1\u4ea4\u6613\u65e5\u7684\u4fe1\u606f\u9a71\u52a8\u673a\u4f1a\uff1b\u4e0d\u4ee5\u8de8\u65e5\u957f\u671f\u5151\u73b0\u66ff\u4ee3\u5f53\u524d\u65f6\u6548\u3002\u4ec5\u5b9e\u9a8c\u5224\u65ad\uff0c\u65e0\u8ba2\u5355\u3002"
+    },
+    "bus_started": "2026-12-23T09:31:06.235640+00:00",
+    "recent_stream_scan": 200,
+    "post_start_publications": [
+      {
+        "ticker": "INTC",
+        "published_at": "2026-12-23T09:34:22.033314+00:00",
+        "offset": 15580
+      },
+      {
+        "ticker": "INTC",
+        "published_at": "2026-12-23T09:31:22.141190+00:00",
+        "offset": 15579
+      },
+      {
+        "ticker": "INTC",
+        "published_at": "2026-12-23T09:31:17.227453+00:00",
+        "offset": 15578
+      },
+      {
+        "ticker": "INTC",
+        "published_at": "2026-12-23T09:31:16.859571+00:00",
+        "offset": 15577
+      }
+    ]
+  }
+}

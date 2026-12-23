@@ -21,6 +21,8 @@
   "logs": {
     "baseline-test.log": "65d7fc2ec955ed75f579098b8980e543ca57745381f0a8499a7a5264e3c0e11f",
     "existing-tests.log": "875de65832a32f398d573f24f5f2d59cf78c909233c801cf6f433d8e1b973d96",
-    "final-tests.log": "9d48894c34411affffcd4da214ff2617cfb11a94b5988f4f83c17d2292e60f2c"
-  }
+    "final-tests.log": "9d48894c34411affffcd4da214ff2617cfb11a94b5988f4f83c17d2292e60f2c",
+    "baseline-legacy.log": "5d5e6e7060e4c50a1a658579087b121900ff2caf42437f871e28508de72025e8"
+  },
+  "known_baseline_failures_verified_with_original_advanced_and_live_repository": true
 }
