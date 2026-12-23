@@ -1,0 +1,13 @@
+
+Running 6 tests using 1 worker
+
+(node:27196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\browser\trading-config.spec.ts:3:3 › trading settings apply receipt and layout 1262 (4.9s)
+  ok 2 tests\browser\trading-config.spec.ts:93:3 › account type controls hedge fields independently of environment 1262 (654ms)
+  ok 3 tests\browser\trading-config.spec.ts:124:3 › unconfigured account never falls through to MARGIN hedge form 1262 (2.9s)
+  ok 4 tests\browser\trading-config.spec.ts:3:3 › trading settings apply receipt and layout 1559 (3.5s)
+  ok 5 tests\browser\trading-config.spec.ts:93:3 › account type controls hedge fields independently of environment 1559 (673ms)
+  ok 6 tests\browser\trading-config.spec.ts:124:3 › unconfigured account never falls through to MARGIN hedge form 1559 (2.9s)
+
+  6 passed (15.9s)

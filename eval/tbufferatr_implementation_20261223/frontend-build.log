@@ -1,0 +1,70 @@
+
+> @doxagent/frontend-v2@0.1.0 build
+> pnpm schema && pnpm typecheck && vite build
+
+✓ Lockfile passes supply-chain policies (verified 81d ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +425
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: C:\Users\WEIXUANXIE\AppData\Local\pnpm\store\v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 425, reused 425, downloaded 0, added 145
+Progress: resolved 425, reused 425, downloaded 0, added 317
+Progress: resolved 425, reused 425, downloaded 0, added 423
+Progress: resolved 425, reused 425, downloaded 0, added 424
+Progress: resolved 425, reused 425, downloaded 0, added 425, done
+
+Done in 5.2s using pnpm v11.25.0
+$ node scripts/generate-schema.mjs
+Generated V2 validators from shared wire types (no V1 dependency).
+$ tsc --noEmit
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 2521 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                   0.80 kB │ gzip:   0.41 kB
+dist/assets/message-bus-DQQsQ9iw.css              0.61 kB │ gzip:   0.31 kB
+dist/assets/nwd-CPSRUths.css                      1.60 kB │ gzip:   0.67 kB
+dist/assets/source-catalog-CjtUMZas.css           7.48 kB │ gzip:   1.77 kB
+dist/assets/audit-DtRb2Ock.css                   11.29 kB │ gzip:   2.49 kB
+dist/assets/index-C2iSFVwz.css                  137.93 kB │ gzip:  26.47 kB
+dist/assets/chevron-right-DBpOogtg.js             0.13 kB │ gzip:   0.14 kB
+dist/assets/timer-DXd6arYM.js                     0.24 kB │ gzip:   0.19 kB
+dist/assets/external-link-DhUBunqr.js             0.25 kB │ gzip:   0.20 kB
+dist/assets/git-pull-request-arrow-CvY0Z-a3.js    0.32 kB │ gzip:   0.24 kB
+dist/assets/scan-line-D3bXdhVO.js                 0.33 kB │ gzip:   0.22 kB
+dist/assets/load-more-Db13efDe.js                 0.35 kB │ gzip:   0.28 kB
+dist/assets/network-CvTFyfin.js                   0.39 kB │ gzip:   0.24 kB
+dist/assets/layers-DeOq6tIw.js                    0.42 kB │ gzip:   0.24 kB
+dist/assets/calendar-days-Wo-yPhtA.js             0.49 kB │ gzip:   0.27 kB
+dist/assets/table-wUmkKVb_.js                     1.34 kB │ gzip:   0.58 kB
+dist/assets/event-rail-hO-syIZh.js                1.56 kB │ gzip:   0.85 kB
+dist/assets/business-metrics-BN2AokIG.js          3.06 kB │ gzip:   1.60 kB
+dist/assets/ticker-workspace-pMf3M0ck.js          3.77 kB │ gzip:   1.67 kB
+dist/assets/research-C9NXPxbO.js                  3.91 kB │ gzip:   1.94 kB
+dist/assets/live-query-Bf_xHnUR.js                5.56 kB │ gzip:   2.53 kB
+dist/assets/nwd-C5mWrs8t.js                       9.46 kB │ gzip:   3.67 kB
+dist/assets/events-C7bBobI7.js                   10.72 kB │ gzip:   3.94 kB
+dist/assets/strategy-uwxEbZEW.js                 12.68 kB │ gzip:   5.12 kB
+dist/assets/expectations-BNsNo40y.js             16.84 kB │ gzip:   5.70 kB
+dist/assets/source-catalog-P73E3V2r.js           30.32 kB │ gzip:  11.22 kB
+dist/assets/audit-C2PckBED.js                    30.37 kB │ gzip:  10.47 kB
+dist/assets/format-s7s8FBeO.js                   34.10 kB │ gzip:  13.96 kB
+dist/assets/query-runtime-CNaHfXLr.js            36.94 kB │ gzip:  10.88 kB
+dist/assets/message-bus-kntVaa2V.js              39.89 kB │ gzip:  13.97 kB
+dist/assets/index-ccjVTdpG.js                    40.46 kB │ gzip:  14.64 kB
+dist/assets/react-runtime-BDIxgnof.js            50.81 kB │ gzip:  18.06 kB
+dist/assets/runtime-DjFYxjbV.js                  52.87 kB │ gzip:  17.42 kB
+dist/assets/wire-validation-CUxxoACA.js         124.48 kB │ gzip:  39.05 kB
+dist/assets/metrics-DDdbjs9g.js                 192.64 kB │ gzip:  60.74 kB
+dist/assets/auth-runtime-CQoOg3v1.js            219.74 kB │ gzip:  57.97 kB
+dist/assets/index-DOdNc_lf.js                   599.13 kB │ gzip: 146.51 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 4.41s

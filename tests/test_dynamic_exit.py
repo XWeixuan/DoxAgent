@@ -12,7 +12,7 @@ setup = execution_setup
 
 @pytest.mark.parametrize("explicit", [None, "NONE"])
 def test_new_live_default_and_explicit_opt_out(tmp_path, explicit):
-    from doxagent.persistent_runtime_v2.journal import RuntimeJournal, encode
+    from doxagent.persistent_runtime_v2.journal import RuntimeJournal
     from doxagent.trade_execution.capital import CapitalLedger, put
     from doxagent.trade_execution.configuration import ExecutionConfiguration
     from doxagent.trade_execution.repository import ExecutionRepository

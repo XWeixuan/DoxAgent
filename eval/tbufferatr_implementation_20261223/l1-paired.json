@@ -1,0 +1,174 @@
+[
+  {
+    "event": "CGEM_actual_entry",
+    "version": "tbufferatr_v1",
+    "signal": 1797941815,
+    "reason": "DYNAMIC_LOSS",
+    "main": {
+      "time": 1797941824,
+      "price": 9.15,
+      "quantity": 146,
+      "quote": {
+        "timestamp": "2026-12-22T12:17:04+00:00",
+        "bid_price": 9.15,
+        "ask_price": 9.3,
+        "bid_size": 200,
+        "ask_size": 100,
+        "receipt": "250bd3aeca80791f9e90b603.json",
+        "state_at": 1797941824
+      },
+      "receipt": "250bd3aeca80791f9e90b603.json",
+      "depth_delay_seconds": 9,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 3
+      }
+    },
+    "hedge": {
+      "time": 1797941824,
+      "price": 52.16,
+      "quantity": 7,
+      "quote": {
+        "timestamp": "2026-12-22T12:17:04+00:00",
+        "bid_price": 52.15,
+        "ask_price": 52.16,
+        "bid_size": 5300,
+        "ask_size": 13100,
+        "receipt": "2cbed060532731dd743e9f2d.json",
+        "state_at": 1797941824
+      },
+      "receipt": "2cbed060532731dd743e9f2d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -157.9299999999998
+  },
+  {
+    "event": "CGEM_actual_entry",
+    "version": "tbufferatr_v2",
+    "signal": 1797941105,
+    "reason": "DYNAMIC_LOSS",
+    "main": {
+      "time": 1797941105,
+      "price": 9.05,
+      "quantity": 146,
+      "quote": {
+        "timestamp": "2026-12-22T12:05:05+00:00",
+        "bid_price": 9.05,
+        "ask_price": 9.3,
+        "bid_size": 200,
+        "ask_size": 100,
+        "receipt": "6e5b077c0894733dc3c036e1.json",
+        "state_at": 1797941105
+      },
+      "receipt": "6e5b077c0894733dc3c036e1.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge": {
+      "time": 1797941105,
+      "price": 52.2,
+      "quantity": 7,
+      "quote": {
+        "timestamp": "2026-12-22T12:05:05+00:00",
+        "bid_price": 52.19,
+        "ask_price": 52.2,
+        "bid_size": 2100,
+        "ask_size": 15600,
+        "receipt": "827d9db8d80f995ba2e90c1a.json",
+        "state_at": 1797941105
+      },
+      "receipt": "827d9db8d80f995ba2e90c1a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -172.80999999999983
+  },
+  {
+    "event": "BIOA_later_intent_sensitivity",
+    "version": "tbufferatr_v1",
+    "signal": 1797941120,
+    "reason": "TRAILING_PROFIT",
+    "main": {
+      "time": 1797941146,
+      "price": 7.15,
+      "quantity": 208,
+      "quote": {
+        "timestamp": "2026-12-22T12:05:46+00:00",
+        "bid_price": 7.15,
+        "ask_price": 7.41,
+        "bid_size": 300,
+        "ask_size": 100,
+        "receipt": "4c937e0b4e3e2111a3b58c5c.json",
+        "state_at": 1797941146
+      },
+      "receipt": "4c937e0b4e3e2111a3b58c5c.json",
+      "depth_delay_seconds": 26,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 4,
+        "INVALID_BOOK": 6
+      }
+    },
+    "hedge": {
+      "time": 1797941146,
+      "price": 52.22,
+      "quantity": 4,
+      "quote": {
+        "timestamp": "2026-12-22T12:05:46+00:00",
+        "bid_price": 52.21,
+        "ask_price": 52.22,
+        "bid_size": 4400,
+        "ask_size": 4700,
+        "receipt": "3ab5db6a379fd3f42eaf5b54.json",
+        "state_at": 1797941146
+      },
+      "receipt": "3ab5db6a379fd3f42eaf5b54.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -12.360000000000014
+  },
+  {
+    "event": "BIOA_later_intent_sensitivity",
+    "version": "tbufferatr_v2",
+    "signal": 1797941120,
+    "reason": "TRAILING_PROFIT",
+    "main": {
+      "time": 1797941146,
+      "price": 7.15,
+      "quantity": 208,
+      "quote": {
+        "timestamp": "2026-12-22T12:05:46+00:00",
+        "bid_price": 7.15,
+        "ask_price": 7.41,
+        "bid_size": 300,
+        "ask_size": 100,
+        "receipt": "4c937e0b4e3e2111a3b58c5c.json",
+        "state_at": 1797941146
+      },
+      "receipt": "4c937e0b4e3e2111a3b58c5c.json",
+      "depth_delay_seconds": 26,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 4,
+        "INVALID_BOOK": 6
+      }
+    },
+    "hedge": {
+      "time": 1797941146,
+      "price": 52.22,
+      "quantity": 4,
+      "quote": {
+        "timestamp": "2026-12-22T12:05:46+00:00",
+        "bid_price": 52.21,
+        "ask_price": 52.22,
+        "bid_size": 4400,
+        "ask_size": 4700,
+        "receipt": "3ab5db6a379fd3f42eaf5b54.json",
+        "state_at": 1797941146
+      },
+      "receipt": "3ab5db6a379fd3f42eaf5b54.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -12.360000000000014
+  }
+]

@@ -1,0 +1,45 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.90kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/doxagent-v2:ownership-base-v2-executor-ba58dbd32ee9
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/doxagent-v2:ownership-base-v2-executor-ba58dbd32ee9@sha256:ba58dbd32ee9b83fdf11c36f08c78aa7ce1d63cddb837483d9ac80e084911d4c
+#4 resolve docker.io/library/doxagent-v2:ownership-base-v2-executor-ba58dbd32ee9@sha256:ba58dbd32ee9b83fdf11c36f08c78aa7ce1d63cddb837483d9ac80e084911d4c 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 211.79kB done
+#5 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/doxagent-v2:ownership-base-v2-executor-ba58dbd32ee9@sha256:ba58dbd32ee9b83fdf11c36f08c78aa7ce1d63cddb837483d9ac80e084911d4c
+#4 CACHED
+
+#6 [2/4] COPY src/ /app/src/
+#6 DONE 0.1s
+
+#7 [3/4] RUN umask 022 && python -m compileall -q --invalidation-mode checked-hash /app/src/doxagent/exit_strategy /app/src/doxagent/trade_execution
+#7 DONE 0.4s
+
+#8 [4/4] RUN python -c 'import hashlib; expected={'"'"'src/doxagent/trade_execution/planning.py'"'"': '"'"'337c8068895b8b66ad775b7a9e70e5ace65e8f06d9f6a4530fab2c3f75bf937b'"'"', '"'"'src/doxagent/trade_execution/configuration.py'"'"': '"'"'7cda95c02ea0177108ed1819cf712b1a5458439215d681c4bdb9a9f953cc7535'"'"', '"'"'src/doxagent/trade_execution/ibkr_session.py'"'"': '"'"'ef15e1414d2c634718d939c68b53c088296bea301556ae4c37f01de4d6b9975f'"'"', '"'"'src/doxagent/trade_execution/strategy.py'"'"': '"'"'6eca36c728701e2805198deb71ea4a3437100c13506e5fe6eb78e641eb78b715'"'"', '"'"'src/doxagent/trade_execution/repository.py'"'"': '"'"'e9394299cdf56717b651a5cd1ee0ef3c98040711d408b5fecdfebf2733fe220d'"'"', '"'"'src/doxagent/exit_strategy/schema.py'"'"': '"'"'cef63a64e58828cf5728b3154935febf062c3f6a843e200fe5ac6ec26567d793'"'"', '"'"'src/doxagent/exit_strategy/engine.py'"'"': '"'"'e71678534468ad7c1004b170b0d91d8ba71ba7eed1686110c367f6e2dd87edb3'"'"', '"'"'src/doxagent/exit_strategy/dynamic.py'"'"': '"'"'0d86e480c810139009cd2d319e48e425aba7e6809dc9c216cf1594ac5171428a'"'"', '"'"'src/doxagent/exit_strategy/market.py'"'"': '"'"'a70612cd76452aa77ec78b66c68f11b7ac0d44220107d1daec88be12cc9b961e'"'"', '"'"'src/doxagent/exit_strategy/repository.py'"'"': '"'"'1df131c20723e150f3783c18080f4481ccf7545dfa7f7e5d81d03f6e488226cd'"'"', '"'"'src/doxagent/exit_strategy/runner.py'"'"': '"'"'4c10b7dbff968d9d31328ded9ce52f810265cf8b9ffcbdce16abb5dbdd41b925'"'"'}; assert all(hashlib.sha256(open("/app/"+p,"rb").read()).hexdigest()==h for p,h in expected.items())'
+#8 DONE 0.3s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 0.2s done
+#9 exporting manifest sha256:d15e3b86a88b5a0400e877c3c5108e1ec620e21703e34008ab3356d4d9512d16 0.0s done
+#9 exporting config sha256:43d1a73c958365b83c32dbe468feb2964dd290f2725a818da7a681b33aa69db7 0.0s done
+#9 exporting attestation manifest sha256:2b26853cb4440f451d1e2291334e4c213a628a2463afe17c44d5d7a33b6f2cfe 0.0s done
+#9 exporting manifest list sha256:b5d19b73e50f541f5a74990450bbb05b97f692dd0e0102e3ec06245617a2b24c 0.0s done
+#9 naming to docker.io/library/doxagent-v2:ownership-0cb321cb6784-v2-executor done
+#9 unpacking to docker.io/library/doxagent-v2:ownership-0cb321cb6784-v2-executor
+#9 unpacking to docker.io/library/doxagent-v2:ownership-0cb321cb6784-v2-executor 0.2s done
+#9 DONE 0.6s
+{"commit": "0cb321cb67849e37c9474d791bc68b8e426bd83e", "roles": {"v2-executor": "sha256:b5d19b73e50f541f5a74990450bbb05b97f692dd0e0102e3ec06245617a2b24c"}}

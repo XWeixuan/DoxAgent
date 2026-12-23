@@ -1,0 +1,6292 @@
+[
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 11,
+    "version": "tbufferatr_v1",
+    "signal": 1771884540,
+    "reason": "DYNAMIC_CATASTROPHE",
+    "main_exit": {
+      "time": 1771884540,
+      "price": 5.82,
+      "quantity": 100,
+      "quote": {
+        "timestamp": "2026-02-23T22:08:59+00:00",
+        "bid_price": 5.82,
+        "ask_price": 6,
+        "bid_size": 100,
+        "ask_size": 300,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884540
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1771884540,
+      "price": 48.35,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-02-23T22:08:49+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 600,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884540
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -241.9999999999999,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 11,
+    "version": "tbufferatr_v2",
+    "signal": 1771884535,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1771884535,
+      "price": 5.82,
+      "quantity": 100,
+      "quote": {
+        "timestamp": "2026-02-23T22:08:55+00:00",
+        "bid_price": 5.82,
+        "ask_price": 6,
+        "bid_size": 100,
+        "ask_size": 100,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884535
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1771884535,
+      "price": 48.35,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-02-23T22:08:49+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 600,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884535
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -241.9999999999999,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 29,
+    "version": "tbufferatr_v1",
+    "signal": 1771884540,
+    "reason": "DYNAMIC_CATASTROPHE",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 182,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 9,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 4,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -495.39999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 29,
+    "version": "tbufferatr_v2",
+    "signal": 1771884535,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 182,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 14,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 7,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -495.39999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 47,
+    "version": "tbufferatr_v1",
+    "signal": 1771884540,
+    "reason": "DYNAMIC_CATASTROPHE",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 186,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 9,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 4,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -478.3000000000001,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 47,
+    "version": "tbufferatr_v2",
+    "signal": 1771884535,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 186,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 14,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 7,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -478.3000000000001,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 83,
+    "version": "tbufferatr_v1",
+    "signal": 1771884540,
+    "reason": "DYNAMIC_CATASTROPHE",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 186,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 9,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 4,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -480.1600000000001,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 83,
+    "version": "tbufferatr_v2",
+    "signal": 1771884535,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 186,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 14,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 7,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -480.1600000000001,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 101,
+    "version": "tbufferatr_v1",
+    "signal": 1771884540,
+    "reason": "DYNAMIC_CATASTROPHE",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 182,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 9,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 4,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -495.39999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 101,
+    "version": "tbufferatr_v2",
+    "signal": 1771884535,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 182,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 14,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 7,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -495.39999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 137,
+    "version": "tbufferatr_v1",
+    "signal": 1771884540,
+    "reason": "DYNAMIC_CATASTROPHE",
+    "main_exit": {
+      "time": 1771884540,
+      "price": 5.82,
+      "quantity": 100,
+      "quote": {
+        "timestamp": "2026-02-23T22:08:59+00:00",
+        "bid_price": 5.82,
+        "ask_price": 6,
+        "bid_size": 100,
+        "ask_size": 300,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884540
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1771884540,
+      "price": 48.35,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-02-23T22:08:49+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 600,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884540
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -241.9999999999999,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 137,
+    "version": "tbufferatr_v2",
+    "signal": 1771884535,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1771884535,
+      "price": 5.82,
+      "quantity": 100,
+      "quote": {
+        "timestamp": "2026-02-23T22:08:55+00:00",
+        "bid_price": 5.82,
+        "ask_price": 6,
+        "bid_size": 100,
+        "ask_size": 100,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884535
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1771884535,
+      "price": 48.35,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-02-23T22:08:49+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 600,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884535
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -241.9999999999999,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 211,
+    "version": "tbufferatr_v1",
+    "signal": 1771884540,
+    "reason": "DYNAMIC_CATASTROPHE",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 182,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 9,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 4,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -495.39999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 211,
+    "version": "tbufferatr_v2",
+    "signal": 1771884535,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 182,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 14,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 7,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -495.39999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 257,
+    "version": "tbufferatr_v1",
+    "signal": 1771884540,
+    "reason": "DYNAMIC_CATASTROPHE",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 182,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 9,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 4,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -495.39999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 257,
+    "version": "tbufferatr_v2",
+    "signal": 1771884535,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 182,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 14,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 7,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -495.39999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 307,
+    "version": "tbufferatr_v1",
+    "signal": 1771884540,
+    "reason": "DYNAMIC_CATASTROPHE",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 186,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 9,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 4,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -480.1600000000001,
+    "signal_complete": true
+  },
+  {
+    "event": "H154",
+    "ticker": "TARA",
+    "seed": 307,
+    "version": "tbufferatr_v2",
+    "signal": 1771884535,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1771884549,
+      "price": 5.5,
+      "quantity": 186,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:09+00:00",
+        "bid_price": 5.5,
+        "ask_price": 5.7,
+        "bid_size": 1000,
+        "ask_size": 400,
+        "receipt": "b737cb5b8db5104cb2f6585f.json",
+        "state_at": 1771884549
+      },
+      "receipt": "b737cb5b8db5104cb2f6585f.json",
+      "depth_delay_seconds": 14,
+      "rejected_states": {
+        "INSUFFICIENT_DEPTH": 7,
+        "INVALID_BOOK": 2
+      }
+    },
+    "hedge_exit": {
+      "time": 1771884549,
+      "price": 48.35,
+      "quantity": 5,
+      "quote": {
+        "timestamp": "2026-02-23T22:09:03+00:00",
+        "bid_price": 48.34,
+        "ask_price": 48.35,
+        "bid_size": 200,
+        "ask_size": 700,
+        "receipt": "ea5713b3b9bb824aa27b5282.json",
+        "state_at": 1771884549
+      },
+      "receipt": "ea5713b3b9bb824aa27b5282.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -480.1600000000001,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 11,
+    "version": "tbufferatr_v1",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.20000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 11,
+    "version": "tbufferatr_v2",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.20000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 29,
+    "version": "tbufferatr_v1",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.05000000000008,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 29,
+    "version": "tbufferatr_v2",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.05000000000008,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 47,
+    "version": "tbufferatr_v1",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.14000000000009,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 47,
+    "version": "tbufferatr_v2",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.14000000000009,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 83,
+    "version": "tbufferatr_v1",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 118.77000000000002,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 83,
+    "version": "tbufferatr_v2",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 118.77000000000002,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 101,
+    "version": "tbufferatr_v1",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.20000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 101,
+    "version": "tbufferatr_v2",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.20000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 137,
+    "version": "tbufferatr_v1",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.20000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 137,
+    "version": "tbufferatr_v2",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.20000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 173,
+    "version": "tbufferatr_v1",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 118.77000000000002,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 173,
+    "version": "tbufferatr_v2",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 118.77000000000002,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 211,
+    "version": "tbufferatr_v1",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.11000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 211,
+    "version": "tbufferatr_v2",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.11000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 257,
+    "version": "tbufferatr_v1",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.20000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 257,
+    "version": "tbufferatr_v2",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.20000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 307,
+    "version": "tbufferatr_v1",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.14000000000009,
+    "signal_complete": true
+  },
+  {
+    "event": "H132",
+    "ticker": "BHVN",
+    "seed": 307,
+    "version": "tbufferatr_v2",
+    "signal": 1768245670,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1768245670,
+      "price": 11.89,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 11.89,
+        "ask_price": 11.96,
+        "bid_size": 500,
+        "ask_size": 900,
+        "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "bc6c6f8cfd0b7deff91f9fc4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1768245670,
+      "price": 56.18,
+      "quantity": 3,
+      "quote": {
+        "timestamp": "2026-01-12T19:21:10+00:00",
+        "bid_price": 56.17,
+        "ask_price": 56.18,
+        "bid_size": 64200,
+        "ask_size": 61700,
+        "receipt": "d048b3fa9352f0100396d7d4.json",
+        "state_at": 1768245670
+      },
+      "receipt": "d048b3fa9352f0100396d7d4.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 116.14000000000009,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 11,
+    "version": "tbufferatr_v1",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 409,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 203.6900000000001,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 11,
+    "version": "tbufferatr_v2",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 409,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 203.6900000000001,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 29,
+    "version": "tbufferatr_v1",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 405,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 217.55000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 29,
+    "version": "tbufferatr_v2",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 405,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 217.55000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 47,
+    "version": "tbufferatr_v1",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 405,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 217.55000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 47,
+    "version": "tbufferatr_v2",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 405,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 217.55000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 83,
+    "version": "tbufferatr_v1",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 405,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 217.72000000000003,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 83,
+    "version": "tbufferatr_v2",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 405,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 217.72000000000003,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 101,
+    "version": "tbufferatr_v1",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 409,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 203.6900000000001,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 101,
+    "version": "tbufferatr_v2",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 409,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 203.6900000000001,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 137,
+    "version": "tbufferatr_v1",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 100,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 4,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 56.160000000000004,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 137,
+    "version": "tbufferatr_v2",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 100,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 4,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 56.160000000000004,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 173,
+    "version": "tbufferatr_v1",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 405,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 217.38000000000008,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 173,
+    "version": "tbufferatr_v2",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 405,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 217.38000000000008,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 211,
+    "version": "tbufferatr_v1",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 405,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 217.55000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 211,
+    "version": "tbufferatr_v2",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 405,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 217.55000000000007,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 257,
+    "version": "tbufferatr_v1",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 409,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 203.52000000000004,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 257,
+    "version": "tbufferatr_v2",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 409,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 203.52000000000004,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 307,
+    "version": "tbufferatr_v1",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 405,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 217.38000000000008,
+    "signal_complete": true
+  },
+  {
+    "event": "H109",
+    "ticker": "LAES",
+    "seed": 307,
+    "version": "tbufferatr_v2",
+    "signal": 1773689400.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1773689400,
+      "price": 3.15,
+      "quantity": 405,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 3.14,
+        "ask_price": 3.15,
+        "bid_size": 23300,
+        "ask_size": 10500,
+        "receipt": "963e90107b8f3589b3393206.json",
+        "state_at": 1773689400
+      },
+      "receipt": "963e90107b8f3589b3393206.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1773689400,
+      "price": 47.51,
+      "quantity": 17,
+      "quote": {
+        "timestamp": "2026-03-16T19:30:00+00:00",
+        "bid_price": 47.51,
+        "ask_price": 47.52,
+        "bid_size": 21600,
+        "ask_size": 9700,
+        "receipt": "c299f6441d7ed83537b91aa0.json",
+        "state_at": 1773689400
+      },
+      "receipt": "c299f6441d7ed83537b91aa0.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 217.38000000000008,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 11,
+    "version": "tbufferatr_v1",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.51999999999995,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 11,
+    "version": "tbufferatr_v2",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.51999999999995,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 29,
+    "version": "tbufferatr_v1",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.75999999999996,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 29,
+    "version": "tbufferatr_v2",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.75999999999996,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 47,
+    "version": "tbufferatr_v1",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.68000000000004,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 47,
+    "version": "tbufferatr_v2",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.68000000000004,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 83,
+    "version": "tbufferatr_v1",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.75999999999996,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 83,
+    "version": "tbufferatr_v2",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.75999999999996,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 101,
+    "version": "tbufferatr_v1",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.75999999999996,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 101,
+    "version": "tbufferatr_v2",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.75999999999996,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 137,
+    "version": "tbufferatr_v1",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.75999999999996,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 137,
+    "version": "tbufferatr_v2",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.75999999999996,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 173,
+    "version": "tbufferatr_v1",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.75999999999996,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 173,
+    "version": "tbufferatr_v2",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.75999999999996,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 211,
+    "version": "tbufferatr_v1",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.75999999999996,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 211,
+    "version": "tbufferatr_v2",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.75999999999996,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 257,
+    "version": "tbufferatr_v1",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.51999999999995,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 257,
+    "version": "tbufferatr_v2",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.51999999999995,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 307,
+    "version": "tbufferatr_v1",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.51999999999995,
+    "signal_complete": true
+  },
+  {
+    "event": "H126",
+    "ticker": "ABSI",
+    "seed": 307,
+    "version": "tbufferatr_v2",
+    "signal": 1782309415,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1782309415,
+      "price": 9.16,
+      "quantity": 190,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 9.16,
+        "ask_price": 9.17,
+        "bid_size": 400,
+        "ask_size": 8800,
+        "receipt": "e3a345d57a0b2cbba8615d52.json",
+        "state_at": 1782309415
+      },
+      "receipt": "e3a345d57a0b2cbba8615d52.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1782309415,
+      "price": 74.63,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-06-24T13:56:55+00:00",
+        "bid_price": 74.62,
+        "ask_price": 74.63,
+        "bid_size": 2500,
+        "ask_size": 3500,
+        "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+        "state_at": 1782309415
+      },
+      "receipt": "42fc77c40a2fc62c6fd3d43c.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 250.51999999999995,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 11,
+    "version": "tbufferatr_v1",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.37999999999982,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 11,
+    "version": "tbufferatr_v2",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.37999999999982,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 29,
+    "version": "tbufferatr_v1",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.4999999999999,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 29,
+    "version": "tbufferatr_v2",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.4999999999999,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 47,
+    "version": "tbufferatr_v1",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 288,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 232.4799999999998,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 47,
+    "version": "tbufferatr_v2",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 288,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 8,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 232.4799999999998,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 83,
+    "version": "tbufferatr_v1",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.43999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 83,
+    "version": "tbufferatr_v2",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.43999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 101,
+    "version": "tbufferatr_v1",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.4999999999999,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 101,
+    "version": "tbufferatr_v2",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.4999999999999,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 137,
+    "version": "tbufferatr_v1",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.37999999999982,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 137,
+    "version": "tbufferatr_v2",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.37999999999982,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 173,
+    "version": "tbufferatr_v1",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.43999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 173,
+    "version": "tbufferatr_v2",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.43999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 211,
+    "version": "tbufferatr_v1",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.4999999999999,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 211,
+    "version": "tbufferatr_v2",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.4999999999999,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 257,
+    "version": "tbufferatr_v1",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.43999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 257,
+    "version": "tbufferatr_v2",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.43999999999986,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 307,
+    "version": "tbufferatr_v1",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.37999999999982,
+    "signal_complete": true
+  },
+  {
+    "event": "H123",
+    "ticker": "ABSI",
+    "seed": 307,
+    "version": "tbufferatr_v2",
+    "signal": 1779996600.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1779996600,
+      "price": 6.1,
+      "quantity": 200,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 6.1,
+        "ask_price": 6.11,
+        "bid_size": 5400,
+        "ask_size": 5300,
+        "receipt": "a64f78769c205029e3ad7b59.json",
+        "state_at": 1779996600
+      },
+      "receipt": "a64f78769c205029e3ad7b59.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1779996600,
+      "price": 83.73,
+      "quantity": 6,
+      "quote": {
+        "timestamp": "2026-05-28T19:30:00+00:00",
+        "bid_price": 83.72,
+        "ask_price": 83.73,
+        "bid_size": 12200,
+        "ask_size": 7600,
+        "receipt": "85297c8c342579d322237ea6.json",
+        "state_at": 1779996600
+      },
+      "receipt": "85297c8c342579d322237ea6.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 135.37999999999982,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 11,
+    "version": "tbufferatr_v1",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.47999999999989,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 11,
+    "version": "tbufferatr_v2",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.47999999999989,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 29,
+    "version": "tbufferatr_v1",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.47999999999989,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 29,
+    "version": "tbufferatr_v2",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.47999999999989,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 47,
+    "version": "tbufferatr_v1",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.38999999999997,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 47,
+    "version": "tbufferatr_v2",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.38999999999997,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 83,
+    "version": "tbufferatr_v1",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.38999999999997,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 83,
+    "version": "tbufferatr_v2",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.38999999999997,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 101,
+    "version": "tbufferatr_v1",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.47999999999989,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 101,
+    "version": "tbufferatr_v2",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.47999999999989,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 137,
+    "version": "tbufferatr_v1",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.47999999999989,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 137,
+    "version": "tbufferatr_v2",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.47999999999989,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 173,
+    "version": "tbufferatr_v1",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.29999999999993,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 173,
+    "version": "tbufferatr_v2",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.29999999999993,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 211,
+    "version": "tbufferatr_v1",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.20999999999988,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 211,
+    "version": "tbufferatr_v2",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.20999999999988,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 257,
+    "version": "tbufferatr_v1",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.38999999999997,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 257,
+    "version": "tbufferatr_v2",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.38999999999997,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 307,
+    "version": "tbufferatr_v1",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.29999999999993,
+    "signal_complete": true
+  },
+  {
+    "event": "H122",
+    "ticker": "ABSI",
+    "seed": 307,
+    "version": "tbufferatr_v2",
+    "signal": 1778187110,
+    "reason": "DYNAMIC_LOSS",
+    "main_exit": {
+      "time": 1778187110,
+      "price": 5.28,
+      "quantity": 260,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:39+00:00",
+        "bid_price": 5.28,
+        "ask_price": 5.4,
+        "bid_size": 800,
+        "ask_size": 200,
+        "receipt": "38d92b7f5f905eab2b4d468a.json",
+        "state_at": 1778187110
+      },
+      "receipt": "38d92b7f5f905eab2b4d468a.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1778187110,
+      "price": 71.14,
+      "quantity": 9,
+      "quote": {
+        "timestamp": "2026-05-07T20:51:50+00:00",
+        "bid_price": 71.11,
+        "ask_price": 71.14,
+        "bid_size": 9800,
+        "ask_size": 7700,
+        "receipt": "2b590683d28b3f539b80a902.json",
+        "state_at": 1778187110
+      },
+      "receipt": "2b590683d28b3f539b80a902.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": -122.29999999999993,
+    "signal_complete": true
+  },
+  {
+    "event": "H129",
+    "ticker": "ABSI",
+    "seed": 11,
+    "version": "tbufferatr_v1",
+    "signal": 1797337110,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1797337110,
+      "price": 14.76,
+      "quantity": 135,
+      "quote": {
+        "timestamp": "2026-12-15T12:18:30+00:00",
+        "bid_price": 14.76,
+        "ask_price": 14.86,
+        "bid_size": 200,
+        "ask_size": 400,
+        "receipt": "ce2ac71f507fab42f392e61b.json",
+        "state_at": 1797337110
+      },
+      "receipt": "ce2ac71f507fab42f392e61b.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797337110,
+      "price": 45.01,
+      "quantity": 14,
+      "quote": {
+        "timestamp": "2026-12-15T12:18:30+00:00",
+        "bid_price": 45,
+        "ask_price": 45.01,
+        "bid_size": 3100,
+        "ask_size": 4600,
+        "receipt": "efeeb013a8a6198748b7a46e.json",
+        "state_at": 1797337110
+      },
+      "receipt": "efeeb013a8a6198748b7a46e.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 494.4699999999999,
+    "signal_complete": true
+  },
+  {
+    "event": "H129",
+    "ticker": "ABSI",
+    "seed": 11,
+    "version": "tbufferatr_v2",
+    "signal": 1797337110,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1797337110,
+      "price": 14.76,
+      "quantity": 135,
+      "quote": {
+        "timestamp": "2026-12-15T12:18:30+00:00",
+        "bid_price": 14.76,
+        "ask_price": 14.86,
+        "bid_size": 200,
+        "ask_size": 400,
+        "receipt": "ce2ac71f507fab42f392e61b.json",
+        "state_at": 1797337110
+      },
+      "receipt": "ce2ac71f507fab42f392e61b.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797337110,
+      "price": 45.01,
+      "quantity": 14,
+      "quote": {
+        "timestamp": "2026-12-15T12:18:30+00:00",
+        "bid_price": 45,
+        "ask_price": 45.01,
+        "bid_size": 3100,
+        "ask_size": 4600,
+        "receipt": "efeeb013a8a6198748b7a46e.json",
+        "state_at": 1797337110
+      },
+      "receipt": "efeeb013a8a6198748b7a46e.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 494.4699999999999,
+    "signal_complete": true
+  },
+  {
+    "event": "H129",
+    "ticker": "ABSI",
+    "seed": 257,
+    "version": "tbufferatr_v1",
+    "signal": 1797337110,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1797337110,
+      "price": 14.76,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-12-15T12:18:30+00:00",
+        "bid_price": 14.76,
+        "ask_price": 14.86,
+        "bid_size": 200,
+        "ask_size": 400,
+        "receipt": "ce2ac71f507fab42f392e61b.json",
+        "state_at": 1797337110
+      },
+      "receipt": "ce2ac71f507fab42f392e61b.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797337110,
+      "price": 45.01,
+      "quantity": 14,
+      "quote": {
+        "timestamp": "2026-12-15T12:18:30+00:00",
+        "bid_price": 45,
+        "ask_price": 45.01,
+        "bid_size": 3100,
+        "ask_size": 4600,
+        "receipt": "efeeb013a8a6198748b7a46e.json",
+        "state_at": 1797337110
+      },
+      "receipt": "efeeb013a8a6198748b7a46e.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 512.0600000000001,
+    "signal_complete": true
+  },
+  {
+    "event": "H129",
+    "ticker": "ABSI",
+    "seed": 257,
+    "version": "tbufferatr_v2",
+    "signal": 1797337110,
+    "reason": "TRAILING_PROFIT",
+    "main_exit": {
+      "time": 1797337110,
+      "price": 14.76,
+      "quantity": 136,
+      "quote": {
+        "timestamp": "2026-12-15T12:18:30+00:00",
+        "bid_price": 14.76,
+        "ask_price": 14.86,
+        "bid_size": 200,
+        "ask_size": 400,
+        "receipt": "ce2ac71f507fab42f392e61b.json",
+        "state_at": 1797337110
+      },
+      "receipt": "ce2ac71f507fab42f392e61b.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797337110,
+      "price": 45.01,
+      "quantity": 14,
+      "quote": {
+        "timestamp": "2026-12-15T12:18:30+00:00",
+        "bid_price": 45,
+        "ask_price": 45.01,
+        "bid_size": 3100,
+        "ask_size": 4600,
+        "receipt": "efeeb013a8a6198748b7a46e.json",
+        "state_at": 1797337110
+      },
+      "receipt": "efeeb013a8a6198748b7a46e.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 512.0600000000001,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 11,
+    "version": "tbufferatr_v1",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.90000000000003,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 11,
+    "version": "tbufferatr_v2",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.90000000000003,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 29,
+    "version": "tbufferatr_v1",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.75000000000006,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 29,
+    "version": "tbufferatr_v2",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.75000000000006,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 47,
+    "version": "tbufferatr_v1",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.75000000000006,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 47,
+    "version": "tbufferatr_v2",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.75000000000006,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 83,
+    "version": "tbufferatr_v1",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 341.04999999999995,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 83,
+    "version": "tbufferatr_v2",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 341.04999999999995,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 101,
+    "version": "tbufferatr_v1",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.75000000000006,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 101,
+    "version": "tbufferatr_v2",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.75000000000006,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 137,
+    "version": "tbufferatr_v1",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 341.19999999999993,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 137,
+    "version": "tbufferatr_v2",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 341.19999999999993,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 173,
+    "version": "tbufferatr_v1",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.90000000000003,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 173,
+    "version": "tbufferatr_v2",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.90000000000003,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 211,
+    "version": "tbufferatr_v1",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.75000000000006,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 211,
+    "version": "tbufferatr_v2",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.75000000000006,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 257,
+    "version": "tbufferatr_v1",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 341.04999999999995,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 257,
+    "version": "tbufferatr_v2",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 341.04999999999995,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 307,
+    "version": "tbufferatr_v1",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.75000000000006,
+    "signal_complete": true
+  },
+  {
+    "event": "H118",
+    "ticker": "LAES",
+    "seed": 307,
+    "version": "tbufferatr_v2",
+    "signal": 1797453000.0,
+    "reason": "FIXED_1530",
+    "main_exit": {
+      "time": 1797453000,
+      "price": 2.9,
+      "quantity": 300,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 2.89,
+        "ask_price": 2.9,
+        "bid_size": 17300,
+        "ask_size": 23200,
+        "receipt": "e6cccddcbac1429f1b22d77d.json",
+        "state_at": 1797453000
+      },
+      "receipt": "e6cccddcbac1429f1b22d77d.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "hedge_exit": {
+      "time": 1797453000,
+      "price": 46.0,
+      "quantity": 15,
+      "quote": {
+        "timestamp": "2026-12-16T20:30:00+00:00",
+        "bid_price": 46,
+        "ask_price": 46.01,
+        "bid_size": 400,
+        "ask_size": 16300,
+        "receipt": "48dd03636a413ad7856c1f87.json",
+        "state_at": 1797453000
+      },
+      "receipt": "48dd03636a413ad7856c1f87.json",
+      "depth_delay_seconds": 0,
+      "rejected_states": {}
+    },
+    "net": 340.75000000000006,
+    "signal_complete": true
+  }
+]
