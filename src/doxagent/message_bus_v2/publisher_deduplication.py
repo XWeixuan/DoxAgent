@@ -10,10 +10,16 @@ from doxagent.content_enrichment.release_links import release_key
 from .advanced_deduplication import AdvancedDeduplication, Features, features, normalize
 
 
-def release_body_key(body):
+def release_body_key(body, title=""):
     # PRN regional editions can change the wire dateline and trailing issuer
     # profile. Keep every word/number of the announcement itself comparable.
-    core = re.split(r"\n\s*\nAbout[ \t]+", body, maxsplit=1, flags=re.I)[0]
+    profile = re.search(
+        r"\n\s*\nAbout[ \t]+([^\s]+)[ \t]+(?:Inc|Corp|Corporation|Ltd|Limited|LLC|PLC)\b",
+        body,
+        re.I,
+    )
+    issuer = normalize(title).split()[:1]
+    core = body[: profile.start()] if profile and issuer == [normalize(profile[1])] else body
     core = re.sub(r"(?:^|\n)\s*SOURCE[ \t]+[^\n]*\s*$", "", core, flags=re.I)
     core = normalize(core)
     core = re.sub(r"\s+([,.;:])", r"\1", core)
@@ -70,22 +76,20 @@ class PublisherDeduplication(AdvancedDeduplication):
             tuple(sorted(aliases)),
             own,
             slug,
-            release_body_key(message.body) if slug and f.body else "",
+            release_body_key(message.body, message.title) if slug and f.body else "",
         )
 
     @staticmethod
     def _keys(f):
-        return [(f.bucket[0], f.bucket[1], f.bucket[3], k) for k in getattr(f, "releases", ())]
+        keys = getattr(f, "releases", ())
+        if slug := getattr(f, "slug", ""):
+            keys = (*keys, slug)  # A lookup hint, still subject to body compatibility.
+        return [(f.bucket[0], f.bucket[1], f.bucket[3], k) for k in keys]
 
     def _compatible(self, incoming, key):
         stored = self.records[key][0]
         slug = getattr(incoming, "slug", "")
-        if (
-            slug
-            and slug == getattr(stored, "slug", "")
-            and incoming.release != stored.release
-            and not set(incoming.releases).intersection(stored.releases)
-        ):
+        if slug and slug == getattr(stored, "slug", "") and incoming.release != stored.release:
             # Distinct PRN IDs with the same slug can contain new material facts.
             # Prevent the old title/95%-body gates from erasing such disclosures.
             return bool(incoming.body_key and incoming.body_key == stored.body_key)
@@ -97,8 +101,13 @@ class PublisherDeduplication(AdvancedDeduplication):
                 self._expire(self.clock() if now is None else now)
                 for key in self._keys(f):
                     if ids := self.release_ids.get(key):
-                        self.metrics["publisher_release"] += 1
-                        return ("publisher_release", next(reversed(ids))), self.epochs[f.bucket[0]]
+                        for representative in reversed(ids):
+                            if self._compatible(f, representative):
+                                gate = (
+                                    "publisher_body" if ":slug:" in key[-1] else "publisher_release"
+                                )
+                                self.metrics[gate] += 1
+                                return (gate, representative), self.epochs[f.bucket[0]]
         return super().check(f, now=now)
 
     def remember(self, f, key, stamp):

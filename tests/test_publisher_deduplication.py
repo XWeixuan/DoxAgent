@@ -26,11 +26,14 @@ def test_publication_scope_is_ticker_mode_and_rights_not_global_family():
 
 
 def prn(index, body):
-    return incoming(PR + SLUG + f"-{302973770 + index}.html", body=body)
+    return incoming(
+        PR + SLUG + f"-{302973770 + index}.html", title="Example announces collaboration", body=body
+    )
 
 
 @pytest.mark.parametrize("delta", ["number", "negation", "new_paragraph"])
-def test_same_prn_slug_and_title_does_not_erase_new_material(delta):
+@pytest.mark.parametrize("declared", [False, True])
+def test_same_prn_slug_and_title_does_not_erase_new_material(delta, declared):
     text = "CHENGDU, China, Dec. 22, 2026 /PRNewswire/ -- The trial met the primary endpoint. "
     text += "The contract is worth $100 million. " + "Business background remains unchanged. " * 80
     update = {
@@ -41,9 +44,14 @@ def test_same_prn_slug_and_title_does_not_erase_new_material(delta):
     engine = PublisherDeduplication()
     f = engine.features(prn(1, text), source("prnewswire_massive"))
     second = engine.features(prn(2, update), source("synoptic_prnewswire"))
+    if declared:
+        f = replace(f, releases=(f.release, second.release))
+        second = replace(second, releases=f.releases)
     assert ratio(f.body, second.body) > 95
     engine.remember(f, "first", time())
     assert engine.check(second)[0] is None
+    engine.remember(second, "second", time())
+    assert engine.check(f)[0]  # The older version still has its own representative.
     old = AdvancedDeduplication()
     old.remember(f, "first", time())
     assert old.check(second)[0]  # An exact-title/95% fallback must not defeat the fix.
@@ -58,10 +66,18 @@ def test_same_prn_regional_announcement_ignores_dateline_and_trailing_profile():
     )
     engine.remember(first, "first", time())
     assert engine.body_bytes == 0
-    assert engine.check(second)[0] == ("title", "first")
+    assert engine.check(second)[0] == ("publisher_body", "first")
     # Hints alone are insufficient when complete body evidence is absent.
     empty = replace(second, body_key="", body="")
     assert engine.check(empty)[0] is None
+
+
+def test_about_agreement_is_main_text_not_an_issuer_profile():
+    first = prn(1, "New contract announced.\n\nAbout the Agreement\nTerms are $100 million.")
+    second = prn(2, first.body.replace("$100", "$500"))
+    engine = PublisherDeduplication()
+    engine.remember(engine.features(first, source()), "first", time())
+    assert engine.check(engine.features(second, source()))[0] is None
 
 
 async def test_live_two_tickers_keep_their_publications_and_restart_aliases(tmp_path):
