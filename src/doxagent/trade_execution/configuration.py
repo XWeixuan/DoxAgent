@@ -183,6 +183,15 @@ class ExecutionConfiguration:
             desired = json.loads(payload)
             try:
                 config = TradingConfig.model_validate(desired["configuration"])
+                if (current is None and config.environment == 'LIVE'
+                        and config.exit_strategy is None):
+                    # New LIVE tickers inherit the approved protection. An explicit
+                    # NONE is an opt-out; existing frozen/active configurations stay intact.
+                    config = config.model_copy(update=dict(exit_strategy='TBUFFERATR_V2',
+                                                           trailing_profit_enabled=True))
+                    desired = dict(desired, revision=desired['revision']+1,
+                                   configuration=config.model_dump(mode='json'))
+                    yield 'execution_config_desired', ticker, desired
                 if config.environment not in accounts:
                     pin = account_pin(db, config.environment)
                     if pin is None:
