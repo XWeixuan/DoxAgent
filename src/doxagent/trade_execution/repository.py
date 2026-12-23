@@ -210,15 +210,20 @@ class ExecutionRepository:
             from doxagent.exit_strategy.repository import policy_pin
 
             value["exit_policy_revision"] = None
-            if value.get("trading_config", {}).get("trailing_profit_enabled"):
-                from doxagent.exit_strategy.schema import ExitPolicy
+            selection = value.get('trading_config', {}).get('exit_strategy')
+            enabled = (selection != 'NONE' if selection is not None else
+                       value.get('trading_config', {}).get('trailing_profit_enabled'))
+            if enabled:
+                from doxagent.exit_strategy.schema import ExitPolicy, DynamicExitPolicy
 
-                policy = ExitPolicy().model_dump(mode="json")
+                model = (DynamicExitPolicy(policy_id='tbufferatr_'+selection[-2:].lower())
+                         if selection in {'TBUFFERATR_V1', 'TBUFFERATR_V2'} else ExitPolicy())
+                policy = model.model_dump(mode="json")
                 revision = "xp_" + digest(policy)[:24]
                 db.execute(
                     "INSERT OR IGNORE INTO ts_policies VALUES(?,?)", (revision, encode(policy))
                 )
-                value["exit_policy_revision"] = (
+                value["exit_policy_revision"] = revision if selection is not None else (
                     policy_pin(db, account, profile.environment, intent["ticker"]) or revision
                 )
             if old:

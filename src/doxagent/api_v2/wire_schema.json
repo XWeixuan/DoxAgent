@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "source_sha256": "be3d401025f707cb8b0a3abbe1416671e6074b33f42f1c1a17a1aa5bf2483b78",
+  "source_sha256": "d2fbe4a2f4ba5e2b02dd39e222e3ccae4a4b541af87752bdd6dbaa3701ac359b",
   "$defs": {
     "Id": {
       "type": "string"
@@ -28767,6 +28767,10 @@
         },
         "trailing_profit_enabled": {
           "type": "boolean"
+        },
+        "exit_strategy": {
+          "type": ["string", "null"],
+          "enum": ["NONE", "LEGACY_TRAILING", "TBUFFERATR_V1", "TBUFFERATR_V2", null]
         },
         "banned_semantic_dates": {
           "type": "array",
