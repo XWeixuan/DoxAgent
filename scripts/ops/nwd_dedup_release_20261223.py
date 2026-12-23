@@ -37,6 +37,7 @@ def main():
     )
     release.ROLES = list(FILES)
     release.FILES_BY_ROLE = FILES
+    release.COPY_ROOTS = ("src/doxagent",)
     commit = sys.argv[sys.argv.index("--commit") + 1]
     receipt = release.ROOT / ("nwd-dedup-" + commit[:12])
     receipt.mkdir(exist_ok=True, mode=0o700)
