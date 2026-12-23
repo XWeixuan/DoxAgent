@@ -10,7 +10,7 @@ from doxagent.content_enrichment.release_links import release_key
 from .advanced_deduplication import AdvancedDeduplication, Features, features, normalize
 
 
-def release_body_key(body, title=""):
+def release_body_key(body, title="", normalized_body=""):
     # PRN regional editions can change the wire dateline and trailing issuer
     # profile. Keep every word/number of the announcement itself comparable.
     profile = re.search(
@@ -19,22 +19,31 @@ def release_body_key(body, title=""):
         re.I,
     )
     issuer = normalize(title).split()[:1]
-    core = body[: profile.start()] if profile and issuer == [normalize(profile[1])] else body
-    core = re.sub(r"(?:^|\n)\s*SOURCE[ \t]+[^\n]*\s*$", "", core, flags=re.I)
-    core = normalize(core)
-    core = re.sub(r"\s+([,.;:])", r"\1", core)
+    if profile and issuer == [normalize(profile[1])]:
+        core = normalize(body[: profile.start()])
+    else:
+        core = normalized_body or normalize(body)
+    if "\nSOURCE " in body:
+        footer = re.search(r"\nSOURCE[ \t]+[^\n]*\s*$", body)
+        if footer and core.endswith(suffix := normalize(footer[0])):
+            core = core[: -len(suffix)].rstrip()
+    if any(p in core for p in (" ,", " .", " ;", " :")):
+        core = re.sub(r"\s+([,.;:])", r"\1", core)
     core = re.split(r"\bfor (?:further|more) information,? (?:please )?contact:", core, maxsplit=1)[
         0
     ]
-    core = re.sub(
+    marker = core.find(" /prnewswire/ --")
+    if marker < 0:
+        return sha256(core.encode()).hexdigest()
+    dateline = re.sub(
         r"\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
         r"aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.? "
-        r"\d{1,2}, \d{4}(?= /prnewswire/ --)",
+        r"\d{1,2}, \d{4}$",
         "<dateline>",
-        core,
+        core[:marker],
         count=1,
     )
-    return sha256(core.encode()).hexdigest()
+    return sha256((dateline + core[marker:]).encode()).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -76,7 +85,7 @@ class PublisherDeduplication(AdvancedDeduplication):
             tuple(sorted(aliases)),
             own,
             slug,
-            release_body_key(message.body, message.title) if slug and f.body else "",
+            release_body_key(message.body, message.title, f.body) if slug and f.body else "",
         )
 
     @staticmethod

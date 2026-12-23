@@ -80,6 +80,14 @@ def test_about_agreement_is_main_text_not_an_issuer_profile():
     assert engine.check(engine.features(second, source()))[0] is None
 
 
+def test_source_word_in_main_text_is_not_a_footer():
+    first = prn(1, "The source data shows $100 million.\n\nSOURCE Example Inc.")
+    second = prn(2, first.body.replace("$100", "$500"))
+    engine = PublisherDeduplication()
+    engine.remember(engine.features(first, source()), "first", time())
+    assert engine.check(engine.features(second, source()))[0] is None
+
+
 async def test_live_two_tickers_keep_their_publications_and_restart_aliases(tmp_path):
     from doxagent.content_enrichment.service import ContentEnrichmentHub
     from doxagent.message_bus_v2.live import LiveDeliveryWorker, LiveQueue
