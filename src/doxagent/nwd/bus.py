@@ -27,11 +27,11 @@ def engine(repository, ticker):
     if ticker != SCOPE:
         return repository.advanced_dedup
     if not hasattr(repository, "_nwd_dedup"):
-        from doxagent.message_bus_v2.advanced_deduplication import AdvancedDeduplication
+        from .dedup import NwdDeduplication
 
         with _LOAD_LOCK:
             if not hasattr(repository, "_nwd_dedup"):
-                repository._nwd_dedup = AdvancedDeduplication(body_bytes=4 * 1024 * 1024)
+                repository._nwd_dedup = NwdDeduplication(body_bytes=4 * 1024 * 1024)
     return repository._nwd_dedup
 
 

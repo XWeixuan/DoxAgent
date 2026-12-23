@@ -128,6 +128,7 @@ class Inspection:
     subscription_article: bool = False
     canonical_article_match: bool = False
     publisher_published_at: str | None = None
+    publisher_release_urls: list[str] = field(default_factory=list)
 
 
 CHALLENGE = re.compile(

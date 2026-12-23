@@ -100,6 +100,8 @@ def features(message, source):
 
 
 class AdvancedDeduplication:
+    features = staticmethod(features)
+
     def __init__(
         self,
         *,
@@ -319,7 +321,7 @@ class AdvancedDeduplication:
                                     repository.content.decode(data)
                                 )
                                 values.append(
-                                    (features(message, source), message.standard_message_id, stamp)
+                                    (self.features(message, source), message.standard_message_id, stamp)
                                 )
                         if scanned >= self.ticker_cap:
                             stop = True

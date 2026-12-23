@@ -1482,12 +1482,11 @@ class LiveRepository:
         )
         from doxagent.v2_read.source_lifecycle import native_hashes
 
-        from .advanced_deduplication import features
         advanced = None
         if source.advanced_dedup_enabled and raw.streaming_config.publication_mode.value == 'immediate':
             engine = self._dedup_engine(ticker)
             engine.warm(self.bus, ticker)
-            feature = features(raw, source)
+            feature = engine.features(raw, source)
             hit, epoch = engine.check(feature)
             advanced = (feature, epoch)
             if hit and not consumed:
