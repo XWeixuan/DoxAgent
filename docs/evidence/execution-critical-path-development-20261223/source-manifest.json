@@ -1,0 +1,20 @@
+{
+  "src/doxagent/trade_execution/capital.py": "8151bd8bf9b793a2ef60d871473487aa9090baddf0e0580568c3c644232d6aca",
+  "src/doxagent/trade_execution/data_session.py": "6352d8bdb3c52f529d5da451678ddfb86fd8f463e868f7620b0d9f849246ade7",
+  "src/doxagent/trade_execution/executor.py": "52591e7670ac3b4dcf73b2b623d6c96415bce676367206e4d8cbfc36e2be0b46",
+  "src/doxagent/trade_execution/ibkr_session.py": "b14727311c55c0d7a3d5018c498c87e121252159b149ec53ff9a010dc71d6f2b",
+  "src/doxagent/trade_execution/independent_budget.py": "11d1dfc46f4260a728b6fde8e1e015a1cb6e5fee6faa5cacecae5d23d50bf9cc",
+  "src/doxagent/trade_execution/intake.py": "980c7d566394504c214a03d930afd9ae2bbb2faec427a500586a9e9a335536c0",
+  "src/doxagent/trade_execution/market_data.py": "36f31b4e26e41c7237dfd5886012572511356c33d0420472fb322fe02f036f7d",
+  "src/doxagent/trade_execution/repository.py": "429f28686e6eea73c94c8a20334814e97bead49ca140d1bf2dcec90732c12005",
+  "src/doxagent/trade_execution/strategy.py": "2472bfe7592d3ee46be750eae963662bb0ad8b06537e185352fd28193116eafe",
+  "src/doxagent/trade_execution/worker.py": "51599a3e7e0fea8a14e30361aedb170b7e76274aa080f7fac3440ee887641b8e",
+  "src/doxagent/persistent_runtime_v2/journal.py": "96b1f619f63f2c849c199159df7c97c95bfa269026069fb22cd22496b4bc188e",
+  "src/doxagent/persistent_runtime_v2/trade_output.py": "c595ee8b65aa35a5e87ce09835c7f1871c5a02ceafd03057a779819e1b8244a1",
+  "src/doxagent/w3_timing.py": "a35a591ee9522400f831c555056b3634193160cbdf9f97da64ee6118b42aa996",
+  "src/doxagent/exit_strategy/market.py": "097ae6ac9f8d49739aedb33ccc9ed7a6471a592ac1a2894877332af9a31415c2",
+  "tests/test_trade_quote_recovery.py": "dc36cd7ff7ffe5965ad49fd9a47cc10b751e2d4f9b650a503eeb58daca280899",
+  "tests/test_trade_entry_abandonment.py": "416f6d2a410e5425af7d99ab1e47c3a1460a8800500ee2f44910e86e6df8894b",
+  "tests/test_short_margin.py": "0f403a4a0078fff690759c9566731bd453a317846c003ccb695a14f4ccdfa10a",
+  "tests/test_execution_round2.py": "232a2e07bba6a417edf26966bcd3e4b12532440b23efe7d2b129a51e97bfdef2"
+}

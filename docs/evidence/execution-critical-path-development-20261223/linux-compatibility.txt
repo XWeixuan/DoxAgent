@@ -1,0 +1,1 @@
+Final intake receipt compatibility and affected delivery/fast-lane suite: 39 passed, 1 existing pytest-asyncio fixture-loop warning in 12.25s. Linux network=none; 1 CPU, 1 GiB; production images unchanged.

@@ -1,0 +1,1654 @@
+--- before/src/doxagent/trade_execution/capital.py
++++ after/src/doxagent/trade_execution/capital.py
+@@ -218,12 +218,17 @@
+ 
+         fills += list(closes(db, account))
+         attempts = {
+-            r["id"]: json.loads(r["payload"])
+-            for r in db.execute("SELECT id,payload FROM te_attempts WHERE account=?", (account,))
++            r["id"]: {"job_id": r["job_id"]}
++            for r in db.execute("SELECT id,job_id FROM te_attempts WHERE account=?", (account,))
+         }
+         jobs = {
+             r["id"]: json.loads(r["payload"])
+-            for r in db.execute("SELECT id,payload FROM te_jobs WHERE account=?", (account,))
++            for r in db.execute(
++                "SELECT id,json_object('leg',leg,'execution_id',execution_id,'leg_id',"
++                "CASE WHEN json_type(payload,'$.leg_id') IS NULL THEN execution_id "
++                "ELSE json_extract(payload,'$.leg_id') END) AS payload FROM te_jobs WHERE account=?",
++                (account,),
++            )
+         }
+         fees = {
+             r[0]: json.loads(r[1])
+--- before/src/doxagent/trade_execution/data_session.py
++++ after/src/doxagent/trade_execution/data_session.py
+@@ -171,7 +171,7 @@
+                     self.quotes[key]["subscribed_mono"] = time.monotonic()
+             self.restore_pending = False
+ 
+-    def subscribe_quote(self, contract, owner, *, refresh=False):
++    def subscribe_quote(self, contract, owner, *, refresh=False, refresh_if=None):
+         with self.connect_lock:
+             self.connect()
+             with self.callback_lock:
+@@ -188,7 +188,8 @@
+                 self.subscriptions[key] = dict(contract)
+                 with self.quote_lock:
+                     now = time.monotonic()
+-                    if refresh and now >= self.quote_refresh_after.get(key, 0):
++                    if (refresh and now >= self.quote_refresh_after.get(key, 0)
++                            and (refresh_if is None or refresh_if(self.quotes.get(key) or {}))):
+                         self._cancel_quote(key)
+                         self.quote_refresh_after[key] = now + max(
+                             1, self.profile.strategy.request_timeout_seconds
+@@ -205,7 +206,7 @@
+             condition = self.waiters.setdefault(key, threading.Condition(self.quote_lock))
+ 
+             def ready():
+-                value = self.quotes.get(key) or {}
++                value = dict(self.quotes.get(key) or {}, _continuous=True)
+                 return (not self.healthy or not value or value.get("error")
+                         or all(valid_quote_side(value, s, age) for s in sides))
+ 
+--- before/src/doxagent/trade_execution/executor.py
++++ after/src/doxagent/trade_execution/executor.py
+@@ -11,7 +11,7 @@
+ from decimal import Decimal
+ from typing import Any
+ 
+-from doxagent.control_io import short_write
++from doxagent.control_io import read_io, short_write
+ from doxagent.semantic_clock import semantic_day
+ 
+ from . import groups
+@@ -69,6 +69,7 @@
+         self.sync_successes: dict[str, int] = {}
+         self.quote_watches = {}
+         self.preparing = {}
++        self.preparation_tasks = {}
+         with self.repository.transaction(write=False) as db:
+             self.legacy_fee_watermark = db.execute("SELECT COALESCE(MAX(id),0) FROM te_events").fetchone()[0]
+ 
+@@ -106,6 +107,14 @@
+         if job.get("entry_book_passed_at"):
+             return True
+         repo, now = self.repository, self.journal.clock()
++        if not job.get('entry_book_started_at'):
++            for reader, observed, _ in self.preparing.get(job['id'], ()):
++                if observed['con_id'] == contract['con_id'] and observed['exchange'] == contract['exchange']:
++                    snapshot = reader.pricing_snapshot(contract, side, strategy=strategy, both=True)
++                    if snapshot and entry_book_ready(snapshot, strategy.quote_max_age_seconds):
++                        repo.update_job(repo.require('jobs', job['id']),
++                                        entry_book_started_at=now.isoformat(), entry_book_passed_at=now.isoformat())
++                        return True
+         if not job.get("entry_book_started_at"):
+             job = repo.update_job(job, entry_book_started_at=now.isoformat())
+         if (now - datetime.fromisoformat(job["entry_book_started_at"])).total_seconds() >= 30:
+@@ -477,6 +486,9 @@
+                     )
+ 
+             finally:
++                tasks = self.preparation_tasks.pop(job_id, ())
++                if tasks:
++                    await asyncio.gather(*tasks, return_exceptions=True)
+                 for reader, contract, owner in self.preparing.pop(job_id, ()):
+                     reader.release_quote(contract, owner)
+                 final = repo.require("jobs", job_id)
+@@ -668,12 +680,12 @@
+ 
+         async def start(symbol, side, main):
+             try:
+-                contract = await asyncio.to_thread(reader.contract, symbol, venue)
++                contract = await read_io(reader.contract, symbol, venue)
+                 session = self.sessions.classify(self.journal.clock(), contract)
+                 if session == "CLOSED":
+                     return
+                 leases.append((reader, contract, owner))
+-                await asyncio.to_thread(reader.watch_quote, contract, owner, side=side,
++                await read_io(reader.watch_quote, contract, owner, side=side,
+                                         strategy=strategy, both=(main and session != "RTH"
+                                                                  and not job.get("entry_book_passed_at")))
+             except (ValueError, RuntimeError, TimeoutError):
+@@ -798,24 +810,33 @@
+             return await self.entry_snapshot(broker, job)
+ 
+         reader = self.data_readers.get("shared")
++        writer_contracts = {}
++        writer_tasks = {}
++        tasks = self.preparation_tasks[job['id']] = []
++        def preparing(coroutine):
++            task = asyncio.create_task(coroutine)
++            tasks.append(task)
++            return task
++        streams = None
+         if (reader and entry and not attempts
+                 and not job.get("entry_abandoned_at") and not job.get("exit_requested_at")
+                 and not self.recovery.state(job["account"])):
+-            # Join both paths even on a broker failure, before disposing their leases.
+-            async def qualify_writer():
+-                venue = self.sessions.venue(self.journal.clock())
+-                symbols = [job.get("traded_ticker", job["ticker"])]
+-                if job.get("role", "MAIN") == "MAIN":
+-                    symbols.extend(leg["traded_ticker"] for leg in execution.get("legs", []) if leg["role"] == "HEDGE")
+-                # Warm independent contracts. The original demand boundary handles errors.
+-                await asyncio.gather(*(asyncio.to_thread(broker.contract, symbol, venue) for symbol in symbols), return_exceptions=True)
+-            sync, prepared, _ = await asyncio.gather(
+-                account_snapshot(), self._prepare_streams(reader, job, execution, strategy, direction),
+-                qualify_writer(), return_exceptions=True,
+-            )
+-            for result in (sync, prepared):
+-                if isinstance(result, BaseException):
+-                    raise result
++            venue = self.sessions.venue(self.journal.clock())
++            symbols = [job.get("traded_ticker", job["ticker"])]
++            if job.get("role", "MAIN") == "MAIN":
++                symbols.extend(leg["traded_ticker"] for leg in execution.get("legs", []) if leg["role"] == "HEDGE")
++            async def qualify(symbol):
++                try:
++                    writer_contracts[symbol] = await read_io(broker.contract, symbol, venue)
++                except (ValueError, RuntimeError, TimeoutError):
++                    pass  # The authoritative demand boundary preserves its diagnostics.
++            streams = preparing(self._prepare_streams(reader, job, execution, strategy, direction))
++            writer_tasks = {symbol: preparing(qualify(symbol)) for symbol in dict.fromkeys(symbols)}
++            sync, qualified = await asyncio.gather(account_snapshot(), writer_tasks[symbols[0]], return_exceptions=True)
++            if isinstance(sync, BaseException):
++                raise sync
++            if isinstance(qualified, BaseException):
++                raise qualified
+         else:
+             sync = await account_snapshot()
+         job = repo.require("jobs", job["id"])
+@@ -902,9 +923,10 @@
+             return
+         venue = self.sessions.venue(now)
+         try:
+-            contract = await asyncio.to_thread(
+-                broker.contract, job.get("traded_ticker", job["ticker"]), venue
+-            )
++            contract = writer_contracts.get(job.get("traded_ticker", job["ticker"]))
++            if contract is None or contract['exchange'] != venue:
++                contract = await asyncio.to_thread(
++                    broker.contract, job.get("traded_ticker", job["ticker"]), venue)
+             session = self.sessions.classify(now, contract)
+         except ValueError:
+             contract, session = None, 'CLOSED'
+@@ -922,22 +944,6 @@
+         if session == "CLOSED":
+             self._wait_session(job, now)
+             return
+-        peer_contracts = {}
+-        if entry and job.get('role', 'MAIN') == 'MAIN':
+-            # Admission is for a whole main/hedge group. Never open a naked
+-            # main leg merely because its ETF cannot trade the EARLY venue.
+-            for leg in execution.get('legs', []):
+-                if leg['role'] != 'HEDGE':
+-                    continue
+-                try:
+-                    hedge_contract = await asyncio.to_thread(broker.contract, leg['traded_ticker'], venue)
+-                    hedge_session = self.sessions.classify(now, hedge_contract)
+-                    peer_contracts[leg['traded_ticker']] = hedge_contract
+-                except ValueError:
+-                    hedge_session = 'CLOSED'
+-                if hedge_session == 'CLOSED':
+-                    self._wait_session(job, now)
+-                    return
+         for gap in self.journal.values("execution_event_gaps"):
+             if gap["account"] == job["account"] and gap.get("con_id") == contract["con_id"]:
+                 raise ValueError("UNRESOLVED_FILL_GAP")
+@@ -955,17 +961,41 @@
+         else:
+             assert lot is not None
+             side = "SELL" if lot["sign"] > 0 else "BUY"
++        main_rules = preparing(read_io(broker.market_rules, contract)) if kind == "LMT" else None
+         if entry and not attempts and session != "RTH":
+             if not await self._entry_book_gate(job, contract, side, strategy):
+                 return
+             job = repo.require("jobs", job["id"])
++        peer_contracts = {}
++        if entry and job.get('role', 'MAIN') == 'MAIN':
++            # Admission is for a whole main/hedge group. Never open a naked
++            # main leg merely because its ETF cannot trade the EARLY venue.
++            for leg in execution.get('legs', []):
++                if leg['role'] != 'HEDGE':
++                    continue
++                try:
++                    if leg['traded_ticker'] in writer_tasks:
++                        await writer_tasks[leg['traded_ticker']]
++                    hedge_contract = writer_contracts.get(leg['traded_ticker'])
++                    if hedge_contract is None or hedge_contract['exchange'] != venue:
++                        hedge_contract = await asyncio.to_thread(broker.contract, leg['traded_ticker'], venue)
++                    hedge_session = self.sessions.classify(now, hedge_contract)
++                    peer_contracts[leg['traded_ticker']] = hedge_contract
++                except ValueError:
++                    hedge_session = 'CLOSED'
++                if hedge_session == 'CLOSED':
++                    self._wait_session(job, now)
++                    return
+         quote_broker = self.market_data(profile, execution["profile_revision"])
+-        quote_contract = await asyncio.to_thread(
+-            quote_broker.contract, job.get("traded_ticker", job["ticker"]), venue
+-        )
++        quote_contract = next((c for r, c, _ in self.preparing.get(job['id'], ())
++                               if r is quote_broker and c['symbol'] == job.get('traded_ticker', job['ticker'])
++                               and c['exchange'] == venue), None)
++        if quote_contract is None:
++            quote_contract = await asyncio.to_thread(
++                quote_broker.contract, job.get("traded_ticker", job["ticker"]), venue)
+         if quote_contract["con_id"] != contract["con_id"]:
+             raise ValueError("QUOTE_CONTRACT_MISMATCH")
+-        rules = await asyncio.to_thread(broker.market_rules, contract) if kind == "LMT" else []
++        rules = await main_rules if main_rules is not None else []
+         quote_kwargs = {"strategy": strategy}
+         from .market_data import ReadOnlyQuotes
+ 
+@@ -980,11 +1010,16 @@
+                     (leg for leg in execution.get("legs", []) if leg["role"] == "HEDGE"), None
+                 )
+                 if hedge:
+-                    hedge_contract = await asyncio.to_thread(
+-                        quote_broker.contract, hedge["traded_ticker"], venue
+-                    )
++                    if streams is not None:
++                        await streams
++                    hedge_contract = next((c for r, c, _ in self.preparing.get(job['id'], ())
++                                           if r is quote_broker and c['symbol'] == hedge['traded_ticker']
++                                           and c['exchange'] == venue), None)
++                    if hedge_contract is None:
++                        hedge_contract = await asyncio.to_thread(quote_broker.contract, hedge['traded_ticker'], venue)
+                     if hedge_contract['con_id'] != peer_contracts[hedge['traded_ticker']]['con_id']:
+                         raise ValueError('HEDGE_QUOTE_CONTRACT_MISMATCH')
++                    hedge_rules_task = preparing(read_io(broker.market_rules, hedge_contract))
+                     try:
+                         hedge_quote = None
+                         if isinstance(quote_broker, ReadOnlyQuotes):
+@@ -1008,7 +1043,7 @@
+                             raise ValueError("HEDGE_PLANNING_PRICE_UNAVAILABLE") from None
+                         reference = decimal(bars[-1]["close"])
+                         source = "HISTORICAL_CLOSE"
+-                    hedge_rules = await asyncio.to_thread(broker.market_rules, hedge_contract)
++                    hedge_rules = await hedge_rules_task
+                     planned = price_and_quantity(
+                         side=hedge["side"],
+                         kind="LMT",
+@@ -1032,22 +1067,28 @@
+         quote = None
+         keep_watch = False
+         if entry:
+-            # Re-sample the live stream after qualification and rules. Never
+-            # carry a working-order watch into retry pricing.
++            # Re-sample the live stream after qualification and rules, including
++            # retries. The owner keeps continuity; the old order's price is not reused.
+             watch = self.quote_watches.get(job["id"])
+             if watch:
+                 try:
+                     if (
+-                        not attempts and session != "RTH" and job.get("entry_book_passed_at")
+-                        and watch[0] is quote_broker and isinstance(quote_broker, ReadOnlyQuotes)
++                        watch[0] is quote_broker and isinstance(quote_broker, ReadOnlyQuotes)
+                         and watch[1]["con_id"] == quote_contract["con_id"]
+                         and watch[1]["exchange"] == quote_contract["exchange"]
+                     ):
+                         quote = quote_broker.pricing_snapshot(quote_contract, side, **quote_kwargs)
+-                        keep_watch = quote is not None
++                        keep_watch = True
+                 finally:
+                     if not keep_watch:
+                         self._release_watch(job["id"])
++        if isinstance(quote_broker, ReadOnlyQuotes):
++            watch = self.quote_watches.get(job['id'])
++            leased = any(r is quote_broker and c['con_id'] == quote_contract['con_id']
++                         and c['exchange'] == quote_contract['exchange']
++                         for r, c, _ in self.preparing.get(job['id'], ()))
++            if not leased and not (watch and watch[0] is quote_broker and watch[1] == quote_contract):
++                await self._observe_quote(job, quote_contract, side, strategy, both=quote_kwargs.get('both', False))
+         if quote is None and not attempts and isinstance(quote_broker, ReadOnlyQuotes):
+             quote = quote_broker.pricing_snapshot(quote_contract, side, **quote_kwargs)
+         if quote is None:
+@@ -1123,8 +1164,6 @@
+                     for r, c, _ in self.preparing.get(job["id"], ())
+                 ):
+                     latest = quote_broker.pricing_snapshot(quote_contract, side, **quote_kwargs)
+-                    if keep_watch:
+-                        self._release_watch(job["id"])
+                     if latest is None or self.sessions.classify(self.journal.clock(), contract) != session:
+                         repo.update_job(job, state="WAIT_QUOTE", delay=0, error="FRESH_QUOTE_UNAVAILABLE")
+                         return
+@@ -1134,7 +1173,8 @@
+                     return
+                 field = "ask" if side == "BUY" else "bid"
+                 side_stamp = quote.get(field + "_received_at", quote.get(field + "_at"))
+-                if side_stamp and time.time() - side_stamp > strategy.quote_max_age_seconds:
++                if (side_stamp and not quote.get("_continuous")
++                        and time.time() - side_stamp > strategy.quote_max_age_seconds):
+                     repo.update_job(
+                         job, state="WAIT_QUOTE", delay=0, error="FRESH_QUOTE_UNAVAILABLE"
+                     )
+@@ -1187,7 +1227,9 @@
+                 decision = {"attempt_id": attempt["id"]}
+                 try:
+                     funds = account_funds(sync)
+-                    preview = await asyncio.to_thread(
++                    from doxagent.w3_timing import mark
++                    mark("execution.preview.reserve_committed", attempt_id=attempt["id"])
++                    preview = await read_io(
+                         broker.what_if,
+                         contract,
+                         what_if_id,
+@@ -1197,6 +1239,7 @@
+                         order_type=kind,
+                         session=session,
+                     )
++                    mark("execution.what_if.resumed", attempt_id=attempt["id"])
+                     change = validated_margin_change(preview)
+                     decision["what_if"] = preview
+                     if context and change > decimal(context[0]["short_margin_threshold_usd"]):
+@@ -1228,7 +1271,6 @@
+                         else:
+                             decision.update(available_after=str(after), look_ahead_after=str(look_ahead))
+                 except Exception as exc:
+-                    repo.void_prepared_attempt(attempt)
+                     detail = str(exc).lower()
+                     reason = (
+                         "INSUFFICIENT_MARGIN"
+@@ -1243,48 +1285,44 @@
+                         )
+                         else "MARGIN_CHECK_UNAVAILABLE"
+                     )
+-                    repo.event(
+-                        job["account"],
+-                        "margin_decision",
+-                        {
+-                            "attempt_id": attempt["id"],
+-                            "reason": reason,
+-                            "detail": str(exc),
+-                        },
+-                    )
+-                    if reason == "INSUFFICIENT_MARGIN":
+-                        repo.finish(job, reason)
+-                    else:
+-                        if transient(exc):
+-                            raise
+-                        repo.update_job(
+-                            repo.require("jobs", job["id"]),
+-                            state="WAIT_QUOTE",
+-                            delay=10,
+-                            error=reason,
+-                        )
++                    with repo.transaction() as db:
++                        repo.void_prepared_attempt(attempt, db=db)
++                        repo._event_in(db, job["account"], "margin_decision", {
++                            "attempt_id": attempt["id"], "reason": reason, "detail": str(exc),
++                        })
++                        if reason == "INSUFFICIENT_MARGIN":
++                            repo.finish(job, reason, db=db)
++                        elif not transient(exc):
++                            repo.update_job(repo.require("jobs", job["id"], db=db), state="WAIT_QUOTE",
++                                            delay=10, error=reason, db=db)
++                    if reason != "INSUFFICIENT_MARGIN" and transient(exc):
++                        raise
+                     return
+-                if reduction:
+-                    updated = repo.apply_short_margin(attempt, context, reduction, decision)
+-                    if updated is None:
+-                        repo.void_prepared_attempt(attempt, if_prepared=True)
+-                        return
+-                    if decision.get("reason"):
+-                        repo.finish(job, decision["reason"])
+-                        return
+-                    attempt = updated
+-                else:
+-                    repo.event(job["account"], "margin_decision", decision)
++                mark("execution.preview.calculated", attempt_id=attempt["id"])
++                if reduction and decision.get("reason"):
++                    with repo.transaction() as db:
++                        updated = repo.apply_short_margin(attempt, context, reduction, decision, db=db)
++                        if updated is not None:
++                            repo.finish(job, decision["reason"], db=db)
++                        else:
++                            repo.void_prepared_attempt(attempt, if_prepared=True, db=db)
++                    return
+                 if (getattr(broker, "resident_account", False)
+                         and (not broker.healthy or not broker.account_stream_valid
+                              or preview_generation != broker.connection_generation
+                              or preview_risk != self.entry_risks.get(job["account"], 0))):
+-                    repo.void_prepared_attempt(attempt, if_prepared=True)
+-                    repo.update_job(repo.require("jobs", job["id"]), state="RECONCILE_REQUIRED", delay=0,
+-                                    error="ACCOUNT_CHANGED_DURING_PREVIEW")
++                    with repo.transaction() as db:
++                        if reduction:
++                            repo.apply_short_margin(attempt, context, reduction, decision, db=db)
++                        else:
++                            repo._event_in(db, job["account"], "margin_decision", decision)
++                        repo.void_prepared_attempt(attempt, if_prepared=True, db=db)
++                        repo.update_job(repo.require("jobs", job["id"], db=db), state="RECONCILE_REQUIRED", delay=0,
++                                        error="ACCOUNT_CHANGED_DURING_PREVIEW", db=db)
+                     return
+                 submitted = await self._submit_prepared(
+-                    repo, job, execution, broker, strategy, attempt, entry
++                    repo, job, execution, broker, strategy, attempt, entry,
++                    decision=decision, short=(context, reduction) if reduction else None,
+                 )
+                 if submitted:
+                     await self._sync(broker, job["account"], force=True)
+@@ -1305,59 +1343,83 @@
+         strategy: Any,
+         attempt: Any,
+         entry: bool,
++        decision=None,
++        short=None,
+     ) -> bool:
+         current = repo.require("jobs", job["id"])
++        def preview_in(db):
++            if short is not None:
++                return repo.apply_short_margin(attempt, *short, decision, db=db)
++            if decision is not None:
++                repo._event_in(db, job['account'], 'margin_decision', decision)
++            return attempt
++
++        def reject(*, state=None, error=None, delay=0, finish=None):
++            with repo.transaction() as db:
++                preview_in(db)
++                if repo.void_prepared_attempt(attempt, if_prepared=True, db=db):
++                    current = repo.require("jobs", job["id"], db=db)
++                    if current["state"] not in {"DONE", "FAILED"}:
++                        if finish:
++                            repo.finish(current, finish, db=db)
++                        elif state:
++                            repo.update_job(current, state=state, error=error, delay=delay, db=db)
++
+         invalid_quote = (
+             self.sessions.classify(self.journal.clock(), attempt["contract"]) != attempt["session"]
+         )
+         field = "ask" if attempt["side"] == "BUY" else "bid"
+         stamp = attempt["quote"].get(field + "_received_at", attempt["quote"].get(field + "_at"))
+-        invalid_quote |= bool(stamp and time.time() - stamp > strategy.quote_max_age_seconds)
++        invalid_quote |= bool(stamp and not attempt['quote'].get('_continuous')
++                              and time.time() - stamp > strategy.quote_max_age_seconds)
++        if attempt['quote'].get('_continuous'):
++            watch = self.quote_watches.get(job['id'])
++            reader = watch[0] if watch else next((r for r, c, _ in self.preparing.get(job['id'], ())
++                if c['con_id'] == attempt['contract']['con_id'] and c['exchange'] == attempt['contract']['exchange']),
++                self.data_readers.get('shared'))
++            invalid_quote |= not (reader and reader.current_subscription(attempt['contract'], attempt['quote'],
++                attempt['side'], strategy, both=attempt.get('pricing_mode') == 'MIDPOINT'))
+         if attempt.get("pricing_mode") == "MIDPOINT":
+             invalid_quote |= not all(
+                 valid_quote_side(attempt["quote"], s, strategy.quote_max_age_seconds)
+                 for s in ("BUY", "SELL")
+             )
+         if current["state"] in {"DONE", "FAILED"} or invalid_quote:
+-            if repo.void_prepared_attempt(attempt, if_prepared=True):
+-                current = repo.require("jobs", job["id"])
+-                if current["state"] not in {"DONE", "FAILED"}:
+-                    repo.update_job(current, state="READY", delay=0, error="FRESH_QUOTE_REQUIRED")
++            reject(state="READY", error="FRESH_QUOTE_REQUIRED")
+             return False
+         if entry:
+             current = repo.require("jobs", job["id"])
+             if current["state"] in {"DONE", "FAILED"} or self.abandon_entry(current):
+-                repo.void_prepared_attempt(attempt, if_prepared=True)
++                reject()
+                 return False
+         if attempt.get("cycle_id") and attempt["cycle_id"] != self.cycle_id(
+             repo.profile(execution["profile_revision"])
+         ):
+-            repo.void_prepared_attempt(attempt)
+-            repo.update_job(
+-                repo.require("jobs", job["id"]),
+-                state="WAIT_QUOTE",
+-                delay=1,
+-                error="WAIT_CYCLE_EQUITY",
+-            )
++            reject(state="WAIT_QUOTE", delay=1, error="WAIT_CYCLE_EQUITY")
+             return False
+         # No await between final expiry check and persisted submit intent.
+         if entry and self.journal.clock() >= datetime.fromisoformat(
+             execution["intent"]["expires_at"]
+         ):
+-            repo.void_prepared_attempt(attempt)
+-            repo.finish(job, "EXPIRED_SEMANTIC_DAY")
++            reject(finish="EXPIRED_SEMANTIC_DAY")
+             return False
+         prepared = attempt
+-        attempt = repo.mark_submitting(attempt, wait_seconds=strategy.order_wait_seconds)
++        with repo.transaction() as db:
++            attempt = preview_in(db)
++            if attempt is not None:
++                attempt = repo.mark_submitting(attempt, wait_seconds=strategy.order_wait_seconds, db=db)
++            if attempt is None:
++                repo.void_prepared_attempt(prepared, if_prepared=True, db=db)
+         if attempt is None:
+-            repo.void_prepared_attempt(prepared, if_prepared=True)
+             if entry:
+                 self.abandon_entry(repo.require("jobs", job["id"]))
+             return False
++        from doxagent.w3_timing import mark
++        mark("execution.submit.committed", attempt_id=attempt["id"])
+         self.entry_risks[job["account"]] = self.entry_risks.get(job["account"],0) + 1
+         self.sync_cache.clear()
+         try:
+-            await asyncio.to_thread(broker.submit, attempt)
++            await read_io(broker.submit, attempt)
+         finally:
+             self.sync_cache.clear()
+         repo.update_attempt(attempt, state="WORKING")
+--- before/src/doxagent/trade_execution/ibkr_session.py
++++ after/src/doxagent/trade_execution/ibkr_session.py
+@@ -88,7 +88,17 @@
+         self.connection_failures = 0
+ 
+     def _emit(self, kind: Any, value: Any) -> Any:
+-        self.event_sink(kind, value)
++        # Only an explicitly activated, bounded trace observes durable callback work.
++        traces = {r.get("_trace") for key in tuple(self.preview_ids)
++                  if (r := self.requests.get(key)) and r.get("_trace") is not None}
++        if traces:
++            from contextlib import ExitStack
++            with ExitStack() as stack:
++                for trace in traces:
++                    stack.enter_context(trace.span("execution.callback.persist", kind=kind))
++                self.event_sink(kind, value)
++        else:
++            self.event_sink(kind, value)
+ 
+     def connect(self) -> Any:
+         with self.connect_lock:
+@@ -313,7 +323,9 @@
+             return None
+         with self.quote_lock:
+             value = self.quotes.get((contract["con_id"], contract["exchange"]))
+-            return dict(value) if value else None
++            if not value:
++                return None
++            return dict(value, _continuous=True) if getattr(self, "read_only", False) else dict(value)
+ 
+     def quote(self, contract: dict[str, Any], side: str, *, strategy: Any = None) -> dict[str, Any]:
+         strategy = strategy or self.profile.strategy
+@@ -629,7 +641,10 @@
+         order.transmit = True
+         if attempt["limit_price"] is not None:
+             order.lmtPrice = float(attempt["limit_price"])
+-        self.app.placeOrder(attempt["order_id"], self._contract_object(attempt["contract"]), order)
++        from doxagent.w3_timing import mark, span
++        with span("execution.submit.place_order", order_id=attempt["order_id"]):
++            mark("execution.submit.place_order.enter", order_id=attempt["order_id"])
++            self.app.placeOrder(attempt["order_id"], self._contract_object(attempt["contract"]), order)
+         self.next_id = max(self.next_id, attempt["order_id"] + 1)
+ 
+     def cancel(self, attempt: dict[str, Any]) -> Any:
+@@ -670,10 +685,15 @@
+         from .order_session import apply_order_session
+         apply_order_session(order, session, contract)
+         request = {"event": threading.Event(), "rows": [], "error": None}
++        from doxagent.w3_timing import current_trace, mark, span
++        if (trace := current_trace()) is not None:
++            request["_trace"] = trace
+         self.requests[order_id] = request
+         self.preview_ids.add(order_id)
+         try:
+-            self.app.placeOrder(order_id, self._contract_object(contract), order)
++            with span("execution.what_if.place_order", order_id=order_id):
++                mark("execution.what_if.place_order.enter", order_id=order_id)
++                self.app.placeOrder(order_id, self._contract_object(contract), order)
+             return {"status": "VALIDATED", "rows": self._wait(order_id)}
+         finally:
+             self.requests.pop(order_id, None)
+@@ -870,7 +890,12 @@
+                 if session.app is not self:
+                     return
+                 if order.whatIf and orderId in session.requests:
+-                    session.requests[orderId]["rows"].append(
++                    request = session.requests[orderId]
++                    trace = request.get("_trace")
++                    if trace is not None:
++                        with trace.span("execution.what_if.callback.enter", order_id=orderId):
++                            pass
++                    request["rows"].append(
+                         {
+                             "status": orderState.status,
+                             "initial_margin_change": orderState.initMarginChange,
+@@ -879,7 +904,10 @@
+                             "reject_reason": getattr(orderState, "rejectReason", ""),
+                         }
+                     )
+-                    session.requests[orderId]["event"].set()
++                    request["event"].set()
++                    if trace is not None:
++                        with trace.span("execution.what_if.callback.set", order_id=orderId):
++                            pass
+                     return
+                 if order.account != session.profile.expected_account_id:
+                     return
+--- before/src/doxagent/trade_execution/independent_budget.py
++++ after/src/doxagent/trade_execution/independent_budget.py
+@@ -235,10 +235,10 @@
+     }, None
+ 
+ 
+-def submit_allowed(repo, db, execution, job, attempt):
++def submit_allowed(repo, db, execution, job, attempt, *, profile=None):
+     from .strategy import valid_quote_side
+ 
+-    profile = repo.profile(execution["profile_revision"])
++    profile = profile or repo.profile(execution["profile_revision"])
+     if not valid_quote_side(
+         attempt.get("quote", {}), attempt["side"], profile.strategy.quote_max_age_seconds
+     ):
+--- before/src/doxagent/trade_execution/intake.py
++++ after/src/doxagent/trade_execution/intake.py
+@@ -11,6 +11,62 @@
+     def __init__(self, journal: Any) -> None:
+         self.repository = ExecutionRepository(journal)
+         self.local = LocalTradeSink(journal)
++
++    async def deliver_local(self, journal, scanned):
++        """Same-file SQL acceptance has no external UNKNOWN boundary."""
++        from pathlib import Path
++        import json
++        from doxagent.control_io import settled, short_write
++        import asyncio
++        from .configuration import banned_in
++        if (Path(journal.path).resolve() != Path(self.repository.journal.path).resolve()
++                or not scanned.get('execution_pin') or type(self) is not ExecutionIntake
++                or {'submit', 'readiness', 'reconcile'} & self.__dict__.keys()
++                or scanned.get('strategy_id') == 'NWD'
++                or str(scanned.get('case_id', '')).startswith('nwd:')):
++            return None
++        try:
++            prepared = self.repository.prepare_admission(scanned)
++        except ValueError:
++            return None  # Preserve generic durable rejection/retry reporting.
++        def accept():
++            with short_write(), journal.transaction(operation='delivery.local', expand=False) as db:
++                row = db.execute("SELECT payload FROM runtime_values WHERE namespace='trade_intents' AND key=?", (scanned['intent_id'],)).fetchone()
++                if not row:
++                    return False
++                intent = json.loads(row[0])
++                if intent['status'] not in {'READY', 'UNKNOWN'}:
++                    return False
++                if intent != scanned:
++                    return None
++                accepted = db.execute(
++                    "SELECT e.id,r.payload FROM (SELECT ? AS id) v "
++                    "LEFT JOIN te_executions e ON e.id=v.id "
++                    "LEFT JOIN runtime_values r ON r.namespace='trade_receipts' AND r.key=v.id",
++                    (intent['intent_id'],),
++                ).fetchone()
++                existing = accepted[0]
++                if not existing and accepted[1] and json.loads(accepted[1]).get('status') != 'NOT_FOUND':
++                    return None  # Honor older output/external receipts through the existing reconcile protocol.
++                if not existing and (intent['expires_at'] <= journal.clock().isoformat()
++                        or banned_in(db, intent['ticker'], journal.clock(), trade_day=intent.get('market_trade_date'))):
++                    return None  # The generic terminal path retains its established status.
++                task = journal.claim_delivery('delivery:'+intent['intent_id'], intent['ticker'], intent['intent_id'], db=db)
++                if task is None:
++                    return False
++                # No external observer can see an UNKNOWN interval inside this atomic unit.
++                intent = dict(intent, submitted=True, status='UNKNOWN')
++                receipt = self.repository.admit(intent, db=db, prepared=prepared, banned={})
++                journal.complete_delivery(task, intent, receipt, db=db)
++            return True
++        try:
++            accepted = await settled(asyncio.to_thread(accept))
++        except ValueError:
++            return None
++        if accepted:
++            from doxagent.execution_wake import notify
++            notify(journal, 'executor')
++        return accepted
+ 
+     async def readiness(self) -> Any:
+         return {"ready": True, "mode": "durable_execution_intake"}
+--- before/src/doxagent/trade_execution/market_data.py
++++ after/src/doxagent/trade_execution/market_data.py
+@@ -20,6 +20,8 @@
+             ib_code=value.get("error_code"),
+             detail=value["error"],
+         )
++    if value.get("halted") in {1, 2}:
++        return dict(reason="QUOTE_HALTED", scope="contract")
+     for direction in ("BUY", "SELL") if both else (side,):
+         if valid_quote_side(value, direction, max_age):
+             continue
+@@ -28,7 +30,7 @@
+         reason = "QUOTE_MISSING"
+         if value.get("market_data_type") not in {None, 1}:
+             reason = "QUOTE_NOT_REALTIME"
+-        elif stamp is not None and time.time() - stamp > max_age:
++        elif not value.get('_continuous') and stamp is not None and time.time() - stamp > max_age:
+             reason = "QUOTE_STALE"
+         return dict(reason=reason, scope="contract", side=direction)
+     return None
+@@ -161,7 +163,7 @@
+         if not self.session.healthy:
+             value["_diagnostic"] = self.session.diagnostic()
+         diagnostic = quote_diagnostic(value, side, strategy.quote_max_age_seconds, both=both)
+-        # A quiet book may need a new initial snapshot. Refresh only this contract,
++        # Missing or failed streams may need a new initial snapshot. Refresh only this contract,
+         # after a bounded wait, shared by every owner; never cool down the source.
+         now = time.monotonic()
+         refresh = (
+@@ -177,7 +179,15 @@
+             )
+             refresh = now - value.get("error_mono", now) >= wait
+         if refresh and (deadline is None or now < deadline):
+-            self._call(lambda: self.session.subscribe_quote(actual, owner, refresh=True))
++            observed = value.get('generation')
++            def still_invalid(current):
++                if current.get('generation') != observed:
++                    return False
++                # Callback and quote locks are held by subscribe_quote here.
++                current = dict(current, _continuous=True)
++                return quote_diagnostic(current, side, strategy.quote_max_age_seconds, both=both) is not None
++            self._call(lambda: self.session.subscribe_quote(actual, owner, refresh=True,
++                                                          refresh_if=still_invalid))
+             value = self.session.quote_snapshot(actual) or {}
+             diagnostic = quote_diagnostic(value, side, strategy.quote_max_age_seconds, both=both)
+         if diagnostic:
+@@ -232,6 +242,14 @@
+     def quote_snapshot(self, contract):
+         return self.session.quote_snapshot(contract)
+ 
++    def current_subscription(self, contract, quote, side, strategy, *, both=False):
++        """A persisted quote marker alone never proves a live subscription."""
++        current = self.session.quote_snapshot(contract)
++        return bool(current and not quote_diagnostic(
++                        current, side, strategy.quote_max_age_seconds, both=both)
++                    and current.get('generation') == quote.get('generation')
++                    and current.get('request_id') == quote.get('request_id'))
++
+     def atr_seed(self, contract, *args):
+         return self._call(self.session.atr_seed, self._contract(contract), *args)
+ 
+--- before/src/doxagent/trade_execution/repository.py
++++ after/src/doxagent/trade_execution/repository.py
+@@ -5,6 +5,7 @@
+ import json
+ from datetime import datetime, timedelta
+ from decimal import Decimal
++from contextlib import nullcontext
+ from typing import Any
+ 
+ from doxagent.persistent_runtime_v2.journal import RuntimeJournal, digest, encode
+@@ -161,7 +162,7 @@
+             },
+         )
+ 
+-    def admit(self, intent: dict[str, Any]) -> dict[str, Any]:
++    def prepare_admission(self, intent: dict[str, Any]):
+         if intent.get("trade", {}).get("decision") not in {"LONG", "SHORT"}:
+             raise ValueError("invalid trade direction")
+         if datetime.fromisoformat(intent["expires_at"]).tzinfo is None:
+@@ -198,31 +199,40 @@
+                 entry_result="DIRECTION_DISABLED",
+                 entry_reason=str(exc),
+             )
+-        with self.transaction() as db:
++        value["exit_policy_revision"] = None
++        policy = None
++        selection = value.get('trading_config', {}).get('exit_strategy')
++        enabled = (selection != 'NONE' if selection is not None else
++                   value.get('trading_config', {}).get('trailing_profit_enabled'))
++        if enabled:
++            from doxagent.exit_strategy.schema import ExitPolicy, DynamicExitPolicy
++
++            model = (DynamicExitPolicy(policy_id='tbufferatr_'+selection[-2:].lower())
++                     if selection in {'TBUFFERATR_V1', 'TBUFFERATR_V2'} else ExitPolicy())
++            policy = model.model_dump(mode="json")
++        return profile, value, policy
++
++    def admit(self, intent, *, db=None, prepared=None, banned=None):
++        profile, initial, policy = prepared or self.prepare_admission(intent)
++        value = dict(initial, intent=intent)
++        identity, account = intent["intent_id"], profile.expected_account_id
++        pin = intent["execution_pin"]
++        with self.transaction() if db is None else nullcontext(db) as db:
+             old = db.execute("SELECT payload FROM te_executions WHERE id=?", (identity,)).fetchone()
+             from .configuration import banned_in
+ 
+-            banned = banned_in(db, intent["ticker"], self.journal.clock(),
+-                               trade_day=intent.get('market_trade_date'))
++            if banned is None:
++                banned = banned_in(db, intent["ticker"], self.journal.clock(),
++                                   trade_day=intent.get('market_trade_date'))
+             if not old and banned:
+                 return dict(intent_id=identity, status="BANNED_TRADE_DAY", **banned)
+ 
+             from doxagent.exit_strategy.repository import policy_pin
+ 
+-            value["exit_policy_revision"] = None
+-            selection = value.get('trading_config', {}).get('exit_strategy')
+-            enabled = (selection != 'NONE' if selection is not None else
+-                       value.get('trading_config', {}).get('trailing_profit_enabled'))
+-            if enabled:
+-                from doxagent.exit_strategy.schema import ExitPolicy, DynamicExitPolicy
+-
+-                model = (DynamicExitPolicy(policy_id='tbufferatr_'+selection[-2:].lower())
+-                         if selection in {'TBUFFERATR_V1', 'TBUFFERATR_V2'} else ExitPolicy())
+-                policy = model.model_dump(mode="json")
++            if policy is not None:
++                selection = value.get('trading_config', {}).get('exit_strategy')
+                 revision = "xp_" + digest(policy)[:24]
+-                db.execute(
+-                    "INSERT OR IGNORE INTO ts_policies VALUES(?,?)", (revision, encode(policy))
+-                )
++                db.execute("INSERT OR IGNORE INTO ts_policies VALUES(?,?)", (revision, encode(policy)))
+                 value["exit_policy_revision"] = revision if selection is not None else (
+                     policy_pin(db, account, profile.environment, intent["ticker"]) or revision
+                 )
+@@ -308,15 +318,15 @@
+             ),
+         )
+ 
+-    def get(self, table: str, identity: str) -> dict[str, Any] | None:
++    def get(self, table: str, identity: str, *, db=None) -> dict[str, Any] | None:
+         if table not in {"executions", "jobs", "attempts", "lots", "acceptance_runs"}:
+             raise ValueError("invalid execution table")
+-        with self.transaction(write=False) as db:
++        with self.transaction(write=False) if db is None else nullcontext(db) as db:
+             row = db.execute(f"SELECT payload FROM te_{table} WHERE id=?", (identity,)).fetchone()
+         return json.loads(row[0]) if row else None
+ 
+-    def require(self, table: str, identity: str) -> dict[str, Any]:
+-        value = self.get(table, identity)
++    def require(self, table: str, identity: str, *, db=None) -> dict[str, Any]:
++        value = self.get(table, identity, db=db)
+         if value is None:
+             raise ValueError(f"execution record missing: {table}/{identity}")
+         return value
+@@ -333,13 +343,13 @@
+             ).fetchall()
+         return [json.loads(r[0]) for r in rows]
+ 
+-    def update_job(self, job: dict[str, Any], *, delay: float = 0, **updates: Any) -> Any:
++    def update_job(self, job: dict[str, Any], *, delay: float = 0, db=None, **updates: Any) -> Any:
+         job = {
+             **job,
+             **updates,
+             "due_at": (self.journal.clock() + timedelta(seconds=delay)).isoformat(),
+         }
+-        with self.transaction() as db:
++        with self.transaction() if db is None else nullcontext(db) as db:
+             from .exit_guard import locked
+             if job['leg'] == 'EXIT' and locked(db, job['id']) and job['state'] != 'DONE':
+                 job['state'] = 'FAILED'
+@@ -841,9 +851,9 @@
+         )
+ 
+     def void_prepared_attempt(
+-        self, attempt: dict[str, Any], *, if_prepared: bool = False, terminal_only: bool = False
++        self, attempt: dict[str, Any], *, if_prepared: bool = False, terminal_only: bool = False, db=None
+     ) -> bool:
+-        with self.transaction() as db:
++        with self.transaction() if db is None else nullcontext(db) as db:
+             row = db.execute(
+                 "SELECT payload FROM te_attempts WHERE id=?", (attempt["id"],)
+             ).fetchone()
+@@ -886,11 +896,11 @@
+             for attempt in candidates
+         )
+ 
+-    def mark_submitting(self, attempt: dict[str, Any], *, wait_seconds: float) -> dict | None:
++    def mark_submitting(self, attempt: dict[str, Any], *, wait_seconds: float, db=None) -> dict | None:
+         """Final atomic entry admission before the external broker call."""
+         from .recovery import ENTRY_FAILURE_LIMIT
+ 
+-        with self.transaction() as db:
++        with self.transaction() if db is None else nullcontext(db) as db:
+             value = json.loads(
+                 db.execute(
+                     "SELECT payload FROM te_attempts WHERE id=?", (attempt["id"],)
+@@ -967,7 +977,10 @@
+                         return None
+                 if execution.get("allocation_policy_version") == 3:
+                     from .independent_budget import submit_allowed
+-                    if not submit_allowed(self, db, execution, job, value):
++                    if not submit_allowed(self, db, execution, job, value,
++                                          profile=historical_profile(json.loads(db.execute(
++                                              'SELECT payload FROM te_profiles WHERE revision=?',
++                                              (execution['profile_revision'],)).fetchone()[0]))):
+                         return None
+                 from .configuration import active_in
+ 
+@@ -1050,11 +1063,12 @@
+             (account, kind, encode(payload), self.journal.clock().isoformat()),
+         )
+ 
+-    def apply_short_margin(self, attempt, context, updates, decision):
++    def apply_short_margin(self, attempt, context, updates, decision, *, db=None):
+         """Commit the reduced grant and order together with the existing decision."""
++        owns_transaction = db is None
+         original, filled, used = context
+         denied = bool(decision.get("reason"))
+-        with self.transaction() as db:
++        with self.transaction() if db is None else nullcontext(db) as db:
+             row = db.execute(
+                 "SELECT a.payload,j.payload,e.payload FROM te_attempts a "
+                 "JOIN te_jobs j ON j.id=a.job_id JOIN te_executions e ON e.id=j.execution_id "
+@@ -1062,10 +1076,14 @@
+                 (attempt["id"],),
+             ).fetchone()
+             if not row:
++                self._event_in(db, attempt["account"], "margin_decision",
++                               dict(decision, short_margin_applied=False))
+                 return None
+             current, job, execution = map(json.loads, row)
+             if (current["quantity"] != attempt["quantity"]
+                     or execution["plan"]["main_cap"] != original["plan"]["main_cap"]):
++                self._event_in(db, attempt["account"], "margin_decision",
++                               dict(decision, short_margin_applied=False))
+                 return None
+             if denied:
+                 current["state"] = "NOT_SENT"
+@@ -1085,7 +1103,7 @@
+             db.execute("UPDATE te_attempts SET state=?,payload=? WHERE id=?",
+                        (current["state"], encode(current), current["id"]))
+             self._event_in(db, current["account"], "margin_decision", decision)
+-        if wake := getattr(self, "wake_events", None):
++        if owns_transaction and (wake := getattr(self, "wake_events", None)):
+             wake()
+         return current
+ 
+@@ -1331,8 +1349,8 @@
+             key=lambda f: (f["time"], f["exec_id"]),
+         )
+ 
+-    def fills(self, job_id: str) -> list[dict[str, Any]]:
+-        with self.transaction(write=False) as db:
++    def fills(self, job_id: str, *, db=None) -> list[dict[str, Any]]:
++        with self.transaction(write=False) if db is None else nullcontext(db) as db:
+             attempts = db.execute(
+                 "SELECT id,account FROM te_attempts WHERE job_id=?", (job_id,)
+             ).fetchall()
+@@ -1583,8 +1601,10 @@
+             )
+             self._rebuild_lots(db, lot["account"], lot["con_id"])
+ 
+-    def finish(self, job, reason, *, complete=False, disabled=False):
+-        fills = self.fills(job["id"])
++    def finish(self, job, reason, *, complete=False, disabled=False, db=None):
++        if db is not None and job["leg"] != "ENTRY":
++            raise ValueError("shared finish transaction requires entry job")
++        fills = self.fills(job["id"], db=db)
+         quantity = sum(int(decimal(f["quantity"])) for f in fills)
+         if job["leg"] == "ENTRY":
+             result = (
+@@ -1596,7 +1616,7 @@
+                 if quantity
+                 else "FAILED"
+             )
+-            with self.transaction() as db:
++            with self.transaction() if db is None else nullcontext(db) as db:
+                 value = json.loads(
+                     db.execute(
+                         "SELECT payload FROM te_executions WHERE id=?", (job["execution_id"],)
+--- before/src/doxagent/trade_execution/strategy.py
++++ after/src/doxagent/trade_execution/strategy.py
+@@ -1,6 +1,7 @@
+ """Pure price/quantity/attempt decisions, preserving the approved strategy."""
+ 
+ import time
++import math
+ from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal, InvalidOperation
+ from typing import Any
+ 
+@@ -48,7 +49,7 @@
+ def valid_quote_side(quote, side, max_age, *, now=None):
+     """A streaming cache read must not turn missing/stale L1 into a valid side."""
+     field = "ask" if side == "BUY" else "bid"
+-    if quote.get('halted') in {1, 2}:
++    if quote.get('halted') in {1, 2} or quote.get('error'):
+         return False
+     try:
+         age = (time.time() if now is None else now) - float(quote[field + "_received_at"])
+@@ -57,7 +58,8 @@
+             and decimal(quote[field]) > 0
+             and decimal(quote[field + "_size"]) > 0
+             and not quote.get(field + "_pending")
+-            and 0 <= age <= max_age
++            and math.isfinite(age) and 0 <= age
++            and (quote.get('_continuous') is True or age <= max_age)
+         )
+     except (KeyError, TypeError, ValueError, InvalidOperation):
+         return False
+--- before/src/doxagent/trade_execution/worker.py
++++ after/src/doxagent/trade_execution/worker.py
+@@ -9,7 +9,7 @@
+ from pathlib import Path
+ from typing import Any
+ 
+-from .recovery import DELAYS, RecoveryDeferred, transient
++from .recovery import DELAYS, RecoveryDeferred, transient, storage_busy
+ 
+ 
+ def active_profile_revisions(executor: Any) -> list[str]:
+@@ -92,7 +92,13 @@
+             or (executor.journal.clock() - datetime.fromisoformat(old_at)).total_seconds() >= 30
+         )
+         if not current or current.get("status") != value["status"] or due:
+-            executor.journal.set("execution_connections", revision, value)
++            from doxagent.persistent_runtime_v2.journal import encode
++            try:
++                with executor.journal.transaction(timeout=.05, operation='value.execution_connections') as db:
++                    db.execute("INSERT INTO runtime_values VALUES('execution_connections',?,?) ON CONFLICT(namespace,key) DO UPDATE SET payload=excluded.payload", (revision, encode(value)))
++            except Exception as exc:
++                if not storage_busy(exc):
++                    raise
+         if (warm and results[revision] == "CONNECTED" and writer.profile.environment == "LIVE"
+                 and warm["symbol"] in executor.warm_tickers):
+             # One already qualified stream per tick. Never prime orders or account data.
+@@ -262,9 +268,14 @@
+     from doxagent.persistent_runtime_v2.journal import encode
+     values = [("execution_scheduler", "health", encode(value)),
+               ("v2_workers", "executor", encode({"heartbeat_at": now.isoformat()}))]
+-    with executor.journal.transaction(operation='executor.health') as db:
+-        db.executemany('INSERT INTO runtime_values VALUES(?,?,?) ON CONFLICT(namespace,key) '
+-                       'DO UPDATE SET payload=excluded.payload', values)
++    try:
++        with executor.journal.transaction(operation='executor.health', timeout=.05) as db:
++            db.executemany('INSERT INTO runtime_values VALUES(?,?,?) ON CONFLICT(namespace,key) '
++                           'DO UPDATE SET payload=excluded.payload', values)
++    except Exception as exc:
++        if not storage_busy(exc):
++            raise
++
+ 
+ 
+ async def run_worker(executor: Any, *, once: Any = False) -> Any:
+--- before/src/doxagent/persistent_runtime_v2/journal.py
++++ after/src/doxagent/persistent_runtime_v2/journal.py
+@@ -14,7 +14,7 @@
+ import threading
+ import time
+ from collections.abc import Callable, Iterator
+-from contextlib import closing, contextmanager
++from contextlib import closing, contextmanager, nullcontext
+ from datetime import UTC, datetime, timedelta
+ from pathlib import Path
+ from typing import Any, cast
+@@ -558,10 +558,10 @@
+             ).fetchone()
+             return int(row[0]) if row else 0
+ 
+-    def claim_delivery(self, identity, ticker, intent_id):
++    def claim_delivery(self, identity, ticker, intent_id, *, db=None):
+         from doxagent.v2_control.running_mode_switch import active_switch
+         now = self.clock()
+-        with self.transaction(operation="delivery.claim", expand=False) as db:
++        with self.transaction(operation="delivery.claim", expand=False) if db is None else nullcontext(db) as db:
+             if active_switch(db, ticker):
+                 return None
+             row = db.execute("SELECT * FROM runtime_tasks WHERE id=?", (identity,)).fetchone()
+@@ -577,8 +577,8 @@
+             row = dict(db.execute("SELECT * FROM runtime_tasks WHERE id=?", (identity,)).fetchone())
+         return self._task(self.content.source_row(row))
+ 
+-    def prepare_delivery(self, task, identity):
+-        with self.transaction(operation="delivery.prepare", expand=False) as db:
++    def prepare_delivery(self, task, identity, *, db=None):
++        with self.transaction(operation="delivery.prepare", expand=False) if db is None else nullcontext(db) as db:
+             self.fence(db, task)
+             row = db.execute("SELECT payload FROM runtime_values WHERE namespace='trade_intents' AND key=?", (identity,)).fetchone()
+             value = json.loads(row[0])
+@@ -588,13 +588,15 @@
+             db.execute("UPDATE runtime_values SET payload=? WHERE namespace='trade_intents' AND key=?", (encode(value), identity))
+         return value
+ 
+-    def complete_delivery(self, task, intent, receipt):
+-        with self.transaction(operation="delivery.complete", expand=False) as db:
++    def complete_delivery(self, task, intent, receipt, *, db=None):
++        with self.transaction(operation="delivery.complete", expand=False) if db is None else nullcontext(db) as db:
+             row = self.fence(db, task)
+             identity = intent["intent_id"]
+             current = db.execute("SELECT payload FROM runtime_values WHERE namespace='trade_intents' AND key=?", (identity,)).fetchone()
+             value = json.loads(current[0])
+             value["status"] = receipt["status"]
++            if intent.get("submitted"):
++                value["submitted"] = True
+             db.execute("INSERT OR REPLACE INTO runtime_values VALUES('trade_receipts',?,?)", (identity,encode(receipt)))
+             db.execute("UPDATE runtime_values SET payload=? WHERE namespace='trade_intents' AND key=?", (encode(value),identity))
+             saved = {**json.loads(row["receipt"]), "receipt":receipt}
+--- before/src/doxagent/persistent_runtime_v2/trade_output.py
++++ after/src/doxagent/persistent_runtime_v2/trade_output.py
+@@ -459,6 +459,12 @@
+                 continue
+             identity = intent["intent_id"]
+             task_id = f"delivery:{identity}"
++            local = getattr(adapter, 'deliver_local', None)
++            if local is not None:
++                accepted = await local(self.journal, intent)
++                if accepted is not None:
++                    count += bool(accepted)
++                    continue
+             task = self.journal.claim_delivery(task_id, intent["ticker"], identity)
+             if task is None:
+                 continue
+--- before/src/doxagent/w3_timing.py
++++ after/src/doxagent/w3_timing.py
+@@ -156,6 +156,11 @@
+             **reason, observed_at=datetime.now(UTC).isoformat(), retry_at=until.isoformat())
+ 
+ 
++def current_trace():
++    """Share an explicitly activated trace with an existing callback request."""
++    return _current.get()
++
++
+ def snapshot_current():
+     trace = _current.get()
+     return trace.snapshot() if trace else None
+--- before/src/doxagent/exit_strategy/market.py
++++ after/src/doxagent/exit_strategy/market.py
+@@ -19,7 +19,8 @@
+             if quote.get(side + "_pending") or float(quote.get(side + "_size", 0)) <= 0:
+                 return "INVALID_SIZE"
+             age = mono - float(quote.get(side + "_received_mono", float("-inf")))
+-            if not 0 <= age <= policy.quote_max_age_seconds:
++            if not isfinite(age) or age < 0 or (
++                    quote.get("_continuous") is not True and age > policy.quote_max_age_seconds):
+                 return "STALE"
+         spread = (a - b) / ((a + b) / 2)
+         if (spread >= float(policy.max_spread_fraction) if policy.policy_id.startswith('tbufferatr_')
+--- before/tests/test_trade_quote_recovery.py
++++ after/tests/test_trade_quote_recovery.py
+@@ -170,7 +170,7 @@
+ 
+ 
+ @pytest.mark.parametrize("stale", [False, True])
+-def test_gate_reuses_current_price_only_until_first_submission(setup, socket_session, stale):
++def test_gate_reuses_continuous_quote_through_first_submission(setup, socket_session, stale):
+     clock, repo, revision, executor, broker = setup
+     clock.value = datetime(2026, 9, 8, 21, tzinfo=UTC)
+     session, apps, _, subscriptions, cancellations, _ = socket_session
+@@ -201,17 +201,16 @@
+ 
+     def send(attempt):
+         submitted.append((len(subscriptions), float(attempt["quote"]["ask"])))
+-        assert not session.quote_owners
++        assert session.quote_owners  # Continuous source remains bound through WhatIf/submit.
+         submit(attempt)
+ 
+     broker.market_rules, broker.submit = after_gate, send
+     broker.mode = "unfilled"
+     admit(repo, revision)
+     tick(executor, clock)
+-    assert submitted == ([(2, 100)] if stale else [(1, 101)])
+-    assert len(cancellations) == submitted[0][0]
+-    # A new working-order watch belongs to the already submitted order.
+-    assert len(subscriptions) == submitted[0][0] + 1
++    assert submitted == [(1, 101)]
++    assert not cancellations
++    assert len(subscriptions) == 1  # Working order retains the same subscription.
+     executor.close()
+     assert not session.quote_owners
+ 
+@@ -268,7 +267,7 @@
+     reader = reader_for(session)
+     strategy = session.profile.strategy
+     reader.watch_quote(CONTRACT, "entry", side="BUY", strategy=strategy)
+-    session.quotes[(101, "SMART")]["subscribed_mono"] -= strategy.request_timeout_seconds
++    session.quotes[(101, "SMART")]["subscribed_mono"] -= strategy.request_timeout_seconds + 0.01
+     reader.watch_quote(CONTRACT, "entry", side="BUY", strategy=strategy)
+     assert len(subscriptions) == 2
+     for _ in range(20):
+--- before/tests/test_trade_entry_abandonment.py
++++ after/tests/test_trade_entry_abandonment.py
+@@ -89,13 +89,13 @@
+ def test_account_cooldown_race_blocks_send_without_spending_entry_budget(setup, monkeypatch):
+     clock, repo, revision, executor, broker = setup
+     admit(repo, revision)
+-    original = repo.mark_submitting
++    original = executor._submit_prepared
+ 
+-    def raced(attempt, **kwargs):
++    async def raced(*args, **kwargs):
+         executor.recovery.fail("DU_TEST", ConnectionError("new account failure"))
+-        return original(attempt, **kwargs)
++        return await original(*args, **kwargs)
+ 
+-    monkeypatch.setattr(repo, "mark_submitting", raced)
++    monkeypatch.setattr(executor, "_submit_prepared", raced)
+     asyncio.run(executor.step("trade:A:entry"))
+     assert not broker.sent
+     assert repo.attempts("trade:A:entry")[0]["state"] == "NOT_SENT"
+@@ -151,9 +151,9 @@
+     admit(repo, revision)
+     original = executor._submit_prepared
+ 
+-    async def failure_before_send(*args):
++    async def failure_before_send(*args, **kwargs):
+         repo.update_job(repo.require("jobs", "trade:A:entry"), entry_failures=3)
+-        await original(*args)
++        await original(*args, **kwargs)
+ 
+     monkeypatch.setattr(executor, "_submit_prepared", failure_before_send)
+     asyncio.run(executor.step("trade:A:entry"))
+@@ -183,7 +183,8 @@
+     original = repo.mark_submitting
+ 
+     def raced(attempt, **kwargs):
+-        repo.update_job(repo.require("jobs", "trade:A:entry"), entry_failures=3)
++        repo.update_job(repo.require("jobs", "trade:A:entry", db=kwargs["db"]),
++                        entry_failures=3, db=kwargs["db"])
+         return original(attempt, **kwargs)
+ 
+     monkeypatch.setattr(repo, "mark_submitting", raced)
+--- before/tests/test_short_margin.py
++++ after/tests/test_short_margin.py
+@@ -144,10 +144,9 @@
+     with pytest.raises(Crash):
+         asyncio.run(ex.step("a:entry"))
+     assert not b.sent
+-    assert repo.attempts("a:entry")[0]["quantity"] == (15 if before_commit else 7)
++    # The reduced grant and SUBMITTING barrier now roll back together.
++    assert repo.attempts("a:entry")[0]["quantity"] == 15
+     repo, ex = restart(repo, b)
+-    if not before_commit:
+-        b.margin_change = D(100)
+     asyncio.run(run_job(ex, repo, clock, "a:entry"))
+     assert [p["quantity"] for p in b.sent] == [7]
+ 
+--- /dev/null
++++ after/tests/test_execution_round2.py
+@@ -0,0 +1,400 @@
++"""Atomic boundaries and continuous-stream policy; no external connections."""
++import asyncio
++import json
++import sqlite3
++import threading
++import time
++from contextlib import contextmanager
++from datetime import UTC, datetime, timedelta
++
++import pytest
++
++from doxagent.persistent_runtime_v2.trade_output import TradeOutputService
++from doxagent.trade_execution.intake import ExecutionIntake
++from doxagent.trade_execution.strategy import entry_book_ready, valid_quote_side
++from doxagent.trade_execution.worker import scheduler_health
++from tests.test_trade_execution import setup, admit
++from tests.test_trade_quote_recovery import socket_session, CONTRACT, publish, reader_for
++
++
++def ready(repo, revision, **updates):
++    intent = dict(intent_id="trade:local", ticker="MU", status="READY",
++                  released_at=repo.journal.clock().isoformat(),
++                  expires_at=(repo.journal.clock() + timedelta(hours=1)).isoformat(),
++                  trade=dict(decision="LONG"),
++                  execution_pin=dict(revision=revision, profile=repo.profile_payload(revision)))
++    intent.update(updates)
++    repo.journal.set("trade_intents", intent["intent_id"], intent)
++    return intent
++
++
++def test_local_delivery_one_commit_and_idempotent(setup, monkeypatch):
++    _, repo, rev, _, _ = setup
++    intent = ready(repo, rev)
++    intake = ExecutionIntake(repo.journal)
++    output = TradeOutputService(repo.journal)
++    original = repo.journal.transaction
++    writes = []
++    @contextmanager
++    def measured(**kwargs):
++        with original(**kwargs) as db:
++            yield db
++        if kwargs.get("write", True):
++            writes.append(kwargs.get("operation"))
++    monkeypatch.setattr(repo.journal, "transaction", measured)
++    assert asyncio.run(output.deliver(intake)) == 1
++    assert writes == ["delivery.local"]
++    assert asyncio.run(output.deliver(intake)) == 0
++    assert repo.journal.get("trade_intents", intent["intent_id"])["status"] == "EXECUTION_ACCEPTED"
++    assert repo.journal.get_task("delivery:" + intent["intent_id"])["status"] == "SUCCEEDED"
++
++
++@pytest.mark.parametrize("boundary", ["claim_delivery", "admit", "complete_delivery", "commit"])
++def test_local_delivery_failure_rolls_back_every_effect(setup, monkeypatch, boundary):
++    _, repo, rev, _, _ = setup
++    intent = ready(repo, rev)
++    intake = ExecutionIntake(repo.journal)
++    original = repo.journal.transaction
++    class Crash(BaseException):
++        pass
++    with monkeypatch.context() as patch:
++        if boundary == "commit":
++            @contextmanager
++            def failed(**kwargs):
++                with original(**kwargs) as db:
++                    yield db
++                    if kwargs.get("operation") == "delivery.local":
++                        raise Crash
++            patch.setattr(repo.journal, "transaction", failed)
++        else:
++            owner = intake.repository if boundary == "admit" else repo.journal
++            method = getattr(owner, boundary)
++            def fail(*args, **kwargs):
++                method(*args, **kwargs)
++                raise Crash
++            patch.setattr(owner, boundary, fail)
++        with pytest.raises(Crash):
++            asyncio.run(TradeOutputService(repo.journal).deliver(intake))
++    assert repo.journal.get("trade_intents", intent["intent_id"]) == intent
++    assert not repo.get("executions", intent["intent_id"])
++    assert not repo.journal.get("trade_receipts", intent["intent_id"])
++    assert not repo.journal.get_task("delivery:" + intent["intent_id"])
++    assert asyncio.run(TradeOutputService(repo.journal).deliver(intake)) == 1
++
++
++def test_existing_unknown_and_expired_lease_reconcile_atomically(setup):
++    clock, repo, rev, _, _ = setup
++    intent = ready(repo, rev)
++    task = repo.journal.claim_delivery("delivery:" + intent["intent_id"], intent["ticker"], intent["intent_id"])
++    unknown = repo.journal.prepare_delivery(task, intent["intent_id"])
++    repo.admit(unknown)
++    clock.advance(3601)  # Existing execution must be acknowledged even after semantic expiry.
++    assert asyncio.run(TradeOutputService(repo.journal).deliver(ExecutionIntake(repo.journal))) == 1
++    with repo.transaction(write=False) as db:
++        assert db.execute("SELECT COUNT(*) FROM te_executions").fetchone()[0] == 1
++
++
++def test_unexpired_delivery_lease_and_nwd_never_use_local_acceptance(setup):
++    _, repo, rev, _, _ = setup
++    intent = ready(repo, rev)
++    repo.journal.claim_delivery("delivery:" + intent["intent_id"], intent["ticker"], intent["intent_id"])
++    intake = ExecutionIntake(repo.journal)
++    assert asyncio.run(intake.deliver_local(repo.journal, intent)) is False
++    assert asyncio.run(intake.deliver_local(repo.journal, dict(intent, strategy_id="NWD"))) is None
++    assert not repo.get("executions", intent["intent_id"])
++
++
++def test_older_output_receipt_is_reconciled_without_new_execution(setup):
++    _, repo, rev, _, _ = setup
++    intent = ready(repo, rev, status="UNKNOWN", submitted=True)
++    repo.journal.set("trade_receipts", intent["intent_id"],
++                     dict(intent_id=intent["intent_id"], status="OUTPUT_RECORDED"))
++    assert asyncio.run(TradeOutputService(repo.journal).deliver(ExecutionIntake(repo.journal))) == 1
++    assert not repo.get("executions", intent["intent_id"])
++    assert repo.journal.get("trade_intents", intent["intent_id"])["status"] == "OUTPUT_RECORDED"
++
++
++@pytest.mark.parametrize("age", [6, 60, 3600])
++def test_quiet_continuous_book_is_valid_without_refresh(socket_session, age):
++    session, _, _, requests, cancellations, _ = socket_session
++    reader = reader_for(session)
++    session.subscribe_quote(CONTRACT, "resident")
++    app, req, _ = requests[-1]
++    publish(app, req)
++    value = session.quotes[(101, "SMART")]
++    value["bid_received_at"] -= age
++    value["ask_received_at"] -= age
++    value["subscribed_mono"] -= age
++    quote = reader.watch_quote(CONTRACT, "execution", side="BUY", strategy=session.profile.strategy, both=True)
++    assert quote["_diagnostic"] is None and entry_book_ready(quote, 5)
++    assert session.wait_quote(CONTRACT, "BUY", 5, True, 0)
++    assert reader.current_subscription(CONTRACT, quote, "BUY", session.profile.strategy, both=True)
++    assert len(requests) == 1 and not cancellations
++    assert not valid_quote_side(dict(quote, _continuous=False), "BUY", 5)
++
++
++@pytest.mark.parametrize("fault", ["disconnect", "pending", "delayed", "halted", "missing", "generation"])
++def test_continuous_final_binding_fails_closed(socket_session, fault):
++    session, _, _, requests, _, _ = socket_session
++    reader = reader_for(session)
++    session.subscribe_quote(CONTRACT, "resident")
++    app, req, _ = requests[-1]
++    publish(app, req)
++    quote = session.quote_snapshot(CONTRACT)
++    current = session.quotes[(101, "SMART")]
++    if fault == "disconnect": app.error(-1, 0, 1100, "down")
++    if fault == "pending": app.tickPrice(req, 2, 101, None)
++    if fault == "delayed": app.marketDataType(req, 3)
++    if fault == "halted": current["halted"] = 1
++    if fault == "missing": current.pop("ask")
++    if fault == "generation": session.subscribe_quote(CONTRACT, "resident", refresh=True)
++    assert not reader.current_subscription(CONTRACT, quote, "BUY", session.profile.strategy)
++
++
++def test_necessary_refresh_rechecks_after_callback_arrives(socket_session, monkeypatch):
++    session, _, _, requests, cancellations, _ = socket_session
++    reader = reader_for(session)
++    reader.watch_quote(CONTRACT, "resident", side="BUY", strategy=session.profile.strategy, both=True)
++    session.quotes[(101, "SMART")]["subscribed_mono"] -= 1
++    original = session.subscribe_quote
++    def callback_before_lock(contract, owner, **kwargs):
++        if kwargs.get("refresh"):
++            app, req, _ = requests[-1]
++            publish(app, req)
++            session.quotes[(101, "SMART")]["ask_received_at"] -= 60
++        return original(contract, owner, **kwargs)
++    monkeypatch.setattr(session, "subscribe_quote", callback_before_lock)
++    quote = reader.watch_quote(CONTRACT, "execution", side="BUY", strategy=session.profile.strategy, both=True)
++    assert quote["_diagnostic"] is None
++    assert len(requests) == 1 and not cancellations
++
++
++@pytest.mark.parametrize("fault", ["quiet", "disconnect", "pending", "halted", "generation"])
++def test_what_if_final_check_uses_continuous_binding(setup, socket_session, fault):
++    clock, repo, rev, executor, broker = setup
++    clock.value = datetime(2026, 9, 8, 21, tzinfo=UTC)
++    session, apps, _, requests, _, _ = socket_session
++    reader = reader_for(session)
++    reader.contract = broker.contract
++    executor.market_data = lambda *args: reader
++    session.connect()
++    app = apps[-1]
++    request = app.reqMktData
++    def initial(req, contract, *args):
++        request(req, contract, *args)
++        publish(app, req)
++    app.reqMktData = initial
++    preview = broker.what_if
++    def after_preview(contract, *args, **kwargs):
++        value = preview(contract, *args, **kwargs)
++        key = (contract["con_id"], contract["exchange"])
++        quote = session.quotes[key]
++        if fault == "quiet":
++            quote["ask_received_at"] -= 3600
++            quote["bid_received_at"] -= 3600
++        if fault == "disconnect": app.error(-1, 0, 1100, "down")
++        if fault == "pending": app.tickPrice(quote["request_id"], 2, 101, None)
++        if fault == "halted": quote["halted"] = 1
++        if fault == "generation": session.subscribe_quote(contract, "resident", refresh=True)
++        return value
++    broker.what_if = after_preview
++    admit(repo, rev)
++    try:
++        asyncio.run(executor.step("trade:A:entry"))
++        assert len(broker.sent) == int(fault == "quiet")
++        attempt = repo.attempts("trade:A:entry")[0]
++        assert attempt["state"] == ("WORKING" if fault == "quiet" else "NOT_SENT")
++        with repo.transaction(write=False) as db:
++            assert db.execute("SELECT COUNT(*) FROM te_events WHERE kind='margin_decision'").fetchone()[0] == 1
++        if fault == "quiet": assert len(requests) == 1
++    finally:
++        executor.close()
++
++
++def test_retry_resamples_same_stream_without_resubscribing(setup, socket_session):
++    clock, repo, rev, executor, broker = setup
++    clock.value = datetime(2026, 9, 8, 21, tzinfo=UTC)
++    session, apps, _, requests, cancellations, _ = socket_session
++    reader = reader_for(session)
++    reader.contract = broker.contract
++    executor.market_data = lambda *args: reader
++    session.connect()
++    app = apps[-1]
++    request = app.reqMktData
++    def initial(req, contract, *args):
++        request(req, contract, *args); publish(app, req)
++    app.reqMktData = initial
++    broker.mode = "unfilled"
++    admit(repo, rev)
++    try:
++        asyncio.run(executor.step("trade:A:entry"))
++        assert len(broker.sent) == 1
++        req = requests[0][1]
++        app.tickPrice(req, 2, 101, None); app.tickSize(req, 3, 100)
++        session.quotes[(9939, "SMART")]["ask_received_at"] -= 60
++        async def retry():
++            for _ in range(20):
++                clock.advance(1)
++                await executor.step("trade:A:entry")
++                if len(broker.sent) == 2: return
++        asyncio.run(retry())
++        assert len(broker.sent) == 2
++        assert broker.sent[1]["quote"]["ask"] == 101
++        assert len(requests) == 1 and not cancellations
++    finally:
++        executor.close()
++
++
++def test_exit_quality_obeys_continuous_policy_without_relaxing_spread():
++    from doxagent.exit_strategy.market import quote_quality
++    from doxagent.exit_strategy.schema import ExitPolicy
++    quote = dict(bid=100, ask=100.1, bid_size=1, ask_size=1, market_data_type=1,
++                 bid_received_mono=10, ask_received_mono=10, _continuous=True)
++    policy = ExitPolicy()
++    assert quote_quality(quote, 100, policy) == "OK"
++    assert quote_quality(dict(quote, _continuous=False), 100, policy) == "STALE"
++    assert quote_quality(dict(quote, ask=110), 100, policy) == "WIDE_SPREAD"
++
++
++def test_health_write_busy_does_not_advance_receipt_and_recovers(setup):
++    clock, repo, _, executor, _ = setup
++    scheduler_health(executor)
++    original = repo.journal.get("v2_workers", "executor")
++    clock.advance(40)
++    lock = sqlite3.connect(repo.journal.path)
++    lock.execute("BEGIN IMMEDIATE")
++    try:
++        started = time.monotonic()
++        scheduler_health(executor)
++        assert time.monotonic() - started < .25
++        assert repo.journal.get("v2_workers", "executor") == original
++    finally:
++        lock.rollback()
++        lock.close()
++    scheduler_health(executor)
++    assert repo.journal.get("v2_workers", "executor")["heartbeat_at"] == clock().isoformat()
++
++
++def test_connection_metadata_busy_keeps_downstream_maintenance(setup, monkeypatch):
++    from doxagent.trade_execution.worker import maintain_connections
++    _, repo, rev, executor, broker = setup
++    monkeypatch.setattr("doxagent.trade_execution.worker.active_profile_revisions", lambda _: [rev])
++    broker.profile = broker.profile.model_copy(update={"environment": "LIVE"})  # Test double only.
++    executor.warm_contract = dict(symbol="MU", exchange="SMART", con_id=9939)
++    executor.warm_tickers = {"MU"}
++    called = []
++    broker.market_rules = lambda contract: called.append(contract["con_id"])
++    lock = sqlite3.connect(repo.journal.path)
++    lock.execute("BEGIN IMMEDIATE")
++    try:
++        assert maintain_connections(executor)[rev] == "CONNECTED"
++        assert called == [9939]
++        assert repo.journal.get("execution_connections", rev) is None
++    finally:
++        lock.rollback(); lock.close()
++    maintain_connections(executor)
++    assert repo.journal.get("execution_connections", rev)["status"] == "CONNECTED"
++
++
++def test_non_busy_health_failure_is_propagated(setup, monkeypatch):
++    _, repo, _, executor, _ = setup
++    original = repo.journal.transaction
++    @contextmanager
++    def failed(**kwargs):
++        if kwargs.get("operation") == "executor.health":
++            raise sqlite3.OperationalError("disk I/O error")
++        with original(**kwargs) as db: yield db
++    monkeypatch.setattr(repo.journal, "transaction", failed)
++    with pytest.raises(sqlite3.OperationalError, match="disk I/O"):
++        scheduler_health(executor)
++
++
++def test_margin_decision_and_submit_barrier_have_one_transaction(setup, monkeypatch):
++    _, repo, rev, executor, broker = setup
++    admit(repo, rev)
++    original = repo.journal.transaction
++    statements = []
++    @contextmanager
++    def measured(**kwargs):
++        with original(**kwargs) as db:
++            sql = []
++            db.set_trace_callback(sql.append)
++            try:
++                yield db
++            finally:
++                db.set_trace_callback(None)
++        if kwargs.get("write", True): statements.append(sql)
++    monkeypatch.setattr(repo.journal, "transaction", measured)
++    asyncio.run(executor.step("trade:A:entry"))
++    assert len(broker.sent) == 1
++    decisions = [sql for sql in statements if any("'margin_decision'" in x for x in sql)]
++    assert len(decisions) == 1
++    assert any("state='SUBMITTING'" in x for x in decisions[0])
++
++
++def test_failure_after_submitting_update_rolls_back_decision_and_barrier(setup, monkeypatch):
++    _, repo, rev, executor, broker = setup
++    admit(repo, rev)
++    mark = repo.mark_submitting
++    class Crash(BaseException): pass
++    def fail(*args, **kwargs):
++        assert mark(*args, **kwargs)["state"] == "SUBMITTING"
++        raise Crash
++    monkeypatch.setattr(repo, "mark_submitting", fail)
++    with pytest.raises(Crash): asyncio.run(executor.step("trade:A:entry"))
++    assert not broker.sent
++    assert repo.attempts("trade:A:entry")[0]["state"] == "PREPARED"
++    with repo.transaction(write=False) as db:
++        assert not db.execute("SELECT 1 FROM te_events WHERE kind='margin_decision'").fetchone()
++
++
++def test_callback_trace_is_request_scoped_across_threads():
++    from types import SimpleNamespace
++    from doxagent.w3_timing import BoundaryTrace
++    from doxagent.control_io import read_io
++    from doxagent.trade_execution.ibkr_session import IbkrSession
++    from tests.test_trade_execution import profile
++    session = IbkrSession(profile(), event_sink=lambda *args: time.sleep(.005))
++    session._fuse = lambda: None
++    app = session._make_app()
++    session.app = app
++    state = SimpleNamespace(status="PreSubmitted", initMarginChange="10", maintMarginChange="10", warningText="")
++    threads = []
++    def place(order_id, contract, order):
++        assert order.whatIf
++        def callback():
++            session._emit("order", {})
++            app.openOrder(order_id, contract, order, state)
++        thread = threading.Thread(target=callback)
++        thread.start(); threads.append(thread)
++    app.placeOrder = place
++    trace = BoundaryTrace(segment="isolated-execution")
++    with trace.activate():
++        result = asyncio.run(read_io(session.what_if, CONTRACT, 901))
++    for thread in threads: thread.join()
++    assert result["status"] == "VALIDATED" and not session.requests and not session.preview_ids
++    totals = trace.snapshot()["totals"]
++    assert totals["execution.callback.persist"]["elapsed_ms"] >= 4
++    assert "execution.what_if.callback.enter" in totals
++    assert "execution.what_if.callback.set" in totals
++    assert "io.read" in totals
++
++
++def test_short_state_change_preserves_decision_without_reopening_job(tmp_path):
++    from tests.test_short_margin import setup as short_setup
++    from tests.test_trade_groups_capital import open_trade
++    _, repo, rev, executor, broker = short_setup(tmp_path)
++    open_trade(repo, rev, "MU", "short", direction="SHORT")
++    preview = broker.what_if
++    def finish_during_preview(*args, **kwargs):
++        result = preview(*args, **kwargs)
++        repo.finish(repo.require("jobs", "short:entry"), "POSITION_EXIT_REQUESTED")
++        return result
++    broker.what_if = finish_during_preview
++    asyncio.run(executor.step("short:entry"))
++    assert not broker.sent
++    assert repo.require("jobs", "short:entry")["state"] == "DONE"
++    assert repo.attempts("short:entry")[0]["state"] == "NOT_SENT"
++    with repo.transaction(write=False) as db:
++        rows = db.execute("SELECT payload FROM te_events WHERE kind='margin_decision'").fetchall()
++    assert len(rows) == 1 and json.loads(rows[0][0])["short_margin_applied"] is False

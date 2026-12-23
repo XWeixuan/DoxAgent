@@ -88,7 +88,17 @@ class IbkrSession:
         self.connection_failures = 0
 
     def _emit(self, kind: Any, value: Any) -> Any:
-        self.event_sink(kind, value)
+        # Only an explicitly activated, bounded trace observes durable callback work.
+        traces = {r.get("_trace") for key in tuple(self.preview_ids)
+                  if (r := self.requests.get(key)) and r.get("_trace") is not None}
+        if traces:
+            from contextlib import ExitStack
+            with ExitStack() as stack:
+                for trace in traces:
+                    stack.enter_context(trace.span("execution.callback.persist", kind=kind))
+                self.event_sink(kind, value)
+        else:
+            self.event_sink(kind, value)
 
     def connect(self) -> Any:
         with self.connect_lock:
@@ -313,7 +323,9 @@ class IbkrSession:
             return None
         with self.quote_lock:
             value = self.quotes.get((contract["con_id"], contract["exchange"]))
-            return dict(value) if value else None
+            if not value:
+                return None
+            return dict(value, _continuous=True) if getattr(self, "read_only", False) else dict(value)
 
     def quote(self, contract: dict[str, Any], side: str, *, strategy: Any = None) -> dict[str, Any]:
         strategy = strategy or self.profile.strategy
@@ -629,7 +641,10 @@ class IbkrSession:
         order.transmit = True
         if attempt["limit_price"] is not None:
             order.lmtPrice = float(attempt["limit_price"])
-        self.app.placeOrder(attempt["order_id"], self._contract_object(attempt["contract"]), order)
+        from doxagent.w3_timing import mark, span
+        with span("execution.submit.place_order", order_id=attempt["order_id"]):
+            mark("execution.submit.place_order.enter", order_id=attempt["order_id"])
+            self.app.placeOrder(attempt["order_id"], self._contract_object(attempt["contract"]), order)
         self.next_id = max(self.next_id, attempt["order_id"] + 1)
 
     def cancel(self, attempt: dict[str, Any]) -> Any:
@@ -670,10 +685,15 @@ class IbkrSession:
         from .order_session import apply_order_session
         apply_order_session(order, session, contract)
         request = {"event": threading.Event(), "rows": [], "error": None}
+        from doxagent.w3_timing import current_trace, mark, span
+        if (trace := current_trace()) is not None:
+            request["_trace"] = trace
         self.requests[order_id] = request
         self.preview_ids.add(order_id)
         try:
-            self.app.placeOrder(order_id, self._contract_object(contract), order)
+            with span("execution.what_if.place_order", order_id=order_id):
+                mark("execution.what_if.place_order.enter", order_id=order_id)
+                self.app.placeOrder(order_id, self._contract_object(contract), order)
             return {"status": "VALIDATED", "rows": self._wait(order_id)}
         finally:
             self.requests.pop(order_id, None)
@@ -870,7 +890,12 @@ class IbkrSession:
                 if session.app is not self:
                     return
                 if order.whatIf and orderId in session.requests:
-                    session.requests[orderId]["rows"].append(
+                    request = session.requests[orderId]
+                    trace = request.get("_trace")
+                    if trace is not None:
+                        with trace.span("execution.what_if.callback.enter", order_id=orderId):
+                            pass
+                    request["rows"].append(
                         {
                             "status": orderState.status,
                             "initial_margin_change": orderState.initMarginChange,
@@ -879,7 +904,10 @@ class IbkrSession:
                             "reject_reason": getattr(orderState, "rejectReason", ""),
                         }
                     )
-                    session.requests[orderId]["event"].set()
+                    request["event"].set()
+                    if trace is not None:
+                        with trace.span("execution.what_if.callback.set", order_id=orderId):
+                            pass
                     return
                 if order.account != session.profile.expected_account_id:
                     return

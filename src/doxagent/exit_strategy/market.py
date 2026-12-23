@@ -19,7 +19,8 @@ def quote_quality(quote, mono, policy: ExitPolicy):
             if quote.get(side + "_pending") or float(quote.get(side + "_size", 0)) <= 0:
                 return "INVALID_SIZE"
             age = mono - float(quote.get(side + "_received_mono", float("-inf")))
-            if not 0 <= age <= policy.quote_max_age_seconds:
+            if not isfinite(age) or age < 0 or (
+                    quote.get("_continuous") is not True and age > policy.quote_max_age_seconds):
                 return "STALE"
         spread = (a - b) / ((a + b) / 2)
         if (spread >= float(policy.max_spread_fraction) if policy.policy_id.startswith('tbufferatr_')

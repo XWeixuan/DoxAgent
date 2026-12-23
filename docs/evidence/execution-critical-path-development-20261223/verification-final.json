@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-23T16:33:45.725863+00:00",
+  "all_hashes_match": true,
+  "files": {
+    "src/doxagent/trade_execution/capital.py": true,
+    "src/doxagent/trade_execution/data_session.py": true,
+    "src/doxagent/trade_execution/executor.py": true,
+    "src/doxagent/trade_execution/ibkr_session.py": true,
+    "src/doxagent/trade_execution/independent_budget.py": true,
+    "src/doxagent/trade_execution/intake.py": true,
+    "src/doxagent/trade_execution/market_data.py": true,
+    "src/doxagent/trade_execution/repository.py": true,
+    "src/doxagent/trade_execution/strategy.py": true,
+    "src/doxagent/trade_execution/worker.py": true,
+    "src/doxagent/persistent_runtime_v2/journal.py": true,
+    "src/doxagent/persistent_runtime_v2/trade_output.py": true,
+    "src/doxagent/w3_timing.py": true,
+    "src/doxagent/exit_strategy/market.py": true,
+    "tests/test_trade_quote_recovery.py": true,
+    "tests/test_trade_entry_abandonment.py": true,
+    "tests/test_short_margin.py": true,
+    "tests/test_execution_round2.py": true
+  },
+  "roles": [
+    {
+      "name": "doxagent-v2-v2-executor-1",
+      "image": "sha256:b5d19b73e50f541f5a74990450bbb05b97f692dd0e0102e3ec06245617a2b24c",
+      "started_at": "2026-12-23T11:20:05.742692119Z",
+      "running": true
+    },
+    {
+      "name": "doxagent-v2-v2-delivery-1",
+      "image": "sha256:ded5d65ce5ec4fed139bc3f5ef555f3749ef1e6650531668057c14cee0028864",
+      "started_at": "2026-12-23T11:06:52.02172002Z",
+      "running": true
+    },
+    {
+      "name": "doxagent-v2-v2-scheduler-1",
+      "image": "sha256:d9cf1989467575d2a31b8435b9f3211b516333782d5b8555aca61eba895c2034",
+      "started_at": "2026-12-23T11:07:37.519062517Z",
+      "running": true
+    }
+  ],
+  "last_change": "continuous same-stream retry ownership; final 70-case Linux regression passed; hot mock-broker benchmark does not enter this branch"
+}

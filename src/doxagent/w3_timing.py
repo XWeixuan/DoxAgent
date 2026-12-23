@@ -156,6 +156,11 @@ def provider_wait(reason, until):
             **reason, observed_at=datetime.now(UTC).isoformat(), retry_at=until.isoformat())
 
 
+def current_trace():
+    """Share an explicitly activated trace with an existing callback request."""
+    return _current.get()
+
+
 def snapshot_current():
     trace = _current.get()
     return trace.snapshot() if trace else None

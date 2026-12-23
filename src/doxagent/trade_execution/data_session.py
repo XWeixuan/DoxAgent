@@ -171,7 +171,7 @@ class ReadOnlyDataSession(IbkrSession):
                     self.quotes[key]["subscribed_mono"] = time.monotonic()
             self.restore_pending = False
 
-    def subscribe_quote(self, contract, owner, *, refresh=False):
+    def subscribe_quote(self, contract, owner, *, refresh=False, refresh_if=None):
         with self.connect_lock:
             self.connect()
             with self.callback_lock:
@@ -188,7 +188,8 @@ class ReadOnlyDataSession(IbkrSession):
                 self.subscriptions[key] = dict(contract)
                 with self.quote_lock:
                     now = time.monotonic()
-                    if refresh and now >= self.quote_refresh_after.get(key, 0):
+                    if (refresh and now >= self.quote_refresh_after.get(key, 0)
+                            and (refresh_if is None or refresh_if(self.quotes.get(key) or {}))):
                         self._cancel_quote(key)
                         self.quote_refresh_after[key] = now + max(
                             1, self.profile.strategy.request_timeout_seconds
@@ -205,7 +206,7 @@ class ReadOnlyDataSession(IbkrSession):
             condition = self.waiters.setdefault(key, threading.Condition(self.quote_lock))
 
             def ready():
-                value = self.quotes.get(key) or {}
+                value = dict(self.quotes.get(key) or {}, _continuous=True)
                 return (not self.healthy or not value or value.get("error")
                         or all(valid_quote_side(value, s, age) for s in sides))
 

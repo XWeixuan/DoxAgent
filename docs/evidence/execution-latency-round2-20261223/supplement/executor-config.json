@@ -1,0 +1,1 @@
+{"image": "sha256:b5d19b73e50f541f5a74990450bbb05b97f692dd0e0102e3ec06245617a2b24c", "started": "2026-12-23T11:20:05.742692119Z", "resident_env": {}, "healthcheck": null, "restart_policy": {"Name": "unless-stopped", "MaximumRetryCount": 0}, "mounts": [{"source": "/var/lib/docker/volumes/doxagent-v2_v2-data/_data", "destination": "/data"}]}

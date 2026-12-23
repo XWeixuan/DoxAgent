@@ -1,0 +1,26 @@
+{
+  "ALM": {
+    "start": "2026-12-21T11:30:23.079260+00:00",
+    "end": "2026-12-21T11:30:26.104226+00:00",
+    "events": [
+      {
+        "at": "2026-12-21T11:30:26.104226+00:00",
+        "kind": "margin_decision",
+        "order_id": null,
+        "attempt_id": "trade:case_36c561d59db0460fb2a7f51007c53b37:entry:00000000"
+      }
+    ]
+  },
+  "ONDS": {
+    "start": "2026-12-17T22:13:02.943292+00:00",
+    "end": "2026-12-17T22:13:04.140714+00:00",
+    "events": [
+      {
+        "at": "2026-12-17T22:13:04.140714+00:00",
+        "kind": "margin_decision",
+        "order_id": null,
+        "attempt_id": "trade:case_b269da56f99a46c0878c4c15da5e36cd:entry:00000000"
+      }
+    ]
+  }
+}

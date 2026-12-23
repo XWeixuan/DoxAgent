@@ -89,13 +89,13 @@ def test_new_entry_does_not_inherit_account_history_at_step_or_send(setup, histo
 def test_account_cooldown_race_blocks_send_without_spending_entry_budget(setup, monkeypatch):
     clock, repo, revision, executor, broker = setup
     admit(repo, revision)
-    original = repo.mark_submitting
+    original = executor._submit_prepared
 
-    def raced(attempt, **kwargs):
+    async def raced(*args, **kwargs):
         executor.recovery.fail("DU_TEST", ConnectionError("new account failure"))
-        return original(attempt, **kwargs)
+        return await original(*args, **kwargs)
 
-    monkeypatch.setattr(repo, "mark_submitting", raced)
+    monkeypatch.setattr(executor, "_submit_prepared", raced)
     asyncio.run(executor.step("trade:A:entry"))
     assert not broker.sent
     assert repo.attempts("trade:A:entry")[0]["state"] == "NOT_SENT"
@@ -151,9 +151,9 @@ def test_prepared_order_is_voided_at_final_send_guard(setup, monkeypatch):
     admit(repo, revision)
     original = executor._submit_prepared
 
-    async def failure_before_send(*args):
+    async def failure_before_send(*args, **kwargs):
         repo.update_job(repo.require("jobs", "trade:A:entry"), entry_failures=3)
-        await original(*args)
+        await original(*args, **kwargs)
 
     monkeypatch.setattr(executor, "_submit_prepared", failure_before_send)
     asyncio.run(executor.step("trade:A:entry"))
@@ -183,7 +183,8 @@ def test_failure_between_preflight_and_atomic_send_is_blocked(setup, monkeypatch
     original = repo.mark_submitting
 
     def raced(attempt, **kwargs):
-        repo.update_job(repo.require("jobs", "trade:A:entry"), entry_failures=3)
+        repo.update_job(repo.require("jobs", "trade:A:entry", db=kwargs["db"]),
+                        entry_failures=3, db=kwargs["db"])
         return original(attempt, **kwargs)
 
     monkeypatch.setattr(repo, "mark_submitting", raced)

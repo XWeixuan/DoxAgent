@@ -20,6 +20,8 @@ def quote_diagnostic(value, side, max_age, *, both=False):
             ib_code=value.get("error_code"),
             detail=value["error"],
         )
+    if value.get("halted") in {1, 2}:
+        return dict(reason="QUOTE_HALTED", scope="contract")
     for direction in ("BUY", "SELL") if both else (side,):
         if valid_quote_side(value, direction, max_age):
             continue
@@ -28,7 +30,7 @@ def quote_diagnostic(value, side, max_age, *, both=False):
         reason = "QUOTE_MISSING"
         if value.get("market_data_type") not in {None, 1}:
             reason = "QUOTE_NOT_REALTIME"
-        elif stamp is not None and time.time() - stamp > max_age:
+        elif not value.get('_continuous') and stamp is not None and time.time() - stamp > max_age:
             reason = "QUOTE_STALE"
         return dict(reason=reason, scope="contract", side=direction)
     return None
@@ -161,7 +163,7 @@ class ReadOnlyQuotes:
         if not self.session.healthy:
             value["_diagnostic"] = self.session.diagnostic()
         diagnostic = quote_diagnostic(value, side, strategy.quote_max_age_seconds, both=both)
-        # A quiet book may need a new initial snapshot. Refresh only this contract,
+        # Missing or failed streams may need a new initial snapshot. Refresh only this contract,
         # after a bounded wait, shared by every owner; never cool down the source.
         now = time.monotonic()
         refresh = (
@@ -177,7 +179,15 @@ class ReadOnlyQuotes:
             )
             refresh = now - value.get("error_mono", now) >= wait
         if refresh and (deadline is None or now < deadline):
-            self._call(lambda: self.session.subscribe_quote(actual, owner, refresh=True))
+            observed = value.get('generation')
+            def still_invalid(current):
+                if current.get('generation') != observed:
+                    return False
+                # Callback and quote locks are held by subscribe_quote here.
+                current = dict(current, _continuous=True)
+                return quote_diagnostic(current, side, strategy.quote_max_age_seconds, both=both) is not None
+            self._call(lambda: self.session.subscribe_quote(actual, owner, refresh=True,
+                                                          refresh_if=still_invalid))
             value = self.session.quote_snapshot(actual) or {}
             diagnostic = quote_diagnostic(value, side, strategy.quote_max_age_seconds, both=both)
         if diagnostic:
@@ -231,6 +241,14 @@ class ReadOnlyQuotes:
 
     def quote_snapshot(self, contract):
         return self.session.quote_snapshot(contract)
+
+    def current_subscription(self, contract, quote, side, strategy, *, both=False):
+        """A persisted quote marker alone never proves a live subscription."""
+        current = self.session.quote_snapshot(contract)
+        return bool(current and not quote_diagnostic(
+                        current, side, strategy.quote_max_age_seconds, both=both)
+                    and current.get('generation') == quote.get('generation')
+                    and current.get('request_id') == quote.get('request_id'))
 
     def atr_seed(self, contract, *args):
         return self._call(self.session.atr_seed, self._contract(contract), *args)

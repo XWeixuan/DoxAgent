@@ -459,6 +459,12 @@ class TradeOutputService:
                 continue
             identity = intent["intent_id"]
             task_id = f"delivery:{identity}"
+            local = getattr(adapter, 'deliver_local', None)
+            if local is not None:
+                accepted = await local(self.journal, intent)
+                if accepted is not None:
+                    count += bool(accepted)
+                    continue
             task = self.journal.claim_delivery(task_id, intent["ticker"], identity)
             if task is None:
                 continue

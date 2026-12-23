@@ -12,6 +12,62 @@ class ExecutionIntake:
         self.repository = ExecutionRepository(journal)
         self.local = LocalTradeSink(journal)
 
+    async def deliver_local(self, journal, scanned):
+        """Same-file SQL acceptance has no external UNKNOWN boundary."""
+        from pathlib import Path
+        import json
+        from doxagent.control_io import settled, short_write
+        import asyncio
+        from .configuration import banned_in
+        if (Path(journal.path).resolve() != Path(self.repository.journal.path).resolve()
+                or not scanned.get('execution_pin') or type(self) is not ExecutionIntake
+                or {'submit', 'readiness', 'reconcile'} & self.__dict__.keys()
+                or scanned.get('strategy_id') == 'NWD'
+                or str(scanned.get('case_id', '')).startswith('nwd:')):
+            return None
+        try:
+            prepared = self.repository.prepare_admission(scanned)
+        except ValueError:
+            return None  # Preserve generic durable rejection/retry reporting.
+        def accept():
+            with short_write(), journal.transaction(operation='delivery.local', expand=False) as db:
+                row = db.execute("SELECT payload FROM runtime_values WHERE namespace='trade_intents' AND key=?", (scanned['intent_id'],)).fetchone()
+                if not row:
+                    return False
+                intent = json.loads(row[0])
+                if intent['status'] not in {'READY', 'UNKNOWN'}:
+                    return False
+                if intent != scanned:
+                    return None
+                accepted = db.execute(
+                    "SELECT e.id,r.payload FROM (SELECT ? AS id) v "
+                    "LEFT JOIN te_executions e ON e.id=v.id "
+                    "LEFT JOIN runtime_values r ON r.namespace='trade_receipts' AND r.key=v.id",
+                    (intent['intent_id'],),
+                ).fetchone()
+                existing = accepted[0]
+                if not existing and accepted[1] and json.loads(accepted[1]).get('status') != 'NOT_FOUND':
+                    return None  # Honor older output/external receipts through the existing reconcile protocol.
+                if not existing and (intent['expires_at'] <= journal.clock().isoformat()
+                        or banned_in(db, intent['ticker'], journal.clock(), trade_day=intent.get('market_trade_date'))):
+                    return None  # The generic terminal path retains its established status.
+                task = journal.claim_delivery('delivery:'+intent['intent_id'], intent['ticker'], intent['intent_id'], db=db)
+                if task is None:
+                    return False
+                # No external observer can see an UNKNOWN interval inside this atomic unit.
+                intent = dict(intent, submitted=True, status='UNKNOWN')
+                receipt = self.repository.admit(intent, db=db, prepared=prepared, banned={})
+                journal.complete_delivery(task, intent, receipt, db=db)
+            return True
+        try:
+            accepted = await settled(asyncio.to_thread(accept))
+        except ValueError:
+            return None
+        if accepted:
+            from doxagent.execution_wake import notify
+            notify(journal, 'executor')
+        return accepted
+
     async def readiness(self) -> Any:
         return {"ready": True, "mode": "durable_execution_intake"}
 
