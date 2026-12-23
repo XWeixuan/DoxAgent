@@ -111,9 +111,11 @@ def refresh_books(db, account, con_id, clock):
         correction = bool(old and not set(old.get("fill_ids", [])).issubset(ids))
         if old and old.get("valid_observations"):
             observed = datetime.fromisoformat(old["updated_at"])
+            entry_ids = {r[0] for r in rows if r[2] == 'ENTRY'}
             correction = correction or any(
                 datetime.fromisoformat(fills[ident]["time"]) < observed
                 for ident in set(ids) - set(old.get("fill_ids", []))
+                if ident not in entry_ids
             )
         adjustments = any(r[2] == "ADJUSTMENT" for r in rows)
         book = dict(
@@ -204,6 +206,9 @@ class ExitRepository:
             )
 
     def import_policy(self, policy: ExitPolicy):
+        if policy.policy_id.startswith('tbufferatr_'):
+            from .schema import DynamicExitPolicy
+            policy = DynamicExitPolicy.model_validate(policy.model_dump())
         payload = policy.model_dump(mode="json")
         revision = "xp_" + digest(payload)[:24]
         with self.journal.transaction(timeout=0.2) as db:
@@ -247,7 +252,10 @@ class ExitRepository:
             ).fetchone()
         if not row:
             raise ValueError("unknown exit policy")
-        return ExitPolicy.model_validate_json(row[0])
+        from .schema import DynamicExitPolicy
+        payload = json.loads(row[0])
+        model = DynamicExitPolicy if payload.get('policy_id', '').startswith('tbufferatr_') else ExitPolicy
+        return model.model_validate(payload)
 
     def positions(self, *, include_closed=False):
         with self.journal.transaction(write=False, timeout=0.2) as db:
