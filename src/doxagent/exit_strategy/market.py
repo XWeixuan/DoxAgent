@@ -19,7 +19,9 @@ def quote_quality(quote, mono, policy: ExitPolicy):
             age = mono - float(quote.get(side + "_received_mono", float("-inf")))
             if not 0 <= age <= policy.quote_max_age_seconds:
                 return "STALE"
-        if (a - b) / ((a + b) / 2) > float(policy.max_spread_fraction):
+        spread = (a - b) / ((a + b) / 2)
+        if (spread >= float(policy.max_spread_fraction) if policy.policy_id.startswith('tbufferatr_')
+                else spread > float(policy.max_spread_fraction)):
             return "WIDE_SPREAD"
     except (KeyError, TypeError, ValueError, OverflowError):
         return "QUOTE_GAP"
