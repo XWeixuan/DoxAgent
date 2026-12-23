@@ -9,6 +9,8 @@ from .schema import ExitPolicy
 def quote_quality(quote, mono, policy: ExitPolicy):
     if not quote or quote.get("error") or quote.get("market_data_type") != 1:
         return "QUOTE_GAP"
+    if quote.get('halted') in {1, 2}:
+        return 'EXCHANGE_HALTED'
     try:
         b, a = float(quote["bid"]), float(quote["ask"])
         if not isfinite(b + a) or not 0 < b <= a:
@@ -19,7 +21,9 @@ def quote_quality(quote, mono, policy: ExitPolicy):
             age = mono - float(quote.get(side + "_received_mono", float("-inf")))
             if not 0 <= age <= policy.quote_max_age_seconds:
                 return "STALE"
-        if (a - b) / ((a + b) / 2) > float(policy.max_spread_fraction):
+        spread = (a - b) / ((a + b) / 2)
+        if (spread >= float(policy.max_spread_fraction) if policy.policy_id.startswith('tbufferatr_')
+                else spread > float(policy.max_spread_fraction)):
             return "WIDE_SPREAD"
     except (KeyError, TypeError, ValueError, OverflowError):
         return "QUOTE_GAP"

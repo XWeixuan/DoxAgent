@@ -20,6 +20,7 @@ class TradingConfig(BaseModel):
     cash_positive_index_etf: str | None = None
     cash_inverse_index_etf: str | None = None
     trailing_profit_enabled: bool = False
+    exit_strategy: Literal['NONE', 'LEGACY_TRAILING', 'TBUFFERATR_V1', 'TBUFFERATR_V2'] | None = None
     banned_semantic_dates: tuple[date, ...] = ()
 
     @field_validator(
