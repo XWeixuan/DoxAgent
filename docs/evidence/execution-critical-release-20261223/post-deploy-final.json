@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-23T18:14:39.047799+00:00",
+  "heartbeat_ages_seconds": {
+    "executor": 5.595098,
+    "delivery": 9.583868
+  },
+  "overdue_exits": 0,
+  "old_entries": 0,
+  "open_lots": 4,
+  "active_attempts": 0,
+  "exit_monitor_health": [
+    "OK"
+  ],
+  "startup_error_counts": {
+    "scheduler": 0,
+    "delivery": 0,
+    "executor": 0
+  }
+}

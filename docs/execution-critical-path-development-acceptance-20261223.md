@@ -1,6 +1,6 @@
 # 交易执行关键路径二轮开发与验收
 
-2026-12-23。**开发完成，正确性回归通过；性能验收部分通过，未发布。** 本轮没有发出真实订单或 LIVE WhatIf。生产自然单的整体毫秒级目标尚不能宣布达成。
+2026-12-23。**开发及生产发布完成，正确性回归通过；性能验收部分通过。** 生产版本与健康验收见[发布回执](execution-critical-path-production-release-20261223.md)。 本轮没有发出真实订单或 LIVE WhatIf。生产自然单的整体毫秒级目标尚不能宣布达成。
 
 已按照[修订方案](executor-critical-path-round2-repair-plan-20261223.md)实现，并以用户最后指令替代原五秒规则：
 
@@ -10,7 +10,7 @@
 - **WhatIf 事务收敛。** 正常批准、SHORT 降额、拒绝及状态竞争的既有决策与后续状态同事务落定；发单在 SUBMITTING 提交成功后发生，PREPARED 安全屏障保留。WhatIf 次数、价格/数量参数、保证金阈值和降额计算保持；不在预检后重定价。沿用原线程池与原始回报同步耐久路径，补齐现有显式 trace 的派工、请求、回调、提交边界。
 - **账本与维护。** 账本投影所需关联字段，不增加资金缓存。非关键连接/健康元数据使用 50ms 写等待，busy 时保留旧回执并继续维护，其他错误上抛；原十秒心跳节奏、API 三十秒健康阈值及 AccountRecovery 驱动方式保留。
 
-源码主要落在 [executor](../src/doxagent/trade_execution/executor.py)、[repository](../src/doxagent/trade_execution/repository.py)、[intake](../src/doxagent/trade_execution/intake.py)、[market_data](../src/doxagent/trade_execution/market_data.py)、data_session、strategy、capital、worker、ibkr_session、journal、trade_output、exit_strategy/market 和 w3_timing。本轮代码差异与源码/测试文件哈希见[范围差异](evidence/execution-critical-path-development-20261223/implementation-scoped.diff)、[清单](evidence/execution-critical-path-development-20261223/source-manifest.json)；保留工作树原有退出策略等变更，未提交或推送。
+源码主要落在 [executor](../src/doxagent/trade_execution/executor.py)、[repository](../src/doxagent/trade_execution/repository.py)、[intake](../src/doxagent/trade_execution/intake.py)、[market_data](../src/doxagent/trade_execution/market_data.py)、data_session、strategy、capital、worker、ibkr_session、journal、trade_output、exit_strategy/market 和 w3_timing。本轮代码差异与源码/测试文件哈希见[范围差异](evidence/execution-critical-path-development-20261223/implementation-scoped.diff)、[清单](evidence/execution-critical-path-development-20261223/source-manifest.json)；已将生产所需依赖及本轮变更提交并同步 origin/main；保留工作树其余未提交变更。
 
 Linux 断网整套回归 **372 项通过**；随后旧回执兼容相关 **39 项通过**，最终连续流重试相关 **70 项通过**；正式订单参数及 writer fuse 另 **1 项通过**，均无网络发单。最终新增文件含 32 个用例，覆盖原子回滚、租约/UNKNOWN、旧回执、旧报价复用、Q2、WhatIf 后断线/异常、SHORT 状态竞争、健康 busy/恢复及回调跨线程 trace。Windows 首次全套受 C 盘满影响，迁移 D 盘后通过，Unix 用例由 Linux 补齐；Linux 仅有既有 pytest-asyncio 配置提醒。见[整套结果](evidence/execution-critical-path-development-20261223/linux-regression.txt)、[最终专项](evidence/execution-critical-path-development-20261223/linux-stream-final.txt)。
 
@@ -37,4 +37,4 @@ Linux 断网整套回归 **372 项通过**；随后旧回执兼容相关 **39 �
 
 真实行情在 **15:47–15:49 UTC** 临时验证 ALM、BIOA、TQQQ，24 次/标的、共 72 次观察均有效。ALM/BIOA 分别有 4/18 次单侧超过五秒未更新，最大约 **20.0/50.7秒**，健康流仍可复用；全程仅最初 **3 个订阅、0 次重订阅**，结束即断开。此次是常规交易时段的候选机制验证，不能替代所有盘前盘后准确性证明；此前真实双路对照见[原测试](ibkr-resident-quote-validation-20261223.md)。见[本次结果](evidence/execution-critical-path-development-20261223/live-readonly.json)。
 
-**验收边界：** 规范热态的 P95≤100ms、交付 P95≤20ms、预检尾段 P95≤20ms、交付连续持锁 P95≤10ms 已满足；P1 中位下界 **53.9ms** 仍高于方案 **50ms** 预算。配额压力原始尾部、完整 W3/EXIT/回报混合业务吞吐，以及生产自然单 P1/P0 尚未闭合。WhatIf 的真实外部耗时继续计入 P1/P0；ALM/ONDS 历史混合段仍不能唯一归因于线程池、回调或 IBKR。不能把本地优化数值相加，推算生产的 1.5 秒已经消失。生产镜像未由本轮发布或重启，后续自然单需在实际发布版本上用现有短窗 trace 验收。
+**验收边界：** 规范热态的 P95≤100ms、交付 P95≤20ms、预检尾段 P95≤20ms、交付连续持锁 P95≤10ms 已满足；P1 中位下界 **53.9ms** 仍高于方案 **50ms** 预算。配额压力原始尾部、完整 W3/EXIT/回报混合业务吞吐，以及生产自然单 P1/P0 尚未闭合。WhatIf 的真实外部耗时继续计入 P1/P0；ALM/ONDS 历史混合段仍不能唯一归因于线程池、回调或 IBKR。不能把本地优化数值相加，推算生产的 1.5 秒已经消失。本轮已发布 scheduler/delivery/executor；上线观察窗口尚无新自然交易样本，P1/P0 仍需在实际发布版本上用现有短窗 trace 验收。

@@ -4159,3 +4159,5 @@ Investing three-active production acceptance: scope9→10 at19:54:11 UTC, three 
 2026-12-23 发布前依赖收敛：将当前生产Executor已部署的退出策略选择/保护代码同步到main基线，为交易关键路径优化保持现有生产行为；本提交不引入新的生产策略或配置变更。
 
 2026-12-23 交易执行关键路径二轮：健康连续实时流取消固定五秒失效与重订阅；同库交付一次原子提交；准备依赖并行与合约复用；保证金决策/SHORT降额与提交屏障合并；账本投影及非关键元数据短写等待。保留原风控和恢复机制。Linux回归372项及最终专项70项通过；模拟P50<=50ms及生产自然单验收仍待闭合。开发/验收报告：docs/execution-critical-path-development-acceptance-20261223.md。
+
+2026-12-23 交易关键路径生产发布：代码72ab805a3，经现有Owner切换scheduler/delivery/executor；候选镜像384项、合约配置11项通过，117项生产源码哈希一致，心跳和LIVE连接正常，4个持仓及退出监测保持正常，回滚镜像保留。观察窗无新自然交易，P1/P0实盘延时尚待验收。回执：docs/execution-critical-path-production-release-20261223.md。

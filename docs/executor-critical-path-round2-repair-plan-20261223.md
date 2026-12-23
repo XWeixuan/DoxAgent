@@ -1,6 +1,6 @@
 # 交易执行关键路径二轮排查与修复方案
 
-2026-12-23；**已按最新指令完成本地开发，未发布；开发与验收见 [本轮报告](execution-critical-path-development-acceptance-20261223.md)**。时间统一 UTC，耗时为 ms。执行对象为普通/Fast Lane 的既有交易执行链路，不扩展 NWD 交易能力。
+2026-12-23；**已按最新指令完成开发与生产发布；开发与性能验收见 [本轮报告](execution-critical-path-development-acceptance-20261223.md)，版本及健康见[发布回执](execution-critical-path-production-release-20261223.md)**。时间统一 UTC，耗时为 ms。执行对象为普通/Fast Lane 的既有交易执行链路，不扩展 NWD 交易能力。
 
 本文件已补入同日定向排查：常驻行情复用、WhatIf 证据复核、合并交付的占锁成本及心跳消费者依赖。补充不改变其余合理修复项；新增 Q2，收紧 D1/S1 的实施与验收条件。
 
