@@ -48,6 +48,8 @@ def order_type(attempts: list[dict[str, Any]], session: str, leg: str = "ENTRY")
 def valid_quote_side(quote, side, max_age, *, now=None):
     """A streaming cache read must not turn missing/stale L1 into a valid side."""
     field = "ask" if side == "BUY" else "bid"
+    if quote.get('halted') in {1, 2}:
+        return False
     try:
         age = (time.time() if now is None else now) - float(quote[field + "_received_at"])
         return bool(

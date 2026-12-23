@@ -825,6 +825,13 @@ class IbkrSession:
                     if key:
                         session.quotes[key]["market_data_type"] = marketDataType
 
+            def tickGeneric(self, reqId, tickType, value):
+                if tickType == 49 and value in {-1, 0, 1, 2}:
+                    with session.quote_lock:
+                        key = session.quote_ids.get(reqId)
+                        if key:
+                            session.quotes[key]['halted'] = value
+
             def tickPrice(self, reqId: Any, tickType: Any, price: Any, attrib: Any) -> Any:
                 with session.quote_lock:
                     key = session.quote_ids.get(reqId)
