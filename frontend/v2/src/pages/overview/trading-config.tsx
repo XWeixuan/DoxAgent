@@ -203,7 +203,23 @@ function TradingDialog({
               )}
             </>
           )}
-          {toggle("trailing_profit_enabled", "滑动止盈")}
+          <label>
+            <span>退出策略</span>
+            <select
+              aria-label="退出策略"
+              value={draft.exit_strategy ?? (draft.trailing_profit_enabled ? "LEGACY_TRAILING" : "NONE")}
+              onChange={(e) => {
+                const selected = e.target.value as NonNullable<TradingSettings["exit_strategy"]>;
+                setDraft((old) => old ? { ...old, exit_strategy: selected,
+                  trailing_profit_enabled: selected !== "NONE" } : old);
+              }}
+            >
+              <option value="NONE">不启用动态退出（保留固定退出）</option>
+              <option value="TBUFFERATR_V2">TbufferATR V2 · 动态止盈止损</option>
+              <option value="TBUFFERATR_V1">TbufferATR V1 · 连续有效盘口确认</option>
+              <option value="LEGACY_TRAILING">原滑动止盈</option>
+            </select>
+          </label>
           <div>
             <div className="trading-dialog-heading">
               <span>特殊日期禁止交易</span>
