@@ -4,14 +4,14 @@ import asyncio
 import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 from doxagent.codex_worker.schema import W3PrepareRequest, W3TimeAwarenessContext, WorkerRunRequest
 from doxagent.persistent_runtime_v2.transport import RuntimeResponsesRequest
 from doxagent.persistent_runtime_v2.w3_contracts import W3DirectionDecision
 
-from .schema import W4NResult
+from .schema import Publication, W4NResult
 
 
 class Models:
@@ -53,8 +53,6 @@ class Models:
 
         def send():
             from datetime import UTC
-
-            from .schema import Publication
 
             if case.get("publication"):
                 reason = Publication.model_validate(case["publication"]).admission(
@@ -190,8 +188,9 @@ class Models:
                 w3_time_awareness=W3TimeAwarenessContext(
                     case_id=case["case_id"], started_at_utc=case["created_at"]
                 ),
-                dispatch_not_after=datetime.fromisoformat(case["publication"]["lower"])
-                + timedelta(seconds=case.get("freshness_seconds", 60)),
+                dispatch_not_after=Publication.model_validate(case["publication"]).deadline(
+                    case.get("freshness_seconds", 60)
+                ),
             )
         )
         job = await self.worker.run(req)

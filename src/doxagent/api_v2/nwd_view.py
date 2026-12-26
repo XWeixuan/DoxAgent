@@ -117,9 +117,13 @@ class NwdView:
             w3_decision=trade.get("decision") if trade else None,
         )
         message = self.result(raw.get("message"))
+        publication = raw.get("publication")
+        if publication:
+            # The observation bound is internal to dispatch, outside the V2 wire contract.
+            publication.pop("first_seen_at", None)
         value = dict(
             summary=summary,
-            publication=raw.get("publication"),
+            publication=publication,
             candidates=[
                 {name: c.get(name) for name in ("ticker", "name")}
                 for c in (self.result(raw.get("candidates")) or [])

@@ -9,7 +9,7 @@ import pytest
 from doxagent.message_bus_v2.schema import RawMessageInput, utc_now
 from doxagent.nwd.bus import reconcile
 from doxagent.nwd.entities import Securities
-from doxagent.nwd.freshness import publication
+from doxagent.nwd.freshness import BROADTAPE, early_expired, publication
 from doxagent.nwd.models import Models
 from doxagent.nwd.repository import NwdRepository
 from doxagent.nwd.rules import screen
@@ -58,7 +58,8 @@ async def test_mode_is_frozen_and_change_fences_pending_cases(tmp_path):
 
 
 @pytest.mark.parametrize("test_mode,seconds", [(False, 60), (True, 90)])
-async def test_w3_worker_deadline_uses_case_mode(tmp_path, test_mode, seconds):
+@pytest.mark.parametrize("minute", [False, True])
+async def test_w3_worker_deadline_uses_case_mode(tmp_path, test_mode, seconds, minute):
     captured = []
 
     class Worker:
@@ -80,6 +81,13 @@ async def test_w3_worker_deadline_uses_case_mode(tmp_path, test_mode, seconds):
     r.configure({"test_mode": test_mode}, 1)
     c = accept(r)
     c["target_ticker"] = "MU"
+    anchor = datetime.fromisoformat(c["publication"]["lower"])
+    if minute:
+        m = broadtape()
+        anchor = m.published_at
+        c["publication"] = publication(
+            m, BROADTAPE, first_seen_at=anchor + timedelta(seconds=36)
+        ).model_dump(mode="json")
     m = Models(Worker(), None, None, "prompts/persistent_runtime_v2")
 
     async def warm(tier):
@@ -90,9 +98,7 @@ async def test_w3_worker_deadline_uses_case_mode(tmp_path, test_mode, seconds):
 
     m.warm = warm
     await m.w3(c, allowed)
-    assert captured[0].dispatch_not_after == datetime.fromisoformat(
-        c["publication"]["lower"]
-    ) + timedelta(seconds=seconds)
+    assert captured[0].dispatch_not_after == anchor + timedelta(seconds=seconds)
     m.close()
 
 
@@ -141,7 +147,10 @@ def accept(r, key="stream-1", age=0):
     [
         (59, "second", None),
         (60, "minute", None),
-        (61, "minute", "TIME_UNCERTAIN"),
+        (61, "minute", "EXPIRED"),
+        (119, "minute", "EXPIRED"),
+        (120, "minute", "EXPIRED"),
+        (61, "second", "EXPIRED"),
         (121, "minute", "EXPIRED"),
         (-5, "second", "FUTURE_PUBLICATION"),
     ],
@@ -158,8 +167,81 @@ def test_clock_preserves_precision(age, precision, expected):
     assert p.admission(now) == expected
 
 
-def test_provider_clock_and_unknown_are_not_original_publication():
-    assert publication(message(), "ibkr_broadtape_press") is None
+def broadtape():
+    return message().model_copy(
+        update={
+            "published_at": utc_now().replace(second=0, microsecond=0),
+            "metadata": {"provider": "ibkr", "transport": "tick_292"},
+        }
+    )
+
+
+@pytest.mark.parametrize("seconds", [60, 90])
+def test_provider_minute_is_bounded_by_article_and_capture(seconds):
+    from doxagent.message_bus_v2.admission import AdmissionContext
+
+    m = broadtape()
+    seen = m.published_at + timedelta(seconds=24)
+    m.admission_context = AdmissionContext(observed_at=seen)
+    p = publication(m, BROADTAPE, first_seen_at=(seen + timedelta(seconds=4)).isoformat())
+    assert p.evidence == "provider_clock" and p.precision == "minute"
+    assert p.lower == m.published_at and p.first_seen_at == seen
+    end = m.published_at + timedelta(seconds=seconds)
+    assert p.admission(end, seconds) is None
+    assert not early_expired(m, BROADTAPE, end, seconds)
+    late = end + timedelta(microseconds=1)
+    assert p.admission(late, seconds) == "EXPIRED"
+    assert early_expired(m, BROADTAPE, late, seconds)
+    old = seen - timedelta(minutes=5)
+    assert publication(m, BROADTAPE, first_seen_at=old).admission(seen, seconds) == "EXPIRED"
+
+
+def test_earliest_clock_wins_and_repost_does_not_reset_freshness():
+    m = broadtape()
+    t = m.published_at
+    for offset, expected in [
+        (-150, "publisher_page"),
+        (35, "publisher_page"),
+        (120, "provider_clock"),
+    ]:
+        m.metadata["media_enrichment"] = {
+            "publisher_published_at": (t + timedelta(seconds=offset)).isoformat(),
+            "publisher_time_precision": "second",
+        }
+        p = publication(m, BROADTAPE)
+        assert p.evidence == expected
+        assert p.admission(t + timedelta(seconds=40)) == ("EXPIRED" if offset < 0 else None)
+        assert p.admission(t + timedelta(seconds=120)) == "EXPIRED"
+    # A coarse page clock must not relax an earlier exact timestamp.
+    m.metadata["media_enrichment"] = {"publisher_published_at": t.isoformat()}
+    m.published_at = t + timedelta(seconds=7)
+    assert publication(m, BROADTAPE).deadline(60) == t + timedelta(seconds=60)
+
+
+def test_broadtape_assembly_does_not_restart_clock():
+    m = broadtape()
+    start = m.published_at
+    callback = start + timedelta(seconds=12)
+    assembled = start + timedelta(seconds=85)
+    m.metadata["acquisition_received_at"] = callback.isoformat()
+    assert early_expired(m, BROADTAPE, assembled, 60)
+    assert not early_expired(m, BROADTAPE, assembled, 90)
+    m.metadata["wire_material"] = {
+        "members": [{"observed_at": assembled.isoformat()}, {"observed_at": start.isoformat()}]
+    }
+    p = publication(m, BROADTAPE, first_seen_at=assembled)
+    assert p.first_seen_at == start
+    assert p.admission(assembled, 60) == "EXPIRED"
+    assert p.admission(assembled, 90) is None
+
+
+def test_unknown_first_seen_is_not_a_provider_or_publisher_clock():
+    missing = broadtape().model_copy(update={"publication_time_basis": "UNKNOWN_FIRST_SEEN"})
+    assert publication(missing, BROADTAPE, first_seen_at=utc_now()) is None
+    assert publication(broadtape(), "synoptic_prnewswire").evidence == "provider_clock"
+    synoptic = message().model_copy(update={"metadata": {"provider": "synoptic"}})
+    assert publication(synoptic, "synoptic_prnewswire").evidence == "publisher_feed"
+    assert publication(synoptic, BROADTAPE).evidence == "publisher_feed"
     assert (
         publication(
             message().model_copy(update={"publication_time_basis": "UNKNOWN_FIRST_SEEN"}),

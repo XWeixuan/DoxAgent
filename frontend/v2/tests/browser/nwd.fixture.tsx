@@ -61,8 +61,15 @@ const item: NwdCase = {
 };
 const dropped: NwdCase = {
   ...item,
+  publication: {
+    lower: "2026-12-22T10:00:00Z",
+    upper: "2026-12-22T10:01:00Z",
+    precision: "minute",
+    evidence: "provider_clock",
+  },
   summary: {
     ...summary,
+    source_id: "ibkr_broadtape_press",
     case_id: "nwd:drop",
     title: "Micron announces conference appearance",
     status: "DROPPED",

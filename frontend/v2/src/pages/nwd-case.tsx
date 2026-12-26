@@ -75,7 +75,11 @@ export default function NwdCaseDetails({
                 <dd>{formatInstant(d.summary.created_at)}</dd>
               </div>
               <div>
-                <dt>公开时间</dt>
+                <dt>
+                  {d.publication?.evidence === "provider_clock"
+                    ? "供应商时间"
+                    : "公开时间"}
+                </dt>
                 <dd>
                   {d.publication
                     ? `${formatInstant(d.publication.lower)} · ${d.publication.precision === "minute" ? "分钟" : "秒"}精度`

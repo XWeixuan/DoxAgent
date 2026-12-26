@@ -1,5 +1,20 @@
 import { expect, test } from "@playwright/test";
 
+test("NWD distinguishes provider and publisher clocks", async ({ page }) => {
+  await page.goto("/tests/browser/nwd.html");
+  const drawer = page.getByRole("dialog", { name: "NWD 研判明细" });
+  await page
+    .getByRole("button", { name: "Micron announces conference appearance" })
+    .click();
+  await expect(drawer).toContainText("供应商时间");
+  await expect(drawer).toContainText("分钟精度");
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", { name: "Micron announces new supply agreement" })
+    .click();
+  await expect(drawer).toContainText("公开时间");
+});
+
 for (const width of [1262, 1559])
   test(`NWD KPI and V2 drawer ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });

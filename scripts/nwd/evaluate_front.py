@@ -33,7 +33,7 @@ def evaluate(capture, universe):
             or article["first_seen_at"]
         )
         started = time.perf_counter()
-        pub = publication(message, source)
+        pub = publication(message, source, first_seen_at=article.get("first_seen_at"))
         candidates, rule = screen(message, universe)
         reason = (pub.admission(observed) if pub else "TIME_UNKNOWN") or rule
         if article.get("outcome") not in {"FULL", "SHORT_FULL"}:

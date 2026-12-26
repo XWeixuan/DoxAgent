@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -42,11 +42,16 @@ class Publication(BaseModel):
     upper: datetime
     precision: Literal["second", "minute"]
     evidence: str
+    first_seen_at: datetime | None = None
+
+    def deadline(self, seconds: int) -> datetime:
+        # A minute-only timestamp starts at :00. Observation can only shorten the window.
+        anchor = self.lower
+        if self.first_seen_at is not None:
+            anchor = min(anchor, self.first_seen_at)
+        return anchor + timedelta(seconds=seconds)
 
     def admission(self, now: datetime, seconds: int = 60) -> str | None:
-        age = (now - self.lower).total_seconds()
-        if age < -2:
+        if (now - self.lower).total_seconds() < -2:
             return "FUTURE_PUBLICATION"
-        if age <= seconds:
-            return None
-        return "EXPIRED" if (now - self.upper).total_seconds() > seconds else "TIME_UNCERTAIN"
+        return "EXPIRED" if now > self.deadline(seconds) else None

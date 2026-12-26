@@ -43,7 +43,7 @@ async def process(worker, row, source, binding, message, decisions):
 
     if source.source_id not in SOURCES or not _complete_body_verified(message):
         return await worker._decision(decisions, row, "NO_PUBLIC_BODY")
-    p = publication(message, source.source_id)
+    p = publication(message, source.source_id, first_seen_at=row.get("first_seen_at"))
     seconds = 90 if binding.source_parameters.get("nwd_test_mode", False) else 60
     reason = p.admission(utc_now(), seconds) if p else "TIME_UNKNOWN"
     if reason:

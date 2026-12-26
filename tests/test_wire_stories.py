@@ -236,12 +236,17 @@ def test_publisher_fallback_rejects_reference_or_stale_release(reason):
 
 
 def test_fallback_uses_only_a_matching_original_release(pipeline):
+    from datetime import timedelta
+
     root=part(1)
-    href='https://www.globenewswire.com/news-release/2026/12/23/123/en/Micron-Technology-Announces-New-Clinical-Results.html'
+    day = root.published_at.strftime('%Y/%m/%d')
+    href=f'https://www.globenewswire.com/news-release/{day}/123/en/Micron-Technology-Announces-New-Clinical-Results.html'
     def linked(url):
         return root.model_copy(update={'raw_payload':{**root.raw_payload,
             'articleText':root.raw_payload['articleText']+'<a href="'+url+'">original release</a>'}})
     assert not prepare(pipeline,[linked('https://example.com/reference')])
+    stale = (root.published_at - timedelta(days=2)).strftime('%Y/%m/%d')
+    assert not prepare(pipeline, [linked(href.replace(day, stale))])
     batch=prepare(pipeline,[linked(href)])
     assert len(batch)==1 and batch[0]['body_due']
     msg=pipeline[1].live_queue.repository.load(batch[0]['ref'])

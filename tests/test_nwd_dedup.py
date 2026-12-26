@@ -192,11 +192,17 @@ async def test_real_nwd_publication_restart_and_concurrent_prepare(tmp_path):
     await hub.close()
 
 
-def test_recent_wire_assembly_is_shared_by_nwd_broadtape(tmp_path):
-    from doxagent.message_bus_v2.live import LiveQueue
+async def test_recent_wire_assembly_is_shared_by_nwd_broadtape(tmp_path):
+    import asyncio
+
+    from doxagent.content_enrichment.service import ContentEnrichmentHub
+    from doxagent.message_bus_v2.live import LiveDeliveryWorker, LiveQueue
     from doxagent.message_bus_v2.schema import utc_now
+    from doxagent.nwd.service import NwdService
     from tests.test_content_enrichment_hub import _setup
-    from tests.test_ibkr_channel_dedup import sdk_message
+    from tests.test_cross_source_live_dedup import Extractor
+    from tests.test_ibkr_channel_dedup import adapter_result, sdk_message
+    from tests.test_nwd import FakeModels
 
     repo, bus, _, _ = _setup(tmp_path)
     r = repository(tmp_path)
@@ -207,21 +213,22 @@ def test_recent_wire_assembly_is_shared_by_nwd_broadtape(tmp_path):
         update={"delivery_mode": "production"}
     )
     repo.save_source(source)
+    repo._nwd_securities = securities()
     outputs = []
+    received = utc_now()
+    stamp = received.replace(second=0, microsecond=0)
     for code in ("DJ-N", "DJ-RT"):
         m = sdk_message(code, title="Press Release: Micron announces supply agreement")
-        # Provider time is not original-release proof; retain the existing NWD gate.
-        m = m.model_copy(
-            update={
-                "metadata": {
-                    **m.metadata,
-                    "media_enrichment": {
-                        "publisher_published_at": m.published_at.isoformat(),
-                        "publisher_time_precision": "second",
-                    },
-                }
-            }
-        )
+        # Native SDK input has row.time but no publisher page.
+        m = adapter_result(
+            dict(
+                m.raw_payload,
+                time=int(stamp.timestamp() * 1000),
+                callback_at=received.isoformat(),
+                transport="tick_292",
+            )
+        ).messages[0]
+        assert m.published_at == stamp
         batch = live.prepare_input(
             source,
             [("NWD:ibkr_broadtape_press", "NWD", 0)],
@@ -239,3 +246,24 @@ def test_recent_wire_assembly_is_shared_by_nwd_broadtape(tmp_path):
         assert db.execute("SELECT count(*) FROM wire_story_inputs").fetchone()[0] == 2
         assert db.execute("SELECT count(*) FROM live_articles").fetchone()[0] == 1
         assert db.execute("SELECT count(*) FROM live_dispatch_batches").fetchone()[0] == 1
+
+    extractor = Extractor()
+    hub = ContentEnrichmentHub(repo, bus, extractor=extractor)
+    service = NwdService(r, bus, FakeModels())
+    try:
+        await hub.run_once()
+        await LiveDeliveryWorker(bus).run_available()
+        assert not extractor.calls
+        items = repo.read_stream("NWD")
+        assert len(items) == 1
+        clock = items[0].members[0].metadata["nwd"]["publication"]
+        assert clock["evidence"] == "provider_clock" and clock["precision"] == "minute"
+        service.models.gate.set()
+        await service.tick()
+        await asyncio.gather(*list(service.active.values()))
+        assert len(service.models.started) == 1
+        case = r.detail(service.models.started[0])
+        assert case["publication"] == clock and case["status"] == "INTENT_RECORDED"
+    finally:
+        await service.close()
+        await hub.close()
