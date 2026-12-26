@@ -527,3 +527,33 @@ def test_current_asset_uses_existing_balance_without_importing_history(service):
     assert data["items"] == [] and data["holdings"] == []
     assert data["kpis"]["net"] == "0" and data["kpis"]["intent_count"] == 0
     assert not service.market.calls
+
+
+def test_realtime_revenue_quotes_use_frozen_calendar(monkeypatch):
+    from types import SimpleNamespace
+    from doxagent.revenue_audit.market import IbQuotes
+    from doxagent.tools.providers import ibkr_tws
+    from doxagent import ibkr_data_sources
+    from doxagent.trade_execution import sessions
+
+    seen = []
+    original = sessions.Sessions
+    def frozen(cache, *, frozen_calendar=False):
+        seen.append(frozen_calendar)
+        assert frozen_calendar
+        return original(cache, frozen_calendar=True)
+    monkeypatch.setattr(sessions, "Sessions", frozen)
+    class FakeSession:
+        def __init__(self, config): pass
+        def __enter__(self): return self
+        def __exit__(self, *args): pass
+        def resolve_stock(self, asset): return [object()]
+        def market_snapshot(self, contract, **kwargs):
+            return dict(values=dict(bid=10, ask=11, bid_size=1, ask_size=1),
+                        captured_at="2026-12-23T16:00:00+00:00", market_data_type=1)
+    monkeypatch.setattr(ibkr_tws, "IbkrTwsSession", FakeSession)
+    monkeypatch.setattr(ibkr_data_sources, "router", lambda settings: SimpleNamespace(
+        run=lambda kind, invoke: invoke(dict(host="127.0.0.1", port=4002))))
+    request = ("MU", "2026-12-23T16:00:00+00:00", False)
+    assert IbQuotes().batch([request])[request]["bid"] == "10"
+    assert seen == [True]

@@ -88,7 +88,7 @@ class IbQuotes:
                                 from doxagent.trade_execution.sessions import Sessions
                                 from doxagent.v2_read.calendar import CalendarCache
 
-                                venue = Sessions(CalendarCache()).venue(datetime.fromisoformat(at))
+                                venue = Sessions(CalendarCache(), frozen_calendar=True).venue(datetime.fromisoformat(at))
                                 raw = session.market_snapshot(
                                     contract, streaming_capture=True, market_venue=venue
                                 )
