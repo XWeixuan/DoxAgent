@@ -514,15 +514,21 @@ class ExitRunner:
                 log.exception("exit_observation_log_failed")
         self.last_tick_seconds = time.monotonic() - began
         if mono - self.last_heartbeat >= 30:
-            await self.io(
-                self.repository.heartbeat,
-                dict(
-                    heartbeat_at=now.isoformat(),
-                    positions=len(active_ids),
-                    tick_seconds=self.last_tick_seconds,
-                    subscriptions=len(self.contexts),
-                ),
-            )
+            from doxagent.trade_execution.recovery import storage_busy
+
+            try:
+                await self.io(
+                    self.repository.heartbeat,
+                    dict(
+                        heartbeat_at=now.isoformat(),
+                        positions=len(active_ids),
+                        tick_seconds=self.last_tick_seconds,
+                        subscriptions=len(self.contexts),
+                    ),
+                )
+            except Exception as exc:
+                if not storage_busy(exc):
+                    raise
             self.last_heartbeat = mono
 
     async def run(self):

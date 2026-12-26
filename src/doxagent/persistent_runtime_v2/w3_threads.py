@@ -13,10 +13,22 @@ from .fencing import assert_write_lease
 from .journal import encode
 
 
+def create_owner_index(db):
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS w3_thread_owner ON runtime_v2_w3_threads(owner_case_id) "
+        "WHERE owner_case_id IS NOT NULL"
+    )
+
+
 class W3ThreadRegistry:
     def __init__(self, journal):
         self.journal = journal
         with journal.transaction() as db:
+            # Existing installations build this index explicitly at release,
+            # never scan a populated thread table during service startup.
+            fresh = not db.execute(
+                "SELECT 1 FROM sqlite_master WHERE name='runtime_v2_w3_threads'"
+            ).fetchone()
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS runtime_v2_w3_threads (
                     record_id TEXT PRIMARY KEY, thread_id TEXT UNIQUE, ticker TEXT NOT NULL,
@@ -45,6 +57,9 @@ class W3ThreadRegistry:
                     accepted_at TEXT NOT NULL, committed_at TEXT, disposition TEXT, error TEXT,
                     PRIMARY KEY(case_id,phase));
             """)
+
+            if fresh:
+                create_owner_index(db)
 
     def stage(self, case_id, phase):
         with self.journal.transaction(write=False) as db:
@@ -202,14 +217,16 @@ class W3ThreadRegistry:
             self.save_result_in_transaction(db,case_id,phase,payload,prepared,
                                             thread_id=thread_id,worker_job_id=worker_job_id)
 
-    def save_result_in_transaction(self,db,case_id,phase,payload,prepared,*,thread_id,worker_job_id=None):
+    def save_result_in_transaction(self,db,case_id,phase,payload,prepared,*,thread_id,worker_job_id=None,check_job=False):
         assert_write_lease(db)
         old = db.execute(
-            "SELECT result_json FROM runtime_v2_w3_stages WHERE case_id=? AND phase=?",
+            "SELECT result_json,worker_job_id FROM runtime_v2_w3_stages WHERE case_id=? AND phase=?",
             (case_id, phase),
         ).fetchone()
         if not old:
             raise ValueError("phase must be registered before saving its result")
+        if check_job and old[0] is not None and old[1] != worker_job_id:
+            raise ValueError("saved result and Job are immutable")
         if old[0] and json.loads(old[0]) != payload:
             raise ValueError("a saved W3 phase result is immutable")
         db.execute(

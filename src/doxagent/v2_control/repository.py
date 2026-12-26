@@ -591,14 +591,14 @@ class ControlRepository:
             db.execute('INSERT INTO v2_dispatch_ticket VALUES(?,?,?,?)',
                        (identity, ticker, state['epoch'], self.journal.clock().isoformat()))
 
-    def defer(self, task: dict[str, Any]) -> None:
+    def defer(self, task: dict[str, Any], *, delay: float = 5) -> None:
         """Return a leased task without consuming its technical failure budget."""
         with self.journal.transaction() as db:
             db.execute(
                 "UPDATE runtime_tasks SET status='PENDING',owner=NULL,lease_until=NULL,"
                 "due_at=?,updated_at=? WHERE id=? AND token=? AND owner=?",
                 (
-                    (self.journal.clock() + timedelta(seconds=5)).isoformat(),
+                    (self.journal.clock() + timedelta(seconds=delay)).isoformat(),
                     self.journal.clock().isoformat(),
                     task["id"],
                     task["token"],

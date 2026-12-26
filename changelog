@@ -4163,3 +4163,5 @@ Investing three-active production acceptance: scope9→10 at19:54:11 UTC, three 
 2026-12-23 交易关键路径生产发布：代码72ab805a3，经现有Owner切换scheduler/delivery/executor；候选镜像384项、合约配置11项通过，117项生产源码哈希一致，心跳和LIVE连接正常，4个持仓及退出监测保持正常，回滚镜像保留。观察窗无新自然交易，P1/P0实盘延时尚待验收。回执：docs/execution-critical-path-production-release-20261223.md。
 
 2026-12-26 主线与生产源码同步：本地接收origin/main已有59个提交；补回生产b0ab76ed已部署但主线遗漏的退出策略选择器、对应浏览器测试和窄覆盖发布入口，保留主线后端改进。类型检查、构建及1262/1559桌面浏览器回归通过；生产执行117项源码、API schema和43项Web产物核对一致。保全8项本地修改、2233项删除、6208个skip-worktree及未跟踪原稿；无生产发布或配置写入。见docs/main-production-source-sync-20261226.md。
+
+2026-12-27 非模型交易延时专项：隔离 Delivery 心跳与事务进入前的短暂争锁，缩短回报游标等待并按原事件去重错误，退出触发单次保存。收缩 CASE 领取和冻结、FIFO 重排、W3 身份读取与重复编码，按标的限定关注和置顶，提供线程 owner 局部索引及三角色增量发布入口。新增独立 SQLite 冲突、恢复与退出回归。

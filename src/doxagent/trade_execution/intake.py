@@ -7,6 +7,10 @@ from doxagent.persistent_runtime_v2.trade_output import LocalTradeSink
 from .repository import ExecutionRepository
 
 
+class AdmissionBusy(Exception):
+    """The local writer could not start. No business statement ran."""
+
+
 class ExecutionIntake:
     def __init__(self, journal: Any) -> None:
         self.repository = ExecutionRepository(journal)
@@ -16,7 +20,8 @@ class ExecutionIntake:
         """Same-file SQL acceptance has no external UNKNOWN boundary."""
         from pathlib import Path
         import json
-        from doxagent.control_io import settled, short_write
+        from doxagent.control_io import settled
+        from .recovery import storage_busy
         import asyncio
         from .configuration import banned_in
         if (Path(journal.path).resolve() != Path(self.repository.journal.path).resolve()
@@ -29,8 +34,12 @@ class ExecutionIntake:
             prepared = self.repository.prepare_admission(scanned)
         except ValueError:
             return None  # Preserve generic durable rejection/retry reporting.
+        entered = False
+
         def accept():
-            with short_write(), journal.transaction(operation='delivery.local', expand=False) as db:
+            nonlocal entered
+            with journal.transaction(timeout=0.30, operation='delivery.local', expand=False) as db:
+                entered = True
                 row = db.execute("SELECT payload FROM runtime_values WHERE namespace='trade_intents' AND key=?", (scanned['intent_id'],)).fetchone()
                 if not row:
                     return False
@@ -40,7 +49,7 @@ class ExecutionIntake:
                 if intent != scanned:
                     return None
                 accepted = db.execute(
-                    "SELECT e.id,r.payload FROM (SELECT ? AS id) v "
+                    "SELECT e.payload,r.payload FROM (SELECT ? AS id) v "
                     "LEFT JOIN te_executions e ON e.id=v.id "
                     "LEFT JOIN runtime_values r ON r.namespace='trade_receipts' AND r.key=v.id",
                     (intent['intent_id'],),
@@ -56,13 +65,17 @@ class ExecutionIntake:
                     return False
                 # No external observer can see an UNKNOWN interval inside this atomic unit.
                 intent = dict(intent, submitted=True, status='UNKNOWN')
-                receipt = self.repository.admit(intent, db=db, prepared=prepared, banned={})
+                receipt = self.repository.admit(intent, db=db, prepared=prepared, banned={}, accepted_row=accepted)
                 journal.complete_delivery(task, intent, receipt, db=db)
             return True
         try:
             accepted = await settled(asyncio.to_thread(accept))
         except ValueError:
             return None
+        except Exception as exc:
+            if not entered and storage_busy(exc):
+                raise AdmissionBusy from exc
+            raise
         if accepted:
             from doxagent.execution_wake import notify
             notify(journal, 'executor')

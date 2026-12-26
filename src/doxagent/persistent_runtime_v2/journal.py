@@ -236,7 +236,7 @@ class RuntimeJournal:
                     db.execute("PRAGMA busy_timeout=" + str(min(100, max(0, int((self.busy_timeout_seconds if timeout is None else timeout) * 1000)))))
                     while True:
                         with span('journal.gate', operation=operation):
-                            held = gate.acquire(timeout=min(0.1,max(0,deadline-time.monotonic())))
+                            held = gate.acquire(timeout=max(0, deadline - time.monotonic()))
                         if held:
                             try:
                                 with span('journal.sqlite_begin', operation=operation):
@@ -589,11 +589,16 @@ class RuntimeJournal:
         return value
 
     def complete_delivery(self, task, intent, receipt, *, db=None):
+        local = db is not None
         with self.transaction(operation="delivery.complete", expand=False) if db is None else nullcontext(db) as db:
             row = self.fence(db, task)
             identity = intent["intent_id"]
-            current = db.execute("SELECT payload FROM runtime_values WHERE namespace='trade_intents' AND key=?", (identity,)).fetchone()
-            value = json.loads(current[0])
+            if local:
+                # Local intake already compared the complete intent under this writer.
+                value = dict(intent)
+            else:
+                current = db.execute("SELECT payload FROM runtime_values WHERE namespace='trade_intents' AND key=?", (identity,)).fetchone()
+                value = json.loads(current[0])
             value["status"] = receipt["status"]
             if intent.get("submitted"):
                 value["submitted"] = True
@@ -646,53 +651,48 @@ class RuntimeJournal:
                 >= cap
             ):
                 return None
+            receipt = row["receipt"]
+            if row["kind"] == "CASE" and row["token"] == 0:
+                receipt = encode({**json.loads(self.content.text(receipt)), "inputs_preparing": True})
             db.execute(
                 "UPDATE runtime_tasks SET status='RUNNING',owner=?,token=token+1,"
-                "lease_until=?,updated_at=? WHERE id=?",
-                (
-                    uuid4().hex,
-                    (now + timedelta(seconds=seconds)).isoformat(),
-                    now.isoformat(),
-                    identity,
-                ),
+                "lease_until=?,updated_at=?,receipt=? WHERE id=?",
+                (uuid4().hex, (now + timedelta(seconds=seconds)).isoformat(),
+                 now.isoformat(), receipt, identity),
             )
-            if row["kind"] == "CASE" and row["token"] == 0:
-                receipt = json.loads(self.content.text(row["receipt"]))
-                receipt["inputs_preparing"] = True
-                db.execute(
-                    "UPDATE runtime_tasks SET receipt=? WHERE id=?", (encode(receipt), identity)
-                )
             claimed = dict(
                 db.execute("SELECT * FROM runtime_tasks WHERE id=?", (identity,)).fetchone()
             )
             if dispatch is not None:
                 dispatch(db, claimed)
         task = self._task(self.content.source_row(claimed))
+        if task["receipt"].get("inputs_preparing") and not task["receipt"].get("inputs_ready"):
+            task["_claimed_inputs"] = claimed["inputs"]
         task["_dispatch_ticket_saved"] = dispatch is not None
         return self.prepare_claimed(task, prepare_inputs) if prepare_inputs is not None else task
 
-    def prepare_claimed(self, task, prepare_inputs):
+    def prepare_claimed(self, task, prepare_inputs, *, renewing=False):
         if (
             task["kind"] != "CASE"
             or task["receipt"].get("inputs_ready")
             or not task["receipt"].get("inputs_preparing")
         ):
             return task  # Includes legacy tasks frozen before this migration.
-        with self.transaction(write=False, expand=False, operation="task.frozen_ref") as db:
-            row = db.execute(
-                "SELECT inputs FROM runtime_tasks WHERE id=?", (task["id"],)
-            ).fetchone()
-            raw_inputs = row[0]
+        raw_inputs = task.get("_claimed_inputs")
+        if raw_inputs is None:
+            with self.transaction(write=False, expand=False, operation="task.frozen_ref") as db:
+                raw_inputs = db.execute(
+                    "SELECT inputs FROM runtime_tasks WHERE id=?", (task["id"],)
+                ).fetchone()[0]
         # Keep the raw frozen reference as the CAS comparison; never refreeze a
         # reclaimed task that already published its original inputs.
         from .heartbeat import heartbeat
 
-        with heartbeat(lambda: self.renew(task)):
+        with nullcontext() if renewing else heartbeat(lambda: self.renew(task)):
             inputs = prepare_inputs(task["inputs"])
             prepared = self.content.encode(inputs)
-            receipt = self.content.encode(
-                {**task["receipt"], "inputs_ready": self.clock().isoformat()}
-            )
+            ready_at = self.clock().isoformat()
+            receipt = self.content.encode({**task["receipt"], "inputs_ready": ready_at})
             with self.transaction(operation="task.inputs_ready", expand=False) as db:
                 self.fence(db, task)
                 changed = db.execute(
@@ -701,8 +701,9 @@ class RuntimeJournal:
                 ).rowcount
                 if not changed:
                     raise LeaseLost(task["id"])
+            task.pop("_claimed_inputs", None)
             task["inputs"] = inputs
-            task["receipt"]["inputs_ready"] = self.clock().isoformat()
+            task["receipt"]["inputs_ready"] = ready_at
         return task
 
     def fence(self, db: sqlite3.Connection, task: dict[str, Any]) -> sqlite3.Row:

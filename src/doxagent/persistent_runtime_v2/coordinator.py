@@ -786,10 +786,7 @@ class RuntimeCoordinator:
                     f"{task['id']}:{task['token']}", task["ticker"], case_id=task["id"]
                 )
             if kind == "CASE":
-                from doxagent.w3_timing import span
-                with span('case.freeze_task_inputs'):
-                    self.journal.prepare_claimed(task, self.prepare_case_inputs)
-                self._case(task, phase='W4' if task.get('phase') == 'W4' else 'ALL')
+                self._case(task, phase='W4' if task.get('phase') == 'W4' else 'ALL', prepare=True)
             elif kind == "SWEEP":
                 self._sweep(task)
             else:
@@ -828,7 +825,11 @@ class RuntimeCoordinator:
                 ControlRepository(self.journal).defer(task)
                 return
             if is_sqlite_contention(exc):
-                ControlRepository(self.journal).defer(task)
+                # Only the initial realtime claim gets the short deferral.
+                # Repeated contention and pause/removal retain normal pacing.
+                first = (task["kind"] == "CASE" and task["token"] == 1
+                         and task["inputs"].get("mode") == "REALTIME")
+                ControlRepository(self.journal).defer(task, delay=0.2 if first else 5)
                 return
             try:
                 self.journal.fail(task, exc)
@@ -845,14 +846,16 @@ class RuntimeCoordinator:
             except LeaseLost:
                 pass
 
-    def _case(self, task: dict[str, Any], *, phase: str = "ALL") -> None:
+    def _case(self, task: dict[str, Any], *, phase: str = "ALL", prepare=False) -> None:
         from .heartbeat import heartbeat
 
-        with (
-            heartbeat(lambda: self.journal.renew(task)),
-            write_scope("task", task, self.journal.clock),
-        ):
-            self._case_guarded(task, phase=phase)
+        with heartbeat(lambda: self.journal.renew(task)):
+            if prepare:
+                from doxagent.w3_timing import span
+                with span("case.freeze_task_inputs"):
+                    self.journal.prepare_claimed(task, self.prepare_case_inputs, renewing=True)
+            with write_scope("task", task, self.journal.clock):
+                self._case_guarded(task, phase=phase)
 
     def _case_guarded(self, task: dict[str, Any], *, phase: str = "ALL") -> None:
         inputs = task["inputs"]

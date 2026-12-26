@@ -10,10 +10,10 @@ import asyncio
 import time
 from pathlib import Path
 
-from doxagent.trade_execution.intake import ExecutionIntake
-from doxagent.trade_execution.recovery import DELAYS, transient
+from doxagent.trade_execution.intake import AdmissionBusy, ExecutionIntake
+from doxagent.trade_execution.recovery import DELAYS, storage_busy, transient
 
-from .journal import RuntimeJournal
+from .journal import RuntimeJournal, encode
 from .trade_output import TradeOutputService
 
 
@@ -33,19 +33,36 @@ async def run(journal: RuntimeJournal, *, once: bool = False) -> None:
 async def _loop(journal, service, intake, wake, once):
     next_heartbeat = 0.0
     failures = 0
+    busy = False
     while True:
         try:
             count = await service.deliver(intake, limit=20)
-            if time.monotonic() >= next_heartbeat:
-                journal.set("v2_workers", "delivery", {"heartbeat_at": journal.clock().isoformat()})
-                next_heartbeat = time.monotonic() + 10
-            failures = 0
+        except AdmissionBusy:
+            if once:
+                raise
+            await wake.wait(1 if busy else 0.2)
+            busy = True
+            continue
         except Exception as exc:
             if not transient(exc) or once:
                 raise
             failures += 1
             await asyncio.sleep(DELAYS[min(failures - 1, 4)])
             continue
+        failures = 0
+        busy = False
+        if time.monotonic() >= next_heartbeat:
+            try:
+                with journal.transaction(operation="delivery.heartbeat", timeout=0.05) as db:
+                    db.execute(
+                        "INSERT INTO runtime_values VALUES('v2_workers','delivery',?) "
+                        "ON CONFLICT(namespace,key) DO UPDATE SET payload=excluded.payload",
+                        (encode({"heartbeat_at": journal.clock().isoformat()}),),
+                    )
+            except Exception as exc:
+                if not storage_busy(exc):
+                    raise
+            next_heartbeat = time.monotonic() + 10
         if once:
             return
         if count != 20:

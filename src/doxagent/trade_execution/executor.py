@@ -6,7 +6,6 @@ import asyncio
 import json
 import threading
 import time
-from contextlib import nullcontext
 from datetime import datetime
 from decimal import Decimal
 from typing import Any
@@ -229,13 +228,9 @@ class Executor:
                 )
             advanced = row["id"]
         if advanced != cursor:
-            # Only diagnostic-only batches have no apply_event side effects.
-            # A busy write must still propagate to the sync watermark barrier.
-            replayable = all(
-                row["kind"] in {"connection", "sync_failure", "quote_failure", "margin_decision"}
-                for row in rows
-            )
-            with short_write() if replayable else nullcontext():
+            # An uncommitted cursor must propagate BUSY to the watermark
+            # barrier. Retry via the same ordered ledger consumer.
+            with short_write():
                 self.journal.set("trade_execution", "event_cursor", advanced)
 
     def apply_event(self, row: Any) -> None:
@@ -252,7 +247,7 @@ class Executor:
                     self.entry_risks[row["account"]] = self.entry_risks.get(row["account"], 0) + 1
                     self.sync_cache.clear()
         elif row["kind"] == "error":
-            self.repository.apply_error(row["account"], value)
+            self.repository.apply_error(row["account"], value, event_id=row["id"])
         elif row["kind"] == "fees":
             self.repository.apply_fee(row["account"], value, refresh_unchanged=row["id"] <= self.legacy_fee_watermark)
 

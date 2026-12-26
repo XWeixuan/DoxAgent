@@ -752,11 +752,10 @@ class W3Execution:
 
     def _save_pending_results(self, db, case_id, pending, *, release_fast_resident=False):
         for key, job, payload, encoded, refs in pending or ():
-            old = db.execute("SELECT result_json,worker_job_id FROM runtime_v2_w3_stages WHERE case_id=? AND phase=?", (case_id,key)).fetchone()
-            if old and old[0] is not None and (json.loads(old[0]) != payload or old[1] != job.job_id):
-                raise ValueError("saved result and Job are immutable")
-            self.registry.save_result_in_transaction(db, case_id, key, payload, encoded,
-                                                    thread_id=job.thread_id, worker_job_id=job.job_id)
+            self.registry.save_result_in_transaction(
+                db, case_id, key, payload, encoded, thread_id=job.thread_id,
+                worker_job_id=job.job_id, check_job=True,
+            )
             if refs is not None:
                 db.execute("UPDATE runtime_v2_w3_stages SET input_refs=? WHERE case_id=? AND phase=?", (refs,case_id,key))
             if release_fast_resident and key == TRADE_PHASE + ':B':
@@ -1041,11 +1040,14 @@ class W3Execution:
             raise W3Error("w3_operations_expired", "Operations retry window has expired")
         state = self.journal.get("w3_operations_input", case.case_id)
         if state is None:
-            with self.journal.transaction() as db:
-                state = case.frozen_inputs.get("w3_replay", {}).get(
-                    "global_state"
-                ) or global_snapshot(db, case.ticker, self.journal.clock())
-                policy_consumption.put_value(db, "w3_operations_input", case.case_id, state)
+            with self.journal.transaction(operation="operations.freeze") as db:
+                assert_write_lease(db)
+                state = policy_consumption.get_value(db, "w3_operations_input", case.case_id)
+                if state is None:
+                    state = case.frozen_inputs.get("w3_replay", {}).get(
+                        "global_state"
+                    ) or global_snapshot(db, case.ticker, self.journal.clock())
+                    policy_consumption.put_value(db, "w3_operations_input", case.case_id, state)
         if stage["result_json"] is None:
             self._switch_dispatch_guard(case)
             context = self.agent.prepare_case(case)
@@ -1479,9 +1481,10 @@ class W3Execution:
                     },
                 )
             )
-            expression = "?"
-            parameters = [encode(payload)]
-            if prepared is not None:
+            if prepared is None:
+                expression = "?"
+                parameters = [encode(payload)]
+            else:
                 expression = "json_set(payload_json," + ",".join("?,json(?)" for _ in payload) + ")"
                 parameters = [part for key, value in payload.items() for part in ("$." + key, encode(value))]
             db.execute(

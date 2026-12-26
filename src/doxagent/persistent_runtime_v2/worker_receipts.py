@@ -61,6 +61,14 @@ class ReceiptWorker:
                 from doxagent.control_io import diagnostic_warning
                 diagnostic_warning(__name__, 'Effect recovery wake deferred: %s',type(exc).__name__)
 
+    def _dispatch_snapshot(self, identity):
+        with self.journal.transaction(write=False, expand=False) as db:
+            rows = db.execute(
+                "SELECT namespace,payload FROM runtime_values WHERE key=? AND namespace IN "
+                "('worker_requests','worker_rejected','worker_receipts')", (identity,)
+            ).fetchall()
+        return {ns: json.loads(self.journal.content.text(raw)) for ns, raw in rows}
+
     async def run(self, request: WorkerRunRequest) -> WorkerJob:
         fast = self.isolated_provider and request.task_phase in {"trade_decision", "w3_template"}
         # O3 has one maintenance turn; its native attempt counter may advance on resume.
@@ -78,8 +86,9 @@ class ReceiptWorker:
             identity += f":{self.case_id}"
         self.last_identity = identity
         pending_freeze = None
-        rejected = await read_io(self.journal.get, "worker_rejected", identity, False)
-        frozen = await read_io(self.journal.get, "worker_requests", identity)
+        snapshot = await read_io(self._dispatch_snapshot, identity)
+        rejected = snapshot.get("worker_rejected", False)
+        frozen = snapshot.get("worker_requests")
         was_frozen = frozen is not None
         if frozen is None:
             match = re.fullmatch(r"(.+)-retry-(\d+)", phase)
@@ -102,7 +111,7 @@ class ReceiptWorker:
                 pending_freeze = ('worker_requests', identity, encoded)
             else:
                 await write_io(self.journal.path, self.journal.set_prepared, 'worker_requests', identity, encoded, retry=True)
-        receipt = await read_io(self.journal.get, "worker_receipts", identity)
+        receipt = snapshot.get("worker_receipts")
         if receipt is not None:
             job = WorkerJob.model_validate(receipt)
             if str(job.status) in {"SUCCEEDED", "completed", "succeeded"}:
@@ -114,7 +123,9 @@ class ReceiptWorker:
                         )
                     return WorkerJob.model_validate(job)
         existing_job = None
+        looked_up = False
         if not self.retry_failed:
+            looked_up = receipt is None and was_frozen
             prior = WorkerJob.model_validate(receipt) if receipt is not None else await self._lookup(WorkerRunRequest.model_validate(frozen)) if was_frozen else None
             existing_job = prior
             if prior is not None and str(prior.status) in {'failed','cancelled'}:
@@ -126,11 +137,12 @@ class ReceiptWorker:
         if request.task_phase is not None:
             if not fast and receipt is not None and self._failure_kind(job) == "rate_limit":
                 await read_io(self._rate_wait, job)
-            if receipt is None and existing_job is None:
+            if receipt is None and not looked_up:
+                looked_up = True
                 existing_job = await self._lookup(WorkerRunRequest.model_validate(frozen))
         if not self.allow_new_dispatch:
             from .normal_o2 import SupplementalRetired
-            if existing_job is None:
+            if existing_job is None and not looked_up:
                 existing_job = await self._lookup(WorkerRunRequest.model_validate(frozen))
             if existing_job is None or str(existing_job.status) in {'failed', 'cancelled'} or rejected:
                 raise SupplementalRetired(self.scope)

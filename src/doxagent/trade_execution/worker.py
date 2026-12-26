@@ -213,9 +213,12 @@ async def _periodic(name, operation, interval, stop, *, once=False, signal=None)
             await operation()
             failures = 0
         except Exception as exc:
-            failures += 1
-            delay = DELAYS[min(failures - 1, 4)] if transient(exc) else 30
-            logging.getLogger(__name__).exception("executor_maintenance_deferred lane=%s", name)
+            if name == "events" and storage_busy(exc):
+                failures = 0
+            else:
+                failures += 1
+                delay = DELAYS[min(failures - 1, 4)] if transient(exc) else 30
+                logging.getLogger(__name__).exception("executor_maintenance_deferred lane=%s", name)
         if once:
             return
         try:
@@ -376,18 +379,24 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
         await executor.capture_ready_cycles(revisions)
 
     async def step(job):
+        busy = False
         try:
             await executor.step(job["id"])
         except Exception as exc:
+            if storage_busy(exc):
+                # Let the regular scan re-read durable attempt state, including
+                # SUBMITTING. Never repeat the physical call in this handler.
+                busy = True
+                return
             logging.getLogger(__name__).exception("executor_job_deferred job=%s", job["id"])
             if not once:
-                # Contention defers only this ticker, never the entire queue.
                 await asyncio.sleep(2 if transient(exc) else 30)
         finally:
             key = (job["account"], job["ticker"])
             if key in queued:
                 queued.remove(key)
-                wake.event.set()
+                if not busy:
+                    wake.event.set()
 
     lanes = [
         ("configurations", configurations, 2),

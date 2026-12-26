@@ -56,7 +56,7 @@ class FastW3Execution:
         run = getattr(self.agent, '_run_phase', None)
         return await run(**kwargs) if run else await self._call(self.agent.run_phase, **kwargs)
 
-    async def _thread(self, case, phase):
+    async def _thread(self, case, phase, stage):
         owned = await self._call(self.registry.bound, case.case_id, phase)
         profile, new_entry, compatibility, layout = self.execution._thread_signature(case)
         if owned is None:
@@ -93,7 +93,6 @@ class FastW3Execution:
                         raise W3Error('fast_root_failed', 'Existing Root initialization failed')
                     if template.get('lease_until') and template['lease_until'] <= self.journal.clock().isoformat():
                         template, acquired = await self._call(self.registry.template, case.ticker, key, compatibility)
-            stage = await self._call(self.registry.stage, case.case_id, phase)
             owned = await self._call(self.registry.create_case, ticker=case.ticker,
                 case_id=case.case_id, compatibility=compatibility, parent_id=template['thread_id'],
                 accepted_at=datetime.fromisoformat(stage['accepted_at']), stage_key=phase)
@@ -101,7 +100,7 @@ class FastW3Execution:
 
     async def _branch(self, case, label, state):
         try:
-            return await self._attempt(case, label, state)
+            return await self._attempt(case, label, state, state['stages'].get(TRADE_PHASE + ':' + label))
         except Exception as exc:
             if not retryable_failure(exc) or expired(case, self.journal.clock()):
                 raise
@@ -110,10 +109,11 @@ class FastW3Execution:
                 raise
             return await self._attempt(case, label, state)
 
-    async def _attempt(self, case, label, state):
+    async def _attempt(self, case, label, state, saved=None):
         phase = TRADE_PHASE + ':' + label
         branch = branch_case(case, label, getattr(self.agent, '_model_provider', None))
-        saved = await self._call(self.registry.stage, case.case_id, phase)
+        if saved is None:
+            saved = await self._call(self.registry.stage, case.case_id, phase)
         if saved.get('result_json') is not None:
             state['records'][label] = await self._call(self.registry.bound, case.case_id, phase)
             return contract_models(case.w3_contract_version)[0].model_validate(saved['result_json']), SimpleNamespace(
@@ -135,7 +135,7 @@ class FastW3Execution:
         labels = case_labels(branch, history_matches=[], watch_followup=False, event_keys=[])
         payload = build_case_payload(branch, context, events=[], history=[], labels=labels,
                                      state=state['global'], journal=self.journal)
-        record = await self._thread(branch, phase)
+        record = await self._thread(branch, phase, saved)
         state['records'][label] = record
         return await self._phase(case=branch, record=record, phase=TRADE_PHASE,
                                  payload=payload, context=context, research=None)
@@ -165,7 +165,7 @@ class FastW3Execution:
                     w3_time_awareness=dict(case_id=case.case_id, started_at_utc=now.isoformat())),
                 accepted_at=now, create_threads=False)
             case.frozen_inputs['w3_time_awareness'] = frozen['w3_time_awareness']
-            state = states[case.case_id] = dict(records={}, owner=owner)
+            state = states[case.case_id] = dict(records={}, owner=owner, stages=stages)
             state['global'] = frozen['w3_global_input']
             state['already_committed'] = stages[TRADE_PHASE]['status'] == 'COMMITTED'
         return self._next(case, state)

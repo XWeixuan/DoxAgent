@@ -212,13 +212,15 @@ class ExecutionRepository:
             policy = model.model_dump(mode="json")
         return profile, value, policy
 
-    def admit(self, intent, *, db=None, prepared=None, banned=None):
+    def admit(self, intent, *, db=None, prepared=None, banned=None, accepted_row=None):
         profile, initial, policy = prepared or self.prepare_admission(intent)
         value = dict(initial, intent=intent)
         identity, account = intent["intent_id"], profile.expected_account_id
         pin = intent["execution_pin"]
         with self.transaction() if db is None else nullcontext(db) as db:
-            old = db.execute("SELECT payload FROM te_executions WHERE id=?", (identity,)).fetchone()
+            if accepted_row is None:
+                accepted_row = db.execute("SELECT payload FROM te_executions WHERE id=?", (identity,)).fetchone()
+            old = json.loads(accepted_row[0]) if accepted_row and accepted_row[0] else None
             from .configuration import banned_in
 
             if banned is None:
@@ -226,6 +228,16 @@ class ExecutionRepository:
                                    trade_day=intent.get('market_trade_date'))
             if not old and banned:
                 return dict(intent_id=identity, status="BANNED_TRADE_DAY", **banned)
+
+            if old:
+                if (
+                    old["account"] != account
+                    or old["profile_revision"] != pin["revision"]
+                    or old["ticker"] != intent["ticker"]
+                    or old["intent"]["trade"]["decision"] != intent["trade"]["decision"]
+                ):
+                    raise ValueError("immutable execution identity conflict")
+                return {"intent_id": identity, "status": "EXECUTION_ACCEPTED"}
 
             from doxagent.exit_strategy.repository import policy_pin
 
@@ -236,17 +248,6 @@ class ExecutionRepository:
                 value["exit_policy_revision"] = revision if selection is not None else (
                     policy_pin(db, account, profile.environment, intent["ticker"]) or revision
                 )
-            if old:
-                previous = json.loads(old[0])
-                if (
-                    previous["account"] != account
-                    or previous["profile_revision"] != pin["revision"]
-                    or previous["ticker"] != intent["ticker"]
-                    or previous["intent"]["trade"]["decision"] != intent["trade"]["decision"]
-                ):
-                    raise ValueError("immutable execution identity conflict")
-            if old:
-                return {"intent_id": identity, "status": "EXECUTION_ACCEPTED"}
             if not old:
                 value["single_ticker_group"] = True
                 blocker = groups.ticker_blocker(db, value)
@@ -1179,7 +1180,7 @@ class ExecutionRepository:
                     refresh_books(db, account, row[0], self.journal.clock)
             return bool(changed)
 
-    def apply_error(self, account: str, event: dict[str, Any]) -> None:
+    def apply_error(self, account: str, event: dict[str, Any], *, event_id: int) -> None:
         with self.transaction() as db:
             row = db.execute(
                 "SELECT payload FROM te_attempts WHERE account=? AND client_id=? AND order_id=?",
@@ -1188,6 +1189,10 @@ class ExecutionRepository:
             if not row:
                 return
             value = json.loads(row[0])
+            # The ordered consumer may replay a batch after cursor contention.
+            if event_id <= value.get("last_broker_error_id", 0):
+                return
+            value["last_broker_error_id"] = event_id
             value.setdefault("broker_errors", []).append(event)
             if event.get("code") == 10329:
                 value["precaution_rejection"] = event

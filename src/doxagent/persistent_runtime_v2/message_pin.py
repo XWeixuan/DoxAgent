@@ -31,13 +31,16 @@ def message_content(source):
 
 
 def active_states(db, namespace, ticker, now):
+    # Both namespaces use encode([ticker, id]). Bound the existing binary PK
+    # to this exact encoded first element, including the comma separator.
+    prefix = encode([ticker])[:-1]
     return [
         json.loads(row[0])
         for row in db.execute(
-            "SELECT payload FROM runtime_values WHERE namespace=? "
+            "SELECT payload FROM runtime_values WHERE namespace=? AND key>=? AND key<? "
             "AND json_extract(payload,'$.ticker')=? "
             "AND julianday(json_extract(payload,'$.expires_at'))>julianday(?) ORDER BY key",
-            (namespace, ticker, now.isoformat()),
+            (namespace, prefix + ",", prefix + "-", ticker, now.isoformat()),
         )
     ]
 

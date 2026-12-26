@@ -34,12 +34,16 @@ def policy_pin(db, account, environment, ticker):
     return None
 
 
-def _put(db, value, version):
-    payload = {
+def _position_payload(value):
+    return {
         k: v
         for k, v in value.items()
         if k not in {"state_version", "publish", "request_reason", "evidence"}
     }
+
+
+def _put(db, value, version):
+    payload = _position_payload(value)
     db.execute(
         "INSERT INTO ts_positions VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET "
         "phase=excluded.phase,version=excluded.version,payload=excluded.payload",
@@ -199,7 +203,7 @@ class ExitRepository:
         self.journal = journal
 
     def heartbeat(self, value):
-        with self.journal.transaction(timeout=0.2) as db:
+        with self.journal.transaction(timeout=0.05) as db:
             db.execute(
                 "INSERT OR REPLACE INTO runtime_values VALUES('v2_workers','exit_strategy',?)",
                 (encode(value),),
@@ -296,7 +300,9 @@ class ExitRepository:
     def save_batch(self, updates):
         """CAS against fill updates; one short transaction per observation batch."""
         saved = set()
-        with self.journal.transaction(timeout=0.2) as db:
+        # Spend one extra bounded BEGIN window only for an actual exit.
+        timeout = 0.4 if any(v.get("request_reason") for v in updates) else 0.2
+        with self.journal.transaction(timeout=timeout) as db:
             for value in updates:
                 row = db.execute(
                     "SELECT version FROM ts_positions WHERE id=?", (value["position_id"],)
@@ -306,21 +312,20 @@ class ExitRepository:
                 db.execute("SAVEPOINT ts_position_update")
                 try:
                     version = row[0] + 1
-                    _put(db, value, version)
-                    saved.add(value["position_id"])
-                    if value.get("request_reason"):
-                        requested = self._request_in(
-                            db,
-                            value["position_id"],
-                            value["request_reason"],
-                            self.journal.clock().isoformat(),
-                            version,
-                            value.get("evidence"),
+                    if value.get("request_reason") and not value.get("exit_requested_at") and value["phase"] != "CLOSED":
+                        # The CAS above already owns this snapshot. Preserve both
+                        # logical version increments with one final position write.
+                        version += 1
+                        requested = self._commit_request(
+                            db, _position_payload(value), value["request_reason"],
+                            self.journal.clock().isoformat(), version, value.get("evidence"),
                         )
                         value.update(requested)
-                        version += 1
-                    elif value.get("publish"):
-                        self._publish(db, value)
+                    else:
+                        _put(db, value, version)
+                        if value.get("publish"):
+                            self._publish(db, value)
+                    saved.add(value["position_id"])
                     value["state_version"] = version
                     db.execute("RELEASE ts_position_update")
                 except ValueError as exc:
@@ -406,6 +411,10 @@ class ExitRepository:
             raise ValueError("EXIT_STATE_VERSION_CHANGED")
         if value["phase"] == "CLOSED":
             return value
+        return self._commit_request(db, value, reason, now, row[1] + 1, evidence)
+
+    def _commit_request(self, db, value, reason, now, version, evidence):
+        position_id = value["position_id"]
         value.update(
             phase="EXIT_REQUESTED",
             exit_requested_at=now,
@@ -448,7 +457,7 @@ class ExitRepository:
                         "UPDATE te_jobs SET due_at=?,payload=? WHERE id=?",
                         (now, encode(entry), entry["id"]),
                     )
-        _put(db, value, row[1] + 1)
+        _put(db, value, version)
         self._publish(db, value)
         db.execute(
             "INSERT INTO te_events(account,kind,payload,created_at) VALUES(?,?,?,?)",

@@ -10,6 +10,7 @@ import json
 import sqlite3
 import threading
 from collections.abc import Iterable
+from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import UTC, date, datetime, timedelta
 from functools import wraps
@@ -655,6 +656,14 @@ class SQLitePersistentRuntimeV2Repository:
         connection.execute(f"PRAGMA busy_timeout={int(_write_timeout.get() * 1000)}")
         return connection
 
+    @contextmanager
+    def _case_writer(self):
+        # Open and configure the per-call connection outside the FIFO.
+        connection = self._connect()
+        with write_lock(self.path), connection:
+            connection.execute("BEGIN IMMEDIATE")
+            yield connection
+
     def _initialize(self) -> None:
         with self._connect() as connection:
             connection.executescript(
@@ -912,8 +921,7 @@ class SQLitePersistentRuntimeV2Repository:
         # and recovery may save an older snapshot; preserve already stored facts
         # in SQL rather than read/merge a second time outside the transaction.
         payload = self.content.encode(case.model_dump(mode="json"), split=("frozen_inputs",))
-        with write_lock(self.path), self._connect() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+        with self._case_writer() as connection:
             existing = connection.execute(
                 "SELECT case_id FROM runtime_v2_cases WHERE source_message_id = ?",
                 (case.source.source_message_id,),
@@ -971,8 +979,7 @@ class SQLitePersistentRuntimeV2Repository:
         w3_payload = (
             self.content.encode(w3_case.model_dump(mode="json")) if w3_case is not None else None
         )
-        with write_lock(self.path), self._connect() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+        with self._case_writer() as connection:
             connection.execute(
                 """
                 INSERT INTO runtime_v2_cases
@@ -1346,8 +1353,7 @@ class SQLitePersistentRuntimeV2Repository:
     @retry_sqlite_write
     def save_effect(self, effect: RuntimeEffect) -> RuntimeEffect:
         encoded_payload = self.content.encode(effect.model_dump(mode="json"))
-        with write_lock(self.path), self._connect() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+        with self._case_writer() as connection:
             old = connection.execute(
                 "SELECT status,json_extract(payload_json,'$.lease_token'),json_extract(payload_json,'$.lease_until') "
                 "FROM runtime_v2_effects WHERE effect_id=?",

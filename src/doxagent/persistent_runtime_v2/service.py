@@ -851,18 +851,22 @@ class PersistentRuntimeV2Service:
         else:
             values = (reader or self.repository.list_provisional)(case.ticker, case.trading_date)
         pin = case.frozen_inputs.get("w1_daily_index", {})
+        if not values:
+            return []
+        contents = None
         if case.frozen_inputs.get('fact_context235'):
             from .daily_index import fact_content
             contents = frozen_fact_contents(self.known_events, case.ticker,
                         pin.get('event_library_root'), pin['event_library_version'],
                         self._w1_frozen_fact_contents)
             values = [v for v in values if fact_content(v.candidate) not in contents]
-        if pin:
-            from .daily_index import frozen_fact_contents, visible_library_bridges
-            values = visible_library_bridges(values, frozen_fact_contents(
-                self.known_events, case.ticker, pin.get("event_library_root"),
-                pin["event_library_version"], self._w1_frozen_fact_contents))
-        if reader is None:
+        if pin and values:
+            if contents is None:
+                contents = frozen_fact_contents(
+                    self.known_events, case.ticker, pin.get("event_library_root"),
+                    pin["event_library_version"], self._w1_frozen_fact_contents)
+            values = visible_library_bridges(values, contents)
+        if reader is None or not values:
             return values
         maximum = (
             self._w1_known_for_case(case).max_event_numeric_id(
@@ -1664,6 +1668,8 @@ class PersistentRuntimeV2Service:
             round_instructions = case.frozen_inputs["w1_daily_index"]["instructions"]
         round_key = f"{case.case_id}:{lane}:{round_name}"
         if self.journal:
+            schema = output_model.model_json_schema()
+            schema_hash = digest(schema)
             frozen = self.journal.get("round_inputs", round_key)
             if frozen is None:
                 frozen = {
@@ -1671,15 +1677,14 @@ class PersistentRuntimeV2Service:
                     "previous_response_id": previous_response_id,
                     "instructions": round_instructions,
                     "cache_context_keys": list(cache_context_keys),
-                    "schema_hash": digest(output_model.model_json_schema()),
+                    "schema_hash": schema_hash,
                     "inherit_context": inherit_context,
                     "reference_context": reference_context or {},
                     "model_settings": model_settings,
                 }
                 with span("round.freeze_inputs", case_id=case.case_id, lane=lane, round_name=round_name):
                     self.journal.set("round_inputs", round_key, frozen, release_event_body=(lane == "W1" and round_name == "R2"))
-            schema = output_model.model_json_schema()
-            compatible_hashes = {digest(schema)}
+            compatible_hashes = {schema_hash}
             if output_model is W1FactExtractionResult:
                 import copy
 
@@ -1695,7 +1700,7 @@ class PersistentRuntimeV2Service:
                     minItems=1,
                 )
                 compatible_hashes.add(digest(legacy))
-            if frozen.get("schema_hash", digest(schema)) not in compatible_hashes:
+            if frozen.get("schema_hash", schema_hash) not in compatible_hashes:
                 raise RuntimeResponsesError(
                     "round_schema_incompatible", "Frozen round schema changed", retryable=False
                 )
