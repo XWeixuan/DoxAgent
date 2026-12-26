@@ -1,0 +1,24 @@
+{
+  "broad": {
+    "result": "176 passed, 1 warning",
+    "log_sha256": "452c6f2b7e43f84e547d0a682ddec7128a971312796986872d643ca4dd709e17",
+    "code_commit": "439e03ae06cc8cfefb22134d53ffc62c26ccc432"
+  },
+  "final_targeted": {
+    "result": "37 passed",
+    "log_sha256": "014d266bc7d7537951d9c0efb8186b9c7b2b1a5f3dbd5c23e9346bf253f27655",
+    "code_commit": "7e968b7b8e837946eeadf3bc62c0983c3189b0a5"
+  },
+  "checks": [
+    "scoped ticker, delivery mode and rights",
+    "late target ticker admission",
+    "both ordinary and Fast first admission orders",
+    "incremental PRN update reaches new Fast Case",
+    "declared regional aliases cannot bypass body guard",
+    "numbers, negation, added paragraphs, agreement sections and SOURCE text",
+    "cold cache, capacity, source disable and epoch races",
+    "shared IBKR wire stories and Fast recovery/deadline contract"
+  ],
+  "ruff": "passed",
+  "models_called": 0
+}

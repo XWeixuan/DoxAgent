@@ -1,0 +1,93 @@
+{
+  "at": "2026-12-23T17:46:25.210764+00:00",
+  "commit": "72ab805a38203cf5600bdfbae70fb05645f2c39b",
+  "roles": {
+    "v2-scheduler": {
+      "image": "sha256:ee9b04f457e27738b6d8e21c7995a68e95ba80b09c637ab29ced5cd0936b81f1",
+      "image_matches": true,
+      "state_matches": true,
+      "running": true,
+      "restarts": 0,
+      "started_at": "2026-12-23T17:37:08.026753805Z",
+      "build_commit": "72ab805a3",
+      "source_files_checked": 39,
+      "all_source_hashes_match": true,
+      "log_matches": []
+    },
+    "v2-delivery": {
+      "image": "sha256:e1022b3d01845aa0618c8466b8b1d581c75fc53c4c4acca2ae0927e77c2432a5",
+      "image_matches": true,
+      "state_matches": true,
+      "running": true,
+      "restarts": 0,
+      "started_at": "2026-12-23T17:37:41.054369857Z",
+      "build_commit": "72ab805a3",
+      "source_files_checked": 39,
+      "all_source_hashes_match": true,
+      "log_matches": []
+    },
+    "v2-executor": {
+      "image": "sha256:ea0f430144e34e3b9c7fe7ad4cd8769e9f2cc43adabe43da3f332b439b905e88",
+      "image_matches": true,
+      "state_matches": true,
+      "running": true,
+      "restarts": 0,
+      "started_at": "2026-12-23T17:38:16.637886372Z",
+      "build_commit": "72ab805a3",
+      "source_files_checked": 39,
+      "all_source_hashes_match": true,
+      "log_matches": []
+    }
+  },
+  "owner_unchanged": true,
+  "shared_helper_restored": true,
+  "runtime": {
+    "heartbeats": {
+      "v2_workers:executor": {
+        "heartbeat_at": "2026-12-23T17:46:19.243079+00:00"
+      },
+      "v2_workers:delivery": {
+        "heartbeat_at": "2026-12-23T17:46:23.916108+00:00"
+      },
+      "execution_scheduler:health": {
+        "checked_at": "2026-12-23T17:46:19.243079+00:00",
+        "old_entries": [],
+        "overdue_exits": []
+      }
+    },
+    "attempt_states": {
+      "NOT_SENT": 35,
+      "SETTLED": 207
+    },
+    "open_lots": 4,
+    "exit_monitor_health": [
+      {
+        "phase": "TRACKING",
+        "data_health": "OK",
+        "updated_at": "2026-12-23T17:46:22.884463+00:00"
+      }
+    ],
+    "connections": [
+      {
+        "status": "CONNECTED",
+        "checked_at": "2026-11-10T21:31:43.140668+00:00"
+      },
+      {
+        "status": "RECOVERING",
+        "checked_at": "2026-12-07T21:35:38.604693+00:00"
+      },
+      {
+        "status": "CONNECTED",
+        "checked_at": null
+      },
+      {
+        "status": "CONNECTED",
+        "checked_at": "2026-12-23T17:45:56.598874+00:00"
+      },
+      {
+        "status": "CONNECTED",
+        "checked_at": null
+      }
+    ]
+  }
+}

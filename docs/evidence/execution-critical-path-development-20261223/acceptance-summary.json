@@ -1,0 +1,10 @@
+{
+  "local_source_hashes_match": true,
+  "linux_full": "372 passed",
+  "linux_final_delivery": "39 passed",
+  "linux_final_stream": "70 passed",
+  "official_order_mapping": "1 passed",
+  "network_orders": 0,
+  "release_performed": false,
+  "performance_status": "partial; P50<=50ms and natural-production acceptance open"
+}

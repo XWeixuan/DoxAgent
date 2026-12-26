@@ -1,0 +1,51 @@
+[
+  {
+    "name": "bw-zh",
+    "url": "https://www.businesswire.com/news/home/20261222655053/zh-CN",
+    "sha256": "284d0b448f5c86b888bc306efb09ec42dc07fd46070899decde3980e80383df8",
+    "bytes": 464209,
+    "aliases": [
+      "https://www.businesswire.com/news/home/20261222655053/zh-CN",
+      "https://www.businesswire.com/news/home/20261222018389/en/SLB-Begins-Three-Year-Well-Intervention-Program-in-Venezuela",
+      "https://www.businesswire.com/news/home/20261222759415/ja",
+      "https://www.businesswire.com/news/home/20261222482217/zh-HK",
+      "https://www.businesswire.com/news/home/20261222015622/de",
+      "https://www.businesswire.com/news/home/20261222856183/it",
+      "https://www.businesswire.com/news/home/20261222007946/pt",
+      "https://www.businesswire.com/news/home/20261222984420/nl"
+    ]
+  },
+  {
+    "name": "bw-en",
+    "url": "https://www.businesswire.com/news/home/20261222568263/en/SLB-Announces-Date-for-Fourth-Quarter-and-Full-Year-2026-Results-Conference-Call",
+    "sha256": "1ef30ded695ad4813c9850a8849acc1560219157de673d65978edd9c885be147",
+    "bytes": 449758,
+    "aliases": [
+      "https://www.businesswire.com/news/home/20261222568263/en/SLB-Announces-Date-for-Fourth-Quarter-and-Full-Year-2026-Results-Conference-Call",
+      "https://www.businesswire.com/news/home/20261222054192/ja",
+      "https://www.businesswire.com/news/home/20261222380735/it",
+      "https://www.businesswire.com/news/home/20261222930307/nl",
+      "https://www.businesswire.com/news/home/20261222154062/zh-CN",
+      "https://www.businesswire.com/news/home/20261222464316/zh-HK",
+      "https://www.businesswire.com/news/home/20261222616127/de"
+    ]
+  },
+  {
+    "name": "pr-en",
+    "url": "https://www.prnewswire.com/news-releases/hitgen-enters-into-strategic-multi-target-collaboration-with-pfizer-to-advance-induced-proximity-therapeutics-302973771.html",
+    "sha256": "fabb4507d0c549d3df18e8c4a9aaabd93b695d06e43e663ea5ef410334c2d0df",
+    "bytes": 183603,
+    "aliases": []
+  },
+  {
+    "name": "pr-de",
+    "url": "https://www.prnewswire.com/news-releases/hitgen-geht-strategische-multi-target-kooperation-mit-pfizer-ein-um-die-induced-proximity-therapeutics-technologie-voranzutreiben-302973975.html",
+    "sha256": "c589e871ebc17cf5bce1f00ca8d6119f74eb1cc0da0c224fbac3fb8950bddfb6",
+    "bytes": 185096,
+    "aliases": [
+      "https://www.prnewswire.com/news-releases/hitgen-geht-strategische-multi-target-kooperation-mit-pfizer-ein-um-die-induced-proximity-therapeutics-technologie-voranzutreiben-302973975.html",
+      "https://www.prnewswire.com/news-releases/hitgen-enters-into-strategic-multi-target-collaboration-with-pfizer-to-advance-induced-proximity-therapeutics-302973861.html",
+      "https://www.prnewswire.com/news-releases/hitgen-establece-una-colaboracion-estrategica-centrada-en-multiples-objetivos-con-pfizer-302973897.html"
+    ]
+  }
+]

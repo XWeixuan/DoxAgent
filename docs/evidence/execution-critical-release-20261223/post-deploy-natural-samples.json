@@ -1,0 +1,14 @@
+{
+  "active_connections": {
+    "LIVE": {
+      "checked_at": "2026-12-23T18:11:08.629641+00:00",
+      "status": "CONNECTED"
+    },
+    "PAPER": {
+      "checked_at": "2026-12-07T21:35:38.604693+00:00",
+      "status": "RECOVERING"
+    }
+  },
+  "post_cutover_executions": 0,
+  "post_cutover_attempts": 0
+}

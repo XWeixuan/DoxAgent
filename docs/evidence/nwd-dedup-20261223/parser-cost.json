@@ -1,0 +1,26 @@
+[
+  {
+    "name": "bw-zh",
+    "iterations": 1000,
+    "p50_ms": 0.0594,
+    "p95_ms": 0.0655
+  },
+  {
+    "name": "bw-en",
+    "iterations": 1000,
+    "p50_ms": 0.0541,
+    "p95_ms": 0.058
+  },
+  {
+    "name": "pr-en",
+    "iterations": 1000,
+    "p50_ms": 0.0292,
+    "p95_ms": 0.0321
+  },
+  {
+    "name": "pr-de",
+    "iterations": 1000,
+    "p50_ms": 0.051,
+    "p95_ms": 0.056
+  }
+]

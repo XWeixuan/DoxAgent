@@ -1144,6 +1144,7 @@ export interface TradingSettings {
  cash_positive_index_etf: string | null;
  cash_inverse_index_etf: string | null;
  trailing_profit_enabled: boolean;
+ exit_strategy?: "NONE" | "LEGACY_TRAILING" | "TBUFFERATR_V1" | "TBUFFERATR_V2" | null;
  banned_semantic_dates: string[];
 }
 export interface TradingConfiguration {

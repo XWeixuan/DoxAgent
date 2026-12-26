@@ -355,6 +355,8 @@ class ArticlePipeline:
             }
         )
         access_trace = getattr(self.transport, "access_trace", None)
+        if content and info.publisher_release_urls:
+            diagnostics["publisher_release_urls"] = info.publisher_release_urls
         if isinstance(access_trace, list):
             diagnostics["site_access_trace"] = list(access_trace)
             access_trace.clear()

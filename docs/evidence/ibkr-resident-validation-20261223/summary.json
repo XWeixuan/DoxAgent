@@ -1,0 +1,652 @@
+{
+  "start": "2026-12-23T13:19:34.445982+00:00",
+  "end": "2026-12-23T13:31:39.672032+00:00",
+  "error": null,
+  "errors": [
+    {
+      "at": 1798031974.49389,
+      "request": -1,
+      "code": 2104,
+      "message": "Market data farm connection is OK:usfarm"
+    },
+    {
+      "at": 1798031974.49391,
+      "request": -1,
+      "code": 2106,
+      "message": "HMDS data farm connection is OK:ushmds"
+    },
+    {
+      "at": 1798031974.493922,
+      "request": -1,
+      "code": 2158,
+      "message": "Sec-def data farm connection is OK:secdefnj"
+    }
+  ],
+  "resources": {
+    "cpu_seconds": 29.44755726,
+    "max_rss_kib": 52064,
+    "dropped": 0,
+    "active_after_cleanup": {},
+    "reader_alive_after_cleanup": false
+  },
+  "symbols": [
+    {
+      "symbol": "ALM",
+      "group": 0,
+      "seconds": 240.06034076900687,
+      "l1_events": 14,
+      "tbt_events": 3,
+      "type": 1,
+      "counts": {
+        "paired_50ms_bins": 4602,
+        "price_equal_bins": 4602,
+        "full_book_equal_bins": 4587,
+        "over5_bins": 4402,
+        "over5_price_equal_bins": 4402,
+        "over5_full_book_equal_bins": 4387
+      },
+      "over5_episodes_seconds": {
+        "n": 3,
+        "median": 74.96034062455874,
+        "p95": 75.05000006989576,
+        "maximum": 75.05000006989576,
+        "minimum": 70.05000006523915
+      },
+      "mismatch_episode_seconds": {
+        "n": 0
+      },
+      "price_divergence_bps": {
+        "n": 0
+      },
+      "relative_callback_lag_ms": {
+        "n": 0
+      },
+      "sustained_unmatched_changes": 0,
+      "short_dwell_changes": 0,
+      "tbt_price_changes": 0,
+      "max_tbt_mid_jump_bps": 0
+    },
+    {
+      "symbol": "NTRA",
+      "group": 0,
+      "seconds": 240.06034076900687,
+      "l1_events": 12,
+      "tbt_events": 1,
+      "type": 1,
+      "counts": {
+        "paired_50ms_bins": 4602,
+        "price_equal_bins": 4602,
+        "full_book_equal_bins": 4602,
+        "over5_bins": 4402,
+        "over5_price_equal_bins": 4402,
+        "over5_full_book_equal_bins": 4402
+      },
+      "over5_episodes_seconds": {
+        "n": 3,
+        "median": 74.95000006980263,
+        "p95": 80.10000007459894,
+        "maximum": 80.10000007459894,
+        "minimum": 65.01034061529208
+      },
+      "mismatch_episode_seconds": {
+        "n": 0
+      },
+      "price_divergence_bps": {
+        "n": 0
+      },
+      "relative_callback_lag_ms": {
+        "n": 0
+      },
+      "sustained_unmatched_changes": 0,
+      "short_dwell_changes": 0,
+      "tbt_price_changes": 0,
+      "max_tbt_mid_jump_bps": 0
+    },
+    {
+      "symbol": "TQQQ",
+      "group": 0,
+      "seconds": 240.06034076900687,
+      "l1_events": 1010,
+      "tbt_events": 7604,
+      "type": 1,
+      "counts": {
+        "paired_50ms_bins": 4602,
+        "price_equal_bins": 3703,
+        "full_book_equal_bins": 976
+      },
+      "over5_episodes_seconds": {
+        "n": 0
+      },
+      "mismatch_episode_seconds": {
+        "n": 105,
+        "median": 0.40000000037252903,
+        "p95": 0.9000000008381903,
+        "maximum": 1.3500000012572855,
+        "minimum": 0.05000000004656613
+      },
+      "price_divergence_bps": {
+        "n": 899,
+        "median": 1.929384526337086,
+        "p95": 1.9305019305029183,
+        "maximum": 3.8602586373279326,
+        "minimum": 1.9267822736026996
+      },
+      "relative_callback_lag_ms": {
+        "n": 84,
+        "median": -339.43086257204413,
+        "p95": 860.8343119267374,
+        "maximum": 1633.7255439721048,
+        "minimum": -918.0893099401146
+      },
+      "sustained_unmatched_changes": 5,
+      "short_dwell_changes": 317,
+      "tbt_price_changes": 451,
+      "max_tbt_mid_jump_bps": 0.9652509652524621
+    },
+    {
+      "symbol": "CGEM",
+      "group": 1,
+      "seconds": 240.06691221508663,
+      "l1_events": 14,
+      "tbt_events": 2,
+      "type": 1,
+      "counts": {
+        "paired_50ms_bins": 4602,
+        "price_equal_bins": 4591,
+        "full_book_equal_bins": 4591,
+        "over5_bins": 4402,
+        "over5_price_equal_bins": 4391,
+        "over5_full_book_equal_bins": 4391
+      },
+      "over5_episodes_seconds": {
+        "n": 3,
+        "median": 74.9669120706385,
+        "p95": 75.0000000698492,
+        "maximum": 75.0000000698492,
+        "minimum": 70.10000006528571
+      },
+      "mismatch_episode_seconds": {
+        "n": 1,
+        "median": 0.5500000005122274,
+        "p95": 0.5500000005122274,
+        "maximum": 0.5500000005122274,
+        "minimum": 0.5500000005122274
+      },
+      "price_divergence_bps": {
+        "n": 11,
+        "median": 27.100271002710652,
+        "p95": 27.100271002710652,
+        "maximum": 27.100271002710652,
+        "minimum": 27.100271002710652
+      },
+      "relative_callback_lag_ms": {
+        "n": 1,
+        "median": -525.8961989311501,
+        "p95": -525.8961989311501,
+        "maximum": -525.8961989311501,
+        "minimum": -525.8961989311501
+      },
+      "sustained_unmatched_changes": 0,
+      "short_dwell_changes": 0,
+      "tbt_price_changes": 1,
+      "max_tbt_mid_jump_bps": 13.395847287340779
+    },
+    {
+      "symbol": "BIOA",
+      "group": 1,
+      "seconds": 240.06691221508663,
+      "l1_events": 12,
+      "tbt_events": 1,
+      "type": 1,
+      "counts": {
+        "paired_50ms_bins": 4602,
+        "price_equal_bins": 4602,
+        "full_book_equal_bins": 4602,
+        "over5_bins": 4402,
+        "over5_price_equal_bins": 4402,
+        "over5_full_book_equal_bins": 4402
+      },
+      "over5_episodes_seconds": {
+        "n": 3,
+        "median": 75.0000000698492,
+        "p95": 80.10000007459894,
+        "maximum": 80.10000007459894,
+        "minimum": 64.96691206132527
+      },
+      "mismatch_episode_seconds": {
+        "n": 0
+      },
+      "price_divergence_bps": {
+        "n": 0
+      },
+      "relative_callback_lag_ms": {
+        "n": 0
+      },
+      "sustained_unmatched_changes": 0,
+      "short_dwell_changes": 0,
+      "tbt_price_changes": 0,
+      "max_tbt_mid_jump_bps": 0
+    },
+    {
+      "symbol": "TQQQ",
+      "group": 1,
+      "seconds": 240.06691221508663,
+      "l1_events": 934,
+      "tbt_events": 7517,
+      "type": 1,
+      "counts": {
+        "paired_50ms_bins": 4602,
+        "price_equal_bins": 3796,
+        "full_book_equal_bins": 1024,
+        "over5_bins": 85,
+        "over5_price_equal_bins": 85,
+        "over5_full_book_equal_bins": 57
+      },
+      "over5_episodes_seconds": {
+        "n": 1,
+        "median": 4.250000003958121,
+        "p95": 4.250000003958121,
+        "maximum": 4.250000003958121,
+        "minimum": 4.250000003958121
+      },
+      "mismatch_episode_seconds": {
+        "n": 89,
+        "median": 0.45000000041909516,
+        "p95": 0.8500000007916242,
+        "maximum": 1.2500000011641532,
+        "minimum": 0.05000000004656613
+      },
+      "price_divergence_bps": {
+        "n": 806,
+        "median": 1.9252984212549116,
+        "p95": 1.9267822736026996,
+        "maximum": 3.8513383400737777,
+        "minimum": 1.9234468166951355
+      },
+      "relative_callback_lag_ms": {
+        "n": 71,
+        "median": -377.0381280919537,
+        "p95": 91.86616097576916,
+        "maximum": 498.03578294813633,
+        "minimum": -956.3401190098375
+      },
+      "sustained_unmatched_changes": 4,
+      "short_dwell_changes": 257,
+      "tbt_price_changes": 369,
+      "max_tbt_mid_jump_bps": 1.9240019240029937
+    },
+    {
+      "symbol": "TEM",
+      "group": 2,
+      "seconds": 240.03145061491523,
+      "l1_events": 199,
+      "tbt_events": 141,
+      "type": 1,
+      "counts": {
+        "paired_50ms_bins": 4601,
+        "price_equal_bins": 3964,
+        "full_book_equal_bins": 3940,
+        "over5_bins": 4401,
+        "over5_price_equal_bins": 3818,
+        "over5_full_book_equal_bins": 3794
+      },
+      "over5_episodes_seconds": {
+        "n": 3,
+        "median": 74.83145047037397,
+        "p95": 75.10000006994233,
+        "maximum": 75.10000006994233,
+        "minimum": 70.10000006528571
+      },
+      "mismatch_episode_seconds": {
+        "n": 80,
+        "median": 0.40000000037252903,
+        "p95": 0.9000000008381903,
+        "maximum": 1.150000001071021,
+        "minimum": 0.05000000004656613
+      },
+      "price_divergence_bps": {
+        "n": 637,
+        "median": 16.103059581320366,
+        "p95": 16.12903225806443,
+        "maximum": 16.12903225806443,
+        "minimum": 11.716461628587917
+      },
+      "relative_callback_lag_ms": {
+        "n": 59,
+        "median": -343.6062369728461,
+        "p95": 350.53845401853323,
+        "maximum": 718.7660100171342,
+        "minimum": -923.6942350398749
+      },
+      "sustained_unmatched_changes": 1,
+      "short_dwell_changes": 50,
+      "tbt_price_changes": 122,
+      "max_tbt_mid_jump_bps": 8.02568218298605
+    },
+    {
+      "symbol": "ONDS",
+      "group": 2,
+      "seconds": 240.03145061491523,
+      "l1_events": 265,
+      "tbt_events": 691,
+      "type": 1,
+      "counts": {
+        "paired_50ms_bins": 4601,
+        "price_equal_bins": 4248,
+        "full_book_equal_bins": 3698,
+        "over5_bins": 2190,
+        "over5_price_equal_bins": 2171,
+        "over5_full_book_equal_bins": 2049
+      },
+      "over5_episodes_seconds": {
+        "n": 14,
+        "median": 1.3500000012572855,
+        "p95": 28.750000026775524,
+        "maximum": 28.750000026775524,
+        "minimum": 0.20000000018626451
+      },
+      "mismatch_episode_seconds": {
+        "n": 45,
+        "median": 0.3000000002793968,
+        "p95": 1.200000001117587,
+        "maximum": 1.3000000012107193,
+        "minimum": 0.05000000004656613
+      },
+      "price_divergence_bps": {
+        "n": 353,
+        "median": 21.186440677967532,
+        "p95": 63.82978723404308,
+        "maximum": 167.3640167364018,
+        "minimum": 20.83333333333289
+      },
+      "relative_callback_lag_ms": {
+        "n": 22,
+        "median": -346.2888494832441,
+        "p95": -43.71644405182451,
+        "maximum": 87.94440189376473,
+        "minimum": -811.3220680970699
+      },
+      "sustained_unmatched_changes": 3,
+      "short_dwell_changes": 225,
+      "tbt_price_changes": 270,
+      "max_tbt_mid_jump_bps": 52.798310454065245
+    },
+    {
+      "symbol": "TQQQ",
+      "group": 2,
+      "seconds": 240.03145061491523,
+      "l1_events": 1575,
+      "tbt_events": 19612,
+      "type": 1,
+      "counts": {
+        "paired_50ms_bins": 4601,
+        "price_equal_bins": 2946,
+        "full_book_equal_bins": 560
+      },
+      "over5_episodes_seconds": {
+        "n": 0
+      },
+      "mismatch_episode_seconds": {
+        "n": 176,
+        "median": 0.40000000037252903,
+        "p95": 1.150000001071021,
+        "maximum": 2.2000000020489097,
+        "minimum": 0.05000000004656613
+      },
+      "price_divergence_bps": {
+        "n": 1655,
+        "median": 1.922337562475588,
+        "p95": 3.8543071882821396,
+        "maximum": 9.632055480640389,
+        "minimum": 1.9201228878644414
+      },
+      "relative_callback_lag_ms": {
+        "n": 93,
+        "median": -285.1176100084558,
+        "p95": 400.9536160156131,
+        "maximum": 1339.6245439071208,
+        "minimum": -958.4166170097888
+      },
+      "sustained_unmatched_changes": 13,
+      "short_dwell_changes": 3952,
+      "tbt_price_changes": 4126,
+      "max_tbt_mid_jump_bps": 6.735950731333595
+    }
+  ],
+  "refresh": [
+    {
+      "symbol": "ALM",
+      "group": 0,
+      "type": 1,
+      "first_valid_ms": 3.382106078788638,
+      "baseline_any_side_over5_at_start": true,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": true
+    },
+    {
+      "symbol": "NTRA",
+      "group": 0,
+      "type": 1,
+      "first_valid_ms": 8.453845977783203,
+      "baseline_any_side_over5_at_start": true,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": true
+    },
+    {
+      "symbol": "TQQQ",
+      "group": 0,
+      "type": 1,
+      "first_valid_ms": 3.1589650316163898,
+      "baseline_any_side_over5_at_start": false,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": true
+    },
+    {
+      "symbol": "ALM",
+      "group": 0,
+      "type": 1,
+      "first_valid_ms": 6.191279971972108,
+      "baseline_any_side_over5_at_start": true,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": true
+    },
+    {
+      "symbol": "NTRA",
+      "group": 0,
+      "type": 1,
+      "first_valid_ms": 4.68456104863435,
+      "baseline_any_side_over5_at_start": true,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": true
+    },
+    {
+      "symbol": "TQQQ",
+      "group": 0,
+      "type": 1,
+      "first_valid_ms": 3.776900004595518,
+      "baseline_any_side_over5_at_start": false,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": false
+    },
+    {
+      "symbol": "CGEM",
+      "group": 1,
+      "type": 1,
+      "first_valid_ms": 6.815557950176299,
+      "baseline_any_side_over5_at_start": true,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": true
+    },
+    {
+      "symbol": "BIOA",
+      "group": 1,
+      "type": 1,
+      "first_valid_ms": 2.838179934769869,
+      "baseline_any_side_over5_at_start": true,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": true
+    },
+    {
+      "symbol": "TQQQ",
+      "group": 1,
+      "type": 1,
+      "first_valid_ms": 5.013791029341519,
+      "baseline_any_side_over5_at_start": false,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": true
+    },
+    {
+      "symbol": "CGEM",
+      "group": 1,
+      "type": 1,
+      "first_valid_ms": 4.896790022030473,
+      "baseline_any_side_over5_at_start": true,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": true
+    },
+    {
+      "symbol": "BIOA",
+      "group": 1,
+      "type": 1,
+      "first_valid_ms": 4.877815023064613,
+      "baseline_any_side_over5_at_start": true,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": true
+    },
+    {
+      "symbol": "TQQQ",
+      "group": 1,
+      "type": 1,
+      "first_valid_ms": 4.280669032596052,
+      "baseline_any_side_over5_at_start": false,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": false,
+      "baseline_price_equal_reference": false,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": false
+    },
+    {
+      "symbol": "TEM",
+      "group": 2,
+      "type": 1,
+      "first_valid_ms": 2.0500340033322573,
+      "baseline_any_side_over5_at_start": true,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": false,
+      "baseline_price_equal_reference": false,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": false
+    },
+    {
+      "symbol": "ONDS",
+      "group": 2,
+      "type": 1,
+      "first_valid_ms": 5.98713499493897,
+      "baseline_any_side_over5_at_start": false,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": true
+    },
+    {
+      "symbol": "TQQQ",
+      "group": 2,
+      "type": 1,
+      "first_valid_ms": 43.478116975165904,
+      "baseline_any_side_over5_at_start": false,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": true
+    },
+    {
+      "symbol": "TEM",
+      "group": 2,
+      "type": 1,
+      "first_valid_ms": 115.3927119448781,
+      "baseline_any_side_over5_at_start": true,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": true
+    },
+    {
+      "symbol": "ONDS",
+      "group": 2,
+      "type": 1,
+      "first_valid_ms": 1.7911269096657634,
+      "baseline_any_side_over5_at_start": true,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": false,
+      "baseline_price_equal_reference": false,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": false
+    },
+    {
+      "symbol": "TQQQ",
+      "group": 2,
+      "type": 1,
+      "first_valid_ms": 2.135965973138809,
+      "baseline_any_side_over5_at_start": false,
+      "reference_valid": true,
+      "baseline_valid": true,
+      "fresh_price_equal_reference": true,
+      "baseline_price_equal_reference": true,
+      "fresh_equal_baseline": true,
+      "fresh_full_book_equal_reference": false
+    }
+  ]
+}

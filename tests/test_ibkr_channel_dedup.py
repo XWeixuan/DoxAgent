@@ -166,7 +166,8 @@ async def test_old_channel_key_is_reconnected_without_history_scan(pipeline):
     repo, bus, _ = pipeline
     msg = sdk_message()
     # Produce a pre-fix owner/alias shape using the actual current Live writer.
-    with patch('doxagent.message_bus_v2.ibkr_identity.story_id', return_value=None):
+    with patch('doxagent.message_bus_v2.ibkr_identity.story_id', return_value=None), \
+         patch('doxagent.message_bus_v2.wire_stories.supported', return_value=False):
         rows = capture(pipeline, 'ibkr_news', msg.model_copy(update={'metadata': {**msg.metadata,
             'identity_evidence': {'url_kind': 'generic'}, 'ibkr_content_kind': 'article'}}))
         await drain(pipeline)
@@ -189,8 +190,14 @@ async def test_prepared_channel_captures_share_one_slot_and_keep_good_title(pipe
     prepared = [live.prepare_input(source, [(binding.binding_id, 'MU', 0)], [sdk_message(code, title=title)],
                                    observed_at=utc_now().isoformat(), unit='HEAD')
                 for code, title in [('DJ-N', TITLE), ('DJ-RTE', '!'), ('DJ-RTG', TITLE)]]
-    for rows in prepared:
-        live.accept(rows)
+    for rows, (code,title) in zip(prepared, [('DJ-N', TITLE), ('DJ-RTE', '!'), ('DJ-RTG', TITLE)]):
+        try:
+            live.accept(rows)
+        except RuntimeError as exc:
+            assert str(exc)=='wire_story_snapshot_changed'
+            rows=live.prepare_input(source,[(binding.binding_id,'MU',0)],[sdk_message(code,title=title)],
+                                    observed_at=utc_now().isoformat(),unit='HEAD')
+            live.accept(rows)
     await drain(pipeline)
     assert len(publications(pipeline)) == 1
     assert repo.get_raw(publications(pipeline)[0][0]).title == TITLE
@@ -221,6 +228,7 @@ async def test_multiple_legacy_publications_choose_earliest_and_refresh_template
     from doxagent.content_enrichment.quality import Candidate
     repo, bus, _ = pipeline
     with patch('doxagent.message_bus_v2.ibkr_identity.story_id', return_value=None), \
+         patch('doxagent.message_bus_v2.wire_stories.supported', return_value=False), \
          patch('doxagent.message_bus_v2.ibkr_identity.normalize_message', side_effect=lambda msg: msg), \
          patch('doxagent.content_enrichment.service.native_article',
                side_effect=lambda msg: Candidate(msg.body, 'native_provider_article', True, msg.title or '', 30)):

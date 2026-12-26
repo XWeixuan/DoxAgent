@@ -235,10 +235,10 @@ def prepare(repo, db, execution, job, data, cycle, *, fills=None, profile=None):
     }, None
 
 
-def submit_allowed(repo, db, execution, job, attempt):
+def submit_allowed(repo, db, execution, job, attempt, *, profile=None):
     from .strategy import valid_quote_side
 
-    profile = repo.profile(execution["profile_revision"])
+    profile = profile or repo.profile(execution["profile_revision"])
     if not valid_quote_side(
         attempt.get("quote", {}), attempt["side"], profile.strategy.quote_max_age_seconds
     ):

@@ -155,6 +155,17 @@ class LiveRepository:
             db.execute("INSERT OR IGNORE INTO artifact_ref VALUES(?,?,?)", (owner, key, digest))
 
     def prepare_input(
+        self, source, targets, messages, *, observed_at, unit,
+        bootstrap=False, admission=None, recheck=False,
+    ):
+        from .wire_stories import SOURCES, WireStories
+        if source.source_id in SOURCES:
+            return WireStories(self).prepare(source, targets, messages, observed_at=observed_at,
+                unit=unit, bootstrap=bootstrap, admission=admission, recheck=recheck)
+        return self._prepare_input(source, targets, messages, observed_at=observed_at,
+            unit=unit, bootstrap=bootstrap, admission=admission, recheck=recheck)
+
+    def _prepare_input(
         self,
         source,
         targets,
@@ -232,6 +243,7 @@ class LiveRepository:
                 continue
             key, hint = article_key(message, source.source_id), update_hint(message)
             canonical = key
+            wire_legacy_keys = []
             provider_alias = None
             if (source.source_id == 'yahoo_finance_news'
                 and message.metadata.get('identity_evidence', {}).get('id_kind') == 'stable_article'
@@ -267,6 +279,21 @@ class LiveRepository:
                     "SELECT article_key FROM live_origins WHERE origin_key=?", ("canonical:" + key,)
                 ).fetchone()
                 key = alias[0] if alias else key
+                if not alias and message.metadata.get('wire_material'):
+                    legacy_keys = message.metadata['wire_material'].get('legacy_keys', [])
+                    candidates = db.execute('SELECT article_key,input_ref FROM live_articles WHERE article_key IN '
+                        '(SELECT value FROM json_each(?)) AND first_seen_at BETWEEN ? AND ? '
+                        'ORDER BY first_seen_at,article_key LIMIT 8',
+                        (canonical_json(legacy_keys),
+                         (message.published_at-timedelta(hours=36)).isoformat(),
+                         (message.published_at+timedelta(hours=36)).isoformat())).fetchall()
+                    from .ibkr_identity import native_content
+                    legacy = next((row for row in candidates if
+                        native_content(self.load(row[1])['raw_payload']).language ==
+                        native_content(message.raw_payload).language), None)
+                    if legacy:
+                        key = legacy[0]
+                        wire_legacy_keys = legacy_keys[:1]
                 if provider_alias:
                     alias = db.execute('SELECT article_key FROM live_origins WHERE origin_key=?',
                                        (provider_alias,)).fetchone()
@@ -399,6 +426,7 @@ class LiveRepository:
                     ibkr_story=bool(ibkr_story),
                     ibkr_native=ibkr_native,
                     ibkr_flash=ibkr_flash,
+                    wire_legacy_keys=wire_legacy_keys,
                     source_id=source.source_id,
                     delivery_mode=source.delivery_mode,
                     url=message.url,
@@ -423,6 +451,14 @@ class LiveRepository:
         return rows
 
     def accept(self, rows, *, capture_id=None):
+        from .wire_stories import WireBatch
+        if isinstance(rows, WireBatch):
+            with self.bus.atomic_intake() as db:
+                if capture_id and db.execute('SELECT 1 FROM collection_acceptances WHERE capture_id=?',
+                                              (capture_id,)).fetchone():
+                    return []
+                rows.commit(db)
+                return self.accept(list(rows), capture_id=capture_id)
         keys = []
         now = utc_now().isoformat()
         with self.bus.transaction() as db:
@@ -491,7 +527,7 @@ class LiveRepository:
                             "NOT_APPLICABLE"
                             if (rejected or baseline) and not item.get("recheck")
                             else "FETCH_DUE",
-                            now,
+                            item.get('body_due') or now,
                             item["title"],
                             item["observed"],
                             item["kind"],
@@ -531,6 +567,9 @@ class LiveRepository:
                     self._refs(db, "live_articles_input", key, item["refs"])
                 db.execute("INSERT OR IGNORE INTO live_origins VALUES(?,?,'resolved','canonical','',?,'[]')",
                            ('canonical:' + item.get('canonical', key), key, item['first_seen']))
+                for legacy_key in item.get('wire_legacy_keys', []):
+                    db.execute("INSERT OR IGNORE INTO live_origins VALUES(?,?,'resolved','wire-legacy','',?,'[]')",
+                               ('canonical:' + legacy_key, key, item['first_seen']))
                 if not origin:
                     db.execute(
                         "INSERT INTO live_origins VALUES(?,?,?,?,?,?,?)",
@@ -1443,12 +1482,11 @@ class LiveRepository:
         )
         from doxagent.v2_read.source_lifecycle import native_hashes
 
-        from .advanced_deduplication import features
         advanced = None
         if source.advanced_dedup_enabled and raw.streaming_config.publication_mode.value == 'immediate':
             engine = self._dedup_engine(ticker)
             engine.warm(self.bus, ticker)
-            feature = features(raw, source)
+            feature = engine.features(raw, source)
             hit, epoch = engine.check(feature)
             advanced = (feature, epoch)
             if hit and not consumed:

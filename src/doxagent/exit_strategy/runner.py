@@ -14,6 +14,7 @@ from functools import partial
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from .dynamic import DynamicState
 from .engine import StopState, observe
 from .market import PriceWindow, quote_quality
 from .repository import ExitRepository
@@ -37,6 +38,27 @@ def net_pnl(value, prices, policy, now):
         rate = float(policy.borrow_rate if leg["sign"] < 0 else policy.financing_rate)
         pnl -= leg["entry_notional"] * rate * nights / 360
     return pnl
+
+
+def signal_pnl(value, prices, policy, now):
+    result = net_pnl(value, prices, policy, now)
+    for leg in value['legs']:
+        q = abs(leg['quantity'])
+        if q:
+            result += leg['fees'] - commission(q, leg['entry_notional']/q)
+    return result
+
+
+def revalue_loss(state, value, policy):
+    """Reprice recent real observations on the new fill basis, not a fresh timer."""
+    samples = {t: (prices, at) for t, prices, at in getattr(state, 'risk_samples', [])}
+    state.loss = [(t, bool(ok and t in samples and signal_pnl(
+        value, samples[t][0], policy, samples[t][1]) <= -.08*value['notional']), ok)
+                  for t, _, ok in state.loss]
+    state.catastrophe = 0
+    for _, prices, at in getattr(state, 'risk_samples', [])[-3:]:
+        state.catastrophe = (state.catastrophe + 1 if prices and
+                             signal_pnl(value, prices, policy, at) <= -.25*value['notional'] else 0)
 
 
 class ObservationLog:
@@ -89,6 +111,23 @@ class ExitRunner:
         self.last_heartbeat = 0.0
         self.audit = ObservationLog(executor.journal.path.parent / "exit_strategy" / "observations")
         self.last_tick_seconds = 0.0
+        self.session_bounds = {}
+
+    def regular_minutes(self, first, now):
+        from datetime import timedelta
+        zone = ZoneInfo('America/New_York')
+        day, end = first.astimezone(zone).date(), now.astimezone(zone).date()
+        total = 0
+        while day <= end:
+            if day not in self.session_bounds:
+                self.session_bounds[day] = self.executor.sessions.bounds(day)
+                if len(self.session_bounds) > 128:
+                    self.session_bounds.pop(next(iter(self.session_bounds)))
+            bounds = self.session_bounds[day]
+            if bounds:
+                total += max(0, (min(now, bounds[1])-max(first, bounds[0])).total_seconds())
+            day += timedelta(days=1)
+        return total/60
 
     async def io(self, fn, *args):
         return await asyncio.get_running_loop().run_in_executor(self.pool, fn, *args)
@@ -225,6 +264,7 @@ class ExitRunner:
             original = dict(value)
             try:
                 ident = value["position_id"]
+                old_state = self.states.get(ident, (None, None))[1]
                 if value.get("book_version") != self.states.get(ident, (None,))[0]:
                     self.states[ident] = (value.get("book_version"), StopState.restore(value))
                 state = self.states[ident][1]
@@ -233,6 +273,35 @@ class ExitRunner:
                 if policy is None:
                     policy = await self.io(self.repository.policy, value["policy_revision"])
                     self.policies[value["policy_revision"]] = policy
+                dynamic = policy.policy_id.startswith('tbufferatr_')
+                if dynamic:
+                    basis = tuple((leg['lot_id'], leg['con_id'], leg['sign'],
+                                   round(-leg['cash']/leg['quantity'], 8) if leg['quantity'] else None)
+                                  for leg in value['legs'])
+                    if isinstance(old_state, DynamicState) and getattr(old_state, 'risk_basis', None) == basis:
+                        state = old_state
+                        ratio = value['notional']/getattr(state, 'risk_notional', value['notional'])
+                        state.mfe *= ratio
+                        if state.stop_net is not None:
+                            state.stop_net *= ratio
+                        if ratio != 1:
+                            revalue_loss(state, value, policy)
+                    elif (isinstance(old_state, DynamicState) and
+                          tuple(x[:3] for x in getattr(old_state, 'risk_basis', ())) ==
+                          tuple(x[:3] for x in basis)):
+                        state = old_state
+                        if not state.requested:
+                            state.reset_window()
+                            state.mfe, state.stop_net, state.activated_at = 0., None, None
+                            revalue_loss(state, value, policy)
+                    elif not isinstance(state, DynamicState):
+                        # Never discard a confirmed decision on a ledger refresh.
+                        source = old_state.durable() if old_state and old_state.requested else value
+                        if isinstance(old_state, DynamicState) and not old_state.requested:
+                            source = dict(value, mfe=0, stop_net=None, activated_at=None)
+                        state = DynamicState.restore(source)
+                    state.risk_basis, state.risk_notional = basis, value['notional']
+                    self.states[ident] = (value.get('book_version'), state)
                 if not any(leg["quantity"] for leg in value["legs"]):
                     if not await self.io(self.repository.unsettled, value):
                         value.update(phase="CLOSED", publish=True, updated_at=now.isoformat())
@@ -240,9 +309,11 @@ class ExitRunner:
                         updates.append(value)
                     continue
                 reason = value.get("pending_reason")
+                if dynamic and state.requested and not value.get('exit_requested_at'):
+                    reason = state.reason
                 pending = self.pending_requests.get(ident)
                 if pending and pending[0] == value.get("book_version"):
-                    reason = "TRAILING_PROFIT"
+                    reason = pending[2] if len(pending) > 2 else "TRAILING_PROFIT"
                     value["evidence"] = pending[1]
                 elif pending:
                     self.pending_requests.pop(ident, None)
@@ -264,7 +335,8 @@ class ExitRunner:
                     state.reset_window()
                     value.update(
                         data_health="STATE_GAP" if value.get("basis_invalid") else "PAUSED",
-                        publish=True,
+                        publish=(value.get('data_health') != ('STATE_GAP' if value.get('basis_invalid') else 'PAUSED')
+                                 or mono-self.last_publish.get(ident, float('-inf')) >= 30),
                         updated_at=now.isoformat(),
                     )
                     updates.append(value)
@@ -295,8 +367,15 @@ class ExitRunner:
                 if valid:
                     window.add(observed_utc, prices)
                 atr = window.atr([leg["quantity"] for leg in value["legs"]], observed_utc, policy)
-                pnl = net_pnl(value, prices, policy, observed_now) if valid else None
-                triggered = observe(
+                pnl = ((signal_pnl if dynamic else net_pnl)(value, prices, policy, observed_now)
+                       if valid else None)
+                observe_fn = observe
+                extra = {}
+                if dynamic:
+                    from .dynamic import observe as observe_fn
+                    extra['regular_minutes'] = self.regular_minutes(
+                        datetime.fromisoformat(value['first_fill_at']), observed_now)
+                triggered = observe_fn(
                     state,
                     policy,
                     utc=observed_utc,
@@ -306,7 +385,11 @@ class ExitRunner:
                     atr=atr,
                     valid=valid,
                     generation=tuple(tuple(g) if isinstance(g, list) else g for g in generations),
+                    **extra,
                 )
+                if dynamic:
+                    state.risk_samples = (getattr(state, 'risk_samples', []) +
+                                          [(observed_mono, prices if valid else [], observed_now)])[-12:]
                 previous_phase, previous_health = value["phase"], value.get("data_health")
                 value.update(state.durable())
                 value.update(
@@ -337,8 +420,9 @@ class ExitRunner:
                     quotes=quotes,
                     confirmation=list(state.confirmation),
                 )
-                records.append(record)
-                recent_evidence = self.evidence_windows.setdefault(ident, deque(maxlen=6))
+                if not dynamic or value['publish'] or triggered:
+                    records.append(record)
+                recent_evidence = self.evidence_windows.setdefault(ident, deque(maxlen=12 if dynamic else 6))
                 recent_evidence.append(record)
                 if triggered:
                     proof = dict(
@@ -349,8 +433,9 @@ class ExitRunner:
                         atr=atr,
                         stop_net=state.stop_net,
                     )
-                    value.update(request_reason="TRAILING_PROFIT", evidence=proof, publish=True)
-                    self.pending_requests[ident] = (value.get("book_version"), proof)
+                    reason = state.reason if dynamic else 'TRAILING_PROFIT'
+                    value.update(request_reason=reason, evidence=proof, publish=True)
+                    self.pending_requests[ident] = (value.get("book_version"), proof, reason)
                 updates.append(value)
             except asyncio.CancelledError:
                 raise
@@ -383,13 +468,18 @@ class ExitRunner:
             for value in updates:
                 ident = value["position_id"]
                 if ident not in saved:
-                    self.states.pop(ident, None)
-                    self.windows.pop(ident, None)
-                    self.pending_requests.pop(ident, None)
+                    if not isinstance(self.states.get(ident, (None, None))[1], DynamicState):
+                        self.states.pop(ident, None)
+                        self.windows.pop(ident, None)
+                        self.pending_requests.pop(ident, None)
                 elif value.get("publish"):
                     self.last_publish[ident] = mono
                     if value.get("exit_requested_at"):
                         self.pending_requests.pop(ident, None)
+            if any(v['position_id'] in saved and v.get('request_reason') for v in updates):
+                wake = getattr(self.executor, 'wake_jobs', None)
+                if wake:
+                    wake()
         self.last_persist_seconds = time.perf_counter() - persist_began
         wanted = {
             v["position_id"] + ":" + leg["lot_id"]

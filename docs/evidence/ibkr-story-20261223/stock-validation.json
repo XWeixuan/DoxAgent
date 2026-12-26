@@ -1,0 +1,611 @@
+{
+  "initialize_and_fork": {
+    "method": "real SDK, frozen production templates, no turn/network/auth/production volume; 1CPU 2GiB",
+    "results": [
+      {
+        "n": 2,
+        "init_s": 3.275268330005929,
+        "total_s": 5.798193207010627,
+        "init": {
+          "pss_kib": 156024,
+          "memory": 152604672,
+          "cpu_usec": 3409193
+        },
+        "loaded": {
+          "pss_kib": 188667,
+          "memory": 177557504,
+          "cpu_usec": 3884731
+        },
+        "before": {
+          "pss_kib": 12613,
+          "memory": 14323712,
+          "cpu_usec": 122757
+        },
+        "idle_cpu_usec": 14273,
+        "forks": [
+          {
+            "i": 0,
+            "thread": "01a29f36-4199-76a0-b162-9b157cc5a2d6",
+            "after_s": 0.23241786693688482
+          },
+          {
+            "i": 1,
+            "thread": "01a29f36-426d-7453-8ba1-5338e5c66dc1",
+            "after_s": 0.4755989999976009
+          }
+        ],
+        "after_close": {
+          "pss_kib": 13364,
+          "memory": 18841600,
+          "cpu_usec": 4463755
+        }
+      },
+      {
+        "n": 4,
+        "init_s": 6.8196161889936775,
+        "total_s": 10.114248717902228,
+        "init": {
+          "pss_kib": 297727,
+          "memory": 289501184,
+          "cpu_usec": 11310877
+        },
+        "loaded": {
+          "pss_kib": 362969,
+          "memory": 339714048,
+          "cpu_usec": 12438584
+        },
+        "before": {
+          "pss_kib": 13364,
+          "memory": 18841600,
+          "cpu_usec": 4464295
+        },
+        "idle_cpu_usec": 37764,
+        "forks": [
+          {
+            "i": 0,
+            "thread": "01a29f36-6826-79c3-8631-8428632d2c8c",
+            "after_s": 0.3122033979743719
+          },
+          {
+            "i": 1,
+            "thread": "01a29f36-692e-7ee0-880f-195c8f0f7ec6",
+            "after_s": 0.5902994599891827
+          },
+          {
+            "i": 2,
+            "thread": "01a29f36-6a54-77b0-bd1f-de3329177864",
+            "after_s": 0.8791993249906227
+          },
+          {
+            "i": 3,
+            "thread": "01a29f36-6b6d-7133-b598-ea0237071543",
+            "after_s": 1.1829407539917156
+          }
+        ],
+        "after_close": {
+          "pss_kib": 13443,
+          "memory": 19628032,
+          "cpu_usec": 13768853
+        }
+      },
+      {
+        "n": 8,
+        "init_s": 14.59330976800993,
+        "total_s": 19.165959920035675,
+        "init": {
+          "pss_kib": 569364,
+          "memory": 559349760,
+          "cpu_usec": 28367362
+        },
+        "loaded": {
+          "pss_kib": 690151,
+          "memory": 664842240,
+          "cpu_usec": 30660865
+        },
+        "before": {
+          "pss_kib": 13443,
+          "memory": 19628032,
+          "cpu_usec": 13770456
+        },
+        "idle_cpu_usec": 61030,
+        "forks": [
+          {
+            "i": 0,
+            "thread": "01a29f36-b2d8-7330-a1c0-c4d597307e0d",
+            "after_s": 0.31965236202813685
+          },
+          {
+            "i": 1,
+            "thread": "01a29f36-b3e0-7931-a0f1-49680f07eda8",
+            "after_s": 0.60233587003313
+          },
+          {
+            "i": 2,
+            "thread": "01a29f36-b50c-7dd3-933f-abdbf71a116b",
+            "after_s": 0.9045863900100812
+          },
+          {
+            "i": 3,
+            "thread": "01a29f36-b628-7e90-812d-cd475a16ae9e",
+            "after_s": 1.1939019790152088
+          },
+          {
+            "i": 4,
+            "thread": "01a29f36-b74c-7d60-8c71-4d3a4cccda14",
+            "after_s": 1.4703170229913667
+          },
+          {
+            "i": 5,
+            "thread": "01a29f36-b862-74b2-95c3-91e6eb18a503",
+            "after_s": 1.7914731280179694
+          },
+          {
+            "i": 6,
+            "thread": "01a29f36-b9aa-7222-a65a-acc77da057f1",
+            "after_s": 2.0738809370668605
+          },
+          {
+            "i": 7,
+            "thread": "01a29f36-bac7-7c20-9cc7-69f36fc8bd7a",
+            "after_s": 2.3726918440079316
+          }
+        ],
+        "after_close": {
+          "pss_kib": 13547,
+          "memory": 20779008,
+          "cpu_usec": 33338686
+        }
+      }
+    ]
+  },
+  "lifecycle": {
+    "method": "actual candidate ReadySlots/CapsuleRuntime, ordinary stock6, frozen templates, active realtime job flag, no model/production effects; 1CPU 2GiB",
+    "results": [
+      {
+        "target": 1,
+        "before": {
+          "pss_kib": 63705,
+          "memory": 69496832,
+          "cpu_usec": 1919479
+        },
+        "warm": {
+          "pss_kib": 760287,
+          "memory": 732270592,
+          "cpu_usec": 15908534
+        },
+        "warm_s": 14.458188708988018,
+        "counts": [
+          [
+            "fast_deepseek",
+            1
+          ],
+          [
+            "fast_sol",
+            1
+          ],
+          [
+            "ordinary",
+            6
+          ]
+        ],
+        "claims": [
+          {
+            "ms": 11.287044966593385,
+            "status": "COMPLETED",
+            "thread_id": "01a29f41-79b3-71e2-9808-93d3fc0f692d",
+            "run_id": "w3-ready-95a954dc12e3405ca25044192ab1a7b9",
+            "slot_id": "95a954dc12e3405ca25044192ab1a7b9",
+            "error": null,
+            "capsule_id": "372515df8881475dbf6fad044449d41d",
+            "claim_kind": "POOL_HIT",
+            "bind_operation_key": "w3-slot-bind:case0:fast_deepseek"
+          },
+          {
+            "ms": 18.461870029568672,
+            "status": "COMPLETED",
+            "thread_id": "01a29f41-8007-7460-bf9a-5b95a8ff6e74",
+            "run_id": "w3-ready-af0ceee710e24f5b92fec6e04a7c4c6c",
+            "slot_id": "af0ceee710e24f5b92fec6e04a7c4c6c",
+            "error": null,
+            "capsule_id": "d38462236d914b19a79379b6069306b8",
+            "claim_kind": "POOL_HIT",
+            "bind_operation_key": "w3-slot-bind:case0:fast_sol"
+          },
+          {
+            "ms": 18.92120495904237,
+            "status": "CREATING",
+            "thread_id": null,
+            "run_id": "w3-ready-e7c2dc60af1f4f008de6e4a31a31fe44",
+            "slot_id": "e7c2dc60af1f4f008de6e4a31a31fe44",
+            "error": null,
+            "capsule_id": null,
+            "claim_kind": "POOL_MISS",
+            "bind_operation_key": "w3-slot-bind:case1:fast_deepseek"
+          },
+          {
+            "ms": 23.004694026894867,
+            "status": "CREATING",
+            "thread_id": null,
+            "run_id": "w3-ready-91c55f9684534ddcb71a1fb65b79f591",
+            "slot_id": "91c55f9684534ddcb71a1fb65b79f591",
+            "error": null,
+            "capsule_id": null,
+            "claim_kind": "POOL_MISS",
+            "bind_operation_key": "w3-slot-bind:case1:fast_sol"
+          },
+          {
+            "ms": 31.715882010757923,
+            "status": "CREATING",
+            "thread_id": null,
+            "run_id": "w3-ready-bcf610a1e1944fad9cdfdf7ac6398366",
+            "slot_id": "bcf610a1e1944fad9cdfdf7ac6398366",
+            "error": null,
+            "capsule_id": null,
+            "claim_kind": "POOL_MISS",
+            "bind_operation_key": "w3-slot-bind:case2:fast_deepseek"
+          },
+          {
+            "ms": 37.2561450349167,
+            "status": "CREATING",
+            "thread_id": null,
+            "run_id": "w3-ready-7b66ff26ddc54661917effd3c92a8d0e",
+            "slot_id": "7b66ff26ddc54661917effd3c92a8d0e",
+            "error": null,
+            "capsule_id": null,
+            "claim_kind": "POOL_MISS",
+            "bind_operation_key": "w3-slot-bind:case2:fast_sol"
+          },
+          {
+            "ms": 37.01326809823513,
+            "status": "CREATING",
+            "thread_id": null,
+            "run_id": "w3-ready-b71daea51861448b87c782001f0f47c4",
+            "slot_id": "b71daea51861448b87c782001f0f47c4",
+            "error": null,
+            "capsule_id": null,
+            "claim_kind": "POOL_MISS",
+            "bind_operation_key": "w3-slot-bind:case3:fast_deepseek"
+          },
+          {
+            "ms": 92.93593990150839,
+            "status": "CREATING",
+            "thread_id": null,
+            "run_id": "w3-ready-7a12cec39ffd4924970b5c30d02eb751",
+            "slot_id": "7a12cec39ffd4924970b5c30d02eb751",
+            "error": null,
+            "capsule_id": null,
+            "claim_kind": "POOL_MISS",
+            "bind_operation_key": "w3-slot-bind:case3:fast_sol"
+          }
+        ],
+        "refill_s": 21.226580442977138,
+        "recovered": [
+          [
+            "fast_deepseek",
+            1
+          ],
+          [
+            "fast_sol",
+            1
+          ],
+          [
+            "ordinary",
+            6
+          ]
+        ],
+        "peak": {
+          "pss_kib": 1566220,
+          "memory": 1588477952,
+          "cpu_usec": 37065491
+        },
+        "released_bound": {
+          "pss_kib": 748785,
+          "memory": 770588672,
+          "cpu_usec": 39638444
+        },
+        "ordinary_claim": {
+          "status": "COMPLETED",
+          "thread_id": "01a29f41-aace-75d2-8140-6ee6b25000d1",
+          "run_id": "w3-ready-f5a3f429645e4fa788cb8339bd9559aa",
+          "slot_id": "f5a3f429645e4fa788cb8339bd9559aa",
+          "error": null,
+          "capsule_id": "52b4f171263646bf9c294ace41dc2a36",
+          "claim_kind": "POOL_HIT",
+          "bind_operation_key": "w3-slot-bind:ordinary-control:ordinary",
+          "ms": 152.46133203618228
+        },
+        "o2_startup_s": 15.703949519083835,
+        "after_close": {
+          "pss_kib": 51427,
+          "memory": 111820800,
+          "cpu_usec": 42039158
+        }
+      },
+      {
+        "target": 2,
+        "before": {
+          "pss_kib": 51671,
+          "memory": 112435200,
+          "cpu_usec": 42068088
+        },
+        "warm": {
+          "pss_kib": 914299,
+          "memory": 937025536,
+          "cpu_usec": 60349258
+        },
+        "warm_s": 18.93584768299479,
+        "counts": [
+          [
+            "fast_deepseek",
+            2
+          ],
+          [
+            "fast_sol",
+            2
+          ],
+          [
+            "ordinary",
+            6
+          ]
+        ],
+        "claims": [
+          {
+            "ms": 9.840739076025784,
+            "status": "COMPLETED",
+            "thread_id": "01a29f42-392d-7830-a032-0c992f7da107",
+            "run_id": "w3-ready-e76064c968f64ec08eb85b6a2b1709a1",
+            "slot_id": "e76064c968f64ec08eb85b6a2b1709a1",
+            "error": null,
+            "capsule_id": "2ced4f4359b84552b582ad9b25ddbb89",
+            "claim_kind": "POOL_HIT",
+            "bind_operation_key": "w3-slot-bind:case0:fast_deepseek"
+          },
+          {
+            "ms": 23.91775301657617,
+            "status": "COMPLETED",
+            "thread_id": "01a29f42-54d7-7133-a304-b1d51fcbc530",
+            "run_id": "w3-ready-d010e85d0ecc4e3f8ca4e73507439485",
+            "slot_id": "d010e85d0ecc4e3f8ca4e73507439485",
+            "error": null,
+            "capsule_id": "2203274c3fd24b45bcb9bc53247b413f",
+            "claim_kind": "POOL_HIT",
+            "bind_operation_key": "w3-slot-bind:case0:fast_sol"
+          },
+          {
+            "ms": 16.130323987454176,
+            "status": "COMPLETED",
+            "thread_id": "01a29f42-4d85-7490-b8e5-6ada1d536c79",
+            "run_id": "w3-ready-9cafbbda0cd04498b1ce4b6322716e81",
+            "slot_id": "9cafbbda0cd04498b1ce4b6322716e81",
+            "error": null,
+            "capsule_id": "56fe7d2ca56c46d2a790f4d45f5f47e0",
+            "claim_kind": "POOL_HIT",
+            "bind_operation_key": "w3-slot-bind:case1:fast_deepseek"
+          },
+          {
+            "ms": 27.50052697956562,
+            "status": "COMPLETED",
+            "thread_id": "01a29f42-402b-7952-af86-c81946422043",
+            "run_id": "w3-ready-9e6b70a5da2a422e9898258932ef9535",
+            "slot_id": "9e6b70a5da2a422e9898258932ef9535",
+            "error": null,
+            "capsule_id": "7cb1317c0fbe42fe852cca4f7993c830",
+            "claim_kind": "POOL_HIT",
+            "bind_operation_key": "w3-slot-bind:case1:fast_sol"
+          },
+          {
+            "ms": 23.937702062539756,
+            "status": "CREATING",
+            "thread_id": null,
+            "run_id": "w3-ready-953119a91dcb47d7a1209b139fcc4432",
+            "slot_id": "953119a91dcb47d7a1209b139fcc4432",
+            "error": null,
+            "capsule_id": null,
+            "claim_kind": "POOL_MISS",
+            "bind_operation_key": "w3-slot-bind:case2:fast_deepseek"
+          },
+          {
+            "ms": 25.000173947773874,
+            "status": "CREATING",
+            "thread_id": null,
+            "run_id": "w3-ready-8100f33b9dc544019b16b805a10c4fb8",
+            "slot_id": "8100f33b9dc544019b16b805a10c4fb8",
+            "error": null,
+            "capsule_id": null,
+            "claim_kind": "POOL_MISS",
+            "bind_operation_key": "w3-slot-bind:case2:fast_sol"
+          },
+          {
+            "ms": 33.06448494549841,
+            "status": "CREATING",
+            "thread_id": null,
+            "run_id": "w3-ready-ffa7828bcf4d4b2bbdc327a6688ea306",
+            "slot_id": "ffa7828bcf4d4b2bbdc327a6688ea306",
+            "error": null,
+            "capsule_id": null,
+            "claim_kind": "POOL_MISS",
+            "bind_operation_key": "w3-slot-bind:case3:fast_deepseek"
+          },
+          {
+            "ms": 37.19641198404133,
+            "status": "CREATING",
+            "thread_id": null,
+            "run_id": "w3-ready-a9732389cb8b494594a2832f6d302fb2",
+            "slot_id": "a9732389cb8b494594a2832f6d302fb2",
+            "error": null,
+            "capsule_id": null,
+            "claim_kind": "POOL_MISS",
+            "bind_operation_key": "w3-slot-bind:case3:fast_sol"
+          }
+        ],
+        "refill_s": 21.84159379999619,
+        "recovered": [
+          [
+            "fast_deepseek",
+            2
+          ],
+          [
+            "fast_sol",
+            2
+          ],
+          [
+            "ordinary",
+            6
+          ]
+        ],
+        "peak": {
+          "pss_kib": 1712692,
+          "memory": 1748705280,
+          "cpu_usec": 82053880
+        },
+        "released_bound": {
+          "pss_kib": 895132,
+          "memory": 919961600,
+          "cpu_usec": 85020668
+        },
+        "ordinary_claim": {
+          "status": "COMPLETED",
+          "thread_id": "01a29f42-5c47-7cd1-98cd-dd93d6b48d81",
+          "run_id": "w3-ready-e8515a4cce254634ba3dc147151a9665",
+          "slot_id": "e8515a4cce254634ba3dc147151a9665",
+          "error": null,
+          "capsule_id": "af0bc8e15084430b9df115d1e29c6cfd",
+          "claim_kind": "POOL_HIT",
+          "bind_operation_key": "w3-slot-bind:ordinary-control:ordinary",
+          "ms": 38.97956502623856
+        },
+        "o2_startup_s": 11.503130270983092,
+        "after_close": {
+          "pss_kib": 30751,
+          "memory": 95133696,
+          "cpu_usec": 87893356
+        }
+      }
+    ]
+  },
+  "production_pss": {
+    "processes": [
+      {
+        "pid": 39,
+        "pss_kib": 49401,
+        "kind": "capsule"
+      },
+      {
+        "pid": 95,
+        "pss_kib": 70616,
+        "kind": "native"
+      },
+      {
+        "pid": 181,
+        "pss_kib": 56380,
+        "kind": "capsule"
+      },
+      {
+        "pid": 211,
+        "pss_kib": 68232,
+        "kind": "native"
+      },
+      {
+        "pid": 245,
+        "pss_kib": 56425,
+        "kind": "capsule"
+      },
+      {
+        "pid": 278,
+        "pss_kib": 57246,
+        "kind": "native"
+      },
+      {
+        "pid": 371,
+        "pss_kib": 56443,
+        "kind": "capsule"
+      },
+      {
+        "pid": 402,
+        "pss_kib": 66543,
+        "kind": "native"
+      },
+      {
+        "pid": 438,
+        "pss_kib": 56363,
+        "kind": "capsule"
+      },
+      {
+        "pid": 467,
+        "pss_kib": 60057,
+        "kind": "native"
+      },
+      {
+        "pid": 505,
+        "pss_kib": 56446,
+        "kind": "capsule"
+      },
+      {
+        "pid": 533,
+        "pss_kib": 66782,
+        "kind": "native"
+      },
+      {
+        "pid": 595,
+        "pss_kib": 56449,
+        "kind": "capsule"
+      },
+      {
+        "pid": 597,
+        "pss_kib": 64424,
+        "kind": "native"
+      },
+      {
+        "pid": 666,
+        "pss_kib": 56460,
+        "kind": "capsule"
+      },
+      {
+        "pid": 668,
+        "pss_kib": 66678,
+        "kind": "native"
+      },
+      {
+        "pid": 728,
+        "pss_kib": 57702,
+        "kind": "capsule"
+      },
+      {
+        "pid": 730,
+        "pss_kib": 77995,
+        "kind": "native"
+      },
+      {
+        "pid": 1351,
+        "pss_kib": 56453,
+        "kind": "capsule"
+      },
+      {
+        "pid": 1362,
+        "pss_kib": 64440,
+        "kind": "native"
+      },
+      {
+        "pid": 1450,
+        "pss_kib": 56449,
+        "kind": "capsule"
+      },
+      {
+        "pid": 1461,
+        "pss_kib": 64064,
+        "kind": "native"
+      },
+      {
+        "pid": 1691,
+        "pss_kib": 56455,
+        "kind": "capsule"
+      },
+      {
+        "pid": 1700,
+        "pss_kib": 61766,
+        "kind": "native"
+      }
+    ],
+    "total_pss_kib": 1460269
+  }
+}

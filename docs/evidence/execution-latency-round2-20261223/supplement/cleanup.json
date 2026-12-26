@@ -1,0 +1,1 @@
+{"temporary_source_removed": true, "containers": "all probes used --rm and --network none", "production_mutations": false, "images_used": ["b5d19b73e50f", "d9cf19894675"]}

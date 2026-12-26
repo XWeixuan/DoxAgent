@@ -170,7 +170,7 @@ def reader_for(session):
 
 
 @pytest.mark.parametrize("stale", [False, True])
-def test_gate_reuses_current_price_only_until_first_submission(setup, socket_session, stale):
+def test_gate_reuses_continuous_quote_through_first_submission(setup, socket_session, stale):
     clock, repo, revision, executor, broker = setup
     clock.value = datetime(2026, 9, 8, 21, tzinfo=UTC)
     session, apps, _, subscriptions, cancellations, _ = socket_session
@@ -201,17 +201,16 @@ def test_gate_reuses_current_price_only_until_first_submission(setup, socket_ses
 
     def send(attempt):
         submitted.append((len(subscriptions), float(attempt["quote"]["ask"])))
-        assert not session.quote_owners
+        assert session.quote_owners  # Continuous source remains bound through WhatIf/submit.
         submit(attempt)
 
     broker.market_rules, broker.submit = after_gate, send
     broker.mode = "unfilled"
     admit(repo, revision)
     tick(executor, clock)
-    assert submitted == ([(2, 100)] if stale else [(1, 101)])
-    assert len(cancellations) == submitted[0][0]
-    # A new working-order watch belongs to the already submitted order.
-    assert len(subscriptions) == submitted[0][0] + 1
+    assert submitted == [(1, 101)]
+    assert not cancellations
+    assert len(subscriptions) == 1  # Working order retains the same subscription.
     executor.close()
     assert not session.quote_owners
 

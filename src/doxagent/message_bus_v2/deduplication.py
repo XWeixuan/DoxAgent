@@ -199,6 +199,19 @@ def context_conflict(a: RawMessage, b: RawMessage, *, content_match: bool = Fals
         if abs(a.published_at - b.published_at) > timedelta(hours=36):
             return True
     from .ibkr_identity import story_id
+    if a.metadata.get('wire_material') or b.metadata.get('wire_material'):
+        from .body_results import access_scope
+        if (access_scope(a,getattr(a,'source_id','ibkr_news')) != access_scope(b,getattr(b,'source_id','ibkr_news'))
+            or language(a) != language(b)
+            or a.metadata.get('_delivery_mode','production') != b.metadata.get('_delivery_mode','production')):
+            return True
+        # A bounded legacy alias also survives a corrected, wholly new title.
+        aw,bw=a.metadata.get('wire_material'),b.metadata.get('wire_material')
+        if aw and bw and aw['identity'] != bw['identity']:
+            return True
+        aa=set(aliases(a));bb=set(aliases(b))
+        if any(k.startswith('verified:ibkr:dowjones:') for k in aa & bb):
+            return False
     if (identity := story_id(a, getattr(a, 'source_id', 'ibkr_news'))) and identity == story_id(b, getattr(b, 'source_id', 'ibkr_news')):
         return False  # Verified provider story, including headline corrections.
     au = article_url(a.url, a.metadata.get("identity_evidence", {}).get("url_kind", "unknown"))

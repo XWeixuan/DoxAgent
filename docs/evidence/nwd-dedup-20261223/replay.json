@@ -1,0 +1,201 @@
+{
+  "total_cases_screened": 328,
+  "selected_full_messages": 23,
+  "publisher_documents": 4,
+  "accepted_before": 23,
+  "accepted_after": 9,
+  "randomized_10_orders": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+  ],
+  "results": [
+    {
+      "case_id": "nwd:785629a86a9f49ebc4e82b36239405b926de08b6ff4958b46afab1cee148f8f6",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222568263/en/SLB-Announces-Date-for-Fourth-Quarter-and-Full-Year-2026-Results-Conference-Call",
+      "hit": null
+    },
+    {
+      "case_id": "nwd:5d8625bd8d9e12840e41fdc914bf313bad24c69bba61ec62d84f84d4ac03a785",
+      "source_id": "globenewswire_massive",
+      "url": "https://www.globenewswire.com/news-release/2026/12/22/3426432/0/en/septerna-to-present-at-45th-annual-j-p-morgan-healthcare-conference.html",
+      "hit": null
+    },
+    {
+      "case_id": "nwd:125afa069b1885a66e140404b857a0ad6e1e2460ddf16716206fba555e354edd",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222239695/en/Gilead-Sciences-to-Present-at-Upcoming-J.P.-Morgan-2027-Healthcare-Conference",
+      "hit": null
+    },
+    {
+      "case_id": "nwd:8b450e10c145df99ec25670e24951cc1fdc993e6d18f79c6d38f7d3c996c1b23",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222470294/en/Acadia-Pharmaceuticals-to-Present-at-the-45th-Annual-J.P.-Morgan-Healthcare-Conference-on-January-12-2027",
+      "hit": null
+    },
+    {
+      "case_id": "nwd:384f837cc09e16664da6b6883805ca34722189c1e0c05317239b99e6cce0b34a",
+      "source_id": "synoptic_prnewswire",
+      "url": "https://www.prnewswire.com/news-releases/nvda-investor-alert-nvidia-corporation-investors-with-substantial-losses-encouraged-to-contact-hagens-berman-before-jan-8th-deadline-in-securities-class-action-302973938.html",
+      "hit": null
+    },
+    {
+      "case_id": "nwd:a4eee1d5d2ae36712e324d556517cea41a83007291e5beaab1974ab665de9b2e",
+      "source_id": "synoptic_prnewswire",
+      "url": "https://www.prnewswire.com/news-releases/intc-investor-alert-intel-corporation-investors-with-substantial-losses-encouraged-to-contact-hagens-berman-before-jan-12th-deadline-in-securities-class-action-302973930.html",
+      "hit": null
+    },
+    {
+      "case_id": "nwd:bf3c95d8d50aee2ad003d68aee5acef4d8cefeeafe4d15be01a11d763ad8e253",
+      "source_id": "tmx_newsfile_massive",
+      "url": "https://www.newsfilecorp.com/release/329887/Intel-Corporation-INTC-Investors-with-Significant-Losses-Encouraged-to-Contact-Kirby-McInerney-LLP-About-Securities-Class-Action",
+      "hit": null
+    },
+    {
+      "case_id": "nwd:a743a0ac1e0deecaaa1dce406ad5aec1aa0214132427154358284f04dabd91e1",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222154062/zh-CN",
+      "hit": [
+        "publisher_release",
+        "nwd:785629a86a9f49ebc4e82b36239405b926de08b6ff4958b46afab1cee148f8f6"
+      ]
+    },
+    {
+      "case_id": "nwd:f6e04150731f2798388721f2e3525b27c12f141e9ff11e073cd8ebe03f224b6d",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222464316/zh-HK",
+      "hit": [
+        "publisher_release",
+        "nwd:785629a86a9f49ebc4e82b36239405b926de08b6ff4958b46afab1cee148f8f6"
+      ]
+    },
+    {
+      "case_id": "nwd:64614dd80b9cfe70d27279023fefa6d1d930ec85e103bb6e789fffa92cb58939",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222616127/de",
+      "hit": [
+        "publisher_release",
+        "nwd:785629a86a9f49ebc4e82b36239405b926de08b6ff4958b46afab1cee148f8f6"
+      ]
+    },
+    {
+      "case_id": "nwd:ae92ad935e474a954d3b9071a5f474c6a064601cc32bc3e20e2c527e0ead973c",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222930307/nl",
+      "hit": [
+        "publisher_release",
+        "nwd:785629a86a9f49ebc4e82b36239405b926de08b6ff4958b46afab1cee148f8f6"
+      ]
+    },
+    {
+      "case_id": "nwd:c50ef66c016808d1322d6a30fe0be666fb895fb17e15ff22eaed7f408bb231b2",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222054192/ja",
+      "hit": [
+        "publisher_release",
+        "nwd:785629a86a9f49ebc4e82b36239405b926de08b6ff4958b46afab1cee148f8f6"
+      ]
+    },
+    {
+      "case_id": "nwd:6b7c241515bfd8da9bdfabdbb0357e21daea775467d9d24afbb8a13b276c499c",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222380735/it",
+      "hit": [
+        "publisher_release",
+        "nwd:785629a86a9f49ebc4e82b36239405b926de08b6ff4958b46afab1cee148f8f6"
+      ]
+    },
+    {
+      "case_id": "nwd:78d8799e52e08482e31d54285d116c601cb9f91fa5da43b52b971f071f0813be",
+      "source_id": "synoptic_prnewswire",
+      "url": "https://www.prnewswire.com/news-releases/hitgen-enters-into-strategic-multi-target-collaboration-with-pfizer-to-advance-induced-proximity-therapeutics-302973771.html",
+      "hit": null
+    },
+    {
+      "case_id": "nwd:d07e95d1a11e3060ac47882528bf3ced557d8300d7e868da16ce856dfec433a3",
+      "source_id": "prnewswire_massive",
+      "url": "https://www.prnewswire.com/news-releases/hitgen-establece-una-colaboracion-estrategica-centrada-en-multiples-objetivos-con-pfizer-302973897.html",
+      "hit": [
+        "publisher_release",
+        "nwd:78d8799e52e08482e31d54285d116c601cb9f91fa5da43b52b971f071f0813be"
+      ]
+    },
+    {
+      "case_id": "nwd:d63af51c7998c50911b91fb44667509d144c25c326a9e0e8ff5e7157a54401f1",
+      "source_id": "prnewswire_massive",
+      "url": "https://www.prnewswire.com/news-releases/hitgen-geht-strategische-multi-target-kooperation-mit-pfizer-ein-um-die-induced-proximity-therapeutics-technologie-voranzutreiben-302973975.html",
+      "hit": [
+        "publisher_release",
+        "nwd:78d8799e52e08482e31d54285d116c601cb9f91fa5da43b52b971f071f0813be"
+      ]
+    },
+    {
+      "case_id": "nwd:8ef67de78710b61ef2bf247589e4d4d27046e726fdb1952751d3150e82bda907",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222759415/ja",
+      "hit": null
+    },
+    {
+      "case_id": "nwd:b0c3c5d0ffc27163e9ee817953c4be0451aac54550d74e109a0b5aef7af657ea",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222007946/pt",
+      "hit": [
+        "publisher_release",
+        "nwd:8ef67de78710b61ef2bf247589e4d4d27046e726fdb1952751d3150e82bda907"
+      ]
+    },
+    {
+      "case_id": "nwd:b3fcce1c41b57ea1b09f9f6048428161c9a2b0d713920e8314e3114425e55f0d",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222655053/zh-CN",
+      "hit": [
+        "publisher_release",
+        "nwd:8ef67de78710b61ef2bf247589e4d4d27046e726fdb1952751d3150e82bda907"
+      ]
+    },
+    {
+      "case_id": "nwd:d9487e76eb93f55142d6be5b8e7508a9778d08ee0cbda53d87635aabdde65c46",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222482217/zh-HK",
+      "hit": [
+        "publisher_release",
+        "nwd:8ef67de78710b61ef2bf247589e4d4d27046e726fdb1952751d3150e82bda907"
+      ]
+    },
+    {
+      "case_id": "nwd:131badecdb071fc3c835f13d6a1b236ab6405d3b9f31a988d8a4ca9b818d8144",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222984420/nl",
+      "hit": [
+        "publisher_release",
+        "nwd:8ef67de78710b61ef2bf247589e4d4d27046e726fdb1952751d3150e82bda907"
+      ]
+    },
+    {
+      "case_id": "nwd:743c7d74cf06c6d55dfd70ca0da82098f6bfdadda90e00f11a394239b8ed082c",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222015622/de",
+      "hit": [
+        "publisher_release",
+        "nwd:8ef67de78710b61ef2bf247589e4d4d27046e726fdb1952751d3150e82bda907"
+      ]
+    },
+    {
+      "case_id": "nwd:4cabd82fae3f8abdae99d6986619f5173eadeaa3cc33b15d879fbe749c0a9181",
+      "source_id": "businesswire_massive",
+      "url": "https://www.businesswire.com/news/home/20261222856183/it",
+      "hit": [
+        "publisher_release",
+        "nwd:8ef67de78710b61ef2bf247589e4d4d27046e726fdb1952751d3150e82bda907"
+      ]
+    }
+  ]
+}

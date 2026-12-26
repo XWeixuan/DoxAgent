@@ -218,12 +218,17 @@ class CapitalLedger:
 
         fills += list(closes(db, account))
         attempts = {
-            r["id"]: json.loads(r["payload"])
-            for r in db.execute("SELECT id,payload FROM te_attempts WHERE account=?", (account,))
+            r["id"]: {"job_id": r["job_id"]}
+            for r in db.execute("SELECT id,job_id FROM te_attempts WHERE account=?", (account,))
         }
         jobs = {
             r["id"]: json.loads(r["payload"])
-            for r in db.execute("SELECT id,payload FROM te_jobs WHERE account=?", (account,))
+            for r in db.execute(
+                "SELECT id,json_object('leg',leg,'execution_id',execution_id,'leg_id',"
+                "CASE WHEN json_type(payload,'$.leg_id') IS NULL THEN execution_id "
+                "ELSE json_extract(payload,'$.leg_id') END) AS payload FROM te_jobs WHERE account=?",
+                (account,),
+            )
         }
         fees = {
             r[0]: json.loads(r[1])

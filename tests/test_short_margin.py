@@ -144,10 +144,9 @@ def test_crash_boundary(tmp_path, monkeypatch, before_commit):
     with pytest.raises(Crash):
         asyncio.run(ex.step("a:entry"))
     assert not b.sent
-    assert repo.attempts("a:entry")[0]["quantity"] == (15 if before_commit else 7)
+    # The reduced grant and SUBMITTING barrier now roll back together.
+    assert repo.attempts("a:entry")[0]["quantity"] == 15
     repo, ex = restart(repo, b)
-    if not before_commit:
-        b.margin_change = D(100)
     asyncio.run(run_job(ex, repo, clock, "a:entry"))
     assert [p["quantity"] for p in b.sent] == [7]
 

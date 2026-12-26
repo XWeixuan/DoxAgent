@@ -570,3 +570,36 @@ def test_read_projection_separates_exit_signal_and_removes_revenue_pending_row(t
     assert store.get("revenue_record", "PAPER", "reverse") is None
     with store.connect() as db:
         assert db.execute("SELECT count(*) FROM gaps").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize("crash", [False, True])
+def test_atomic_local_delivery_preserves_opposite_exit_and_rolls_back(tmp_path, monkeypatch, crash):
+    from doxagent.persistent_runtime_v2.trade_output import TradeOutputService
+
+    _, repo, revision, _, _ = opened(tmp_path)
+    # Invalid new hedge mapping is ENTRY-only and must not block an EXIT signal.
+    signal = intent(repo, revision, "atomic-reverse", direction="SHORT",
+                    trading_config=dict(environment="PAPER", hedge_enabled=True))
+    repo.journal.set("trade_intents", signal["intent_id"], signal)
+    intake = ExecutionIntake(repo.journal)
+    with monkeypatch.context() as patch:
+        if crash:
+            original = repo.journal.complete_delivery
+            class Crash(BaseException):
+                pass
+            def fail(*args, **kwargs):
+                original(*args, **kwargs)
+                raise Crash
+            patch.setattr(repo.journal, "complete_delivery", fail)
+            with pytest.raises(Crash):
+                asyncio.run(TradeOutputService(repo.journal).deliver(intake))
+            assert not repo.get("executions", signal["intent_id"])
+            assert not repo.require("executions", "main").get("exit_requested_at")
+            with repo.transaction(write=False) as db:
+                assert not db.execute("SELECT 1 FROM runtime_values WHERE namespace=?", (LOCKS,)).fetchone()
+    assert asyncio.run(TradeOutputService(repo.journal).deliver(intake)) == 1
+    receipt = repo.journal.get("trade_receipts", signal["intent_id"])
+    assert receipt["intent_action"]["kind"] == "EXIT_EXISTING_GROUP"
+    assert not repo.get("jobs", signal["intent_id"]+":entry")
+    assert repo.require("executions", "main")["exit_reason"] == "OPPOSITE_INTENT"
+    assert asyncio.run(TradeOutputService(repo.journal).deliver(intake)) == 0

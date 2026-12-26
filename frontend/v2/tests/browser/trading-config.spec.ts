@@ -27,9 +27,7 @@ for (const width of [1262, 1559]) {
       "PAPER",
     );
     await expect(dialog.getByLabel("开启对冲")).not.toBeChecked();
-    await expect(
-      dialog.getByLabel("滑动止盈", { exact: true }),
-    ).not.toBeChecked();
+    await expect(dialog.getByLabel("退出策略", { exact: true })).toHaveValue("NONE");
     // Native mouse clicks must not bubble through the portal into the row route.
     const account = dialog.getByLabel("交易账户", { exact: true });
     await account.click();
@@ -46,7 +44,7 @@ for (const width of [1262, 1559]) {
     expect(page.url()).toBe(before);
     await expect(dialog.getByLabel("开启对冲")).toBeChecked();
     await expect(dialog.getByLabel(/^指数 ETF/)).toHaveCount(0);
-    await dialog.getByLabel("滑动止盈", { exact: true }).check();
+    await dialog.getByLabel("退出策略", { exact: true }).selectOption("TBUFFERATR_V2");
     expect(page.url()).toBe(before);
     await expect(dialog).toBeVisible();
     await dialog.getByLabel(/^正向（LONG）指数 ETF/).fill("SOXL");

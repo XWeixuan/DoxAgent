@@ -1,0 +1,90 @@
+[
+  {
+    "ticker": "ONDS",
+    "order_id": 213,
+    "request_id": 10275,
+    "subscription_wall_derived": "2026-12-17T22:13:01.375731+00:00",
+    "subscription_to_used_side_ms": 620.3710649861023,
+    "subscription_to_book_start_ms": 1129.0524005889893,
+    "saved_required_sides_to_pass_ms": 513.8304233551025,
+    "book_started_at": "2026-12-17T22:13:02.504783+00:00",
+    "book_passed_at": "2026-12-17T22:13:02.509932+00:00"
+  },
+  {
+    "ticker": "ALM",
+    "order_id": 217,
+    "request_id": 10352,
+    "subscription_wall_derived": "2026-12-21T11:30:22.209644+00:00",
+    "subscription_to_used_side_ms": 756.4957949798554,
+    "subscription_to_book_start_ms": 124.92632865905762,
+    "saved_required_sides_to_pass_ms": 0.7426738739013672,
+    "book_started_at": "2026-12-21T11:30:22.334570+00:00",
+    "book_passed_at": "2026-12-21T11:30:22.966882+00:00"
+  },
+  {
+    "ticker": "NTRA",
+    "order_id": 219,
+    "request_id": 10353,
+    "subscription_wall_derived": "2026-12-21T12:31:28.163644+00:00",
+    "subscription_to_used_side_ms": 824.9336330336519,
+    "subscription_to_book_start_ms": 186.55920028686523,
+    "saved_required_sides_to_pass_ms": 1.1186599731445312,
+    "book_started_at": "2026-12-21T12:31:28.350203+00:00",
+    "book_passed_at": "2026-12-21T12:31:28.989696+00:00"
+  },
+  {
+    "ticker": "ASTS",
+    "order_id": 223,
+    "request_id": 10327,
+    "subscription_wall_derived": "2026-12-21T05:14:01.861589+00:00",
+    "subscription_to_used_side_ms": 31625886.425726987,
+    "subscription_to_book_start_ms": 31625938.25030327,
+    "saved_required_sides_to_pass_ms": 54.857492446899414,
+    "book_started_at": "2026-12-21T14:01:07.799839+00:00",
+    "book_passed_at": "2026-12-21T14:01:07.802872+00:00"
+  },
+  {
+    "ticker": "INTC",
+    "order_id": 232,
+    "request_id": 10550,
+    "subscription_wall_derived": "2026-12-22T06:39:48.762970+00:00",
+    "subscription_to_used_side_ms": 663.2209640229121,
+    "subscription_to_book_start_ms": 32.03010559082031,
+    "saved_required_sides_to_pass_ms": 0.6401538848876953,
+    "book_started_at": "2026-12-22T06:39:48.795000+00:00",
+    "book_passed_at": "2026-12-22T06:39:49.426831+00:00"
+  },
+  {
+    "ticker": "TEM",
+    "order_id": 236,
+    "request_id": 10551,
+    "subscription_wall_derived": "2026-12-22T11:45:36.987682+00:00",
+    "subscription_to_used_side_ms": 580.6984960800037,
+    "subscription_to_book_start_ms": 121.11163139343262,
+    "saved_required_sides_to_pass_ms": 0.225067138671875,
+    "book_started_at": "2026-12-22T11:45:37.108794+00:00",
+    "book_passed_at": "2026-12-22T11:45:37.568606+00:00"
+  },
+  {
+    "ticker": "CGEM",
+    "order_id": 240,
+    "request_id": 10522,
+    "subscription_wall_derived": "2026-12-22T07:57:47.170189+00:00",
+    "subscription_to_used_side_ms": 14545073.65937496,
+    "subscription_to_book_start_ms": 14546434.282302856,
+    "saved_required_sides_to_pass_ms": 1362.677812576294,
+    "book_started_at": "2026-12-22T12:00:13.604471+00:00",
+    "book_passed_at": "2026-12-22T12:00:13.606526+00:00"
+  },
+  {
+    "ticker": "BE",
+    "order_id": 250,
+    "request_id": 10607,
+    "subscription_wall_derived": "2026-12-22T21:39:58.800426+00:00",
+    "subscription_to_used_side_ms": 730.4419149877504,
+    "subscription_to_book_start_ms": 85.56652069091797,
+    "saved_required_sides_to_pass_ms": 0.3685951232910156,
+    "book_started_at": "2026-12-22T21:39:58.885993+00:00",
+    "book_passed_at": "2026-12-22T21:39:59.531237+00:00"
+  }
+]

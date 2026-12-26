@@ -3,7 +3,7 @@
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class ExitPolicy(BaseModel):
@@ -26,6 +26,8 @@ class ExitPolicy(BaseModel):
 
 EXIT_REASONS = {
     "OPPOSITE_INTENT",
+    "DYNAMIC_LOSS",
+    "DYNAMIC_CATASTROPHE",
     "MANUAL_EARLY_EXIT",
     "VERIFIED_FAILED_EXIT_RESUME",
     "TRAILING_PROFIT",
@@ -34,3 +36,19 @@ EXIT_REASONS = {
     "MESSAGE_INVALID",
     "RESIDUAL_GROUP_EXIT",
 }
+
+
+class DynamicExitPolicy(ExitPolicy):
+    policy_id: Literal["tbufferatr_v1", "tbufferatr_v2"] = "tbufferatr_v1"
+    max_spread_fraction: Decimal = Decimal("0.05")
+
+    @model_validator(mode="after")
+    def frozen_parameters(self):
+        baseline = ExitPolicy().model_dump()
+        if self.max_spread_fraction != Decimal(".05") or any(
+            getattr(self, k) != v
+            for k, v in baseline.items()
+            if k not in {"policy_id", "max_spread_fraction"}
+        ):
+            raise ValueError("DYNAMIC_POLICY_PARAMETERS_FROZEN")
+        return self

@@ -1,0 +1,149 @@
+{
+  "fresh_resident_reuse": {
+    "requests_added": 0,
+    "owners": [
+      "prepare",
+      "resident"
+    ]
+  },
+  "stale_resident_refresh": {
+    "requests_added": 1,
+    "cancels_added": 1,
+    "owners_preserved": [
+      "prepare",
+      "resident"
+    ],
+    "diagnostic": "QUOTE_MISSING"
+  },
+  "tick_between_refresh_decision_and_execution": {
+    "fresh_tick_injected": true,
+    "requests_added": 1,
+    "cancels_added": 1,
+    "result": "QUOTE_MISSING"
+  },
+  "resident_after_lost_data_restore": {
+    "resident_keys": 2,
+    "snapshots_before_rotation": 0,
+    "snapshots_after_one_tick": 1
+  },
+  "0_original": {
+    "n": 12,
+    "commit_count": [
+      4
+    ],
+    "delivery_ms": {
+      "n": 12,
+      "median": 27.289547550026327,
+      "p95": 34.97464000247419,
+      "maximum": 34.97464000247419
+    },
+    "hold_body_ms": {
+      "n": 48,
+      "median": 0.49615500029176474,
+      "p95": 1.8537049181759357,
+      "maximum": 2.12211103644222
+    },
+    "body_plus_commit_ms": {
+      "n": 48,
+      "median": 2.995196438860148,
+      "p95": 5.897057009860873,
+      "maximum": 12.732501956634223
+    },
+    "competitor_ms": {
+      "n": 57,
+      "median": 2.616283018141985,
+      "p95": 20.782687002792954,
+      "maximum": 35.17211205326021
+    }
+  },
+  "0_one_transaction_envelope": {
+    "n": 12,
+    "commit_count": [
+      1
+    ],
+    "delivery_ms": {
+      "n": 12,
+      "median": 6.012268539052457,
+      "p95": 9.840680053457618,
+      "maximum": 9.840680053457618
+    },
+    "hold_body_ms": {
+      "n": 12,
+      "median": 1.9796070409938693,
+      "p95": 3.375573083758354,
+      "maximum": 3.375573083758354
+    },
+    "body_plus_commit_ms": {
+      "n": 12,
+      "median": 4.711276444140822,
+      "p95": 8.365840069018304,
+      "maximum": 8.365840069018304
+    },
+    "competitor_ms": {
+      "n": 24,
+      "median": 4.593263962306082,
+      "p95": 12.845104094594717,
+      "maximum": 13.43454490415752
+    }
+  },
+  "32768_original": {
+    "n": 12,
+    "commit_count": [
+      4
+    ],
+    "delivery_ms": {
+      "n": 12,
+      "median": 27.612255478743464,
+      "p95": 113.67980402428657,
+      "maximum": 113.67980402428657
+    },
+    "hold_body_ms": {
+      "n": 48,
+      "median": 1.0224324651062489,
+      "p95": 2.1909300703555346,
+      "maximum": 94.48831796180457
+    },
+    "body_plus_commit_ms": {
+      "n": 48,
+      "median": 3.3673474681563675,
+      "p95": 5.298907984979451,
+      "maximum": 96.37039597146213
+    },
+    "competitor_ms": {
+      "n": 62,
+      "median": 2.619974489789456,
+      "p95": 20.176233956590295,
+      "maximum": 131.04992895387113
+    }
+  },
+  "32768_one_transaction_envelope": {
+    "n": 12,
+    "commit_count": [
+      1
+    ],
+    "delivery_ms": {
+      "n": 12,
+      "median": 9.557024925015867,
+      "p95": 45.77434796374291,
+      "maximum": 45.77434796374291
+    },
+    "hold_body_ms": {
+      "n": 12,
+      "median": 3.277213021647185,
+      "p95": 4.706842941232026,
+      "maximum": 4.706842941232026
+    },
+    "body_plus_commit_ms": {
+      "n": 12,
+      "median": 7.299524964764714,
+      "p95": 9.192969999276102,
+      "maximum": 9.192969999276102
+    },
+    "competitor_ms": {
+      "n": 35,
+      "median": 3.723789006471634,
+      "p95": 12.960019987076521,
+      "maximum": 20.69347898941487
+    }
+  }
+}

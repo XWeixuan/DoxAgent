@@ -14,7 +14,7 @@ import sqlite3
 import threading
 import time
 from collections.abc import Callable, Iterator
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
@@ -558,10 +558,10 @@ class RuntimeJournal:
             ).fetchone()
             return int(row[0]) if row else 0
 
-    def claim_delivery(self, identity, ticker, intent_id):
+    def claim_delivery(self, identity, ticker, intent_id, *, db=None):
         from doxagent.v2_control.running_mode_switch import active_switch
         now = self.clock()
-        with self.transaction(operation="delivery.claim", expand=False) as db:
+        with self.transaction(operation="delivery.claim", expand=False) if db is None else nullcontext(db) as db:
             if active_switch(db, ticker):
                 return None
             row = db.execute("SELECT * FROM runtime_tasks WHERE id=?", (identity,)).fetchone()
@@ -577,8 +577,8 @@ class RuntimeJournal:
             row = dict(db.execute("SELECT * FROM runtime_tasks WHERE id=?", (identity,)).fetchone())
         return self._task(self.content.source_row(row))
 
-    def prepare_delivery(self, task, identity):
-        with self.transaction(operation="delivery.prepare", expand=False) as db:
+    def prepare_delivery(self, task, identity, *, db=None):
+        with self.transaction(operation="delivery.prepare", expand=False) if db is None else nullcontext(db) as db:
             self.fence(db, task)
             row = db.execute("SELECT payload FROM runtime_values WHERE namespace='trade_intents' AND key=?", (identity,)).fetchone()
             value = json.loads(row[0])
@@ -588,13 +588,15 @@ class RuntimeJournal:
             db.execute("UPDATE runtime_values SET payload=? WHERE namespace='trade_intents' AND key=?", (encode(value), identity))
         return value
 
-    def complete_delivery(self, task, intent, receipt):
-        with self.transaction(operation="delivery.complete", expand=False) as db:
+    def complete_delivery(self, task, intent, receipt, *, db=None):
+        with self.transaction(operation="delivery.complete", expand=False) if db is None else nullcontext(db) as db:
             row = self.fence(db, task)
             identity = intent["intent_id"]
             current = db.execute("SELECT payload FROM runtime_values WHERE namespace='trade_intents' AND key=?", (identity,)).fetchone()
             value = json.loads(current[0])
             value["status"] = receipt["status"]
+            if intent.get("submitted"):
+                value["submitted"] = True
             db.execute("INSERT OR REPLACE INTO runtime_values VALUES('trade_receipts',?,?)", (identity,encode(receipt)))
             db.execute("UPDATE runtime_values SET payload=? WHERE namespace='trade_intents' AND key=?", (encode(value),identity))
             saved = {**json.loads(row["receipt"]), "receipt":receipt}

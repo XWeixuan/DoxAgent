@@ -1,0 +1,26 @@
+[
+  {
+    "name": "bw-zh",
+    "outcome": "FULL",
+    "reason": "complete_article",
+    "aliases": 8
+  },
+  {
+    "name": "bw-en",
+    "outcome": "FULL",
+    "reason": "complete_article",
+    "aliases": 7
+  },
+  {
+    "name": "pr-en",
+    "outcome": "FULL",
+    "reason": "complete_article",
+    "aliases": 0
+  },
+  {
+    "name": "pr-de",
+    "outcome": "FULL",
+    "reason": "complete_article",
+    "aliases": 3
+  }
+]

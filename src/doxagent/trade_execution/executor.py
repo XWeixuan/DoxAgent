@@ -11,7 +11,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from doxagent.control_io import short_write
+from doxagent.control_io import read_io, short_write
 from doxagent.semantic_clock import semantic_day
 
 from . import groups
@@ -69,6 +69,7 @@ class Executor:
         self.sync_successes: dict[str, int] = {}
         self.quote_watches = {}
         self.preparing = {}
+        self.preparation_tasks = {}
         with self.repository.transaction(write=False) as db:
             self.legacy_fee_watermark = db.execute("SELECT COALESCE(MAX(id),0) FROM te_events").fetchone()[0]
 
@@ -106,6 +107,14 @@ class Executor:
         if job.get("entry_book_passed_at"):
             return True
         repo, now = self.repository, self.journal.clock()
+        if not job.get('entry_book_started_at'):
+            for reader, observed, _ in self.preparing.get(job['id'], ()):
+                if observed['con_id'] == contract['con_id'] and observed['exchange'] == contract['exchange']:
+                    snapshot = reader.pricing_snapshot(contract, side, strategy=strategy, both=True)
+                    if snapshot and entry_book_ready(snapshot, strategy.quote_max_age_seconds):
+                        repo.update_job(repo.require('jobs', job['id']),
+                                        entry_book_started_at=now.isoformat(), entry_book_passed_at=now.isoformat())
+                        return True
         if not job.get("entry_book_started_at"):
             job = repo.update_job(job, entry_book_started_at=now.isoformat())
         if (now - datetime.fromisoformat(job["entry_book_started_at"])).total_seconds() >= 30:
@@ -477,6 +486,9 @@ class Executor:
                     )
 
             finally:
+                tasks = self.preparation_tasks.pop(job_id, ())
+                if tasks:
+                    await asyncio.gather(*tasks, return_exceptions=True)
                 for reader, contract, owner in self.preparing.pop(job_id, ()):
                     reader.release_quote(contract, owner)
                 final = repo.require("jobs", job_id)
@@ -668,12 +680,12 @@ class Executor:
 
         async def start(symbol, side, main):
             try:
-                contract = await asyncio.to_thread(reader.contract, symbol, venue)
+                contract = await read_io(reader.contract, symbol, venue)
                 session = self.sessions.classify(self.journal.clock(), contract)
                 if session == "CLOSED":
                     return
                 leases.append((reader, contract, owner))
-                await asyncio.to_thread(reader.watch_quote, contract, owner, side=side,
+                await read_io(reader.watch_quote, contract, owner, side=side,
                                         strategy=strategy, both=(main and session != "RTH"
                                                                  and not job.get("entry_book_passed_at")))
             except (ValueError, RuntimeError, TimeoutError):
@@ -805,24 +817,33 @@ class Executor:
             return await self.entry_snapshot(broker, job)
 
         reader = self.data_readers.get("shared")
+        writer_contracts = {}
+        writer_tasks = {}
+        tasks = self.preparation_tasks[job['id']] = []
+        def preparing(coroutine):
+            task = asyncio.create_task(coroutine)
+            tasks.append(task)
+            return task
+        streams = None
         if (reader and entry and not attempts
                 and not job.get("entry_abandoned_at") and not job.get("exit_requested_at")
                 and not self.recovery.state(job["account"])):
-            # Join both paths even on a broker failure, before disposing their leases.
-            async def qualify_writer():
-                venue = self.sessions.venue(self.journal.clock())
-                symbols = [job.get("traded_ticker", job["ticker"])]
-                if job.get("role", "MAIN") == "MAIN":
-                    symbols.extend(leg["traded_ticker"] for leg in execution.get("legs", []) if leg["role"] == "HEDGE")
-                # Warm independent contracts. The original demand boundary handles errors.
-                await asyncio.gather(*(asyncio.to_thread(broker.contract, symbol, venue) for symbol in symbols), return_exceptions=True)
-            sync, prepared, _ = await asyncio.gather(
-                account_snapshot(), self._prepare_streams(reader, job, execution, strategy, direction),
-                qualify_writer(), return_exceptions=True,
-            )
-            for result in (sync, prepared):
-                if isinstance(result, BaseException):
-                    raise result
+            venue = self.sessions.venue(self.journal.clock())
+            symbols = [job.get("traded_ticker", job["ticker"])]
+            if job.get("role", "MAIN") == "MAIN":
+                symbols.extend(leg["traded_ticker"] for leg in execution.get("legs", []) if leg["role"] == "HEDGE")
+            async def qualify(symbol):
+                try:
+                    writer_contracts[symbol] = await read_io(broker.contract, symbol, venue)
+                except (ValueError, RuntimeError, TimeoutError):
+                    pass  # The authoritative demand boundary preserves its diagnostics.
+            streams = preparing(self._prepare_streams(reader, job, execution, strategy, direction))
+            writer_tasks = {symbol: preparing(qualify(symbol)) for symbol in dict.fromkeys(symbols)}
+            sync, qualified = await asyncio.gather(account_snapshot(), writer_tasks[symbols[0]], return_exceptions=True)
+            if isinstance(sync, BaseException):
+                raise sync
+            if isinstance(qualified, BaseException):
+                raise qualified
         else:
             sync = await account_snapshot()
         job = repo.require("jobs", job["id"])
@@ -909,9 +930,10 @@ class Executor:
             return
         venue = self.sessions.venue(now)
         try:
-            contract = await asyncio.to_thread(
-                broker.contract, job.get("traded_ticker", job["ticker"]), venue
-            )
+            contract = writer_contracts.get(job.get("traded_ticker", job["ticker"]))
+            if contract is None or contract['exchange'] != venue:
+                contract = await asyncio.to_thread(
+                    broker.contract, job.get("traded_ticker", job["ticker"]), venue)
             session = self.sessions.classify(now, contract)
         except ValueError:
             contract, session = None, 'CLOSED'
@@ -929,22 +951,6 @@ class Executor:
         if session == "CLOSED":
             self._wait_session(job, now)
             return
-        peer_contracts = {}
-        if entry and job.get('role', 'MAIN') == 'MAIN':
-            # Admission is for a whole main/hedge group. Never open a naked
-            # main leg merely because its ETF cannot trade the EARLY venue.
-            for leg in execution.get('legs', []):
-                if leg['role'] != 'HEDGE':
-                    continue
-                try:
-                    hedge_contract = await asyncio.to_thread(broker.contract, leg['traded_ticker'], venue)
-                    hedge_session = self.sessions.classify(now, hedge_contract)
-                    peer_contracts[leg['traded_ticker']] = hedge_contract
-                except ValueError:
-                    hedge_session = 'CLOSED'
-                if hedge_session == 'CLOSED':
-                    self._wait_session(job, now)
-                    return
         for gap in self.journal.values("execution_event_gaps"):
             if gap["account"] == job["account"] and gap.get("con_id") == contract["con_id"]:
                 raise ValueError("UNRESOLVED_FILL_GAP")
@@ -962,17 +968,41 @@ class Executor:
         else:
             assert lot is not None
             side = "SELL" if lot["sign"] > 0 else "BUY"
+        main_rules = preparing(read_io(broker.market_rules, contract)) if kind == "LMT" else None
         if entry and not attempts and session != "RTH":
             if not await self._entry_book_gate(job, contract, side, strategy):
                 return
             job = repo.require("jobs", job["id"])
+        peer_contracts = {}
+        if entry and job.get('role', 'MAIN') == 'MAIN':
+            # Admission is for a whole main/hedge group. Never open a naked
+            # main leg merely because its ETF cannot trade the EARLY venue.
+            for leg in execution.get('legs', []):
+                if leg['role'] != 'HEDGE':
+                    continue
+                try:
+                    if leg['traded_ticker'] in writer_tasks:
+                        await writer_tasks[leg['traded_ticker']]
+                    hedge_contract = writer_contracts.get(leg['traded_ticker'])
+                    if hedge_contract is None or hedge_contract['exchange'] != venue:
+                        hedge_contract = await asyncio.to_thread(broker.contract, leg['traded_ticker'], venue)
+                    hedge_session = self.sessions.classify(now, hedge_contract)
+                    peer_contracts[leg['traded_ticker']] = hedge_contract
+                except ValueError:
+                    hedge_session = 'CLOSED'
+                if hedge_session == 'CLOSED':
+                    self._wait_session(job, now)
+                    return
         quote_broker = self.market_data(profile, execution["profile_revision"])
-        quote_contract = await asyncio.to_thread(
-            quote_broker.contract, job.get("traded_ticker", job["ticker"]), venue
-        )
+        quote_contract = next((c for r, c, _ in self.preparing.get(job['id'], ())
+                               if r is quote_broker and c['symbol'] == job.get('traded_ticker', job['ticker'])
+                               and c['exchange'] == venue), None)
+        if quote_contract is None:
+            quote_contract = await asyncio.to_thread(
+                quote_broker.contract, job.get("traded_ticker", job["ticker"]), venue)
         if quote_contract["con_id"] != contract["con_id"]:
             raise ValueError("QUOTE_CONTRACT_MISMATCH")
-        rules = await asyncio.to_thread(broker.market_rules, contract) if kind == "LMT" else []
+        rules = await main_rules if main_rules is not None else []
         quote_kwargs = {"strategy": strategy}
         from .market_data import ReadOnlyQuotes
 
@@ -987,11 +1017,16 @@ class Executor:
                     (leg for leg in execution.get("legs", []) if leg["role"] == "HEDGE"), None
                 )
                 if hedge:
-                    hedge_contract = await asyncio.to_thread(
-                        quote_broker.contract, hedge["traded_ticker"], venue
-                    )
+                    if streams is not None:
+                        await streams
+                    hedge_contract = next((c for r, c, _ in self.preparing.get(job['id'], ())
+                                           if r is quote_broker and c['symbol'] == hedge['traded_ticker']
+                                           and c['exchange'] == venue), None)
+                    if hedge_contract is None:
+                        hedge_contract = await asyncio.to_thread(quote_broker.contract, hedge['traded_ticker'], venue)
                     if hedge_contract['con_id'] != peer_contracts[hedge['traded_ticker']]['con_id']:
                         raise ValueError('HEDGE_QUOTE_CONTRACT_MISMATCH')
+                    hedge_rules_task = preparing(read_io(broker.market_rules, hedge_contract))
                     try:
                         hedge_quote = None
                         if isinstance(quote_broker, ReadOnlyQuotes):
@@ -1015,7 +1050,7 @@ class Executor:
                             raise ValueError("HEDGE_PLANNING_PRICE_UNAVAILABLE") from None
                         reference = decimal(bars[-1]["close"])
                         source = "HISTORICAL_CLOSE"
-                    hedge_rules = await asyncio.to_thread(broker.market_rules, hedge_contract)
+                    hedge_rules = await hedge_rules_task
                     planned = price_and_quantity(
                         side=hedge["side"],
                         kind="LMT",
@@ -1039,22 +1074,28 @@ class Executor:
         quote = None
         keep_watch = False
         if entry:
-            # Re-sample the live stream after qualification and rules. Never
-            # carry a working-order watch into retry pricing.
+            # Re-sample the live stream after qualification and rules, including
+            # retries. The owner keeps continuity; the old order's price is not reused.
             watch = self.quote_watches.get(job["id"])
             if watch:
                 try:
                     if (
-                        not attempts and session != "RTH" and job.get("entry_book_passed_at")
-                        and watch[0] is quote_broker and isinstance(quote_broker, ReadOnlyQuotes)
+                        watch[0] is quote_broker and isinstance(quote_broker, ReadOnlyQuotes)
                         and watch[1]["con_id"] == quote_contract["con_id"]
                         and watch[1]["exchange"] == quote_contract["exchange"]
                     ):
                         quote = quote_broker.pricing_snapshot(quote_contract, side, **quote_kwargs)
-                        keep_watch = quote is not None
+                        keep_watch = True
                 finally:
                     if not keep_watch:
                         self._release_watch(job["id"])
+        if isinstance(quote_broker, ReadOnlyQuotes):
+            watch = self.quote_watches.get(job['id'])
+            leased = any(r is quote_broker and c['con_id'] == quote_contract['con_id']
+                         and c['exchange'] == quote_contract['exchange']
+                         for r, c, _ in self.preparing.get(job['id'], ()))
+            if not leased and not (watch and watch[0] is quote_broker and watch[1] == quote_contract):
+                await self._observe_quote(job, quote_contract, side, strategy, both=quote_kwargs.get('both', False))
         if quote is None and not attempts and isinstance(quote_broker, ReadOnlyQuotes):
             quote = quote_broker.pricing_snapshot(quote_contract, side, **quote_kwargs)
         if quote is None:
@@ -1130,8 +1171,6 @@ class Executor:
                     for r, c, _ in self.preparing.get(job["id"], ())
                 ):
                     latest = quote_broker.pricing_snapshot(quote_contract, side, **quote_kwargs)
-                    if keep_watch:
-                        self._release_watch(job["id"])
                     if latest is None or self.sessions.classify(self.journal.clock(), contract) != session:
                         repo.update_job(job, state="WAIT_QUOTE", delay=0, error="FRESH_QUOTE_UNAVAILABLE")
                         return
@@ -1141,7 +1180,8 @@ class Executor:
                     return
                 field = "ask" if side == "BUY" else "bid"
                 side_stamp = quote.get(field + "_received_at", quote.get(field + "_at"))
-                if side_stamp and time.time() - side_stamp > strategy.quote_max_age_seconds:
+                if (side_stamp and not quote.get("_continuous")
+                        and time.time() - side_stamp > strategy.quote_max_age_seconds):
                     repo.update_job(
                         job, state="WAIT_QUOTE", delay=0, error="FRESH_QUOTE_UNAVAILABLE"
                     )
@@ -1194,7 +1234,9 @@ class Executor:
                 decision = {"attempt_id": attempt["id"]}
                 try:
                     funds = account_funds(sync)
-                    preview = await asyncio.to_thread(
+                    from doxagent.w3_timing import mark
+                    mark("execution.preview.reserve_committed", attempt_id=attempt["id"])
+                    preview = await read_io(
                         broker.what_if,
                         contract,
                         what_if_id,
@@ -1204,6 +1246,7 @@ class Executor:
                         order_type=kind,
                         session=session,
                     )
+                    mark("execution.what_if.resumed", attempt_id=attempt["id"])
                     change = validated_margin_change(preview)
                     decision["what_if"] = preview
                     if context and change > decimal(context[0]["short_margin_threshold_usd"]):
@@ -1235,7 +1278,6 @@ class Executor:
                         else:
                             decision.update(available_after=str(after), look_ahead_after=str(look_ahead))
                 except Exception as exc:
-                    repo.void_prepared_attempt(attempt)
                     detail = str(exc).lower()
                     reason = (
                         "INSUFFICIENT_MARGIN"
@@ -1250,48 +1292,44 @@ class Executor:
                         )
                         else "MARGIN_CHECK_UNAVAILABLE"
                     )
-                    repo.event(
-                        job["account"],
-                        "margin_decision",
-                        {
-                            "attempt_id": attempt["id"],
-                            "reason": reason,
-                            "detail": str(exc),
-                        },
-                    )
-                    if reason == "INSUFFICIENT_MARGIN":
-                        repo.finish(job, reason)
-                    else:
-                        if transient(exc):
-                            raise
-                        repo.update_job(
-                            repo.require("jobs", job["id"]),
-                            state="WAIT_QUOTE",
-                            delay=10,
-                            error=reason,
-                        )
+                    with repo.transaction() as db:
+                        repo.void_prepared_attempt(attempt, db=db)
+                        repo._event_in(db, job["account"], "margin_decision", {
+                            "attempt_id": attempt["id"], "reason": reason, "detail": str(exc),
+                        })
+                        if reason == "INSUFFICIENT_MARGIN":
+                            repo.finish(job, reason, db=db)
+                        elif not transient(exc):
+                            repo.update_job(repo.require("jobs", job["id"], db=db), state="WAIT_QUOTE",
+                                            delay=10, error=reason, db=db)
+                    if reason != "INSUFFICIENT_MARGIN" and transient(exc):
+                        raise
                     return
-                if reduction:
-                    updated = repo.apply_short_margin(attempt, context, reduction, decision)
-                    if updated is None:
-                        repo.void_prepared_attempt(attempt, if_prepared=True)
-                        return
-                    if decision.get("reason"):
-                        repo.finish(job, decision["reason"])
-                        return
-                    attempt = updated
-                else:
-                    repo.event(job["account"], "margin_decision", decision)
+                mark("execution.preview.calculated", attempt_id=attempt["id"])
+                if reduction and decision.get("reason"):
+                    with repo.transaction() as db:
+                        updated = repo.apply_short_margin(attempt, context, reduction, decision, db=db)
+                        if updated is not None:
+                            repo.finish(job, decision["reason"], db=db)
+                        else:
+                            repo.void_prepared_attempt(attempt, if_prepared=True, db=db)
+                    return
                 if (getattr(broker, "resident_account", False)
                         and (not broker.healthy or not broker.account_stream_valid
                              or preview_generation != broker.connection_generation
                              or preview_risk != self.entry_risks.get(job["account"], 0))):
-                    repo.void_prepared_attempt(attempt, if_prepared=True)
-                    repo.update_job(repo.require("jobs", job["id"]), state="RECONCILE_REQUIRED", delay=0,
-                                    error="ACCOUNT_CHANGED_DURING_PREVIEW")
+                    with repo.transaction() as db:
+                        if reduction:
+                            repo.apply_short_margin(attempt, context, reduction, decision, db=db)
+                        else:
+                            repo._event_in(db, job["account"], "margin_decision", decision)
+                        repo.void_prepared_attempt(attempt, if_prepared=True, db=db)
+                        repo.update_job(repo.require("jobs", job["id"], db=db), state="RECONCILE_REQUIRED", delay=0,
+                                        error="ACCOUNT_CHANGED_DURING_PREVIEW", db=db)
                     return
                 submitted = await self._submit_prepared(
-                    repo, job, execution, broker, strategy, attempt, entry
+                    repo, job, execution, broker, strategy, attempt, entry,
+                    decision=decision, short=(context, reduction) if reduction else None,
                 )
                 if submitted:
                     await self._sync(broker, job["account"], force=True)
@@ -1312,59 +1350,83 @@ class Executor:
         strategy: Any,
         attempt: Any,
         entry: bool,
+        decision=None,
+        short=None,
     ) -> bool:
         current = repo.require("jobs", job["id"])
+        def preview_in(db):
+            if short is not None:
+                return repo.apply_short_margin(attempt, *short, decision, db=db)
+            if decision is not None:
+                repo._event_in(db, job['account'], 'margin_decision', decision)
+            return attempt
+
+        def reject(*, state=None, error=None, delay=0, finish=None):
+            with repo.transaction() as db:
+                preview_in(db)
+                if repo.void_prepared_attempt(attempt, if_prepared=True, db=db):
+                    current = repo.require("jobs", job["id"], db=db)
+                    if current["state"] not in {"DONE", "FAILED"}:
+                        if finish:
+                            repo.finish(current, finish, db=db)
+                        elif state:
+                            repo.update_job(current, state=state, error=error, delay=delay, db=db)
+
         invalid_quote = (
             self.sessions.classify(self.journal.clock(), attempt["contract"]) != attempt["session"]
         )
         field = "ask" if attempt["side"] == "BUY" else "bid"
         stamp = attempt["quote"].get(field + "_received_at", attempt["quote"].get(field + "_at"))
-        invalid_quote |= bool(stamp and time.time() - stamp > strategy.quote_max_age_seconds)
+        invalid_quote |= bool(stamp and not attempt['quote'].get('_continuous')
+                              and time.time() - stamp > strategy.quote_max_age_seconds)
+        if attempt['quote'].get('_continuous'):
+            watch = self.quote_watches.get(job['id'])
+            reader = watch[0] if watch else next((r for r, c, _ in self.preparing.get(job['id'], ())
+                if c['con_id'] == attempt['contract']['con_id'] and c['exchange'] == attempt['contract']['exchange']),
+                self.data_readers.get('shared'))
+            invalid_quote |= not (reader and reader.current_subscription(attempt['contract'], attempt['quote'],
+                attempt['side'], strategy, both=attempt.get('pricing_mode') == 'MIDPOINT'))
         if attempt.get("pricing_mode") == "MIDPOINT":
             invalid_quote |= not all(
                 valid_quote_side(attempt["quote"], s, strategy.quote_max_age_seconds)
                 for s in ("BUY", "SELL")
             )
         if current["state"] in {"DONE", "FAILED"} or invalid_quote:
-            if repo.void_prepared_attempt(attempt, if_prepared=True):
-                current = repo.require("jobs", job["id"])
-                if current["state"] not in {"DONE", "FAILED"}:
-                    repo.update_job(current, state="READY", delay=0, error="FRESH_QUOTE_REQUIRED")
+            reject(state="READY", error="FRESH_QUOTE_REQUIRED")
             return False
         if entry:
             current = repo.require("jobs", job["id"])
             if current["state"] in {"DONE", "FAILED"} or self.abandon_entry(current):
-                repo.void_prepared_attempt(attempt, if_prepared=True)
+                reject()
                 return False
         if attempt.get("cycle_id") and attempt["cycle_id"] != self.cycle_id(
             repo.profile(execution["profile_revision"])
         ):
-            repo.void_prepared_attempt(attempt)
-            repo.update_job(
-                repo.require("jobs", job["id"]),
-                state="WAIT_QUOTE",
-                delay=1,
-                error="WAIT_CYCLE_EQUITY",
-            )
+            reject(state="WAIT_QUOTE", delay=1, error="WAIT_CYCLE_EQUITY")
             return False
         # No await between final expiry check and persisted submit intent.
         if entry and self.journal.clock() >= datetime.fromisoformat(
             execution["intent"]["expires_at"]
         ):
-            repo.void_prepared_attempt(attempt)
-            repo.finish(job, "EXPIRED_SEMANTIC_DAY")
+            reject(finish="EXPIRED_SEMANTIC_DAY")
             return False
         prepared = attempt
-        attempt = repo.mark_submitting(attempt, wait_seconds=strategy.order_wait_seconds)
+        with repo.transaction() as db:
+            attempt = preview_in(db)
+            if attempt is not None:
+                attempt = repo.mark_submitting(attempt, wait_seconds=strategy.order_wait_seconds, db=db)
+            if attempt is None:
+                repo.void_prepared_attempt(prepared, if_prepared=True, db=db)
         if attempt is None:
-            repo.void_prepared_attempt(prepared, if_prepared=True)
             if entry:
                 self.abandon_entry(repo.require("jobs", job["id"]))
             return False
+        from doxagent.w3_timing import mark
+        mark("execution.submit.committed", attempt_id=attempt["id"])
         self.entry_risks[job["account"]] = self.entry_risks.get(job["account"],0) + 1
         self.sync_cache.clear()
         try:
-            await asyncio.to_thread(broker.submit, attempt)
+            await read_io(broker.submit, attempt)
         finally:
             self.sync_cache.clear()
         repo.update_attempt(attempt, state="WORKING")

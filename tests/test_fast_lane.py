@@ -119,7 +119,7 @@ async def test_ready_groups_preserve_six_plus_one_plus_one(tmp_path):
                          SimpleNamespace(w3_ready_sol=6, w3_ready_luna=6), None)
     slots._start_build = lambda *args: None
     try:
-        for group, count in [('ordinary', 6), ('fast_sol', 1), ('fast_deepseek', 1)]:
+        for group, count in [('ordinary', 6), ('fast_sol', 2), ('fast_deepseek', 2)]:
             config = dict(parent_thread_id='parent-' + group, instructions={}, profile=dict(
                 model='gpt-6.2-sol', effort='high', provider=None, inventory_group=group))
             key = await slots.configure(config)
@@ -130,9 +130,9 @@ async def test_ready_groups_preserve_six_plus_one_plus_one(tmp_path):
         with closing(jobs.store.connect()) as db:
             rows = db.execute("SELECT config,count(*) FROM w3_ready_slots WHERE state IN ('READY','BUILDING') GROUP BY scope").fetchall()
         counts = {json.loads(config)['profile']['inventory_group']: n for config, n in rows}
-        assert counts == {'ordinary': 6, 'fast_sol': 1, 'fast_deepseek': 1}
+        assert counts == {'ordinary': 6, 'fast_sol': 2, 'fast_deepseek': 2}
         assert len(slots.configs) == 3
-        assert sorted(jobs._runtime.w3_ready_targets.values()) == [1, 1, 6]
+        assert sorted(jobs._runtime.w3_ready_targets.values()) == [2, 2, 6]
     finally:
         await slots.close()
 
@@ -386,7 +386,7 @@ def test_deepseek_tool_projection_keeps_following_business_sections():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize('group',['fast_sol','fast_deepseek'])
-async def test_only_speculative_fast_stock_waits_for_realtime_jobs(tmp_path,group):
+async def test_remote_realtime_jobs_do_not_starve_fast_stock(tmp_path,group):
     from contextlib import closing
     from types import SimpleNamespace
 
@@ -401,8 +401,8 @@ async def test_only_speculative_fast_stock_waits_for_realtime_jobs(tmp_path,grou
         key=await slots.configure(config)
         await slots.configure({**config,'profile':{**config['profile'],'inventory_group':'ordinary'}})
         with closing(jobs.store.connect()) as db:
-            assert db.execute('SELECT count(*) FROM w3_ready_slots WHERE scope=?',(key,)).fetchone()[0]==0
-            assert db.execute('SELECT count(*) FROM w3_ready_slots').fetchone()[0]==1
+            assert db.execute('SELECT count(*) FROM w3_ready_slots WHERE scope=?',(key,)).fetchone()[0]==1
+            assert db.execute('SELECT count(*) FROM w3_ready_slots').fetchone()[0]==2
         jobs._active_lanes.clear()
         await slots.fill(key)  # The existing maintenance retry restores the exclusive target.
         with closing(jobs.store.connect()) as db:
@@ -432,6 +432,6 @@ async def test_live_cold_claim_never_waits_for_speculative_refill(tmp_path,group
     try:
         result=await slots.claim(dict(parent_thread_id='root',profile=config['profile']))
         assert result['status']=='CREATING' and len(built)==1
-        assert len(refilled)==(1 if group=='ordinary' else 0)
+        assert len(refilled)==1
     finally:
         await slots.close()

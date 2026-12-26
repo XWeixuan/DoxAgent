@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta
 from decimal import Decimal
+from contextlib import nullcontext
 from typing import Any
 
 from doxagent.persistent_runtime_v2.journal import RuntimeJournal, digest, encode
@@ -164,7 +165,7 @@ class ExecutionRepository:
             },
         )
 
-    def admit(self, intent: dict[str, Any]) -> dict[str, Any]:
+    def prepare_admission(self, intent: dict[str, Any]):
         if intent.get("strategy_id") == "NWD" or str(intent.get("case_id", "")).startswith("nwd:"):
             raise ValueError("NWD_INTENTS_ONLY")
         if intent.get("trade", {}).get("decision") not in {"LONG", "SHORT"}:
@@ -203,7 +204,25 @@ class ExecutionRepository:
         value["signal_cycle"] = self.sessions.signal_cycle(
             origin, profile.strategy.exit_offset_minutes
         )
-        with self.transaction() as db:
+        value["exit_policy_revision"] = None
+        policy = None
+        selection = intent.get('trading_config', {}).get('exit_strategy')
+        enabled = (selection != 'NONE' if selection is not None else
+                   intent.get('trading_config', {}).get('trailing_profit_enabled'))
+        if enabled:
+            from doxagent.exit_strategy.schema import ExitPolicy, DynamicExitPolicy
+
+            model = (DynamicExitPolicy(policy_id='tbufferatr_'+selection[-2:].lower())
+                     if selection in {'TBUFFERATR_V1', 'TBUFFERATR_V2'} else ExitPolicy())
+            policy = model.model_dump(mode="json")
+        return profile, value, policy
+
+    def admit(self, intent, *, db=None, prepared=None, banned=None):
+        profile, initial, policy = prepared or self.prepare_admission(intent)
+        value = dict(initial, intent=intent)
+        identity, account = intent["intent_id"], profile.expected_account_id
+        pin = intent["execution_pin"]
+        with self.transaction() if db is None else nullcontext(db) as db:
             old = db.execute("SELECT payload FROM te_executions WHERE id=?", (identity,)).fetchone()
             if old:
                 previous = json.loads(old[0])
@@ -217,8 +236,9 @@ class ExecutionRepository:
                 return self.receipt(previous)
             from .configuration import banned_in
 
-            banned = banned_in(db, intent["ticker"], self.journal.clock(),
-                               trade_day=intent.get('market_trade_date'))
+            if banned is None:
+                banned = banned_in(db, intent["ticker"], self.journal.clock(),
+                                   trade_day=intent.get('market_trade_date'))
             if not old and banned:
                 return dict(intent_id=identity, status="BANNED_TRADE_DAY", **banned)
 
@@ -247,16 +267,11 @@ class ExecutionRepository:
 
             from doxagent.exit_strategy.repository import policy_pin
 
-            value["exit_policy_revision"] = None
-            if value.get("trading_config", {}).get("trailing_profit_enabled"):
-                from doxagent.exit_strategy.schema import ExitPolicy
-
-                policy = ExitPolicy().model_dump(mode="json")
+            if policy is not None:
+                selection = value.get('trading_config', {}).get('exit_strategy')
                 revision = "xp_" + digest(policy)[:24]
-                db.execute(
-                    "INSERT OR IGNORE INTO ts_policies VALUES(?,?)", (revision, encode(policy))
-                )
-                value["exit_policy_revision"] = (
+                db.execute("INSERT OR IGNORE INTO ts_policies VALUES(?,?)", (revision, encode(policy)))
+                value["exit_policy_revision"] = revision if selection is not None else (
                     policy_pin(db, account, profile.environment, intent["ticker"]) or revision
                 )
             if not old:
@@ -336,15 +351,15 @@ class ExecutionRepository:
             ),
         )
 
-    def get(self, table: str, identity: str) -> dict[str, Any] | None:
+    def get(self, table: str, identity: str, *, db=None) -> dict[str, Any] | None:
         if table not in {"executions", "jobs", "attempts", "lots", "acceptance_runs"}:
             raise ValueError("invalid execution table")
-        with self.transaction(write=False) as db:
+        with self.transaction(write=False) if db is None else nullcontext(db) as db:
             row = db.execute(f"SELECT payload FROM te_{table} WHERE id=?", (identity,)).fetchone()
         return json.loads(row[0]) if row else None
 
-    def require(self, table: str, identity: str) -> dict[str, Any]:
-        value = self.get(table, identity)
+    def require(self, table: str, identity: str, *, db=None) -> dict[str, Any]:
+        value = self.get(table, identity, db=db)
         if value is None:
             raise ValueError(f"execution record missing: {table}/{identity}")
         return value
@@ -361,13 +376,13 @@ class ExecutionRepository:
             ).fetchall()
         return [json.loads(r[0]) for r in rows]
 
-    def update_job(self, job: dict[str, Any], *, delay: float = 0, **updates: Any) -> Any:
+    def update_job(self, job: dict[str, Any], *, delay: float = 0, db=None, **updates: Any) -> Any:
         job = {
             **job,
             **updates,
             "due_at": (self.journal.clock() + timedelta(seconds=delay)).isoformat(),
         }
-        with self.transaction() as db:
+        with self.transaction() if db is None else nullcontext(db) as db:
             from .exit_guard import locked
             if job['leg'] == 'EXIT' and locked(db, job['id']) and job['state'] != 'DONE':
                 job['state'] = 'FAILED'
@@ -873,9 +888,9 @@ class ExecutionRepository:
         )
 
     def void_prepared_attempt(
-        self, attempt: dict[str, Any], *, if_prepared: bool = False, terminal_only: bool = False
+        self, attempt: dict[str, Any], *, if_prepared: bool = False, terminal_only: bool = False, db=None
     ) -> bool:
-        with self.transaction() as db:
+        with self.transaction() if db is None else nullcontext(db) as db:
             row = db.execute(
                 "SELECT payload FROM te_attempts WHERE id=?", (attempt["id"],)
             ).fetchone()
@@ -918,11 +933,11 @@ class ExecutionRepository:
             for attempt in candidates
         )
 
-    def mark_submitting(self, attempt: dict[str, Any], *, wait_seconds: float) -> dict | None:
+    def mark_submitting(self, attempt: dict[str, Any], *, wait_seconds: float, db=None) -> dict | None:
         """Final atomic entry admission before the external broker call."""
         from .recovery import ENTRY_FAILURE_LIMIT
 
-        with self.transaction() as db:
+        with self.transaction() if db is None else nullcontext(db) as db:
             value = json.loads(
                 db.execute(
                     "SELECT payload FROM te_attempts WHERE id=?", (attempt["id"],)
@@ -1003,7 +1018,10 @@ class ExecutionRepository:
                         return None
                 if execution.get("allocation_policy_version") == 3:
                     from .independent_budget import submit_allowed
-                    if not submit_allowed(self, db, execution, job, value):
+                    if not submit_allowed(self, db, execution, job, value,
+                                          profile=historical_profile(json.loads(db.execute(
+                                              'SELECT payload FROM te_profiles WHERE revision=?',
+                                              (execution['profile_revision'],)).fetchone()[0]))):
                         return None
                 from .configuration import active_in
 
@@ -1086,11 +1104,12 @@ class ExecutionRepository:
             (account, kind, encode(payload), self.journal.clock().isoformat()),
         )
 
-    def apply_short_margin(self, attempt, context, updates, decision):
+    def apply_short_margin(self, attempt, context, updates, decision, *, db=None):
         """Commit the reduced grant and order together with the existing decision."""
+        owns_transaction = db is None
         original, filled, used = context
         denied = bool(decision.get("reason"))
-        with self.transaction() as db:
+        with self.transaction() if db is None else nullcontext(db) as db:
             row = db.execute(
                 "SELECT a.payload,j.payload,e.payload FROM te_attempts a "
                 "JOIN te_jobs j ON j.id=a.job_id JOIN te_executions e ON e.id=j.execution_id "
@@ -1098,10 +1117,14 @@ class ExecutionRepository:
                 (attempt["id"],),
             ).fetchone()
             if not row:
+                self._event_in(db, attempt["account"], "margin_decision",
+                               dict(decision, short_margin_applied=False))
                 return None
             current, job, execution = map(json.loads, row)
             if (current["quantity"] != attempt["quantity"]
                     or execution["plan"]["main_cap"] != original["plan"]["main_cap"]):
+                self._event_in(db, attempt["account"], "margin_decision",
+                               dict(decision, short_margin_applied=False))
                 return None
             if denied:
                 current["state"] = "NOT_SENT"
@@ -1121,7 +1144,7 @@ class ExecutionRepository:
             db.execute("UPDATE te_attempts SET state=?,payload=? WHERE id=?",
                        (current["state"], encode(current), current["id"]))
             self._event_in(db, current["account"], "margin_decision", decision)
-        if wake := getattr(self, "wake_events", None):
+        if owns_transaction and (wake := getattr(self, "wake_events", None)):
             wake()
         return current
 
@@ -1367,8 +1390,8 @@ class ExecutionRepository:
             key=lambda f: (f["time"], f["exec_id"]),
         )
 
-    def fills(self, job_id: str) -> list[dict[str, Any]]:
-        with self.transaction(write=False) as db:
+    def fills(self, job_id: str, *, db=None) -> list[dict[str, Any]]:
+        with self.transaction(write=False) if db is None else nullcontext(db) as db:
             attempts = db.execute(
                 "SELECT id,account FROM te_attempts WHERE job_id=?", (job_id,)
             ).fetchall()
@@ -1619,8 +1642,10 @@ class ExecutionRepository:
             )
             self._rebuild_lots(db, lot["account"], lot["con_id"])
 
-    def finish(self, job, reason, *, complete=False, disabled=False):
-        fills = self.fills(job["id"])
+    def finish(self, job, reason, *, complete=False, disabled=False, db=None):
+        if db is not None and job["leg"] != "ENTRY":
+            raise ValueError("shared finish transaction requires entry job")
+        fills = self.fills(job["id"], db=db)
         quantity = sum(int(decimal(f["quantity"])) for f in fills)
         if job["leg"] == "ENTRY":
             result = (
@@ -1632,7 +1657,7 @@ class ExecutionRepository:
                 if quantity
                 else "FAILED"
             )
-            with self.transaction() as db:
+            with self.transaction() if db is None else nullcontext(db) as db:
                 value = json.loads(
                     db.execute(
                         "SELECT payload FROM te_executions WHERE id=?", (job["execution_id"],)

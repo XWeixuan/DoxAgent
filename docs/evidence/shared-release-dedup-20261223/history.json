@@ -1,0 +1,387 @@
+{
+  "case_headers_screened": 120,
+  "full_ordinary_cases": 5,
+  "ordinary": [
+    {
+      "url": "https://www.prnewswire.com/news-releases/gmktec-to-showcase-next-generation-ai-computing-and-unveil-new-flagship-systems-at-ces-2027-302974299.html",
+      "ticker": "INTC",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/hcltech-eroffnet-amd-ai-factory-hub-302974222.html",
+      "ticker": "INTC",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/intc-investor-alert-intel-corporation-investors-with-substantial-losses-encouraged-to-contact-hagens-berman-before-jan-12th-deadline-in-securities-class-action-302973930.html",
+      "ticker": "INTC",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/cat-investor-alert-caterpillar-inc-investors-with-substantial-losses-may-seek-to-lead-the-caterpillar-class-action-lawsuit-302973984.html",
+      "ticker": "COHR",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222991563/en/CAT-Investors-Have-Opportunity-to-Lead-Alignment-Caterpillar-Inc.-Securities-Fraud-Lawsuit-with-SBS-Law",
+      "ticker": "COHR",
+      "accepted": true,
+      "hit": null
+    }
+  ],
+  "prn_candidate_groups": 791,
+  "regional_pairs": [
+    {
+      "title": "Exiger Announces Historic Partnership with Santa Claus to Secure the Christmas Industrial Base and Maximize Readiness",
+      "urls": [
+        "https://www.prnewswire.com/news-releases/exiger-announces-historic-partnership-with-santa-claus-to-secure-the-christmas-industrial-base-and-maximize-readiness-302973153.html",
+        "https://www.prnewswire.com/news-releases/exiger-announces-historic-partnership-with-santa-claus-to-secure-the-christmas-industrial-base-and-maximize-readiness-302973159.html"
+      ],
+      "body_lengths": [
+        6456,
+        6441
+      ],
+      "old_accepted": 1,
+      "new_accepted": 1
+    },
+    {
+      "title": "LG ELECTRONICS EXPANDS AUTOMOTIVE SOFTWARE COLLABORATION WITH GOOGLE",
+      "urls": [
+        "https://www.prnewswire.com/news-releases/lg-electronics-expands-automotive-software-collaboration-with-google-302972556.html",
+        "https://www.prnewswire.com/news-releases/lg-electronics-expands-automotive-software-collaboration-with-google-302972008.html"
+      ],
+      "body_lengths": [
+        5481,
+        5285
+      ],
+      "old_accepted": 1,
+      "new_accepted": 2
+    },
+    {
+      "title": "Trident Maritime Systems Announces Strategic Divestiture of Lake Shore Systems",
+      "urls": [
+        "https://www.prnewswire.com/news-releases/trident-maritime-systems-announces-strategic-divestiture-of-lake-shore-systems-302973245.html",
+        "https://www.prnewswire.com/news-releases/trident-maritime-systems-announces-strategic-divestiture-of-lake-shore-systems-302973250.html"
+      ],
+      "body_lengths": [
+        2865,
+        2835
+      ],
+      "old_accepted": 1,
+      "new_accepted": 1
+    },
+    {
+      "title": "Shenzhen Power Supply Bureau OTN Network Synergy",
+      "urls": [
+        "https://www.prnewswire.com/news-releases/shenzhen-power-supply-bureau-otn-network-synergy-302973257.html",
+        "https://www.prnewswire.com/news-releases/shenzhen-power-supply-bureau-otn-network-synergy-302973536.html"
+      ],
+      "body_lengths": [
+        3623,
+        4278
+      ],
+      "old_accepted": 1,
+      "new_accepted": 2
+    },
+    {
+      "title": "Huawei Named a Leader in the 2026 Gartner® Magic Quadrant™ for CSP 5G-Advanced Network Infrastructure Solutions",
+      "urls": [
+        "https://www.prnewswire.com/news-releases/huawei-named-a-leader-in-the-2026-gartner-magic-quadrant-for-csp-5g-advanced-network-infrastructure-solutions-302973402.html",
+        "https://www.prnewswire.com/news-releases/huawei-named-a-leader-in-the-2026-gartner-magic-quadrant-for-csp-5g-advanced-network-infrastructure-solutions-302973411.html"
+      ],
+      "body_lengths": [
+        4115,
+        4100
+      ],
+      "old_accepted": 1,
+      "new_accepted": 1
+    },
+    {
+      "title": "SKF strengthens its lubrication business through acquisition in India",
+      "urls": [
+        "https://www.prnewswire.com/news-releases/skf-strengthens-its-lubrication-business-through-acquisition-in-india-302973421.html",
+        "https://www.prnewswire.com/news-releases/skf-strengthens-its-lubrication-business-through-acquisition-in-india-302973423.html"
+      ],
+      "body_lengths": [
+        2800,
+        2800
+      ],
+      "old_accepted": 1,
+      "new_accepted": 1
+    },
+    {
+      "title": "Dstny appoints Matteo Gatta as CTO and promotes Michal Podoski to CPO",
+      "urls": [
+        "https://www.prnewswire.com/news-releases/dstny-appoints-matteo-gatta-as-cto-and-promotes-michal-podoski-to-cpo-302971737.html",
+        "https://www.prnewswire.com/news-releases/dstny-appoints-matteo-gatta-as-cto-and-promotes-michal-podoski-to-cpo-302971739.html"
+      ],
+      "body_lengths": [
+        2729,
+        2733
+      ],
+      "old_accepted": 1,
+      "new_accepted": 2
+    },
+    {
+      "title": "Rooya collaborates with The Coca-Cola Bottling Company of Saudi Arabia to enhance fleet safety with AI-powered video telematics",
+      "urls": [
+        "https://www.prnewswire.com/news-releases/rooya-collaborates-with-the-coca-cola-bottling-company-of-saudi-arabia-to-enhance-fleet-safety-with-ai-powered-video-telematics-302972950.html",
+        "https://www.prnewswire.com/news-releases/rooya-collaborates-with-the-coca-cola-bottling-company-of-saudi-arabia-to-enhance-fleet-safety-with-ai-powered-video-telematics-302972956.html"
+      ],
+      "body_lengths": [
+        2478,
+        2495
+      ],
+      "old_accepted": 1,
+      "new_accepted": 2
+    },
+    {
+      "title": "China's Annual Commercial Factoring Industry Report, Co-Compiled by VTeam Group Founder Typhoon Wen",
+      "urls": [
+        "https://www.prnewswire.com/news-releases/chinas-annual-commercial-factoring-industry-report-co-compiled-by-vteam-group-founder-typhoon-wen-302973489.html",
+        "https://www.prnewswire.com/news-releases/chinas-annual-commercial-factoring-industry-report-co-compiled-by-vteam-group-founder-typhoon-wen-302973495.html"
+      ],
+      "body_lengths": [
+        2802,
+        2782
+      ],
+      "old_accepted": 1,
+      "new_accepted": 1
+    },
+    {
+      "title": "Markel appoints Grant Smith as Chief Underwriting Officer - Asia Pacific",
+      "urls": [
+        "https://www.prnewswire.com/news-releases/markel-appoints-grant-smith-as-chief-underwriting-officer--asia-pacific-302973298.html",
+        "https://www.prnewswire.com/news-releases/markel-appoints-grant-smith-as-chief-underwriting-officer--asia-pacific-302973309.html"
+      ],
+      "body_lengths": [
+        3096,
+        3081
+      ],
+      "old_accepted": 1,
+      "new_accepted": 1
+    },
+    {
+      "title": "Secomea welcomes Eurazeo as new growth partner",
+      "urls": [
+        "https://www.prnewswire.com/news-releases/secomea-welcomes-eurazeo-as-new-growth-partner-302973621.html",
+        "https://www.prnewswire.com/news-releases/secomea-welcomes-eurazeo-as-new-growth-partner-302973622.html"
+      ],
+      "body_lengths": [
+        2534,
+        2518
+      ],
+      "old_accepted": 1,
+      "new_accepted": 1
+    },
+    {
+      "title": "EY-Parthenon announces OneEdge, a next-generation AI-powered platform connecting strategy, transactions and transformation to unlock new sources of competitive advantage for clients",
+      "urls": [
+        "https://www.prnewswire.com/news-releases/ey-parthenon-announces-oneedge-a-next-generation-ai-powered-platform-connecting-strategy-transactions-and-transformation-to-unlock-new-sources-of-competitive-advantage-for-clients-302973565.html",
+        "https://www.prnewswire.com/news-releases/ey-parthenon-announces-oneedge-a-next-generation-ai-powered-platform-connecting-strategy-transactions-and-transformation-to-unlock-new-sources-of-competitive-advantage-for-clients-302973568.html"
+      ],
+      "body_lengths": [
+        9484,
+        9463
+      ],
+      "old_accepted": 1,
+      "new_accepted": 1
+    },
+    {
+      "title": "HitGen Enters into Strategic Multi-Target Collaboration with Pfizer to Advance Induced Proximity Therapeutics",
+      "urls": [
+        "https://www.prnewswire.com/news-releases/hitgen-enters-into-strategic-multi-target-collaboration-with-pfizer-to-advance-induced-proximity-therapeutics-302973771.html",
+        "https://www.prnewswire.com/news-releases/hitgen-enters-into-strategic-multi-target-collaboration-with-pfizer-to-advance-induced-proximity-therapeutics-302973861.html"
+      ],
+      "body_lengths": [
+        4246,
+        2648
+      ],
+      "old_accepted": 1,
+      "new_accepted": 1
+    }
+  ],
+  "nwd": [
+    {
+      "url": "https://www.businesswire.com/news/home/20261222568263/en/SLB-Announces-Date-for-Fourth-Quarter-and-Full-Year-2026-Results-Conference-Call",
+      "ticker": "NWD",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.globenewswire.com/news-release/2026/12/22/3426432/0/en/septerna-to-present-at-45th-annual-j-p-morgan-healthcare-conference.html",
+      "ticker": "NWD",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222239695/en/Gilead-Sciences-to-Present-at-Upcoming-J.P.-Morgan-2027-Healthcare-Conference",
+      "ticker": "NWD",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222470294/en/Acadia-Pharmaceuticals-to-Present-at-the-45th-Annual-J.P.-Morgan-Healthcare-Conference-on-January-12-2027",
+      "ticker": "NWD",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/nvda-investor-alert-nvidia-corporation-investors-with-substantial-losses-encouraged-to-contact-hagens-berman-before-jan-8th-deadline-in-securities-class-action-302973938.html",
+      "ticker": "NWD",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/intc-investor-alert-intel-corporation-investors-with-substantial-losses-encouraged-to-contact-hagens-berman-before-jan-12th-deadline-in-securities-class-action-302973930.html",
+      "ticker": "NWD",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.newsfilecorp.com/release/329887/Intel-Corporation-INTC-Investors-with-Significant-Losses-Encouraged-to-Contact-Kirby-McInerney-LLP-About-Securities-Class-Action",
+      "ticker": "NWD",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222154062/zh-CN",
+      "ticker": "NWD",
+      "accepted": false,
+      "hit": [
+        "publisher_release",
+        "0"
+      ]
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222464316/zh-HK",
+      "ticker": "NWD",
+      "accepted": false,
+      "hit": [
+        "publisher_release",
+        "0"
+      ]
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222616127/de",
+      "ticker": "NWD",
+      "accepted": false,
+      "hit": [
+        "publisher_release",
+        "0"
+      ]
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222930307/nl",
+      "ticker": "NWD",
+      "accepted": false,
+      "hit": [
+        "publisher_release",
+        "0"
+      ]
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222054192/ja",
+      "ticker": "NWD",
+      "accepted": false,
+      "hit": [
+        "publisher_release",
+        "0"
+      ]
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222380735/it",
+      "ticker": "NWD",
+      "accepted": false,
+      "hit": [
+        "publisher_release",
+        "0"
+      ]
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/hitgen-enters-into-strategic-multi-target-collaboration-with-pfizer-to-advance-induced-proximity-therapeutics-302973771.html",
+      "ticker": "NWD",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/hitgen-establece-una-colaboracion-estrategica-centrada-en-multiples-objetivos-con-pfizer-302973897.html",
+      "ticker": "NWD",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.prnewswire.com/news-releases/hitgen-geht-strategische-multi-target-kooperation-mit-pfizer-ein-um-die-induced-proximity-therapeutics-technologie-voranzutreiben-302973975.html",
+      "ticker": "NWD",
+      "accepted": false,
+      "hit": [
+        "publisher_release",
+        "14"
+      ]
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222759415/ja",
+      "ticker": "NWD",
+      "accepted": true,
+      "hit": null
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222007946/pt",
+      "ticker": "NWD",
+      "accepted": false,
+      "hit": [
+        "publisher_release",
+        "16"
+      ]
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222655053/zh-CN",
+      "ticker": "NWD",
+      "accepted": false,
+      "hit": [
+        "publisher_release",
+        "16"
+      ]
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222482217/zh-HK",
+      "ticker": "NWD",
+      "accepted": false,
+      "hit": [
+        "publisher_release",
+        "16"
+      ]
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222984420/nl",
+      "ticker": "NWD",
+      "accepted": false,
+      "hit": [
+        "publisher_release",
+        "16"
+      ]
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222015622/de",
+      "ticker": "NWD",
+      "accepted": false,
+      "hit": [
+        "publisher_release",
+        "16"
+      ]
+    },
+    {
+      "url": "https://www.businesswire.com/news/home/20261222856183/it",
+      "ticker": "NWD",
+      "accepted": false,
+      "hit": [
+        "publisher_release",
+        "16"
+      ]
+    }
+  ]
+}

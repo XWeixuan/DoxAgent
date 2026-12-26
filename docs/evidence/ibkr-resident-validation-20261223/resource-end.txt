@@ -1,0 +1,12 @@
+usage_usec 27248389
+user_usec 26627386
+system_usec 621003
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 5221
+nr_throttled 13
+throttled_usec 763028
+nr_bursts 0
+burst_usec 0
+dox-quote-validation-20261223 8.07% 42.24MiB / 256MiB
+doxagent-v2-v2-executor-1 5.05% 192.3MiB / 2GiB

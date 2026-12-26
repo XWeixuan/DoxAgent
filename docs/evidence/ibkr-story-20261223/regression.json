@@ -1,0 +1,28 @@
+{
+  "app_commit": "66daccb0907c5cdce752ad60cb7a40724d345049",
+  "batches": [
+    {
+      "receipt": "regression03.txt",
+      "sha256": "a1312670f487f207092d7bf9788ce57b12723563f4b311f3ea073423a235237d",
+      "passed": 108,
+      "scope": "Fast Lane / ReadySlots / native / collection",
+      "output": "........................................................................ [ 66%]\n....................................                                     [100%]\n============================== warnings summary ===============================\nsrc\\doxagent\\message_bus_v2\\yahoo_sources.py:50\n  D:\\DoxIbkrStory20261223\\src\\doxagent\\message_bus_v2\\yahoo_sources.py:50: DeprecationWarning: invalid escape sequence '\\/'\n    \"\"\"els => els.flatMap(e => {\n\ntests/test_fast_lane.py::test_deepseek_sdk_identity_tools_and_provider_are_explicit[w3_template]\n  C:\\Users\\WEIXUANXIE\\Desktop\\DoxAgent\\.venv\\Lib\\site-packages\\opentelemetry\\util\\_importlib_metadata.py:32: DeprecationWarning: SelectableGroups dict interface is deprecated. Use select.\n    return EntryPoints(ep for group_eps in eps.values() for ep in group_eps)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n108 passed, 2 warnings in 158.57s (0:02:38)\n"
+    },
+    {
+      "receipt": "regression04.txt",
+      "sha256": "b9bc56ee31ef4df5412c7bbb7133e8eced2dd369cb68b1ad24a9a4980ec03665",
+      "passed": 102,
+      "scope": "IBKR / native / cross-source publication",
+      "output": "........................................................................ [ 70%]\n..............................                                           [100%]\n102 passed in 399.70s (0:06:39)\n"
+    },
+    {
+      "receipt": "regression13.txt",
+      "sha256": "b424ab2dc6c0838edd5cc3751093a7034332fc298d9dd193990ee406aa85d031",
+      "passed": 52,
+      "scope": "Final WireStories and Collection Plane",
+      "output": "....................................................                     [100%]\n============================== warnings summary ===============================\nsrc\\doxagent\\message_bus_v2\\yahoo_sources.py:50\n  D:\\DoxIbkrStory20261223\\src\\doxagent\\message_bus_v2\\yahoo_sources.py:50: DeprecationWarning: invalid escape sequence '\\/'\n    \"\"\"els => els.flatMap(e => {\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n52 passed, 1 warning in 195.79s (0:03:15)\n"
+    }
+  ],
+  "boundary": "Batches overlap; do not sum. The final batch covers all WireStories and Collection Plane tests, after the fallback safety changes. Earlier infrastructure/setup failures and an incorrectly named test-file invocation are retained in raw artifacts.",
+  "final_command": "python -m pytest tests/test_wire_stories.py tests/test_message_collection_plane.py --basetemp <fresh-isolated-path> -o cache_dir=<isolated-cache> -q"
+}

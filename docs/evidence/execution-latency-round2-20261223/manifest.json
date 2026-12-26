@@ -1,0 +1,21 @@
+{
+  "cleanup.json": "a2fde1767463b4b45df65e0e4a1fc6d4e84d3664a22b1638291f246475bdcc14",
+  "current-role-images.txt": "1a95f2f379234874ad1830c45bfefb959413cfbd4a306c6d4ba9a8d2cfb5c67c",
+  "current-source.json": "e2f28ea55c15d22f7a8743b37b3b15bf4107b336ae13705ea53e4c5398aa09ee",
+  "historical-quote-path.json": "cbd6bc5a852edf35a1de1535a0d936b6132acd32596bb789db6c3046151b7161",
+  "isolate.py": "1e8df07dbe4f271740559257076f926ec932affaf545be7115b10e12beb5b82f",
+  "isolation.json": "ca829d18a42052e5c2c45b78be266c88c119f046affd70e0d6a83c2d10d668a3",
+  "lock-window.json": "56f7e78490dfbbfe879c8b03a6db4c2c2e6ab43d23251b48d903d05ad57c9ead",
+  "projection-readonly-ab.json": "da546634c23a57161781794d1c10d304a3ece435fddb6485693c6863c93b803d",
+  "read-only-ledger-cost.json": "8834bbc19ce430b1ea005678f345d249f28ba2eb914277cc8bcd6d5c1b85b7dd",
+  "readonly_projection_probe.py": "3c8e8bd557dfe0631cf33408d559abab1b3640718e65f10a9d40f2ba386c88fb",
+  "supplement/cleanup.json": "41fde142f27efd378520e069115c8ef2309f8488e6af8a940547a6122ad445cf",
+  "supplement/executor-config.json": "574687964e767f82f1d8fd2c3c8973e37314c29875cdc17791173ed18f78955b",
+  "supplement/historical-coverage.json": "5bfbc6db4c8f9ab5ae6abc19d24454cb278f5ca902ad0951059b7d2b907915f2",
+  "supplement/owning-source-hashes.json": "db59c4a00bcdd60ec0ca0ce8432c2eb0ea4ff9e1a0fb70cb81fe36f4e2a30741",
+  "supplement/probe-results.json": "84951734580cd81c6913116a043a9f824cc3d8094b12f249995f0920e714fc5d",
+  "supplement/probe-summary.json": "73f028b49c2674bd18fe2fc2be6e4ace07703558e4481177a09c98c9bc983752",
+  "supplement/probe.py": "e209ae4d81be935e9588264a112c4b5ff3e8e51de1dcecbb420630cf8e2608a5",
+  "supplement/subscription-cross-leg.json": "ca5371aa33bdbe9839a64ca3c8d88006154748ac22e40d49deda009d71a6d89f",
+  "supplement/whatif-window.json": "513c57eddfa8eebe5c0f4e5651c1d4aedede43d86857fb506ca239112f471bdb"
+}

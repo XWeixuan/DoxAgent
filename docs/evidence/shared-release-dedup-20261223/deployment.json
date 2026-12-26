@@ -1,0 +1,546 @@
+{
+  "before": {
+    "at": "2026-12-23T11:40:12.744534+00:00",
+    "containers": {
+      "doxagent-v2-v2-executor-1": {
+        "id": "f21d0ee63b7a65af8de5928e3a1c78250eabe2090174c300c4bdda01d33d527b",
+        "image": "sha256:b5d19b73e50f541f5a74990450bbb05b97f692dd0e0102e3ec06245617a2b24c",
+        "started": "2026-12-23T11:20:05.742692119Z",
+        "health": null,
+        "resources": {
+          "Memory": 2147483648,
+          "MemorySwap": 3221225472,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 96
+        }
+      },
+      "doxagent-v2-v2-web-1": {
+        "id": "4dbf31c7abbf3f58ea6d88f2cd481ec582486ad829df902f7508b8c008a836a8",
+        "image": "sha256:d617fe3712c80ba7ef43488c3c614e73bb938bdc2580e36e477dd3f45362624a",
+        "started": "2026-12-23T11:08:51.568952122Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 536870912,
+          "MemorySwap": 1610612736,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 64
+        }
+      },
+      "doxagent-v2-v2-scheduler-1": {
+        "id": "a4ac18f6adbc0ab24c2cf26aa47dec7c8f26bd35b070ecb11f8a5eef21aa3bb7",
+        "image": "sha256:d9cf1989467575d2a31b8435b9f3211b516333782d5b8555aca61eba895c2034",
+        "started": "2026-12-23T11:07:37.519062517Z",
+        "health": null,
+        "resources": {
+          "Memory": 8589934592,
+          "MemorySwap": 9663676416,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 384
+        }
+      },
+      "doxagent-v2-v2-delivery-1": {
+        "id": "2d2b7681c7c6bf995789880e905e99110d6a595730a0608f92ca067d9a25dad0",
+        "image": "sha256:ded5d65ce5ec4fed139bc3f5ef555f3749ef1e6650531668057c14cee0028864",
+        "started": "2026-12-23T11:06:52.02172002Z",
+        "health": null,
+        "resources": {
+          "Memory": 2147483648,
+          "MemorySwap": 3221225472,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 64
+        }
+      },
+      "doxagent-v2-v2-api-1": {
+        "id": "e86cf90d4b4a8936fcfc9e39d06cd81cf779329128a1228452ea45ca785a4922",
+        "image": "sha256:5be18b9f4755ffa063236d93881e9acf94cb104adc9c1521a9f37da6af129c4e",
+        "started": "2026-12-23T11:06:07.215114087Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 512
+        }
+      },
+      "doxagent-v2-v2-message-bus-1": {
+        "id": "6d8ce228879723f455de074b907369bc6836e9430095295ad7bd1f12dc1af5c2",
+        "image": "sha256:92df597abb0db6a0f558fdc3973609c69f508456318bc7daf2801b2616d82e6a",
+        "started": "2026-12-23T09:31:06.23564009Z",
+        "health": null,
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 1536,
+          "PidsLimit": 384
+        }
+      },
+      "doxagent-v2-v2-content-enrichment-1": {
+        "id": "67dd8dedf7cce232519f35106e3eb724290df8455a547778634ae17c168a1ff1",
+        "image": "sha256:f7594db51876404f493f687d9da3eabef41c2a1c71ed770f0f35415e92cee176",
+        "started": "2026-12-23T09:30:32.957097453Z",
+        "health": null,
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 1024,
+          "PidsLimit": 512
+        }
+      },
+      "doxagent-v2-codex-worker-1": {
+        "id": "b5a4006c8d3b978db3959c4514b8d6deff2c289f6478c9a8368c273c7746cd01",
+        "image": "sha256:648abaf533f932278efef20c6bb337309f38d89ece836c6ecb4154c2a6e49d56",
+        "started": "2026-12-22T20:07:46.846793422Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 21474836480,
+          "MemorySwap": 22548578304,
+          "NanoCpus": 0,
+          "CpuShares": 2048,
+          "PidsLimit": 4096
+        }
+      },
+      "doxagent-v2-v2-site-access-1": {
+        "id": "ea7e5d80239ef51b0d0d4b1a2698a1b74a6cfeba81a9ba13237d3ae4fd63eb02",
+        "image": "sha256:d17358289cf8d826fad47ca59688ee3ae6c2132cfad27f5ed899aaa097c05855",
+        "started": "2026-12-22T19:53:25.033237727Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 10737418240,
+          "MemorySwap": 11811160064,
+          "NanoCpus": 0,
+          "CpuShares": 1536,
+          "PidsLimit": 2048
+        }
+      },
+      "doxagent-v2-v2-message-collector-1": {
+        "id": "6a9d57f6bda6a40501af24f6bddf998d3753af1dc8c58f7f15e68a373241244a",
+        "image": "sha256:6bb9582c8b5186109556a6629aa41de95bc4edb633dd29e90a7a332c3cfc6f86",
+        "started": "2026-12-22T18:43:15.844623464Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 1536,
+          "PidsLimit": 384
+        }
+      },
+      "doxagent-v2-v2-control-1": {
+        "id": "d911f384e0a2e6b21133345cbc340f2da15b21a32857496f0797216685896714",
+        "image": "sha256:89f6b325941eaa9972bfd974be3fa837246d98777c2070da1b1698b077a00941",
+        "started": "2026-12-15T11:23:18.398951865Z",
+        "health": null,
+        "resources": {
+          "Memory": 2147483648,
+          "MemorySwap": 3221225472,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 64
+        }
+      },
+      "doxagent-v2-v2-projector-1": {
+        "id": "33662d9bd26f4d0a8abcfb3bb9250e60b0fd79a240c645f070b95219dfaab61d",
+        "image": "sha256:68fbb34302f0d6447d192052de28b095d630cc3e43d19033f3f5ef612d59ddaf",
+        "started": "2026-12-15T11:23:18.411048207Z",
+        "health": null,
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 512,
+          "PidsLimit": 64
+        }
+      },
+      "doxagent-v2-v2-initialization-1": {
+        "id": "b2305940cc3f7222188ebd0e20450a3baa69876f16b6a33c2ff3034ef625a27c",
+        "image": "sha256:f35debf60df630a5957365a7599330d979ff2b0ab8305f444ff0854c1db15d60",
+        "started": "2026-12-15T11:23:18.396071656Z",
+        "health": null,
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 256
+        }
+      },
+      "doxagent-v2-v2-transport-maintenance-1": {
+        "id": "6c30058e3626637e481d0b70bd421574a21520b9f8ceeec732b17b10a589976a",
+        "image": "sha256:fafa17154862da4cc04ccb0bbb06caa6b4e06164d401ec34bd5bb294ce2f798c",
+        "started": "2026-12-15T11:23:18.403780822Z",
+        "health": null,
+        "resources": {
+          "Memory": 2147483648,
+          "MemorySwap": 3221225472,
+          "NanoCpus": 0,
+          "CpuShares": 256,
+          "PidsLimit": 64
+        }
+      },
+      "doxagent-v2-v2-chrome-supervisor-1": {
+        "id": "3bb8018c2800f75d47f950b382cc863313889556c1e9621281462ce2597bf31f",
+        "image": "sha256:cd702848e268c502dfa3a602a72aa7c43ccc66b0f679534548874ab5d0b0cc09",
+        "started": "2026-12-15T12:07:42.779533691Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 12884901888,
+          "MemorySwap": 13958643712,
+          "NanoCpus": 0,
+          "CpuShares": 1536,
+          "PidsLimit": 4096
+        }
+      },
+      "doxagent-v2-v2-o4-1": {
+        "id": "ea9859b26173563c176e4772a6330eb724a03ecfac59cfb9baa5969d41b92284",
+        "image": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+        "started": "2026-12-15T11:23:18.357555826Z",
+        "health": null,
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 96
+        }
+      },
+      "doxagent-v2-v2-maintenance-1": {
+        "id": "a82c3fea62bb47b29875798fcf072643ce87b652820c9274c8f2b9cf87b821b9",
+        "image": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+        "started": "2026-12-15T11:23:18.360081617Z",
+        "health": null,
+        "resources": {
+          "Memory": 2147483648,
+          "MemorySwap": 3221225472,
+          "NanoCpus": 0,
+          "CpuShares": 256,
+          "PidsLimit": 64
+        }
+      },
+      "doxagent-v2-v2-cdecr-executor-1": {
+        "id": "4e6a3834fd54bf5915774eb4ad9ab6e16f130c1b6b6c1576d16ffd90f4ca2af4",
+        "image": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+        "started": "2026-12-15T11:23:18.362570148Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 6442450944,
+          "MemorySwap": 7516192768,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 512
+        }
+      },
+      "doxagent-v2-v2-agent-mcp-tunnel-1": {
+        "id": "a0347d06f9c6e6b02bb1a4ccb015a8a2a0d2ca9d4ecc2e91a18f7428e72afd86",
+        "image": "sha256:a0e7cfa0c66cd7892694a7b974282511c49e68ccb41739d3416c78814f0132d7",
+        "started": "2026-12-15T11:23:18.336533419Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 402653184,
+          "MemorySwap": 402653184,
+          "NanoCpus": 500000000,
+          "CpuShares": 0,
+          "PidsLimit": 32
+        }
+      }
+    },
+    "files": {
+      "v2-message-bus": {
+        "actual": {
+          "src/doxagent/message_bus_v2/advanced_deduplication.py": "5305032fea193316452d1010932404827e84140f2e23cad4ef4f9612c0dd5e74",
+          "src/doxagent/message_bus_v2/publisher_deduplication.py": null,
+          "src/doxagent/message_bus_v2/repository.py": "e6531a47571c183d72203b73c1e3727241450ed1da3afcf70fba24e57ca45446",
+          "src/doxagent/nwd/dedup.py": "85c3f59bd47a11bb1655ed8b42356be7c9ee36ed72f7c8fc102f61477fe6ccea"
+        },
+        "expected": {
+          "src/doxagent/message_bus_v2/advanced_deduplication.py": "c91055408fd107da29e1fe6dfc4a2b97b22e8d223777001dc41483843f06b00d",
+          "src/doxagent/message_bus_v2/publisher_deduplication.py": "2dc707e5a72233fc28b8182d41ed4faa4557b159bce235f79d00725bda7b8af1",
+          "src/doxagent/message_bus_v2/repository.py": "fe76ffeaea09b57330778dd3b6c5390854f545ae5885f51b3218907ca90532b1",
+          "src/doxagent/nwd/dedup.py": "c8a6cd60ff5b16c4936072757313d142188bab724b746479e84c8fb582bf326b"
+        },
+        "match": false
+      }
+    },
+    "owner_sha256": "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb"
+  },
+  "after": {
+    "at": "2026-12-23T11:49:30.372950+00:00",
+    "containers": {
+      "doxagent-v2-v2-message-bus-1": {
+        "id": "6fb00b81d9d968c31a5f5e2896c694fe3f200fbc65b34b914761f035fff74fc4",
+        "image": "sha256:fe467125a02d350c946d11ea1ca867d61aca29c53ce706a196a85c382151ad4f",
+        "started": "2026-12-23T11:47:27.639000958Z",
+        "health": null,
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 1536,
+          "PidsLimit": 384
+        }
+      },
+      "doxagent-v2-v2-executor-1": {
+        "id": "f21d0ee63b7a65af8de5928e3a1c78250eabe2090174c300c4bdda01d33d527b",
+        "image": "sha256:b5d19b73e50f541f5a74990450bbb05b97f692dd0e0102e3ec06245617a2b24c",
+        "started": "2026-12-23T11:20:05.742692119Z",
+        "health": null,
+        "resources": {
+          "Memory": 2147483648,
+          "MemorySwap": 3221225472,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 96
+        }
+      },
+      "doxagent-v2-v2-web-1": {
+        "id": "4dbf31c7abbf3f58ea6d88f2cd481ec582486ad829df902f7508b8c008a836a8",
+        "image": "sha256:d617fe3712c80ba7ef43488c3c614e73bb938bdc2580e36e477dd3f45362624a",
+        "started": "2026-12-23T11:08:51.568952122Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 536870912,
+          "MemorySwap": 1610612736,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 64
+        }
+      },
+      "doxagent-v2-v2-scheduler-1": {
+        "id": "a4ac18f6adbc0ab24c2cf26aa47dec7c8f26bd35b070ecb11f8a5eef21aa3bb7",
+        "image": "sha256:d9cf1989467575d2a31b8435b9f3211b516333782d5b8555aca61eba895c2034",
+        "started": "2026-12-23T11:07:37.519062517Z",
+        "health": null,
+        "resources": {
+          "Memory": 8589934592,
+          "MemorySwap": 9663676416,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 384
+        }
+      },
+      "doxagent-v2-v2-delivery-1": {
+        "id": "2d2b7681c7c6bf995789880e905e99110d6a595730a0608f92ca067d9a25dad0",
+        "image": "sha256:ded5d65ce5ec4fed139bc3f5ef555f3749ef1e6650531668057c14cee0028864",
+        "started": "2026-12-23T11:06:52.02172002Z",
+        "health": null,
+        "resources": {
+          "Memory": 2147483648,
+          "MemorySwap": 3221225472,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 64
+        }
+      },
+      "doxagent-v2-v2-api-1": {
+        "id": "e86cf90d4b4a8936fcfc9e39d06cd81cf779329128a1228452ea45ca785a4922",
+        "image": "sha256:5be18b9f4755ffa063236d93881e9acf94cb104adc9c1521a9f37da6af129c4e",
+        "started": "2026-12-23T11:06:07.215114087Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 512
+        }
+      },
+      "doxagent-v2-v2-content-enrichment-1": {
+        "id": "67dd8dedf7cce232519f35106e3eb724290df8455a547778634ae17c168a1ff1",
+        "image": "sha256:f7594db51876404f493f687d9da3eabef41c2a1c71ed770f0f35415e92cee176",
+        "started": "2026-12-23T09:30:32.957097453Z",
+        "health": null,
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 1024,
+          "PidsLimit": 512
+        }
+      },
+      "doxagent-v2-codex-worker-1": {
+        "id": "b5a4006c8d3b978db3959c4514b8d6deff2c289f6478c9a8368c273c7746cd01",
+        "image": "sha256:648abaf533f932278efef20c6bb337309f38d89ece836c6ecb4154c2a6e49d56",
+        "started": "2026-12-22T20:07:46.846793422Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 21474836480,
+          "MemorySwap": 22548578304,
+          "NanoCpus": 0,
+          "CpuShares": 2048,
+          "PidsLimit": 4096
+        }
+      },
+      "doxagent-v2-v2-site-access-1": {
+        "id": "ea7e5d80239ef51b0d0d4b1a2698a1b74a6cfeba81a9ba13237d3ae4fd63eb02",
+        "image": "sha256:d17358289cf8d826fad47ca59688ee3ae6c2132cfad27f5ed899aaa097c05855",
+        "started": "2026-12-22T19:53:25.033237727Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 10737418240,
+          "MemorySwap": 11811160064,
+          "NanoCpus": 0,
+          "CpuShares": 1536,
+          "PidsLimit": 2048
+        }
+      },
+      "doxagent-v2-v2-message-collector-1": {
+        "id": "6a9d57f6bda6a40501af24f6bddf998d3753af1dc8c58f7f15e68a373241244a",
+        "image": "sha256:6bb9582c8b5186109556a6629aa41de95bc4edb633dd29e90a7a332c3cfc6f86",
+        "started": "2026-12-22T18:43:15.844623464Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 1536,
+          "PidsLimit": 384
+        }
+      },
+      "doxagent-v2-v2-control-1": {
+        "id": "d911f384e0a2e6b21133345cbc340f2da15b21a32857496f0797216685896714",
+        "image": "sha256:89f6b325941eaa9972bfd974be3fa837246d98777c2070da1b1698b077a00941",
+        "started": "2026-12-15T11:23:18.398951865Z",
+        "health": null,
+        "resources": {
+          "Memory": 2147483648,
+          "MemorySwap": 3221225472,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 64
+        }
+      },
+      "doxagent-v2-v2-projector-1": {
+        "id": "33662d9bd26f4d0a8abcfb3bb9250e60b0fd79a240c645f070b95219dfaab61d",
+        "image": "sha256:68fbb34302f0d6447d192052de28b095d630cc3e43d19033f3f5ef612d59ddaf",
+        "started": "2026-12-15T11:23:18.411048207Z",
+        "health": null,
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 512,
+          "PidsLimit": 64
+        }
+      },
+      "doxagent-v2-v2-initialization-1": {
+        "id": "b2305940cc3f7222188ebd0e20450a3baa69876f16b6a33c2ff3034ef625a27c",
+        "image": "sha256:f35debf60df630a5957365a7599330d979ff2b0ab8305f444ff0854c1db15d60",
+        "started": "2026-12-15T11:23:18.396071656Z",
+        "health": null,
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 256
+        }
+      },
+      "doxagent-v2-v2-transport-maintenance-1": {
+        "id": "6c30058e3626637e481d0b70bd421574a21520b9f8ceeec732b17b10a589976a",
+        "image": "sha256:fafa17154862da4cc04ccb0bbb06caa6b4e06164d401ec34bd5bb294ce2f798c",
+        "started": "2026-12-15T11:23:18.403780822Z",
+        "health": null,
+        "resources": {
+          "Memory": 2147483648,
+          "MemorySwap": 3221225472,
+          "NanoCpus": 0,
+          "CpuShares": 256,
+          "PidsLimit": 64
+        }
+      },
+      "doxagent-v2-v2-chrome-supervisor-1": {
+        "id": "3bb8018c2800f75d47f950b382cc863313889556c1e9621281462ce2597bf31f",
+        "image": "sha256:cd702848e268c502dfa3a602a72aa7c43ccc66b0f679534548874ab5d0b0cc09",
+        "started": "2026-12-15T12:07:42.779533691Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 12884901888,
+          "MemorySwap": 13958643712,
+          "NanoCpus": 0,
+          "CpuShares": 1536,
+          "PidsLimit": 4096
+        }
+      },
+      "doxagent-v2-v2-o4-1": {
+        "id": "ea9859b26173563c176e4772a6330eb724a03ecfac59cfb9baa5969d41b92284",
+        "image": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+        "started": "2026-12-15T11:23:18.357555826Z",
+        "health": null,
+        "resources": {
+          "Memory": 4294967296,
+          "MemorySwap": 5368709120,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 96
+        }
+      },
+      "doxagent-v2-v2-maintenance-1": {
+        "id": "a82c3fea62bb47b29875798fcf072643ce87b652820c9274c8f2b9cf87b821b9",
+        "image": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+        "started": "2026-12-15T11:23:18.360081617Z",
+        "health": null,
+        "resources": {
+          "Memory": 2147483648,
+          "MemorySwap": 3221225472,
+          "NanoCpus": 0,
+          "CpuShares": 256,
+          "PidsLimit": 64
+        }
+      },
+      "doxagent-v2-v2-cdecr-executor-1": {
+        "id": "4e6a3834fd54bf5915774eb4ad9ab6e16f130c1b6b6c1576d16ffd90f4ca2af4",
+        "image": "sha256:ad598d0ac9bbd7d7e910873493671b0fa9bf21c2da9a89ef9db26f891c0ccb03",
+        "started": "2026-12-15T11:23:18.362570148Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 6442450944,
+          "MemorySwap": 7516192768,
+          "NanoCpus": 0,
+          "CpuShares": 0,
+          "PidsLimit": 512
+        }
+      },
+      "doxagent-v2-v2-agent-mcp-tunnel-1": {
+        "id": "a0347d06f9c6e6b02bb1a4ccb015a8a2a0d2ca9d4ecc2e91a18f7428e72afd86",
+        "image": "sha256:a0e7cfa0c66cd7892694a7b974282511c49e68ccb41739d3416c78814f0132d7",
+        "started": "2026-12-15T11:23:18.336533419Z",
+        "health": "healthy",
+        "resources": {
+          "Memory": 402653184,
+          "MemorySwap": 402653184,
+          "NanoCpus": 500000000,
+          "CpuShares": 0,
+          "PidsLimit": 32
+        }
+      }
+    },
+    "files": {
+      "v2-message-bus": {
+        "actual": {
+          "src/doxagent/message_bus_v2/advanced_deduplication.py": "c91055408fd107da29e1fe6dfc4a2b97b22e8d223777001dc41483843f06b00d",
+          "src/doxagent/message_bus_v2/publisher_deduplication.py": "2dc707e5a72233fc28b8182d41ed4faa4557b159bce235f79d00725bda7b8af1",
+          "src/doxagent/message_bus_v2/repository.py": "fe76ffeaea09b57330778dd3b6c5390854f545ae5885f51b3218907ca90532b1",
+          "src/doxagent/nwd/dedup.py": "c8a6cd60ff5b16c4936072757313d142188bab724b746479e84c8fb582bf326b"
+        },
+        "expected": {
+          "src/doxagent/message_bus_v2/advanced_deduplication.py": "c91055408fd107da29e1fe6dfc4a2b97b22e8d223777001dc41483843f06b00d",
+          "src/doxagent/message_bus_v2/publisher_deduplication.py": "2dc707e5a72233fc28b8182d41ed4faa4557b159bce235f79d00725bda7b8af1",
+          "src/doxagent/message_bus_v2/repository.py": "fe76ffeaea09b57330778dd3b6c5390854f545ae5885f51b3218907ca90532b1",
+          "src/doxagent/nwd/dedup.py": "c8a6cd60ff5b16c4936072757313d142188bab724b746479e84c8fb582bf326b"
+        },
+        "match": true
+      }
+    },
+    "owner_sha256": "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb",
+    "changed_containers": [
+      "doxagent-v2-v2-message-bus-1"
+    ],
+    "unchanged_containers": 18
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "started_at": "2026-12-23T15:47:09.210578+00:00",
+  "finished_at": "2026-12-23T15:49:12.202026+00:00",
+  "samples": {
+    "ALM": {
+      "observations": 24,
+      "quiet_valid": 4,
+      "invalid": 0,
+      "max_side_age_seconds": 19.953289270401
+    },
+    "BIOA": {
+      "observations": 24,
+      "quiet_valid": 18,
+      "invalid": 0,
+      "max_side_age_seconds": 50.74512481689453
+    },
+    "TQQQ": {
+      "observations": 24,
+      "quiet_valid": 0,
+      "invalid": 0,
+      "max_side_age_seconds": 0.6659440994262695
+    }
+  },
+  "counts_before_close": {
+    "subscribe": 3,
+    "cancel": 0
+  },
+  "counts_after_close": {
+    "subscribe": 3,
+    "cancel": 0
+  },
+  "no_trading": true,
+  "production_code_unchanged": true
+}

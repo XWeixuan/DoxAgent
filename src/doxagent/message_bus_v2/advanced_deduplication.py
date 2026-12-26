@@ -12,7 +12,7 @@ import sys
 import unicodedata
 from bisect import bisect_left, bisect_right, insort
 from collections import Counter, OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from html import unescape
 from threading import RLock
@@ -100,6 +100,11 @@ def features(message, source):
 
 
 class AdvancedDeduplication:
+    features = staticmethod(features)
+
+    def _compatible(self, incoming, key):
+        return True
+
     def __init__(
         self,
         *,
@@ -190,8 +195,9 @@ class AdvancedDeduplication:
             if not bucket:
                 return None, epoch
             urls, titles, lengths, _ = bucket
+            compatible = self._compatible if getattr(f, "slug", "") else None
             for gate, index, value in (("url", urls, f.url), ("title", titles, f.title)):
-                if value and value in index:
+                if value and value in index and (compatible is None or compatible(f, index[value])):
                     self.metrics[gate] += 1
                     return (gate, index[value]), epoch
             n = len(f.body)
@@ -202,6 +208,8 @@ class AdvancedDeduplication:
                 if n
                 else []
             )
+            if compatible:
+                candidates = [(key, text) for key, text in candidates if compatible(f, key)]
         start = monotonic()
         for key, text in candidates:
             if monotonic() - start >= self.budget:
@@ -223,7 +231,8 @@ class AdvancedDeduplication:
                 stamp = self.records[key][1]
                 self._remove(key)
             # Store lightweight features, never the input/metadata object.
-            stored = Features(f.bucket, f.source, f.url, f.title, "")
+            stored = (Features(f.bucket, f.source, f.url, f.title, "")
+                      if type(f) is Features else replace(f, body=""))
             bucket = self.buckets.setdefault(f.bucket, ({}, {}, [], set()))
             digest = sha256(f.body.encode()).hexdigest() if f.body else ""
             if digest:
@@ -319,7 +328,7 @@ class AdvancedDeduplication:
                                     repository.content.decode(data)
                                 )
                                 values.append(
-                                    (features(message, source), message.standard_message_id, stamp)
+                                    (self.features(message, source), message.standard_message_id, stamp)
                                 )
                         if scanned >= self.ticker_cap:
                             stop = True

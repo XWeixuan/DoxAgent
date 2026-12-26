@@ -1,6 +1,7 @@
 """Pure price/quantity/attempt decisions, preserving the approved strategy."""
 
 import time
+import math
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal, InvalidOperation
 from typing import Any
 
@@ -48,6 +49,8 @@ def order_type(attempts: list[dict[str, Any]], session: str, leg: str = "ENTRY")
 def valid_quote_side(quote, side, max_age, *, now=None):
     """A streaming cache read must not turn missing/stale L1 into a valid side."""
     field = "ask" if side == "BUY" else "bid"
+    if quote.get('halted') in {1, 2} or quote.get('error'):
+        return False
     try:
         age = (time.time() if now is None else now) - float(quote[field + "_received_at"])
         return bool(
@@ -55,7 +58,8 @@ def valid_quote_side(quote, side, max_age, *, now=None):
             and decimal(quote[field]) > 0
             and decimal(quote[field + "_size"]) > 0
             and not quote.get(field + "_pending")
-            and 0 <= age <= max_age
+            and math.isfinite(age) and 0 <= age
+            and (quote.get('_continuous') is True or age <= max_age)
         )
     except (KeyError, TypeError, ValueError, InvalidOperation):
         return False

@@ -159,6 +159,9 @@ def apply_document(
                         link.drop_tree()
             text = node_text(node)
             if text:
+                from .release_links import release_links
+
+                info.publisher_release_urls = release_links(root, url)
                 info.candidates = [candidate_type(text, 'wire_article_body', True, info.headline, 40)]
                 return node
     if publisher == "barchart.com":

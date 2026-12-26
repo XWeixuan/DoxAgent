@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from .recovery import DELAYS, RecoveryDeferred, transient
+from .recovery import DELAYS, RecoveryDeferred, transient, storage_busy
 
 
 def active_profile_revisions(executor: Any) -> list[str]:
@@ -92,7 +92,13 @@ def maintain_connections(executor: Any) -> dict[str, str]:
             or (executor.journal.clock() - datetime.fromisoformat(old_at)).total_seconds() >= 30
         )
         if not current or current.get("status") != value["status"] or due:
-            executor.journal.set("execution_connections", revision, value)
+            from doxagent.persistent_runtime_v2.journal import encode
+            try:
+                with executor.journal.transaction(timeout=.05, operation='value.execution_connections') as db:
+                    db.execute("INSERT INTO runtime_values VALUES('execution_connections',?,?) ON CONFLICT(namespace,key) DO UPDATE SET payload=excluded.payload", (revision, encode(value)))
+            except Exception as exc:
+                if not storage_busy(exc):
+                    raise
         if (warm and results[revision] == "CONNECTED" and writer.profile.environment == "LIVE"
                 and warm["symbol"] in executor.warm_tickers):
             # One already qualified stream per tick. Never prime orders or account data.
@@ -262,9 +268,14 @@ def scheduler_health(executor):
     from doxagent.persistent_runtime_v2.journal import encode
     values = [("execution_scheduler", "health", encode(value)),
               ("v2_workers", "executor", encode({"heartbeat_at": now.isoformat()}))]
-    with executor.journal.transaction(operation='executor.health') as db:
-        db.executemany('INSERT INTO runtime_values VALUES(?,?,?) ON CONFLICT(namespace,key) '
-                       'DO UPDATE SET payload=excluded.payload', values)
+    try:
+        with executor.journal.transaction(operation='executor.health', timeout=.05) as db:
+            db.executemany('INSERT INTO runtime_values VALUES(?,?,?) ON CONFLICT(namespace,key) '
+                           'DO UPDATE SET payload=excluded.payload', values)
+    except Exception as exc:
+        if not storage_busy(exc):
+            raise
+
 
 
 async def run_worker(executor: Any, *, once: Any = False) -> Any:
