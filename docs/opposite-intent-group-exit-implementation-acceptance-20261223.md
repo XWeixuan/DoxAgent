@@ -1,5 +1,7 @@
 # 反向意图整组退出与交易周期锁：本地实施与验收
 
+> 后续状态：已于 2026-12-26 UTC 完成生产发布；最新版本、验收及边界见[生产发布报告](opposite-intent-group-exit-production-release-20261226.md)。下文保留原轮次记录。
+
 日期：2026-12-23。结果：**本地开发与验收完成，尚未合并 main、推送或发布生产；未发送真实订单。**
 
 代码提交：`767462557c3aed6de0ac63e4f7e6c5886ccef3d9`。分支：`codex/opposite-intent-exit-20261223`。工作树：`D:/DoxOppositeExit20261223`。

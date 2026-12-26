@@ -4169,4 +4169,6 @@ Investing three-active production acceptance: scope9→10 at19:54:11 UTC, three 
 2026-12-26 反向整组退出发布整合：保留 main 最新的连续盘口、原子本地投递、动态退出策略及 FAILED EXIT 保护；原子接收同事务处理反向信号与周期锁，开仓资产映射在分流后执行。增加原子投递回滚/重复回执回归，生产沿既有 Release Owner 按角色实际镜像增量发布，不重放历史意图、不发送真实测试订单。
 2026-12-26 发布依赖复核：API 补齐 Sessions 所需既有日历事务接口，收益实时行情与页面计算统一显式使用冻结日历；新增只读行情适配器替身回归，避免旧 API 镜像升级后丢失报价。
 
+2026-12-26 反向意图整组退出生产发布：d04382cde 经既有 Owner 顺序切换 API/Projector/Web/Executor/Delivery/Scheduler，45 项源码契约及 43 项 Web 文件哈希一致。Linux 角色与组合回归 283/40/32/60 项通过，LIVE 连接与心跳、投影正常；订单/成交/lot/资金账本及11条 FAILED EXIT 锁哈希未变，其他15服务镜像不变。无真实测试单、无历史意图重放；仅原事件消费游标正常推进。报告 docs/opposite-intent-group-exit-production-release-20261226.md。
+
 2026-12-27 非模型交易延时专项：隔离 Delivery 心跳与事务进入前的短暂争锁，缩短回报游标等待并按原事件去重错误，退出触发单次保存。收缩 CASE 领取和冻结、FIFO 重排、W3 身份读取与重复编码，按标的限定关注和置顶，提供线程 owner 局部索引及三角色增量发布入口。新增独立 SQLite 冲突、恢复与退出回归。

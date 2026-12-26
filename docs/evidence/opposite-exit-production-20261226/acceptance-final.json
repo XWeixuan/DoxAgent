@@ -1,0 +1,247 @@
+{
+  "at": "2026-12-26T18:31:28.466254+00:00",
+  "code_commit": "d04382cdef2a1e63c1059b99122b1fe6f4324c47",
+  "roles": {
+    "v2-api": {
+      "image": "sha256:e4ab0e94ed441ae84b49304f281fb1b9fbbbc7332f6f26f362dba3e21a372079",
+      "matches_candidate": true,
+      "matches_owner": true,
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "started": "2026-12-26T18:27:31.123776195Z",
+      "revision": "d04382cdef2a1e63c1059b99122b1fe6f4324c47",
+      "hashes_match": true,
+      "file_count": 8
+    },
+    "v2-projector": {
+      "image": "sha256:d3241507debbb6ad329631adb770e26adaa0e247ac88b53c5e819569624f53e6",
+      "matches_candidate": true,
+      "matches_owner": true,
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "started": "2026-12-26T18:28:32.716223091Z",
+      "revision": "d04382cdef2a1e63c1059b99122b1fe6f4324c47",
+      "hashes_match": true,
+      "file_count": 4
+    },
+    "v2-web": {
+      "image": "sha256:ff636646f7ce86c23a8e7b93958f55f8e6a87f73fc2c80fbcf44eae100c55312",
+      "matches_candidate": true,
+      "matches_owner": true,
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "started": "2026-12-26T18:28:57.327853309Z",
+      "revision": "d04382cdef2a1e63c1059b99122b1fe6f4324c47",
+      "hashes_match": true,
+      "file_count": 43
+    },
+    "v2-executor": {
+      "image": "sha256:3f96a5b1c854b9fd6b6cd221b097901728f8529a719a6e296c37f2720108e8dc",
+      "matches_candidate": true,
+      "matches_owner": true,
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "started": "2026-12-26T18:29:34.576952954Z",
+      "revision": "d04382cdef2a1e63c1059b99122b1fe6f4324c47",
+      "hashes_match": true,
+      "file_count": 11
+    },
+    "v2-delivery": {
+      "image": "sha256:7e5ad27235b870c56001a820cca7b352adb233592f2d8668c5bc4086d2fc6d39",
+      "matches_candidate": true,
+      "matches_owner": true,
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "started": "2026-12-26T18:30:00.916868302Z",
+      "revision": "d04382cdef2a1e63c1059b99122b1fe6f4324c47",
+      "hashes_match": true,
+      "file_count": 11
+    },
+    "v2-scheduler": {
+      "image": "sha256:031002644cbe7b21f3dcd38e0e38119509b0549f50aec8f250cf296a63f63f2e",
+      "matches_candidate": true,
+      "matches_owner": true,
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "started": "2026-12-26T18:30:38.770648859Z",
+      "revision": "d04382cdef2a1e63c1059b99122b1fe6f4324c47",
+      "hashes_match": true,
+      "file_count": 11
+    }
+  },
+  "ledger": {
+    "te_attempts": {
+      "count": 258,
+      "sha256": "29ec1f83c4178f0d27cffb50b596516576506af152471a185c3ce2a383d2d1fa"
+    },
+    "te_lots": {
+      "count": 99,
+      "sha256": "0efd8c0e2fd11d9062eb2b88961aab1721498aea4a768ffdb732e09417fd108d"
+    },
+    "te_executions": {
+      "count": 223,
+      "sha256": "6eea61de795dd1f1d76a30ec3d76b3721ece8f63d9b5df6897f605b9bf4816d8"
+    },
+    "te_jobs": {
+      "count": 416,
+      "sha256": "8d41b9bde045ccb6c2c2ee6bfa7562438423530034e826d974156441e1330a6d"
+    },
+    "te_capital_events": {
+      "count": 7,
+      "sha256": "01ae37aaf8b5f73ebfb615d81bbe19aca3d6b550646b48eb85f2cb15a8daa016"
+    },
+    "te_fills": {
+      "count": 229,
+      "sha256": "57a40707176d10bc5fed815047f3b6b41a8f4ddfffe52a1135b29627beb1ad30"
+    },
+    "execution_exit_locks": {
+      "count": 11,
+      "sha256": "2cf879f4d71b8eec9e4fc4af0dce38c8fd110b3cfe698498fc9f8526b85632b0"
+    },
+    "execution_account_limits": {
+      "count": 1,
+      "sha256": "ada5b9a8ac7c4c54126861e2af77a14db94a53f3271fe2587c6d12d1f789971f"
+    },
+    "execution_account_profiles": {
+      "count": 2,
+      "sha256": "ca71f0c5a813f594370f67ec9d79fd351c4c65d365d1fb4492239b93e1526275"
+    },
+    "trade_execution": {
+      "count": 1,
+      "sha256": "08d007f2375c201bb69f1fd4d246d28f67940c6f6994e35edefde22cd110f168"
+    },
+    "execution_capital": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "ledger_unchanged": {
+    "te_attempts": true,
+    "te_lots": true,
+    "te_executions": true,
+    "te_jobs": true,
+    "te_capital_events": true,
+    "te_fills": true,
+    "execution_exit_locks": true,
+    "execution_account_limits": true,
+    "execution_account_profiles": true,
+    "trade_execution": false,
+    "execution_capital": true
+  },
+  "workers": {
+    "control": {
+      "heartbeat_at": "2026-12-26T18:33:01.483435+00:00",
+      "age_seconds": 3.0
+    },
+    "delivery": {
+      "heartbeat_at": "2026-12-26T18:33:02.785706+00:00",
+      "age_seconds": 1.7
+    },
+    "executor": {
+      "heartbeat_at": "2026-12-26T18:32:56.734409+00:00",
+      "age_seconds": 7.8
+    },
+    "exit_strategy": {
+      "heartbeat_at": "2026-12-26T18:32:50.844172+00:00",
+      "positions": 0,
+      "subscriptions": 0,
+      "tick_seconds": 0.019582433975301683,
+      "age_seconds": 13.7
+    }
+  },
+  "execution_health": {
+    "health": {
+      "checked_at": "2026-12-26T18:32:56.734409+00:00",
+      "old_entries": [],
+      "overdue_exits": []
+    }
+  },
+  "live_connection": {
+    "checked_at": "2026-12-26T18:33:04.467168+00:00",
+    "status": "CONNECTED"
+  },
+  "unsettled_attempts": 0,
+  "open_lots": 0,
+  "sockets": {
+    "executor": true,
+    "delivery": true
+  },
+  "projection": [
+    [
+      "research",
+      146787,
+      146787,
+      "2026-12-26T18:33:03.620265Z",
+      null
+    ],
+    [
+      "initialization",
+      331474,
+      331474,
+      "2026-12-26T18:33:03.633529Z",
+      null
+    ],
+    [
+      "bus",
+      15774874,
+      15774874,
+      "2026-12-26T18:33:03.653560Z",
+      null
+    ],
+    [
+      "runtime",
+      6475651,
+      6475651,
+      "2026-12-26T18:33:03.676255Z",
+      null
+    ]
+  ],
+  "other_image_changes": [],
+  "owner_sha256": "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb",
+  "server_head": "d04382cdef2a1e63c1059b99122b1fe6f4324c47",
+  "final_at": "2026-12-26T18:33:04.502562+00:00",
+  "event_cursor_note": {
+    "namespace": "trade_execution",
+    "key": "event_cursor",
+    "value": 94598,
+    "reason": "Executor.drain_events advances its callback consumption cursor after normal startup sync; not an account profile or budget update."
+  },
+  "tests": {
+    "linux-executor-scoped": {
+      "tests": "283",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "37.310"
+    },
+    "linux-scheduler-scoped": {
+      "tests": "40",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "10.732"
+    },
+    "linux-api-final": {
+      "tests": "32",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "12.412"
+    },
+    "linux-composition": {
+      "tests": "60",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "20.257"
+    }
+  },
+  "no_real_test_orders": true,
+  "failed_exits_not_resumed": true
+}
