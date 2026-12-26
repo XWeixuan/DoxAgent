@@ -78,7 +78,9 @@ async def test_two_failed_branches_close_race_without_intent_or_redispatch(tmp_p
         for label in ('A', 'B'):
             assert execution.registry.stage(case.case_id, 'trade_decision:'+label)['status']=='FAILED'
             with pytest.raises(W3Error) as recovered:
-                await fast._branch(case, label, dict(records={}))
+                phase = 'trade_decision:' + label
+                await fast._branch(case, label, dict(records={}, stages={
+                    phase: execution.registry.stage(case.case_id, phase)}))
             assert recovered.value.code == 'fast_branch_failed'
     finally:
         service.close()
@@ -140,7 +142,9 @@ async def test_commit_failure_retries_same_completion_without_repeating_model(tm
         assert case.case_id not in agent._fast_races
         # A fresh coordinator reattaches durable branch results after restart;
         # it must not send another model request or replace the committed winner.
-        restored = dict(records={})
+        restored = dict(records={}, stages={
+            phase: registry.stage(case.case_id, phase)
+            for phase in ('trade_decision:A', 'trade_decision:B')})
         def unexpected(*args, **kwargs):
             pytest.fail('saved Fast result attempted another model request')
         monkeypatch.setattr(agent, 'prepare_case', unexpected)
@@ -157,7 +161,8 @@ async def test_commit_failure_retries_same_completion_without_repeating_model(tm
 
 
 @pytest.mark.parametrize("fast", [True, False])
-def test_live_output_delivery_intake_broker_and_duplicate_group_use_existing_chain(tmp_path, fast):
+@pytest.mark.parametrize("version",[1,2])
+def test_live_output_delivery_intake_broker_and_duplicate_group_use_existing_chain(tmp_path, fast, version):
     from doxagent.trade_execution.capital import CapitalLedger
     from doxagent.trade_execution.configuration import ExecutionConfiguration
     from doxagent.trade_execution.executor import Executor
@@ -182,9 +187,21 @@ def test_live_output_delivery_intake_broker_and_duplicate_group_use_existing_cha
     control.bind('*','PAPER_TRADING',revision);start(control,'PAPER_TRADING')
     ExecutionConfiguration(journal).apply(repo)
     control.admit(case.case_id,case.ticker)
+    if version==2:
+        repo.select_version(revision,2,"new entries",fast_settle=["SMART/RTH"])
     broker_holder = []
     def factory(p,**kwargs):
         broker = PortfolioBroker(p,**kwargs);broker.clock=clock;broker_holder.append(broker)
+        if version==2:
+            broker.connection_generation=1
+            sink=broker.sink
+            def emit(kind,v):
+                if kind=="order":
+                    v=dict(v,perm_id=v["order_id"]+1000,source="status",connection_generation=1)
+                sink(kind,v)
+            broker.sink=emit
+            broker.what_if=lambda *a,**kw:dict(status="VALIDATED",rows=[dict(
+                initial_margin_change="500",maintenance_margin_change="400",equity_with_loan_change="-2")])
         return broker
     executor = Executor(repo,broker_factory=factory)
     output = TradeOutputService(journal)
@@ -193,6 +210,9 @@ def test_live_output_delivery_intake_broker_and_duplicate_group_use_existing_cha
         trade,_ = W3Execution(service)._trade_record(case,decision)
         assert output.record(case,trade)=='READY'
         intent = journal.values('trade_intents')[0]
+        assert intent["execution_version"]==version
+        if version==2:
+            repo.select_version(revision,1,"rollback before delivery")
         assert intent['execution_pin']['revision']==revision
         assert intent['audit_context']['account']=='DU_TEST'
         assert intent['runtime_mode'] == 'REALTIME'
@@ -211,6 +231,7 @@ def test_live_output_delivery_intake_broker_and_duplicate_group_use_existing_cha
         assert output.record(duplicate,duplicate_trade)=='READY'
         assert asyncio.run(output.deliver(intake))==1
         blocked = repo.require('executions','trade:'+duplicate.case_id)
+        assert blocked["execution_version"]==1
         assert blocked['entry_reason']=='TICKER_ACTIVE_GROUP'
         assert len(broker.sent)==1
         opposite = case.model_copy(update={'case_id': case.case_id + '-reverse'})

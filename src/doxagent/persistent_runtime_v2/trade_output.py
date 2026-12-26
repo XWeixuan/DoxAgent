@@ -419,6 +419,17 @@ class TradeOutputService:
                 else None,
             }
             if execution_pin and status == "READY":
+                from doxagent.trade_execution.capital import get as read_setting
+
+                profile = execution_pin["profile"]
+                key = profile["environment"] + "/" + profile["expected_account_id"]
+                selection = read_setting(db, "execution_version", key, {})
+                version = selection.get("version", 1)
+                if type(version) is not int or version not in (1, 2):
+                    raise ValueError("UNSUPPORTED_EXECUTION_VERSION")
+                intent["execution_version"] = version
+                if version == 2:
+                    intent["execution_options"] = selection.get("options", {})
                 intent["execution_pin"] = {
                     k: v
                     for k, v in execution_pin.items()

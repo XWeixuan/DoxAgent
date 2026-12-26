@@ -13,6 +13,33 @@ TERMINAL = {"DONE", "FAILED"}
 
 
 def active_executions(db, account, *, ticker=None, exclude="", limit=1):
+    if not db.execute("SELECT 1 FROM te_meta WHERE key='active_index' AND value='1'").fetchone():
+        return active_truth(db, account, ticker=ticker, exclude=exclude, limit=limit)
+    sql = (
+        "SELECT e.payload FROM te_active_groups g CROSS JOIN te_executions e "
+        "ON e.id=g.execution_id WHERE g.account=? AND g.execution_id!=?"
+    )
+    args = (account, exclude)
+    if ticker is not None:
+        sql += " AND g.ticker=? LIMIT ?"
+        args += (ticker, limit)
+    return [json.loads(r[0]) for r in db.execute(sql, args)]
+
+
+ACTIVE = (
+    "(" + "COALESCE(json_extract(e.payload,'$.group_state'),'CLOSED')!='CLOSED' OR "
+    "EXISTS(SELECT 1 FROM te_jobs j WHERE j.execution_id=e.id AND "
+    "((j.leg='ENTRY' AND j.state NOT IN ('DONE','FAILED')) "
+    "OR j.state='RECONCILE_REQUIRED')) OR "
+    "EXISTS(SELECT 1 FROM te_jobs j JOIN te_attempts a ON a.job_id=j.id "
+    "WHERE j.execution_id=e.id AND a.state NOT IN ('SETTLED','NOT_SENT')) OR "
+    "EXISTS(SELECT 1 FROM te_lots l WHERE l.id IN (e.id,e.id||':hedge') AND "
+    "(CAST(json_extract(l.payload,'$.remaining_qty') AS REAL)!=0 OR "
+    "CAST(json_extract(l.payload,'$.unattributed_qty') AS REAL)!=0)))"
+)
+
+
+def active_truth(db, account, *, ticker=None, exclude="", limit=1):
     """Use durable group/order/lot state, including legacy and ambiguous orders.
 
     No broker calls: a CLOSED label alone cannot release an unresolved group.
@@ -23,16 +50,10 @@ def active_executions(db, account, *, ticker=None, exclude="", limit=1):
     if ticker is not None:
         params += (limit,)
     rows = db.execute(
-        "SELECT e.payload FROM te_executions e WHERE e.account=? AND e.id!=?" + scope + " AND ("
-        "COALESCE(json_extract(e.payload,'$.group_state'),'CLOSED')!='CLOSED' OR "
-        "EXISTS(SELECT 1 FROM te_jobs j WHERE j.execution_id=e.id AND "
-        "((j.leg='ENTRY' AND j.state NOT IN ('DONE','FAILED')) "
-        "OR j.state='RECONCILE_REQUIRED')) OR "
-        "EXISTS(SELECT 1 FROM te_jobs j JOIN te_attempts a ON a.job_id=j.id "
-        "WHERE j.execution_id=e.id AND a.state NOT IN ('SETTLED','NOT_SENT')) OR "
-        "EXISTS(SELECT 1 FROM te_lots l WHERE l.id IN (e.id,e.id||':hedge') AND "
-        "(CAST(json_extract(l.payload,'$.remaining_qty') AS REAL)!=0 OR "
-        "CAST(json_extract(l.payload,'$.unattributed_qty') AS REAL)!=0)))"
+        "SELECT e.payload FROM te_executions e WHERE e.account=? AND e.id!=?"
+        + scope
+        + " AND ("
+        + ACTIVE[1:]
         + (" LIMIT ?" if ticker is not None else ""),
         params,
     )
@@ -165,21 +186,34 @@ def request_group_exit(repo, db, execution, now, reason, *, evidence=None):
 
 
 def main_notional(repo, db, identity, account):
-    ids = {
-        r[0]
-        for r in db.execute("SELECT id FROM te_attempts WHERE job_id=?", (identity + ":entry",))
-    }
+    # F/Q is immutable entry history. Only open cost participates in V2
+    # hedge sizing and nominal capacity. Unwinds consume FIFO.
+    row = db.execute(
+        "SELECT remaining_qty FROM (SELECT json_extract(payload,'$.remaining_qty') "
+        "AS remaining_qty FROM te_lots WHERE id=?) WHERE EXISTS (SELECT 1 FROM te_executions "
+        "WHERE id=? AND json_extract(payload,'$.execution_version')=2)",
+        (identity, identity),
+    ).fetchone()
+    if row:
+        remaining = int(row[0])
+        value = decimal(0)
+        for f in reversed(repo.fills(identity + ":entry", db=db)):
+            n = min(remaining, int(decimal(f["quantity"])))
+            value += n * decimal(f["price"])
+            remaining -= n
+            if not remaining:
+                break
+        return value
     return sum(
         (
             decimal(f["quantity"]) * decimal(f["price"])
-            for f in repo._effective_fills(db, account)
-            if f["attempt_id"] in ids
+            for f in repo.fills(identity + ":entry", db=db)
         ),
         decimal(0),
     )
 
 
-def advance(repo, identity, *, db=None):
+def advance(repo, identity, *, db=None, execution=None):
     if db is None:
         with repo.transaction(write=False) as connection:
             row = connection.execute("SELECT payload FROM te_executions WHERE id=?", (identity,)).fetchone()
@@ -194,20 +228,23 @@ def advance(repo, identity, *, db=None):
                 return
         with repo.transaction() as connection:
             return advance(repo, identity, db=connection)
-    row = db.execute("SELECT payload FROM te_executions WHERE id=?", (identity,)).fetchone()
-    if not row:
-        return
-    execution = json.loads(row[0])
+    if execution is None:
+        row = db.execute("SELECT payload FROM te_executions WHERE id=?", (identity,)).fetchone()
+        if not row:
+            return
+        execution = json.loads(row[0])
     if execution.get("ownership_version") != 2:
         return
     jobs = {
         r[0]: json.loads(r[1])
         for r in db.execute("SELECT id,payload FROM te_jobs WHERE execution_id=?", (identity,))
     }
-    if execution.get("budget_usd"):
+    if execution.get("budget_usd") and execution.get("execution_version", 1) != 2:
         base = execution.setdefault("grant_budget_usd", execution["budget_usd"])
         plan = execution["plan"]
-        fills = repo._effective_fills(db, execution["account"])
+        fills = [
+            f for j in jobs.values() if j["leg"] == "ENTRY" for f in repo.fills(j["id"], db=db)
+        ]
         spent = {"MAIN": decimal(0), "HEDGE": decimal(0)}
         attempts = {
             r[0]: r[1]
@@ -260,8 +297,38 @@ def advance(repo, identity, *, db=None):
             group_state="CLOSING",
         )
     hedge_entry = jobs.get(identity + ":hedge:entry")
+    actual = None
+    if (
+        execution.get("execution_version") == 2
+        and main["state"] in TERMINAL
+        and execution.get("budget_usd")
+    ):
+        actual = main_notional(repo, db, identity, execution["account"]) if main_lot else decimal(0)
+        execution["main_exposure"] = str(actual)
+        execution["budget_usd"] = str(actual + decimal(execution["fee_reserve_usd"]))
+        holds = execution.get("commitments", {})
+        if (
+            not actual
+            or execution.get("exit_requested_at")
+            or not hedge_entry
+            or hedge_entry["state"] in TERMINAL
+        ):
+            holds.pop("HOLD", None)
+        if "HOLD" in holds and (hp := execution["plan"].get("hedge_price")):
+            from .risk_budget import hedge_size
+
+            rate = decimal(1) if execution["account_type"] == "CASH" else decimal(".66")
+            n = hedge_size(
+                actual,
+                decimal(execution["trading_config"]["hedge_ratio"]),
+                decimal(execution["hedge_hard_cap_usd"]),
+                decimal(hp),
+                decimal(holds["HOLD"]["funds"]) / rate,
+            )
+            holds["HOLD"]["funds"] = str(rate * n * decimal(hp))
     if hedge_entry and hedge_entry["state"] not in TERMINAL and main["state"] in TERMINAL:
-        actual = main_notional(repo, db, identity, execution["account"])
+        if actual is None:
+            actual = main_notional(repo, db, identity, execution["account"])
         if actual and not execution.get("exit_requested_at"):
             changed = decimal(hedge_entry.get("main_notional_usd", 0)) != actual
             if changed:
@@ -321,7 +388,9 @@ def advance(repo, identity, *, db=None):
     leg_ids = {leg["id"] for leg in execution.get("legs", [])}
     lots = [
         json.loads(r[0])
-        for r in db.execute("SELECT payload FROM te_lots WHERE account=?", (execution["account"],))
+        for r in db.execute(
+            "SELECT payload FROM te_lots WHERE id IN (?,?)", (identity, identity + ":hedge")
+        )
         if json.loads(r[0])["id"] in leg_ids
     ]
     execution["leg_quantities"] = {
@@ -348,7 +417,8 @@ def advance(repo, identity, *, db=None):
     db.execute("UPDATE te_executions SET payload=? WHERE id=?", (encode(execution), identity))
     from .capital import CapitalLedger
 
-    CapitalLedger(repo).release_slots(db, execution["account"])
+    if execution.get("account_type") == "CASH":
+        CapitalLedger(repo).release_slots(db, execution["account"])
 
 
 def entry_block_reason(execution, job, now, configuration=None):

@@ -18,9 +18,19 @@ from .strategy import decimal
 TERMINAL_ORDERS = {"Filled", "Cancelled", "ApiCancelled", "Inactive", "Rejected"}
 
 
+class ActionChanged(Exception):
+    """Abort an action transaction before the external call."""
+
+
 class ExecutionRepository:
     def __init__(self, journal: RuntimeJournal, *, initialize=True) -> None:
         self.journal = journal
+        self.event_heads = {}
+        self.wallets = {}
+        self.verified_positions = {}
+        self.charges = {}
+        self.changed_legs = {}
+        self.fast_loop = None
         from .sessions import Sessions
 
         self.sessions = Sessions(journal)
@@ -88,8 +98,165 @@ class ExecutionRepository:
             from .capital import initialize as initialize_capital
 
             initialize_capital(db)
+            if not db.in_transaction:  # executescript ends the outer transaction
+                db.execute("BEGIN IMMEDIATE")
+            self._migrate_targets(db)
+
+    @staticmethod
+    def _migrate_targets(db):
+        if db.execute("SELECT 1 FROM te_meta WHERE key='targets_schema'").fetchone():
+            return
+        for table, cols in (
+            ("fills", "attempt_id"),
+            ("fills", "account,family,correction"),
+            ("allocations", "lot_id,fill_id"),
+            ("lots", "account,con_id"),
+            ("lot_adjustments", "account,con_id"),
+            ("events", "account,id"),
+        ):
+            db.execute(
+                f"CREATE INDEX IF NOT EXISTS te_{table}_{cols.split(',')[-1]} ON te_{table}({cols})"
+            )
+        db.execute(
+            "CREATE INDEX IF NOT EXISTS te_live_orders ON te_attempts(account,"
+            "json_extract(payload,'$.contract.con_id')) WHERE state NOT IN ('PREPARED','SETTLED','NOT_SENT')"
+        )
+        db.execute(
+            "CREATE INDEX IF NOT EXISTS te_recent ON te_executions(account,"
+            "COALESCE(json_extract(payload,'$.intent.released_at'),json_extract(payload,'$.created_at')) DESC)"
+        )
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS te_active_groups(account TEXT,ticker TEXT,execution_id TEXT,"
+            "PRIMARY KEY(account,ticker,execution_id)) WITHOUT ROWID"
+        )
+        # The same truth predicate is used for migration and for repairing a CLOSED
+        # group revived by a late fill, manual action, or unknown order.
+        from .groups import ACTIVE
+
+        projection = "SELECT e.account,e.ticker,e.id FROM te_executions e WHERE "
+        for table, owner, columns in (
+            ("executions", "NEW.id", "payload"),
+            ("jobs", "NEW.execution_id", "state"),
+            ("attempts", "(SELECT execution_id FROM te_jobs WHERE id=NEW.job_id)", "state"),
+            ("lots", "COALESCE(json_extract(NEW.payload,'$.group_id'),NEW.id)", "payload"),
+        ):
+            for action in ("INSERT", f"UPDATE OF {columns}"):
+                when = ""
+                if action != "INSERT":
+                    when = (
+                        " WHEN json_extract(NEW.payload,'$.group_state') IS NOT json_extract(OLD.payload,'$.group_state')"
+                        if table == "executions"
+                        else " WHEN NEW.state!=OLD.state"
+                        if columns == "state"
+                        else ""
+                    )
+                if table != "executions":
+                    # Non-CLOSED owners are indexed unconditionally. Only a
+                    # CLOSED owner can change membership on a child mutation.
+                    when += (
+                        (" AND " if when else " WHEN ")
+                        + f"""EXISTS(SELECT 1 FROM te_executions e WHERE e.id={owner}
+                        AND COALESCE(json_extract(e.payload,'$.group_state'),'CLOSED')='CLOSED')"""
+                    )
+                db.execute(f"""CREATE TRIGGER IF NOT EXISTS target_{table}_{action.split()[0]}
+                    AFTER {action} ON te_{table}{when} BEGIN
+                    INSERT OR IGNORE INTO te_active_groups {projection} e.id={owner} AND {ACTIVE}
+                    ON CONFLICT DO NOTHING;
+                    DELETE FROM te_active_groups WHERE account=NEW.account AND execution_id={owner}
+                    AND NOT EXISTS(SELECT 1 FROM te_executions e WHERE e.id={owner} AND {ACTIVE});
+                    END""")
+        db.execute("CREATE INDEX IF NOT EXISTS te_active_by_id ON te_active_groups(execution_id)")
+        db.execute("INSERT OR IGNORE INTO te_active_groups " + projection + ACTIVE)
+        for table, action, account in (
+            ("capital_events", "INSERT", "NEW.account"),
+            ("lot_adjustments", "INSERT", "NEW.account"),
+            ("lot_adjustments", "UPDATE", "NEW.account"),
+            ("fills", "INSERT", "NEW.account"),
+            ("account_cycles", "INSERT", "NEW.account"),
+            ("account_cycles", "UPDATE", "NEW.account"),
+        ):
+            db.execute(f"""CREATE TRIGGER IF NOT EXISTS risk_{table}_{action}
+                AFTER {action} ON te_{table} BEGIN
+                INSERT INTO te_meta VALUES('risk_rev/'||{account},'1')
+                ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1;
+                END""")
+        db.execute("""CREATE TRIGGER IF NOT EXISTS risk_close AFTER UPDATE OF payload ON te_executions
+            WHEN (json_extract(OLD.payload,'$.group_state')='CLOSED') IS NOT
+                 (json_extract(NEW.payload,'$.group_state')='CLOSED')
+            BEGIN
+              INSERT INTO te_meta VALUES('risk_rev/'||NEW.account,'1')
+              ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1;
+            END""")
+        db.execute("INSERT INTO te_meta VALUES('targets_schema','1'),('active_index','1')")
+
+    def select_version(
+        self,
+        revision,
+        version,
+        reason,
+        *,
+        modify=(),
+        fast_settle=(),
+        bid_ask_streams=0,
+        observation_gap=None,
+    ):
+        from .capital import get, put
+
+        p = self.profile(revision)
+        account = p.expected_account_id
+        import math
+
+        gaps = {key: float(value) for key, value in (observation_gap or {}).items()}
+        if (
+            type(version) is not int
+            or version not in (1, 2)
+            or not reason.strip()
+            or bid_ask_streams < 0
+            or any(n <= 0 or not math.isfinite(n) for n in gaps.values())
+        ):
+            raise ValueError("INVALID_EXECUTION_SELECTION")
+        with self.transaction() as db:
+            if (
+                version == 2
+                and p.account_type == "CASH"
+                and not get(db, "execution_account_limits", account, {}).get("main_limit_usd")
+            ):
+                raise ValueError("CASH_MAIN_LIMIT_REQUIRED")
+            key = p.environment + "/" + account
+            value = dict(
+                version=version,
+                reason=reason,
+                at=self.journal.clock().isoformat(),
+                options=dict(
+                    modify=list(modify),
+                    fast_settle=list(fast_settle),
+                    bid_ask_streams=bid_ask_streams,
+                    observation_gap=gaps,
+                ),
+            )
+            put(db, "execution_version", key, value)
+            return value
+
+    @staticmethod
+    def risk_revision(db, account):
+        row = db.execute(
+            "SELECT value FROM te_meta WHERE key=?", ("risk_rev/" + account,)
+        ).fetchone()
+        return int(row[0]) if row else 0
+
+    @staticmethod
+    def touch(db, account):
+        db.execute(
+            "INSERT INTO te_meta VALUES(?,'1') ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1",
+            ("risk_rev/" + account,),
+        )
 
     def transaction(self, *, write=True, timeout=0.2):
+        if self.fast_loop is not None:
+            import threading
+
+            if threading.get_ident() == self.fast_loop:
+                timeout = 0
         # A contended Runtime writer must defer, not block the shared loop for 30s.
         return self.journal.transaction(write=write, timeout=timeout, hot=True)
 
@@ -190,6 +357,7 @@ class ExecutionRepository:
         account = profile.expected_account_id
         value = {
             "id": identity,
+            "execution_version": intent.get("execution_version", 1),
             "intent": intent,
             "profile_revision": pin["revision"],
             "account": account,
@@ -236,6 +404,9 @@ class ExecutionRepository:
                 ):
                     raise ValueError("immutable execution identity conflict")
                 return self.receipt(previous)
+            version = value["execution_version"]
+            if type(version) is not int or version not in (1, 2):
+                raise ValueError("UNSUPPORTED_EXECUTION_VERSION")
             from .configuration import banned_in
 
             if banned is None:
@@ -283,8 +454,43 @@ class ExecutionRepository:
                         group_state="CLOSED", entry_result="FAILED",
                         entry_reason="TICKER_ACTIVE_GROUP", blocked_by_group=blocker["id"],
                     )
-                value["budget_ticker_limit"] = CapitalLedger.ticker_limit(db, value)
-                if profile.account_type == "MARGIN":
+                if version == 2:
+                    from .capital import get
+                    from .target_entry import window
+
+                    limits = get(db, "execution_account_limits", account, {})
+                    limit = limits.get("main_limit_usd") or (
+                        limits.get("margin_main_limit_usd", "1500")
+                        if profile.account_type == "MARGIN"
+                        else None
+                    )
+                    if not limit or decimal(limit) <= 0:
+                        raise ValueError("INVALID_MAIN_LIMIT")
+                    value.update(
+                        allocation_policy_version=4,
+                        main_limit_usd=str(limit),
+                        hedge_hard_cap_usd=str(decimal(limit) * Decimal("1.5")),
+                        risk_policy=dict(mode=profile.account_type, U=str(limit), revision=4),
+                    )
+                    if (
+                        not blocker
+                        and value.get("legs")
+                        and self.journal.clock() >= window(intent)[1]
+                    ):
+                        value.update(
+                            group_state="CLOSED",
+                            entry_result="FAILED",
+                            entry_reason="ENTRY_WINDOW_ENDED",
+                        )
+                        blocker = value
+                    if blocker or not value.get("legs"):
+                        value.update(
+                            main_finished_at=self.journal.clock().isoformat(),
+                            finish_reason=value["entry_reason"],
+                        )
+                else:
+                    value["budget_ticker_limit"] = CapitalLedger.ticker_limit(db, value)
+                if version == 1 and profile.account_type == "MARGIN":
                     from .capital import get
                     limits = get(db, "execution_account_limits", account, {})
                     limit = limits.get("margin_main_limit_usd", "1500")
@@ -309,6 +515,7 @@ class ExecutionRepository:
                         db,
                         {
                             "id": leg["id"] + ":entry",
+                            "execution_version": version,
                             "execution_id": identity,
                             "leg_id": leg["id"],
                             "role": leg["role"],
@@ -318,11 +525,17 @@ class ExecutionRepository:
                             "ticker": intent["ticker"],
                             "leg": "ENTRY",
                             "state": (
-                                "DONE" if blocker else "READY"
-                                if leg["role"] == "MAIN" else "WAIT_MAIN"
+                                "DONE"
+                                if blocker
+                                else "READY"
+                                if leg["role"] == "MAIN"
+                                else "WAIT_MAIN"
                             ),
-                            **({"result": "FAILED", "reason": "TICKER_ACTIVE_GROUP"}
-                               if blocker else {}),
+                            **(
+                                {"result": "FAILED", "reason": value["entry_reason"]}
+                                if blocker
+                                else {}
+                            ),
                             "due_at": self.journal.clock().isoformat(),
                             "generation": 0,
                             "failures": 0,
@@ -419,14 +632,25 @@ class ExecutionRepository:
             return self._prepare_attempt_in(db, job, data, broker_next_id, client_id)
 
     def _prepare_attempt_in(
-        self, db: Any, job: Any, data: dict[str, Any], broker_next_id: int, client_id: int
+        self,
+        db: Any,
+        job: Any,
+        data: dict[str, Any],
+        broker_next_id: int,
+        client_id: int,
+        *,
+        allocated=False,
     ) -> dict[str, Any]:
         maximum = (
-            db.execute(
-                "SELECT MAX(order_id) FROM te_attempts WHERE account=? AND client_id=?",
-                (job["account"], client_id),
-            ).fetchone()[0]
-            or 0
+            0
+            if allocated
+            else (
+                db.execute(
+                    "SELECT MAX(order_id) FROM te_attempts WHERE account=? AND client_id=?",
+                    (job["account"], client_id),
+                ).fetchone()[0]
+                or 0
+            )
         )
         number = max(broker_next_id, maximum + 1)
         serial = db.execute(
@@ -444,6 +668,8 @@ class ExecutionRepository:
             "state": "PREPARED",
             "prepared_at": self.journal.clock().isoformat(),
         }
+        if allocated:
+            return value
         db.execute(
             "INSERT INTO te_attempts VALUES(?,?,?,?,?,?,?,?)",
             (
@@ -522,7 +748,8 @@ class ExecutionRepository:
                                           profile_revision=profile_revision)
         if value is not None:
             return value
-        with self.transaction() as db:
+        with self.transaction(write=False) as db:
+            basis = self.risk_revision(db, account)
             row = None if profile_revision else db.execute(
                 "SELECT payload FROM te_profiles WHERE account=? AND environment=? ORDER BY "
                 "rowid DESC LIMIT 1",
@@ -540,6 +767,9 @@ class ExecutionRepository:
                 if profile.account_type == "MARGIN"
                 else ledger.equity(account, profile.account_type, db=db)
             )
+        with self.transaction() as db:
+            if self.risk_revision(db, account) != basis:
+                return None
             row = db.execute(
                 "SELECT payload FROM te_account_cycles WHERE account=? AND environment=? AND "
                 "cycle_id=? AND status='ACTIVE'",
@@ -608,6 +838,7 @@ class ExecutionRepository:
         from .planning import hedge_quantity, integer_pair, ratio_bounds
 
         with self.transaction() as db:
+            self.touch(db, job["account"])
             current = json.loads(
                 db.execute("SELECT payload FROM te_jobs WHERE id=?", (job["id"],)).fetchone()[0]
             )
@@ -935,21 +1166,15 @@ class ExecutionRepository:
             for attempt in candidates
         )
 
-    def mark_submitting(self, attempt: dict[str, Any], *, wait_seconds: float, db=None) -> dict | None:
+    def mark_submitting(
+        self, attempt: dict[str, Any], *, wait_seconds: float, db=None, target_job=None
+    ) -> dict | None:
         """Final atomic entry admission before the external broker call."""
         from .recovery import ENTRY_FAILURE_LIMIT
 
         with self.transaction() if db is None else nullcontext(db) as db:
-            value = json.loads(
-                db.execute(
-                    "SELECT payload FROM te_attempts WHERE id=?", (attempt["id"],)
-                ).fetchone()[0]
-            )
-            job = json.loads(
-                db.execute("SELECT payload FROM te_jobs WHERE id=?", (value["job_id"],)).fetchone()[
-                    0
-                ]
-            )
+            value = attempt if target_job else self.require("attempts", attempt["id"], db=db)
+            job = target_job or self.require("jobs", value["job_id"], db=db)
             if value["state"] != "PREPARED" or job["state"] in {"DONE", "FAILED"}:
                 return None
             competing = db.execute(
@@ -1066,6 +1291,8 @@ class ExecutionRepository:
                 ):
                     return None
             value.update(state="SUBMITTING", sent_at=self.journal.clock().isoformat())
+            if target_job:
+                return value
             job.update(
                 state="ACTIVE",
                 failures=0,
@@ -1095,8 +1322,15 @@ class ExecutionRepository:
 
     def event(self, account: str, kind: str, payload: dict[str, Any]) -> None:
         # Off-loop broker callbacks retain the durable write window.
-        with self.journal.transaction(hot=True) as db:
-            self._event_in(db, account, kind, payload)
+        raw = encode(payload)
+        stamp = self.journal.clock().isoformat()
+        with self.journal.transaction(hot=True, operation="repository.event") as db:
+            head = db.execute(
+                "INSERT INTO te_events(account,kind,payload,created_at) VALUES(?,?,?,?)",
+                (account, kind, raw, stamp),
+            ).lastrowid
+        if kind in {"order", "error", "fill", "fees"}:
+            self.event_heads[account] = max(head, self.event_heads.get(account, 0))
         if wake := getattr(self, "wake_events", None):
             wake()
 
@@ -1170,60 +1404,111 @@ class ExecutionRepository:
             }
         return value
 
-    def apply_order(self, account, event):
-        with self.transaction(write=False) as db:
-            row = db.execute(
-                "SELECT payload FROM te_attempts WHERE account=? AND "
-                "((client_id=? AND order_id=?) OR order_ref=?)",
-                (
-                    account,
-                    event.get("client_id", -1),
-                    event.get("order_id", -1),
-                    event.get("order_ref", ""),
-                ),
-            ).fetchone()
-            if not row:
-                return
-            value = json.loads(row[0])
-            if self._merge_order(value.copy(), event) == value:
+    @staticmethod
+    def owner(db, account, event):
+        rows = db.execute(
+            "SELECT payload FROM te_attempts WHERE account=? AND client_id=? AND order_id=? "
+            "UNION ALL SELECT payload FROM te_attempts WHERE account=? AND order_ref=? LIMIT 2",
+            (
+                account,
+                event.get("client_id", -1),
+                event.get("order_id", -1),
+                account,
+                event.get("order_ref", ""),
+            ),
+        ).fetchall()
+        if not rows:
+            return None
+        if len(rows) > 1 and rows[0][0] != rows[1][0]:
+            raise ValueError("ORDER_IDENTITY_CONFLICT")
+        value = json.loads(rows[0][0])
+        from .order_control import compatible
+
+        compatible(value, event)
+        return value
+
+    def apply_order(self, account, event, *, db=None, projected=None):
+        if db is None:
+            with self.transaction(write=False) as read:
+                old = self.owner(read, account, event)
+                if not old or (
+                    old.get("execution_version") != 2
+                    and self._merge_order(old.copy(), event) == old
+                ):
+                    return False
+        with self.transaction() if db is None else nullcontext(db) as db:
+            previous = self.owner(db, account, event)
+            if not previous:
                 return False
-        with self.transaction() as db:
-            row = db.execute(
-                "SELECT payload FROM te_attempts WHERE account=? AND "
-                "((client_id=? AND order_id=?) OR order_ref=?)",
-                (
-                    account,
-                    event.get("client_id", -1),
-                    event.get("order_id", -1),
-                    event.get("order_ref", ""),
-                ),
-            ).fetchone()
-            if not row:
-                return
-            previous = json.loads(row[0])
-            value = self._merge_order(previous.copy(), event)
+            if previous.get("execution_version") == 2:
+                pending = previous.get("pending")
+                from .order_control import reduce_order
+
+                value = reduce_order(previous.copy(), event)
+                if pending and not value.get("pending") and not value.get("cancel_intent"):
+                    change = (
+                        pending.get("rollback")
+                        if value.get("refused") == pending
+                        else pending.get("accepted")
+                    )
+                    if change:
+                        job = self.require("jobs", value["job_id"], db=db)
+                        group = self.require("executions", job["execution_id"], db=db)
+                        group["commitments"][job["role"]] = change["amounts"]
+                        if job["role"] == "MAIN":
+                            group.update(
+                                main_exposure=change["nominal"], budget_usd=change["budget"]
+                            )
+                        db.execute(
+                            "UPDATE te_executions SET payload=? WHERE id=?",
+                            (encode(group), group["id"]),
+                        )
+                        self.touch(db, account)
+            else:
+                value = self._merge_order(previous.copy(), event)
             if value == previous:
                 return False
-            db.execute("UPDATE te_attempts SET payload=? WHERE id=?", (encode(value), value["id"]))
+            if projected is not None and value.get("execution_version") == 2:
+                projected["job_id"] = value["job_id"]
+                if value.get("terminal_evidence"):
+                    projected["terminal_id"] = value["id"]
+            if value.get("contract"):
+                self.verified_positions.pop((account, value["contract"]["con_id"]), None)
+            db.execute(
+                "UPDATE te_attempts SET state=?,payload=? WHERE id=?",
+                (value["state"], encode(value), value["id"]),
+            )
             return True
 
-    def apply_fee(self, account, value, *, refresh_unchanged=False):
+    def apply_fee(self, account, value, *, refresh_unchanged=False, db=None):
         from doxagent.exit_strategy.repository import refresh_books
+
         key = account + ":" + value["exec_id"]
-        with self.transaction(write=False) as db:
-            row = db.execute("SELECT payload FROM runtime_values WHERE namespace='execution_fees' AND key=?", (key,)).fetchone()
-            if row and json.loads(row[0]) == value and not refresh_unchanged:
-                return False
-        with self.transaction() as db:
-            changed = db.execute("INSERT INTO runtime_values VALUES('execution_fees',?,?) ON CONFLICT(namespace,key) DO UPDATE SET payload=excluded.payload WHERE runtime_values.payload IS NOT excluded.payload", (key, encode(value))).rowcount
+        if (
+            db is None
+            and not refresh_unchanged
+            and self.journal.get("execution_fees", key) == value
+        ):
+            return False
+        with self.transaction() if db is None else nullcontext(db) as db:
+            changed = db.execute(
+                "INSERT INTO runtime_values VALUES('execution_fees',?,?) ON CONFLICT(namespace,key) DO UPDATE SET payload=excluded.payload WHERE runtime_values.payload IS NOT excluded.payload",
+                (key, encode(value)),
+            ).rowcount
             if changed or refresh_unchanged:
-                row = db.execute("SELECT con_id FROM te_fills WHERE account=? AND exec_id=?", (account,value["exec_id"])).fetchone()
+                row = db.execute(
+                    "SELECT f.con_id,j.execution_id FROM te_fills f JOIN te_attempts a "
+                    "ON a.id=f.attempt_id JOIN te_jobs j ON j.id=a.job_id WHERE f.account=? AND f.exec_id=?",
+                    (account, value["exec_id"]),
+                ).fetchone()
                 if row:
-                    refresh_books(db, account, row[0], self.journal.clock)
+                    refresh_books(db, account, row[0], self.journal.clock, row[1])
+                    self.touch(db, account)
+                    self.changed_legs.setdefault(account, set()).update((row[1], row[1] + ":hedge"))
             return bool(changed)
 
-    def apply_error(self, account: str, event: dict[str, Any], *, event_id: int) -> None:
-        with self.transaction() as db:
+    def apply_error(self, account: str, event: dict[str, Any], *, event_id: int, db=None) -> None:
+        with self.transaction() if db is None else nullcontext(db) as db:
             row = db.execute(
                 "SELECT payload FROM te_attempts WHERE account=? AND client_id=? AND order_id=?",
                 (account, event.get("client_id"), event.get("order_id")),
@@ -1236,28 +1521,27 @@ class ExecutionRepository:
                 return
             value["last_broker_error_id"] = event_id
             value.setdefault("broker_errors", []).append(event)
+            if (
+                value.get("execution_version") == 2
+                and value.get("pending")
+                and event.get("code")
+                in {201, 203, 321, 387, 10052, 10329, 105, 109, 110, 135, 161, 10147, 10148}
+            ):
+                value["pending"]["error"] = event_id
+            if value.get("cancel_intent") and event.get("code") in {10147, 10148, 135, 136}:
+                value["cancel_rejected"] = True
             if event.get("code") == 10329:
                 value["precaution_rejection"] = event
             db.execute("UPDATE te_attempts SET payload=? WHERE id=?", (encode(value), value["id"]))
 
-    def apply_fill(self, fill: dict[str, Any], exit_at: str) -> bool:
+    def apply_fill(self, fill: dict[str, Any], exit_at: str, *, db=None) -> bool:
         qty = decimal(fill["quantity"])
         if qty < 0 or qty != int(qty):
             raise ValueError("NON_INTEGER_FILL")
-        with self.transaction() as db:
-            row = db.execute(
-                "SELECT payload FROM te_attempts WHERE account=? AND "
-                "((client_id=? AND order_id=?) OR order_ref=?)",
-                (
-                    fill["account"],
-                    fill.get("client_id", -1),
-                    fill.get("order_id", -1),
-                    fill.get("order_ref", ""),
-                ),
-            ).fetchone()
-            if not row:
-                return False  # External/manual orders never create owned lots.
-            attempt = json.loads(row[0])
+        with self.transaction() if db is None else nullcontext(db) as db:
+            attempt = self.owner(db, fill["account"], fill)
+            if not attempt:
+                return False
             if fill["con_id"] != attempt["contract"]["con_id"] or fill["side"] != attempt["side"]:
                 raise ValueError("FILL_IDENTITY_MISMATCH")
             exec_id = fill["exec_id"]
@@ -1281,16 +1565,37 @@ class ExecutionRepository:
                 attempt["broker_seen"] = True
                 attempt["perm_id"] = fill.get("perm_id") or attempt.get("perm_id")
                 if fill.get("cum_qty") is not None:
-                    attempt["broker_filled"] = fill["cum_qty"]
+                    attempt["exec_cumulative"] = fill["cum_qty"]
+                    if attempt.get("execution_version") != 2:
+                        attempt["broker_filled"] = fill["cum_qty"]
                 db.execute(
                     "UPDATE te_attempts SET payload=? WHERE id=?", (encode(attempt), attempt["id"])
                 )
-                self._rebuild_lots(db, fill["account"], fill["con_id"])
                 job = json.loads(
                     db.execute(
                         "SELECT payload FROM te_jobs WHERE id=?", (attempt["job_id"],)
                     ).fetchone()[0]
                 )
+                owner = self.require("executions", job["execution_id"], db=db)
+                leg = (
+                    job.get("leg_id", job["execution_id"])
+                    if owner.get("ownership_version") == 2
+                    else None
+                )
+                self._rebuild_lots(db, fill["account"], fill["con_id"], leg=leg)
+                self.changed_legs.setdefault(fill["account"], set()).add(leg)
+                if job["leg"] == "ENTRY" and job.get("execution_version") == 2:
+                    effective = self.fills(job["id"], db=db)
+                    job.setdefault("entry", {}).update(
+                        effective_qty=sum(int(decimal(f["quantity"])) for f in effective),
+                        entry_cost=str(
+                            sum(
+                                (decimal(f["quantity"]) * decimal(f["price"]) for f in effective),
+                                Decimal(0),
+                            )
+                        ),
+                    )
+                    groups.save_job(db, job)
                 if job["leg"] == "ENTRY" and job.get("grant_usd"):
                     used = self._job_open_notional(db, job)
                     job["reserved_open_usd"] = (
@@ -1304,17 +1609,7 @@ class ExecutionRepository:
                     and job["state"] == "DONE"
                     and job.get("role", "MAIN") == "MAIN"
                 ):
-                    entry_ids = {
-                        r[0]
-                        for r in db.execute(
-                            "SELECT id FROM te_attempts WHERE job_id=?", (job["id"],)
-                        )
-                    }
-                    fills = [
-                        f
-                        for f in self._effective_fills(db, fill["account"], fill["con_id"])
-                        if f["attempt_id"] in entry_ids
-                    ]
+                    fills = self.fills(job["id"], db=db)
                     execution = json.loads(
                         db.execute(
                             "SELECT payload FROM te_executions WHERE id=?", (job["execution_id"],)
@@ -1398,27 +1693,37 @@ class ExecutionRepository:
 
     def fills(self, job_id: str, *, db=None) -> list[dict[str, Any]]:
         with self.transaction(write=False) if db is None else nullcontext(db) as db:
-            attempts = db.execute(
-                "SELECT id,account FROM te_attempts WHERE job_id=?", (job_id,)
-            ).fetchall()
-            if not attempts:
-                return []
-            ids = {r["id"] for r in attempts}
-            return [
-                f
-                for f in self._effective_fills(db, attempts[0]["account"])
-                if f["attempt_id"] in ids
-            ]
+            return self.leg_fills(db, (job_id,))
 
-    def _rebuild_lots(self, db: Any, account: str, con_id: int) -> Any:
-        lots: dict[str, dict[str, Any]] = {}
+    @staticmethod
+    def leg_fills(db, jobs):
+        rows = db.execute(
+            "SELECT f.family,f.correction,f.payload FROM te_attempts a CROSS JOIN te_fills f "
+            "ON f.attempt_id=a.id WHERE a.job_id IN (" + ",".join("?" for _ in jobs) + ")",
+            jobs,
+        )
+        latest = {}
+        for family, revision, payload in rows:
+            if family not in latest or latest[family][0] < revision:
+                latest[family] = (revision, payload)
+        return sorted(
+            (json.loads(v[1]) for v in latest.values()), key=lambda f: (f["time"], f["exec_id"])
+        )
+
+    def _rebuild_lots(self, db, account, con_id, *, leg=None):
+        lots = {}
         allocations = []
-        history = self._effective_fills(db, account, con_id)
+        history = (
+            self.leg_fills(db, (leg + ":entry", leg + ":exit"))
+            if leg
+            else self._effective_fills(db, account, con_id)
+        )
         history += [
             json.loads(row[0])
             for row in db.execute(
-                "SELECT payload FROM te_lot_adjustments WHERE account=? AND con_id=?",
-                (account, con_id),
+                "SELECT payload FROM te_lot_adjustments WHERE account=? AND con_id=?"
+                + (" AND json_extract(payload,'$.lot_id')=?" if leg else ""),
+                (account, con_id, leg) if leg else (account, con_id),
             )
         ]
         for fill in sorted(
@@ -1539,12 +1844,27 @@ class ExecutionRepository:
                 allocations.append((fill["exec_id"], identity, str(quantity), "ENTRY"))
         # Keep zero projections for corrected-away lots and close their pending schedules.
         for row in db.execute(
-            "SELECT payload FROM te_lots WHERE account=? AND con_id=?", (account, con_id)
+            "SELECT payload FROM te_lots WHERE id=?"
+            if leg
+            else "SELECT payload FROM te_lots WHERE account=? AND con_id=?",
+            (leg,) if leg else (account, con_id),
         ):
             old = json.loads(row[0])
             lots.setdefault(old["id"], {**old, "remaining_qty": 0})
-        db.execute("DELETE FROM te_allocations WHERE account=? AND con_id=?", (account, con_id))
+        existing = {
+            tuple(r[1:]): r[0]
+            for r in db.execute(
+                "SELECT rowid,fill_id,lot_id,qty,kind FROM te_allocations WHERE "
+                + ("lot_id=?" if leg else "account=? AND con_id=?"),
+                (leg,) if leg else (account, con_id),
+            )
+        }
+        expected = set(allocations)
+        for key in existing.keys() - expected:
+            db.execute("DELETE FROM te_allocations WHERE rowid=?", (existing[key],))
         for allocation in allocations:
+            if allocation in existing:
+                continue
             db.execute(
                 "INSERT INTO te_allocations VALUES(?,?,?,?,?,?)", (account, con_id, *allocation)
             )
@@ -1603,7 +1923,7 @@ class ExecutionRepository:
 
         from doxagent.exit_strategy.repository import refresh_books
 
-        refresh_books(db, account, con_id, self.journal.clock)
+        refresh_books(db, account, con_id, self.journal.clock, identity=leg)
         for identity in {lot.get("group_id", lot["id"]) for lot in lots.values()}:
             groups.advance(self, identity, db=db)
 
@@ -1648,10 +1968,10 @@ class ExecutionRepository:
             )
             self._rebuild_lots(db, lot["account"], lot["con_id"])
 
-    def finish(self, job, reason, *, complete=False, disabled=False, db=None):
+    def finish(self, job, reason, *, complete=False, disabled=False, db=None, settlement_fills=None):
         if db is not None and job["leg"] != "ENTRY":
             raise ValueError("shared finish transaction requires entry job")
-        fills = self.fills(job["id"], db=db)
+        fills = settlement_fills if settlement_fills is not None else self.fills(job["id"], db=db)
         quantity = sum(int(decimal(f["quantity"])) for f in fills)
         if job["leg"] == "ENTRY":
             result = (
@@ -1670,6 +1990,36 @@ class ExecutionRepository:
                     ).fetchone()[0]
                 )
                 prefix = "" if job.get("role", "MAIN") == "MAIN" else "hedge_"
+                if value.get("execution_version") == 2:
+                    role = job["role"]
+                    holds = value.setdefault("commitments", {})
+                    if role in holds:
+                        if quantity and value["account_type"] == "MARGIN":
+                            holds[role].update(
+                                cid=fills[0]["con_id"],
+                                closed=self.journal.clock().isoformat(),
+                                watermark=db.execute(
+                                    "SELECT COALESCE(MAX(rowid),0) FROM te_fills"
+                                ).fetchone()[0],
+                            )
+                        else:
+                            holds.pop(role)
+                    if prefix or not quantity:
+                        holds.pop("HOLD", None)
+                    if not prefix:
+                        value["main_exposure"] = str(
+                            sum(
+                                (decimal(f["quantity"]) * decimal(f["price"]) for f in fills),
+                                Decimal(0),
+                            )
+                        )
+                        if value.get("budget_usd"):
+                            value["budget_usd"] = str(
+                                decimal(value["main_exposure"]) + decimal(value["fee_reserve_usd"])
+                            )
+                        value.setdefault("main_finished_at", self.journal.clock().isoformat())
+                        value["finish_reason"] = reason
+                    self.touch(db, job["account"])
                 if prefix:
                     value["hedge_status"] = "COMPLETE" if result == "FILLED" else "HEDGE_INCOMPLETE"
 
@@ -1686,15 +2036,23 @@ class ExecutionRepository:
                         ),
                     }
                 )
-                db.execute(
-                    "UPDATE te_executions SET payload=? WHERE id=?", (encode(value), value["id"])
-                )
-                current = json.loads(
-                    db.execute("SELECT payload FROM te_jobs WHERE id=?", (job["id"],)).fetchone()[0]
-                )
+                # In V2 settlement the exact job and fills were just verified
+                # by the same writer. Let group advancement publish once.
+                fused = settlement_fills is not None and value.get("ownership_version") == 2
+                if fused:
+                    current = job
+                else:
+                    db.execute(
+                        "UPDATE te_executions SET payload=? WHERE id=?", (encode(value), value["id"])
+                    )
+                    current = self.require("jobs", job["id"], db=db)
                 current.update(state="DONE", result=result, reason=reason, reserved_open_usd="0")
                 groups.save_job(db, current)
-                groups.advance(self, job["execution_id"], db=db)
+                groups.advance(self, job["execution_id"], db=db, execution=value if fused else None)
+                if not prefix and value.get("execution_version") == 2 and quantity:
+                    from doxagent.exit_strategy.repository import start_sampling
+
+                    start_sampling(db, value)
             return current
         lot = self.get("lots", job.get("leg_id", job["execution_id"]))
         remaining = lot["remaining_qty"] if lot else 0
@@ -1727,6 +2085,409 @@ class ExecutionRepository:
         # Terminal failures require a verified group request. Never restart trades here.
         return 0
 
+    def commit_action(
+        self, job, group, data, previous, entry, view, cycle, client_id, suggested, gen, now
+    ):
+        from .capital import put
+        from .opposite_exit import entry_lock
+        from .configuration import active_in
+        from .order_control import terms
+        from .target_entry import window
+
+        account = job["account"]
+        with self.transaction(timeout=0) as db:
+            j = self.require("jobs", job["id"], db=db)
+            live = self.require("executions", group["id"], db=db)
+            if (
+                j != job
+                or live.get("exit_requested_at")
+                or j.get("entry_abandoned_at")
+                or j.get("exit_requested_at")
+                or self.risk_revision(db, account) != view.revision
+                or entry_lock(db, live)
+            ):
+                return None
+            if not db.execute(
+                "SELECT 1 FROM te_account_cycles WHERE account=? AND environment=? "
+                "AND cycle_id=? AND status='ACTIVE'",
+                (account, cycle["environment"], cycle["cycle_id"]),
+            ).fetchone():
+                return None
+            stamp = self.journal.clock()
+            if job["role"] == "MAIN":
+                cut, end = window(group["intent"])
+                if stamp >= end or (stamp >= cut) != (now >= cut):
+                    return None
+            if db.execute(
+                "SELECT 1 FROM runtime_values WHERE namespace='execution_event_gaps' AND json_extract(payload,'$.account')=? AND (json_extract(payload,'$.con_id') IS NULL OR json_extract(payload,'$.con_id')=?) LIMIT 1",
+                (account, data["contract"]["con_id"]),
+            ).fetchone():
+                return None
+            if previous:
+                if self.require("attempts", previous["id"], db=db) != previous:
+                    return None
+                cfg = active_in(db, job["ticker"])
+                from doxagent.exit_strategy.repository import entry_blocked
+
+                if groups.entry_block_reason(
+                    live, j, stamp, cfg["configuration"] if cfg else None
+                ) or entry_blocked(db, account, job["ticker"]):
+                    return None
+                a = previous.copy()
+                t = terms(dict(a, limit_price=data["limit_price"]))
+            else:
+                if db.execute(
+                    "SELECT 1 FROM te_attempts WHERE job_id=? AND state NOT IN ('SETTLED','NOT_SENT') LIMIT 1",
+                    (job["id"],),
+                ).fetchone():
+                    return None
+                number = self._allocate_order_id_in(db, account, client_id, suggested)
+                a = self._prepare_attempt_in(db, j, data, number, client_id, allocated=True)
+                a = self.mark_submitting(a, wait_seconds=0, db=db, target_job=j)
+                if a is None:
+                    raise ActionChanged()
+                t = terms(a)
+                a["terms_initial"] = t
+            history = a.setdefault("changes", [])
+            seq = len(history) + 1
+            a["pending"] = dict(
+                kind="REPRICE" if previous else "NEW",
+                terms=t,
+                seq=seq,
+                requested_at=stamp.isoformat(),
+                requested_ts=stamp.timestamp(),
+                generation=gen,
+                base_fill=entry.get("effective_qty", 0),
+                ambiguous=any(h[0] == t["price"] for h in history),
+            )
+            if previous:
+                a["pending"].update(
+                    accepted=data["accepted"],
+                    rollback=dict(
+                        amounts=live["commitments"][j["role"]],
+                        nominal=live.get("main_exposure"),
+                        budget=live.get("budget_usd"),
+                    ),
+                )
+            history.append([t["price"], stamp.isoformat()])
+            if previous:
+                db.execute("UPDATE te_attempts SET payload=? WHERE id=?", (encode(a), a["id"]))
+            else:
+                db.execute(
+                    "INSERT INTO te_attempts VALUES(?,?,?,?,?,?,?,?)",
+                    (
+                        a["id"],
+                        j["id"],
+                        account,
+                        a["order_ref"],
+                        a["order_id"],
+                        client_id,
+                        a["state"],
+                        encode(a),
+                    ),
+                )
+            entry["active_attempt_id"] = a["id"]
+            j.update(
+                state="ACTIVE",
+                entry=entry,
+                cycle_id=cycle["cycle_id"],
+                failures=0,
+                due_at=stamp.isoformat(),
+            )
+            groups.save_job(db, j)
+            live.update(
+                {
+                    k: group[k]
+                    for k in (
+                        "plan",
+                        "fee_reserve_usd",
+                        "budget_usd",
+                        "commitments",
+                        "main_exposure",
+                        "hedge_grant_usd",
+                        "risk_policy",
+                    )
+                    if k in group
+                }
+            )
+            db.execute("UPDATE te_executions SET payload=? WHERE id=?", (encode(live), live["id"]))
+            if view.anchor:
+                put(db, "execution_cash_anchors", account, view.anchor)
+            if entry.get("auth") and entry["auth"] != (job.get("entry") or {}).get("auth"):
+                self._event_in(
+                    db, account, "margin_decision", dict(attempt_id=a["id"], auth=entry["auth"])
+                )
+            self.touch(db, account)
+        # Publish a delta only after COMMIT. A race or a non-ordinary update
+        # invalidates the cache via risk_rev and is rebuilt outside the lock.
+        cache = self.charges.get(account)
+        if (
+            cache and cache[0][0] == view.revision and job["role"] == "MAIN"
+            and "MAIN_PRIOR" not in live.get("commitments", {})
+        ):
+            from .risk_budget import contribution, Charge
+
+            (_, basis), total, shares = cache
+            new = contribution(live, self.wallets[account][2], lambda c: False)
+            old = shares.get(live["id"], Charge())
+            shares[live["id"]] = new
+            self.charges[account] = ((view.revision + 1, basis), total - old + new, shares)
+        return a
+
+    def send_allowed(self, a, revision):
+        with self.transaction(write=False, timeout=0) as db:
+            return bool(
+                db.execute(
+                    """SELECT 1 FROM te_attempts a JOIN te_jobs j ON j.id=a.job_id
+                JOIN te_executions e ON e.id=j.execution_id JOIN te_meta m ON m.key='risk_rev/'||j.account
+                WHERE a.id=? AND m.value=? AND a.state IN ('SUBMITTING','WORKING')
+                AND j.state='ACTIVE' AND json_extract(a.payload,'$.pending.seq')=?
+                AND json_extract(e.payload,'$.exit_requested_at') IS NULL
+                AND json_extract(j.payload,'$.exit_requested_at') IS NULL
+                AND json_extract(j.payload,'$.entry_abandoned_at') IS NULL""",
+                    (a["id"], str(revision), a["pending"]["seq"]),
+                ).fetchone()
+            )
+
+    def unsent(self, a, job, group):
+        with self.transaction(timeout=0) as db:
+            current = self.require("attempts", a["id"], db=db)
+            if current.get("pending") != a["pending"]:
+                return
+            pending = current.pop("pending")
+            j = self.require("jobs", job["id"], db=db)
+            if pending["kind"] == "NEW":
+                current["state"] = "NOT_SENT"
+                j["state"] = "READY"
+            current["not_called"] = pending["seq"]
+            db.execute(
+                "UPDATE te_attempts SET state=?,payload=? WHERE id=?",
+                (current["state"], encode(current), a["id"]),
+            )
+            original = job.get("entry", {}).copy()
+            for field in ("effective_qty", "entry_cost", "anchor"):
+                if field in j.get("entry", {}):
+                    original[field] = j["entry"][field]
+            j["entry"] = original
+            groups.save_job(db, j)
+            live = self.require("executions", group["id"], db=db)
+            for k in (
+                "plan",
+                "fee_reserve_usd",
+                "budget_usd",
+                "commitments",
+                "main_exposure",
+                "hedge_grant_usd",
+                "risk_policy",
+            ):
+                if k in group:
+                    live[k] = group[k]
+                else:
+                    live.pop(k, None)
+            db.execute("UPDATE te_executions SET payload=? WHERE id=?", (encode(live), live["id"]))
+            self.touch(db, job["account"])
+
+    @staticmethod
+    def other_pressure(db, account, exclude):
+        return sum(
+            (
+                decimal(c["funds"])
+                for g in groups.active_executions(db, account, exclude=exclude)
+                for c in g.get("commitments", {}).values()
+            ),
+            Decimal(0),
+        )
+
+    @staticmethod
+    def coverage(db, account, snapshot):
+        """At full-sync boundaries, attribute only verified position changes."""
+        from .capital import get
+
+        through = snapshot.get("ownership_fill_start", -1)
+        if not snapshot.get("complete") or through < 0 or snapshot.get("source") == "STREAM":
+            return None
+        positions = snapshot.get("positions", {})
+        portfolio = {
+            r["con_id"]: r.get("quantity") for r in snapshot.get("portfolio", []) if r.get("con_id")
+        }
+        proved = []
+        if not portfolio:
+            return None
+        for cid, quantity in portfolio.items():
+            actual = decimal(positions.get(cid, positions.get(str(cid), 0)))
+            if quantity is None or decimal(quantity) != actual:
+                continue
+            base = get(db, "execution_position_baselines", f"{account}:{cid}")
+            if base is None:
+                continue
+            lots = [
+                json.loads(row[0])
+                for row in db.execute(
+                    "SELECT payload FROM te_lots WHERE account=? AND con_id=?", (account, cid)
+                )
+            ]
+            if any(l.get("unattributed_qty") for l in lots):
+                continue
+            if actual != decimal(base["quantity"]) + sum(
+                l["sign"] * l["remaining_qty"] for l in lots
+            ):
+                continue
+            if db.execute(
+                "SELECT 1 FROM te_fills WHERE rowid>? AND account=? AND con_id=? LIMIT 1",
+                (through, account, cid),
+            ).fetchone():
+                continue
+            proved.append(cid)
+        values = snapshot["account_values"]
+        def asof(key):
+            stamp = values.get(key, {}).get("asof")
+            if not stamp:
+                return snapshot["at"]
+            at = datetime.fromisoformat(snapshot["at"])
+            return min(at, datetime.fromtimestamp(stamp, tz=at.tzinfo)).isoformat()
+
+        af, laaf = asof("AvailableFunds"), asof("LookAheadAvailableFunds")
+        return dict(through=through, contracts=proved, at=min(af, laaf), af=af, laaf=laaf)
+
+    def risk_view(self, db, group, job, snapshot, cycle, fee):
+        from .risk_budget import RiskView, ZERO, Charge, contribution
+        from .portfolio import account_funds
+        from .capital import get
+
+        account = job["account"]
+        wallet, parts = self.wallet(db, account)
+        cash = group["account_type"] == "CASH"
+        equity = decimal(cycle["equity"])
+        nominal = equity if cash else min(equity, wallet["equity"]) * Decimal("1.5")
+        anchor = liquidity = None
+        if cash:
+            settled = snapshot["account_values"].get("SettledCash") or {}
+            if settled.get("currency") != "USD":
+                raise ValueError("SETTLED_USD_CASH_UNAVAILABLE")
+            balance = decimal(settled["value"])
+            anchor = get(db, "execution_cash_anchors", account)
+            if not anchor or balance != decimal(anchor["balance"]):
+                anchor = dict(
+                    balance=str(balance),
+                    debits=str(wallet["cash_debits"]),
+                    used="0",
+                    at=snapshot["at"],
+                )
+            used = max(
+                ZERO,
+                decimal(anchor["used"]),
+                wallet["cash_debits"] - decimal(anchor.get("debits", anchor.get("buys", 0))),
+            )
+            anchor["used"] = str(used)
+            funds = min(wallet["cash"], balance - used)
+        else:
+            values = account_funds(snapshot)
+            af = values["AvailableFunds"] - equity / 5
+            laaf = values["LookAheadAvailableFunds"] - equity / 5
+            funds = min(af, laaf)
+            for key in ("ExcessLiquidity", "LookAheadExcessLiquidity"):
+                item = snapshot["account_values"].get(key, {})
+                if item.get("currency") == "USD":
+                    n = decimal(item["value"])
+                    liquidity = n if liquidity is None else min(n, liquidity)
+        revision = self.risk_revision(db, account)
+        # Only a completed synchronization spanning the relevant executions
+        # and positions proves coverage. An arbitrary AF update cannot do so.
+        proof = snapshot.get("coverage") or {}
+
+        def covered(c):
+            if proof.get("through", -1) < c["watermark"] or c.get("cid") not in proof.get("contracts", ()):
+                return False
+            return (
+                proof.get("af", proof["at"]) >= c["closed"],
+                proof.get("laaf", proof["at"]) >= c["closed"],
+            )
+
+        key = (revision, (proof.get("at"), proof.get("af"), proof.get("laaf"), proof.get("through")))
+        cache = self.charges.get(account)
+        if not cache or cache[0] != key:
+            total = Charge()
+            shares = {}
+            for other in CapitalLedger.groups(db, account):
+                identity = other["id"]
+                if other.get("execution_version") == 2:
+                    charge = contribution(other, parts, covered)
+                else:
+                    locked = decimal(other["budget_usd"])
+                    debit = locked
+                    if cash:
+                        debit -= sum(
+                            (
+                                decimal(f["quantity"]) * decimal(f["price"])
+                                for suffix in (":entry", ":hedge:entry")
+                                for f in self.fills(identity + suffix, db=db)
+                            ),
+                            ZERO,
+                        )
+                    else:
+                        debit = max(locked, decimal(other.get("pending_margin", 0)))
+                    charge = Charge(locked, max(ZERO, debit), ZERO, max(ZERO, debit))
+                shares[identity] = charge
+                total += charge
+            self.charges[account] = (key, total, shares)
+        else:
+            _, total, shares = cache
+        identity = group["id"]
+        others = total - shares.get(identity, Charge())
+        if group.get("budget_usd"):
+            others += contribution(group, parts, covered, replacing=job["role"])
+        fee = max(
+            ZERO,
+            fee
+            - sum((parts.get(k, (ZERO,) * 4)[3] for k in (identity, identity + ":hedge")), ZERO),
+        )
+        high = funds - others.certain - fee
+        return RiskView(
+            revision,
+            max(ZERO, nominal - others.nominal - fee),
+            high - others.unresolved if cash else
+            min(af - others.unresolved, laaf - others.lookahead_unresolved) - others.certain - fee,
+            None if liquidity is None else liquidity - others.maintenance - fee,
+            high,
+            anchor,
+        )
+
+    def wallet(self, db, account):
+        # The executor is the sole cache owner. Rebase on out-of-process capital
+        # and adjustment changes. Normal fill/fee work only replays the affected leg.
+        ledger = CapitalLedger(self)
+        marker = tuple(
+            db.execute(
+                "SELECT (SELECT MAX(rowid) FROM te_capital_events),"
+                "(SELECT MAX(rowid) FROM te_lot_adjustments),"
+                "(SELECT value FROM te_meta WHERE key='repair/'||?)",
+                (account,),
+            ).fetchone()
+        )
+        dirty = self.changed_legs.pop(account, set())
+        old = self.wallets.get(account)
+        if not old or marker != old[0] or None in dirty:
+            parts = {}
+            wallet = ledger.book(account, db=db, components=parts)
+            self.wallets[account] = (marker, wallet, parts)
+        else:
+            _, wallet, parts = old
+            if dirty:
+                updated = {}
+                try:
+                    for leg in dirty:
+                        ledger.book(account, db=db, leg_id=leg, components=updated)
+                except BaseException:
+                    self.wallets.pop(account, None)
+                    raise
+                for leg in dirty:
+                    new = updated.get(leg, [Decimal(0)] * 4)
+                    prior = parts.get(leg, [Decimal(0)] * 4)
+                    for i, key in enumerate(("realized", "cash", "cash_debits")):
+                        wallet[key] += new[i] - prior[i]
+                    parts[leg] = new
+                wallet["equity"] = max(Decimal(0), wallet["principal"] + wallet["realized"])
+        return wallet, parts
 
     def allocate_order_id(self, account, client_id, suggested):
         with self.transaction() as db:

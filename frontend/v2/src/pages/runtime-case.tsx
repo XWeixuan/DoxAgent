@@ -1177,6 +1177,12 @@ function Executions({
                     )}
                   </>
                 )}
+                {e.execution_version === 2 && (
+                  <>
+                    <dt>执行版本</dt>
+                    <dd>V2</dd>
+                  </>
+                )}
                 <dt>成交数量</dt>
                 <dd>{valueText(e.filled_quantity, (v) => decimal(v, 4))}</dd>
                 <dt>成交金额</dt>
@@ -1185,6 +1191,12 @@ function Executions({
                 </dd>
                 <dt>首次成交</dt>
                 <dd>{valueText(e.first_fill_at, formatInstant)}</dd>
+                {e.main_finished_at && (
+                  <>
+                    <dt>建仓结束</dt>
+                    <dd>{formatInstant(e.main_finished_at)}</dd>
+                  </>
+                )}
               </dl>
               {e.intent_action?.target_case_id && (
                 <SignalTarget
@@ -1260,13 +1272,32 @@ export function ExitStrategyStatus({ value }: { value: ExitStrategySummary }) {
       <dd>
         {
           {
-            TRACKING: "跟踪中",
+            TRACKING:
+              value.protection_state === "BUILDING" ? "等待建仓结束" : "跟踪中",
             ARMED: "止盈已激活",
             EXIT_REQUESTED: "退出已触发，等待平仓",
             CLOSED: "已平仓",
           }[value.phase]
         }
       </dd>
+      {value.sample_from && (
+        <>
+          <dt>开始采样</dt>
+          <dd>{formatInstant(value.sample_from)}</dd>
+        </>
+      )}
+      {value.unavailable_since && value.phase !== "CLOSED" && (
+        <>
+          <dt>保护受限</dt>
+          <dd>
+            {value.protection_state === "BUILDING"
+              ? "建仓中，尚未采样"
+              : "等待有效样本"}
+            {" · 自 "}
+            {formatInstant(value.unavailable_since)}
+          </dd>
+        </>
+      )}
       <dt>行情状态</dt>
       <dd>
         {(
@@ -1279,6 +1310,7 @@ export function ExitStrategyStatus({ value }: { value: ExitStrategySummary }) {
             PAUSED: "止盈评估已暂停",
             CLOSED_SESSION: "当前市场休市",
             WIDE_SPREAD: "买卖价差过宽",
+            PRE_ENTRY_SAMPLE: "等待建仓结束后的报价",
             INVALID_PRICE: "报价无效",
             INVALID_SIZE: "盘口数量无效",
           } as Record<string, string>

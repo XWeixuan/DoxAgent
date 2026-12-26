@@ -4174,3 +4174,5 @@ Investing three-active production acceptance: scope9→10 at19:54:11 UTC, three 
 2026-12-27 非模型交易延时专项：隔离 Delivery 心跳与事务进入前的短暂争锁，缩短回报游标等待并按原事件去重错误，退出触发单次保存。收缩 CASE 领取和冻结、FIFO 重排、W3 身份读取与重复编码，按标的限定关注和置顶，提供线程 owner 局部索引及三角色增量发布入口。新增独立 SQLite 冲突、恢复与退出回归。
 
 2026-12-27 非模型交易延时生产发布，10eb8222702e 已切换 Scheduler、Delivery、Executor 并在空闲窗口建立 W3 线程 owner 部分索引。运行源码与账本核对通过，详见 docs/non-model-latency-release-20261227.md。
+
+2026-12-27 交易执行 V2 R4 本地开发，未发布。按新释放意图冻结执行版本，保留 V1 兼容与回退。接入分阶段主仓定价、报价遮挡、同 ID 改价与核量、What-if 复用、动态资金责任、主对冲与建仓结束后退出采样。共享执行循环写忙让出，回报分页复用并按水位结算，保留回调同步持久化。补齐读模型、桌面状态、CLI 选择器、脱敏回放、争锁和常驻 worker 压测。详见 docs/trade-execution-v2-r4-acceptance-20261227.md。隔离 Gateway 回显等尚待另行授权验证，默认 V1。

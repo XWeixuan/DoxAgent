@@ -25,6 +25,38 @@ def check(repo, job, contract, sync, generation=None):
     if not actual.is_finite():
         raise PositionReconcilePending("POSITION_SNAPSHOT_INVALID")
     with repo.transaction(write=False) as db:
+        cached = getattr(repo, "verified_positions", None)
+        reuse = cached is not None and job.get("execution_version") == 2
+        if reuse:
+            # These indexed maxima cover changes from other processes. Broker
+            # projections invalidate this key on the single writer directly.
+            marks = tuple(
+                db.execute(
+                    """SELECT
+                (SELECT max(rowid) FROM te_fills WHERE account=? AND con_id=?),
+                (SELECT max(rowid) FROM te_lot_adjustments WHERE account=? AND con_id=?),
+                (SELECT value FROM te_meta WHERE key='repair/'||?)""",
+                    (account, cid, account, cid, account),
+                ).fetchone()
+            )
+            if (
+                cached.get((account, cid)) == (actual, marks)
+                and (marks[0] or 0) <= sync.get("ownership_fill_start", 0)
+                and (marks[1] or 0) <= sync.get("ownership_adjust_start", 0)
+                and not db.execute(
+                    "SELECT 1 FROM te_attempts WHERE account=? AND "
+                    "state NOT IN ('PREPARED','SETTLED','NOT_SENT') AND "
+                    "json_extract(payload,'$.contract.con_id')=? LIMIT 1",
+                    (account, cid),
+                ).fetchone()
+                and not db.execute(
+                    "SELECT 1 FROM runtime_values WHERE namespace='execution_event_gaps' "
+                    "AND json_extract(payload,'$.account')=? AND (json_extract(payload,'$.con_id') IS NULL "
+                    "OR json_extract(payload,'$.con_id')=?) LIMIT 1",
+                    (account, cid),
+                ).fetchone()
+            ):
+                return
         attempts = [
             json.loads(r[0])
             for r in db.execute(
@@ -131,3 +163,5 @@ def check(repo, job, contract, sync, generation=None):
                     repo.journal.clock().isoformat(),
                 ),
             )
+    if reuse:
+        cached[(account, cid)] = (actual, marks)

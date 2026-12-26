@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "source_sha256": "d254d5327e4ffc9d7aee2cabb418414748b27056e0a09e22d55176f1d8988a45",
+  "source_sha256": "dddb00b514e534541d1d044819177759a15f161434129e4be84a60e8e8bacb91",
   "$defs": {
     "Id": {
       "type": "string"
@@ -10176,6 +10176,25 @@
     "ExecutionSummary": {
       "type": "object",
       "properties": {
+        "execution_version": {
+          "type": "number"
+        },
+        "main_finished_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Instant"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finish_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "intent_action": {
           "type": "object",
           "properties": {
@@ -27886,6 +27905,32 @@
     "ExitStrategySummary": {
       "type": "object",
       "properties": {
+        "sample_from": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Instant"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "protection_state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unavailable_since": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Instant"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "position_id": {
           "$ref": "#/$defs/Id"
         },

@@ -10,10 +10,11 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from doxagent.control_io import read_io, short_write
+from doxagent.control_io import read_io
+from doxagent.persistent_runtime_v2.journal import encode
 from doxagent.semantic_clock import semantic_day
 
-from . import groups
+from . import groups, target_execution
 from .data_session import MarketDataUnavailable
 from .ibkr_session import IbkrSession
 from .ownership import PositionReconcilePending
@@ -67,9 +68,27 @@ class Executor:
         self.recent_intents = {}
         self.sync_successes: dict[str, int] = {}
         self.quote_watches = {}
+        self.event_page = []
+        self.offset = 0
+        self.cursor = self.journal.get("trade_execution", "event_cursor", 0)
+        self.jobs_changed = False
+        self.targets = {}
+        self.waiting_events = {}
+        self.issue = {}
+        self.check_locks = {}
+        self.own = {}
+        self.retired = {}
+        self.callback_faults = {}
         self.preparing = {}
         self.preparation_tasks = {}
         with self.repository.transaction(write=False) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='te_attempts'").fetchone():
+                for row in db.execute(
+                    "SELECT payload FROM te_attempts WHERE state NOT IN ('PREPARED','SETTLED','NOT_SENT')"
+                ):
+                    a = json.loads(row[0])
+                    if a.get("limit_price") and a.get("contract"):
+                        self.remember_order(a)
             self.legacy_fee_watermark = db.execute("SELECT COALESCE(MAX(id),0) FROM te_events").fetchone()[0]
 
     def _release_watch(self, job_id):
@@ -167,6 +186,14 @@ class Executor:
             return self.repository.require('jobs', job['id'])
         return self.repository.wait_session(job)
 
+    def persist_callback(self, account, kind, value):
+        try:
+            self.repository.event(account, kind, value)
+        except Exception as exc:
+            # Only a full sync can establish continuity after an append failure.
+            self.callback_faults[account] = exc
+            raise
+
     def broker(self, revision: Any) -> Any:
         profile = self.repository.profile(revision)
         endpoint = self.journal.get("execution_endpoints", profile.expected_account_id)
@@ -178,7 +205,7 @@ class Executor:
             if key not in self.brokers:
                 self.brokers[key] = self.broker_factory(
                     profile,
-                    event_sink=lambda kind, value: self.repository.event(
+                    event_sink=lambda kind, value: self.persist_callback(
                         profile.expected_account_id, kind, value
                     ),
                     write_guard=self.write_guard,
@@ -202,88 +229,240 @@ class Executor:
                 return self.data_readers["shared"]
         return self.broker(profile.quote_profile_revision or revision)
 
-    def drain_events(self) -> Any:
-        cursor = self.journal.get("trade_execution", "event_cursor", 0)
-        with self.repository.transaction(write=False) as db:
-            rows = db.execute(
-                "SELECT * FROM te_events WHERE id>? ORDER BY id LIMIT 500", (cursor,)
-            ).fetchall()
-        advanced = cursor
-        for row in rows:
+    def drain_events(self, *, single=False):
+        """One reader, at most one raw page. Never advance on a failed commit."""
+        from .capital import put, get
+
+        repo = self.repository
+        while True:
+            if self.offset == len(self.event_page):
+                with repo.transaction(write=False) as db:
+                    self.event_page = db.execute(
+                        "SELECT * FROM te_events WHERE id>? ORDER BY id LIMIT 500", (self.cursor,)
+                    ).fetchall()
+                self.offset = 0
+                if not self.event_page:
+                    return False
+            rows = self.event_page[self.offset : self.offset + 16]
+            prepared = []
+            for row in rows:
+                v = json.loads(row["payload"])
+                item = dict(row)
+                item["data"] = v
+                if row["kind"] == "fill":
+                    # Calendar cache misses may themselves write. Resolve before BEGIN.
+                    try:
+                        with repo.transaction(write=False) as db:
+                            a = repo.owner(db, row["account"], v)
+                            if a:
+                                j = repo.require("jobs", a["job_id"], db=db)
+                                g = repo.require("executions", j["execution_id"], db=db)
+                        if a:
+                            offset = repo.profile(
+                                g["profile_revision"]
+                            ).strategy.exit_offset_minutes
+                            item["exit"] = self.sessions.exit_at(
+                                datetime.fromisoformat(v["time"]), offset
+                            ).isoformat()
+                    except Exception as exc:
+                        if transient(exc):
+                            raise
+                        item["bad"] = str(exc)
+                prepared.append(item)
+            advanced = rows[-1]["id"]
+            dirty = set()
+            closed = {}
+            with repo.transaction() as db:
+                saved = get(db, "trade_execution", "event_cursor", 0)
+                if saved == self.cursor:
+                    # A short page can go stale between SELECT and acquiring
+                    # the writer. Append only new records within this slice.
+                    # Fills still need precomputation outside the write lock.
+                    space = min(16 - len(rows), 500 - len(self.event_page))
+                    if (
+                        space and self.offset + len(rows) == len(self.event_page)
+                        and advanced < max(repo.event_heads.values(), default=0)
+                    ):
+                        tail = db.execute(
+                            "SELECT * FROM te_events WHERE id>? ORDER BY id LIMIT ?",
+                            (advanced, space),
+                        ).fetchall()
+                        self.event_page.extend(tail)
+                        for row in tail:
+                            if row["kind"] != "order":
+                                break
+                            rows.append(row)
+                            prepared.append(dict(row, data=json.loads(row["payload"])))
+                            advanced = row["id"]
+                    for item in prepared:
+                        db.execute("SAVEPOINT projection")
+                        try:
+                            item["db"] = db
+                            if self.apply_event(item):
+                                dirty.add(item["account"])
+                        except Exception as exc:
+                            if transient(exc) or storage_busy(exc):
+                                raise
+                            db.execute("ROLLBACK TO projection")
+                            put(
+                                db,
+                                "execution_event_gaps",
+                                str(item["id"]),
+                                dict(
+                                    event_id=item["id"],
+                                    account=item["account"],
+                                    con_id=item["data"].get("con_id"),
+                                    error=str(exc),
+                                ),
+                            )
+                            dirty.add(item["account"])
+                        db.execute("RELEASE projection")
+                    terminals = {
+                        item["job_id"]: item["terminal_id"]
+                        for item in prepared if "terminal_id" in item
+                    }
+                    # A terminal on the previous slice may have had a later
+                    # execution pending. Validate again only at its saved watermark.
+                    for identity, watermark in self.waiting_events.items():
+                        if len(terminals) >= 16:
+                            break
+                        if watermark <= advanced:
+                            hint = self.targets.get(identity, {}).get("terminal_hint")
+                            if hint:
+                                terminals.setdefault(identity, hint)
+                    for job_id, attempt_id in terminals.items():
+                        ctx = self.targets.get(job_id)
+                        if not ctx or not ctx.get("cancel") or not hasattr(self, "dispatch"):
+                            continue
+                        db.execute("SAVEPOINT close_attempt")
+                        try:
+                            result = target_execution.close_at_watermark(
+                                db, self, ctx, attempt_id, advanced
+                            )
+                            if result:
+                                closed[job_id] = result
+                        except Exception as exc:
+                            if storage_busy(exc):
+                                raise
+                            # A derived settlement must never poison the raw cursor.
+                            # Leave the active job to the normal recovery path.
+                            db.execute("ROLLBACK TO close_attempt")
+                        db.execute("RELEASE close_attempt")
+                    put(db, "trade_execution", "event_cursor", advanced)
+            if saved != self.cursor:
+                self.event_page = []
+                self.offset = 0
+                self.cursor = saved
+                continue
+            self.cursor = advanced
+            self.offset += len(rows)
+            for job_id, attempt in closed.items():
+                self.remember_order(attempt)
+                self._release_watch(job_id)
+                self.release_target(job_id)
+            for event in prepared:
+                if order := event.get("visible_order"):
+                    self.visible_order(event["account"], order)
+            for account in dirty:
+                self.entry_risks[account] = self.entry_risks.get(account, 0) + 1
+                self.sync_cache.clear()
+            ready = set()
+            for identity, attempt_id in terminals.items():
+                if ctx := self.targets.get(identity):
+                    if ctx.get("cancel") and self.cursor < repo.event_heads.get(ctx["job"]["account"], 0):
+                        ctx["terminal_hint"] = attempt_id
+                        self.waiting_events[identity] = repo.event_heads[ctx["job"]["account"]]
+                    else:
+                        ctx.pop("terminal_hint", None)
+            for event in prepared:
+                if event["account"] in dirty:
+                    job_id = event.get("job_id")
+                    if job_id in self.targets and hasattr(self, "dispatch"):
+                        if not self.targets[job_id].get("terminal_hint"):
+                            ready.add(job_id)
+                    else:
+                        self.jobs_changed = True
+            # One notification per key, even if its events span multiple
+            # pages. Never restart a 5 ms database poll per blocked key.
+            for identity, watermark in tuple(self.waiting_events.items()):
+                if self.cursor >= watermark:
+                    ready.add(identity)
+                    del self.waiting_events[identity]
+            for identity in ready:
+                if ctx := self.targets.get(identity):
+                    self.dispatch(ctx["job"])
+            # A full or previously busy page may be older than the wake
+            # we just consumed. Do not wait for polling to fetch that tail.
+            more = (
+                self.offset < len(self.event_page)
+                or len(self.event_page) == 500
+                or self.cursor < max(repo.event_heads.values(), default=0)
+            )
+            if single or not more:
+                return more
+
+    async def wait_watermark(self, watermark):
+        delay = 0.005
+        while self.cursor < watermark:
             try:
-                self.apply_event(row)
+                self.drain_events(single=True)
             except Exception as exc:
-                if transient(exc):
-                    raise  # Retry the event; contention must not advance the fill cursor.
-                value = json.loads(row["payload"])
-                self.journal.set(
-                    "execution_event_gaps",
-                    str(row["id"]),
-                    {
-                        "event_id": row["id"],
-                        "account": row["account"],
-                        "con_id": value.get("con_id"),
-                        "error": str(exc),
-                    },
-                )
-            advanced = row["id"]
-        if advanced != cursor:
-            # An uncommitted cursor must propagate BUSY to the watermark
-            # barrier. Retry via the same ordered ledger consumer.
-            with short_write():
-                self.journal.set("trade_execution", "event_cursor", advanced)
+                if not storage_busy(exc):
+                    raise
+                await asyncio.sleep(delay)
+                delay = min(delay * 2, 0.2)
+                continue
+            if self.cursor < watermark:
+                await asyncio.sleep(0)
 
-    def apply_event(self, row: Any) -> None:
-        value = json.loads(row["payload"])
-        if row["kind"] in {"order", "fill"}:
-            unchanged = False
-            try:
-                if row["kind"] == "order":
-                    unchanged = self.repository.apply_order(row["account"], value) is False
-                else:
-                    unchanged = self._apply_fill_event(row, value)
-            finally:
-                if not unchanged:
-                    self.entry_risks[row["account"]] = self.entry_risks.get(row["account"], 0) + 1
-                    self.sync_cache.clear()
-        elif row["kind"] == "error":
-            self.repository.apply_error(row["account"], value, event_id=row["id"])
-        elif row["kind"] == "fees":
-            self.repository.apply_fee(row["account"], value, refresh_unchanged=row["id"] <= self.legacy_fee_watermark)
-
-    def _apply_fill_event(self, row, value):
-        # Resolve offset from the pinned execution rather than the current config.
-        with self.repository.transaction(write=False) as db:
-            match = db.execute(
-                "SELECT j.execution_id, f.payload FROM te_attempts a "
-                "JOIN te_jobs j ON a.job_id=j.id "
-                "LEFT JOIN te_fills f ON f.account=a.account AND f.exec_id=? "
-                "AND f.attempt_id=a.id WHERE a.account=? "
-                "AND ((a.order_id=? AND a.client_id=?) OR a.order_ref=?)",
-                (
-                    value.get("exec_id"),
-                    row["account"],
-                    value.get("order_id", -1),
-                    value.get("client_id", -1),
-                    value.get("order_ref", ""),
-                ),
-            ).fetchone()
-        if match:
-            if match[1]:
-                stored = json.loads(match[1])
-                stored.pop("attempt_id", None)
-                stored.pop("exit_at", None)
-                if stored == value:
-                    return True
-            execution = self.repository.require("executions", match[0])
-            strategy = self.repository.profile(execution["profile_revision"]).strategy
-            exit_at = self.sessions.exit_at(
-                datetime.fromisoformat(value["time"]), strategy.exit_offset_minutes
-            ).isoformat()
-            if self.repository.apply_fill(value, exit_at):
-                self.jobs_changed = True
-        elif __import__('re').fullmatch(r'DA-[0-9a-f]{28}', value.get('order_ref', '')):
-            self.journal.set('execution_event_gaps', str(row['id']), dict(event_id=row['id'], account=row['account'], con_id=value.get('con_id'), error='UNKNOWN_STRATEGY_FILL'))
+    def apply_event(self, row):
+        repo = self.repository
+        if "db" not in row.keys():
+            # CLI replays one persisted gap, outside the cursor stream.
+            value = json.loads(row["payload"])
+            item = dict(row, data=value)
+            if row["kind"] == "fill":
+                with repo.transaction(write=False) as db:
+                    a = repo.owner(db, row["account"], value)
+                if a:
+                    job = repo.require("jobs", a["job_id"])
+                    g = repo.require("executions", job["execution_id"])
+                    item["exit"] = self.sessions.exit_at(
+                        datetime.fromisoformat(value["time"]),
+                        repo.profile(g["profile_revision"]).strategy.exit_offset_minutes,
+                    ).isoformat()
+            with repo.transaction() as db:
+                changed = self.apply_event(dict(item, db=db))
+            if changed:
+                self.sync_cache.clear()
+            return changed
+        db, account, value = row["db"], row["account"], row["data"]
+        if row.get("bad"):
+            raise ValueError(row["bad"])
+        if row["kind"] == "order":
+            changed = repo.apply_order(account, value, db=db, projected=row)
+            if not changed and not str(value.get("order_ref") or "").startswith("DA-"):
+                row["visible_order"] = value
+            return changed
+        if row["kind"] == "error":
+            repo.apply_error(account, value, event_id=row["id"], db=db)
+            return True
+        if row["kind"] == "fees":
+            return repo.apply_fee(
+                account, value, refresh_unchanged=row["id"] <= self.legacy_fee_watermark, db=db
+            )
+        if row["kind"] == "fill":
+            if value.get("account") != account:
+                raise ValueError("FILL_ACCOUNT_CONFLICT")
+            if row.get("exit"):
+                if db.execute(
+                    "SELECT 1 FROM te_fills WHERE account=? AND exec_id=?",
+                    (account, value["exec_id"]),
+                ).fetchone():
+                    return False
+                return repo.apply_fill(value, row["exit"], db=db)
+            if __import__("re").fullmatch(r"DA-[0-9a-f]{28}", value.get("order_ref", "")):
+                raise ValueError("UNKNOWN_STRATEGY_FILL")
         return False
 
     def abandon_entry(self, job: dict) -> bool:
@@ -364,7 +543,16 @@ class Executor:
         repo = self.repository
         job = repo.get("jobs", job_id)
         if not job or job["state"] in {"DONE", "FAILED", "WAIT_MAIN"}:
+            self.release_target(job_id)
             self._release_watch(job_id)
+            return
+        if job["leg"] == "ENTRY" and job.get("execution_version", 1) not in (1, 2):
+            raise ValueError("UNSUPPORTED_EXECUTION_VERSION")
+        if (
+            job["account"] in self.callback_faults
+            and job["leg"] == "ENTRY"
+            and not job.get("entry", {}).get("active_attempt_id")
+        ):
             return
         if job['leg'] == 'EXIT':
             from .exit_guard import locked
@@ -377,8 +565,19 @@ class Executor:
             return
         async with lock:
             try:
-                self.abandon_entry(job)
-                job = repo.require("jobs", job_id)
+                if job.get("execution_version") == 2 and job.get("entry", {}).get(
+                    "active_attempt_id"
+                ):
+                    # Known orders must be withdrawable before ordinary writes or recovery probes.
+                    await target_execution.advance_v2(self, job)
+                    return
+                if (
+                    job.get("execution_version") != 2
+                    or job["leg"] != "ENTRY"
+                    or job["id"] not in self.targets
+                ):
+                    self.abandon_entry(job)
+                    job = repo.require("jobs", job_id)
                 if job["state"] in {"DONE", "FAILED"}:
                     return
                 account = job["account"]
@@ -489,6 +688,7 @@ class Executor:
                 final = repo.require("jobs", job_id)
                 if final["state"] in {"DONE", "FAILED"}:
                     self._release_watch(job_id)
+                    self.release_target(job_id)
                 if final["state"] in {"DONE", "FAILED"} and hasattr(self, "wake_jobs"):
                     self.wake_jobs()
 
@@ -535,14 +735,27 @@ class Executor:
         value['ownership_adjust_start'] = adjust_start
         with self.repository.transaction(write=False) as db:
             watermark = db.execute("SELECT COALESCE(MAX(id),0) FROM te_events").fetchone()[0]
-        while self.journal.get("trade_execution", "event_cursor", 0) < watermark:
-            self.drain_events()
-            await asyncio.sleep(0)
-        with self.repository.transaction() as db:
-            db.execute(
-                "INSERT OR REPLACE INTO te_sync_state VALUES(?,?)", (account, json.dumps(value))
-            )
-        self.entry_bases[id(broker)] = (value, self.entry_risks.get(account, 0), sync_started)
+        await self.wait_watermark(watermark)
+        if fill_start and value.get("portfolio"):
+            with self.repository.transaction(write=False) as db:
+                value["coverage"] = self.repository.coverage(db, account, value)
+        payload = json.dumps(value)
+
+        def save_sync():
+            with self.repository.transaction() as db:
+                db.execute("INSERT OR REPLACE INTO te_sync_state VALUES(?,?)", (account, payload))
+
+        epoch = self.entry_risks.get(account, 0)
+        try:
+            save_sync()
+        except Exception as exc:
+            if not storage_busy(exc):
+                raise
+            # Retain the snapshot's original risk epoch across the off-loop write.
+            await asyncio.to_thread(save_sync)
+            if epoch != self.entry_risks.get(account, 0):
+                raise PositionReconcilePending("ACCOUNT_CHANGED_DURING_SYNC") from exc
+        self.entry_bases[id(broker)] = (value, epoch, sync_started)
         self.sync_successes[account] = self.sync_successes.get(account, 0) + 1
         return value
 
@@ -551,12 +764,18 @@ class Executor:
         if not getattr(broker, "resident_account", False):
             return await self._sync(broker, account)
         execution = self.repository.require("executions", job["execution_id"])
-        if job.get("role", "MAIN") != "MAIN" or execution.get("allocation_policy_version") != 3:
+        if job.get("role", "MAIN") != "MAIN" or execution.get("allocation_policy_version") not in (
+            3,
+            4,
+        ):
             return await self._sync(broker, account)
         recent = self.recent_intents.get(account)
         if recent is None:
             with self.repository.transaction(write=False) as db:
-                rows = db.execute("SELECT id,json_extract(payload,'$.intent.released_at'),json_extract(payload,'$.created_at') FROM te_executions WHERE account=?", (account,)).fetchall()
+                rows = db.execute(
+                    "SELECT id,json_extract(payload,'$.intent.released_at'),json_extract(payload,'$.created_at') FROM te_executions WHERE account=? ORDER BY COALESCE(json_extract(payload,'$.intent.released_at'),json_extract(payload,'$.created_at')) DESC LIMIT 2",
+                    (account,),
+                ).fetchall()
             recent = self.recent_intents[account] = sorted(
                 [(r[0], datetime.fromisoformat(r[1] or r[2])) for r in rows],
                 key=lambda x:x[1], reverse=True)[:2]
@@ -568,9 +787,7 @@ class Executor:
             self.recovery.check(account)
             with self.repository.transaction(write=False) as db:
                 watermark = db.execute("SELECT COALESCE(MAX(id),0) FROM te_events").fetchone()[0]
-            while self.journal.get("trade_execution", "event_cursor", 0) < watermark:
-                self.drain_events()
-                await asyncio.sleep(0)
+            await self.wait_watermark(watermark)
             base = self.entry_bases.get(id(broker))
             stream = broker.resident_snapshot()
             other = max((t for i,t in recent if i != identity and (self.journal.clock()-t).total_seconds() < 180), default=None)
@@ -688,9 +905,156 @@ class Executor:
 
         await asyncio.gather(*(start(*leg) for leg in legs))
 
+    def visible_order(self, account, event):
+        """Protect external book users from visible non-strategy orders too."""
+        if not event.get("perm_id"):
+            return
+        key = (account, event["perm_id"])
+        if event.get("status") in {"Filled", "ApiCancelled", "Cancelled"}:
+            previous = self.own.pop(key, None)
+            if previous:
+                cid, field, prices = previous
+                self.retired[cid, field] = (
+                    time.time(),
+                    prices | self.retired.get((cid, field), (0, set()))[1],
+                )
+            return
+        if (
+            not event.get("con_id")
+            or event.get("side") not in {"BUY", "SELL"}
+            or event.get("order_type") != "LMT"
+        ):
+            return
+        try:
+            price = decimal(event["price"])
+        except (KeyError, ValueError, ArithmeticError):
+            return
+        if price > 0:
+            self.own[key] = (event["con_id"], "bid" if event["side"] == "BUY" else "ask", {price})
+
+    def external_book(self, cid, quote):
+        """Mask all possible versions, including retired prices until a new side tick."""
+        if not quote:
+            return {}
+        result = quote.copy()
+        for contract, field, prices in self.own.values():
+            if contract == cid and result.get(field) and decimal(result[field]) in prices:
+                result[field + "_pending"] = True
+                result["masked"] = field
+        for field in ("bid", "ask"):
+            k = (cid, field)
+            if k in self.retired:
+                stamp, prices = self.retired[k]
+                if result.get(field + "_received_at", 0) > stamp:
+                    self.retired.pop(k)
+                elif result.get(field) and decimal(result[field]) in prices:
+                    result[field + "_pending"] = True
+                    result["masked"] = field
+        return result
+
+    def remember_order(self, a):
+        from .order_control import versions
+
+        cid = a["contract"]["con_id"]
+        field = "bid" if a["side"] == "BUY" else "ask"
+        if not a.get("limit_price"):
+            return
+        prices = set(versions(a)) or {decimal(a["limit_price"])}
+        old = self.own.pop(a["id"], (cid, field, set()))[2]
+        if a["state"] not in ("SETTLED", "NOT_SENT"):
+            self.own[a["id"]] = (cid, field, prices)
+            old = old - prices
+        if old:
+            self.retired[cid, field] = (
+                time.time(),
+                old | self.retired.get((cid, field), (0, set()))[1],
+            )
+
+    def release_target(self, identity):
+        self.waiting_events.pop(identity, None)
+        ctx = self.targets.pop(identity, None)
+        if not ctx:
+            return
+        ctx["closed"] = True
+        if timer := ctx.get("timer"):
+            timer.cancel()
+        for reader, c, owner in ctx["leases"]:
+            reader.release_quote(c, owner)
+        if task := ctx.get("task"):
+            if task.done() and not task.cancelled():
+                task.exception()
+
+    def schedule(self, ctx, delay):
+        if not hasattr(self, "dispatch"):
+            return
+        loop = asyncio.get_running_loop()
+        when = loop.time() + max(0, delay)
+        if timer := ctx.get("timer"):
+            if timer.when() <= when and timer.when() > loop.time():
+                return
+            timer.cancel()
+        ctx["timer"] = loop.call_at(when, self.dispatch, ctx["job"])
+
+    async def launch(self, ctx, kind, coro):
+        """A worker yields its scheduler key during all remote waits."""
+        if not hasattr(self, "dispatch"):
+            ctx[kind] = await coro
+            return True
+        task = asyncio.create_task(coro)
+        ctx.update(task=task, kind=kind)
+
+        def ready(t):
+            if self.targets.get(ctx["job"]["id"]) is ctx:
+                self.dispatch(ctx["job"])
+            elif not t.cancelled():
+                t.exception()
+
+        task.add_done_callback(ready)
+        return False
+
+    def market_wake(self, ctx):
+        ctx["notified"] = False
+        if ctx.get("closed") or ctx.get("cancel") or not ctx.get("rules"):
+            return
+        # Tick wake-ups never read SQLite. The normal 200 ms scan also observes
+        # account/lock changes that do not come from the quote stream.
+        job = ctx["job"]
+        quote = ctx.get("tick") or {}
+        signature = tuple(
+            quote.get(k)
+            for k in (
+                "bid",
+                "ask",
+                "halted",
+                "error",
+                "market_data_type",
+                "bid_pending",
+                "ask_pending",
+                "generation",
+            )
+        )
+        if signature == ctx.get("tick_signature"):
+            return
+        ctx["tick_signature"] = signature
+        if (
+            not ctx.get("after")
+            and (ctx.get("frozen_anchor") or {}).get("status") == "NO_PRICE_AT_CUT"
+            and ctx.get("reader")
+            and ctx.get("contract")
+        ):
+            ctx["after"] = target_execution.target_quote(
+                self, ctx, ctx["profile"], self.journal.clock()
+            )[2]
+        if ctx.get("task") or ctx.get("waiting_echo"):
+            return
+        self.dispatch(job)
+
     async def _step(self, job: Any) -> Any:
+        if job.get("execution_version") == 2 and job["leg"] == "ENTRY":
+            return await target_execution.advance_v2(self, job)
         repo = self.repository
-        self.drain_events()
+        if not self.repository.fast_loop:
+            self.drain_events()
         groups.advance(repo, job["execution_id"])
         execution = repo.require("executions", job["execution_id"])
         job = repo.require("jobs", job["id"])
@@ -1101,6 +1465,10 @@ class Executor:
             return
 
         def build_order(quote):
+            if not entry:
+                quote = self.external_book(contract["con_id"], quote)
+                if not valid_quote_side(quote, side, strategy.quote_max_age_seconds):
+                    return None
             remaining = decimal(cycle["equity"]) if entry and cycle else None
             if entry and independent:
                 remaining = decimal(
@@ -1231,8 +1599,8 @@ class Executor:
                     funds = account_funds(sync)
                     from doxagent.w3_timing import mark
                     mark("execution.preview.reserve_committed", attempt_id=attempt["id"])
-                    preview = await read_io(
-                        broker.what_if,
+                    preview = await self.legacy_preview(
+                        broker,
                         contract,
                         what_if_id,
                         side=side,
@@ -1271,7 +1639,11 @@ class Executor:
                                 raise
                             decision["reason"] = str(exc)
                         else:
-                            decision.update(available_after=str(after), look_ahead_after=str(look_ahead))
+                            decision.update(
+                                available_after=str(after),
+                                look_ahead_after=str(look_ahead),
+                                buffer=str(decimal(cycle["equity"]) / 5),
+                            )
                 except Exception as exc:
                     detail = str(exc).lower()
                     reason = (
@@ -1289,14 +1661,26 @@ class Executor:
                     )
                     with repo.transaction() as db:
                         repo.void_prepared_attempt(attempt, db=db)
-                        repo._event_in(db, job["account"], "margin_decision", {
-                            "attempt_id": attempt["id"], "reason": reason, "detail": str(exc),
-                        })
+                        repo._event_in(
+                            db,
+                            job["account"],
+                            "margin_decision",
+                            {
+                                "attempt_id": attempt["id"],
+                                "reason": reason,
+                                "detail": str(exc),
+                            },
+                        )
                         if reason == "INSUFFICIENT_MARGIN":
                             repo.finish(job, reason, db=db)
                         elif not transient(exc):
-                            repo.update_job(repo.require("jobs", job["id"], db=db), state="WAIT_QUOTE",
-                                            delay=10, error=reason, db=db)
+                            repo.update_job(
+                                repo.require("jobs", job["id"], db=db),
+                                state="WAIT_QUOTE",
+                                delay=10,
+                                error=reason,
+                                db=db,
+                            )
                     if reason != "INSUFFICIENT_MARGIN" and transient(exc):
                         raise
                     return
@@ -1336,7 +1720,24 @@ class Executor:
         attempt = repo.prepare_attempt(job, data, next_id, broker.profile.client_id)
         await self._submit_prepared(repo, job, execution, broker, strategy, attempt, entry)
 
-    async def _submit_prepared(
+    async def _submit_prepared(self, repo, job, execution, broker, *args, **kwargs):
+        async with self.issue.setdefault(id(broker), asyncio.Lock()):
+            return await self._issue_prepared(repo, job, execution, broker, *args, **kwargs)
+
+    async def legacy_preview(self, broker, c, number, **kwargs):
+        if not isinstance(broker, IbkrSession):
+            return await read_io(broker.what_if, c, number, **kwargs)
+        async with self.issue.setdefault(id(broker), asyncio.Lock()):
+            if number <= broker.last_issued:
+                number = self.repository.allocate_order_id(
+                    broker.profile.expected_account_id,
+                    broker.profile.client_id,
+                    broker.last_issued + 1,
+                )
+            request = await read_io(broker.start_preview, c, number, **kwargs)
+        return await read_io(broker.await_preview, request)
+
+    async def _issue_prepared(
         self,
         repo: ExecutionRepository,
         job: Any,
@@ -1409,6 +1810,35 @@ class Executor:
         with repo.transaction() as db:
             attempt = preview_in(db)
             if attempt is not None:
+                if attempt["order_id"] <= getattr(broker, "last_issued", -1):
+                    number = repo._allocate_order_id_in(
+                        db, job["account"], broker.profile.client_id, broker.last_issued + 1
+                    )
+                    revised = dict(attempt, order_id=number, reserved_order_id=attempt["order_id"])
+                    if not db.execute(
+                        "UPDATE te_attempts SET order_id=?,payload=? WHERE id=? AND state='PREPARED'",
+                        (number, encode(revised), attempt["id"]),
+                    ).rowcount:
+                        return False
+                    attempt = revised
+                if entry and decision and decision.get("what_if"):
+                    change = (
+                        decimal(decision["margin_used"])
+                        if decision.get("margin_used") is not None
+                        else validated_margin_change(decision["what_if"])
+                    )
+                    holds = repo.other_pressure(db, job["account"], job["execution_id"])
+                    if holds and min(
+                        decimal(decision[k]) for k in ("available_after", "look_ahead_after")
+                    ) < holds + decimal(decision["buffer"]):
+                        repo.void_prepared_attempt(attempt, if_prepared=True, db=db)
+                        repo.finish(job, "INSUFFICIENT_MARGIN", db=db)
+                        return False
+                    repo.touch(db, job["account"])
+                    db.execute(
+                        "UPDATE te_executions SET payload=json_set(payload,'$.pending_margin',?) WHERE id=?",
+                        (str(max(Decimal(0), change)), job["execution_id"]),
+                    )
                 attempt = repo.mark_submitting(attempt, wait_seconds=strategy.order_wait_seconds, db=db)
             if attempt is None:
                 repo.void_prepared_attempt(prepared, if_prepared=True, db=db)
@@ -1425,6 +1855,7 @@ class Executor:
         finally:
             self.sync_cache.clear()
         repo.update_attempt(attempt, state="WORKING")
+        self.remember_order(dict(attempt, state="WORKING"))
         if entry:
             await self._observe_quote(job, attempt["contract"], attempt["side"], strategy)
             repo.update_job(
@@ -1491,6 +1922,7 @@ class Executor:
                 repo.update_job(job, state="RECONCILE_REQUIRED", delay=5)
                 return
             repo.update_attempt(attempt, state="SETTLED", settled_at=now.isoformat())
+            self.remember_order(dict(attempt, state="SETTLED"))
             rejection = attempt.get("rejection")
             errors = attempt.get("broker_errors", [])
             if rejection:
@@ -1639,6 +2071,8 @@ class Executor:
                 repo.update_job(job, state="ACTIVE", delay=0.2)
 
     def close(self) -> Any:
+        for job_id in list(self.targets):
+            self.release_target(job_id)
         for job_id in list(self.quote_watches):
             self._release_watch(job_id)
         for reader in self.data_readers.values():

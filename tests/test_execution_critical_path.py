@@ -202,7 +202,8 @@ def test_normal_native_three_minute_interval_does_not_resubscribe():
 
 
 @pytest.mark.skipif(__import__("sys").platform != "linux", reason="production fork and Unix datagrams")
-def test_three_process_committed_delivery_and_executor_wake(tmp_path):
+@pytest.mark.parametrize("version",[1,2])
+def test_three_process_committed_delivery_and_executor_wake(tmp_path,version):
     import multiprocessing
     from doxagent.execution_wake import Wake, notify
     from doxagent.persistent_runtime_v2.journal import RuntimeJournal
@@ -214,6 +215,7 @@ def test_three_process_committed_delivery_and_executor_wake(tmp_path):
     from tests.test_trade_execution import Clock
     clock,repo,rev,_,_=setup_shared(tmp_path)
     intent=dict(intent_id="trade:IPC",ticker="MU",status="READY",
+        released_at=clock().isoformat(),execution_version=version,
         expires_at=(clock()+timedelta(hours=1)).isoformat(),trade=dict(decision="LONG"),
         execution_pin=dict(revision=rev,profile=repo.profile_payload(rev)))
     path=str(repo.journal.path)
@@ -234,8 +236,13 @@ def test_three_process_committed_delivery_and_executor_wake(tmp_path):
                     def factory(p,**kw):
                         broker=PortfolioBroker(p,**kw)
                         broker.clock=journal.clock
+                        if version==2:
+                            broker.what_if=lambda *a,**k:dict(status="VALIDATED",rows=[
+                                dict(initial_margin_change="500",maintenance_margin_change="400",
+                                     equity_with_loan_change="-2")])
                         send=broker.submit
                         def submit(attempt):
+                            assert attempt.get("execution_version",1)==version
                             results.put(("sent",time.monotonic_ns(),attempt["quantity"]))
                             return send(attempt)
                         broker.submit=submit

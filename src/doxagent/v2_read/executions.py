@@ -18,6 +18,17 @@ from .trade_outcomes import with_execution_state
 
 def allocation_detail(execution):
     """Small display summary; machine reason codes remain unchanged."""
+    if execution.get("execution_version") == 2 and execution.get("plan"):
+        plan = execution["plan"]
+        parts = [
+            f"主仓上限 ${Decimal(execution['main_limit_usd']):.2f}",
+            f"首发 {plan['main_quantity']} 股",
+        ]
+        if plan.get("hedge_target"):
+            parts.append(f"对冲目标 ${Decimal(plan['hedge_target']):.2f}")
+            if execution.get("main_finished_at"):
+                parts.append(f"实际对冲 ${Decimal(execution.get('hedge_filled_notional', 0)):.2f}")
+        return {"allocation_detail": " · ".join(parts)}
     if execution.get("allocation_policy_version") == 3 and execution.get("plan"):
         parts = [
             f"主仓上限 ${Decimal(execution['main_limit_usd']):.2f}",
@@ -303,12 +314,22 @@ class ExecutionProjector:
             "ExecutionSummary",
             with_execution_state(
                 {
-                    **({"intent_action": {
-                        **execution["intent_action"],
-                        "locked_until": instant(datetime.fromisoformat(
-                            execution["intent_action"]["locked_until"]
-                        )) if execution["intent_action"].get("locked_until") else None,
-                    }} if execution.get("intent_action") else {}),
+                    **(
+                        {
+                            "intent_action": {
+                                **execution["intent_action"],
+                                "locked_until": instant(
+                                    datetime.fromisoformat(
+                                        execution["intent_action"]["locked_until"]
+                                    )
+                                )
+                                if execution["intent_action"].get("locked_until")
+                                else None,
+                            }
+                        }
+                        if execution.get("intent_action")
+                        else {}
+                    ),
                     "exit_strategy": execution.get("exit_strategy"),
                     "exit_summary": execution.get("exit_summary", []),
                     **(
@@ -336,6 +357,19 @@ class ExecutionProjector:
                             )
                         }
                         if execution.get("ownership_version") == 2 and execution.get("legs")
+                        else {}
+                    ),
+                    **(
+                        dict(
+                            execution_version=2,
+                            finish_reason=execution.get("finish_reason"),
+                            main_finished_at=instant(
+                                datetime.fromisoformat(execution["main_finished_at"])
+                            )
+                            if execution.get("main_finished_at")
+                            else None,
+                        )
+                        if execution.get("execution_version") == 2
                         else {}
                     ),
                     "execution_id": identity,

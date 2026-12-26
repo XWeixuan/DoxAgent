@@ -38,7 +38,10 @@ class ExecutionIntake:
 
         def accept():
             nonlocal entered
-            with journal.transaction(timeout=0.30, operation='delivery.local', expand=False) as db:
+            # One thread-local handle, never a shared transaction or a retained snapshot.
+            with journal.transaction(
+                timeout=0.30, operation="delivery.local", expand=False, hot=True
+            ) as db:
                 entered = True
                 row = db.execute("SELECT payload FROM runtime_values WHERE namespace='trade_intents' AND key=?", (scanned['intent_id'],)).fetchone()
                 if not row:

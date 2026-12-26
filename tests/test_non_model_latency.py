@@ -97,17 +97,19 @@ def test_rollback_of_cursor_does_not_duplicate_broker_error(tmp_path, monkeypatc
     attempt = repo.attempts("trade:BE:entry")[0]
     repo.event(attempt["account"], "error", dict(
         client_id=attempt["client_id"], order_id=attempt["order_id"], code=123))
-    original = repo.journal.set
+    from doxagent.trade_execution import capital
+    original = capital.put
 
-    def busy(ns, key, value, **kwargs):
+    def busy(db, ns, key, value):
         if key == "event_cursor":
             raise sqlite3.OperationalError("database is locked")
-        return original(ns, key, value, **kwargs)
+        return original(db, ns, key, value)
 
     with monkeypatch.context() as patch:
-        patch.setattr(repo.journal, "set", busy)
+        patch.setattr(capital, "put", busy)
         with pytest.raises(sqlite3.OperationalError):
             executor.drain_events()
+    assert all(e["code"] != 123 for e in repo.attempts("trade:BE:entry")[0]["broker_errors"])
     executor.drain_events()
     errors = repo.attempts("trade:BE:entry")[0]["broker_errors"]
     assert sum(e["code"] == 123 for e in errors) == 1

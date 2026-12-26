@@ -51,20 +51,44 @@ def _put(db, value, version):
     )
 
 
-def refresh_books(db, account, con_id, clock):
+def start_sampling(db, execution):
+    row = db.execute(
+        "SELECT payload,version FROM ts_positions WHERE id=?", (execution["id"],)
+    ).fetchone()
+    if row:
+        value = json.loads(row[0])
+        if not value.get("sample_from"):
+            value.update(
+                sample_from=execution["main_finished_at"],
+                protection_state="WARMING",
+                unavailable_since=execution["main_finished_at"],
+            )
+            _put(db, value, row[1] + 1)
+            ExitRepository._publish(db, value)
+
+
+def refresh_books(db, account, con_id, clock, identity=None):
     """Called only on committed ledger mutations, not on the five-second loop."""
     from doxagent.trade_execution.repository import ExecutionRepository
 
-    fills = {f["exec_id"]: f for f in ExecutionRepository._effective_fills(db, account, con_id)}
+    fills = None
     for row in db.execute(
         "SELECT leg.payload,e.payload FROM te_lots leg JOIN te_executions e "
-        "ON e.id=leg.id WHERE leg.account=? AND leg.con_id=?",
-        (account, con_id),
+        "ON e.id=leg.id WHERE leg.account=? AND leg.con_id=?"
+        + (" AND leg.id=?" if identity else ""),
+        (account, con_id, identity) if identity else (account, con_id),
     ).fetchall():
         lot, execution = map(json.loads, row)
         revision = execution.get("exit_policy_revision")
         if not revision:
             continue
+        if fills is None:
+            rows = (
+                ExecutionRepository.leg_fills(db, (identity + ":entry", identity + ":exit"))
+                if identity
+                else ExecutionRepository._effective_fills(db, account, con_id)
+            )
+            fills = {f["exec_id"]: f for f in rows}
         old_row = db.execute(
             "SELECT payload,version FROM ts_positions WHERE id=?", (lot["id"],)
         ).fetchone()
@@ -154,11 +178,18 @@ def refresh_books(db, account, con_id, clock):
             "book_version": fingerprint,
             "updated_at": clock().isoformat(),
         }
+        if execution.get("execution_version") == 2:
+            value.setdefault("sample_from", execution.get("main_finished_at"))
+            value.setdefault("seed_before", execution["intent"]["released_at"])
+            value.setdefault("protection_state", "WARMING" if value["sample_from"] else "BUILDING")
+            value.setdefault("unavailable_since", value["sample_from"] or lot["first_fill_at"])
         if old and old["phase"] == "CLOSED" and lot["remaining_qty"] and not old.get("group_id"):
             # A late fill after flat is an exit obligation, not a fresh signal.
             value["phase"] = "EXIT_REQUESTED" if old.get("exit_requested_at") else "TRACKING"
             value["pending_reason"] = "RESIDUAL_GROUP_EXIT"
         _put(db, value, old_row[1] + 1 if old_row else 0)
+        if not old and "sample_from" in value:
+            ExitRepository._publish(db, value)
         if value.get("group_id"):
             group_row = db.execute(
                 "SELECT payload,version FROM ts_positions WHERE id=?", (value["group_id"],)
@@ -360,7 +391,17 @@ class ExitRepository:
                 "updated_at",
             )
         }
-        for key in ("first_fill_at", "exit_requested_at", "updated_at"):
+        if "sample_from" in value:
+            summary.update(
+                {k: value.get(k) for k in ("sample_from", "protection_state", "unavailable_since")}
+            )
+        for key in (
+            "first_fill_at",
+            "exit_requested_at",
+            "updated_at",
+            "sample_from",
+            "unavailable_since",
+        ):
             if summary.get(key):
                 summary[key] = (
                     datetime.fromisoformat(summary[key])

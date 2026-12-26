@@ -213,7 +213,8 @@ async def _periodic(name, operation, interval, stop, *, once=False, signal=None)
             await operation()
             failures = 0
         except Exception as exc:
-            if name == "events" and storage_busy(exc):
+            if storage_busy(exc):
+                delay = 0.005 if name == "events" else interval
                 failures = 0
             else:
                 failures += 1
@@ -295,7 +296,6 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
     exit_task = asyncio.create_task(exit_runner.run()) if not once else None
 
     pending: dict[tuple[Any, ...], asyncio.Task[Any]] = {}
-    queued = set()
     stop = asyncio.Event()
     from doxagent.execution_wake import Wake
 
@@ -311,12 +311,17 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
             loop.call_soon_threadsafe(events.set)
 
     async def drain():
-        executor.drain_events()
+        if executor.drain_events(single=not once):
+            events.set()
+            await asyncio.sleep(0)
         if getattr(executor, "jobs_changed", False):
             executor.jobs_changed = False
             wake.event.set()
 
     if not once:
+        import threading
+
+        executor.repository.fast_loop = threading.get_ident()
         executor.repository.wake_events = signal_events
         executor.wake_jobs = wake.event.set
 
@@ -327,6 +332,27 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
 
     async def order_connections():
         await asyncio.to_thread(maintain_connections, executor)
+        for account, exc in tuple(getattr(executor, "callback_faults", {}).items()):
+            recovery = executor.recovery
+            if not recovery.state(account):
+                await asyncio.to_thread(
+                    recovery.fail, account, RuntimeError(f"CALLBACK_PERSIST_FAILED {exc}")
+                )
+            if recovery.delay(account):
+                continue
+            try:
+                broker = next(
+                    b for b in executor.brokers.values() if b.profile.expected_account_id == account
+                )
+                await asyncio.to_thread(broker.connect)
+                snapshot = await executor._sync(broker, account, force=True)
+                if not snapshot.get("complete") or not snapshot.get("history_complete"):
+                    raise RuntimeError("CALLBACK_HISTORY_INCOMPLETE")
+                if executor.callback_faults.get(account) is exc:
+                    await asyncio.to_thread(recovery.success, account)
+                    executor.callback_faults.pop(account, None)
+            except Exception as failed:
+                await asyncio.to_thread(recovery.fail, account, failed)
         await recover_idle_accounts(executor)
         for broker in list(executor.brokers.values()):
             if not getattr(broker, "resident_account", False) or not broker.healthy:
@@ -378,25 +404,56 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
         revisions = await asyncio.to_thread(active_profile_revisions, executor)
         await executor.capture_ready_cycles(revisions)
 
+    dirty = {}
+    retries = {}
+
+    def dispatch(job):
+        if stop.is_set():
+            return
+        key = job["account"], job["ticker"]
+        if key in pending and not pending[key].done():
+            dirty.setdefault(key, {})[job["id"]] = job
+            return
+        if key in dirty:
+            dirty[key].pop(job["id"], None)
+        pending[key] = asyncio.create_task(step(job), name=job["id"])
+
+    if not once:
+        executor.dispatch = dispatch
+
     async def step(job):
         busy = False
         try:
             await executor.step(job["id"])
+            retries.pop(job["id"], None)
         except Exception as exc:
             if storage_busy(exc):
                 # Let the regular scan re-read durable attempt state, including
                 # SUBMITTING. Never repeat the physical call in this handler.
                 busy = True
+                if not once:
+                    delay = retries.get(job["id"], 0.005)
+                    retries[job["id"]] = min(0.2, delay * 2)
+                    loop.call_later(delay, dispatch, job)
                 return
             logging.getLogger(__name__).exception("executor_job_deferred job=%s", job["id"])
-            if not once:
+            if not once and job.get("execution_version") != 2:
                 await asyncio.sleep(2 if transient(exc) else 30)
         finally:
             key = (job["account"], job["ticker"])
-            if key in queued:
-                queued.remove(key)
-                if not busy:
-                    wake.event.set()
+            if key in dirty:
+                waiting = dirty[key]
+                if busy:
+                    waiting.pop(job["id"], None)
+                if waiting:
+                    # Coalesce same-job ticks and advance a different ready
+                    # leg before the next scan. Do not spin the entire account.
+                    next_job = min(
+                        waiting.values(), key=lambda j: (j["leg"] != "EXIT", j["id"] == job["id"])
+                    )
+                    loop.call_soon(dispatch, next_job)
+                else:
+                    dirty.pop(key, None)
 
     lanes = [
         ("configurations", configurations, 2),
@@ -420,10 +477,12 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
                 jobs = await asyncio.to_thread(executor.repository.jobs)
                 for job in jobs:
                     key = (job["account"], job["ticker"])
-                    if key not in pending:
+                    # A prior step can finish while jobs() runs off-loop. Don't
+                    # discard a terminal wake until the next 200 ms fallback.
+                    if not once:
+                        dispatch(job)
+                    elif key not in pending:
                         pending[key] = asyncio.create_task(step(job), name=job["id"])
-                    elif pending[key].get_name() != job["id"]:
-                        queued.add(key)
             except Exception:
                 logging.getLogger(__name__).exception("executor_job_scan_deferred")
             # Dispatch comes first. No health write, connection probe or cycle capture
@@ -439,11 +498,15 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
                 await asyncio.gather(*pending.values(), *maintenance)
                 return
             await wake.wait(0.2)
+            # asyncio.wait_for can receive a simultaneous wake and cancellation.
+            if asyncio.current_task().cancelling():
+                raise asyncio.CancelledError
     finally:
         wake.close()
         stop.set()
         events.set()
         if not once:
+            executor.repository.fast_loop = None
             executor.repository.wake_events = None
             del executor.wake_jobs
         # Do not cancel physical socket/SQLite work or release the sole writer early.
@@ -451,5 +514,10 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
         if exit_task:
             exit_task.cancel()
             await asyncio.gather(exit_task, return_exceptions=True)
+        inflight = [
+            ctx["task"] for ctx in getattr(executor, "targets", {}).values() if ctx.get("task")
+        ]
+        if inflight:
+            await asyncio.gather(*inflight, return_exceptions=True)
         await exit_runner.close()
         executor.close()

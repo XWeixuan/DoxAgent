@@ -57,22 +57,21 @@ def test_diagnostic_cursor_busy_propagates_then_replays_without_skipping(setup):
 
 
 def test_mixed_batch_keeps_durable_cursor_write(setup, monkeypatch):
-    from doxagent.control_io import SHORT_WRITE
-
     _, repo, _, executor, _ = setup
-    observed = []
-    save = repo.journal.set
-
-    def record(ns, key, value):
-        if key == "event_cursor":
-            observed.append(SHORT_WRITE.get())
-        return save(ns, key, value)
-
-    monkeypatch.setattr(repo.journal, "set", record)
     repo.event("DU_TEST", "connection", {})
-    repo.event("DU_TEST", "error", {"code": 2103})
+    repo.event("DU_TEST", "fees", {"exec_id":"first","commission":"2"})
+    with repo.transaction() as db:
+        db.execute("""CREATE TRIGGER block_cursor BEFORE INSERT ON runtime_values
+                      WHEN NEW.key='event_cursor' BEGIN SELECT RAISE(ABORT,'blocked'); END""")
+    with pytest.raises(sqlite3.IntegrityError,match="blocked"):
+        executor.drain_events()
+    assert not repo.journal.get("execution_fees","DU_TEST:first")
+    assert executor.offset==0
+    with repo.transaction() as db:
+        db.execute("DROP TRIGGER block_cursor")
     executor.drain_events()
-    assert observed == [False]
+    assert repo.journal.get("execution_fees","DU_TEST:first")["commission"]=="2"
+    assert repo.journal.get("trade_execution","event_cursor")==2
 
 
 def test_worker_offloads_maintenance_scans_but_keeps_cleanup_mutation_on_loop(setup, monkeypatch):

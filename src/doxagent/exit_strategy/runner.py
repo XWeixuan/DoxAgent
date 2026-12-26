@@ -159,7 +159,9 @@ class ExitRunner:
                 await self.net_io(broker.subscribe_quote, contract, key, refresh=refresh)
                 self.contexts[key] = (broker, contract)
                 if value["position_id"] not in self.seeded:
-                    first = datetime.fromisoformat(value["first_fill_at"])
+                    first = datetime.fromisoformat(
+                        value.get("seed_before") or value["first_fill_at"]
+                    )
                     end = first.replace(second=0, microsecond=0).astimezone(UTC)
                     try:
                         side = "BID" if leg["quantity"] > 0 else "ASK"
@@ -261,6 +263,8 @@ class ExitRunner:
         updates, records = [], []
         active_ids = {v["position_id"] for v in positions}
         for value in positions:
+            if "sample_from" in value and not value["sample_from"]:
+                continue
             original = dict(value)
             try:
                 ident = value["position_id"]
@@ -351,7 +355,13 @@ class ExitRunner:
                 observed_now = now if injected_clock else self.executor.journal.clock()
                 observed_utc = observed_now.timestamp()
                 for leg, (ctx, quote) in zip(value["legs"], snapshots, strict=True):
+                    if quote and hasattr(self.executor, "external_book"):
+                        quote = self.executor.external_book(leg["con_id"], quote)
                     quality = quote_quality(quote, observed_mono, policy)
+                    if value.get("sample_from") and quote:
+                        since = datetime.fromisoformat(value["sample_from"]).timestamp()
+                        if min(quote.get(k + "_received_at", 0) for k in ("bid", "ask")) < since:
+                            quality = "PRE_ENTRY_SAMPLE"
                     if ctx and self.executor.sessions.classify(observed_now, ctx[1]) == "CLOSED":
                         quality = "CLOSED_SESSION"
                     if quality != "OK":
@@ -366,6 +376,13 @@ class ExitRunner:
                 valid = health == "OK"
                 if valid:
                     window.add(observed_utc, prices)
+                if value.get("sample_from"):
+                    value["protection_state"] = health
+                    value["unavailable_since"] = (
+                        None
+                        if health == "OK"
+                        else value.get("unavailable_since") or observed_now.isoformat()
+                    )
                 atr = window.atr([leg["quantity"] for leg in value["legs"]], observed_utc, policy)
                 pnl = ((signal_pnl if dynamic else net_pnl)(value, prices, policy, observed_now)
                        if valid else None)
@@ -373,8 +390,10 @@ class ExitRunner:
                 extra = {}
                 if dynamic:
                     from .dynamic import observe as observe_fn
-                    extra['regular_minutes'] = self.regular_minutes(
-                        datetime.fromisoformat(value['first_fill_at']), observed_now)
+                    extra["regular_minutes"] = self.regular_minutes(
+                        datetime.fromisoformat(value.get("sample_from") or value["first_fill_at"]),
+                        observed_now,
+                    )
                 triggered = observe_fn(
                     state,
                     policy,

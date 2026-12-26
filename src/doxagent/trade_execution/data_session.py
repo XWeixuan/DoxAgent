@@ -79,6 +79,8 @@ class ReadOnlyDataSession(IbkrSession):
             with self.quote_lock:
                 self.quotes.clear()
                 self.quote_ids.clear()
+                self.bidask.clear()
+                self.bidask_ids.clear()
                 for condition in self.waiters.values():
                     condition.notify_all()
         if old:
@@ -302,7 +304,10 @@ class ReadOnlyDataSession(IbkrSession):
                 with self.callback_lock:
                     if self.app is not app:
                         return
-                    if name in {"tickPrice", "tickSize"} and not self.backend_up:
+                    if (
+                        name in {"tickPrice", "tickSize", "tickByTickBidAsk"}
+                        and not self.backend_up
+                    ):
                         return
                     if name == "connectionClosed":
                         self.healthy = self.socket_ready = False

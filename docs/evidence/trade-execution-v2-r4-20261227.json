@@ -1,0 +1,2244 @@
+{
+  "baseline": "168aec26a31ca5a2784b97e5b9dae5e8fe3c54bd",
+  "python": "3.11.13",
+  "sqlite": "3.40.1",
+  "ibapi": "1053.1",
+  "scope": "offline only, Linux WAL FULL, CPU 4-7, delivery and worker measured separately. One warm-up per cell.",
+  "order": [
+    "p50",
+    "p95",
+    "max"
+  ],
+  "units": "ms except counts, peak_kib and wal (file size delta, bytes)",
+  "delivery": [
+    {
+      "peak_kib": 124848,
+      "version": 1,
+      "completed": 100,
+      "requests": {
+        "estimate": 100,
+        "sync": 100
+      },
+      "submit_hold": [
+        4.248,
+        7.755,
+        15.16
+      ],
+      "submit_wait": [
+        0.062,
+        0.094,
+        0.16
+      ],
+      "after_read_writes": [
+        2,
+        2,
+        2
+      ],
+      "p0": [
+        13.813,
+        24.472,
+        52.795
+      ],
+      "first_quote": [
+        13.813,
+        24.472,
+        52.795
+      ],
+      "quote_age": [
+        13.81,
+        24.47,
+        52.793
+      ],
+      "preview_to_send": [
+        6.975,
+        17.019,
+        32.967
+      ],
+      "p1": [
+        45.126,
+        66.387,
+        114.053
+      ],
+      "delivery": [
+        23.882,
+        34.603,
+        42.531
+      ],
+      "held": [
+        6.653,
+        12.928,
+        24.77
+      ],
+      "wait": [
+        0.16,
+        1.865,
+        2.818
+      ],
+      "tx": [
+        4,
+        4,
+        4
+      ],
+      "cdc": [
+        16,
+        16,
+        16
+      ],
+      "cpu": [
+        23.535,
+        26.212,
+        34.768
+      ],
+      "wal": [
+        0,
+        387280,
+        420240
+      ],
+      "build": "base",
+      "round": 1
+    },
+    {
+      "peak_kib": 125092,
+      "version": 1,
+      "completed": 100,
+      "requests": {
+        "estimate": 100,
+        "sync": 100
+      },
+      "submit_hold": [
+        4.085,
+        8.904,
+        20.694
+      ],
+      "submit_wait": [
+        0.063,
+        0.079,
+        0.12
+      ],
+      "after_read_writes": [
+        2,
+        2,
+        2
+      ],
+      "p0": [
+        14.213,
+        26.059,
+        52.324
+      ],
+      "first_quote": [
+        14.213,
+        26.059,
+        52.324
+      ],
+      "quote_age": [
+        14.211,
+        26.056,
+        52.322
+      ],
+      "preview_to_send": [
+        7.949,
+        16.086,
+        46.051
+      ],
+      "p1": [
+        39.781,
+        64.283,
+        107.768
+      ],
+      "delivery": [
+        17.815,
+        27.579,
+        36.836
+      ],
+      "held": [
+        4.731,
+        11.161,
+        20.694
+      ],
+      "wait": [
+        0.105,
+        2.166,
+        2.945
+      ],
+      "tx": [
+        4,
+        4,
+        4
+      ],
+      "cdc": [
+        17,
+        17,
+        17
+      ],
+      "cpu": [
+        16.85,
+        19.562,
+        30.598
+      ],
+      "wal": [
+        0,
+        440840,
+        461440
+      ],
+      "build": "compat",
+      "round": 1
+    },
+    {
+      "peak_kib": 123524,
+      "version": 2,
+      "completed": 100,
+      "requests": {
+        "estimate": 100
+      },
+      "submit_hold": [
+        3.788,
+        7.793,
+        23.811
+      ],
+      "submit_wait": [
+        0.063,
+        0.082,
+        0.256
+      ],
+      "after_read_writes": [
+        1,
+        1,
+        1
+      ],
+      "p0": [
+        5.904,
+        10.006,
+        25.385
+      ],
+      "first_quote": [
+        17.409,
+        28.31,
+        42.693
+      ],
+      "quote_age": [
+        5.902,
+        10.005,
+        25.383
+      ],
+      "preview_to_send": [
+        8.637,
+        15.376,
+        33.26
+      ],
+      "p1": [
+        42.204,
+        60.909,
+        90.066
+      ],
+      "delivery": [
+        17.955,
+        24.78,
+        39.922
+      ],
+      "held": [
+        4.458,
+        11.457,
+        23.811
+      ],
+      "wait": [
+        0.105,
+        2.146,
+        3.128
+      ],
+      "tx": [
+        4,
+        4,
+        4
+      ],
+      "cdc": [
+        12,
+        12,
+        12
+      ],
+      "cpu": [
+        14.541,
+        16.684,
+        25.537
+      ],
+      "wal": [
+        0,
+        313120,
+        354320
+      ],
+      "build": "v2",
+      "round": 1
+    },
+    {
+      "peak_kib": 123528,
+      "version": 2,
+      "completed": 100,
+      "requests": {
+        "estimate": 100
+      },
+      "submit_hold": [
+        3.986,
+        8.291,
+        17.011
+      ],
+      "submit_wait": [
+        0.063,
+        0.08,
+        0.195
+      ],
+      "after_read_writes": [
+        1,
+        1,
+        1
+      ],
+      "p0": [
+        6.141,
+        11.154,
+        18.911
+      ],
+      "first_quote": [
+        18.16,
+        28.409,
+        40.491
+      ],
+      "quote_age": [
+        6.14,
+        11.152,
+        18.909
+      ],
+      "preview_to_send": [
+        9.043,
+        16.225,
+        31.15
+      ],
+      "p1": [
+        42.612,
+        62.648,
+        78.467
+      ],
+      "delivery": [
+        18.098,
+        26.906,
+        32.087
+      ],
+      "held": [
+        4.688,
+        11.468,
+        20.937
+      ],
+      "wait": [
+        0.096,
+        2.096,
+        3.031
+      ],
+      "tx": [
+        4,
+        4,
+        4
+      ],
+      "cdc": [
+        12,
+        12,
+        12
+      ],
+      "cpu": [
+        14.565,
+        16.863,
+        20.966
+      ],
+      "wal": [
+        0,
+        313120,
+        354320
+      ],
+      "build": "v2",
+      "round": 2
+    },
+    {
+      "peak_kib": 129676,
+      "version": 1,
+      "completed": 100,
+      "requests": {
+        "estimate": 100,
+        "sync": 100
+      },
+      "submit_hold": [
+        4.05,
+        8.499,
+        18.455
+      ],
+      "submit_wait": [
+        0.066,
+        0.1,
+        0.246
+      ],
+      "after_read_writes": [
+        2,
+        2,
+        2
+      ],
+      "p0": [
+        14.794,
+        22.314,
+        42.638
+      ],
+      "first_quote": [
+        14.794,
+        22.314,
+        42.638
+      ],
+      "quote_age": [
+        14.792,
+        22.31,
+        42.636
+      ],
+      "preview_to_send": [
+        8.039,
+        13.313,
+        32.882
+      ],
+      "p1": [
+        40.321,
+        58.647,
+        82.784
+      ],
+      "delivery": [
+        17.81,
+        25.244,
+        41.838
+      ],
+      "held": [
+        4.642,
+        11.074,
+        23.66
+      ],
+      "wait": [
+        0.106,
+        2.193,
+        3.093
+      ],
+      "tx": [
+        4,
+        4,
+        4
+      ],
+      "cdc": [
+        17,
+        17,
+        17
+      ],
+      "cpu": [
+        17.471,
+        22.723,
+        29.023
+      ],
+      "wal": [
+        0,
+        440840,
+        461440
+      ],
+      "build": "compat",
+      "round": 2
+    },
+    {
+      "peak_kib": 124840,
+      "version": 1,
+      "completed": 100,
+      "requests": {
+        "estimate": 100,
+        "sync": 100
+      },
+      "submit_hold": [
+        4.711,
+        8.571,
+        16.759
+      ],
+      "submit_wait": [
+        0.069,
+        0.108,
+        0.148
+      ],
+      "after_read_writes": [
+        2,
+        2,
+        2
+      ],
+      "p0": [
+        16.098,
+        23.825,
+        30.986
+      ],
+      "first_quote": [
+        16.098,
+        23.825,
+        30.986
+      ],
+      "quote_age": [
+        16.095,
+        23.822,
+        30.984
+      ],
+      "preview_to_send": [
+        8.074,
+        14.227,
+        19.049
+      ],
+      "p1": [
+        49.094,
+        66.604,
+        79.787
+      ],
+      "delivery": [
+        25.602,
+        37.915,
+        41.22
+      ],
+      "held": [
+        6.864,
+        14.467,
+        24.112
+      ],
+      "wait": [
+        0.148,
+        1.891,
+        3.083
+      ],
+      "tx": [
+        4,
+        4,
+        4
+      ],
+      "cdc": [
+        16,
+        16,
+        16
+      ],
+      "cpu": [
+        24.95,
+        31.013,
+        37.421
+      ],
+      "wal": [
+        0,
+        387280,
+        420240
+      ],
+      "build": "base",
+      "round": 2
+    },
+    {
+      "peak_kib": 124120,
+      "version": 1,
+      "completed": 100,
+      "requests": {
+        "estimate": 100,
+        "sync": 100
+      },
+      "submit_hold": [
+        3.52,
+        6.04,
+        9.59
+      ],
+      "submit_wait": [
+        0.063,
+        0.079,
+        0.134
+      ],
+      "after_read_writes": [
+        2,
+        2,
+        2
+      ],
+      "p0": [
+        12.359,
+        18.101,
+        21.441
+      ],
+      "first_quote": [
+        12.359,
+        18.101,
+        21.441
+      ],
+      "quote_age": [
+        12.357,
+        18.099,
+        21.438
+      ],
+      "preview_to_send": [
+        6.494,
+        10.986,
+        12.032
+      ],
+      "p1": [
+        42.318,
+        56.209,
+        64.814
+      ],
+      "delivery": [
+        22.516,
+        29.933,
+        44.39
+      ],
+      "held": [
+        6.542,
+        11.716,
+        23.697
+      ],
+      "wait": [
+        0.134,
+        1.855,
+        2.727
+      ],
+      "tx": [
+        4,
+        4,
+        4
+      ],
+      "cdc": [
+        16,
+        16,
+        16
+      ],
+      "cpu": [
+        23.377,
+        26.653,
+        33.735
+      ],
+      "wal": [
+        0,
+        387280,
+        420240
+      ],
+      "build": "base",
+      "round": 3
+    },
+    {
+      "peak_kib": 129656,
+      "version": 1,
+      "completed": 100,
+      "requests": {
+        "estimate": 100,
+        "sync": 100
+      },
+      "submit_hold": [
+        3.242,
+        5.423,
+        11.157
+      ],
+      "submit_wait": [
+        0.066,
+        0.082,
+        0.185
+      ],
+      "after_read_writes": [
+        2,
+        2,
+        2
+      ],
+      "p0": [
+        12.582,
+        20.241,
+        29.812
+      ],
+      "first_quote": [
+        12.582,
+        20.241,
+        29.812
+      ],
+      "quote_age": [
+        12.579,
+        20.237,
+        29.809
+      ],
+      "preview_to_send": [
+        6.984,
+        11.745,
+        17.008
+      ],
+      "p1": [
+        34.818,
+        47.915,
+        56.83
+      ],
+      "delivery": [
+        14.898,
+        19.915,
+        24.715
+      ],
+      "held": [
+        3.488,
+        7.862,
+        12.958
+      ],
+      "wait": [
+        0.106,
+        2.048,
+        2.576
+      ],
+      "tx": [
+        4,
+        4,
+        4
+      ],
+      "cdc": [
+        17,
+        17,
+        17
+      ],
+      "cpu": [
+        16.864,
+        20.069,
+        26.942
+      ],
+      "wal": [
+        0,
+        440840,
+        461440
+      ],
+      "build": "compat",
+      "round": 3
+    },
+    {
+      "peak_kib": 123372,
+      "version": 2,
+      "completed": 100,
+      "requests": {
+        "estimate": 100
+      },
+      "submit_hold": [
+        2.942,
+        5.548,
+        12.112
+      ],
+      "submit_wait": [
+        0.066,
+        0.096,
+        0.218
+      ],
+      "after_read_writes": [
+        1,
+        1,
+        1
+      ],
+      "p0": [
+        4.977,
+        9.596,
+        13.962
+      ],
+      "first_quote": [
+        16.435,
+        25.521,
+        30.941
+      ],
+      "quote_age": [
+        4.976,
+        9.59,
+        13.96
+      ],
+      "preview_to_send": [
+        8.076,
+        14.406,
+        17.228
+      ],
+      "p1": [
+        37.983,
+        54.109,
+        80.35
+      ],
+      "delivery": [
+        14.931,
+        22.6,
+        31.895
+      ],
+      "held": [
+        3.449,
+        8.091,
+        24.188
+      ],
+      "wait": [
+        0.114,
+        2.097,
+        3.333
+      ],
+      "tx": [
+        4,
+        4,
+        4
+      ],
+      "cdc": [
+        12,
+        12,
+        12
+      ],
+      "cpu": [
+        15.096,
+        18.753,
+        29.273
+      ],
+      "wal": [
+        0,
+        313120,
+        354320
+      ],
+      "build": "v2",
+      "round": 3
+    }
+  ],
+  "worker": [
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": true,
+      "admission_to_api": [
+        357.066,
+        581.178,
+        672.432
+      ],
+      "cancel": [
+        1.194,
+        1.751,
+        2.103
+      ],
+      "raw": [
+        2.961,
+        12.985,
+        17.079
+      ],
+      "until_projection": [
+        12.727,
+        27.125,
+        35.83
+      ],
+      "after_projection": [
+        12.687,
+        21.229,
+        21.901
+      ],
+      "settle": [
+        26.177,
+        45.023,
+        50.016
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": true,
+      "admission_to_api": [
+        318.498,
+        538.909,
+        627.4
+      ],
+      "cancel": [
+        1.15,
+        1.784,
+        2.053
+      ],
+      "raw": [
+        2.983,
+        4.056,
+        14.849
+      ],
+      "until_projection": [
+        15.426,
+        27.032,
+        33.019
+      ],
+      "after_projection": [
+        12.572,
+        15.97,
+        16.626
+      ],
+      "settle": [
+        28.069,
+        39.896,
+        45.736
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": true,
+      "admission_to_api": [
+        324.239,
+        563.79,
+        714.706
+      ],
+      "cancel": [
+        1.218,
+        2.311,
+        2.759
+      ],
+      "raw": [
+        2.927,
+        8.959,
+        15.979
+      ],
+      "until_projection": [
+        12.618,
+        27.274,
+        32.158
+      ],
+      "after_projection": [
+        12.589,
+        16.903,
+        17.216
+      ],
+      "settle": [
+        26.033,
+        42.097,
+        49.323
+      ]
+    },
+    {
+      "keys": 4,
+      "completed": 100,
+      "await_echo": true,
+      "admission_to_api": [
+        127.973,
+        206.41,
+        235.431
+      ],
+      "cancel": [
+        0.824,
+        1.257,
+        1.462
+      ],
+      "raw": [
+        2.932,
+        4.997,
+        10.017
+      ],
+      "until_projection": [
+        9.953,
+        17.173,
+        23.126
+      ],
+      "after_projection": [
+        10.343,
+        11.803,
+        16.177
+      ],
+      "settle": [
+        20.934,
+        27.148,
+        33.081
+      ]
+    },
+    {
+      "keys": 2,
+      "completed": 100,
+      "await_echo": true,
+      "admission_to_api": [
+        57.349,
+        83.142,
+        111.437
+      ],
+      "cancel": [
+        0.713,
+        1.098,
+        1.568
+      ],
+      "raw": [
+        2.937,
+        4.981,
+        5.931
+      ],
+      "until_projection": [
+        7.184,
+        8.487,
+        13.247
+      ],
+      "after_projection": [
+        9.146,
+        9.571,
+        12.399
+      ],
+      "settle": [
+        16.099,
+        18.019,
+        21.009
+      ]
+    },
+    {
+      "keys": 1,
+      "completed": 100,
+      "await_echo": true,
+      "admission_to_api": [
+        27.074,
+        43.921,
+        86.2
+      ],
+      "cancel": [
+        0.498,
+        0.737,
+        0.847
+      ],
+      "raw": [
+        2.944,
+        5.062,
+        9.38
+      ],
+      "until_projection": [
+        5.764,
+        8.06,
+        12.169
+      ],
+      "after_projection": [
+        8.335,
+        11.259,
+        16.941
+      ],
+      "settle": [
+        14.158,
+        19.414,
+        23.386
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": false,
+      "admission_to_api": [
+        384.441,
+        633.69,
+        678.37
+      ],
+      "cancel": [
+        4.875,
+        6.788,
+        9.94
+      ],
+      "raw": [
+        2.974,
+        3.846,
+        12.373
+      ],
+      "until_projection": [
+        17.306,
+        30.679,
+        39.493
+      ],
+      "after_projection": [
+        13.07,
+        18.976,
+        19.304
+      ],
+      "settle": [
+        31.117,
+        45.736,
+        58.798
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": false,
+      "admission_to_api": [
+        334.715,
+        564.327,
+        668.335
+      ],
+      "cancel": [
+        4.612,
+        10.726,
+        12.421
+      ],
+      "raw": [
+        2.888,
+        4.089,
+        15.999
+      ],
+      "until_projection": [
+        13.731,
+        24.781,
+        30.884
+      ],
+      "after_projection": [
+        12.476,
+        21.08,
+        21.701
+      ],
+      "settle": [
+        27.05,
+        38.709,
+        43.792
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": false,
+      "admission_to_api": [
+        314.367,
+        537.893,
+        581.242
+      ],
+      "cancel": [
+        4.317,
+        5.783,
+        9.081
+      ],
+      "raw": [
+        2.898,
+        3.986,
+        16.982
+      ],
+      "until_projection": [
+        15.217,
+        27.081,
+        34.893
+      ],
+      "after_projection": [
+        12.852,
+        13.95,
+        14.934
+      ],
+      "settle": [
+        28.028,
+        40.993,
+        49.827
+      ]
+    },
+    {
+      "keys": 4,
+      "completed": 100,
+      "await_echo": false,
+      "admission_to_api": [
+        126.319,
+        197.071,
+        243.67
+      ],
+      "cancel": [
+        3.936,
+        6.1,
+        7.765
+      ],
+      "raw": [
+        2.931,
+        4.789,
+        13.134
+      ],
+      "until_projection": [
+        9.781,
+        16.067,
+        25.532
+      ],
+      "after_projection": [
+        10.11,
+        15.953,
+        16.487
+      ],
+      "settle": [
+        20.987,
+        27.585,
+        33.734
+      ]
+    },
+    {
+      "keys": 2,
+      "completed": 100,
+      "await_echo": false,
+      "admission_to_api": [
+        58.283,
+        89.261,
+        137.188
+      ],
+      "cancel": [
+        3.467,
+        5.457,
+        9.438
+      ],
+      "raw": [
+        2.899,
+        5.108,
+        11.02
+      ],
+      "until_projection": [
+        7.698,
+        11.029,
+        16.483
+      ],
+      "after_projection": [
+        9.238,
+        10.305,
+        21.004
+      ],
+      "settle": [
+        16.776,
+        22.682,
+        29.84
+      ]
+    },
+    {
+      "keys": 1,
+      "completed": 100,
+      "await_echo": false,
+      "admission_to_api": [
+        27.237,
+        41.176,
+        100.265
+      ],
+      "cancel": [
+        3.326,
+        3.59,
+        4.295
+      ],
+      "raw": [
+        2.733,
+        5.011,
+        6.86
+      ],
+      "until_projection": [
+        6.702,
+        11.484,
+        11.611
+      ],
+      "after_projection": [
+        8.006,
+        11.72,
+        17.807
+      ],
+      "settle": [
+        15.033,
+        17.631,
+        23.521
+      ]
+    }
+  ],
+  "previous_before_tail_merge": [
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": true,
+      "admission_to_api": [
+        333.084,
+        546.064,
+        608.137
+      ],
+      "cancel": [
+        1.188,
+        2.294,
+        7.03
+      ],
+      "raw": [
+        2.884,
+        5.145,
+        11.027
+      ],
+      "until_projection": [
+        13.877,
+        26.846,
+        30.491
+      ],
+      "after_projection": [
+        14.869,
+        25.541,
+        40.233
+      ],
+      "settle": [
+        31.105,
+        47.154,
+        52.402
+      ]
+    },
+    {
+      "keys": 4,
+      "completed": 100,
+      "await_echo": true,
+      "admission_to_api": [
+        127.82,
+        231.73,
+        263.341
+      ],
+      "cancel": [
+        0.855,
+        1.391,
+        2.059
+      ],
+      "raw": [
+        2.995,
+        7.969,
+        11.073
+      ],
+      "until_projection": [
+        11.586,
+        19.607,
+        33.047
+      ],
+      "after_projection": [
+        11.257,
+        14.903,
+        27.059
+      ],
+      "settle": [
+        23.081,
+        31.295,
+        43.136
+      ]
+    },
+    {
+      "keys": 2,
+      "completed": 100,
+      "await_echo": true,
+      "admission_to_api": [
+        62.626,
+        97.414,
+        132.465
+      ],
+      "cancel": [
+        0.853,
+        1.206,
+        1.348
+      ],
+      "raw": [
+        3.0,
+        5.028,
+        6.742
+      ],
+      "until_projection": [
+        8.148,
+        13.377,
+        21.966
+      ],
+      "after_projection": [
+        8.912,
+        13.922,
+        24.775
+      ],
+      "settle": [
+        19.327,
+        22.101,
+        33.774
+      ]
+    },
+    {
+      "keys": 1,
+      "completed": 100,
+      "await_echo": true,
+      "admission_to_api": [
+        27.15,
+        41.911,
+        47.111
+      ],
+      "cancel": [
+        0.5,
+        0.648,
+        1.159
+      ],
+      "raw": [
+        2.93,
+        4.739,
+        11.407
+      ],
+      "until_projection": [
+        5.643,
+        7.403,
+        22.293
+      ],
+      "after_projection": [
+        8.358,
+        9.421,
+        16.434
+      ],
+      "settle": [
+        14.058,
+        15.669,
+        26.51
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": true,
+      "admission_to_api": [
+        356.375,
+        594.372,
+        619.489
+      ],
+      "cancel": [
+        1.167,
+        1.881,
+        2.206
+      ],
+      "raw": [
+        3.01,
+        4.415,
+        16.126
+      ],
+      "until_projection": [
+        14.791,
+        28.28,
+        32.4
+      ],
+      "after_projection": [
+        16.82,
+        26.348,
+        41.145
+      ],
+      "settle": [
+        33.224,
+        48.005,
+        55.449
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": true,
+      "admission_to_api": [
+        330.689,
+        574.74,
+        682.221
+      ],
+      "cancel": [
+        1.164,
+        1.815,
+        1.986
+      ],
+      "raw": [
+        2.937,
+        4.988,
+        9.088
+      ],
+      "until_projection": [
+        15.387,
+        28.893,
+        33.078
+      ],
+      "after_projection": [
+        16.696,
+        23.02,
+        24.398
+      ],
+      "settle": [
+        32.033,
+        46.769,
+        55.528
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": false,
+      "admission_to_api": [
+        314.334,
+        518.174,
+        579.958
+      ],
+      "cancel": [
+        4.486,
+        5.975,
+        9.132
+      ],
+      "raw": [
+        2.912,
+        8.958,
+        12.182
+      ],
+      "until_projection": [
+        15.711,
+        29.449,
+        35.761
+      ],
+      "after_projection": [
+        15.489,
+        28.93,
+        50.283
+      ],
+      "settle": [
+        32.947,
+        48.778,
+        60.421
+      ]
+    },
+    {
+      "keys": 4,
+      "completed": 100,
+      "await_echo": false,
+      "admission_to_api": [
+        126.416,
+        196.408,
+        284.973
+      ],
+      "cancel": [
+        4.065,
+        5.679,
+        9.815
+      ],
+      "raw": [
+        2.969,
+        5.997,
+        9.977
+      ],
+      "until_projection": [
+        11.78,
+        19.224,
+        25.489
+      ],
+      "after_projection": [
+        11.262,
+        15.091,
+        16.054
+      ],
+      "settle": [
+        23.05,
+        30.787,
+        36.747
+      ]
+    },
+    {
+      "keys": 2,
+      "completed": 100,
+      "await_echo": false,
+      "admission_to_api": [
+        59.347,
+        91.351,
+        131.943
+      ],
+      "cancel": [
+        3.313,
+        4.739,
+        6.862
+      ],
+      "raw": [
+        2.948,
+        5.016,
+        8.9
+      ],
+      "until_projection": [
+        8.206,
+        13.367,
+        21.538
+      ],
+      "after_projection": [
+        9.272,
+        13.921,
+        19.609
+      ],
+      "settle": [
+        17.67,
+        23.697,
+        29.782
+      ]
+    },
+    {
+      "keys": 1,
+      "completed": 100,
+      "await_echo": false,
+      "admission_to_api": [
+        28.122,
+        48.162,
+        73.154
+      ],
+      "cancel": [
+        3.328,
+        3.678,
+        8.458
+      ],
+      "raw": [
+        2.738,
+        5.013,
+        9.048
+      ],
+      "until_projection": [
+        7.923,
+        12.573,
+        17.603
+      ],
+      "after_projection": [
+        6.942,
+        11.401,
+        15.048
+      ],
+      "settle": [
+        15.597,
+        20.718,
+        24.165
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": false,
+      "admission_to_api": [
+        314.76,
+        557.538,
+        678.386
+      ],
+      "cancel": [
+        4.638,
+        6.788,
+        8.556
+      ],
+      "raw": [
+        2.916,
+        4.865,
+        11.308
+      ],
+      "until_projection": [
+        15.929,
+        33.212,
+        45.58
+      ],
+      "after_projection": [
+        14.904,
+        18.114,
+        18.743
+      ],
+      "settle": [
+        31.169,
+        47.36,
+        59.723
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": false,
+      "admission_to_api": [
+        349.606,
+        634.37,
+        705.56
+      ],
+      "cancel": [
+        4.923,
+        8.939,
+        9.973
+      ],
+      "raw": [
+        2.996,
+        8.176,
+        17.995
+      ],
+      "until_projection": [
+        16.174,
+        31.337,
+        37.483
+      ],
+      "after_projection": [
+        16.947,
+        33.441,
+        62.263
+      ],
+      "settle": [
+        35.947,
+        65.132,
+        84.268
+      ]
+    }
+  ],
+  "quiet_before_tail_merge": [
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": false,
+      "admission_to_api": [
+        331.932,
+        543.963,
+        661.496
+      ],
+      "cancel": [
+        4.447,
+        6.084,
+        6.222
+      ],
+      "raw": [
+        2.556,
+        6.247,
+        10.824
+      ],
+      "until_projection": [
+        14.452,
+        29.576,
+        48.22
+      ],
+      "after_projection": [
+        16.917,
+        57.089,
+        57.782
+      ],
+      "settle": [
+        33.218,
+        67.05,
+        79.352
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": false,
+      "admission_to_api": [
+        318.557,
+        526.13,
+        579.598
+      ],
+      "cancel": [
+        4.483,
+        6.489,
+        9.241
+      ],
+      "raw": [
+        2.576,
+        5.008,
+        11.08
+      ],
+      "until_projection": [
+        15.793,
+        28.049,
+        32.051
+      ],
+      "after_projection": [
+        14.627,
+        26.827,
+        43.239
+      ],
+      "settle": [
+        32.247,
+        44.563,
+        49.383
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "await_echo": false,
+      "admission_to_api": [
+        315.869,
+        562.104,
+        623.048
+      ],
+      "cancel": [
+        4.468,
+        5.996,
+        10.078
+      ],
+      "raw": [
+        2.567,
+        8.832,
+        10.757
+      ],
+      "until_projection": [
+        13.876,
+        27.317,
+        34.416
+      ],
+      "after_projection": [
+        16.623,
+        37.004,
+        47.83
+      ],
+      "settle": [
+        31.507,
+        53.434,
+        61.507
+      ]
+    }
+  ],
+  "before_fixes": [
+    {
+      "keys": 1,
+      "completed": 100,
+      "admission_to_api": [
+        35.97,
+        62.005,
+        119.005
+      ],
+      "cancel": [
+        0.537,
+        6.534,
+        14.76
+      ],
+      "settle": [
+        226.947,
+        241.009,
+        248.29
+      ]
+    },
+    {
+      "keys": 2,
+      "completed": 100,
+      "admission_to_api": [
+        63.387,
+        136.537,
+        294.268
+      ],
+      "cancel": [
+        3.793,
+        9.312,
+        19.839
+      ],
+      "settle": [
+        224.138,
+        247.151,
+        258.95
+      ]
+    },
+    {
+      "keys": 4,
+      "completed": 100,
+      "admission_to_api": [
+        131.424,
+        189.974,
+        224.176
+      ],
+      "cancel": [
+        7.145,
+        14.697,
+        18.342
+      ],
+      "settle": [
+        34.724,
+        250.133,
+        262.217
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "admission_to_api": [
+        276.014,
+        557.414,
+        663.378
+      ],
+      "cancel": [
+        9.711,
+        54.775,
+        70.229
+      ],
+      "settle": [
+        71.024,
+        293.967,
+        300.459
+      ]
+    }
+  ],
+  "concurrent_diagnostic_before_final_changes": [
+    {
+      "keys": 8,
+      "completed": 104,
+      "admission_to_api": [
+        377.261,
+        609.292,
+        752.259
+      ],
+      "cancel": [
+        5.066,
+        7.594,
+        8.129
+      ],
+      "settle": [
+        45.426,
+        71.399,
+        78.92
+      ]
+    },
+    {
+      "keys": 4,
+      "completed": 100,
+      "admission_to_api": [
+        148.287,
+        230.525,
+        303.796
+      ],
+      "cancel": [
+        4.932,
+        7.421,
+        10.191
+      ],
+      "settle": [
+        32.89,
+        48.355,
+        64.834
+      ]
+    },
+    {
+      "keys": 2,
+      "completed": 100,
+      "admission_to_api": [
+        70.266,
+        121.231,
+        223.46
+      ],
+      "cancel": [
+        4.332,
+        6.898,
+        7.918
+      ],
+      "settle": [
+        24.486,
+        34.0,
+        53.368
+      ]
+    },
+    {
+      "keys": 1,
+      "completed": 100,
+      "admission_to_api": [
+        33.13,
+        53.023,
+        82.895
+      ],
+      "cancel": [
+        0.506,
+        3.322,
+        7.39
+      ],
+      "settle": [
+        21.357,
+        35.204,
+        44.349
+      ]
+    },
+    {
+      "keys": 1,
+      "completed": 100,
+      "admission_to_api": [
+        32.11,
+        49.112,
+        67.046
+      ],
+      "cancel": [
+        0.506,
+        5.26,
+        7.572
+      ],
+      "settle": [
+        21.75,
+        37.149,
+        44.218
+      ]
+    },
+    {
+      "keys": 2,
+      "completed": 100,
+      "admission_to_api": [
+        71.213,
+        136.862,
+        153.133
+      ],
+      "cancel": [
+        4.353,
+        11.886,
+        16.957
+      ],
+      "settle": [
+        24.893,
+        36.703,
+        50.403
+      ]
+    },
+    {
+      "keys": 4,
+      "completed": 100,
+      "admission_to_api": [
+        148.814,
+        246.278,
+        293.842
+      ],
+      "cancel": [
+        5.607,
+        10.28,
+        13.516
+      ],
+      "settle": [
+        32.646,
+        54.45,
+        67.692
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "admission_to_api": [
+        431.752,
+        717.047,
+        838.802
+      ],
+      "cancel": [
+        6.945,
+        10.182,
+        10.822
+      ],
+      "settle": [
+        58.405,
+        98.609,
+        127.232
+      ]
+    },
+    {
+      "keys": 8,
+      "completed": 104,
+      "admission_to_api": [
+        425.463,
+        691.501,
+        761.004
+      ],
+      "cancel": [
+        6.234,
+        9.644,
+        12.395
+      ],
+      "settle": [
+        53.625,
+        102.577,
+        125.971
+      ]
+    },
+    {
+      "keys": 4,
+      "completed": 100,
+      "admission_to_api": [
+        144.931,
+        231.157,
+        264.934
+      ],
+      "cancel": [
+        4.77,
+        8.311,
+        10.858
+      ],
+      "settle": [
+        32.322,
+        51.722,
+        72.127
+      ]
+    },
+    {
+      "keys": 2,
+      "completed": 100,
+      "admission_to_api": [
+        68.152,
+        98.56,
+        136.243
+      ],
+      "cancel": [
+        4.628,
+        14.884,
+        18.921
+      ],
+      "settle": [
+        25.786,
+        42.066,
+        54.593
+      ]
+    },
+    {
+      "keys": 1,
+      "completed": 100,
+      "admission_to_api": [
+        33.847,
+        58.178,
+        82.09
+      ],
+      "cancel": [
+        0.509,
+        0.773,
+        6.03
+      ],
+      "settle": [
+        22.065,
+        40.014,
+        50.8
+      ]
+    }
+  ],
+  "intermediate_timeout": "workload3, keys=8, admission wait 8s expired. Corrected synthetic sync generation and added per-job timeout diagnostics. No proven single cause.",
+  "stress": [
+    "569 passed in 428.43s (0:07:08)",
+    "cancel_busy_ms 60 2.122",
+    "cancel_busy_ms 120 1.689",
+    "cancel_busy_ms 260 1.895",
+    "cancel_busy_ms 550 1.662",
+    "cancel_busy_ms 1800 1.683",
+    "decoder_ms 0 15.088",
+    "decoder_ms 120 141.653",
+    "decoder_ms 260 290.121",
+    "decoder_ms 550 573.347",
+    "decoder_ms 5250 5280.111"
+  ],
+  "post": [
+    "198 passed in 113.73s (0:01:53)",
+    "cancel_busy_ms 60 2.260",
+    "cancel_busy_ms 120 2.211",
+    "cancel_busy_ms 260 2.053",
+    "cancel_busy_ms 550 4.164",
+    "cancel_busy_ms 1800 1.736",
+    "decoder_ms 0 15.868",
+    "decoder_ms 120 151.073",
+    "decoder_ms 260 284.410",
+    "decoder_ms 550 573.746",
+    "decoder_ms 5250 5285.170"
+  ],
+  "final_targeted": [
+    "292 passed in 212.28s (0:03:32)",
+    "cancel_busy_ms 60 1.942",
+    "cancel_busy_ms 120 1.947",
+    "cancel_busy_ms 260 1.854",
+    "cancel_busy_ms 550 1.847",
+    "cancel_busy_ms 1800 1.826",
+    "decoder_ms 0 22.952",
+    "decoder_ms 120 174.618",
+    "decoder_ms 260 298.810",
+    "decoder_ms 550 596.676",
+    "decoder_ms 5250 5310.357"
+  ],
+  "final_remaining": [
+    "286 passed in 48.18s"
+  ],
+  "final_windows": [
+    "240 passed in 95.60s (0:01:35)"
+  ],
+  "final_linux_disk": [
+    "tests/test_target_entry.py",
+    "tests/test_target_entry_contention.py",
+    "tests/test_fast_lane_live.py",
+    "tests/test_execution_critical_path.py",
+    "tests/test_execution_round2.py",
+    "tests/test_non_model_latency.py",
+    "tests/test_trade_worker_robustness.py",
+    "tests/test_trade_latency.py",
+    "tests/v2_backend/test_execution_projection.py",
+    "tests/test_trade_execution.py",
+    "tests/test_trade_execution_shared_equity.py",
+    "tests/test_trade_execution_recovery.py",
+    "tests/test_trade_groups_capital.py",
+    "tests/test_opposite_intent_exit.py",
+    "tests/test_exit_strategy.py",
+    "tests/test_trade_upgrade_regressions.py"
+  ],
+  "final_linux_tmpfs": [
+    "tests/test_bus_lean_execution.py",
+    "tests/test_execution_configuration.py",
+    "tests/test_execution_efficiency_20261209.py",
+    "tests/test_hedge_integer_allocation.py",
+    "tests/test_horizontal_collection_execution.py",
+    "tests/test_ibkr_channel_dedup.py",
+    "tests/test_ibkr_lean_capacity.py",
+    "tests/test_ibkr_tws_bottom_layer.py",
+    "tests/test_independent_budget.py",
+    "tests/test_runtime_orchestration_execution.py",
+    "tests/test_short_margin.py",
+    "tests/test_source_latency_execution.py",
+    "tests/test_trade_account_quota.py",
+    "tests/test_trade_account_recovery.py",
+    "tests/test_trade_delivery_failure.py",
+    "tests/test_trade_entry_abandonment.py",
+    "tests/test_trade_execution_adapter.py",
+    "tests/test_trade_quote_recovery.py",
+    "tests/test_trade_sync_protocol.py",
+    "tests/test_w3_trade_only.py",
+    "tests/test_w3_v5_execution.py"
+  ],
+  "parallel_smoke": [
+    {
+      "keys": 8,
+      "completed": 8,
+      "await_echo": false,
+      "admission_to_api": [
+        439.51,
+        684.305,
+        684.305
+      ],
+      "cancel": [
+        7.692,
+        8.285,
+        8.285
+      ],
+      "raw": [
+        7.984,
+        10.69,
+        10.69
+      ],
+      "until_projection": [
+        33.928,
+        68.222,
+        68.222
+      ],
+      "after_projection": [
+        23.897,
+        24.366,
+        24.366
+      ],
+      "settle": [
+        57.826,
+        92.588,
+        92.588
+      ]
+    },
+    {
+      "keys": 1,
+      "completed": 8,
+      "await_echo": false,
+      "admission_to_api": [
+        58.721,
+        77.036,
+        77.036
+      ],
+      "cancel": [
+        0.596,
+        1.326,
+        1.326
+      ],
+      "raw": [
+        11.157,
+        19.115,
+        19.115
+      ],
+      "until_projection": [
+        14.18,
+        22.232,
+        22.232
+      ],
+      "after_projection": [
+        19.174,
+        22.688,
+        22.688
+      ],
+      "settle": [
+        36.868,
+        43.229,
+        43.229
+      ]
+    }
+  ],
+  "discarded_run": "A change in groups.request_exit broke the exit and final-result regression. Timing for that version excluded. The final harness asserts job reason, group outcome, terminal attempt count and released funds.",
+  "suite": [
+    "tests/test_bus_lean_execution.py",
+    "tests/test_execution_configuration.py",
+    "tests/test_execution_critical_path.py",
+    "tests/test_execution_efficiency_20261209.py",
+    "tests/test_execution_round2.py",
+    "tests/test_exit_strategy.py",
+    "tests/test_fast_lane_live.py",
+    "tests/test_hedge_integer_allocation.py",
+    "tests/test_horizontal_collection_execution.py",
+    "tests/test_ibkr_channel_dedup.py",
+    "tests/test_ibkr_lean_capacity.py",
+    "tests/test_ibkr_tws_bottom_layer.py",
+    "tests/test_independent_budget.py",
+    "tests/test_non_model_latency.py",
+    "tests/test_opposite_intent_exit.py",
+    "tests/test_runtime_orchestration_execution.py",
+    "tests/test_short_margin.py",
+    "tests/test_source_latency_execution.py",
+    "tests/test_target_entry_contention.py",
+    "tests/test_target_entry.py",
+    "tests/test_trade_account_quota.py",
+    "tests/test_trade_account_recovery.py",
+    "tests/test_trade_delivery_failure.py",
+    "tests/test_trade_entry_abandonment.py",
+    "tests/test_trade_execution_adapter.py",
+    "tests/test_trade_execution_recovery.py",
+    "tests/test_trade_execution_shared_equity.py",
+    "tests/test_trade_execution.py",
+    "tests/test_trade_groups_capital.py",
+    "tests/test_trade_latency.py",
+    "tests/test_trade_quote_recovery.py",
+    "tests/test_trade_sync_protocol.py",
+    "tests/test_trade_upgrade_regressions.py",
+    "tests/test_trade_worker_robustness.py",
+    "tests/test_w3_trade_only.py",
+    "tests/test_w3_v5_execution.py",
+    "tests/v2_backend/test_execution_projection.py"
+  ]
+}

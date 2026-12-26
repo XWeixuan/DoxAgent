@@ -73,6 +73,10 @@ def attach(repo, adjustment_id, fill, *, actor, evidence):
                 repo.journal.clock().isoformat(),
             ),
         )
+        db.execute(
+            "INSERT INTO te_meta VALUES(?,'1') ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1",
+            ("repair/" + account,),
+        )
         return finance
 
 

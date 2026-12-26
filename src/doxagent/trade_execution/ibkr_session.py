@@ -47,7 +47,16 @@ class IbkrSession:
         self.request_lock = threading.Lock()
         self.requests: dict[int, dict[str, Any]] = {}
         self.rule_requests: dict[int, dict[str, Any]] = {}
-        self.preview_ids: set[int] = set()
+        self.previews = {}
+        self.preview_ids = set()
+        self.invalid_previews = set()
+        self.open_started = 0
+        self.last_issued = -1
+        self.order_fence = None
+        self.listeners = {}
+        self.bidask = {}
+        self.bidask_ids = {}
+        self.bidask_after = {}
         self.serial = 10000
         self.ready = threading.Event()
         self.accounts_ready = threading.Event()
@@ -83,14 +92,18 @@ class IbkrSession:
         self.cash_value = None
         self.cash_error = None
         self.healthy = False
-        self.connection_generation = 0
+        # Persisted order evidence must not alias a previous process' socket.
+        self.connection_generation = time.time_ns() // 1000
         self.retry_after = 0.0
         self.connection_failures = 0
 
     def _emit(self, kind: Any, value: Any) -> Any:
         # Only an explicitly activated, bounded trace observes durable callback work.
-        traces = {r.get("_trace") for key in tuple(self.preview_ids)
-                  if (r := self.requests.get(key)) and r.get("_trace") is not None}
+        traces = {
+            r.get("_trace")
+            for key in tuple(self.previews)
+            if (r := self.previews.get(key)) and r.get("_trace") is not None
+        }
         if traces:
             from contextlib import ExitStack
             with ExitStack() as stack:
@@ -116,11 +129,22 @@ class IbkrSession:
                 self.quotes.clear()
                 self.quote_ids.clear()
             self.orders.clear()
+            self.open_started = 0
+            for p in tuple(self.previews.values()):
+                p["error"] = "PREVIEW_GENERATION_LOST"
+                p["event"].set()
+            self.preview_ids.clear()
+            self.invalid_previews.clear()
+            self.bidask.clear()
+            self.bidask_ids.clear()
+            self.rule_requests.clear()
+            self.contracts.clear()
             self.completed_pending = False
             self.completed_event.clear()
             self.account_values.clear()
             self.portfolio.clear()
             self.last_sync = 0
+            self.connection_generation += 1
             self.app = self._make_app()
             try:
                 self.app.connect(self.profile.host, self.profile.port, self.profile.client_id)
@@ -138,7 +162,6 @@ class IbkrSession:
                 raise ConnectionError("IBKR_HANDSHAKE_TIMEOUT")
             account_fuse(self.profile, self.accounts)
             self.healthy = True
-            self.connection_generation += 1
             self.connection_failures = 0
             self.retry_after = 0.0
             self._emit(
@@ -299,7 +322,81 @@ class IbkrSession:
             self.app.reqMarketDataType(1)
             self.app.reqMktData(request, self._contract_object(contract), "", False, False, [])
 
+    def listen(self, contract, owner, callback, quota=0):
+        key = (contract["con_id"], contract["exchange"])
+        with self.quote_lock:
+            self.listeners.setdefault(key, {})[owner] = callback
+            if (
+                not quota
+                or key in self.bidask
+                or len(self.bidask) >= quota
+                or time.monotonic() < self.bidask_after.get(key, 0)
+                or not self.healthy
+            ):
+                return
+            with self.request_lock:
+                self.serial += 1
+                req = self.serial
+            self.bidask_after[key] = time.monotonic() + 15
+            self.bidask[key] = dict(request_id=req, generation=(self.connection_generation, req))
+            self.bidask_ids[req] = key
+            try:
+                self.app.reqTickByTickData(req, self._contract_object(contract), "BidAsk", 0, False)
+            except Exception:
+                self.bidask.pop(key, None)
+                self.bidask_ids.pop(req, None)
+
+    def note_tick(self, key, value):
+        if handlers := self.listeners.get(key):
+            value["seq"] = value.get("seq", 0) + 1
+            for callback in handlers.values():
+                callback(value)
+
+    def target_snapshot(self, contract):
+        with self.quote_lock:
+            book = self.quote_snapshot(contract)
+            if (
+                not book
+                or book.get("error")
+                or book.get("halted") in (1, 2)
+                or book.get("market_data_type") != 1
+            ):
+                return book
+            tick = self.bidask.get((contract["con_id"], contract["exchange"]))
+            if (
+                tick
+                and tick.get("bid_received_at", 0)
+                > max(book.get(k + "_received_at", 0) for k in ("bid", "ask"))
+                and not book.get("bid_pending")
+                and not book.get("ask_pending")
+                and self.complete_tick(tick)
+            ):
+                return dict(tick, market_data_type=1, source="BidAsk", _continuous=True)
+            return book
+
+    @staticmethod
+    def complete_tick(value):
+        from .strategy import decimal
+
+        try:
+            return (
+                0 < decimal(value["bid"]) <= decimal(value["ask"])
+                and decimal(value["bid_size"]) > 0
+                and decimal(value["ask_size"]) > 0
+            )
+        except (ArithmeticError, ValueError, TypeError, KeyError):
+            return False
+
+    def _drop_bidask(self, key):
+        tick = self.bidask.pop(key, None)
+        if tick:
+            req = tick["request_id"]
+            self.bidask_ids.pop(req, None)
+            if self.healthy and self.app:
+                self.app.cancelTickByTickData(req)
+
     def _cancel_quote(self, key):
+        self._drop_bidask(key)
         value = self.quotes.pop(key, {})
         request = value.get("request_id")
         if request is not None:
@@ -310,6 +407,11 @@ class IbkrSession:
     def release_quote(self, contract, owner):
         key = (contract["con_id"], contract["exchange"])
         with self.quote_lock:
+            if key in self.listeners:
+                self.listeners[key].pop(owner, None)
+                if not self.listeners[key]:
+                    del self.listeners[key]
+                    self._drop_bidask(key)
             owners = self.quote_owners.get(key, set())
             owners.discard(owner)
             if not owners:
@@ -451,6 +553,7 @@ class IbkrSession:
 
         self.account_stream_valid = False
         self.open_event.clear()
+        self.open_started = time.time()
         self.position_event.clear()
         self.app.reqOpenOrders()
         wait_end(self.open_event, "open_orders", "BROKER_ORDER_SYNC_INCOMPLETE")
@@ -624,9 +727,34 @@ class IbkrSession:
             self.app.cancelAccountSummary(request)
             self.requests.pop(request, None)
 
+    def check_orders(self, kind):
+        with self.sync_lock:
+            self._fuse()
+            if kind == "OPEN":
+                self.open_event.clear()
+                self.open_started = time.time()
+                self.app.reqOpenOrders()
+                if not self.open_event.wait(self.profile.strategy.request_timeout_seconds):
+                    self.close()
+                    raise TimeoutError("BROKER_ORDER_SYNC_INCOMPLETE")
+            else:
+                from ibapi.execution import ExecutionFilter
+
+                filt = ExecutionFilter()
+                filt.acctCode = self.profile.expected_account_id
+                request = self._request()
+                try:
+                    self.app.reqExecutions(request, filt)
+                    self._wait(request)
+                finally:
+                    self.requests.pop(request, None)
+
     def submit(self, attempt: dict[str, Any]) -> Any:
         self._fuse()
-        if attempt["account"] != self.profile.expected_account_id:
+        if (
+            attempt["account"] != self.profile.expected_account_id
+            or attempt["client_id"] != self.profile.client_id
+        ):
             raise ValueError("ACCOUNT_MISMATCH")
         from decimal import Decimal
 
@@ -643,6 +771,9 @@ class IbkrSession:
             order.lmtPrice = float(attempt["limit_price"])
         from doxagent.w3_timing import mark, span
         with span("execution.submit.place_order", order_id=attempt["order_id"]):
+            if attempt.get("fence") and not attempt["fence"]():
+                return False
+            self.last_issued = max(self.last_issued, attempt["order_id"])
             mark("execution.submit.place_order.enter", order_id=attempt["order_id"])
             self.app.placeOrder(attempt["order_id"], self._contract_object(attempt["contract"]), order)
         self.next_id = max(self.next_id, attempt["order_id"] + 1)
@@ -658,7 +789,10 @@ class IbkrSession:
 
         self.app.cancelOrder(attempt["order_id"], OrderCancel())
 
-    def what_if(
+    def what_if(self, contract, order_id, **kw):
+        return self.await_preview(self.start_preview(contract, order_id, **kw))
+
+    def start_preview(
         self,
         contract: dict[str, Any],
         order_id: int,
@@ -668,6 +802,7 @@ class IbkrSession:
         quantity: int = 1,
         order_type: str = "LMT",
         session: str = "RTH",
+        full=False,
     ) -> dict[str, Any]:
         # Broker validation only: whatIf=True cannot place a transmitted trading order.
         self._fuse()
@@ -688,16 +823,42 @@ class IbkrSession:
         from doxagent.w3_timing import current_trace, mark, span
         if (trace := current_trace()) is not None:
             request["_trace"] = trace
-        self.requests[order_id] = request
+        request.update(
+            generation=self.connection_generation,
+            app=self.app,
+            order_id=order_id,
+            full=full,
+            deadline=time.monotonic() + self.profile.strategy.request_timeout_seconds,
+        )
         self.preview_ids.add(order_id)
+        self.previews[order_id] = request
+        self.last_issued = max(self.last_issued, order_id)
         try:
             with span("execution.what_if.place_order", order_id=order_id):
                 mark("execution.what_if.place_order.enter", order_id=order_id)
                 self.app.placeOrder(order_id, self._contract_object(contract), order)
-            return {"status": "VALIDATED", "rows": self._wait(order_id)}
+            return request
+        except BaseException:
+            self.previews.pop(order_id, None)
+            raise
+
+    def await_preview(self, request):
+        try:
+            if not request["event"].wait(max(0, request["deadline"] - time.monotonic())):
+                raise TimeoutError("IBKR_PREVIEW_TIMEOUT")
+            if (
+                request["app"] is not self.app
+                or self.connection_generation != request["generation"]
+            ):
+                raise ConnectionError("PREVIEW_GENERATION_LOST")
+            if request["error"]:
+                raise RuntimeError(request["error"])
+            rows = list(request["rows"])
+            if not request["full"]:
+                rows = rows[-1:]
+            return {"status": "VALIDATED", "rows": rows}
         finally:
-            self.requests.pop(order_id, None)
-            self.preview_ids.discard(order_id)
+            self.previews.pop(request["order_id"], None)
 
     @staticmethod
     def _contract_object(value: Any) -> Any:
@@ -721,10 +882,14 @@ class IbkrSession:
                 EClient.__init__(self, self)
 
             def nextValidId(self, orderId: Any) -> Any:
+                if session.app is not self:
+                    return
                 session.next_id = max(session.next_id, orderId)
                 session.ready.set()
 
             def managedAccounts(self, accountsList: Any) -> Any:
+                if session.app is not self:
+                    return
                 session.accounts = [a for a in accountsList.split(",") if a]
                 session.accounts_ready.set()
 
@@ -779,6 +944,20 @@ class IbkrSession:
                         session.informational_counts.get(errorCode, 0) + 1
                     )
                     return
+                if reqId in session.bidask_ids:
+                    with session.quote_lock:
+                        key = session.bidask_ids.pop(reqId, None)
+                        session.bidask.pop(key, None)
+                    return
+                preview = session.previews.get(reqId)
+                if preview and errorCode not in {354, 10167}:
+                    preview["error"] = f"IBKR_{errorCode}: {errorString}"
+                    preview["event"].set()
+                    return
+                if reqId in session.preview_ids and errorCode in {201, 203, 321, 387, 10052}:
+                    session.invalid_previews.add(reqId)
+                    session._emit("preview_error", value)
+                    return
                 request = session.requests.get(reqId)
                 if request:
                     request["error"] = f"IBKR_{errorCode}: {errorString}"
@@ -789,7 +968,7 @@ class IbkrSession:
                     if key:
                         session.quotes[key]["error"] = f"IBKR_{errorCode}: {errorString}"
                 order_rejection = errorCode in {201, 203, 321, 387, 10052}
-                if (request or key) and (not order_rejection or reqId in session.preview_ids):
+                if (request or key) and not order_rejection:
                     return
                 session._emit(
                     "error", {**value, "order_id": reqId, "client_id": session.profile.client_id}
@@ -801,6 +980,7 @@ class IbkrSession:
                             "order_id": reqId,
                             "client_id": session.profile.client_id,
                             "status": "Rejected",
+                            "synthetic": True,
                             "error": value,
                         },
                     )
@@ -827,11 +1007,11 @@ class IbkrSession:
                     )
 
             def contractDetailsEnd(self, reqId: Any) -> Any:
-                if reqId in session.requests:
+                if session.app is self and reqId in session.requests:
                     session.requests[reqId]["event"].set()
 
             def marketRule(self, marketRuleId: Any, priceIncrements: Any) -> Any:
-                if marketRuleId in session.rule_requests:
+                if session.app is self and marketRuleId in session.rule_requests:
                     request = session.rule_requests[marketRuleId]
                     request["rows"] = [
                         {"low_edge": str(p.lowEdge), "increment": str(p.increment)}
@@ -844,6 +1024,7 @@ class IbkrSession:
                     key = session.quote_ids.get(reqId)
                     if key:
                         session.quotes[key]["market_data_type"] = marketDataType
+                        session.note_tick(key, session.quotes[key])
 
             def tickGeneric(self, reqId, tickType, value):
                 if tickType == 49 and value in {-1, 0, 1, 2}:
@@ -851,6 +1032,7 @@ class IbkrSession:
                         key = session.quote_ids.get(reqId)
                         if key:
                             session.quotes[key]['halted'] = value
+                            session.note_tick(key, session.quotes[key])
 
             def tickPrice(self, reqId: Any, tickType: Any, price: Any, attrib: Any) -> Any:
                 with session.quote_lock:
@@ -861,6 +1043,7 @@ class IbkrSession:
                         value[field] = price
                         value[field + "_at"] = time.time()
                         value[field + "_pending"] = True
+                        session.note_tick(key, value)
 
             def tickSize(self, reqId, tickType, size):
                 with session.quote_lock:
@@ -873,6 +1056,35 @@ class IbkrSession:
                             value[field + "_pending"] = False
                             value[field + "_received_mono"] = time.monotonic()
                             value[field + "_received_at"] = time.time()
+                            session.note_tick(key, value)
+
+            def tickByTickBidAsk(
+                self, reqId, stamp, bidPrice, askPrice, bidSize, askSize, tickAttribBidAsk
+            ):
+                with session.quote_lock:
+                    key = session.bidask_ids.get(reqId)
+                    if session.app is not self or not key or key not in session.quotes:
+                        return
+                    tick = session.bidask[key]
+                    now = time.time()
+                    tick.update(
+                        bid=bidPrice,
+                        ask=askPrice,
+                        bid_size=str(bidSize),
+                        ask_size=str(askSize),
+                        bid_received_at=now,
+                        ask_received_at=now,
+                        market_data_type=1,
+                        source="BidAsk",
+                    )
+                    current = session.quotes[key]
+                    if (
+                        session.complete_tick(tick)
+                        and current.get("market_data_type") == 1
+                        and not current.get("error")
+                        and current.get("halted") not in (1, 2)
+                    ):
+                        session.note_tick(key, tick)
 
             def historicalData(self, reqId, bar):
                 request = session.requests.get(reqId)
@@ -886,11 +1098,20 @@ class IbkrSession:
                 if request:
                     request["event"].set()
 
-            def openOrder(self, orderId: Any, contract: Any, order: Any, orderState: Any) -> Any:
+            def openOrder(
+                self, orderId: Any, contract: Any, order: Any, orderState: Any, source="open"
+            ) -> Any:
                 if session.app is not self:
                     return
-                if order.whatIf and orderId in session.requests:
-                    request = session.requests[orderId]
+                if order.whatIf or orderId in session.preview_ids:
+                    request = session.previews.get(orderId)
+                    if not request or request["app"] is not self:
+                        if orderId in session.preview_ids and (
+                            getattr(orderState, "rejectReason", "")
+                            or orderState.status in {"Rejected", "Inactive"}
+                        ):
+                            session.invalid_previews.add(orderId)
+                        return
                     trace = request.get("_trace")
                     if trace is not None:
                         with trace.span("execution.what_if.callback.enter", order_id=orderId):
@@ -898,12 +1119,36 @@ class IbkrSession:
                     request["rows"].append(
                         {
                             "status": orderState.status,
+                            **{
+                                field + "_" + suffix.lower(): getattr(
+                                    orderState, attr + suffix, None
+                                )
+                                for field, attr in (
+                                    ("initial_margin", "initMargin"),
+                                    ("maintenance_margin", "maintMargin"),
+                                    ("equity_with_loan", "equityWithLoan"),
+                                )
+                                for suffix in ("Before", "After", "Change")
+                            },
                             "initial_margin_change": orderState.initMarginChange,
                             "maintenance_margin_change": orderState.maintMarginChange,
                             "warning": orderState.warningText,
                             "reject_reason": getattr(orderState, "rejectReason", ""),
                         }
                     )
+                    from .risk_budget import merge_preview, margin_number
+
+                    try:
+                        latest = request["rows"][-1]
+                        ready = (
+                            merge_preview(request["rows"])
+                            if request["full"]
+                            else margin_number(latest["initial_margin_change"]) is not None
+                        )
+                        if not ready and not latest["reject_reason"]:
+                            return
+                    except ValueError as exc:
+                        request["error"] = str(exc)
                     request["event"].set()
                     if trace is not None:
                         with trace.span("execution.what_if.callback.set", order_id=orderId):
@@ -913,6 +1158,14 @@ class IbkrSession:
                     return
                 value = {
                     "order_id": orderId,
+                    "source": source,
+                    "connection_generation": session.connection_generation,
+                    "snapshot_started": session.open_started,
+                    "received_at": time.time(),
+                    "side": order.action,
+                    "total": str(order.totalQuantity),
+                    "order_type": order.orderType,
+                    "price": str(order.lmtPrice),
                     "con_id": contract.conId,
                     "order_ref": order.orderRef,
                     "client_id": order.clientId,
@@ -921,11 +1174,24 @@ class IbkrSession:
                     "exchange": contract.exchange,
                     "tif": order.tif,
                     "outside_rth": order.outsideRth,
-                    "include_early": getattr(order, 'includeEarly', False),
+                    "include_early": getattr(order, "includeEarly", False),
                 }
-                session.orders[orderId] = value
+                if source == "completed":
+                    from .risk_budget import margin_number
+
+                    filled = margin_number(getattr(order, "filledQuantity", None))
+                    if filled is not None:
+                        value["filled"] = str(filled)
+                last = session.orders.get(orderId, {})
+                if (
+                    source == "open"
+                    and not value["snapshot_started"]
+                    and all(last.get(k) == v for k, v in value.items() if k != "received_at")
+                ):
+                    return
                 session.next_id = max(session.next_id, orderId + 1)
                 session._emit("order", value)
+                session.orders[orderId] = value
 
             def orderStatus(
                 self,
@@ -941,27 +1207,37 @@ class IbkrSession:
                 whyHeld: Any,
                 mktCapPrice: Any,
             ) -> Any:
-                if session.app is not self:
+                if session.app is not self or orderId in session.preview_ids:
                     return
                 value = {
                     "order_id": orderId,
                     "client_id": clientId,
                     "status": status,
+                    "source": "status",
+                    "connection_generation": session.connection_generation,
+                    "why_held": whyHeld,
+                    "price_cap": mktCapPrice if mktCapPrice and 0 < mktCapPrice < 1e300 else 0,
                     "filled": str(filled),
                     "remaining": str(remaining),
                     "perm_id": permId,
                 }
-                session.orders[orderId] = {**session.orders.get(orderId, {}), **value}
+                last = session.orders.get(orderId, {})
+                if all(last.get(k) == v for k, v in value.items()):
+                    return
                 session._emit("order", value)
+                session.orders[orderId] = {**last, **value}
 
             def openOrderEnd(self) -> Any:
-                session.open_event.set()
+                if session.app is self:
+                    session.open_started = 0
+                    session.open_event.set()
 
             def completedOrder(self, contract: Any, order: Any, orderState: Any) -> Any:
-                self.openOrder(order.orderId, contract, order, orderState)
+                self.openOrder(order.orderId, contract, order, orderState, "completed")
 
             def completedOrdersEnd(self) -> Any:
-                session.completed_event.set()
+                if session.app is self:
+                    session.completed_event.set()
 
             def execDetails(self, reqId: Any, contract: Any, execution: Any) -> Any:
                 if session.app is not self:
@@ -983,6 +1259,7 @@ class IbkrSession:
                         "price": str(execution.price),
                         "side": "BUY" if execution.side == "BOT" else "SELL",
                         "time": execution_time(execution.time),
+                        "precision_s": 1,
                     },
                 )
 
@@ -1004,11 +1281,12 @@ class IbkrSession:
                 )
 
             def position(self, account: Any, contract: Any, pos: Any, avgCost: Any) -> Any:
-                if account == session.profile.expected_account_id:
+                if session.app is self and account == session.profile.expected_account_id:
                     session.positions[contract.conId] = str(pos)
 
             def positionEnd(self) -> Any:
-                session.position_event.set()
+                if session.app is self:
+                    session.position_event.set()
 
             def accountSummary(self, reqId, account, tag, value, currency):
                 request = session.requests.get(reqId)
@@ -1025,7 +1303,7 @@ class IbkrSession:
             def updateAccountValue(
                 self, key: Any, value: Any, currency: Any, accountName: Any
             ) -> Any:
-                if accountName != session.profile.expected_account_id:
+                if session.app is not self or accountName != session.profile.expected_account_id:
                     return
                 values = session.account_loading if session.account_loading is not None else session.account_values
                 if str(key).lower() == "accountready":
@@ -1037,8 +1315,15 @@ class IbkrSession:
                     "AvailableFunds",
                     "LookAheadAvailableFunds",
                     "SettledCash",
+                    "EquityWithLoanValue",
+                    "InitMarginReq",
+                    "MaintMarginReq",
+                    "ExcessLiquidity",
+                    "LookAheadExcessLiquidity",
+                    "LookAheadInitMarginReq",
+                    "LookAheadMaintMarginReq",
                 }:
-                    values[key] = {"value": value, "currency": currency}
+                    values[key] = {"value": value, "currency": currency, "asof": time.time()}
 
             def updatePortfolio(
                 self,
@@ -1051,7 +1336,7 @@ class IbkrSession:
                 realizedPNL: Any,
                 accountName: Any,
             ) -> Any:
-                if accountName != session.profile.expected_account_id:
+                if session.app is not self or accountName != session.profile.expected_account_id:
                     return
                 session.portfolio[contract.conId] = {
                     "con_id": contract.conId,
@@ -1064,6 +1349,8 @@ class IbkrSession:
                 }
 
             def updateAccountTime(self, timeStamp):
+                if session.app is not self:
+                    return
                 if timeStamp != session.account_time and session.account_stream_valid:
                     session.account_checked = time.monotonic()
                 if timeStamp != session.account_time:
@@ -1071,6 +1358,8 @@ class IbkrSession:
                 session.account_time = timeStamp
 
             def accountDownloadEnd(self, accountName: Any) -> Any:
+                if session.app is not self:
+                    return
                 if accountName == session.profile.expected_account_id:
                     if session.account_loading is not None:
                         session.account_values = session.account_loading

@@ -56,6 +56,7 @@ class CapitalLedger:
             value = get(db, "execution_account_limits", account, {})
             value.update(
                 margin_main_limit_usd=str(amount),
+                main_limit_usd=str(amount),
                 reason=reason,
                 actor=actor,
                 changed_at=self.repo.journal.clock().isoformat(),
@@ -191,7 +192,7 @@ class CapitalLedger:
         quantity = sum((q for q, _ in values), ZERO)
         return sum((q * p for q, p in values), ZERO) / quantity if quantity else ZERO
 
-    def book(self, account, *, before=None, db=None, fills=None):
+    def book(self, account, *, before=None, db=None, fills=None, leg_id=None, components=None):
         if db is None:
             with self.repo.transaction(write=False) as conn:
                 return self.book(account, before=before, db=conn, fills=fills)
@@ -213,31 +214,47 @@ class CapitalLedger:
         )
         queues = {}
         realized, cash, cash_debits = ZERO, principal + offset, ZERO
+        if leg_id:
+            fills = self.repo.leg_fills(db, (leg_id + ":entry", leg_id + ":exit"))
         fills = list(self.repo._effective_fills(db, account) if fills is None else fills)
         from .manual_finance import closes
 
-        fills += list(closes(db, account))
+        fills += [f for f in closes(db, account) if not leg_id or f["lot_id"] == leg_id]
         attempts = {
             r["id"]: {"job_id": r["job_id"]}
-            for r in db.execute("SELECT id,job_id FROM te_attempts WHERE account=?", (account,))
+            for r in db.execute(
+                "SELECT id,job_id FROM te_attempts WHERE "
+                + ("job_id IN (?,?)" if leg_id else "account=?"),
+                (leg_id + ":entry", leg_id + ":exit") if leg_id else (account,),
+            )
         }
         jobs = {
             r["id"]: json.loads(r["payload"])
             for r in db.execute(
                 "SELECT id,json_object('leg',leg,'execution_id',execution_id,'leg_id',"
                 "CASE WHEN json_type(payload,'$.leg_id') IS NULL THEN execution_id "
-                "ELSE json_extract(payload,'$.leg_id') END) AS payload FROM te_jobs WHERE account=?",
-                (account,),
+                "ELSE json_extract(payload,'$.leg_id') END) AS payload FROM te_jobs WHERE "
+                + ("id IN (?,?)" if leg_id else "account=?"),
+                (leg_id + ":entry", leg_id + ":exit") if leg_id else (account,),
             )
         }
-        fees = {
-            r[0]: json.loads(r[1])
-            for r in db.execute(
-                "SELECT key,payload FROM runtime_values WHERE namespace='execution_fees' AND "
-                "key LIKE ?",
-                (account + ":%",),
-            )
-        }
+        fees = (
+            {
+                account + ":" + f["exec_id"]: get(
+                    db, "execution_fees", account + ":" + f["exec_id"]
+                )
+                for f in fills
+            }
+            if leg_id
+            else {
+                r[0]: json.loads(r[1])
+                for r in db.execute(
+                    "SELECT key,payload FROM runtime_values WHERE namespace='execution_fees' AND "
+                    "key LIKE ?",
+                    (account + ":%",),
+                )
+            }
+        )
         attempt_totals = {}
         for fill in fills:
             if fill.get("manual_financial"):
@@ -261,6 +278,7 @@ class CapitalLedger:
             )
             leg = job["leg_id"] if "leg_id" in job else job["execution_id"]
             queue = queues.setdefault(leg, deque())
+            previous = (realized, cash, cash_debits)
             sign = 1 if fill["side"] == "BUY" else -1
             live = fill["time"] >= inception
             fee = fees.get(account + ":" + fill["exec_id"])
@@ -292,6 +310,11 @@ class CapitalLedger:
                     if not part[0]:
                         queue.popleft()
                 pending = pending or bool(remaining)
+            if components is not None:
+                part = components.setdefault(leg, [ZERO, ZERO, ZERO, ZERO])
+                for idx, n in enumerate((realized, cash, cash_debits)):
+                    part[idx] += n - previous[idx]
+                part[3] += cost
         for event in events:
             if event["kind"] == "ALLOCATION" or event["effective_at"] < inception:
                 continue

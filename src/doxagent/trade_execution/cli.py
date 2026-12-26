@@ -82,6 +82,16 @@ def parser() -> Any:
     cmd.add_argument("--profile", required=True)
     cmd.add_argument("--amount", required=True)
     cmd.add_argument("--reason", required=True)
+    cmd = sub.add_parser("set-execution-version")
+    cmd.add_argument("--profile", required=True)
+    cmd.add_argument("--version", type=int, choices=[1, 2], required=True)
+    cmd.add_argument("--reason", required=True)
+    cmd.add_argument("--modify-route", action="append", default=[])
+    cmd.add_argument("--fast-settle-route", action="append", default=[])
+    cmd.add_argument("--bid-ask-streams", type=int, default=0)
+    cmd.add_argument(
+        "--observation-gap", action="append", default=[], metavar="ROUTE/SESSION=SECONDS"
+    )
     cmd = sub.add_parser("run-worker")
     cmd.add_argument("--once", action="store_true")
     sub.add_parser("status")
@@ -290,6 +300,16 @@ def main() -> Any:
         output = CapitalLedger(repo).set_short_margin_limit(
             repo.profile(args.profile).expected_account_id, args.threshold_usd,
             args.cap_usd, args.reason,
+        )
+    elif args.command == "set-execution-version":
+        output = repo.select_version(
+            args.profile,
+            args.version,
+            args.reason,
+            modify=args.modify_route,
+            fast_settle=args.fast_settle_route,
+            bid_ask_streams=args.bid_ask_streams,
+            observation_gap=dict(item.split("=", 1) for item in args.observation_gap),
         )
     elif args.command == "set-main-limit":
         from .capital import CapitalLedger

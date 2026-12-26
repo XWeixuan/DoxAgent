@@ -32,6 +32,7 @@ def main():
     )
     session = IbkrSession(profile, event_sink=lambda kind, data: events.append((kind, data)))
     app = session._make_app()
+    session.app = app  # Exercise only current-generation callbacks.
     app.serverVersion_ = 228
     app.isConnected = lambda: True
     app.sendMsgProtoBuf = lambda msg_id, payload: wire.append((msg_id, payload))
@@ -84,6 +85,37 @@ def main():
     fill.time = "20261207 10:00:00 US/Eastern"
     app.execDetails(-1, contract, fill)
     assert events[-1][0] == "fill" and events[-1][1]["quantity"] == "1"
+    # Exercise the production submit adapter (including the last pre-SDK
+    # fence), with both serializers already replaced by local byte collectors.
+    session.healthy = True
+    session.accounts = ["DU_OFFLINE"]
+    session.write_guard = lambda: None
+    attempt = dict(
+        account="DU_OFFLINE",
+        client_id=9109,
+        order_ref="DA-OFFLINE-43",
+        order_id=43,
+        side="SELL",
+        order_type="LMT",
+        session="EXTENDED",
+        quantity=413,
+        contract=dict(con_id=191, symbol="MU", currency="USD", exchange="SMART"),
+    )
+    before = len(wire)
+    assert session.submit(dict(attempt, limit_price="1.52", fence=lambda: False)) is False
+    assert len(wire) == before
+    for price in ("1.52", "1.37", "1.53"):
+        session.submit(dict(attempt, limit_price=price, fence=lambda: True))
+        decoded = PlaceOrderRequest.FromString(wire[-1][1])
+        assert decoded.orderId == 43 and decoded.order.orderRef == attempt["order_ref"]
+        assert decoded.order.transmit and not decoded.order.whatIf
+        # 1053 copies an empty AttachedOrders message even for single legs.
+        assert not decoded.attachedOrders.ListFields()
+        assert decoded.order.outsideRth and decoded.order.action == "SELL"
+        assert Decimal(decoded.order.totalQuantity) == 413
+        assert decoded.order.lmtPrice == float(price)
+    session.cancel(attempt)
+    assert len(wire) == before + 4
     app.cancelOrder(42, OrderCancel())
     app.error(42, 0, 200, "offline callback shape")
     assert session.errors[-1]["code"] == 200
@@ -112,6 +144,7 @@ def main():
                     "EARLY",
                     "SMART+includeEarly",
                     "WhatIf",
+                    "fence and same-ID repricing with unchanged total",
                     "cancel",
                     "open/completed orders",
                     "Decimal partial fill",

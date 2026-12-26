@@ -976,6 +976,7 @@ export interface CaseDetail {
   results: ResultKind[];
 }
 export interface ExitStrategySummary {
+  sample_from?: Instant | null; protection_state?: string | null; unavailable_since?: Instant | null;
   position_id: Id; phase: "TRACKING" | "ARMED" | "EXIT_REQUESTED" | "CLOSED";
   data_health: string | null; policy_revision: Id; first_fill_at: Instant;
   notional: number; pnl: number | null; mfe: number | null; atr: number | null;
@@ -991,6 +992,7 @@ export interface ExecutionGroupSummary {
  hedge_asset: string | null; hedge_quantity: DecimalString; hedge_result: string | null; hedge_reason: string | null;
 }
 export interface ExecutionSummary {
+  execution_version?: number; main_finished_at?: Instant | null; finish_reason?: string | null;
   intent_action?: {
     kind: "EXIT_EXISTING_GROUP" | "ENTRY_BLOCKED";
     reason: string;

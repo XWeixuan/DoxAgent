@@ -32,7 +32,16 @@ createRoot(document.getElementById("root")!).render(
     style={{ padding: 24, maxWidth: 1100, margin: "auto" }}
   >
     {[
-      base,
+      { ...base, sample_from: base.updated_at },
+      {
+        ...base,
+        protection_state: "BUILDING",
+        unavailable_since: base.first_fill_at,
+        valid_observations: 0,
+        invalid_observations: 0,
+        pnl: null,
+        mfe: null,
+      },
       {
         ...base,
         phase: "EXIT_REQUESTED" as const,
@@ -53,7 +62,7 @@ createRoot(document.getElementById("root")!).render(
       },
     ].map((value, i) => (
       <article className="execution-card" key={i}>
-        <h3>{["跟踪", "退出待成交", "完成"][i]}</h3>
+        <h3>{["跟踪", "建仓", "退出待成交", "完成"][i]}</h3>
         <ExitStrategyStatus value={value} />
       </article>
     ))}

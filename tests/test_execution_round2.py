@@ -375,7 +375,7 @@ def test_callback_trace_is_request_scoped_across_threads():
     with trace.activate():
         result = asyncio.run(read_io(session.what_if, CONTRACT, 901))
     for thread in threads: thread.join()
-    assert result["status"] == "VALIDATED" and not session.requests and not session.preview_ids
+    assert result["status"] == "VALIDATED" and not session.requests and not session.previews and len(session.preview_ids)==1
     totals = trace.snapshot()["totals"]
     assert totals["execution.callback.persist"]["elapsed_ms"] >= 4
     assert "execution.what_if.callback.enter" in totals
