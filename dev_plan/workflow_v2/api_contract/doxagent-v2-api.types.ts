@@ -587,7 +587,7 @@ export type Confidence = "normal" | "low";
 export type CaseStatus = "CREATED" | "RUNNING" | "ADJUDICATED" | "COMPLETED" | "PENDING_W3" | "PENDING_RETRY" | "UNAVAILABLE" | "FAILED";
 export type TechnicalStatus = "OK" | "PENDING_RETRY" | "UNAVAILABLE" | "FAILED";
 export type ResultKind = FirstRoundTag | "ARCHIVE" | "EVENT_DISCOVERY" | "BADCASE" | "TRADE_INTENT" | "TRADE_EXECUTION" | "TRADE_NOT_EXECUTED" | "FAILURE";
-export type ExecutionState = "PENDING" | "UNKNOWN" | "EXECUTED" | "NOT_EXECUTED";
+export type ExecutionState = "PENDING" | "UNKNOWN" | "EXECUTED" | "NOT_EXECUTED" | "EXIT_SIGNAL";
 export type CaseTradeState = "NOT_APPLICABLE" | ExecutionState;
 export interface MessageKey { standard_message_id: Id; revision: Count }
 export interface SourceLabel { source_id: Id; binding_id: Id; name: string; kind: "api" | "crawler" }
@@ -991,6 +991,13 @@ export interface ExecutionGroupSummary {
  hedge_asset: string | null; hedge_quantity: DecimalString; hedge_result: string | null; hedge_reason: string | null;
 }
 export interface ExecutionSummary {
+  intent_action?: {
+    kind: "EXIT_EXISTING_GROUP" | "ENTRY_BLOCKED";
+    reason: string;
+    target_execution_id: Id | null;
+    target_case_id: Id | null;
+    locked_until: Instant | null;
+  };
   exit_summary?: Array<{
     job_id: string;
     role: string;
@@ -1006,7 +1013,7 @@ export interface ExecutionSummary {
   direction: "LONG" | "SHORT";
   intent_status: string; intake_status: "NOT_RECEIVED" | "EXECUTION_ACCEPTED" | "REJECTED" | "UNKNOWN";
   execution_state: ExecutionState; execution_reason_codes: string[];
-  entry_result: "FILLED" | "PARTIAL_FILLED" | "FAILED" | "DIRECTION_DISABLED" | null;
+  entry_result: "FILLED" | "PARTIAL_FILLED" | "FAILED" | "DIRECTION_DISABLED" | "SIGNAL_ONLY" | null;
   entry_reason: string | null;
   has_actual_fill: boolean;
   exit_strategy?: ExitStrategySummary | null;

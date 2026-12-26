@@ -10,7 +10,6 @@ from doxagent.persistent_runtime_v2.delivery_worker import _loop
 from doxagent.persistent_runtime_v2.journal import LeaseLost, encode
 from doxagent.persistent_runtime_v2.message_pin import active_states
 from doxagent.persistent_runtime_v2.trade_output import TradeOutputService
-from doxagent.persistent_runtime_v2.w3_threads import W3ThreadRegistry, create_owner_index
 from doxagent.trade_execution.intake import ExecutionIntake
 from tests.test_execution_round2 import ready
 from tests.test_exit_strategy import opened
@@ -144,6 +143,8 @@ def test_first_input_publication_fences_original_reference(setup):
 
 
 def test_owner_index_preserves_multi_thread_release_and_exact_ticker(setup):
+    from doxagent.persistent_runtime_v2.w3_threads import W3ThreadRegistry, create_owner_index
+
     _, repo, _, _, _ = setup
     journal = repo.journal
     registry = W3ThreadRegistry(journal)

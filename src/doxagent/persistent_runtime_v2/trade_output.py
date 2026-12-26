@@ -401,6 +401,8 @@ class TradeOutputService:
                 "ticker": case.ticker,
                 "case_id": case.case_id,
                 "selection_id": selection_id,
+                "runtime_mode": case.runtime_mode,
+                "w3_contract_version": case.w3_contract_version,
                 "release_semantic_day": day.isoformat(),
                 "expires_at": intent_expires_at,
                 **({"market_trade_date": market_day.isoformat(), "time_semantics_version": 3} if market_day else {}),

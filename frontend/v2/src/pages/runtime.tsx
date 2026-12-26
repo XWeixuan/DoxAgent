@@ -1045,7 +1045,9 @@ function CaseTrade({ row: c }: { row: CaseSummary }) {
       ? "投递失败，执行待核对"
       : {
           EXECUTED: "交易执行",
-          NOT_EXECUTED: "交易未执行",
+          EXIT_SIGNAL: "反向退出信号",
+          NOT_EXECUTED: c.trade.reason_codes.includes("OPPOSITE_EXIT_CYCLE_LOCKED")
+            ? "本周期已锁定" : "交易未执行",
           PENDING: "等待执行",
           UNKNOWN: "执行结果未知",
           NOT_APPLICABLE: "—",

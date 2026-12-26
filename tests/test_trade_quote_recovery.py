@@ -267,7 +267,9 @@ def test_empty_book_refresh_is_bounded_per_contract_and_permission_cooldown_is_l
     reader = reader_for(session)
     strategy = session.profile.strategy
     reader.watch_quote(CONTRACT, "entry", side="BUY", strategy=strategy)
-    session.quotes[(101, "SMART")]["subscribed_mono"] -= strategy.request_timeout_seconds + 0.01
+    # Clearly exceed the timeout; an exact float subtraction can remain just
+    # below the threshold on Windows' monotonic clock without another tick.
+    session.quotes[(101, "SMART")]["subscribed_mono"] -= strategy.request_timeout_seconds + 1
     reader.watch_quote(CONTRACT, "entry", side="BUY", strategy=strategy)
     assert len(subscriptions) == 2
     for _ in range(20):

@@ -439,7 +439,9 @@ class ExitRepository:
                     raise ValueError("EXIT_JOB_MISSING")
                 continue
             job = json.loads(job_row[0])
-            job.update(exit_requested_at=now, exit_reason=reason, position_id=position_id)
+            job.setdefault("exit_requested_at", now)
+            job.setdefault("exit_reason", reason)
+            job["position_id"] = position_id
             if job["state"] not in {"ACTIVE", "RECONCILE_REQUIRED", "DONE", "FAILED"}:
                 job.update(state="READY", due_at=min(job["due_at"], now))
             db.execute(

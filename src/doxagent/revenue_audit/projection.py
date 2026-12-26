@@ -143,6 +143,10 @@ def _project(store, event, pending):
     if env not in {"PAPER", "LIVE"}:
         return []
     ticker = intent["ticker"]
+    if (execution or {}).get("intent_action"):
+        # Remove any preliminary intent-only row. Actual EXIT fills, fees and
+        # PnL remain on the original group; this signal owns no new position.
+        return [dict(kind="revenue_record", ticker=env, id=identity, data=None)]
 
     def rows(kind, parent):
         values = adapter.rows(kind, ticker, parent)

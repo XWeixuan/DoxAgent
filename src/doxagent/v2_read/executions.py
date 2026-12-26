@@ -303,7 +303,14 @@ class ExecutionProjector:
             "ExecutionSummary",
             with_execution_state(
                 {
+                    **({"intent_action": {
+                        **execution["intent_action"],
+                        "locked_until": instant(datetime.fromisoformat(
+                            execution["intent_action"]["locked_until"]
+                        )) if execution["intent_action"].get("locked_until") else None,
+                    }} if execution.get("intent_action") else {}),
                     "exit_strategy": execution.get("exit_strategy"),
+                    "exit_summary": execution.get("exit_summary", []),
                     **(
                         {
                             "execution_group": dict(

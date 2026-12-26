@@ -25,6 +25,7 @@ class ExitPolicy(BaseModel):
 
 
 EXIT_REASONS = {
+    "OPPOSITE_INTENT",
     "DYNAMIC_LOSS",
     "DYNAMIC_CATASTROPHE",
     "MANUAL_EARLY_EXIT",

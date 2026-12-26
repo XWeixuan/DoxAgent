@@ -2605,6 +2605,7 @@
   white-space: nowrap;
 }
 .case-trade.state-EXECUTED { color: #286647; }
+.case-trade.state-EXIT_SIGNAL { color: #8a641e; }
 .case-trade.state-NOT_EXECUTED { color: #9b4340; }
 .case-trade.state-PENDING, .case-trade.state-UNKNOWN, .case-trade.state-NOT_APPLICABLE { color: var(--muted-foreground); }
 .case-check-col + .case-title-col { width: 30%; }

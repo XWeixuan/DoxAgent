@@ -33,6 +33,9 @@ def test_local_delivery_one_commit_and_idempotent(setup, monkeypatch):
     intent = ready(repo, rev)
     intake = ExecutionIntake(repo.journal)
     output = TradeOutputService(repo.journal)
+    # The opposite-signal cycle freezes cached calendar facts before acceptance.
+    # This check measures the business commit, not optional cold cache creation.
+    intake.repository.prepare_admission(intent)
     original = repo.journal.transaction
     writes = []
     @contextmanager

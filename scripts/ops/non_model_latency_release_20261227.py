@@ -19,33 +19,29 @@ def main():
         installed if path == "scripts/ops/storage_release.py" else original(rev, path)
     )
     commit = sys.argv[sys.argv.index("--commit") + 1]
+    shared = [
+        "src/doxagent/exit_strategy/repository.py",
+        "src/doxagent/exit_strategy/runner.py",
+        "src/doxagent/persistent_runtime_v2/journal.py",
+        "src/doxagent/trade_execution/executor.py",
+        "src/doxagent/trade_execution/intake.py",
+        "src/doxagent/trade_execution/repository.py",
+        "src/doxagent/trade_execution/worker.py",
+    ]
     release.FILES_BY_ROLE = {
-        "v2-scheduler": [
-            "src/doxagent/persistent_runtime_v2/journal.py",
-            "src/doxagent/persistent_runtime_v2/w3_threads.py",
-            "src/doxagent/persistent_runtime_v2/w3_execution.py",
-            "src/doxagent/persistent_runtime_v2/worker_receipts.py",
-            "src/doxagent/persistent_runtime_v2/message_pin.py",
-            "src/doxagent/persistent_runtime_v2/service.py",
-            "src/doxagent/persistent_runtime_v2/fast_execution.py",
+        "v2-scheduler": shared + [
             "src/doxagent/persistent_runtime_v2/coordinator.py",
+            "src/doxagent/persistent_runtime_v2/fast_execution.py",
+            "src/doxagent/persistent_runtime_v2/message_pin.py",
             "src/doxagent/persistent_runtime_v2/repository.py",
+            "src/doxagent/persistent_runtime_v2/service.py",
+            "src/doxagent/persistent_runtime_v2/w3_execution.py",
+            "src/doxagent/persistent_runtime_v2/w3_threads.py",
+            "src/doxagent/persistent_runtime_v2/worker_receipts.py",
             "src/doxagent/v2_control/repository.py",
         ],
-        "v2-delivery": [
-            "src/doxagent/persistent_runtime_v2/journal.py",
-            "src/doxagent/persistent_runtime_v2/delivery_worker.py",
-            "src/doxagent/trade_execution/intake.py",
-            "src/doxagent/trade_execution/repository.py",
-        ],
-        "v2-executor": [
-            "src/doxagent/persistent_runtime_v2/journal.py",
-            "src/doxagent/trade_execution/executor.py",
-            "src/doxagent/trade_execution/worker.py",
-            "src/doxagent/trade_execution/repository.py",
-            "src/doxagent/exit_strategy/runner.py",
-            "src/doxagent/exit_strategy/repository.py",
-        ],
+        "v2-delivery": shared + ["src/doxagent/persistent_runtime_v2/delivery_worker.py"],
+        "v2-executor": shared,
     }
     release.ROLES = list(release.FILES_BY_ROLE)
     release.COPY_ROOTS = ("src/doxagent",)

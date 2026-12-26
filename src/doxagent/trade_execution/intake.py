@@ -96,6 +96,7 @@ class ExecutionIntake:
         return receipt
 
     async def reconcile(self, intent_id: Any) -> Any:
-        if self.repository.get("executions", intent_id):
-            return {"intent_id": intent_id, "status": "EXECUTION_ACCEPTED"}
+        execution = self.repository.get("executions", intent_id)
+        if execution:
+            return self.repository.receipt(execution)
         return await self.local.reconcile(intent_id)

@@ -34,6 +34,8 @@ def classify_execution(summary: dict) -> tuple[str, list[str]]:
     reason = summary.get("entry_reason")
     if quantity is not None and quantity > 0:
         return "EXECUTED", [reason] if reason else []
+    if (summary.get("intent_action") or {}).get("kind") == "EXIT_EXISTING_GROUP":
+        return "EXIT_SIGNAL", ["OPPOSITE_INTENT"]
     if result in {"FILLED", "PARTIAL_FILLED"}:
         return "UNKNOWN", ["ENTRY_FILL_EVIDENCE_MISSING"]
     if result in {"FAILED", "DIRECTION_DISABLED"}:
@@ -70,6 +72,8 @@ def rollup_case_trade(case: dict, executions: list[dict]) -> dict:
         state = "UNKNOWN"
     elif any(name == "PENDING" for name, _ in states):
         state = "PENDING"
+    elif any(name == "EXIT_SIGNAL" for name, _ in states):
+        state = "EXIT_SIGNAL"
     else:
         state = "NOT_EXECUTED"
     reasons = sorted({reason for _, codes in states for reason in codes})

@@ -76,8 +76,9 @@ def calendar_read(method):
 
 
 class Sessions:
-    def __init__(self, journal: Any) -> None:
-        self.calendar = MarketCalendar(_CalendarJournal(journal))
+    def __init__(self, journal: Any, *, frozen_calendar: bool = False) -> None:
+        self._calendar_view = frozen_calendar
+        self.calendar = MarketCalendar(journal if frozen_calendar else _CalendarJournal(journal))
         self.market = MarketClock(self.calendar)
 
     @calendar_read
@@ -137,3 +138,8 @@ class Sessions:
         if bounds and now < bounds[1] - timedelta(minutes=offset):
             return day.isoformat()
         return self.calendar.next_session(day).isoformat()
+
+    @calendar_read
+    def signal_cycle(self, at: datetime, offset: int = 30) -> dict:
+        """Freeze release-time membership, independently of later ENTRY fills."""
+        return dict(id=self.cycle_id(at, offset), exit_at=self.exit_at(at, offset).isoformat())

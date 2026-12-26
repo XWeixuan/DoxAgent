@@ -156,7 +156,8 @@ async def test_commit_failure_retries_same_completion_without_repeating_model(tm
         service.close()
 
 
-def test_live_output_delivery_intake_broker_and_duplicate_group_use_existing_chain(tmp_path):
+@pytest.mark.parametrize("fast", [True, False])
+def test_live_output_delivery_intake_broker_and_duplicate_group_use_existing_chain(tmp_path, fast):
     from doxagent.trade_execution.capital import CapitalLedger
     from doxagent.trade_execution.configuration import ExecutionConfiguration
     from doxagent.trade_execution.executor import Executor
@@ -168,6 +169,8 @@ def test_live_output_delivery_intake_broker_and_duplicate_group_use_existing_cha
     from tests.test_trade_execution_shared_equity import PortfolioBroker
     from tests.v2_backend.test_control import start
     service, journal, _, case, _ = live_case(tmp_path)
+    if not fast:
+        case.frozen_inputs.pop('fast_lane', None)
     clock = Clock();clock.value = datetime(2026,10,9,14,tzinfo=UTC);journal.clock = clock
     case.trading_date = clock().date()
     case.market_trade_date = None
@@ -192,6 +195,8 @@ def test_live_output_delivery_intake_broker_and_duplicate_group_use_existing_cha
         intent = journal.values('trade_intents')[0]
         assert intent['execution_pin']['revision']==revision
         assert intent['audit_context']['account']=='DU_TEST'
+        assert intent['runtime_mode'] == 'REALTIME'
+        assert intent['w3_contract_version'] == case.w3_contract_version
         intake = ExecutionIntake(journal)
         assert asyncio.run(output.deliver(intake))==1
         assert asyncio.run(output.deliver(intake))==0
@@ -208,5 +213,18 @@ def test_live_output_delivery_intake_broker_and_duplicate_group_use_existing_cha
         blocked = repo.require('executions','trade:'+duplicate.case_id)
         assert blocked['entry_reason']=='TICKER_ACTIVE_GROUP'
         assert len(broker.sent)==1
+        opposite = case.model_copy(update={'case_id': case.case_id + '-reverse'})
+        control.admit(opposite.case_id, case.ticker)
+        reverse_decision = W3DirectionDecision.model_validate(direction('SHORT'))
+        reverse_trade, _ = W3Execution(service)._trade_record(opposite, reverse_decision)
+        assert output.record(opposite, reverse_trade) == 'READY'
+        assert asyncio.run(output.deliver(intake)) == 1
+        signal = repo.require('executions', 'trade:' + opposite.case_id)
+        assert signal['intent_action']['kind'] == 'EXIT_EXISTING_GROUP'
+        assert not repo.get('jobs', signal['id'] + ':entry')
+        assert len(broker.sent) == 1
+        asyncio.run(run_job(executor, repo, clock, 'trade:' + case.case_id + ':exit'))
+        assert repo.require('executions', 'trade:' + case.case_id)['group_state'] == 'CLOSED'
+        assert len(broker.sent) == 2
     finally:
         service.close()

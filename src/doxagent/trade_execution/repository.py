@@ -21,6 +21,9 @@ TERMINAL_ORDERS = {"Filled", "Cancelled", "ApiCancelled", "Inactive", "Rejected"
 class ExecutionRepository:
     def __init__(self, journal: RuntimeJournal, *, initialize=True) -> None:
         self.journal = journal
+        from .sessions import Sessions
+
+        self.sessions = Sessions(journal)
         if not initialize:
             return
         with journal.transaction() as db:
@@ -163,6 +166,8 @@ class ExecutionRepository:
         )
 
     def prepare_admission(self, intent: dict[str, Any]):
+        if intent.get("strategy_id") == "NWD" or str(intent.get("case_id", "")).startswith("nwd:"):
+            raise ValueError("NWD_INTENTS_ONLY")
         if intent.get("trade", {}).get("decision") not in {"LONG", "SHORT"}:
             raise ValueError("invalid trade direction")
         if datetime.fromisoformat(intent["expires_at"]).tzinfo is None:
@@ -174,6 +179,11 @@ class ExecutionRepository:
         profile = historical_profile(payload)
         if payload != pin["profile"]:
             raise ValueError("profile pin mismatch")
+        configured_environment = intent.get("trading_config", {}).get(
+            "environment", profile.environment
+        )
+        if configured_environment != profile.environment:
+            raise ValueError("ACCOUNT_ENVIRONMENT_MISMATCH")
         if legacy_entry_profile(pin["profile"]):
             raise ValueError("LEGACY_ENTRY_REMOVED")
         identity = intent["intent_id"]
@@ -184,26 +194,21 @@ class ExecutionRepository:
             "profile_revision": pin["revision"],
             "account": account,
             "ticker": intent["ticker"],
+            "account_type": profile.account_type,
             "entry_result": None,
             "created_at": self.journal.clock().isoformat(),
         }
-        try:
-            groups.initialize_execution(value, profile)
-        except ValueError as exc:
-            if str(exc) not in {"CASH_SHORT_SUBSTITUTE_DISABLED", "CASH_SHORT_SUBSTITUTE_MISSING"}:
-                raise
-            value.update(
-                ownership_version=2,
-                group_state="CLOSED",
-                legs=[],
-                entry_result="DIRECTION_DISABLED",
-                entry_reason=str(exc),
-            )
+        origin = datetime.fromisoformat(intent.get("released_at") or value["created_at"])
+        if origin.tzinfo is None:
+            raise ValueError("execution release must include timezone")
+        value["signal_cycle"] = self.sessions.signal_cycle(
+            origin, profile.strategy.exit_offset_minutes
+        )
         value["exit_policy_revision"] = None
         policy = None
-        selection = value.get('trading_config', {}).get('exit_strategy')
+        selection = intent.get('trading_config', {}).get('exit_strategy')
         enabled = (selection != 'NONE' if selection is not None else
-                   value.get('trading_config', {}).get('trailing_profit_enabled'))
+                   intent.get('trading_config', {}).get('trailing_profit_enabled'))
         if enabled:
             from doxagent.exit_strategy.schema import ExitPolicy, DynamicExitPolicy
 
@@ -220,7 +225,17 @@ class ExecutionRepository:
         with self.transaction() if db is None else nullcontext(db) as db:
             if accepted_row is None:
                 accepted_row = db.execute("SELECT payload FROM te_executions WHERE id=?", (identity,)).fetchone()
-            old = json.loads(accepted_row[0]) if accepted_row and accepted_row[0] else None
+            old = accepted_row and accepted_row[0]
+            if old:
+                previous = json.loads(old)
+                if (
+                    previous["account"] != account
+                    or previous["profile_revision"] != pin["revision"]
+                    or previous["ticker"] != intent["ticker"]
+                    or previous["intent"]["trade"]["decision"] != intent["trade"]["decision"]
+                ):
+                    raise ValueError("immutable execution identity conflict")
+                return self.receipt(previous)
             from .configuration import banned_in
 
             if banned is None:
@@ -229,15 +244,28 @@ class ExecutionRepository:
             if not old and banned:
                 return dict(intent_id=identity, status="BANNED_TRADE_DAY", **banned)
 
-            if old:
-                if (
-                    old["account"] != account
-                    or old["profile_revision"] != pin["revision"]
-                    or old["ticker"] != intent["ticker"]
-                    or old["intent"]["trade"]["decision"] != intent["trade"]["decision"]
-                ):
-                    raise ValueError("immutable execution identity conflict")
-                return {"intent_id": identity, "status": "EXECUTION_ACCEPTED"}
+            blockers = groups.active_executions(db, account, ticker=intent["ticker"], limit=2)
+            blocker = blockers[0] if blockers else None
+            from .opposite_exit import disposition
+
+            if disposition(self, db, value, blockers, self.journal.clock()):
+                db.execute(
+                    "INSERT INTO te_executions VALUES(?,?,?,?)",
+                    (identity, account, intent["ticker"], encode(value)),
+                )
+                return self.receipt(value)
+
+            try:
+                groups.initialize_execution(value, profile)
+            except ValueError as exc:
+                if str(exc) not in {
+                    "CASH_SHORT_SUBSTITUTE_DISABLED", "CASH_SHORT_SUBSTITUTE_MISSING"
+                }:
+                    raise
+                value.update(
+                    ownership_version=2, group_state="CLOSED", legs=[],
+                    entry_result="DIRECTION_DISABLED", entry_reason=str(exc),
+                )
 
             from doxagent.exit_strategy.repository import policy_pin
 
@@ -250,7 +278,6 @@ class ExecutionRepository:
                 )
             if not old:
                 value["single_ticker_group"] = True
-                blocker = groups.ticker_blocker(db, value)
                 if blocker and value.get("legs"):
                     value.update(
                         group_state="CLOSED", entry_result="FAILED",
@@ -301,7 +328,14 @@ class ExecutionRepository:
                             "failures": 0,
                         },
                     )
-        return {"intent_id": identity, "status": "EXECUTION_ACCEPTED"}
+        return self.receipt(value)
+
+    @staticmethod
+    def receipt(execution):
+        value = dict(intent_id=execution["id"], status="EXECUTION_ACCEPTED")
+        if execution.get("intent_action"):
+            value["intent_action"] = execution["intent_action"]
+        return value
 
     @staticmethod
     def _put_job(db: Any, value: Any) -> Any:
@@ -597,6 +631,10 @@ class ExecutionRepository:
                 return None, "BROKER_PORTFOLIO_STALE"
             if current["state"] in {"WAIT_MAIN", "DONE", "FAILED"}:
                 return None, "DEPENDENCY_NOT_READY"
+            from .opposite_exit import LOCKED, entry_lock
+
+            if entry_lock(db, execution):
+                return None, LOCKED
             from .configuration import active_in
 
             active = active_in(db, job["ticker"])
@@ -960,6 +998,10 @@ class ExecutionRepository:
                         "SELECT payload FROM te_executions WHERE id=?", (job["execution_id"],)
                     ).fetchone()[0]
                 )
+                from .opposite_exit import entry_lock
+
+                if entry_lock(db, execution):
+                    return None
                 if (
                     job.get("role", "MAIN") == "MAIN" or execution.get("single_ticker_group")
                 ) and groups.ticker_blocker(db, execution):

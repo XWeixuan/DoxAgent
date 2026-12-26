@@ -50,7 +50,8 @@ class RevenueService:
                         ("calendar_overrides", key): value
                         for key, value in frame.get("calendar_overrides", {}).items()
                     }
-                )
+                ),
+                frozen_calendar=True,
             )
         return (
             frame["_sessions"]

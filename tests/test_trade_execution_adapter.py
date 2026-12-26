@@ -50,6 +50,7 @@ def test_official_adapter_reject_callback_is_durable_and_time_normalized():
     events = []
     session = IbkrSession(profile(), event_sink=lambda *args: events.append(args))
     app = session._make_app()
+    session.app = app  # Only the current socket generation may publish callbacks.
     app.error(21, 0, 201, "insufficient funds")
     assert events[-1][0] == "order"
     assert events[-1][1]["status"] == "Rejected"
@@ -62,6 +63,7 @@ def test_account_subscription_information_is_counted_without_event_write_storm()
     events = []
     session = IbkrSession(profile(), event_sink=lambda *args: events.append(args))
     app = session._make_app()
+    session.app = app
     for _ in range(200):
         app.error(-1, 0, 2100, "API client has been unsubscribed from account data.")
     assert events == []

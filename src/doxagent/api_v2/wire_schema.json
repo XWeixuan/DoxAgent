@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "source_sha256": "d2fbe4a2f4ba5e2b02dd39e222e3ccae4a4b541af87752bdd6dbaa3701ac359b",
+  "source_sha256": "d254d5327e4ffc9d7aee2cabb418414748b27056e0a09e22d55176f1d8988a45",
   "$defs": {
     "Id": {
       "type": "string"
@@ -6176,24 +6176,19 @@
       ]
     },
     "ExecutionState": {
-      "anyOf": [
-        {
-          "const": "PENDING"
-        },
-        {
-          "const": "UNKNOWN"
-        },
-        {
-          "const": "EXECUTED"
-        },
-        {
-          "const": "NOT_EXECUTED"
-        }
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "UNKNOWN",
+        "EXECUTED",
+        "NOT_EXECUTED",
+        "EXIT_SIGNAL"
       ]
     },
     "CaseTradeState": {
       "anyOf": [
         {
+          "type": "string",
           "const": "NOT_APPLICABLE"
         },
         {
@@ -10181,6 +10176,59 @@
     "ExecutionSummary": {
       "type": "object",
       "properties": {
+        "intent_action": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "EXIT_EXISTING_GROUP",
+                "ENTRY_BLOCKED"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "target_execution_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "target_case_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "locked_until": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Instant"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "reason",
+            "target_execution_id",
+            "target_case_id",
+            "locked_until"
+          ],
+          "additionalProperties": false
+        },
         "exit_summary": {
           "type": "array",
           "items": {
@@ -10279,6 +10327,7 @@
             "PARTIAL_FILLED",
             "FAILED",
             "DIRECTION_DISABLED",
+            "SIGNAL_ONLY",
             null
           ]
         },
@@ -28769,8 +28818,17 @@
           "type": "boolean"
         },
         "exit_strategy": {
-          "type": ["string", "null"],
-          "enum": ["NONE", "LEGACY_TRAILING", "TBUFFERATR_V1", "TBUFFERATR_V2", null]
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "NONE",
+            "LEGACY_TRAILING",
+            "TBUFFERATR_V1",
+            "TBUFFERATR_V2",
+            null
+          ]
         },
         "banned_semantic_dates": {
           "type": "array",
