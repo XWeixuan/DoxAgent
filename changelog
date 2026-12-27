@@ -4198,3 +4198,5 @@ Investing three-active production acceptance: scope9→10 at19:54:11 UTC, three 
 2026-12-27 NWD BroadTape 发布修订：分钟级时效从 :00 起算，保留明确的同分钟发布商秒值和更早同稿证据，统一正式 60 秒、测试 90 秒和 Worker 截止。Provider Clock 可用，取消 TIME_UNCERTAIN。72 项离线回归通过，四日混排准入 196/205 篇。
 2026-12-28 NWD 同稿时效修复。在前置筛除之前保留七源公开证据，复用已取得正文识别转载、实质更新和分篇稿，发布提交前复查最早时钟。被拒稿不占用交付名额。保留正式 60 秒和测试 90 秒，未引入跨稿经济事件去重。
 2026-12-28 NWD 并发优化。提交时仅比较本稿相关索引键的快照，发生变化才在写事务外重算时钟，避免重复稿集中时在共享写线程扫描历史。
+
+2026-12-28 Fast Lane 生产发布 528ce78b83d0。九角色切换，44 份词表按修订迁移，44 家十源仅 MU 个股 IBKR 普通，暂停与订阅不变。3+3 和普通 6 实机核验通过。Linux 分进程 456 次补验，保留开仓尾延时及 Google News JEV 404 观察。详见 docs/fast-lane-expansion-production-release-20261228.md。

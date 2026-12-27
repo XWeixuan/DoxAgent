@@ -1334,5 +1334,353 @@
     "doxagent-v2-v2-control-1 4.07% 92.59MiB / 2GiB 9",
     "doxagent-v2-v2-executor-1 6.20% 125.6MiB / 2GiB 13",
     "JEV_HTTP_404 1030 L2_timeouts 78 Fast_degraded 0"
-  ]
+  ],
+  "coexistence": {
+    "joint_tests": 136,
+    "bus": {
+      "revision": "92401bef7296117b92e936a0d65a392054886ebb",
+      "baseline": "sha256:399a4d1e32acd26381015dc65066b8420ea1f48e62dd67bccc3ff39fdf170666",
+      "image": "sha256:95f6562ee088f660f7dc282cea6ca1857f1419984f2690a7faadf78c00b60ea1",
+      "started": "2026-12-27T20:30:50.435767475Z",
+      "hashes": {
+        "src/doxagent/fast_sources.py": "e3a2baf36d963da0d0434d93b31cf01ebaaf57d41ac28e1248487360458fea68",
+        "src/doxagent/message_bus_v2/monitoring_terms.py": "c55a7ea019a035fa121bcf5bf1b70168a30817cedba4ff4d7337596180c0562c",
+        "src/doxagent/message_bus_v2/cli.py": "527999faca1ce3c5b3ffd94d727f7d2200df8df940c54692dd54250f5242a948",
+        "src/doxagent/message_bus_v2/dispatch_store.py": "898599a660f6e6149a1f1c74eb6317e5ea339882384b9eabc1eab68f157bfaad",
+        "src/doxagent/message_bus_v2/live.py": "7503862923ff2d35fa9c1f5ca80de5644513c30a04c61ee3ed1a016e3333e4f1",
+        "src/doxagent/message_bus_v2/live_repository.py": "b11b900f7c7e21add4f4a3121768dd55318c8128ec7fd838571b4e4d93bdb0dc",
+        "src/doxagent/message_bus_v2/massive_relevance.py": "81c3680624da618e8ac7569a3486480a7ccfaa5c67401ee2a88843a1efc48f2d",
+        "src/doxagent/message_bus_v2/publisher_deduplication.py": "dfafd30eef54cc2a8755c69fb73676977afa082c28dda42bed37eb3864f3161e",
+        "src/doxagent/message_bus_v2/relevance.py": "8ce89cf722b2ed578b188261cb110e17053b565c7fa90e23918a0aded2b52663",
+        "src/doxagent/message_bus_v2/service.py": "34255f95747d5bdfee09541b0a590a8f6cc23772d1eaa2849dfe93287125627c",
+        "src/doxagent/message_bus_v2/advanced_deduplication.py": "4b793e4bde2d32b9f08657553819a73ca4ecee0d9251d6d6bd9f43a56b71397a",
+        "src/doxagent/message_bus_v2/wire_stories.py": "c1f958fa4f8c6ba2dd42d2e4401d8ef6f9c7fee4e1f3127ddea10dc0bb295bf0",
+        "src/doxagent/nwd/bus.py": "e867c66a099cba8d8cace21d8e5ffccba634b2ef57148fbdd2607df9a6af14e9",
+        "src/doxagent/nwd/dedup.py": "871e174555a397d1ac3fa4fa8477ac05fdabfbf86e322098523a6c3087e27960",
+        "src/doxagent/nwd/observations.py": "f5dbcfb12f125fec06df72ad7bb84b6694fd9a93d1b7e129b592fa9a39f5d01b"
+      }
+    },
+    "match": {
+      "terms": 44,
+      "ambiguity": 66,
+      "hits": {
+        "synoptic_prnewswire": 44,
+        "access_newswire_massive": 44,
+        "ibkr_news": 44,
+        "businesswire_massive": 44,
+        "globenewswire_massive": 44,
+        "ibkr_broadtape_press": 44,
+        "prnewswire_massive": 44,
+        "tmx_newsfile_massive": 44
+      },
+      "full_gate_rejections": [],
+      "guarded": 704
+    },
+    "health": {
+      "at": "2026-12-27T20:36:07.890949+00:00",
+      "jobs": [],
+      "ready": [
+        [
+          "fast_deepseek",
+          "READY",
+          3
+        ],
+        [
+          "fast_sol",
+          "READY",
+          3
+        ],
+        [
+          "ordinary",
+          "READY",
+          6
+        ]
+      ],
+      "effects": [],
+      "inflight": [],
+      "orders": [],
+      "active_jobs": [],
+      "trade": {
+        "te_jobs": [
+          416,
+          "a5357e39be5aa0dbac413c0b99c7f8816bd56231948bf3d536d5b2fde9fa47ca"
+        ],
+        "te_attempts": [
+          258,
+          "1b5c4425e2cf4af8bc41e40f552cdaf94af7c8596f3a5adb998339b32a441433"
+        ],
+        "te_lots": [
+          99,
+          "56a645a5aa97338401f376ad1a3eb9c7e1aea530fb59430f48f9f902ada19c39"
+        ],
+        "te_executions": [
+          223,
+          "3ea93be6b602750bd6b0b6aa9c804cb92b8fa0ac44b3f6b4df76d934c376d39e"
+        ]
+      },
+      "intents": [
+        269,
+        "e170c60a3f0b56a20f4e92a97eef3f9c1366193d1a05246171da92dc9b00c259"
+      ],
+      "control": [
+        44,
+        "6e55b6d22d449b03e45e3bae4fe0a1a336629c57197d09b258d13aab03bb325e"
+      ],
+      "bindings": [
+        1439,
+        "1480a649932c656f25ec926e86a02fe0dc83c2721b8d2c52ddec166ab0817811"
+      ],
+      "config_rev": 5586,
+      "db": {
+        "runtime": [
+          "wal",
+          639621792
+        ],
+        "bus": [
+          "wal",
+          20356952
+        ],
+        "jobs": [
+          "wal",
+          4128272
+        ]
+      }
+    },
+    "db": {
+      "at": "2026-12-27T20:36:11.855240+00:00",
+      "inbox": [
+        0,
+        null,
+        null
+      ],
+      "delivery": [],
+      "failed_terms": [
+        [
+          "google_news_search_rss",
+          "JEV_HTTP_404",
+          516,
+          0,
+          "2026-12-13T13:27:35.798435+00:00",
+          "2026-12-27T20:17:08.531322+00:00"
+        ]
+      ],
+      "recent_cases": [],
+      "worker": [
+        [
+          "READY",
+          1,
+          null,
+          6
+        ],
+        [
+          "READY",
+          1,
+          "fast_deepseek",
+          3
+        ],
+        [
+          "READY",
+          1,
+          "fast_sol",
+          3
+        ]
+      ],
+      "effects": [
+        [
+          "COMPLETED",
+          112980
+        ],
+        [
+          "FAILED",
+          2212
+        ]
+      ],
+      "newest_arrivals": []
+    },
+    "logs": {
+      "since": "2026-12-27T20:32:00Z",
+      "until": "2026-12-27T20:36:16.461848+00:00",
+      "roles": {
+        "v2-control": {
+          "busy": 0,
+          "traceback": 0,
+          "error": 0,
+          "degraded": 0,
+          "timeout": 0,
+          "lines": 4,
+          "fd": 7,
+          "db_fds": 1,
+          "db_deleted": 0,
+          "slow_write_count": 0,
+          "max_write_wait": 0,
+          "max_write_hold": 0
+        },
+        "v2-api": {
+          "busy": 0,
+          "traceback": 0,
+          "error": 0,
+          "degraded": 0,
+          "timeout": 0,
+          "lines": 0,
+          "fd": 76,
+          "db_fds": 0,
+          "db_deleted": 0,
+          "slow_write_count": 0,
+          "max_write_wait": 0,
+          "max_write_hold": 0
+        },
+        "v2-web": {
+          "busy": 0,
+          "traceback": 0,
+          "error": 0,
+          "degraded": 0,
+          "timeout": 0,
+          "lines": 136,
+          "fd": 159,
+          "db_fds": 0,
+          "db_deleted": 0,
+          "slow_write_count": 0,
+          "max_write_wait": 0,
+          "max_write_hold": 0
+        },
+        "v2-initialization": {
+          "busy": 0,
+          "traceback": 0,
+          "error": 0,
+          "degraded": 0,
+          "timeout": 0,
+          "lines": 4,
+          "fd": 10,
+          "db_fds": 0,
+          "db_deleted": 0,
+          "slow_write_count": 0,
+          "max_write_wait": 0,
+          "max_write_hold": 0
+        },
+        "v2-message-collector": {
+          "busy": 0,
+          "traceback": 0,
+          "error": 0,
+          "degraded": 0,
+          "timeout": 4,
+          "lines": 17,
+          "fd": 510,
+          "db_fds": 14,
+          "db_deleted": 0,
+          "slow_write_count": 0,
+          "max_write_wait": 0,
+          "max_write_hold": 0
+        },
+        "v2-content-enrichment": {
+          "busy": 0,
+          "traceback": 0,
+          "error": 0,
+          "degraded": 0,
+          "timeout": 0,
+          "lines": 0,
+          "fd": 23,
+          "db_fds": 10,
+          "db_deleted": 0,
+          "slow_write_count": 0,
+          "max_write_wait": 0,
+          "max_write_hold": 0
+        },
+        "codex-worker": {
+          "busy": 0,
+          "traceback": 0,
+          "error": 0,
+          "degraded": 0,
+          "timeout": 0,
+          "lines": 41,
+          "fd": 851,
+          "db_fds": 351,
+          "db_deleted": 0,
+          "slow_write_count": 0,
+          "max_write_wait": 0,
+          "max_write_hold": 0
+        },
+        "v2-message-bus": {
+          "busy": 0,
+          "traceback": 0,
+          "error": 0,
+          "degraded": 0,
+          "timeout": 0,
+          "lines": 4,
+          "fd": 84,
+          "db_fds": 55,
+          "db_deleted": 0,
+          "slow_write_count": 0,
+          "max_write_wait": 0,
+          "max_write_hold": 0
+        },
+        "v2-scheduler": {
+          "busy": 0,
+          "traceback": 0,
+          "error": 0,
+          "degraded": 0,
+          "timeout": 0,
+          "lines": 10,
+          "fd": 70,
+          "db_fds": 59,
+          "db_deleted": 0,
+          "slow_write_count": 0,
+          "max_write_wait": 0,
+          "max_write_hold": 0
+        },
+        "v2-executor": {
+          "busy": 0,
+          "traceback": 0,
+          "error": 0,
+          "degraded": 0,
+          "timeout": 0,
+          "lines": 2,
+          "fd": 55,
+          "db_fds": 39,
+          "db_deleted": 0,
+          "slow_write_count": 0,
+          "max_write_wait": 0,
+          "max_write_hold": 0
+        },
+        "v2-projector": {
+          "busy": 0,
+          "traceback": 0,
+          "error": 0,
+          "degraded": 0,
+          "timeout": 0,
+          "lines": 4,
+          "fd": 7,
+          "db_fds": 1,
+          "db_deleted": 0,
+          "slow_write_count": 0,
+          "max_write_wait": 0,
+          "max_write_hold": 0
+        },
+        "v2-delivery": {
+          "busy": 0,
+          "traceback": 0,
+          "error": 0,
+          "degraded": 0,
+          "timeout": 0,
+          "lines": 0,
+          "fd": 15,
+          "db_fds": 5,
+          "db_deleted": 0,
+          "slow_write_count": 0,
+          "max_write_wait": 0,
+          "max_write_hold": 0
+        }
+      }
+    },
+    "terms_validated": 44,
+    "roles_still_on_fast_release": [
+      "v2-scheduler",
+      "codex-worker",
+      "v2-content-enrichment",
+      "v2-message-collector",
+      "v2-initialization",
+      "v2-web",
+      "v2-api",
+      "v2-control"
+    ]
+  }
 }
