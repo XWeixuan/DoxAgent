@@ -178,6 +178,15 @@ class Observations:
             if len(self.rows) > self.cap:
                 self._remove(next(iter(self.rows)))
 
+    def stamp(self, item):
+        # Buckets are insertion ordered. An upgrade removes and reinserts its
+        # token. Only the last proof per affected key is needed on the writer.
+        with self.lock:
+            return tuple(
+                next(reversed(bucket.values())) if (bucket := self.index.get(key)) else None
+                for key in item.keys()
+            )
+
     def effective(self, item):
         """Clock of this version. A local observation alone cannot authorize it."""
         p = item.clock

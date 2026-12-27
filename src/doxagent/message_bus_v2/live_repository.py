@@ -1535,9 +1535,9 @@ class LiveRepository:
 
     def _publish_checked(self, prepared):
         dedup = self._dedup_engine(prepared['row']['ticker'])
-        if clock := prepared.get("nwd_clock"):
-            history, item, seconds = prepared["row"]["_nwd_observation"]
-            if history.effective(item) != clock or clock.admission(utc_now(), seconds):
+        if pending := prepared["row"].get("_nwd_observation"):
+            history, item, seconds, stamp, clock = pending
+            if history.stamp(item) != stamp or clock.admission(utc_now(), seconds):
                 return False
         advanced = prepared.get('advanced')
         if advanced and dedup.epochs[prepared['row']['ticker']] != advanced[1]:

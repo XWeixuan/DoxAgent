@@ -106,7 +106,12 @@ def test_different_version_survives_both_observation_and_published_gates(body):
 
 def test_generic_title_header_prn_distinct_id_and_delivery_scope_do_not_poison():
     history = Observations()
-    history.remember(item(article(ACCESS, BASE, title="Quarterly results"), False))
+    history.remember(
+        item(
+            article(ACCESS, BASE, url="https://example.org/news/other", title="Quarterly results"),
+            False,
+        )
+    )
     later = article(GLOBE, BASE + timedelta(minutes=12), title="Quarterly results")
     assert history.effective(item(later)).lower == later.published_at
     first = article(ACCESS, BASE, url=PR + SLUG + "-302973861.html")
@@ -207,8 +212,11 @@ def test_zero_target_and_late_observation_invalidate_only_prepared_copy(tmp_path
     history = observations(repo)
     now = utc_now()
     copy = item(article(GLOBE, now))
-    row = {"ticker": "NWD", "_nwd_observation": (history, copy, 90)}
-    prepared = {"row": row, "nwd_clock": history.effective(copy)}
+    row = {
+        "ticker": "NWD",
+        "_nwd_observation": (history, copy, 90, history.stamp(copy), history.effective(copy)),
+    }
+    prepared = {"row": row}
     s = bus.require_source(ACCESS).model_copy(update={"delivery_mode": "production"})
     rows = live.prepare_input(
         s,
@@ -269,3 +277,30 @@ def test_cold_header_restores_only_the_matching_existing_body(tmp_path):
     assert reads == ["body"]
     assert history.effective(m).lower == BASE
     db.close()
+
+
+def test_commit_stamp_ignores_unrelated_captures_and_changes_on_header_upgrade():
+    history = Observations()
+    m = article(GLOBE, BASE + timedelta(minutes=12))
+    fresh = item(m)
+    history.remember(fresh)
+    version = history.stamp(fresh)
+    history.remember(
+        item(
+            article(
+                ACCESS,
+                BASE,
+                url="https://example.org/news/other",
+                title="New topic",
+                body="Other facts",
+            )
+        )
+    )
+    assert history.stamp(fresh) == version
+    early = article(ACCESS, BASE, body=DATA + "Updated result.")
+    history.remember(item(early, False))
+    candidate = history.stamp(fresh)
+    assert candidate != version
+    history.remember(item(early))
+    assert history.stamp(fresh) != candidate
+    assert history.effective(fresh).lower == m.published_at

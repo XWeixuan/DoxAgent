@@ -479,17 +479,18 @@ class LiveDeliveryWorker:
         for _ in range(4):
             pending = row.get("_nwd_observation")
             if pending:
-                history, item, seconds = pending
-                clock = history.effective(item)
+                history, item, seconds, stamp, clock = pending
+                current = history.stamp(item)
+                if current != stamp:
+                    clock = history.effective(item)
+                    row["_nwd_observation"] = (history, item, seconds, current, clock)
+                    md = message.metadata
+                    message = message.model_copy(update={"metadata": {
+                        **md, "nwd": {**md["nwd"], "publication": clock.model_dump(mode="json")}}})
                 if reason := clock.admission(utc_now(), seconds):
                     return await self._decision(None, row, "IRRELEVANT", error="NWD_" + reason)
-                md = message.metadata
-                message = message.model_copy(update={"metadata": {
-                    **md, "nwd": {**md["nwd"], "publication": clock.model_dump(mode="json")}}})
             prepared = await self.bus.storage.prepare(
                 self.repository.prepare_publication, self.bus, row, source, binding, message)
-            if pending:
-                prepared["nwd_clock"] = clock
             try:
                 result = await self.bus.storage.call(self.repository.publish, prepared,
                     _lane_priority=1 if row['ticker'] == 'NWD' else 0)

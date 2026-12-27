@@ -85,6 +85,7 @@ async def process(worker, row, source, binding, message, decisions):
     if item.title in history.cold or item.url in history.cold:
         await worker.bus.storage.prepare(history.restore, worker.repository, item)
     history.remember(item)
+    stamp = history.stamp(item)
     p = history.effective(item)
     seconds = 90 if binding.source_parameters.get("nwd_test_mode", False) else 60
     now = utc_now()
@@ -110,7 +111,7 @@ async def process(worker, row, source, binding, message, decisions):
         epoch=binding.source_parameters.get("nwd_epoch"),
     )
     message = message.model_copy(update={"metadata": {**message.metadata, "nwd": md}})
-    row["_nwd_observation"] = (history, item, seconds)
+    row["_nwd_observation"] = (history, item, seconds, stamp, p)
     row["_positive_regex"] = True
     await worker.publish(row, source, binding, message)
 
