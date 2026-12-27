@@ -44,7 +44,7 @@ def price_target(quote, side, session, rules, age, now, limit=None):
     bid = decimal(quote["bid"]) if both or not buy else None
     if both and bid > ask:
         return None
-    active = session == "RTH" or 40 * (ask - bid) < ask + bid
+    active = session == "RTH" or (not quote.get("unpaired") and 40 * (ask - bid) < ask + bid)
     if active:
         raw = ask * D("1.005") if buy else bid * D(".995")
     else:

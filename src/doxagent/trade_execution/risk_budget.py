@@ -80,7 +80,36 @@ def merge_preview(rows):
     return {k: str(v) for k, v in merged.items()}
 
 
-def evaluate_preview(auth, price, qty, fills, mark=None, *, basis=None):
+def market_move(auth, target):
+    # A repeated side or a spread change is not proof of a new market mark.
+    if not auth["mark"] or not target["mark"]:
+        return None
+    if not all(x and y and x > y for x, y in zip(target["sides"], auth["sides"], strict=True)):
+        return None
+    if auth.get("prices"):
+        bid, ask = (
+            decimal(p) - decimal(old)
+            for p, old in zip(target["prices"], auth["prices"], strict=True)
+        )
+        if bid * ask <= 0:
+            return None
+    return decimal(target["mark"])
+
+
+def flat_short(auth, price, prices):
+    # A low price alone does not classify margin. Require this exact grant's
+    # initial AND maintenance amounts and two live, in-tier market pairs.
+    if auth.get("side") != "SELL" or not prices or not auth.get("prices"):
+        return False
+    ceiling = D("2.50")
+    if price > ceiling or decimal(auth["p0"]) > ceiling:
+        return False
+    return decimal(auth["initial_margin"]) == decimal(auth["maintenance_margin"]) == ceiling * auth[
+        "n0"
+    ] and all(p and 0 < decimal(p) <= ceiling for p in (*auth["prices"], *prices))
+
+
+def evaluate_preview(auth, price, qty, fills, mark=None, *, basis=None, prices=None):
     """For each AF/LAAF basis include only attributable uncovered amounts.
     Unknown upper bounds are independent of certain residuals. No pro-rata credit.
     """
@@ -91,7 +120,8 @@ def evaluate_preview(auth, price, qty, fills, mark=None, *, basis=None):
     loss = max(ZERO, -decimal(baseline["equity_with_loan"]))
     changed = [f for f in fills if f["exec_id"] not in auth.get("covered", ())]
     used = sum(int(decimal(f["quantity"])) for f in changed)
-    if qty + used > auth["n0"] or abs(price - p0) * 10 > p0:
+    flat = basis is None and flat_short(auth, price, prices)
+    if qty + used > auth["n0"] or (abs(price - p0) * 10 > p0 and not flat):
         return None
     price_loss = qty * max(ZERO, s * (price - p0)) + sum(
         decimal(f["quantity"]) * max(ZERO, s * (decimal(f["price"]) - p0))
@@ -102,9 +132,8 @@ def evaluate_preview(auth, price, qty, fills, mark=None, *, basis=None):
     stress = ZERO
     if mark and baseline.get("mark"):
         m0 = decimal(baseline["mark"])
-        stress = initial * max(ZERO, mark / m0 - 1) + baseline.get("marked_qty", qty + used) * max(
-            ZERO, -s * (mark - m0)
-        )
+        mark_loss = baseline.get("marked_qty", qty + used) * max(ZERO, -s * (mark - m0))
+        stress = mark_loss if flat else initial * max(ZERO, mark / m0 - 1) + mark_loss
     maintenance = max(ZERO, decimal(baseline["maintenance_margin"])) + loss + price_loss
     return demand, demand + stress, maintenance
 

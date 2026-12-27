@@ -79,6 +79,9 @@ class Executor:
         self.own = {}
         self.retired = {}
         self.callback_faults = {}
+        from .callback_spill import CallbackSpill
+
+        repository.spill = CallbackSpill(self.journal.path)
         self.preparing = {}
         self.preparation_tasks = {}
         with self.repository.transaction(write=False) as db:
@@ -235,6 +238,8 @@ class Executor:
 
         repo = self.repository
         while True:
+            if repo.spill.pending:
+                repo.spill.transfer(repo)
             if self.offset == len(self.event_page):
                 with repo.transaction(write=False) as db:
                     self.event_page = db.execute(
@@ -356,13 +361,15 @@ class Executor:
                 continue
             self.cursor = advanced
             self.offset += len(rows)
+            for event in prepared:
+                if masked := event.get("mask_order"):
+                    self.remember_order(masked)
+                if order := event.get("visible_order"):
+                    self.visible_order(event["account"], order)
             for job_id, attempt in closed.items():
                 self.remember_order(attempt)
                 self._release_watch(job_id)
                 self.release_target(job_id)
-            for event in prepared:
-                if order := event.get("visible_order"):
-                    self.visible_order(event["account"], order)
             for account in dirty:
                 self.entry_risks[account] = self.entry_risks.get(account, 0) + 1
                 self.sync_cache.clear()
@@ -394,7 +401,8 @@ class Executor:
             # A full or previously busy page may be older than the wake
             # we just consumed. Do not wait for polling to fetch that tail.
             more = (
-                self.offset < len(self.event_page)
+                repo.spill.pending
+                or self.offset < len(self.event_page)
                 or len(self.event_page) == 500
                 or self.cursor < max(repo.event_heads.values(), default=0)
             )
@@ -403,9 +411,12 @@ class Executor:
 
     async def wait_watermark(self, watermark):
         delay = 0.005
-        while self.cursor < watermark:
+        while self.cursor < watermark or self.repository.spill.pending:
             try:
+                spilling = self.repository.spill.pending
                 self.drain_events(single=True)
+                if spilling:
+                    watermark = max(watermark, max(self.repository.event_heads.values(), default=0))
             except Exception as exc:
                 if not storage_busy(exc):
                     raise
@@ -445,7 +456,8 @@ class Executor:
                 row["visible_order"] = value
             return changed
         if row["kind"] == "error":
-            repo.apply_error(account, value, event_id=row["id"], db=db)
+            if masked := repo.apply_error(account, value, event_id=row["id"], db=db):
+                row["mask_order"] = masked
             return True
         if row["kind"] == "fees":
             return repo.apply_fee(
@@ -571,6 +583,8 @@ class Executor:
                     # Known orders must be withdrawable before ordinary writes or recovery probes.
                     await target_execution.advance_v2(self, job)
                     return
+                if repo.spill.pending:
+                    return
                 if (
                     job.get("execution_version") != 2
                     or job["leg"] != "ENTRY"
@@ -610,6 +624,17 @@ class Executor:
                 if storage_busy(exc):
                     # No broker failure happened. Preserve attempt identity/cursor for retry.
                     raise
+                if (
+                    isinstance(exc, TimeoutError) and str(exc) == "IBKR_PREVIEW_TIMEOUT"
+                    and (ctx := self.targets.get(job_id))
+                    and getattr(ctx["broker"], "healthy", True)
+                    and getattr(ctx["broker"], "connection_generation", 0) == ctx["generation"]
+                ):
+                    # No real order was sent. The next pass still checks the
+                    # original deadline and uses a fresh preview ID and quote.
+                    ctx.pop("auth", None)
+                    self.schedule(ctx, 0)
+                    return
                 current = repo.require("jobs", job_id)
                 failures = current.get("failures", 0) + 1
                 if current["leg"] == "ENTRY":
@@ -947,9 +972,10 @@ class Executor:
             k = (cid, field)
             if k in self.retired:
                 stamp, prices = self.retired[k]
-                if result.get(field + "_received_at", 0) > stamp:
+                received = result.get(field + "_received_at", 0)
+                if result.get(field + "_both_after", received) > stamp:
                     self.retired.pop(k)
-                elif result.get(field) and decimal(result[field]) in prices:
+                elif received <= stamp and result.get(field) and decimal(result[field]) in prices:
                     result[field + "_pending"] = True
                     result["masked"] = field
         return result
@@ -962,6 +988,8 @@ class Executor:
         if not a.get("limit_price"):
             return
         prices = set(versions(a)) or {decimal(a["limit_price"])}
+        if capped := a.get("price_cap") or a.get("cap_hint"):
+            prices.add(decimal(capped))
         old = self.own.pop(a["id"], (cid, field, set()))[2]
         if a["state"] not in ("SETTLED", "NOT_SENT"):
             self.own[a["id"]] = (cid, field, prices)
@@ -1033,6 +1061,7 @@ class Executor:
                 "market_data_type",
                 "bid_pending",
                 "ask_pending",
+                "unpaired",
                 "generation",
             )
         )
@@ -2104,3 +2133,4 @@ class Executor:
             reader.close()
         for broker in self.brokers.values():
             broker.close()
+        self.repository.spill.close()

@@ -27,6 +27,7 @@ class ExecutionRepository:
         self.journal = journal
         self.event_heads = {}
         self.appending = set()
+        self.spill = None
         self.wallets = {}
         self.verified_positions = {}
         self.charges = {}
@@ -1343,7 +1344,7 @@ class ExecutionRepository:
         return value
 
     def event(self, account: str, kind: str, payload: dict[str, Any]) -> None:
-        # Off-loop broker callbacks retain the durable write window.
+        from doxagent.persistent_runtime_v2.journal import is_sqlite_contention
         raw = encode(payload)
         stamp = self.journal.clock().isoformat()
         material = kind in {"order", "error", "fill", "fees"}
@@ -1353,13 +1354,26 @@ class ExecutionRepository:
         if material:
             self.appending.add(ticket)
         try:
-            with self.journal.transaction(hot=True, operation="repository.event") as db:
-                head = db.execute(
-                    "INSERT INTO te_events(account,kind,payload,created_at) VALUES(?,?,?,?)",
-                    (account, kind, raw, stamp),
-                ).lastrowid
-            if material:
-                self.event_heads[account] = max(head, self.event_heads.get(account, 0))
+            row = account, kind, raw, stamp
+            if self.spill and self.spill.pending:
+                self.spill.append(row)
+            else:
+                try:
+                    with self.journal.transaction(
+                        hot=True, operation="repository.event", timeout=.012 if self.spill else None
+                    ) as db:
+                        head = db.execute(
+                            "INSERT INTO te_events(account,kind,payload,created_at) "
+                            "VALUES(?,?,?,?)",
+                            row,
+                        ).lastrowid
+                except Exception as exc:
+                    if not self.spill or not is_sqlite_contention(exc):
+                        raise
+                    self.spill.append(row)
+                else:
+                    if material:
+                        self.event_heads[account] = max(head, self.event_heads.get(account, 0))
         finally:
             if material:
                 self.appending.discard(ticket)
@@ -1502,6 +1516,10 @@ class ExecutionRepository:
                 return False
             if projected is not None and value.get("execution_version") == 2:
                 projected["job_id"] = value["job_id"]
+                if (
+                    previous.get("price_cap") or value.get("price_cap") or previous.get("cap_hint")
+                ):
+                    projected["mask_order"] = value
                 if value.get("terminal_evidence"):
                     projected["terminal_id"] = value["id"]
             if value.get("contract"):
@@ -1539,7 +1557,7 @@ class ExecutionRepository:
                     self.changed_legs.setdefault(account, set()).update((row[1], row[1] + ":hedge"))
             return bool(changed)
 
-    def apply_error(self, account: str, event: dict[str, Any], *, event_id: int, db=None) -> None:
+    def apply_error(self, account: str, event: dict[str, Any], *, event_id: int, db=None):
         with self.transaction() if db is None else nullcontext(db) as db:
             row = db.execute(
                 "SELECT payload FROM te_attempts WHERE account=? AND client_id=? AND order_id=?",
@@ -1553,6 +1571,33 @@ class ExecutionRepository:
                 return
             value["last_broker_error_id"] = event_id
             value.setdefault("broker_errors", []).append(event)
+            if event.get("code") == 202 and value.get("execution_version") == 2:
+                # A plain 202 is routine. Only an explicit rejection boundary
+                # applies to the next order of this same intent and side.
+                import re
+
+                match = re.search(
+                    r"limit price at or more aggressive than ([0-9]+(?:\.[0-9]+)?)",
+                    event.get("message") or "",
+                    re.IGNORECASE,
+                )
+                if match and decimal(match[1]) > 0:
+                    job = self.require("jobs", value["job_id"], db=db)
+                    if job["state"] not in {"DONE", "FAILED"}:
+                        job.setdefault("entry", {})["rejected_edge"] = match[1]
+                        groups.save_job(db, job)
+            if event.get("code") == 2161 and value.get("execution_version") == 2:
+                # The warning is an *initial* bound, never an acknowledgement.
+                # Only mask its possible price until actual status evidence.
+                import re
+
+                match = re.search(
+                    r"Limit Order\s+to\s+(\d+(?:\.\d+)?)\s+or\b",
+                    event.get("message") or "",
+                    re.IGNORECASE,
+                )
+                if match and not value.get("price_cap") and not value.get("terminal_evidence"):
+                    value["cap_hint"] = match[1]
             if (
                 value.get("execution_version") == 2
                 and value.get("pending")
@@ -1565,6 +1610,8 @@ class ExecutionRepository:
             if event.get("code") == 10329:
                 value["precaution_rejection"] = event
             db.execute("UPDATE te_attempts SET payload=? WHERE id=?", (encode(value), value["id"]))
+            if value.get("cap_hint"):
+                return value
 
     def apply_fill(self, fill: dict[str, Any], exit_at: str, *, db=None) -> bool:
         qty = decimal(fill["quantity"])

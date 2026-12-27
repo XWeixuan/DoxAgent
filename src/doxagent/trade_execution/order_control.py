@@ -75,8 +75,8 @@ def reduce_order(a, event):
             a["quantity_conflict"] = True
             return a
         a["broker_filled"] = str(filled)
-    a["broker_status"] = status
     if status in TERMINAL:
+        a["broker_status"] = status
         if terminal and filled is None:
             return a
         a["terminal_evidence"] = dict(
@@ -90,9 +90,26 @@ def reduce_order(a, event):
         return a
     if a["state"] in {"SETTLED", "NOT_SENT"}:
         return a
-    # An openOrder echo does not carry orderStatus hold/cap fields.
+    # openOrder has no evidence of a cap being lifted. Ignore out-of-order
+    # status fields, but never discard a higher cumulative fill watermark.
     if "why_held" in event or "price_cap" in event:
-        a["restricted"] = bool(event.get("why_held") or event.get("price_cap"))
+        stamp = event.get("received_at") or 0
+        generation = event.get("connection_generation") or 0
+        prior = a.get("restriction_clock")
+        if prior and (
+            (generation and generation < prior[0])
+            or (generation <= prior[0] and stamp and stamp < prior[1])
+        ):
+            return a
+        if "price_cap" in event:
+            a.pop("cap_hint", None)
+            a["price_cap"] = event["price_cap"] or 0
+        if "why_held" in event:
+            a["why_held"] = event["why_held"]
+        a["restricted"] = bool(a.get("why_held") or a.get("price_cap"))
+        if stamp or a["restricted"]:
+            a["restriction_clock"] = [generation, stamp]
+    a["broker_status"] = status
     a["held"] = bool(a.get("restricted") or status == "Inactive")
     if (
         a.get("cancel_intent")

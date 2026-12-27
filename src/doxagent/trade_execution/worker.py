@@ -207,14 +207,17 @@ class WriterLock:
 async def _periodic(name, operation, interval, stop, *, once=False, signal=None):
     """One in-flight operation per lane; a failed lane backs off independently."""
     failures = 0
+    retry = 0.005
     while not stop.is_set():
         delay = interval
         try:
             await operation()
             failures = 0
+            retry = 0.005
         except Exception as exc:
             if storage_busy(exc):
-                delay = 0.005 if name == "events" else interval
+                delay = retry if name == "events" else interval
+                retry = min(0.05, retry * 2)
                 failures = 0
             else:
                 failures += 1
@@ -480,6 +483,18 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
                     # A prior step can finish while jobs() runs off-loop. Don't
                     # discard a terminal wake until the next 200 ms fallback.
                     if not once:
+                        # A remote input/preview already has a completion wake.
+                        # Timers, order events and explicit exits bypass this scan.
+                        ctx = getattr(executor, "targets", {}).get(job["id"])
+                        if (
+                            ctx
+                            and ctx.get("kind") in {"inputs", "auth"}
+                            and ctx.get("task")
+                            and not ctx["task"].done()
+                            and not job.get("exit_requested_at")
+                            and not job.get("entry", {}).get("active_attempt_id")
+                        ):
+                            continue
                         dispatch(job)
                     elif key not in pending:
                         pending[key] = asyncio.create_task(step(job), name=job["id"])
@@ -515,7 +530,10 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
             exit_task.cancel()
             await asyncio.gather(exit_task, return_exceptions=True)
         inflight = [
-            ctx["task"] for ctx in getattr(executor, "targets", {}).values() if ctx.get("task")
+            ctx[k]
+            for ctx in getattr(executor, "targets", {}).values()
+            for k in ("task", "warmup")
+            if ctx.get(k)
         ]
         if inflight:
             await asyncio.gather(*inflight, return_exceptions=True)

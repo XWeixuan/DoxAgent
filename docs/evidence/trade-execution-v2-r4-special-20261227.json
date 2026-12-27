@@ -1,0 +1,2938 @@
+{
+  "base": "845a284f69b152a8ac336fcc7f6932a7600af6b2",
+  "gateway": [
+    [
+      {
+        "utc": "2026-12-27T13:06:36.893083+00:00",
+        "selected": "default 1",
+        "unsettled": 0,
+        "live_profiles": 1,
+        "hashes": {
+          "executor": "8f77690ab91a62",
+          "ibkr_session": "292d838ee90db7",
+          "target_execution": "870eaa3db4326d",
+          "repository": "a040037d20b67a",
+          "order_control": "ec3218098f19b1"
+        }
+      },
+      {
+        "connected": true,
+        "ms": 51.79,
+        "server": 228,
+        "account_match": true
+      },
+      {
+        "client_open_before": 0
+      },
+      {
+        "fields": [
+          "AvailableFunds",
+          "ExcessLiquidity",
+          "InitMarginReq",
+          "LookAheadAvailableFunds",
+          "LookAheadExcessLiquidity",
+          "MaintMarginReq"
+        ]
+      },
+      {
+        "symbol": "ANNX",
+        "ms": 577.72,
+        "qty": 773,
+        "im_change": "3736.22"
+      },
+      {
+        "symbol": "MNOV",
+        "ms": 574.45,
+        "qty": 800,
+        "im_change": "2000.0"
+      },
+      {
+        "symbol": "ANNX",
+        "quote_type": 1,
+        "valid": false,
+        "subscribed": true
+      },
+      {
+        "symbol": "MNOV",
+        "quote_type": 1,
+        "valid": false,
+        "subscribed": true
+      },
+      {
+        "client_open_after": 0,
+        "what_if_only": 2,
+        "L1": 14,
+        "TBT": 0,
+        "codes": []
+      }
+    ],
+    [
+      {
+        "utc": "2026-12-27T13:27:18.211242+00:00",
+        "selected": "default 1",
+        "unsettled": 0,
+        "live_profiles": 1,
+        "hashes": {
+          "executor": "8f77690ab91a62",
+          "ibkr_session": "292d838ee90db7",
+          "target_execution": "870eaa3db4326d",
+          "repository": "a040037d20b67a",
+          "order_control": "ec3218098f19b1",
+          "worker": "71ae57c4986011"
+        }
+      },
+      {
+        "connected": true,
+        "ms": 14.01,
+        "server": 228,
+        "account_match": true
+      },
+      {
+        "client_open_before": 0
+      },
+      {
+        "fields": [
+          "AvailableFunds",
+          "ExcessLiquidity",
+          "InitMarginReq",
+          "LookAheadAvailableFunds",
+          "LookAheadExcessLiquidity",
+          "MaintMarginReq"
+        ]
+      },
+      {
+        "symbol": "ANNX",
+        "ms": 576.41,
+        "qty": 773,
+        "im_change": "3736.22"
+      },
+      {
+        "symbol": "MNOV",
+        "ms": 575.32,
+        "qty": 800,
+        "im_change": "2000.0"
+      },
+      {
+        "symbol": "ANNX",
+        "quote_type": 1,
+        "valid": false,
+        "subscribed": true
+      },
+      {
+        "symbol": "MNOV",
+        "quote_type": 1,
+        "valid": false,
+        "subscribed": true
+      },
+      {
+        "client_open_after": 0,
+        "what_if_only": 2,
+        "L1": 14,
+        "TBT": 0,
+        "codes": []
+      }
+    ]
+  ],
+  "candidate_lf_sha256": {
+    "executor": "bf6ccedd38c9747b7b6668cb100eafd46ed7dba0c94d1c2bcfa0bb8e34a29c27",
+    "ibkr_session": "68d925d3acbb7dfebd371d2a84ccc88f2fab7a8c69277698cb5f0261d01059de",
+    "target_execution": "c34e496945e09c3091117c482180237ebb38e769df1edf9ac1feac73033a0450",
+    "repository": "a5f4b1dfcb8cf412a9bde16c798f418df29801d0f0ce098b9face6317f096646",
+    "order_control": "5e1286a3e086f565a1b7545ce653316fe7800cae9719b049a3164c4f20845c97",
+    "worker": "6196006849371783da46d3529544e1ff0c90c65363c7dfc1da0b2adb8b2878ee"
+  },
+  "benchmarks": {
+    "baseA": [
+      {
+        "peak_kib": 125520,
+        "version": 1,
+        "completed": 80,
+        "requests": {
+          "estimate": 80,
+          "sync": 80
+        },
+        "submit_hold": [
+          3.151,
+          5.554,
+          11.147
+        ],
+        "submit_wait": [
+          0.064,
+          0.084,
+          0.133
+        ],
+        "after_read_writes": [
+          2,
+          2,
+          2
+        ],
+        "p0": [
+          8.468,
+          14.265,
+          18.109
+        ],
+        "first_quote": [
+          8.468,
+          14.265,
+          18.109
+        ],
+        "quote_age": [
+          8.466,
+          14.263,
+          18.106
+        ],
+        "preview_to_send": [
+          4.045,
+          8.067,
+          10.031
+        ],
+        "p1": [
+          25.862,
+          32.885,
+          41.759
+        ],
+        "delivery": [
+          13.372,
+          16.741,
+          22.766
+        ],
+        "held": [
+          3.398,
+          7.404,
+          13.012
+        ],
+        "wait": [
+          0.104,
+          2.095,
+          2.787
+        ],
+        "gate": [
+          0.002,
+          0.003,
+          0.006
+        ],
+        "begin": [
+          0.006,
+          0.025,
+          0.056
+        ],
+        "connect": [
+          0.001,
+          0.002,
+          0.109
+        ],
+        "commit": [
+          0.002,
+          2.389,
+          12.182
+        ],
+        "tx": [
+          4,
+          4,
+          4
+        ],
+        "cdc": [
+          17,
+          17,
+          17
+        ],
+        "cpu": [
+          15.37,
+          17.47,
+          23.138
+        ],
+        "wal": [
+          0,
+          477920,
+          498520
+        ]
+      },
+      {
+        "peak_kib": 132400,
+        "version": 2,
+        "completed": 80,
+        "requests": {
+          "estimate": 80
+        },
+        "submit_hold": [
+          3.101,
+          5.067,
+          13.416
+        ],
+        "submit_wait": [
+          0.066,
+          0.096,
+          0.292
+        ],
+        "after_read_writes": [
+          1,
+          1,
+          1
+        ],
+        "p0": [
+          4.17,
+          6.499,
+          14.243
+        ],
+        "first_quote": [
+          9.438,
+          15.013,
+          31.868
+        ],
+        "quote_age": [
+          4.169,
+          6.499,
+          14.242
+        ],
+        "preview_to_send": [
+          5.148,
+          8.139,
+          27.234
+        ],
+        "p1": [
+          26.576,
+          33.937,
+          47.079
+        ],
+        "delivery": [
+          14.171,
+          18.842,
+          21.873
+        ],
+        "held": [
+          3.391,
+          7.704,
+          13.416
+        ],
+        "wait": [
+          0.111,
+          2.203,
+          4.096
+        ],
+        "gate": [
+          0.002,
+          0.004,
+          0.007
+        ],
+        "begin": [
+          0.009,
+          0.025,
+          0.037
+        ],
+        "connect": [
+          0.001,
+          0.004,
+          0.149
+        ],
+        "commit": [
+          0.003,
+          2.631,
+          12.77
+        ],
+        "tx": [
+          4,
+          4,
+          4
+        ],
+        "cdc": [
+          12,
+          12,
+          12
+        ],
+        "cpu": [
+          13.48,
+          17.537,
+          33.954
+        ],
+        "wal": [
+          0,
+          333720,
+          366680
+        ]
+      },
+      {
+        "keys": 1,
+        "completed": 64,
+        "await_echo": true,
+        "steps": 192,
+        "attempted": 64,
+        "unsent": 0,
+        "admit": [
+          3.995,
+          9.848,
+          13.984
+        ],
+        "dispatch": [
+          4.288,
+          10.159,
+          14.338
+        ],
+        "to_commit": [
+          9.269,
+          11.255,
+          26.79
+        ],
+        "until_send": [
+          3.656,
+          5.889,
+          11.651
+        ],
+        "admission_to_api": [
+          17.144,
+          28.367,
+          33.964
+        ],
+        "cancel": [
+          0.5,
+          0.633,
+          0.863
+        ],
+        "raw": [
+          2.648,
+          5.31,
+          9.547
+        ],
+        "until_projection": [
+          3.038,
+          5.705,
+          9.958
+        ],
+        "after_projection": [
+          3.407,
+          5.617,
+          7.565
+        ],
+        "settle": [
+          6.58,
+          11.365,
+          14.559
+        ]
+      },
+      {
+        "keys": 8,
+        "completed": 64,
+        "await_echo": true,
+        "steps": 577,
+        "attempted": 64,
+        "unsent": 0,
+        "admit": [
+          3.092,
+          8.964,
+          20.036
+        ],
+        "dispatch": [
+          21.506,
+          57.132,
+          73.414
+        ],
+        "to_commit": [
+          103.224,
+          177.589,
+          190.529
+        ],
+        "until_send": [
+          5.37,
+          7.236,
+          11.841
+        ],
+        "admission_to_api": [
+          126.92,
+          209.124,
+          238.247
+        ],
+        "cancel": [
+          1.573,
+          2.114,
+          2.525
+        ],
+        "raw": [
+          3.018,
+          9.96,
+          11.068
+        ],
+        "until_projection": [
+          12.079,
+          24.59,
+          27.39
+        ],
+        "after_projection": [
+          6.598,
+          7.521,
+          7.659
+        ],
+        "settle": [
+          18.137,
+          31.034,
+          33.913
+        ]
+      },
+      {
+        "n": 20,
+        "quote_delay_ms": 100.0,
+        "neighbor_writes": 67,
+        "neighbor": [
+          13.279,
+          28.16,
+          61.162
+        ],
+        "D_W": [
+          120.196,
+          126.471,
+          127.408
+        ],
+        "C_N": [
+          109.394,
+          117.455,
+          119.08
+        ],
+        "C_W": [
+          113.504,
+          122.278,
+          123.593
+        ],
+        "D_cancel": [
+          4.326,
+          11.59,
+          12.528
+        ]
+      },
+      {
+        "cap": false,
+        "normal": 21,
+        "normal_ms": [
+          156.557,
+          295.125,
+          302.198
+        ],
+        "callback_ms": [
+          3.229,
+          8.811,
+          10.994
+        ],
+        "queue_ms": [
+          0.207,
+          27.704,
+          29.932
+        ],
+        "wait_ms": [
+          0.125,
+          7.64,
+          38.826
+        ],
+        "hold_ms": [
+          2.763,
+          6.554,
+          36.675
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 6841,
+          "writes": 352,
+          "sync": 4,
+          "annx_preview": 3,
+          "normal_preview": 21,
+          "normal_new": 21,
+          "annx_new": 6,
+          "annx_modify": 20,
+          "annx_cancel": 6,
+          "normal_cancel": 21
+        }
+      },
+      {
+        "cap": true,
+        "normal": 21,
+        "normal_ms": [
+          149.238,
+          298.666,
+          323.585
+        ],
+        "callback_ms": [
+          3.661,
+          12.751,
+          21.558
+        ],
+        "queue_ms": [
+          0.145,
+          20.085,
+          30.726
+        ],
+        "wait_ms": [
+          0.126,
+          5.883,
+          52.745
+        ],
+        "hold_ms": [
+          2.693,
+          6.717,
+          31.006
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 9700,
+          "writes": 513,
+          "sync": 25,
+          "annx_preview": 3,
+          "normal_preview": 21,
+          "normal_new": 21,
+          "annx_new": 27,
+          "annx_cancel": 27,
+          "normal_cancel": 21
+        }
+      }
+    ],
+    "postA": [
+      {
+        "peak_kib": 125444,
+        "version": 1,
+        "completed": 80,
+        "requests": {
+          "estimate": 80,
+          "sync": 80
+        },
+        "submit_hold": [
+          3.086,
+          5.373,
+          13.421
+        ],
+        "submit_wait": [
+          0.064,
+          0.086,
+          0.15
+        ],
+        "after_read_writes": [
+          2,
+          2,
+          2
+        ],
+        "p0": [
+          8.67,
+          15.608,
+          21.343
+        ],
+        "first_quote": [
+          8.67,
+          15.608,
+          21.343
+        ],
+        "quote_age": [
+          8.668,
+          15.606,
+          21.34
+        ],
+        "preview_to_send": [
+          4.075,
+          7.067,
+          11.963
+        ],
+        "p1": [
+          26.017,
+          35.56,
+          40.906
+        ],
+        "delivery": [
+          13.553,
+          18.468,
+          21.963
+        ],
+        "held": [
+          3.357,
+          7.656,
+          13.684
+        ],
+        "wait": [
+          0.1,
+          2.096,
+          3.765
+        ],
+        "gate": [
+          0.002,
+          0.004,
+          0.009
+        ],
+        "begin": [
+          0.012,
+          0.024,
+          0.037
+        ],
+        "connect": [
+          0.001,
+          0.002,
+          0.148
+        ],
+        "commit": [
+          0.002,
+          2.353,
+          12.954
+        ],
+        "tx": [
+          4,
+          4,
+          4
+        ],
+        "cdc": [
+          17,
+          17,
+          17
+        ],
+        "cpu": [
+          15.364,
+          18.932,
+          25.332
+        ],
+        "wal": [
+          0,
+          477920,
+          498520
+        ]
+      },
+      {
+        "peak_kib": 131844,
+        "version": 2,
+        "completed": 80,
+        "requests": {
+          "estimate": 80
+        },
+        "submit_hold": [
+          3.122,
+          5.363,
+          17.762
+        ],
+        "submit_wait": [
+          0.066,
+          0.101,
+          0.196
+        ],
+        "after_read_writes": [
+          1,
+          1,
+          1
+        ],
+        "p0": [
+          4.159,
+          6.307,
+          19.056
+        ],
+        "first_quote": [
+          9.492,
+          15.777,
+          32.211
+        ],
+        "quote_age": [
+          4.158,
+          6.306,
+          19.054
+        ],
+        "preview_to_send": [
+          5.147,
+          8.261,
+          28.155
+        ],
+        "p1": [
+          26.74,
+          36.932,
+          49.324
+        ],
+        "delivery": [
+          14.451,
+          18.804,
+          23.967
+        ],
+        "held": [
+          3.4,
+          7.684,
+          17.762
+        ],
+        "wait": [
+          0.109,
+          2.143,
+          2.998
+        ],
+        "gate": [
+          0.002,
+          0.003,
+          0.006
+        ],
+        "begin": [
+          0.006,
+          0.025,
+          0.105
+        ],
+        "connect": [
+          0.001,
+          0.007,
+          0.117
+        ],
+        "commit": [
+          0.003,
+          2.696,
+          16.812
+        ],
+        "tx": [
+          4,
+          4,
+          4
+        ],
+        "cdc": [
+          12,
+          12,
+          12
+        ],
+        "cpu": [
+          13.373,
+          17.882,
+          36.535
+        ],
+        "wal": [
+          0,
+          333720,
+          366680
+        ]
+      },
+      {
+        "keys": 1,
+        "completed": 64,
+        "await_echo": true,
+        "steps": 192,
+        "attempted": 64,
+        "unsent": 0,
+        "admit": [
+          4.002,
+          10.981,
+          13.63
+        ],
+        "dispatch": [
+          4.303,
+          11.314,
+          13.95
+        ],
+        "to_commit": [
+          9.33,
+          12.211,
+          28.708
+        ],
+        "until_send": [
+          3.618,
+          5.923,
+          11.875
+        ],
+        "admission_to_api": [
+          17.181,
+          29.332,
+          36.081
+        ],
+        "cancel": [
+          0.502,
+          0.715,
+          0.869
+        ],
+        "raw": [
+          2.743,
+          5.289,
+          11.681
+        ],
+        "until_projection": [
+          3.166,
+          5.711,
+          12.116
+        ],
+        "after_projection": [
+          3.542,
+          6.763,
+          11.489
+        ],
+        "settle": [
+          6.593,
+          14.635,
+          17.564
+        ]
+      },
+      {
+        "keys": 8,
+        "completed": 64,
+        "await_echo": true,
+        "steps": 579,
+        "attempted": 64,
+        "unsent": 0,
+        "admit": [
+          3.862,
+          14.02,
+          104.479
+        ],
+        "dispatch": [
+          20.958,
+          129.689,
+          134.488
+        ],
+        "to_commit": [
+          107.428,
+          184.115,
+          198.577
+        ],
+        "until_send": [
+          4.871,
+          8.393,
+          12.457
+        ],
+        "admission_to_api": [
+          146.526,
+          250.233,
+          326.231
+        ],
+        "cancel": [
+          1.536,
+          2.14,
+          2.261
+        ],
+        "raw": [
+          2.992,
+          10.047,
+          10.996
+        ],
+        "until_projection": [
+          9.804,
+          21.524,
+          23.296
+        ],
+        "after_projection": [
+          5.469,
+          6.834,
+          7.357
+        ],
+        "settle": [
+          14.034,
+          27.996,
+          30.652
+        ]
+      },
+      {
+        "n": 20,
+        "quote_delay_ms": 100.0,
+        "neighbor_writes": 67,
+        "neighbor": [
+          12.99,
+          27.205,
+          37.579
+        ],
+        "D_W": [
+          120.046,
+          126.294,
+          129.817
+        ],
+        "C_N": [
+          111.178,
+          118.203,
+          121.239
+        ],
+        "C_W": [
+          114.509,
+          121.373,
+          125.515
+        ],
+        "D_cancel": [
+          4.192,
+          11.295,
+          11.711
+        ]
+      },
+      {
+        "cap": false,
+        "normal": 21,
+        "normal_ms": [
+          145.196,
+          292.971,
+          326.227
+        ],
+        "callback_ms": [
+          3.531,
+          10.026,
+          11.017
+        ],
+        "queue_ms": [
+          0.166,
+          21.14,
+          26.92
+        ],
+        "wait_ms": [
+          0.173,
+          8.21,
+          37.676
+        ],
+        "hold_ms": [
+          2.787,
+          6.861,
+          36.175
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 6207,
+          "writes": 351,
+          "sync": 4,
+          "annx_preview": 3,
+          "normal_preview": 21,
+          "normal_new": 21,
+          "annx_new": 6,
+          "annx_modify": 20,
+          "annx_cancel": 6,
+          "normal_cancel": 21
+        }
+      },
+      {
+        "cap": true,
+        "normal": 21,
+        "normal_ms": [
+          145.028,
+          269.65,
+          283.238
+        ],
+        "callback_ms": [
+          4.122,
+          11.124,
+          19.084
+        ],
+        "queue_ms": [
+          0.32,
+          41.053,
+          56.264
+        ],
+        "wait_ms": [
+          0.272,
+          9.433,
+          45.713
+        ],
+        "hold_ms": [
+          2.72,
+          7.866,
+          16.742
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 5885,
+          "writes": 274,
+          "sync": 1,
+          "annx_preview": 3,
+          "normal_preview": 21,
+          "normal_new": 21,
+          "annx_new": 3,
+          "annx_cancel": 3,
+          "normal_cancel": 21
+        }
+      }
+    ],
+    "baseB": [
+      {
+        "peak_kib": 126188,
+        "version": 1,
+        "completed": 80,
+        "requests": {
+          "estimate": 80,
+          "sync": 80
+        },
+        "submit_hold": [
+          3.09,
+          5.395,
+          13.62
+        ],
+        "submit_wait": [
+          0.064,
+          0.097,
+          0.237
+        ],
+        "after_read_writes": [
+          2,
+          2,
+          2
+        ],
+        "p0": [
+          8.592,
+          15.628,
+          21.517
+        ],
+        "first_quote": [
+          8.592,
+          15.628,
+          21.517
+        ],
+        "quote_age": [
+          8.591,
+          15.621,
+          21.516
+        ],
+        "preview_to_send": [
+          4.078,
+          8.897,
+          12.094
+        ],
+        "p1": [
+          26.504,
+          34.881,
+          39.652
+        ],
+        "delivery": [
+          13.77,
+          16.201,
+          21.859
+        ],
+        "held": [
+          3.409,
+          7.576,
+          13.62
+        ],
+        "wait": [
+          0.101,
+          2.159,
+          2.899
+        ],
+        "gate": [
+          0.002,
+          0.004,
+          0.046
+        ],
+        "begin": [
+          0.009,
+          0.026,
+          0.057
+        ],
+        "connect": [
+          0.001,
+          0.002,
+          0.129
+        ],
+        "commit": [
+          0.002,
+          2.324,
+          12.932
+        ],
+        "tx": [
+          4,
+          4,
+          4
+        ],
+        "cdc": [
+          17,
+          17,
+          17
+        ],
+        "cpu": [
+          15.614,
+          19.098,
+          24.453
+        ],
+        "wal": [
+          0,
+          477920,
+          498520
+        ]
+      },
+      {
+        "peak_kib": 132748,
+        "version": 2,
+        "completed": 80,
+        "requests": {
+          "estimate": 80
+        },
+        "submit_hold": [
+          3.044,
+          5.201,
+          16.485
+        ],
+        "submit_wait": [
+          0.065,
+          0.089,
+          0.174
+        ],
+        "after_read_writes": [
+          1,
+          1,
+          1
+        ],
+        "p0": [
+          4.147,
+          6.995,
+          26.918
+        ],
+        "first_quote": [
+          9.474,
+          15.168,
+          32.24
+        ],
+        "quote_age": [
+          4.146,
+          6.994,
+          26.918
+        ],
+        "preview_to_send": [
+          5.147,
+          8.181,
+          27.893
+        ],
+        "p1": [
+          26.693,
+          35.086,
+          48.685
+        ],
+        "delivery": [
+          14.275,
+          18.708,
+          24.556
+        ],
+        "held": [
+          3.361,
+          7.621,
+          16.485
+        ],
+        "wait": [
+          0.098,
+          2.186,
+          2.848
+        ],
+        "gate": [
+          0.002,
+          0.004,
+          0.007
+        ],
+        "begin": [
+          0.007,
+          0.024,
+          0.033
+        ],
+        "connect": [
+          0.001,
+          0.005,
+          0.167
+        ],
+        "commit": [
+          0.003,
+          2.655,
+          15.817
+        ],
+        "tx": [
+          4,
+          4,
+          4
+        ],
+        "cdc": [
+          12,
+          12,
+          12
+        ],
+        "cpu": [
+          13.361,
+          15.56,
+          36.225
+        ],
+        "wal": [
+          0,
+          333720,
+          366680
+        ]
+      },
+      {
+        "keys": 1,
+        "completed": 64,
+        "await_echo": true,
+        "steps": 192,
+        "attempted": 64,
+        "unsent": 0,
+        "admit": [
+          3.999,
+          10.012,
+          16.024
+        ],
+        "dispatch": [
+          4.295,
+          10.395,
+          16.381
+        ],
+        "to_commit": [
+          9.337,
+          12.134,
+          28.453
+        ],
+        "until_send": [
+          3.604,
+          5.818,
+          11.554
+        ],
+        "admission_to_api": [
+          17.159,
+          27.101,
+          36.062
+        ],
+        "cancel": [
+          0.504,
+          0.71,
+          0.999
+        ],
+        "raw": [
+          2.724,
+          5.262,
+          8.693
+        ],
+        "until_projection": [
+          3.169,
+          5.714,
+          9.071
+        ],
+        "after_projection": [
+          2.745,
+          5.641,
+          8.562
+        ],
+        "settle": [
+          6.36,
+          12.246,
+          14.712
+        ]
+      },
+      {
+        "keys": 8,
+        "completed": 64,
+        "await_echo": true,
+        "steps": 574,
+        "attempted": 64,
+        "unsent": 0,
+        "admit": [
+          3.117,
+          6.084,
+          18.972
+        ],
+        "dispatch": [
+          19.708,
+          46.61,
+          62.426
+        ],
+        "to_commit": [
+          99.413,
+          177.993,
+          183.352
+        ],
+        "until_send": [
+          5.297,
+          7.253,
+          12.646
+        ],
+        "admission_to_api": [
+          133.92,
+          199.925,
+          210.653
+        ],
+        "cancel": [
+          1.513,
+          2.028,
+          2.181
+        ],
+        "raw": [
+          2.984,
+          8.807,
+          11.002
+        ],
+        "until_projection": [
+          9.79,
+          21.31,
+          24.029
+        ],
+        "after_projection": [
+          6.037,
+          8.165,
+          8.555
+        ],
+        "settle": [
+          15.049,
+          28.904,
+          31.752
+        ]
+      },
+      {
+        "n": 20,
+        "quote_delay_ms": 100.0,
+        "neighbor_writes": 68,
+        "neighbor": [
+          13.097,
+          33.633,
+          54.428
+        ],
+        "D_W": [
+          118.573,
+          128.624,
+          141.403
+        ],
+        "C_N": [
+          110.226,
+          121.198,
+          134.264
+        ],
+        "C_W": [
+          113.398,
+          124.294,
+          137.364
+        ],
+        "D_cancel": [
+          4.186,
+          6.895,
+          12.192
+        ]
+      },
+      {
+        "cap": false,
+        "normal": 21,
+        "normal_ms": [
+          141.345,
+          264.446,
+          286.058
+        ],
+        "callback_ms": [
+          3.208,
+          8.011,
+          9.08
+        ],
+        "queue_ms": [
+          0.237,
+          24.377,
+          29.152
+        ],
+        "wait_ms": [
+          0.134,
+          8.466,
+          32.759
+        ],
+        "hold_ms": [
+          2.751,
+          6.926,
+          47.966
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 6863,
+          "writes": 347,
+          "sync": 3,
+          "annx_preview": 3,
+          "normal_preview": 21,
+          "normal_new": 21,
+          "annx_new": 6,
+          "annx_modify": 19,
+          "annx_cancel": 6,
+          "normal_cancel": 21
+        }
+      },
+      {
+        "cap": true,
+        "normal": 21,
+        "normal_ms": [
+          149.994,
+          318.019,
+          321.493
+        ],
+        "callback_ms": [
+          3.325,
+          14.615,
+          19.71
+        ],
+        "queue_ms": [
+          0.103,
+          19.478,
+          27.2
+        ],
+        "wait_ms": [
+          0.14,
+          6.705,
+          55.143
+        ],
+        "hold_ms": [
+          2.688,
+          6.809,
+          31.093
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 9664,
+          "writes": 511,
+          "sync": 25,
+          "annx_preview": 3,
+          "normal_preview": 21,
+          "normal_new": 21,
+          "annx_new": 27,
+          "annx_cancel": 27,
+          "normal_cancel": 21
+        }
+      }
+    ],
+    "postB": [
+      {
+        "peak_kib": 125524,
+        "version": 1,
+        "completed": 80,
+        "requests": {
+          "estimate": 80,
+          "sync": 80
+        },
+        "submit_hold": [
+          3.045,
+          5.459,
+          12.134
+        ],
+        "submit_wait": [
+          0.063,
+          0.078,
+          0.144
+        ],
+        "after_read_writes": [
+          2,
+          2,
+          2
+        ],
+        "p0": [
+          8.625,
+          15.924,
+          21.136
+        ],
+        "first_quote": [
+          8.625,
+          15.924,
+          21.136
+        ],
+        "quote_age": [
+          8.623,
+          15.923,
+          21.134
+        ],
+        "preview_to_send": [
+          4.052,
+          7.985,
+          12.11
+        ],
+        "p1": [
+          25.777,
+          32.807,
+          41.456
+        ],
+        "delivery": [
+          12.884,
+          14.749,
+          21.854
+        ],
+        "held": [
+          3.284,
+          7.117,
+          12.134
+        ],
+        "wait": [
+          0.104,
+          2.104,
+          2.725
+        ],
+        "gate": [
+          0.002,
+          0.003,
+          0.028
+        ],
+        "begin": [
+          0.011,
+          0.024,
+          0.032
+        ],
+        "connect": [
+          0.001,
+          0.002,
+          0.105
+        ],
+        "commit": [
+          0.002,
+          2.185,
+          11.452
+        ],
+        "tx": [
+          4,
+          4,
+          4
+        ],
+        "cdc": [
+          17,
+          17,
+          17
+        ],
+        "cpu": [
+          15.323,
+          16.745,
+          20.944
+        ],
+        "wal": [
+          0,
+          477920,
+          498520
+        ]
+      },
+      {
+        "peak_kib": 132404,
+        "version": 2,
+        "completed": 80,
+        "requests": {
+          "estimate": 80
+        },
+        "submit_hold": [
+          3.11,
+          5.039,
+          11.997
+        ],
+        "submit_wait": [
+          0.065,
+          0.086,
+          0.175
+        ],
+        "after_read_writes": [
+          1,
+          1,
+          1
+        ],
+        "p0": [
+          4.148,
+          6.194,
+          12.865
+        ],
+        "first_quote": [
+          9.487,
+          14.998,
+          36.393
+        ],
+        "quote_age": [
+          4.147,
+          6.193,
+          12.864
+        ],
+        "preview_to_send": [
+          5.163,
+          7.339,
+          30.205
+        ],
+        "p1": [
+          26.781,
+          36.535,
+          54.775
+        ],
+        "delivery": [
+          14.415,
+          19.742,
+          24.096
+        ],
+        "held": [
+          3.386,
+          7.691,
+          13.626
+        ],
+        "wait": [
+          0.101,
+          2.206,
+          2.853
+        ],
+        "gate": [
+          0.002,
+          0.004,
+          0.009
+        ],
+        "begin": [
+          0.009,
+          0.024,
+          0.046
+        ],
+        "connect": [
+          0.001,
+          0.004,
+          0.095
+        ],
+        "commit": [
+          0.003,
+          2.647,
+          12.619
+        ],
+        "tx": [
+          4,
+          4,
+          4
+        ],
+        "cdc": [
+          12,
+          12,
+          12
+        ],
+        "cpu": [
+          13.524,
+          17.347,
+          42.598
+        ],
+        "wal": [
+          0,
+          333720,
+          366680
+        ]
+      },
+      {
+        "keys": 1,
+        "completed": 64,
+        "await_echo": true,
+        "steps": 192,
+        "attempted": 64,
+        "unsent": 0,
+        "admit": [
+          3.992,
+          11.939,
+          14.829
+        ],
+        "dispatch": [
+          4.285,
+          12.335,
+          15.221
+        ],
+        "to_commit": [
+          9.259,
+          11.267,
+          27.418
+        ],
+        "until_send": [
+          3.613,
+          5.742,
+          11.666
+        ],
+        "admission_to_api": [
+          17.149,
+          30.048,
+          35.106
+        ],
+        "cancel": [
+          0.491,
+          0.631,
+          0.66
+        ],
+        "raw": [
+          2.619,
+          5.538,
+          10.76
+        ],
+        "until_projection": [
+          2.988,
+          5.978,
+          11.165
+        ],
+        "after_projection": [
+          2.721,
+          5.604,
+          8.691
+        ],
+        "settle": [
+          6.264,
+          11.582,
+          15.786
+        ]
+      },
+      {
+        "keys": 8,
+        "completed": 64,
+        "await_echo": true,
+        "steps": 576,
+        "attempted": 64,
+        "unsent": 0,
+        "admit": [
+          3.088,
+          10.981,
+          13.017
+        ],
+        "dispatch": [
+          18.079,
+          47.981,
+          63.254
+        ],
+        "to_commit": [
+          99.261,
+          176.536,
+          187.328
+        ],
+        "until_send": [
+          4.912,
+          5.712,
+          11.08
+        ],
+        "admission_to_api": [
+          129.359,
+          201.885,
+          214.982
+        ],
+        "cancel": [
+          1.524,
+          2.033,
+          2.303
+        ],
+        "raw": [
+          3.025,
+          9.54,
+          10.112
+        ],
+        "until_projection": [
+          10.043,
+          21.607,
+          25.905
+        ],
+        "after_projection": [
+          5.848,
+          8.115,
+          8.561
+        ],
+        "settle": [
+          16.106,
+          29.107,
+          33.482
+        ]
+      },
+      {
+        "n": 20,
+        "quote_delay_ms": 100.0,
+        "neighbor_writes": 68,
+        "neighbor": [
+          12.222,
+          41.859,
+          64.308
+        ],
+        "D_W": [
+          121.31,
+          128.113,
+          146.624
+        ],
+        "C_N": [
+          111.357,
+          117.226,
+          119.081
+        ],
+        "C_W": [
+          115.472,
+          122.154,
+          126.307
+        ],
+        "D_cancel": [
+          4.43,
+          12.38,
+          20.237
+        ]
+      },
+      {
+        "cap": false,
+        "normal": 21,
+        "normal_ms": [
+          158.072,
+          248.29,
+          330.91
+        ],
+        "callback_ms": [
+          3.109,
+          7.957,
+          9.968
+        ],
+        "queue_ms": [
+          0.193,
+          23.653,
+          26.264
+        ],
+        "wait_ms": [
+          0.148,
+          7.389,
+          44.452
+        ],
+        "hold_ms": [
+          2.756,
+          7.732,
+          43.537
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 6231,
+          "writes": 352,
+          "sync": 4,
+          "annx_preview": 3,
+          "normal_preview": 21,
+          "normal_new": 21,
+          "annx_new": 6,
+          "annx_modify": 20,
+          "annx_cancel": 6,
+          "normal_cancel": 21
+        }
+      },
+      {
+        "cap": true,
+        "normal": 21,
+        "normal_ms": [
+          144.237,
+          267.417,
+          374.202
+        ],
+        "callback_ms": [
+          3.861,
+          12.426,
+          21.609
+        ],
+        "queue_ms": [
+          0.381,
+          25.653,
+          46.021
+        ],
+        "wait_ms": [
+          0.343,
+          7.752,
+          48.672
+        ],
+        "hold_ms": [
+          2.761,
+          8.003,
+          21.712
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 6017,
+          "writes": 269,
+          "sync": 1,
+          "annx_preview": 3,
+          "normal_preview": 21,
+          "normal_new": 21,
+          "annx_new": 3,
+          "annx_cancel": 3,
+          "normal_cancel": 21
+        }
+      }
+    ],
+    "baseC": [
+      {
+        "keys": 8,
+        "completed": 128,
+        "await_echo": true,
+        "steps": 1126,
+        "attempted": 128,
+        "unsent": 0,
+        "admit": [
+          3.812,
+          11.041,
+          36.234
+        ],
+        "dispatch": [
+          19.458,
+          51.174,
+          72.319
+        ],
+        "to_commit": [
+          104.265,
+          184.185,
+          194.18
+        ],
+        "until_send": [
+          5.236,
+          10.636,
+          16.164
+        ],
+        "admission_to_api": [
+          131.136,
+          210.305,
+          244.273
+        ],
+        "cancel": [
+          1.509,
+          2.291,
+          3.479
+        ],
+        "raw": [
+          3.026,
+          9.088,
+          11.12
+        ],
+        "until_projection": [
+          9.686,
+          21.048,
+          25.218
+        ],
+        "after_projection": [
+          5.491,
+          7.575,
+          18.7
+        ],
+        "settle": [
+          15.031,
+          28.637,
+          39.06
+        ]
+      },
+      {
+        "cap": false,
+        "normal": 21,
+        "normal_ms": [
+          165.131,
+          289.538,
+          307.291
+        ],
+        "callback_ms": [
+          3.257,
+          8.934,
+          11.97
+        ],
+        "queue_ms": [
+          0.225,
+          23.052,
+          28.696
+        ],
+        "ordinary_ack": [
+          0.206,
+          0.439,
+          0.565
+        ],
+        "ordinary_cancel": [
+          10.411,
+          23.052,
+          25.943
+        ],
+        "wait_ms": [
+          0.145,
+          7.111,
+          42.276
+        ],
+        "hold_ms": [
+          2.817,
+          7.679,
+          38.051
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 6922,
+          "writes": 347,
+          "sync": 3,
+          "annx_preview": 3,
+          "normal_preview": 21,
+          "normal_new": 21,
+          "annx_new": 6,
+          "annx_modify": 19,
+          "annx_cancel": 6,
+          "normal_cancel": 21
+        }
+      },
+      {
+        "cap": true,
+        "normal": 21,
+        "normal_ms": [
+          149.201,
+          304.159,
+          349.23
+        ],
+        "callback_ms": [
+          3.326,
+          12.596,
+          23.21
+        ],
+        "queue_ms": [
+          0.132,
+          19.14,
+          26.697
+        ],
+        "ordinary_ack": [
+          0.166,
+          0.429,
+          0.603
+        ],
+        "ordinary_cancel": [
+          8.162,
+          21.008,
+          23.736
+        ],
+        "wait_ms": [
+          0.139,
+          5.746,
+          47.407
+        ],
+        "hold_ms": [
+          2.719,
+          6.559,
+          29.12
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 9493,
+          "writes": 510,
+          "sync": 25,
+          "annx_preview": 3,
+          "normal_preview": 21,
+          "normal_new": 21,
+          "annx_new": 27,
+          "annx_cancel": 27,
+          "normal_cancel": 21
+        }
+      }
+    ],
+    "baseD": [
+      {
+        "cap": false,
+        "normal": 63,
+        "normal_ms": [
+          126.261,
+          234.281,
+          297.201
+        ],
+        "callback_ms": [
+          3.077,
+          7.905,
+          13.932
+        ],
+        "queue_ms": [
+          0.215,
+          23.64,
+          36.11
+        ],
+        "ordinary_ack": [
+          0.191,
+          0.484,
+          0.515
+        ],
+        "ordinary_cancel": [
+          10.542,
+          23.64,
+          26.693
+        ],
+        "deadline_to_cancel": [
+          2.564,
+          6.182,
+          7.309
+        ],
+        "deadline_to_durable": [
+          16.947,
+          33.215,
+          42.487
+        ],
+        "wait_ms": [
+          0.115,
+          6.724,
+          44.819
+        ],
+        "hold_ms": [
+          2.606,
+          5.423,
+          37.821
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 20868,
+          "writes": 1003,
+          "sync": 9,
+          "annx_preview": 9,
+          "normal_preview": 63,
+          "normal_new": 63,
+          "annx_new": 18,
+          "annx_modify": 61,
+          "annx_cancel": 18,
+          "normal_cancel": 63
+        }
+      },
+      {
+        "cap": true,
+        "normal": 63,
+        "normal_ms": [
+          129.561,
+          231.096,
+          291.852
+        ],
+        "callback_ms": [
+          3.345,
+          11.715,
+          23.868
+        ],
+        "queue_ms": [
+          0.131,
+          20.722,
+          27.172
+        ],
+        "ordinary_ack": [
+          0.234,
+          0.504,
+          0.849
+        ],
+        "ordinary_cancel": [
+          9.017,
+          21.782,
+          23.439
+        ],
+        "deadline_to_cancel": [
+          2.236,
+          4.022,
+          4.53
+        ],
+        "deadline_to_durable": [
+          15.845,
+          28.364,
+          32.011
+        ],
+        "wait_ms": [
+          0.141,
+          4.822,
+          46.624
+        ],
+        "hold_ms": [
+          2.629,
+          4.906,
+          32.017
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 29466,
+          "writes": 1495,
+          "sync": 73,
+          "annx_preview": 9,
+          "normal_preview": 63,
+          "normal_new": 63,
+          "annx_new": 81,
+          "annx_cancel": 81,
+          "normal_cancel": 63
+        }
+      }
+    ],
+    "baseE": [
+      {
+        "cap": false,
+        "normal": 63,
+        "normal_ms": [
+          119.338,
+          263.386,
+          367.288
+        ],
+        "callback_ms": [
+          3.095,
+          6.857,
+          10.051
+        ],
+        "queue_ms": [
+          0.224,
+          23.155,
+          32.37
+        ],
+        "ordinary_ack": [
+          0.2,
+          0.476,
+          0.566
+        ],
+        "ordinary_cancel": [
+          10.474,
+          23.989,
+          29.636
+        ],
+        "deadline_to_cancel": [
+          3.185,
+          8.469,
+          9.241
+        ],
+        "deadline_to_durable": [
+          18.914,
+          34.056,
+          37.068
+        ],
+        "wait_ms": [
+          0.128,
+          7.073,
+          29.635
+        ],
+        "hold_ms": [
+          2.61,
+          5.634,
+          60.823
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 20917,
+          "writes": 1005,
+          "sync": 9,
+          "annx_preview": 9,
+          "normal_preview": 63,
+          "normal_new": 63,
+          "annx_new": 18,
+          "annx_modify": 61,
+          "annx_cancel": 18,
+          "normal_cancel": 63
+        }
+      },
+      {
+        "cap": true,
+        "normal": 63,
+        "normal_ms": [
+          121.172,
+          231.409,
+          292.188
+        ],
+        "callback_ms": [
+          3.319,
+          11.742,
+          22.269
+        ],
+        "queue_ms": [
+          0.11,
+          22.193,
+          33.324
+        ],
+        "ordinary_ack": [
+          0.197,
+          0.47,
+          0.559
+        ],
+        "ordinary_cancel": [
+          8.134,
+          23.556,
+          30.446
+        ],
+        "deadline_to_cancel": [
+          2.662,
+          4.104,
+          4.506
+        ],
+        "deadline_to_durable": [
+          16.373,
+          30.603,
+          36.317
+        ],
+        "wait_ms": [
+          0.137,
+          4.973,
+          44.252
+        ],
+        "hold_ms": [
+          2.627,
+          4.866,
+          18.512
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 29153,
+          "writes": 1495,
+          "sync": 73,
+          "annx_preview": 9,
+          "normal_preview": 63,
+          "normal_new": 63,
+          "annx_new": 81,
+          "annx_cancel": 81,
+          "normal_cancel": 63
+        }
+      }
+    ],
+    "postC": [
+      {
+        "keys": 8,
+        "completed": 128,
+        "await_echo": true,
+        "steps": 1149,
+        "attempted": 128,
+        "unsent": 0,
+        "admit": [
+          3.835,
+          11.054,
+          30.923
+        ],
+        "dispatch": [
+          20.041,
+          54.206,
+          78.507
+        ],
+        "to_commit": [
+          106.328,
+          181.717,
+          195.746
+        ],
+        "until_send": [
+          5.27,
+          7.462,
+          15.433
+        ],
+        "admission_to_api": [
+          135.211,
+          211.238,
+          253.762
+        ],
+        "cancel": [
+          1.552,
+          2.347,
+          3.387
+        ],
+        "raw": [
+          3.032,
+          8.86,
+          11.116
+        ],
+        "until_projection": [
+          9.656,
+          20.912,
+          25.414
+        ],
+        "after_projection": [
+          5.31,
+          7.663,
+          8.451
+        ],
+        "settle": [
+          14.158,
+          28.333,
+          32.285
+        ]
+      },
+      {
+        "cap": false,
+        "normal": 21,
+        "normal_ms": [
+          158.113,
+          257.698,
+          303.04
+        ],
+        "callback_ms": [
+          3.309,
+          8.763,
+          11.099
+        ],
+        "queue_ms": [
+          0.211,
+          27.268,
+          37.992
+        ],
+        "ordinary_ack": [
+          0.211,
+          0.426,
+          0.782
+        ],
+        "ordinary_cancel": [
+          13.229,
+          27.268,
+          35.094
+        ],
+        "wait_ms": [
+          0.189,
+          8.264,
+          42.398
+        ],
+        "hold_ms": [
+          2.781,
+          7.359,
+          61.427
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 6402,
+          "writes": 354,
+          "sync": 3,
+          "annx_preview": 3,
+          "normal_preview": 21,
+          "normal_new": 21,
+          "annx_new": 6,
+          "annx_modify": 19,
+          "annx_cancel": 6,
+          "normal_cancel": 21
+        }
+      },
+      {
+        "cap": true,
+        "normal": 21,
+        "normal_ms": [
+          175.21,
+          304.593,
+          305.4
+        ],
+        "callback_ms": [
+          4.014,
+          16.041,
+          19.27
+        ],
+        "queue_ms": [
+          0.416,
+          37.193,
+          59.82
+        ],
+        "ordinary_ack": [
+          0.206,
+          0.441,
+          0.523
+        ],
+        "ordinary_cancel": [
+          15.193,
+          42.039,
+          59.82
+        ],
+        "wait_ms": [
+          0.341,
+          10.049,
+          45.529
+        ],
+        "hold_ms": [
+          2.806,
+          8.539,
+          17.999
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 5860,
+          "writes": 273,
+          "sync": 1,
+          "annx_preview": 3,
+          "normal_preview": 21,
+          "normal_new": 21,
+          "annx_new": 3,
+          "annx_cancel": 3,
+          "normal_cancel": 21
+        }
+      }
+    ],
+    "postD": [
+      {
+        "cap": false,
+        "normal": 63,
+        "normal_ms": [
+          125.205,
+          230.438,
+          301.255
+        ],
+        "callback_ms": [
+          3.223,
+          8.77,
+          22.951
+        ],
+        "queue_ms": [
+          0.213,
+          24.233,
+          30.381
+        ],
+        "ordinary_ack": [
+          0.213,
+          0.474,
+          0.947
+        ],
+        "ordinary_cancel": [
+          11.068,
+          24.578,
+          27.522
+        ],
+        "deadline_to_cancel": [
+          2.641,
+          9.186,
+          9.666
+        ],
+        "deadline_to_durable": [
+          19.898,
+          33.183,
+          38.652
+        ],
+        "wait_ms": [
+          0.116,
+          7.021,
+          37.25
+        ],
+        "hold_ms": [
+          2.639,
+          5.376,
+          22.397
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 19015,
+          "writes": 1013,
+          "sync": 10,
+          "annx_preview": 9,
+          "normal_preview": 63,
+          "normal_new": 63,
+          "annx_new": 18,
+          "annx_modify": 62,
+          "annx_cancel": 18,
+          "normal_cancel": 63
+        }
+      },
+      {
+        "cap": true,
+        "normal": 63,
+        "normal_ms": [
+          123.0,
+          250.132,
+          289.426
+        ],
+        "callback_ms": [
+          3.403,
+          10.361,
+          24.805
+        ],
+        "queue_ms": [
+          0.398,
+          24.06,
+          42.468
+        ],
+        "ordinary_ack": [
+          0.192,
+          0.514,
+          0.704
+        ],
+        "ordinary_cancel": [
+          13.859,
+          32.93,
+          42.468
+        ],
+        "deadline_to_cancel": [
+          4.018,
+          7.813,
+          8.2
+        ],
+        "deadline_to_durable": [
+          22.535,
+          41.148,
+          53.121
+        ],
+        "wait_ms": [
+          0.295,
+          7.879,
+          45.689
+        ],
+        "hold_ms": [
+          2.52,
+          5.691,
+          47.752
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 17645,
+          "writes": 773,
+          "sync": 1,
+          "annx_preview": 9,
+          "normal_preview": 63,
+          "normal_new": 63,
+          "annx_new": 9,
+          "annx_cancel": 9,
+          "normal_cancel": 63
+        }
+      }
+    ],
+    "postE": [
+      {
+        "cap": false,
+        "normal": 63,
+        "normal_ms": [
+          126.154,
+          239.613,
+          347.076
+        ],
+        "callback_ms": [
+          3.154,
+          8.09,
+          11.096
+        ],
+        "queue_ms": [
+          0.198,
+          24.537,
+          30.663
+        ],
+        "ordinary_ack": [
+          0.2,
+          0.424,
+          0.507
+        ],
+        "ordinary_cancel": [
+          10.004,
+          24.537,
+          27.944
+        ],
+        "deadline_to_cancel": [
+          2.616,
+          8.031,
+          9.548
+        ],
+        "deadline_to_durable": [
+          17.78,
+          34.145,
+          37.685
+        ],
+        "wait_ms": [
+          0.132,
+          7.001,
+          46.153
+        ],
+        "hold_ms": [
+          2.605,
+          5.709,
+          48.498
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 18969,
+          "writes": 1011,
+          "sync": 10,
+          "annx_preview": 9,
+          "normal_preview": 63,
+          "normal_new": 63,
+          "annx_new": 18,
+          "annx_modify": 62,
+          "annx_cancel": 18,
+          "normal_cancel": 63
+        }
+      },
+      {
+        "cap": true,
+        "normal": 63,
+        "normal_ms": [
+          135.408,
+          245.409,
+          311.616
+        ],
+        "callback_ms": [
+          3.638,
+          11.978,
+          29.016
+        ],
+        "queue_ms": [
+          0.377,
+          25.757,
+          47.064
+        ],
+        "ordinary_ack": [
+          0.198,
+          0.41,
+          0.869
+        ],
+        "ordinary_cancel": [
+          15.614,
+          31.86,
+          47.064
+        ],
+        "deadline_to_cancel": [
+          3.793,
+          8.06,
+          8.695
+        ],
+        "deadline_to_durable": [
+          23.086,
+          43.731,
+          84.776
+        ],
+        "wait_ms": [
+          0.303,
+          7.712,
+          28.583
+        ],
+        "hold_ms": [
+          2.647,
+          6.848,
+          22.107
+        ],
+        "pending": 0,
+        "calls": {
+          "reads": 17444,
+          "writes": 777,
+          "sync": 1,
+          "annx_preview": 9,
+          "normal_preview": 63,
+          "normal_new": 63,
+          "annx_new": 9,
+          "annx_cancel": 9,
+          "normal_cancel": 63
+        }
+      }
+    ]
+  },
+  "history": [
+    {
+      "run": "actual",
+      "issued": 24,
+      "positive": 22,
+      "hedged": 20,
+      "main_orders": 28,
+      "changes": 0,
+      "cancels": 6,
+      "previews": 34,
+      "send_p50": 4.991784
+    },
+    {
+      "run": "seq1",
+      "issued": 26,
+      "positive": 23,
+      "hedged": 20,
+      "main_orders": 35,
+      "changes": 0,
+      "cancels": 12,
+      "previews": 35,
+      "send_p50": 0.15
+    },
+    {
+      "run": "final1",
+      "issued": 26,
+      "positive": 23,
+      "hedged": 20,
+      "main_orders": 35,
+      "changes": 0,
+      "cancels": 12,
+      "previews": 35,
+      "send_p50": 0.15
+    },
+    {
+      "run": "seq2",
+      "issued": 34,
+      "positive": 31,
+      "hedged": 27,
+      "main_orders": 36,
+      "changes": 13,
+      "cancels": 7,
+      "previews": 44,
+      "send_p50": 0.15
+    },
+    {
+      "run": "final2",
+      "issued": 34,
+      "positive": 31,
+      "hedged": 27,
+      "main_orders": 36,
+      "changes": 13,
+      "cancels": 7,
+      "previews": 44,
+      "send_p50": 0.15
+    },
+    {
+      "run": "solo2",
+      "issued": 29,
+      "positive": 28,
+      "hedged": 21,
+      "main_orders": 32,
+      "changes": 15,
+      "cancels": 7,
+      "previews": 60,
+      "send_p50": 0.15
+    },
+    {
+      "run": "finalsolo2",
+      "issued": 29,
+      "positive": 28,
+      "hedged": 21,
+      "main_orders": 32,
+      "changes": 15,
+      "cancels": 7,
+      "previews": 60,
+      "send_p50": 0.15
+    },
+    {
+      "run": "noannx2",
+      "issued": 37,
+      "positive": 31,
+      "hedged": 26,
+      "main_orders": 49,
+      "changes": 41,
+      "cancels": 20,
+      "previews": 58,
+      "send_p50": 0.15
+    },
+    {
+      "run": "finalannx2",
+      "issued": 37,
+      "positive": 31,
+      "hedged": 26,
+      "main_orders": 49,
+      "changes": 41,
+      "cancels": 20,
+      "previews": 58,
+      "send_p50": 0.15
+    },
+    {
+      "run": "precapannx2",
+      "issued": 37,
+      "positive": 31,
+      "hedged": 26,
+      "main_orders": 73,
+      "changes": 13,
+      "cancels": 44,
+      "previews": 49,
+      "send_p50": 0.15
+    },
+    {
+      "run": "finalcapannx2",
+      "issued": 37,
+      "positive": 31,
+      "hedged": 26,
+      "main_orders": 39,
+      "changes": 13,
+      "cancels": 10,
+      "previews": 48,
+      "send_p50": 0.15
+    },
+    {
+      "run": "before600annx2",
+      "issued": 36,
+      "positive": 30,
+      "hedged": 25,
+      "main_orders": 42,
+      "changes": 36,
+      "cancels": 14,
+      "previews": 54,
+      "send_p50": 0.75
+    },
+    {
+      "run": "final600annx2",
+      "issued": 37,
+      "positive": 31,
+      "hedged": 26,
+      "main_orders": 48,
+      "changes": 43,
+      "cancels": 19,
+      "previews": 61,
+      "send_p50": 0.75
+    },
+    {
+      "run": "before1400annx2",
+      "issued": 36,
+      "positive": 30,
+      "hedged": 25,
+      "main_orders": 41,
+      "changes": 30,
+      "cancels": 13,
+      "previews": 54,
+      "send_p50": 1.55
+    },
+    {
+      "run": "final1400annx2",
+      "issued": 37,
+      "positive": 31,
+      "hedged": 26,
+      "main_orders": 46,
+      "changes": 36,
+      "cancels": 17,
+      "previews": 60,
+      "send_p50": 1.55
+    }
+  ],
+  "qa": {
+    "result": "246 passed, 1 warning in 122.56s (0:02:02)",
+    "cancel_busy_ms": [
+      [
+        "60",
+        "1.004"
+      ],
+      [
+        "120",
+        "0.746"
+      ],
+      [
+        "260",
+        "0.704"
+      ],
+      [
+        "550",
+        "0.913"
+      ],
+      [
+        "1800",
+        "0.647"
+      ]
+    ],
+    "decoder_ms": [
+      [
+        "0",
+        "26.700"
+      ],
+      [
+        "120",
+        "149.706"
+      ],
+      [
+        "260",
+        "277.580"
+      ],
+      [
+        "550",
+        "575.147"
+      ],
+      [
+        "5250",
+        "5299.029"
+      ]
+    ]
+  }
+}

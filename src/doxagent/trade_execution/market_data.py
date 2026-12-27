@@ -156,6 +156,14 @@ class ReadOnlyQuotes:
         return {**value, "data_source": self.source["name"], "_diagnostic": None,
                 "captured_at": datetime.now(UTC).isoformat()}
 
+    def refresh_observed(self, contract, owner, field, after):
+        # Only a missing same-side update after a deliberate withdrawal.
+        actual = self._contract(contract)
+        self._call(lambda: self.session.subscribe_quote(
+            actual, owner, refresh=True,
+            refresh_if=lambda q: q.get(field + "_received_at", 0) <= after,
+        ))
+
     def watch_quote(self, contract, owner, *, side, strategy, both=False, deadline=None):
         actual = self._contract(contract)
         self._call(self.session.subscribe_quote, actual, owner)

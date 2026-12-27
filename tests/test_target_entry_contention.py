@@ -56,7 +56,7 @@ def test_deadline_cancels_while_writer_and_cursor_busy(setup, hold):
 
 
 @pytest.mark.parametrize("hold", [0, 120, 260, 550, 5250])
-def test_decoder_preserves_order_and_times_out_only_the_preview(setup, hold):
+def test_decoder_preserves_order_and_completes_preview_during_contention(setup, hold):
     pytest.importorskip("ibapi.order_cancel")
     from ibapi.order_state import OrderState
 
@@ -117,18 +117,21 @@ def test_decoder_preserves_order_and_times_out_only_the_preview(setup, hold):
     release = threading.Timer(hold / 1000, lock.close)
     release.start()
     try:
+        assert session.await_preview(req)["status"] == "VALIDATED"
+        preview_ms = (time.monotonic() - first) * 1000
+        t.join(2)
+        elapsed = (time.monotonic() - first) * 1000
         if hold > 5000:
-            with pytest.raises(TimeoutError):
-                session.await_preview(req)
-            assert ex.cursor == 0 and not session.open_event.is_set()
-        else:
-            assert session.await_preview(req)["status"] == "VALIDATED"
+            assert release.is_alive() and repo.spill.pending and session.open_event.is_set()
+            assert ex.cursor == 0 and elapsed < 1000
     finally:
         release.join()
         t.join(8)
-    print(f"decoder_ms {hold} {(time.monotonic() - first) * 1000:.3f}")
+    print(f"decoder_ms {hold} {elapsed:.3f} preview={preview_ms:.3f}")
     assert not t.is_alive() and not errors and session.open_event.is_set()
     assert not session.previews and 75 not in session.orders
+    ex.drain_events()
+    assert not repo.spill.pending
     with repo.transaction(write=False) as db:
         assert [r[0] for r in db.execute("SELECT kind FROM te_events ORDER BY id")] == [
             "order",

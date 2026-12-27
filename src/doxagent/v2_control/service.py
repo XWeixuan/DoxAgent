@@ -264,8 +264,22 @@ class ControlService:
         completed = 0
         now = self.repository.journal.clock()
         if self._heartbeat_at is None or (now - self._heartbeat_at).total_seconds() >= 10:
-            self.repository.journal.set("v2_workers", "control", {"heartbeat_at": now.isoformat()})
-            self._heartbeat_at = now
+            from doxagent.persistent_runtime_v2.journal import encode, is_sqlite_contention
+
+            try:
+                with self.repository.journal.transaction(
+                    operation="control.heartbeat", timeout=0
+                ) as db:
+                    db.execute(
+                        "INSERT INTO runtime_values VALUES('v2_workers','control',?) "
+                        "ON CONFLICT(namespace,key) DO UPDATE SET payload=excluded.payload",
+                        (encode({"heartbeat_at": now.isoformat()}),),
+                    )
+            except Exception as exc:
+                if not is_sqlite_contention(exc):
+                    raise
+            else:
+                self._heartbeat_at = now
         for op in self.repository.pending():
             if datetime.fromisoformat(op["next_attempt_at"]) > now:
                 continue

@@ -192,7 +192,7 @@ class ReadOnlyDataSession(IbkrSession):
                     now = time.monotonic()
                     if (refresh and now >= self.quote_refresh_after.get(key, 0)
                             and (refresh_if is None or refresh_if(self.quotes.get(key) or {}))):
-                        self._cancel_quote(key)
+                        self._cancel_quote(key, keep_bidask=True)
                         self.quote_refresh_after[key] = now + max(
                             1, self.profile.strategy.request_timeout_seconds
                         )

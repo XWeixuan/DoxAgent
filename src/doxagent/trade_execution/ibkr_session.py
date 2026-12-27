@@ -374,18 +374,52 @@ class IbkrSession:
                 or book.get("market_data_type") not in (None, 1)
             ):
                 return book
-            tick = self.bidask.get((contract["con_id"], contract["exchange"]))
-            if (
-                tick
-                and (tick.get("received_at", tick.get("bid_received_at", 0))
-                     > max(book.get(k + "_received_at", 0) for k in ("bid", "ask"))
-                     or (book.get("error") or not self.complete_tick(book))
-                     and time.time() - tick.get("received_at", tick.get("bid_received_at", 0))
-                     <= self.profile.strategy.quote_max_age_seconds)
-                and self.complete_tick(tick)
+            key = contract["con_id"], contract["exchange"]
+            tick = self.bidask.get(key)
+            if not tick or not self.complete_tick(tick):
+                return book
+            # A BidAsk packet repeats the other side. Neither a repeated side nor
+            # a pending L1 price/size pair is evidence of a new external price.
+            use = []
+            for side in ("bid", "ask"):
+                field = side + "_received_at"
+                stamp = tick.get(field, 0)
+                if stamp > max(book.get(field, 0), book.get(side + "_at", 0)):
+                    use.append(side)
+            if book.get("error") and (
+                len(use) != 2
+                or time.time() - tick.get("received_at", 0)
+                > self.profile.strategy.quote_max_age_seconds
             ):
-                return dict(tick, market_data_type=1, source="BidAsk", _continuous=True)
-            return book
+                return book
+            if len(use) == 2:
+                result = dict(tick, market_data_type=1, source="BidAsk", _continuous=True)
+            else:
+                result = book
+                for side in use:
+                    for suffix in ("", "_size", "_received_at"):
+                        result[side + suffix] = tick[side + suffix]
+                    result.pop(side + "_pending", None)
+                    result.pop(side + "_received_mono", None)
+                    result[side + "_at"] = tick[side + "_received_at"]
+                    result["source"] = "BidAsk+" + side
+            if len(use) == 1:
+                # A mixed pair may never have traded together. Permit a tight
+                # extended-hours cross only when one source attests both prices.
+                other = "ask" if use[0] == "bid" else "bid"
+                if (
+                    tick[other] != result.get(other)
+                    and tick[use[0]] != self.quotes[key].get(use[0])
+                ):
+                    result["unpaired"] = True
+            # Retired prices must survive fallback to the lagging feed.
+            for side in ("bid", "ask"):
+                field = side + "_received_at"
+                result[side + "_both_after"] = min(
+                    self.quotes[key].get(field, 0),
+                    tick.get(field, 0),
+                )
+            return result
 
     @staticmethod
     def complete_tick(value):
@@ -408,8 +442,9 @@ class IbkrSession:
             if self.healthy and self.app:
                 self.app.cancelTickByTickData(req)
 
-    def _cancel_quote(self, key):
-        self._drop_bidask(key)
+    def _cancel_quote(self, key, *, keep_bidask=False):
+        if not keep_bidask:
+            self._drop_bidask(key)
         value = self.quotes.pop(key, {})
         request = value.get("request_id")
         if request is not None:
@@ -963,6 +998,13 @@ class IbkrSession:
                         session.bidask.pop(key, None)
                     return
                 preview = session.previews.get(reqId)
+                if errorCode == 2161:
+                    # A warning is neither margin evidence nor rejection. Even
+                    # an unchanged subsequent status can clear an initial hint.
+                    if reqId in session.preview_ids:
+                        return
+                    if reqId in session.orders:
+                        session.orders[reqId].pop("price_cap", None)
                 if preview and errorCode not in {354, 10167}:
                     preview["error"] = f"IBKR_{errorCode}: {errorString}"
                     preview["event"].set()
@@ -1082,7 +1124,11 @@ class IbkrSession:
                     now = time.time()
                     # IB tick timestamps are whole UTC seconds. A delayed batch
                     # cannot acquire freshness by arriving after a socket stall.
-                    if not stamp or stamp < int(now) - session.profile.strategy.quote_max_age_seconds:
+                    if (
+                        not stamp
+                        or stamp < tick.get("source_second", 0)
+                        or stamp < int(now) - session.profile.strategy.quote_max_age_seconds
+                    ):
                         return
                     # An opposite-side change alone must not uncover our retired price.
                     if tick.get("bid") != bidPrice or tick.get("bid_size") != str(bidSize):
@@ -1095,6 +1141,7 @@ class IbkrSession:
                         bid_size=str(bidSize),
                         ask_size=str(askSize),
                         received_at=now,
+                        source_second=stamp,
                         market_data_type=1,
                         source="BidAsk",
                     )
