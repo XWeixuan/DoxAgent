@@ -1,0 +1,706 @@
+[
+  {
+    "ticker": "ABSI",
+    "mode": "forward",
+    "revision": 5,
+    "bytes": 17878,
+    "ms": 80.74,
+    "hash": "7593be19e97de9a8689843ea815d02dd3cae8598ac27bfc99c14366bbcecac27"
+  },
+  {
+    "ticker": "ACHR",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 22002,
+    "ms": 58.99,
+    "hash": "abf46ca434a43360960b9ecc6360bce9deb4d3bec717f3fd9969aadc5f11327a"
+  },
+  {
+    "ticker": "ALM",
+    "mode": "forward",
+    "revision": 3,
+    "bytes": 20494,
+    "ms": 56.22,
+    "hash": "8b4991c48851081abe3f4505e118846c6dde6a68c333a7dd4d5880f6699e4c03"
+  },
+  {
+    "ticker": "ANNX",
+    "mode": "forward",
+    "revision": 3,
+    "bytes": 2349,
+    "ms": 36.06,
+    "hash": "1a5b24f6e50b9915809db8e1a0d57f99e751dda708ec92d9eb9f409d0b1afaea"
+  },
+  {
+    "ticker": "APLD",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 35849,
+    "ms": 68.99,
+    "hash": "dc488b1e4ea0a73f2d988f8f1c7e71e672ca9eb67efe202700dff0a67a508010"
+  },
+  {
+    "ticker": "ASTS",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 15382,
+    "ms": 45.28,
+    "hash": "099df9d2bf1a2c3e9e107aacc9488cac817b77c57b566b478601ae0f6ef1444b"
+  },
+  {
+    "ticker": "AUR",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 28508,
+    "ms": 63.82,
+    "hash": "f496317b222bb61f4686afb6352a95baae2a9eedc0cd09cac90b65258f38ce46"
+  },
+  {
+    "ticker": "BE",
+    "mode": "forward",
+    "revision": 7,
+    "bytes": 16434,
+    "ms": 60.23,
+    "hash": "0d0d9e70f010058ca5d10b4740bd316bb9804987edfe5c625c710e8755945805"
+  },
+  {
+    "ticker": "BHVN",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 8905,
+    "ms": 39.45,
+    "hash": "f4fbde32bceb8ec7a3e1ec2e8ef8c05ab74b2983dfd137cd3e17ac46211db96d"
+  },
+  {
+    "ticker": "BIOA",
+    "mode": "forward",
+    "revision": 3,
+    "bytes": 2321,
+    "ms": 32.69,
+    "hash": "14bd93dc341cae54bf31abb395878c420e8ed856c5f9320af53a4837e26877ec"
+  },
+  {
+    "ticker": "CEG",
+    "mode": "forward",
+    "revision": 5,
+    "bytes": 6078,
+    "ms": 38.65,
+    "hash": "22dbe6628f5cd4f0cb818084a6555b7ba3d9c55e2c0887be79ace317936a5db3"
+  },
+  {
+    "ticker": "CGEM",
+    "mode": "forward",
+    "revision": 5,
+    "bytes": 13060,
+    "ms": 53.11,
+    "hash": "c5696c6574987f7f82f3a04b709db0688ab3a7694e39b3a51f5bd058f015b81b"
+  },
+  {
+    "ticker": "COHR",
+    "mode": "forward",
+    "revision": 6,
+    "bytes": 15920,
+    "ms": 59.93,
+    "hash": "b0877d4e559e4a069938d5d00f72bdddb2990e8bdfa76ada717052602b3cfb8c"
+  },
+  {
+    "ticker": "COIN",
+    "mode": "forward",
+    "revision": 3,
+    "bytes": 22544,
+    "ms": 64.89,
+    "hash": "4c9e77b3848b4f88eec09a7b00f2289b65fcddc85246322a771a83c9ac22afa5"
+  },
+  {
+    "ticker": "FLY",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 31401,
+    "ms": 108.44,
+    "hash": "174ef5d7388f3b25ad525cec434f0f39680df93a9281d0c1a81cc945ebef43e6"
+  },
+  {
+    "ticker": "GPCR",
+    "mode": "forward",
+    "revision": 5,
+    "bytes": 12115,
+    "ms": 47.18,
+    "hash": "1b5be053fc240f5d42e87bf7bd4387104e8257ebc6b0b73cad7259045940fb74"
+  },
+  {
+    "ticker": "HIMS",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 53266,
+    "ms": 83.26,
+    "hash": "95a85ed00e309699d24b75c21a74cf4f48bda27142758d0d394e9403be9e8e2e"
+  },
+  {
+    "ticker": "IGC",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 9296,
+    "ms": 36.07,
+    "hash": "54f35b09b89c423239e048a1ad6751efd89c4e9957906649f5e0292c6f8e144b"
+  },
+  {
+    "ticker": "INTC",
+    "mode": "forward",
+    "revision": 8,
+    "bytes": 20763,
+    "ms": 62.64,
+    "hash": "708d6eb8cb10cccc4de5e266916e17f5e05e186858b3699fd62079fdff362715"
+  },
+  {
+    "ticker": "IONQ",
+    "mode": "forward",
+    "revision": 6,
+    "bytes": 7513,
+    "ms": 42.26,
+    "hash": "ec4c37aa48c100f0f362b4bf499c9be850b0b37440b245ae887b7f525f2fd873"
+  },
+  {
+    "ticker": "IVA",
+    "mode": "forward",
+    "revision": 5,
+    "bytes": 11136,
+    "ms": 46.29,
+    "hash": "13781a93eac3f41894cc56ec9dc55fecd6b26911f145027c9744ae688fdafc81"
+  },
+  {
+    "ticker": "KOD",
+    "mode": "forward",
+    "revision": 5,
+    "bytes": 22294,
+    "ms": 69.2,
+    "hash": "d716c8a7292e17d68d86e20e18f5af750d0a967a0c43fe9843bfb98ea23282f2"
+  },
+  {
+    "ticker": "LAES",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 45857,
+    "ms": 117.22,
+    "hash": "2a8cedea5fd2774d6735017aefae88c1a716bee9e5e5b5c31a7d30b5e4dede1a"
+  },
+  {
+    "ticker": "LEU",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 57728,
+    "ms": 84.55,
+    "hash": "07762b9e00b12b75a00780a6f06de3e18d242a8f934ac46507a9cb1d61cc6a13"
+  },
+  {
+    "ticker": "MNOV",
+    "mode": "forward",
+    "revision": 3,
+    "bytes": 2291,
+    "ms": 37.09,
+    "hash": "36afee8df72ebc268f4b0740926b1420c06d356191e1c8982a3543ea09602394"
+  },
+  {
+    "ticker": "MU",
+    "mode": "forward",
+    "revision": 10,
+    "bytes": 13709,
+    "ms": 53.17,
+    "hash": "8af73582566e9eb2cef79f61225405e55cf7e81eb8076c87ba6293a4419b5fb9"
+  },
+  {
+    "ticker": "NBIS",
+    "mode": "forward",
+    "revision": 6,
+    "bytes": 17097,
+    "ms": 86.6,
+    "hash": "a0b1bd0bf15b20e27dedf59e79017bf779ea185992aeed8c7aa8d50688ea530b"
+  },
+  {
+    "ticker": "NTRA",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 25840,
+    "ms": 57.85,
+    "hash": "2436d6c2a3d0637a6da4202150e3349c0bc983e80b22ed35b940d04af7a1f2a3"
+  },
+  {
+    "ticker": "OCS",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 10966,
+    "ms": 39.54,
+    "hash": "8e1882bb90ffd4aced1fec124e6537f045fa10be1e37b406e0df473876359417"
+  },
+  {
+    "ticker": "ONDS",
+    "mode": "forward",
+    "revision": 8,
+    "bytes": 12308,
+    "ms": 48.88,
+    "hash": "e850548336fd1da15442af6308aba60e468391a21fff6e37f704ba6ff73fe4c4"
+  },
+  {
+    "ticker": "ORKA",
+    "mode": "forward",
+    "revision": 3,
+    "bytes": 2122,
+    "ms": 34.03,
+    "hash": "b23e9973b8b64f5c99f643d4da9178e52342bc8e79c6887c7e34c0e479a9eeae"
+  },
+  {
+    "ticker": "PRAX",
+    "mode": "forward",
+    "revision": 5,
+    "bytes": 9523,
+    "ms": 42.32,
+    "hash": "a4dd037d53e7e43b2048d409ffbb29e88dead79d81079d44e8a06f6dd1ece473"
+  },
+  {
+    "ticker": "QUBT",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 29434,
+    "ms": 59.08,
+    "hash": "f4b6e9c4df4acc26aa2c55b797b5e083925f9803946d953c4cc6055489eb7829"
+  },
+  {
+    "ticker": "RGNX",
+    "mode": "forward",
+    "revision": 5,
+    "bytes": 9905,
+    "ms": 45.04,
+    "hash": "d2a957efd1e479d393d256883f9a1f5150cfbc68587428a6e5562d4c50884ca7"
+  },
+  {
+    "ticker": "RKLB",
+    "mode": "forward",
+    "revision": 6,
+    "bytes": 5972,
+    "ms": 38.24,
+    "hash": "f4a29f739c048183254df97e05ee30c6e9bfd37dd39797b4e8ab313aeca43337"
+  },
+  {
+    "ticker": "SECZ",
+    "mode": "forward",
+    "revision": 4,
+    "bytes": 23392,
+    "ms": 68.3,
+    "hash": "476da9a6d745bf0c9668f76a2b313a1b77217eb54ab70693e12d8c774708ca44"
+  },
+  {
+    "ticker": "SMMT",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 21512,
+    "ms": 48.96,
+    "hash": "32301032808fdb9b6cc61a0c9448ddc037204fbc79fec976971522f9327eb03c"
+  },
+  {
+    "ticker": "SNOW",
+    "mode": "forward",
+    "revision": 6,
+    "bytes": 8799,
+    "ms": 39.74,
+    "hash": "3f50b047b72d60d0b8f4af442c261c9647be1ad2f3ab90d027e8af8a97f053da"
+  },
+  {
+    "ticker": "TARA",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 9368,
+    "ms": 40.46,
+    "hash": "4cd6b4e23d0292d1b42b67516276f110d8d858acae26da7ea51682b8add3472d"
+  },
+  {
+    "ticker": "TEM",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 29843,
+    "ms": 67.5,
+    "hash": "bb2f4cea85c959b0c89fc248e2d625b0da7e0bc67ff306667e3ab3fdffc621a3"
+  },
+  {
+    "ticker": "TGTX",
+    "mode": "forward",
+    "revision": 2,
+    "bytes": 7450,
+    "ms": 38.61,
+    "hash": "a6597baa8ee955ca3e84b2e3602224aa922e5b8637c4905f41c0273178386f61"
+  },
+  {
+    "ticker": "UAMY",
+    "mode": "forward",
+    "revision": 4,
+    "bytes": 18897,
+    "ms": 42.5,
+    "hash": "7603361378cd78ed8715416a026a05d0bf1bc41e28d3ba2a3ffe10086ecef68a"
+  },
+  {
+    "ticker": "USAR",
+    "mode": "forward",
+    "revision": 5,
+    "bytes": 14378,
+    "ms": 91.5,
+    "hash": "e4178a95e5032bdd7344ac97db95615cd070ecf0d78026dfc1d866ab3d321085"
+  },
+  {
+    "ticker": "XENE",
+    "mode": "forward",
+    "revision": 5,
+    "bytes": 5352,
+    "ms": 37.2,
+    "hash": "13008b4276ae84119fd98927c1a2967848cc85b991cf3c9404c97fdc93231b11"
+  },
+  {
+    "ticker": "ABSI",
+    "mode": "rollback",
+    "revision": 6,
+    "bytes": 17390,
+    "ms": 56.57,
+    "hash": "5892310dbfa91c8b439bd9aa47574ce439c30e1cf63d06554fc552e8134b729e"
+  },
+  {
+    "ticker": "ACHR",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 19404,
+    "ms": 56.86,
+    "hash": "f90d833f2832928674b4671af01d44b7177624001649795f363b4a6ddc9c1d78"
+  },
+  {
+    "ticker": "ALM",
+    "mode": "rollback",
+    "revision": 4,
+    "bytes": 18714,
+    "ms": 45.5,
+    "hash": "1fb5f9b3ea8fff73fb45c10c2c8ac68dbe775bd0ebcab6fa613ed94b2802b075"
+  },
+  {
+    "ticker": "ANNX",
+    "mode": "rollback",
+    "revision": 4,
+    "bytes": 1864,
+    "ms": 33.35,
+    "hash": "3cf9b5ce0b155bd686bc43a0fcdb7bce0aceea119cde11cb56022c31acbd5178"
+  },
+  {
+    "ticker": "APLD",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 33657,
+    "ms": 65.68,
+    "hash": "ee9e286ba33c82780bf468695be8f90e28522757356cb96773455e2b9e20ec06"
+  },
+  {
+    "ticker": "ASTS",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 12519,
+    "ms": 47.9,
+    "hash": "cbfc3b01f8ca7a73cd53a48b070ed5b028846433f090bdc219ebaa0b1e27b1a2"
+  },
+  {
+    "ticker": "AUR",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 26100,
+    "ms": 64.5,
+    "hash": "6e6a0a32d8f6c9f51d0bb74a91c64e8bcef8c3bd1c10ee1fedb04ffd46a38666"
+  },
+  {
+    "ticker": "BE",
+    "mode": "rollback",
+    "revision": 8,
+    "bytes": 14693,
+    "ms": 59.11,
+    "hash": "df60ca295391e5cbd22c6be3c1c28ca7ae93a6a27d8bf5dface0ab3a6bd714af"
+  },
+  {
+    "ticker": "BHVN",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 8389,
+    "ms": 35.29,
+    "hash": "7f7bd748bb1c68c67f814e6ac398160c4a4b2af1b7a65da9c0cbb70d8149d618"
+  },
+  {
+    "ticker": "BIOA",
+    "mode": "rollback",
+    "revision": 4,
+    "bytes": 1844,
+    "ms": 33.58,
+    "hash": "0f667d0627443283491ff3a902483d8918e810e3665030fb187b02f91eadd88b"
+  },
+  {
+    "ticker": "CEG",
+    "mode": "rollback",
+    "revision": 6,
+    "bytes": 3736,
+    "ms": 35.09,
+    "hash": "0f9f7006eac68273baf9e6a11aaf257d2e36c5ed4339b0dc5359ceab276dbb0d"
+  },
+  {
+    "ticker": "CGEM",
+    "mode": "rollback",
+    "revision": 6,
+    "bytes": 12465,
+    "ms": 56.48,
+    "hash": "24723dc248b2406c29ad7a5b4aa0f3cf8f270cf23a9090e620aa6343083ff590"
+  },
+  {
+    "ticker": "COHR",
+    "mode": "rollback",
+    "revision": 7,
+    "bytes": 13067,
+    "ms": 91.11,
+    "hash": "9910a80c1e58764203e3cf0cd0848077a249b057655e499ba3aca3230f1c98d2"
+  },
+  {
+    "ticker": "COIN",
+    "mode": "rollback",
+    "revision": 4,
+    "bytes": 20767,
+    "ms": 63.61,
+    "hash": "4f81589f609ace045102c12382a1af9db8f5a3dbb982809f2463714b6723da6c"
+  },
+  {
+    "ticker": "FLY",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 29146,
+    "ms": 80.48,
+    "hash": "62f75753d92638fdb1b901c0019cc0dfa189cf664987a6377b7770f97db8b455"
+  },
+  {
+    "ticker": "GPCR",
+    "mode": "rollback",
+    "revision": 6,
+    "bytes": 11640,
+    "ms": 48.28,
+    "hash": "7552316925e5e03433c24ad5c2fa05a98c8e7bcf8cc4dd26a3d16b344c5482ab"
+  },
+  {
+    "ticker": "HIMS",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 50584,
+    "ms": 78.71,
+    "hash": "f9309e501233a2745db8ef37c2738326a2f78c8c9d73b10326344ce8f91abe18"
+  },
+  {
+    "ticker": "IGC",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 7602,
+    "ms": 35.21,
+    "hash": "f7625086955ad882ea0c4897470a91430d1e5434b43fcc221a0b0fe87c31da63"
+  },
+  {
+    "ticker": "INTC",
+    "mode": "rollback",
+    "revision": 9,
+    "bytes": 15625,
+    "ms": 51.44,
+    "hash": "62db751f2c081eac811348c1e8e11d3521048b637db6b1c9e263b0389d3b97a3"
+  },
+  {
+    "ticker": "IONQ",
+    "mode": "rollback",
+    "revision": 7,
+    "bytes": 5462,
+    "ms": 37.17,
+    "hash": "e89da929977dbc40e9fbf1a01b57ac6fd69e67fbf71709a5331ca48937108e22"
+  },
+  {
+    "ticker": "IVA",
+    "mode": "rollback",
+    "revision": 6,
+    "bytes": 10615,
+    "ms": 44.82,
+    "hash": "6cfbcba919d6336590bbc516af4da55b2f3ac4c103ab1abf997513f7e8abedcc"
+  },
+  {
+    "ticker": "KOD",
+    "mode": "rollback",
+    "revision": 6,
+    "bytes": 21827,
+    "ms": 72.89,
+    "hash": "e8230b5c2c174b19c906ae793ff41efca4abe5ff4269252cb9dddd5fc67ab2f1"
+  },
+  {
+    "ticker": "LAES",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 43463,
+    "ms": 121.82,
+    "hash": "089387ff584057d55cdc254fa4ccd2e08da098951be7dc381bf3e2b882f5e4cd"
+  },
+  {
+    "ticker": "LEU",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 55172,
+    "ms": 105.65,
+    "hash": "6fc92476da1d945fb34ee6ea2a40a0477524aa3798567e4b4fe077d850f6c49c"
+  },
+  {
+    "ticker": "MNOV",
+    "mode": "rollback",
+    "revision": 4,
+    "bytes": 1816,
+    "ms": 55.82,
+    "hash": "f64086233810d4a810d6ba6e3e1f878b1c9adae2ae35493989e118fff519435e"
+  },
+  {
+    "ticker": "MU",
+    "mode": "rollback",
+    "revision": 11,
+    "bytes": 10863,
+    "ms": 47.2,
+    "hash": "fd1d09012a123f41358dd34aaa6998854cf03bc6c6d26472f842f2d6cf75177b"
+  },
+  {
+    "ticker": "NBIS",
+    "mode": "rollback",
+    "revision": 7,
+    "bytes": 14998,
+    "ms": 43.23,
+    "hash": "ffe497277e168ee3d8b34c748c9177b26a0fe395aaf4090be92b8aca4117c266"
+  },
+  {
+    "ticker": "NTRA",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 23783,
+    "ms": 45.91,
+    "hash": "29cb270a96e270de1b751d0b788ee76ff34ec5bb21d4daf94e8f12a8432804d4"
+  },
+  {
+    "ticker": "OCS",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 9266,
+    "ms": 40.91,
+    "hash": "44fce11726b9046ea8c14b3fd4313ac64ff670586454bf69a04152567ae15ec8"
+  },
+  {
+    "ticker": "ONDS",
+    "mode": "rollback",
+    "revision": 9,
+    "bytes": 10179,
+    "ms": 36.0,
+    "hash": "12bdecd811152330b3ca50a967f06b1d082d2118e05afe50af1569bffd994428"
+  },
+  {
+    "ticker": "ORKA",
+    "mode": "rollback",
+    "revision": 4,
+    "bytes": 1638,
+    "ms": 37.77,
+    "hash": "a38deeaa5e5fc2e1b8bf71c951d2630b725b9f1cac79fee5bc5482c4add49184"
+  },
+  {
+    "ticker": "PRAX",
+    "mode": "rollback",
+    "revision": 6,
+    "bytes": 8927,
+    "ms": 37.37,
+    "hash": "629ac6b693283f7905a2c34c1f275101eb0f7a848af970afcf0866b1c6792f7e"
+  },
+  {
+    "ticker": "QUBT",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 26932,
+    "ms": 57.63,
+    "hash": "577283ff916de15f3d2d2270d68e0beaeb1cc973d12741284c5dd4c6da9970fa"
+  },
+  {
+    "ticker": "RGNX",
+    "mode": "rollback",
+    "revision": 6,
+    "bytes": 9305,
+    "ms": 42.55,
+    "hash": "086294055d269e4706e41ddde258b1bd88e0f198ad91c69f0a96f1887fa4de0a"
+  },
+  {
+    "ticker": "RKLB",
+    "mode": "rollback",
+    "revision": 7,
+    "bytes": 3810,
+    "ms": 38.47,
+    "hash": "7bdad7e1bf22d8cfb15d380b43f225bec00acf9037ce912d329e9ba2394a1253"
+  },
+  {
+    "ticker": "SECZ",
+    "mode": "rollback",
+    "revision": 5,
+    "bytes": 21326,
+    "ms": 67.79,
+    "hash": "323e7ac26d6a2e07036475139ee7e0535055e0a12f9f70f0e75271dd53615715"
+  },
+  {
+    "ticker": "SMMT",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 14086,
+    "ms": 43.09,
+    "hash": "d8cc5d03805957dd465515eecdef6c62a62bfb26ac8fcff59da6365d470f4f88"
+  },
+  {
+    "ticker": "SNOW",
+    "mode": "rollback",
+    "revision": 7,
+    "bytes": 5574,
+    "ms": 35.02,
+    "hash": "49dc038437fcee46a14bfc343197a44f4ecc53f032a575b9c8c1d36ce1238ec9"
+  },
+  {
+    "ticker": "TARA",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 7786,
+    "ms": 34.48,
+    "hash": "15876b7754f4713fc78ec747bc57081fc5e22a4a554a28f618b7bf6f87f7477d"
+  },
+  {
+    "ticker": "TEM",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 27450,
+    "ms": 67.43,
+    "hash": "098bd80adb841222019dabb4d670d3790b7e2ae518d4f24695b25eb1fd45dc20"
+  },
+  {
+    "ticker": "TGTX",
+    "mode": "rollback",
+    "revision": 3,
+    "bytes": 6888,
+    "ms": 38.13,
+    "hash": "245d4205dcb27bd6e41b2ffaff87ce2faa2af3f9b7efddee702c804c722b856f"
+  },
+  {
+    "ticker": "UAMY",
+    "mode": "rollback",
+    "revision": 5,
+    "bytes": 16353,
+    "ms": 47.75,
+    "hash": "14bd06718d3a7993f3bf6736006427c9e68728163dfd213f1f9e619c4ec7d670"
+  },
+  {
+    "ticker": "USAR",
+    "mode": "rollback",
+    "revision": 6,
+    "bytes": 12279,
+    "ms": 44.29,
+    "hash": "b730ae1c15ad33028ecb453108eef572b7da42ef5415f7c47bb38a8331a6e8af"
+  },
+  {
+    "ticker": "XENE",
+    "mode": "rollback",
+    "revision": 6,
+    "bytes": 4764,
+    "ms": 21.96,
+    "hash": "362bcec487308f14a72f183e457cb401d30d2e1e13162cabaed1ece644c6d2a8"
+  }
+]

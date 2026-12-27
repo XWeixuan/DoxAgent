@@ -1403,6 +1403,7 @@ class MessageBusV2Service:
         # Provider metadata cannot forge internal completion-attempt evidence. Network
         # enrichment has exactly one execution path: the durable ContentEnrichmentHub.
         metadata = dict(message.metadata)
+        metadata.pop("fast_match_v1", None)
         if not trusted_enrichment:
             metadata.pop("v2_body_completion", None)
         original = dedup.article_identity(
@@ -1801,7 +1802,8 @@ class MessageBusV2Service:
             url=raw.url,
             published_at=raw.published_at,
             collected_at=raw.collected_at,
-            metadata=raw.metadata,
+            metadata=({k: v for k, v in raw.metadata.items() if k != "fast_match_v1"}
+                      if "fast_match_v1" in raw.metadata else raw.metadata),
         )
 
     def _pack_buffer(

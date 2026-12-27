@@ -228,6 +228,11 @@ def accept_target(old, incoming, *, direct, old_binding_enabled):
         and old["source_id"] != incoming["source_id"]
         and (direct or not old_binding_enabled)
     ):
+        # A negative BroadTape rule is local to that distribution binding.
+        # The direct subscription has its own admission, timings and no L2 gate.
+        if (direct and old["source_id"] == "ibkr_broadtape_press"
+                and incoming["source_id"] == "ibkr_news" and old["state"] == "IRRELEVANT"):
+            return incoming
         old = dict(old)
         for field in (
             "source_id",

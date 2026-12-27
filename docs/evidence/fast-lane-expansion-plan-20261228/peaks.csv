@@ -1,0 +1,57 @@
+﻿scope,stage,session,count,peak_1s,peak_5s,peak_10s,peak_25s,peak_60s,peak_300s,first_et,peak25_tickers,peak25_distinct_contents
+post,before,all,13,2,3,4,4,4,4,2026-12-23T16:01:55.221799-05:00,IGC=4,4
+post,before,pre,2,1,1,1,2,2,2,2026-12-23T06:00:45.879757-05:00,MNOV=2,2
+post,before,day,6,1,1,1,1,1,1,2026-12-23T10:00:55.747973-05:00,GPCR=1,1
+post,before,post,4,2,3,4,4,4,4,2026-12-23T16:01:55.221799-05:00,IGC=4,4
+post,before,night,1,1,1,1,1,1,1,2026-12-23T21:40:38.111875-05:00,CGEM=1,1
+post,before,pre_pulse,2,1,1,1,2,2,2,2026-12-23T06:00:45.879757-05:00,MNOV=2,2
+post,before,post_pulse,4,2,3,4,4,4,4,2026-12-23T16:01:55.221799-05:00,IGC=4,4
+post,after,all,80,3,4,4,4,4,5,2026-12-23T16:01:55.221799-05:00,IGC=4,4
+post,after,pre,12,1,1,1,2,2,2,2026-12-23T06:00:45.879757-05:00,MNOV=2,2
+post,after,day,34,3,4,4,4,4,5,2026-12-24T11:37:30.412556-05:00,ALM=1 MU=1 USAR=1 COIN=1,1
+post,after,post,33,3,4,4,4,4,4,2026-12-23T16:01:55.221799-05:00,IGC=4,4
+post,after,night,1,1,1,1,1,1,1,2026-12-23T21:40:38.111875-05:00,CGEM=1,1
+post,after,pre_pulse,8,1,1,1,2,2,2,2026-12-23T06:00:45.879757-05:00,MNOV=2,2
+post,after,post_pulse,17,3,4,4,4,4,4,2026-12-23T16:01:55.221799-05:00,IGC=4,4
+historical_actual,before,all,266,5,7,7,7,8,13,2026-12-16T22:51:55.411820-05:00,KOD=7,7
+historical_actual,before,pre,55,3,4,4,6,8,8,2026-12-18T08:44:10.177398-05:00,KOD=3 GPCR=3,3
+historical_actual,before,day,39,2,4,4,4,4,5,2026-12-16T10:46:23.882363-05:00,PRAX=2 XENE=2,2
+historical_actual,before,post,140,3,4,4,5,6,13,2026-12-14T16:10:12.216074-05:00,KOD=3 RGNX=2,5
+historical_actual,before,night,32,5,7,7,7,7,10,2026-12-16T22:51:55.411820-05:00,KOD=7,7
+historical_actual,before,pre_pulse,19,2,2,2,2,3,3,2026-12-09T08:02:15.687694-05:00,IVA=1 ABSI=1,2
+historical_actual,before,post_pulse,44,2,4,4,4,4,8,2026-12-15T16:01:08.910151-05:00,ANNX=4,4
+historical_actual,after,all,1322,5,13,16,31,38,45,2026-12-17T16:03:07.540822-05:00,MU=30 ANNX=1,31
+historical_actual,after,pre,321,4,7,8,8,10,14,2026-12-15T07:17:30.570753-05:00,ABSI=4 COHR=1 COIN=2 LEU=1,8
+historical_actual,after,day,432,4,7,7,8,8,12,2026-12-14T10:46:29.835260-05:00,INTC=1 ORKA=1 APLD=2 COIN=2 MU=2,8
+historical_actual,after,post,458,5,13,16,31,38,45,2026-12-17T16:03:07.540822-05:00,MU=30 ANNX=1,31
+historical_actual,after,night,111,5,7,7,7,8,12,2026-12-16T22:51:55.411820-05:00,KOD=7,7
+historical_actual,after,pre_pulse,123,2,3,5,6,6,13,2026-12-10T09:01:45.625695-05:00,SECZ=6,6
+historical_actual,after,post_pulse,161,4,13,16,31,38,41,2026-12-17T16:03:07.540822-05:00,MU=30 ANNX=1,31
+historical_active,before,all,68,2,2,3,4,6,13,2026-12-15T18:25:40.282004-05:00,PRAX=4,4
+historical_active,before,pre,23,2,2,3,4,6,6,2026-12-21T07:11:36.416297-05:00,GPCR=4,4
+historical_active,before,day,9,2,2,2,2,2,3,2026-12-16T10:46:23.882363-05:00,PRAX=2,2
+historical_active,before,post,36,2,2,2,4,6,13,2026-12-15T18:25:40.282004-05:00,PRAX=4,4
+historical_active,before,night,0,0,0,0,0,0,0,,,0
+historical_active,before,pre_pulse,6,1,1,1,1,1,2,2026-12-08T07:31:38.601696-05:00,CGEM=1,1
+historical_active,before,post_pulse,9,1,2,2,2,3,4,2026-12-15T18:00:02.318915-05:00,PRAX=2,2
+historical_active,after,all,1126,4,13,16,30,37,37,2026-12-17T16:03:07.540822-05:00,MU=30,30
+historical_active,after,pre,291,4,6,8,8,8,14,2026-12-15T08:50:06.621322-05:00,LAES=8,8
+historical_active,after,day,402,4,5,5,7,7,12,2026-12-14T10:46:29.835260-05:00,INTC=1 APLD=2 COIN=2 MU=2,7
+historical_active,after,post,354,4,13,16,30,37,37,2026-12-17T16:03:07.540822-05:00,MU=30,30
+historical_active,after,night,79,4,5,5,6,8,12,2026-12-17T20:05:26.338202-05:00,SNOW=6,6
+historical_active,after,pre_pulse,110,2,3,5,6,6,13,2026-12-10T09:01:45.625695-05:00,SECZ=6,6
+historical_active,after,post_pulse,126,4,13,16,30,37,37,2026-12-17T16:03:07.540822-05:00,MU=30,30
+wire_proxy_active,before,all,44,2,2,2,2,3,6,2026-12-15T16:10:15.106528-05:00,RGNX=2,2
+wire_proxy_active,before,pre,13,1,1,1,1,1,1,2026-12-08T07:31:38.601696-05:00,CGEM=1,1
+wire_proxy_active,before,day,8,2,2,2,2,2,3,2026-12-21T09:39:37.519051-05:00,CGEM=1 TGTX=1,1
+wire_proxy_active,before,post,23,1,1,2,2,3,6,2026-12-15T16:10:15.106528-05:00,RGNX=2,2
+wire_proxy_active,before,night,0,0,0,0,0,0,0,,,0
+wire_proxy_active,before,pre_pulse,5,1,1,1,1,1,1,2026-12-08T07:31:38.601696-05:00,CGEM=1,1
+wire_proxy_active,before,post_pulse,7,1,1,1,1,2,3,2026-12-15T18:00:02.318915-05:00,PRAX=1,1
+wire_proxy_active,after,all,832,4,5,8,18,22,22,2026-12-17T16:03:07.540822-05:00,MU=18,18
+wire_proxy_active,after,pre,233,4,4,4,4,6,10,2026-12-18T08:44:35.730838-05:00,COHR=1 GPCR=1 NTRA=1 SNOW=1,1
+wire_proxy_active,after,day,323,4,4,4,5,6,10,2026-12-14T10:46:29.835260-05:00,INTC=1 APLD=1 COIN=1 MU=2,5
+wire_proxy_active,after,post,221,2,5,8,18,22,22,2026-12-17T16:03:07.540822-05:00,MU=18,18
+wire_proxy_active,after,night,55,4,5,5,5,5,6,2026-12-15T00:35:48.725286-05:00,INTC=5,5
+wire_proxy_active,after,pre_pulse,97,2,2,3,3,6,10,2026-12-09T08:02:23.361571-05:00,SNOW=1 IONQ=1 QUBT=1,2
+wire_proxy_active,after,post_pulse,78,2,5,8,18,22,22,2026-12-17T16:03:07.540822-05:00,MU=18,18

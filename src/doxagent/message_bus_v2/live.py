@@ -549,6 +549,10 @@ class LiveDeliveryWorker:
         if massive and not massive_configured(found[1] if found else None, language):
             await self._decision(decisions, row, "CONFIG_INCOMPLETE", error="MASSIVE_TERMS_MISSING")
             return
+        if source.delivery_mode == "production":
+            from doxagent.fast_sources import FAST_MATCH_REQUIRED
+            if source.source_id in FAST_MATCH_REQUIRED:
+                row["_fast_context"] = (found, language)
         if (row.get("raw_id") and not massive) or not relevance_required:
             await self.publish(row, source, binding, message)
             return
@@ -579,9 +583,12 @@ class LiveDeliveryWorker:
             matched = row['_regex_match']
         else:
             matcher = massive_relevant if massive else regex_relevant
+            view = row.get("_prepared_text") or PreparedText(message)
+            row["_prepared_text"] = view
+            errors = view.errors
             async with self._cpu_slots:
-                matched = await self.bus.storage.cpu(matcher, definition, language,
-                    row.get('_prepared_text') or PreparedText(message))
+                matched = await self.bus.storage.cpu(matcher, definition, language, view)
+            row["_match_failed"] = errors != view.errors
         if matched:
             row["_positive_regex"] = True
             await self.publish(row, source, binding, message)
@@ -810,8 +817,12 @@ class LiveDeliveryWorker:
             if massive and not massive_configured(found[1],language):
                 continue
             try:
-                row['_regex_match'] = (massive_relevant if massive else regex_relevant)(
-                    found[1],language,row.get('_prepared_text') or PreparedText(message))
+                view = row.get("_prepared_text") or PreparedText(message)
+                errors = view.errors
+                row["_regex_match"] = (massive_relevant if massive else regex_relevant)(
+                    found[1], language, view)
+                if view.errors != errors:
+                    row["_match_failed"] = True
                 row['_regex_ready_at']=utc_now().isoformat()
             except Exception as exc:
                 # Only raise if process reaches the original matching branch.

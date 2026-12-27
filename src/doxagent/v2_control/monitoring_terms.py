@@ -12,7 +12,7 @@ from doxagent.message_bus_v2.monitoring_terms import (
     MonitoringTermsService,
     TickerMonitoringTerms,
     language_requirements,
-    validate_terms,
+    prepare_terms,
 )
 from doxagent.message_bus_v2.schema import AcquisitionMode
 from doxagent.message_bus_v2.search_plan import build_query_plan
@@ -71,7 +71,7 @@ class MonitoringTermsControl(Bindings):
             configuration_override
             if configuration_override is not None
             else (
-                {key: saved[key] for key in ("l1_concepts", "l2", "definition", "x_accounts", "massive_l2") if key in saved} if saved else None
+                {key: saved[key] for key in ("l1_concepts", "l2", "definition", "x_accounts", "massive_l2", "massive_fastlane") if key in saved} if saved else None
             )
         )
         preview_revision = revision + 1 if configuration_override is not None else revision
@@ -151,21 +151,19 @@ class MonitoringTermsControl(Bindings):
         with self.connect() as db:
             saved = self._snapshot(db, ticker)
             configuration = dict(configuration)
-            configuration.setdefault("massive_l2", (saved["configuration"] or {}).get("massive_l2", {}))
             snapshot = self._snapshot(db, ticker, configuration)
         try:
             terms = TickerMonitoringTerms.model_validate(
-                {"ticker": ticker, "expected_revision": snapshot["revision"], **configuration}
+                {**configuration, "ticker": ticker, "expected_revision": snapshot["revision"]}
             )
-            validate_terms(terms, set(snapshot["required_languages"]))
-            for lang in snapshot["massive_required_languages"]:
-                if lang not in terms.massive_l2 or not terms.massive_l2[lang].groups:
-                    raise ValueError(f"/massive_l2/{lang}: MASSIVE_TERMS_MISSING")
+            terms, _ = prepare_terms(terms, saved["configuration"], set(snapshot["required_languages"]),
+                                     snapshot["massive_required_languages"])
             found = []
         except (ValidationError, ValueError, TypeError) as exc:
             found = issues(exc)
         return {
             "valid": not found,
+            **({"normalized_massive_l2": terms.model_dump(mode="json")["massive_l2"]} if not found else {}),
             "issues": found,
             "search_previews": [
                 consumer
@@ -196,20 +194,18 @@ class MonitoringTermsControl(Bindings):
                 return json.loads(prior[1])
             snapshot = self._snapshot(db, ticker)
             configuration = dict(configuration)
-            configuration.setdefault("massive_l2", (snapshot["configuration"] or {}).get("massive_l2", {}))
             if expected != snapshot["control_etag"]:
                 raise ApiFailure("REVISION_CONFLICT", 412)
             try:
                 terms = TickerMonitoringTerms.model_validate(
                     {
+                        **configuration,
                         "ticker": ticker,
                         "expected_revision": snapshot["revision"],
-                        **configuration,
                     }
                 )
-                validate_terms(terms, set(snapshot["required_languages"]))
                 service = MonitoringTermsService(TransactionRepository(self.path, db))
-                service.apply(terms, actor=actor)
+                service.apply(terms, actor=actor, snapshot=snapshot)
             except (ValidationError, ValueError, TypeError) as exc:
                 raise ApiFailure("VALIDATION_FAILED", 422, fields=issues(exc)) from exc
             receipt = self._snapshot(db, ticker)

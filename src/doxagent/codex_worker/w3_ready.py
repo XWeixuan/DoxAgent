@@ -141,7 +141,7 @@ class W3ReadySlots:
 
     def target(self, config):
         if config['profile'].get('inventory_group') in {'fast_sol', 'fast_deepseek'}:
-            return 2
+            return 3
         return (self.settings.w3_ready_sol if config["profile"]["model"] in
                 {"gpt-6-sol", "gpt-6.1-sol", "gpt-6.2-sol"} else self.settings.w3_ready_luna)
 

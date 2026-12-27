@@ -1,0 +1,230 @@
+{
+  "before": [
+    {
+      "role": "before",
+      "covered": 11,
+      "counts": {
+        "bundle": 59,
+        "pin": 59,
+        "template": 59,
+        "ordinary": 37,
+        "A": 11,
+        "B": 11
+      },
+      "cpu": 15.625,
+      "wall": 15.2998
+    },
+    {
+      "role": "before",
+      "covered": 11,
+      "counts": {
+        "bundle": 59,
+        "pin": 59,
+        "template": 59,
+        "ordinary": 37,
+        "A": 11,
+        "B": 11
+      },
+      "cpu": 15.625,
+      "wall": 15.2196
+    },
+    {
+      "role": "before",
+      "covered": 11,
+      "counts": {
+        "bundle": 59,
+        "pin": 59,
+        "template": 59,
+        "ordinary": 37,
+        "A": 11,
+        "B": 11
+      },
+      "cpu": 15.625,
+      "wall": 14.9622
+    },
+    {
+      "role": "before",
+      "covered": 11,
+      "counts": {
+        "bundle": 59,
+        "pin": 59,
+        "template": 59,
+        "ordinary": 37,
+        "A": 11,
+        "B": 11
+      },
+      "cpu": 15.625,
+      "wall": 15.229
+    },
+    {
+      "role": "before",
+      "covered": 37,
+      "counts": {
+        "bundle": 111,
+        "pin": 111,
+        "template": 111,
+        "ordinary": 37,
+        "A": 37,
+        "B": 37
+      },
+      "cpu": 31.25,
+      "wall": 30.4722
+    },
+    {
+      "role": "before",
+      "covered": 37,
+      "counts": {
+        "bundle": 111,
+        "pin": 111,
+        "template": 111,
+        "ordinary": 37,
+        "A": 37,
+        "B": 37
+      },
+      "cpu": 31.25,
+      "wall": 30.2536
+    },
+    {
+      "role": "before",
+      "covered": 37,
+      "counts": {
+        "bundle": 111,
+        "pin": 111,
+        "template": 111,
+        "ordinary": 37,
+        "A": 37,
+        "B": 37
+      },
+      "cpu": 31.25,
+      "wall": 30.5492
+    },
+    {
+      "role": "before",
+      "covered": 37,
+      "counts": {
+        "bundle": 111,
+        "pin": 111,
+        "template": 111,
+        "ordinary": 37,
+        "A": 37,
+        "B": 37
+      },
+      "cpu": 31.25,
+      "wall": 31.0384
+    }
+  ],
+  "candidate": [
+    {
+      "role": "candidate",
+      "covered": 11,
+      "counts": {
+        "bundle": 37,
+        "pin": 37,
+        "template": 48,
+        "ordinary": 1,
+        "A": 1,
+        "B": 1
+      },
+      "cpu": 15.625,
+      "wall": 14.0317
+    },
+    {
+      "role": "candidate",
+      "covered": 11,
+      "counts": {
+        "bundle": 37,
+        "pin": 37,
+        "template": 48,
+        "ordinary": 1,
+        "A": 1,
+        "B": 1
+      },
+      "cpu": 0.0,
+      "wall": 13.7741
+    },
+    {
+      "role": "candidate",
+      "covered": 11,
+      "counts": {
+        "bundle": 37,
+        "pin": 37,
+        "template": 48,
+        "ordinary": 1,
+        "A": 1,
+        "B": 1
+      },
+      "cpu": 0.0,
+      "wall": 13.7134
+    },
+    {
+      "role": "candidate",
+      "covered": 11,
+      "counts": {
+        "bundle": 37,
+        "pin": 37,
+        "template": 48,
+        "ordinary": 1,
+        "A": 1,
+        "B": 1
+      },
+      "cpu": 15.625,
+      "wall": 13.6455
+    },
+    {
+      "role": "candidate",
+      "covered": 37,
+      "counts": {
+        "bundle": 37,
+        "pin": 37,
+        "template": 74,
+        "ordinary": 1,
+        "A": 1,
+        "B": 1
+      },
+      "cpu": 31.25,
+      "wall": 26.0326
+    },
+    {
+      "role": "candidate",
+      "covered": 37,
+      "counts": {
+        "bundle": 37,
+        "pin": 37,
+        "template": 74,
+        "ordinary": 1,
+        "A": 1,
+        "B": 1
+      },
+      "cpu": 15.625,
+      "wall": 25.6066
+    },
+    {
+      "role": "candidate",
+      "covered": 37,
+      "counts": {
+        "bundle": 37,
+        "pin": 37,
+        "template": 74,
+        "ordinary": 1,
+        "A": 1,
+        "B": 1
+      },
+      "cpu": 31.25,
+      "wall": 25.9669
+    },
+    {
+      "role": "candidate",
+      "covered": 37,
+      "counts": {
+        "bundle": 37,
+        "pin": 37,
+        "template": 74,
+        "ordinary": 1,
+        "A": 1,
+        "B": 1
+      },
+      "cpu": 31.25,
+      "wall": 25.8943
+    }
+  ]
+}

@@ -22,6 +22,7 @@ class PreparedText:
     def __init__(self, message):
         self.message = message
         self.fields = {}
+        self.errors = 0
 
     def text(self, field):
         if field not in self.fields:
@@ -55,6 +56,7 @@ def _match(term: L2Term, message: RawMessageInput | PreparedText, *, strict: boo
     except (regex.error, TimeoutError) as exc:
         if strict:
             raise
+        prepared.errors += 1
         logger.warning("invalid or timed-out L2 rule: %s", type(exc).__name__)
         return False
 
@@ -63,18 +65,18 @@ def regex_relevant(terms: TickerMonitoringTerms, language: str, message: RawMess
     return match_rules(terms.l2, language, message)
 
 
-def match_rules(rule_map, language: str, message: RawMessageInput) -> bool:
+def match_rules(rule_map, language: str, message: RawMessageInput | PreparedText, *, strict=False) -> bool:
     message = message if isinstance(message, PreparedText) else PreparedText(message)
     for current in dict.fromkeys((language, "en")):
         rules = rule_map.get(current)
         if rules is None:
             continue
         for group in rules.groups:
-            if group.any and not any(_match(item, message) for item in group.any):
+            if group.any and not any(_match(item, message, strict=strict) for item in group.any):
                 continue
-            if not all(_match(item, message) for item in group.all):
+            if not all(_match(item, message, strict=strict) for item in group.all):
                 continue
-            if any(_match(item, message) for item in group.none):
+            if any(_match(item, message, strict=strict) for item in group.none):
                 continue
             return True
     return False

@@ -1,0 +1,114 @@
+[
+  {
+    "ticker": "GPCR",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-18T13:44:12.263554+00:00",
+    "case_id": "case_f951402964264448ab9614b4b791e416",
+    "route": "W3"
+  },
+  {
+    "ticker": "GPCR",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-18T13:44:12.634025+00:00",
+    "case_id": "case_9df70111204e4eefa867e25a68465b01",
+    "route": "W3"
+  },
+  {
+    "ticker": "GPCR",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-21T12:11:36.416297+00:00",
+    "case_id": "case_205ef29d45ff448084c0722a05c26f81",
+    "route": "W3"
+  },
+  {
+    "ticker": "GPCR",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-21T12:11:36.513046+00:00",
+    "case_id": "case_ae9db1cee3524917ac13a9e00755a142",
+    "route": "W3"
+  },
+  {
+    "ticker": "GPCR",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-21T12:11:44.622244+00:00",
+    "case_id": "case_498d3adc4e2e4f908ba4ab39a2051032",
+    "route": "W3"
+  },
+  {
+    "ticker": "GPCR",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-21T12:11:46.929373+00:00",
+    "case_id": "case_10da920afa6c413f848980f7da9a71de",
+    "route": "W3"
+  },
+  {
+    "ticker": "KOD",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-18T13:44:34.268034+00:00",
+    "case_id": "case_c1b30d262a194ed09e763fad95574a01",
+    "route": "W3"
+  },
+  {
+    "ticker": "KOD",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-18T13:44:38.250519+00:00",
+    "case_id": "case_40c443e696a1497aa6b33cbbeb162798",
+    "route": "W3"
+  },
+  {
+    "ticker": "PRAX",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-15T23:26:56.438737+00:00",
+    "case_id": "case_5c69f4a9eab340fe90bf58b65b1ca6cc",
+    "route": "ARCHIVE"
+  },
+  {
+    "ticker": "PRAX",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-15T23:26:57.092010+00:00",
+    "case_id": "case_7e8c2450fa514502a98efb6049ff0d33",
+    "route": "ARCHIVE"
+  },
+  {
+    "ticker": "PRAX",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-15T23:27:22.447026+00:00",
+    "case_id": "case_600530bd767b4aabb03e752e68e9acad",
+    "route": "ARCHIVE"
+  },
+  {
+    "ticker": "PRAX",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-15T23:27:22.711555+00:00",
+    "case_id": "case_29e84b4f91c14c229eb503f4e6400932",
+    "route": "ARCHIVE"
+  },
+  {
+    "ticker": "PRAX",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-15T23:27:47.696964+00:00",
+    "case_id": "case_2029c20dec4c4669be6bc36dd110c5c8",
+    "route": "ARCHIVE"
+  },
+  {
+    "ticker": "PRAX",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-15T23:27:48.093427+00:00",
+    "case_id": "case_492af7f024c54361b7a034fc066cc237",
+    "route": "ARCHIVE"
+  },
+  {
+    "ticker": "PRAX",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-15T23:28:11.562247+00:00",
+    "case_id": "case_ae638d26359a4c5386e4101bf7912bf0",
+    "route": "ARCHIVE"
+  },
+  {
+    "ticker": "PRAX",
+    "source_id": "ibkr_news",
+    "created_at": "2026-12-15T23:28:11.831925+00:00",
+    "case_id": "case_c006487d22f645f2b33883a808227792",
+    "route": "ARCHIVE"
+  }
+]

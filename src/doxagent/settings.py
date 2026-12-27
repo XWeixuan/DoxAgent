@@ -33,6 +33,7 @@ class DoxAgentSettings(BaseSettings):
     fast_lane_enabled: bool = Field(default=False, validation_alias="DOXAGENT_FAST_LANE_ENABLED")
     fast_lane_shadow_only: bool = Field(default=True, validation_alias="DOXAGENT_FAST_LANE_SHADOW_ONLY")
     fast_lane_tickers: str = Field(default="", validation_alias="DOXAGENT_FAST_LANE_TICKERS")
+    fast_lane_source_exclusions: str = Field(default="{}", validation_alias="DOXAGENT_FAST_LANE_SOURCE_EXCLUSIONS")
     fast_lane_source_ids: str = Field(default="", validation_alias="DOXAGENT_FAST_LANE_SOURCE_IDS")
     fast_lane_max_age_seconds: float | None = Field(default=None, gt=0, validation_alias="DOXAGENT_FAST_LANE_MAX_AGE_SECONDS")
     fast_lane_decision_seconds: float = Field(default=25, gt=0, allow_inf_nan=False, validation_alias="DOXAGENT_FAST_LANE_DECISION_SECONDS")

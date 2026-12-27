@@ -1,0 +1,56 @@
+{
+  "articles": 2915,
+  "tally": {
+    "IRRELEVANT": 98151,
+    "NO_PUBLIC_BODY": 6549,
+    "PUBLISHED": 428,
+    "DEDUPLICATED": 29
+  },
+  "controls": {
+    "neg_full": 0,
+    "neg_identity": 15
+  },
+  "fast_ms": [
+    423,
+    0.053,
+    0.1627,
+    0.5614,
+    1.4903
+  ],
+  "pairs": [
+    [
+      "MNOV",
+      "globenewswire_massive",
+      "std_live_396fbe0c4ab4b857740f3888ba14bfaa",
+      "std_live_fcfbfeb32a8013e3dcf661f045b8f671"
+    ],
+    [
+      "ONDS",
+      "access_newswire_massive",
+      "std_live_0fcd83f39a3998207d0522bc26c99936",
+      "std_live_e94dcc9f1b3d67c686d79e06bba5d873"
+    ],
+    [
+      "ONDS",
+      "access_newswire_massive",
+      "std_live_b296f81ed8eb4d0e9df7bf03d4354e4d",
+      "std_live_a57c483c3e6304a6698251ccf1cb8c72"
+    ]
+  ],
+  "old": {
+    "(True, True, True, 'W3')": 152,
+    "(True, True, True, 'ARCHIVE')": 98,
+    "(True, False, False, 'W3')": 990,
+    "(True, False, False, 'ARCHIVE')": 2548,
+    "(True, True, False, 'ARCHIVE')": 453,
+    "(True, True, False, 'W3')": 618,
+    "(False, False, False, 'ARCHIVE')": 19,
+    "(False, False, False, 'W3')": 5,
+    "(True, False, False, None)": 5,
+    "(True, False, True, 'W3')": 8,
+    "(True, True, False, None)": 1,
+    "(False, True, False, 'ARCHIVE')": 1,
+    "(False, True, False, 'W3')": 2,
+    "(True, False, True, 'ARCHIVE')": 8
+  }
+}

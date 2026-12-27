@@ -1,7 +1,10 @@
 """Small REALTIME/LIGHTWEIGHT route with output permission frozen per Case."""
 
+import json
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+
+from doxagent.fast_sources import FAST_MATCH_REQUIRED
 
 
 @dataclass(frozen=True)
@@ -12,21 +15,37 @@ class FastLaneConfig:
     max_age_seconds: float | None = None
     shadow_only: bool = True
     decision_seconds: float = 25
+    exclusions: frozenset[tuple[str, str]] = frozenset()
 
     @classmethod
     def from_settings(cls, settings):
+        tickers = frozenset(s.strip().upper() for s in settings.fast_lane_tickers.split(',') if s.strip())
+        sources = frozenset(s.strip() for s in settings.fast_lane_source_ids.split(',') if s.strip())
+        excluded = json.loads(getattr(settings, "fast_lane_source_exclusions", "{}"))
+        if not isinstance(excluded, dict) or any(
+            t not in tickers or not isinstance(ids, list) or any(
+                not isinstance(s, str) or s not in sources for s in ids
+            ) for t, ids in excluded.items()
+        ):
+            raise ValueError("Fast exclusions must map allowlisted tickers to lists of allowlisted source IDs")
         return cls(
-            settings.fast_lane_enabled,
-            frozenset(s.strip().upper() for s in settings.fast_lane_tickers.split(',') if s.strip()),
-            frozenset(s.strip() for s in settings.fast_lane_source_ids.split(',') if s.strip()),
+            settings.fast_lane_enabled, tickers, sources,
             settings.fast_lane_max_age_seconds,
             settings.fast_lane_shadow_only,
             settings.fast_lane_decision_seconds,
+            frozenset((t, s) for t, ids in excluded.items() for s in ids),
         )
 
-    def admits(self, ticker, source_id, running_mode, runtime_mode):
+    def admits(self, ticker, source_id, running_mode, runtime_mode, proof=None):
         return (self.enabled and running_mode == 'LIGHTWEIGHT' and runtime_mode == 'REALTIME'
-                and ticker.upper() in self.tickers and source_id in self.source_ids)
+                and ticker.upper() in self.tickers and source_id in self.source_ids
+                and (ticker.upper(), source_id) not in self.exclusions
+                and (source_id not in FAST_MATCH_REQUIRED or (
+                    isinstance(proof, dict) and proof.get("hit") is True
+                    and proof.get("ticker") == ticker.upper() and proof.get("source_id") == source_id
+                    and all(type(proof.get(k)) is int and proof[k] > 0
+                            for k in ("content_revision", "terms_revision"))
+                )))
 
     def freeze(self, published_at, received_at=None):
         deadline = (received_at or published_at) + timedelta(seconds=self.decision_seconds)

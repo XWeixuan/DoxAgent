@@ -1,0 +1,1347 @@
+{
+  "inspected": "2026-12-28 02:03–02:18 UTC+8",
+  "roles": {
+    "v2-message-bus": {
+      "image": "sha256:a2a40a897cc59069834b7316842dde344b2d72d8cdb2b22e780c3ab7a0247663",
+      "start_utc": "2026-12-26T20:05:33.643735536Z",
+      "checked": 166,
+      "different_after_lf": 38,
+      "source_manifest": {
+        "message_bus_v2/biopharma_http.py": {
+          "sha256": "42bb5377acc173c3c05989648fc1f5b9e5b31bfbd3b352815ecfb248ed0671f8",
+          "local_same_lf": true
+        },
+        "message_bus_v2/quantum_parsers.py": {
+          "sha256": "e41f01e7f5a557b0d2489dae0c5eadc087d3a6789c8a342655744d19c8cb3e0b",
+          "local_same_lf": true
+        },
+        "message_bus_v2/biopharma_disclosures.py": {
+          "sha256": "2c14c5141cf017c234b44175507ac06fdd40e7b6b01c357ec59ae084de343a09",
+          "local_same_lf": true
+        },
+        "message_bus_v2/energy_sources.py": {
+          "sha256": "0939e9920deb3728585cd5a498b5b6ba78f8d68b3093ace6a428e87dad41d02b",
+          "local_same_lf": true
+        },
+        "message_bus_v2/polling_cadence.py": {
+          "sha256": "b9f01bc355aa1139aed0e00b8272b5f0f42c01d23de046874be28e62f7dd43e4",
+          "local_same_lf": true
+        },
+        "message_bus_v2/cli.py": {
+          "sha256": "62d100bda9f922a639e1f345ec1d67e2a71971a15b021f7c74ac132b2ef99366",
+          "local_same_lf": true
+        },
+        "message_bus_v2/nuclear_health_parsers.py": {
+          "sha256": "c13f637726e56487b372378c260bf9cff7c453d204e2f27e3fde899fbe8b5dc8",
+          "local_same_lf": true
+        },
+        "message_bus_v2/monitoring_terms.py": {
+          "sha256": "5e4e15e510c28cbf0d1c09e467c4aa835c326691d4f2b36f3a406e73e7e99e39",
+          "local_same_lf": true
+        },
+        "message_bus_v2/energy_body.py": {
+          "sha256": "dbf2cc685ed1183ace0b4f252bdeef0cbf50696ee12fdd9dacfa9dadb6090111",
+          "local_same_lf": true
+        },
+        "message_bus_v2/scheduler.py": {
+          "sha256": "9202377ed55b4d064d32f1563f7520444fcf1c697d6a313f0d41ecab003922fa",
+          "local_same_lf": true
+        },
+        "message_bus_v2/retired_sources.py": {
+          "sha256": "0d06bdb1bcd21ad9d26d358d1196266c082b564ced0d20d5fc6421ea8675cdc9",
+          "local_same_lf": true
+        },
+        "message_bus_v2/pressure.py": {
+          "sha256": "85e3bd33aad9ee0ccfc9a16c40903dfa6a7b828015bf55a3591cb483cac256bd",
+          "local_same_lf": true
+        },
+        "message_bus_v2/barrons_sources.py": {
+          "sha256": "187ab0b6529a569fe27dd8531db15fe16710628b562e551332e269a4dcea57b9",
+          "local_same_lf": true
+        },
+        "message_bus_v2/search_plan.py": {
+          "sha256": "5320c90dd4ba0764cc9ff72fb27ff5fcb3c53bc435eb03979b90d7c29f0cd4a3",
+          "local_same_lf": true
+        },
+        "message_bus_v2/deduplication.py": {
+          "sha256": "82cc7f150ef09e0d2f56db2a308b4538c03e1aa1826cf37144dd7ac584446eef",
+          "local_same_lf": true
+        },
+        "message_bus_v2/schema.py": {
+          "sha256": "63559561a09751ecb4fcfc5d17b759af12ed6b96d07a6f0b0a9e625404b23c94",
+          "local_same_lf": true
+        },
+        "message_bus_v2/aviation_body.py": {
+          "sha256": "a2dd808369f33631312caf53ba03a75fa91c580bb6729c83e0c4a82c410adc9c",
+          "local_same_lf": true
+        },
+        "message_bus_v2/ibkr_identity.py": {
+          "sha256": "63b58be83573e1042973329095317cfa556fe7a5537d3afe7662198d4fbff8f0",
+          "local_same_lf": true
+        },
+        "message_bus_v2/migration.py": {
+          "sha256": "1e82d820689163dcf9fca1fed23c32ffd36db1c51cf6d8bbbae74ce557b86dc6",
+          "local_same_lf": true
+        },
+        "message_bus_v2/space_verizon.py": {
+          "sha256": "5d68a162ade46a93f7034f558aec83d7888cbc531a4069af5c22e5d0a41b7334",
+          "local_same_lf": false
+        },
+        "message_bus_v2/market_sources.py": {
+          "sha256": "1aa4914a7c6eea9302d54c6531dc6e74f368bcd578d83d4b381652f1d71ea563",
+          "local_same_lf": true
+        },
+        "message_bus_v2/repository.py": {
+          "sha256": "fe76ffeaea09b57330778dd3b6c5390854f545ae5885f51b3218907ca90532b1",
+          "local_same_lf": true
+        },
+        "message_bus_v2/fintech_sources.py": {
+          "sha256": "1f08368ec54bc71df060e4569b7bbfa2e732e864d893cafd3f57f4f4fec85a15",
+          "local_same_lf": false
+        },
+        "message_bus_v2/news_adapters.py": {
+          "sha256": "dcd2a83eb7e4ed70685572a93cdca737c98ca7b6f7d00dfb5e617aea949d4914",
+          "local_same_lf": false
+        },
+        "message_bus_v2/biopharma_fifth.py": {
+          "sha256": "c0e57a00723cf95376716c2ce1eaab1838caba62c2fb517f4d4701bc286465c0",
+          "local_same_lf": true
+        },
+        "message_bus_v2/nuclear_health_sources.py": {
+          "sha256": "9a7c701ee51bdcb3ac9c4f0f1f8fcad4d8d42482a5f40650063a876d5725fa9b",
+          "local_same_lf": false
+        },
+        "message_bus_v2/bloomberg_latest.py": {
+          "sha256": "c6365feabb5c54f4b007057291c46b5699e5f6d0bb3a493f29881b4f8ce21ee1",
+          "local_same_lf": true
+        },
+        "message_bus_v2/live_repository.py": {
+          "sha256": "66e09e6d98eeace48420d17ebfbe4620dc5d8605d152d628f02dc119d728112a",
+          "local_same_lf": false
+        },
+        "message_bus_v2/materials_sources.py": {
+          "sha256": "105fe9cde67cf37ff9541ce8def7719b65e1492c75c2dfa99ab233ebe473b552",
+          "local_same_lf": true
+        },
+        "message_bus_v2/securities_http.py": {
+          "sha256": "939af9f61d9a5c086b0b223bfb7a2133ef0f6b0458725b91f65d7ba082b12e91",
+          "local_same_lf": true
+        },
+        "message_bus_v2/rss_http_race.py": {
+          "sha256": "8083b6312115ad54cd850959eba341c8b66aee551fbbe5a2f7f1dcfeba1babc8",
+          "local_same_lf": false
+        },
+        "message_bus_v2/massive_relevance.py": {
+          "sha256": "25acfec22af6cb93153d89117a7e3473c46c3569ad23fffe7e4facb01c8684f5",
+          "local_same_lf": true
+        },
+        "message_bus_v2/fintech_parsers.py": {
+          "sha256": "5109620719b59ef5d10eae8beedf0446aea69cf8036c6732b695ee4c00d1d4ff",
+          "local_same_lf": false
+        },
+        "message_bus_v2/securities_parsers.py": {
+          "sha256": "b300d868523ba0331eff77a9c4b492cee9d303e9d8dcebea3ece2ce44a6e9573",
+          "local_same_lf": true
+        },
+        "message_bus_v2/metric_migration.py": {
+          "sha256": "09ff4daaaa8a92d89d0f084a5579132c9ddb8eadb698672f363c10f8a4de60c9",
+          "local_same_lf": true
+        },
+        "message_bus_v2/space_http.py": {
+          "sha256": "7dc5bf6d532f8faa26cb37ef3fe0ee50afc934d016aa751a0f13223e6757ba64",
+          "local_same_lf": false
+        },
+        "message_bus_v2/relevance.py": {
+          "sha256": "6b1135af21657b3fd23e4fb9158ce85b1d0972431d82360c11e7617db4e55eb7",
+          "local_same_lf": true
+        },
+        "message_bus_v2/space_fcc.py": {
+          "sha256": "b13b5f0430523ee69901a7e29ae57b5c3ae644f2cec766636baef5cd64f56be6",
+          "local_same_lf": false
+        },
+        "message_bus_v2/fly_sources.py": {
+          "sha256": "fe632f55f076f8a4e66c0342b23496edd2acfd4514ef5b36e50bb7d6dfa264a8",
+          "local_same_lf": true
+        },
+        "message_bus_v2/dispatch_store.py": {
+          "sha256": "96a6118dbbaf722528ec22bdc1dc6fb399ea6c83f1d025bd4c6fbf2675818aef",
+          "local_same_lf": true
+        },
+        "message_bus_v2/execution_upgrade.py": {
+          "sha256": "5dd64dd5b176167f80c6fed412715aab3dee17b4d70a18fd3f9c8cf34d22c544",
+          "local_same_lf": true
+        },
+        "message_bus_v2/news_policy.py": {
+          "sha256": "afeef3f865e3aae5ccea38c1a917f6fa9f3d87758857347fa4c3b96750054382",
+          "local_same_lf": true
+        },
+        "message_bus_v2/distribution.py": {
+          "sha256": "b6f58864f06554a5244362f0928555c73fda66094fa53fc8772c15b53b2a8a4c",
+          "local_same_lf": true
+        },
+        "message_bus_v2/advanced_deduplication.py": {
+          "sha256": "c91055408fd107da29e1fe6dfc4a2b97b22e8d223777001dc41483843f06b00d",
+          "local_same_lf": true
+        },
+        "message_bus_v2/bloomberg_realtime.py": {
+          "sha256": "f8aecead98da6b7ccea2b6f3843d6c426c595c90bc51ba7cc89f265e3a87c6d3",
+          "local_same_lf": true
+        },
+        "message_bus_v2/aviation_http.py": {
+          "sha256": "a87c7e3f7475ecfd956fab4ee96b11f30521d89f8467d101a761e0859f65779e",
+          "local_same_lf": true
+        },
+        "message_bus_v2/factory.py": {
+          "sha256": "66274795a2146d04018eb90c650ea90d11c872fde865378cd12f7d6eb98afcb0",
+          "local_same_lf": true
+        },
+        "message_bus_v2/extra_relevance.py": {
+          "sha256": "3d1d58c2e5ab6adc00a4b4ffa7aefb486c6f1d25723a53399734813d511b4bd4",
+          "local_same_lf": true
+        },
+        "message_bus_v2/newswire_listing.py": {
+          "sha256": "9e167e700dcfc0ade475de4fcea40dee8a6ae2d95fb7d16c82ca08fb258e7395",
+          "local_same_lf": false
+        },
+        "message_bus_v2/mobility_datacenter_http.py": {
+          "sha256": "00e360c7515c061f54ce5aae014accc17ed03c40799d6a54a16cbf0ec15977bb",
+          "local_same_lf": true
+        },
+        "message_bus_v2/materials_http.py": {
+          "sha256": "d1324f3b87713b9c3003240e7f5b67ec9ab422fe48ea40c786f2acccdb4ad49e",
+          "local_same_lf": true
+        },
+        "message_bus_v2/quantum_sources.py": {
+          "sha256": "5ed0bd38d17a3f957ff2fe529e7619308b1b23dbec8f3071c3b2563105a1eeb0",
+          "local_same_lf": true
+        },
+        "message_bus_v2/body_results.py": {
+          "sha256": "b9376fb46ca0759ee5a5d173633204f6ca07e181b75cc39fe3eb5e412bdd4486",
+          "local_same_lf": true
+        },
+        "message_bus_v2/mobility_datacenter_parsers.py": {
+          "sha256": "9a402c8e4fc21f8e6ee109def3610ba7bb6595ec305b3b90348d178bfbfb8540",
+          "local_same_lf": false
+        },
+        "message_bus_v2/__init__.py": {
+          "sha256": "3cfe275209db9b19a6f2e95cfc361e752268afdb4cb19f57d754590bb1ed1742",
+          "local_same_lf": true
+        },
+        "message_bus_v2/thefly_source.py": {
+          "sha256": "28c8cb2210ed829dbd59a50e82cb681aa0731ca4f7d027cdd8d06f8658b6e7cb",
+          "local_same_lf": true
+        },
+        "message_bus_v2/defense_sources.py": {
+          "sha256": "46bd956cb3b01891527cce862bb67905a787653ce0dc62ef80f36254d4a25250",
+          "local_same_lf": false
+        },
+        "message_bus_v2/storage_lane.py": {
+          "sha256": "615918d2addd94b8d105586a1eac7115b511431b1872334232aecb24dee0a8bd",
+          "local_same_lf": false
+        },
+        "message_bus_v2/lean_startup.py": {
+          "sha256": "4e76160dc2050d333dc0c0c118294d287a77895d3e7489d8b174b936d8e25c6c",
+          "local_same_lf": true
+        },
+        "message_bus_v2/admission.py": {
+          "sha256": "6c8e695f404a5e63e804d1f1796b4787684b4b456c2705b7b604bf7ddb246ad3",
+          "local_same_lf": true
+        },
+        "message_bus_v2/materials_body.py": {
+          "sha256": "bf2f0877ec9bfb206eded50f74f6c8950e8f0b6c16a39c85185a63918691c9c1",
+          "local_same_lf": true
+        },
+        "message_bus_v2/defense_body.py": {
+          "sha256": "c9695d3b9fa46be22e168cb74066bc883a48c27055c4d394e1d363ba6b8e681b",
+          "local_same_lf": true
+        },
+        "message_bus_v2/hims_parsers.py": {
+          "sha256": "29e55463507a7f6b5cfdee7fe02e790f39149abbae1b4b8d8ff49c06abe87d2d",
+          "local_same_lf": false
+        },
+        "message_bus_v2/reuters_sources.py": {
+          "sha256": "2f15fbc151e7b4f61a929ad91d92911fd208b0d2aaad245561b0aba608cc4d5a",
+          "local_same_lf": true
+        },
+        "message_bus_v2/x_official.py": {
+          "sha256": "29d0c702a3793a491b2b397847d390312f088e61419daf45922752bc0e8863f3",
+          "local_same_lf": false
+        },
+        "message_bus_v2/space_icfs.py": {
+          "sha256": "949c3ccbd130655a87d5534b4dc4b73f452509844ef149abedc24fb8665d8aad",
+          "local_same_lf": true
+        },
+        "message_bus_v2/cadence.py": {
+          "sha256": "8a46560cb6cdbbad11218d4ede92424e603cca546e591eccd704714b548bd456",
+          "local_same_lf": true
+        },
+        "message_bus_v2/securities_sources.py": {
+          "sha256": "33d9ad63a1b513e64b387e5b397a6037d495424b88beeabd503b1677f580234d",
+          "local_same_lf": false
+        },
+        "message_bus_v2/space_sources.py": {
+          "sha256": "bff0bac420be89826e0079ab4e2a9b05edb5df83e4a5499306744fa9eeed0ae9",
+          "local_same_lf": false
+        },
+        "message_bus_v2/poll_trace.py": {
+          "sha256": "fcfb11b6517aa7995126b7221821558c63d554894eaac0b1994f078da6d7142c",
+          "local_same_lf": true
+        },
+        "message_bus_v2/test_delivery.py": {
+          "sha256": "f094bd06115415a0cb96d245113b839c0f605d8a14b8bacd73674169ec9f772e",
+          "local_same_lf": true
+        },
+        "message_bus_v2/mobility_datacenter_sources.py": {
+          "sha256": "c75c15665774cdcd9d40f53d18baa79b465ef56bd596fc9e2edff973bcdb56cc",
+          "local_same_lf": true
+        },
+        "message_bus_v2/wire_stories.py": {
+          "sha256": "d5d7df28868655017fb1eab620e734ade5fe62b4522114d2205e74f17f6cc597",
+          "local_same_lf": true
+        },
+        "message_bus_v2/lean_migration.py": {
+          "sha256": "7174e3da5e2cb0513227d12899e332ba49be04e1784ef6d842967126dad55c13",
+          "local_same_lf": false
+        },
+        "message_bus_v2/public_listing.py": {
+          "sha256": "4a600b8452ca97c1e6ff338cce9c241af808d7c7538e954d645412fcf98cb5af",
+          "local_same_lf": true
+        },
+        "message_bus_v2/newswire_sources.py": {
+          "sha256": "fbedc63e9f834d530b1a7632a7161cd09c5b1383e38d2858ba0d9c5ec8e37e6c",
+          "local_same_lf": true
+        },
+        "message_bus_v2/biopharma_body.py": {
+          "sha256": "ec7219a4dfa62bfff2dfd615cf4dd206e118058fb09145232b2c70102b964c75",
+          "local_same_lf": false
+        },
+        "message_bus_v2/space_body.py": {
+          "sha256": "8caa06bce854d2e97032a192d11715fa4d8d2f304cc2f9a2348d8150938e4e1d",
+          "local_same_lf": true
+        },
+        "message_bus_v2/fly_http.py": {
+          "sha256": "45e661bcc218ee8e95e63961e4b03fe86fe4ac1adcf81e6e6579ebc713bd0514",
+          "local_same_lf": true
+        },
+        "message_bus_v2/nuclear_health_http.py": {
+          "sha256": "26bfc66e8a217126e40f2c59b3ad04b54cbbd41210a74728f7d80784af040d0f",
+          "local_same_lf": true
+        },
+        "message_bus_v2/fintech_extract.py": {
+          "sha256": "b5b79ae3f9deba6c576657423f3f29415a06a9c77dd625b79b653eb10c5ceb55",
+          "local_same_lf": true
+        },
+        "message_bus_v2/google_handoff.py": {
+          "sha256": "9a1f579c1a0d458d2c16d4f15e691ed8e8d0b92124c9ea7af06899160a1eaac8",
+          "local_same_lf": true
+        },
+        "message_bus_v2/dashboard_migration.py": {
+          "sha256": "3685e6cc3b20cbb3a646179cfb7e2f5b813552845a5a73b5b1aeffb46af850cd",
+          "local_same_lf": true
+        },
+        "message_bus_v2/http_routes.py": {
+          "sha256": "90af6c1f9515cd357633c801c7ce8a9663b3afc76d8a41015d080cd8b9369a4b",
+          "local_same_lf": true
+        },
+        "message_bus_v2/market_locators.py": {
+          "sha256": "7b0cb31c21129122ea95f55d481a9bc193656560d97653e0ee0255e5e9fd6bec",
+          "local_same_lf": false
+        },
+        "message_bus_v2/fly_body.py": {
+          "sha256": "0f9797a93bd9aff2e58506d6d61a6357c89b0b29f872827606475e995fde3c75",
+          "local_same_lf": true
+        },
+        "message_bus_v2/biopharma_parsers.py": {
+          "sha256": "d6ab6bd1f6dbbbfbeefb4504d23aefca9edfa3d1b71bb996a661f87d9692003c",
+          "local_same_lf": true
+        },
+        "message_bus_v2/polling.py": {
+          "sha256": "6c2786ec69db1bc892054bb5e8e64b30708ed1fc3fd760c282d7df144c18bd84",
+          "local_same_lf": true
+        },
+        "message_bus_v2/adapters.py": {
+          "sha256": "db7a64ac689803db7f1b9b01db29d504c05ba3313f4a01676ae7a0c7fb9ce5cb",
+          "local_same_lf": false
+        },
+        "message_bus_v2/technology_sources.py": {
+          "sha256": "e85a5f2fd1de7f0296bcd7168638be9cc3e4b2d3a744b5229dae8c2f3fd45c2d",
+          "local_same_lf": false
+        },
+        "message_bus_v2/aviation_sources.py": {
+          "sha256": "e4a9b14c3ecfcac007f079fcb25cbb31fa51170f5cb01dca4d110e029fe03692",
+          "local_same_lf": true
+        },
+        "message_bus_v2/execution_capacity.py": {
+          "sha256": "b351c07697a938fb9edc9092005da6e0e45606b737c5d5d3984cf9e18a193fec",
+          "local_same_lf": true
+        },
+        "message_bus_v2/hims_sources.py": {
+          "sha256": "e486f7235e40ff1d5ee88cd247e2979a2dec26d7b47a7d6be8d72cb3f317264d",
+          "local_same_lf": true
+        },
+        "message_bus_v2/yahoo_transport.py": {
+          "sha256": "3cc996126b79f05a7d538a1efaf5706b46af28d0a14b8c5534a738e31f8132f8",
+          "local_same_lf": true
+        },
+        "message_bus_v2/premium_publishers.py": {
+          "sha256": "604781cc3b9748d2ce68606fcdee07462f58d5d1cd7b639bc68904b74d6597ae",
+          "local_same_lf": false
+        },
+        "message_bus_v2/energy_catalog.py": {
+          "sha256": "39f901b32f8a041c60d3654037a60f6c95961022641bb5f3980e424a823054a8",
+          "local_same_lf": true
+        },
+        "message_bus_v2/industry_sources.py": {
+          "sha256": "2b1722afb04c9fd889c0440616bc4904e6420f30d37f1ce0dfb3e156b0a860ca",
+          "local_same_lf": true
+        },
+        "message_bus_v2/biopharma_sources.py": {
+          "sha256": "208bb2246c0ab8a992c875fbc532af8f8e5570a99ac900bf4bd4f57388b404f3",
+          "local_same_lf": false
+        },
+        "message_bus_v2/google_news_rules.py": {
+          "sha256": "ab558f7c507c1f3beb041a5275556dead0133b74f26ff0b136471b943d17e8f3",
+          "local_same_lf": true
+        },
+        "message_bus_v2/manifests.py": {
+          "sha256": "44c791723c096ca2ce72918f22761916beaaf58d03c0a6df7478c4e3046947ca",
+          "local_same_lf": true
+        },
+        "message_bus_v2/technology_body.py": {
+          "sha256": "c7bc6ca9e571e3fef02a590884b9c13495f0bbaab196eceda3234d109342f706",
+          "local_same_lf": false
+        },
+        "message_bus_v2/mobility_datacenter_body.py": {
+          "sha256": "75584e178f3389b6f85296b31fa139d6204894e38621b3f18f5bf35845793bb1",
+          "local_same_lf": true
+        },
+        "message_bus_v2/materials_parsers.py": {
+          "sha256": "10a749f2633b55c20b122a08d248239a1a3b24a6168743f007eebb77c239ccb3",
+          "local_same_lf": true
+        },
+        "message_bus_v2/securities_body.py": {
+          "sha256": "af40fab8d397f6f31377709d04c7b91c76b463c05064596b1e1f9fe61cfa1710",
+          "local_same_lf": true
+        },
+        "message_bus_v2/hims_http.py": {
+          "sha256": "df575dcf0fe91590e166a9a636c07556ffe079acba69e2076c238d4f07fabb3c",
+          "local_same_lf": true
+        },
+        "message_bus_v2/press_streams.py": {
+          "sha256": "ada8595bc9811f8d1c7395cbe8058baedde69fe83d6ce7a5797bac940cf96cb5",
+          "local_same_lf": false
+        },
+        "message_bus_v2/aviation_parsers.py": {
+          "sha256": "27e8f6665c1c93676f290077fa35296cca45907274fd4b81d5b4cfad20397585",
+          "local_same_lf": true
+        },
+        "message_bus_v2/compiler.py": {
+          "sha256": "1ccefe9c236a3441ab0f27f46e662aaae70f3f4be56d03f683a5bf5e00e81a87",
+          "local_same_lf": true
+        },
+        "message_bus_v2/toms_rss.py": {
+          "sha256": "2f3875e1478dd61572733dfb8e5184c8cb3f289d7f949b3f31c4237318ecc48a",
+          "local_same_lf": true
+        },
+        "message_bus_v2/nuclear_health_body.py": {
+          "sha256": "d7a8cade570a80cc8989de8e0facd679bb34b615c891059c47384e27a2ce8430",
+          "local_same_lf": true
+        },
+        "message_bus_v2/benzinga_batch.py": {
+          "sha256": "4d4c564b5c78949f63f91256e3b3e7443ffe07c35ef1f72985e20de1a0191ec5",
+          "local_same_lf": false
+        },
+        "message_bus_v2/barrons_listing.py": {
+          "sha256": "772353ff06dedc9cfdca64db1c97db617601d29a5da79608987ae070e6ed638b",
+          "local_same_lf": false
+        },
+        "message_bus_v2/yahoo_sources.py": {
+          "sha256": "9e3c223b30648b51aa129f5ddb4f3aeb89a8dead6eecde20dda50bf224688f08",
+          "local_same_lf": true
+        },
+        "message_bus_v2/capacity.py": {
+          "sha256": "fb34aacf45df9aba61a181928bdaeb499f55937d26f670d68663340e22b32976",
+          "local_same_lf": true
+        },
+        "message_bus_v2/service.py": {
+          "sha256": "769227e442b5e8928574019875d367205cf8bd95522a298ab527a15a40f27596",
+          "local_same_lf": true
+        },
+        "message_bus_v2/yahoo_publisher.py": {
+          "sha256": "4b1a45642c5a5dee6656346f87b4150bf343922e173de73f7f30f225234376d4",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_override.py": {
+          "sha256": "e09d7b5fda6aa0bd4b9b25c4b25835e112ec5554a65e31a8513a718515698899",
+          "local_same_lf": true
+        },
+        "message_bus_v2/hims_body.py": {
+          "sha256": "ff03286d285f4cc5cba3cf3a4f30a9bc9c514a429d1b0fa67c075723824da4fc",
+          "local_same_lf": true
+        },
+        "message_bus_v2/fly_parsers.py": {
+          "sha256": "ea2630af7f735e5bccb06633544b741488acc7c28f398cf68fa90de95903a1c2",
+          "local_same_lf": true
+        },
+        "message_bus_v2/yahoo_graphql.py": {
+          "sha256": "467bdbf0997cbad1148e680f87283ff62cb59ab16453a6286c90cf81f843ce7f",
+          "local_same_lf": true
+        },
+        "message_bus_v2/space_inspection.py": {
+          "sha256": "1eace64619e757e990e5ce416706fe42f583b5c3d585b832bf15b43c77880abe",
+          "local_same_lf": true
+        },
+        "message_bus_v2/fintech_body.py": {
+          "sha256": "7e407f2bc87668bdac83e0b131150d3eb59a3a49f33c0976913313a381c542b9",
+          "local_same_lf": true
+        },
+        "message_bus_v2/source_identity.py": {
+          "sha256": "7229420acb6972790686fe2aad3da7a5e16259408a7ba8c82dbc78b6f7aed88b",
+          "local_same_lf": true
+        },
+        "message_bus_v2/lean_maintenance.py": {
+          "sha256": "ec01cced8209a8c42f182ff21467372b7d69ae8ac0e20990e1e1aab86ac21065",
+          "local_same_lf": false
+        },
+        "message_bus_v2/ibkr_news.py": {
+          "sha256": "48ab866014995b5ba2f4a7969d50f48b5c47fb6380d24b15d41935d10038cef8",
+          "local_same_lf": false
+        },
+        "message_bus_v2/ctee.py": {
+          "sha256": "34564861c7d2e977b14446241ce9d7f14f0bbd941d98ff00bd8b6d643c7d0d7c",
+          "local_same_lf": true
+        },
+        "message_bus_v2/publisher_http.py": {
+          "sha256": "6c74083cfdd7062a923b0686431e5b9457847d64f096015b14d3977b0c2d29df",
+          "local_same_lf": false
+        },
+        "message_bus_v2/google_news.py": {
+          "sha256": "16e71b0af574e5a676471e26c3f45de384a8c3a060dd40abbe5615b3429b83aa",
+          "local_same_lf": true
+        },
+        "message_bus_v2/live.py": {
+          "sha256": "e507eb4cdb51a92fd0315dbb6dca0875d568fba405b6814474599d64b13ed1fd",
+          "local_same_lf": true
+        },
+        "message_bus_v2/space_parsers.py": {
+          "sha256": "e351c772cd97650ba3b807a9d12788adad08edc8c7cf3d37b622aa4b3b0821c7",
+          "local_same_lf": true
+        },
+        "message_bus_v2/jev.py": {
+          "sha256": "01d86d9ebdee9cc8f83fdee489aaecd9a9cd2667f05a93d6c1742e6a2c055c2b",
+          "local_same_lf": true
+        },
+        "message_bus_v2/distribution_repository.py": {
+          "sha256": "7a0206cb57c1fed47953442487d4b7ed8ea4925522df89c815b302ce87fe7df6",
+          "local_same_lf": true
+        },
+        "message_bus_v2/publisher_deduplication.py": {
+          "sha256": "2dc707e5a72233fc28b8182d41ed4faa4557b159bce235f79d00725bda7b8af1",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/snowflake.py": {
+          "sha256": "56e103e5a36155398d4dc89315bdf3b7aaeb6a749b9a75706b235a91078c0fed",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/schema.py": {
+          "sha256": "22f685d9b3ecb404785e86e7284951cdcb917ec8ca2c641f6070eee35bdd1f68",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/repository.py": {
+          "sha256": "80849c1e1dc4d9bdaa4622093b6e905c96956d5c98df17bd8d184606aafec9ac",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/browser_pool.py": {
+          "sha256": "ad5985b19189f8a4bc0b6e46484f3ca3899f01e02e20d930c4672db086cc7b04",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/materials.py": {
+          "sha256": "ec3f737c098ec11ab8bd56ab8b43a019e42486aa455708d13bce1335a820ea68",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/quantum.py": {
+          "sha256": "5e69f48e13eae180a44a1421373f537959580d37207776b57fa025c52cdb6d66",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/parsers.py": {
+          "sha256": "77013553d487390a885a189afeb9e56f83f72ecdcd2e9df128cbbef262ab5e70",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/http.py": {
+          "sha256": "f00ba69917c3571d29e6dfdb8e2099aae7ce0d029f36f530558a637c69e08321",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/__init__.py": {
+          "sha256": "facba0543c54ed0c8c89d36ed61766be1a43432d41b991648363e617e8720b5f",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/adapter.py": {
+          "sha256": "ce3d4b8ff51efbc0eaae1956548fb7cf3344b10b75064c1c5d9bc48bf8993d36",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/body.py": {
+          "sha256": "6be0948a35bf0b5887664135f446e364b2aa779a76dfa64334c406e5a1d7cde3",
+          "local_same_lf": false
+        },
+        "message_bus_v2/corporate_ir/coordinator.py": {
+          "sha256": "456e134359f86de94baddca67649253bb8b3aff8dce9378a9f91d340c6d7d8e4",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/biopharma.py": {
+          "sha256": "ff0fb57cf4bdcfbbcf75f473a3cca4c420ae2837c5603146b3d01491cc6b89f6",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/astspacemobile.py": {
+          "sha256": "64bb1c66662a00590809d6edd95c76e2a9ce8a0284b35bd8dd8a47b6abec7a7d",
+          "local_same_lf": true
+        },
+        "message_bus_v2/corporate_ir/catalog.py": {
+          "sha256": "3544c93f214b4af810e29899d4c68190c8f7bfa3b1e2cf0478d6dd40f4b46404",
+          "local_same_lf": false
+        },
+        "message_bus_v2/corporate_ir/coinbase.py": {
+          "sha256": "254791905d91f0123de92f5bd875e395549bdd0fe12e4e71b0bd9541e5214c20",
+          "local_same_lf": true
+        },
+        "message_bus_v2/sec_edgar/documents.py": {
+          "sha256": "9c993e472a190100be07a3646abd1c974ba6b642ad0598954dde648e01aaa973",
+          "local_same_lf": true
+        },
+        "message_bus_v2/sec_edgar/latest.py": {
+          "sha256": "4cc01d61c7391a534877d5d42fdc8704ab6c2b1f645b747695455f13d25bc451",
+          "local_same_lf": false
+        },
+        "message_bus_v2/sec_edgar/http.py": {
+          "sha256": "ae4c628e0daa4d143aba0d20b33ae87c9396770914a5d052f103a4c15653111f",
+          "local_same_lf": false
+        },
+        "message_bus_v2/sec_edgar/__init__.py": {
+          "sha256": "2b09caf0db95231c03292c2cc915faaa7a0def55bf335d2649b17ab64c0f027f",
+          "local_same_lf": true
+        },
+        "message_bus_v2/sec_edgar/adapter.py": {
+          "sha256": "e4257726a9d2a6371f3602149c23cb603ada22d2d47b98aebfe7ef589ae9ad37",
+          "local_same_lf": true
+        },
+        "message_bus_v2/sec_edgar/body.py": {
+          "sha256": "f07cebc55fc95e8062ca7a0e0bdd6bafbfc77b42f0ffe6ef2beef899b62a9ba8",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/store.py": {
+          "sha256": "b55e11bba2c62fe1347dfaaed6616bc1a02617fb624149f3385aa48669575b43",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/observability.py": {
+          "sha256": "d0b11dcfd0f98da4ea935640e6ebbf8d5107777c658a55dfde87001f7eb91dff",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/__init__.py": {
+          "sha256": "881fab82f1b66e6980c7b38b9ecaa3e5f396ad51a92933f55fb8aff4e76f6d43",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/lean_store.py": {
+          "sha256": "39bc651bf1434a9708ea5ea26c61207928b2dc4abcf60a7a6997040c5beb60a1",
+          "local_same_lf": false
+        },
+        "message_bus_v2/collection_plane/lean_migration.py": {
+          "sha256": "6b810f4c26776c49a87fa6155dc142f85e68518a06be9c4ce431cad0339a8321",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/source_rounds.py": {
+          "sha256": "1c7996e69dee8bbd6117ed84d0a662f0c59e79cb832f41c95d7cc48175880fca",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/install.py": {
+          "sha256": "8d1917c8267e5121c1e0952602a1d8e995b4616e7ab7111d8e5a4f5565254791",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/config.py": {
+          "sha256": "2e93a3cffefd96f1dcf18cc1c6b20b381f8fd725e17f6de6430bca145dd9797d",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/worker.py": {
+          "sha256": "34c075845fd3d6a74f0f49290c0ebc365b01f426aa4f9ee72f5111edcd5d13b4",
+          "local_same_lf": false
+        },
+        "message_bus_v2/collection_plane/bridge.py": {
+          "sha256": "8f9b47fb1ebddba273446d7228923c88b14753abcdf213699d1b76047f3e81af",
+          "local_same_lf": false
+        },
+        "message_bus_v2/collection_plane/maintenance.py": {
+          "sha256": "c52181fa7b4b6a00c3a3fdfbcc3cd508cd0a71604b83045d096f291566a15607",
+          "local_same_lf": true
+        }
+      }
+    },
+    "v2-content-enrichment": {
+      "image": "sha256:f7594db51876404f493f687d9da3eabef41c2a1c71ed770f0f35415e92cee176",
+      "start_utc": "2026-12-23T09:30:32.957097453Z",
+      "checked": 2,
+      "different_after_lf": 1,
+      "source_manifest": {
+        "message_bus_v2/wire_stories.py": {
+          "sha256": "d5d7df28868655017fb1eab620e734ade5fe62b4522114d2205e74f17f6cc597",
+          "local_same_lf": true
+        },
+        "message_bus_v2/live_repository.py": {
+          "sha256": "b5609fe30e5f10dabb6a1d6b71c29854c17f860516d00878a175905a9b4019de",
+          "local_same_lf": false
+        }
+      }
+    },
+    "v2-scheduler": {
+      "image": "sha256:ff0ab11883e1550fef72abc80706bb3cf9d7fb21dc8642fece44cd3ef54af4cd",
+      "start_utc": "2026-12-27T17:01:11.61074721Z",
+      "checked": 79,
+      "different_after_lf": 2,
+      "source_manifest": {
+        "persistent_runtime_v2/event_branch.py": {
+          "sha256": "cae9351d6bfb7607b4bc73fcaf2960f775d9341eca930ff86705c78288914100",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/daily.py": {
+          "sha256": "fb7a9b11f4f1eeae91e44f0a026a3902890f37781d8ae7e7c86bbc77413d62f6",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/cli.py": {
+          "sha256": "e7a99e5aa39c9796fa140d0ac7ef231598c7b2a5dcb8b008ffcf287e7bc6ecb0",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w3_recovery.py": {
+          "sha256": "12676dbe5c95fdd4647d967c7c5d03821eb1c71a11c513cbf9767bf8ffa58592",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/maintenance_recovery.py": {
+          "sha256": "030388b1d0e099ebcc81e0b285329f6118b962bdac4a2481b4162e58d5ccdc26",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/model_clock.py": {
+          "sha256": "4128ac023f9e6ea337c77649f72782ad0e42307048458a9f58aabebeccf2d5b4",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w3_consensus.py": {
+          "sha256": "2f4315f9b2fb0e42c2d8fad4b2816319254f13e9d61691c66ad2fb98405d0a93",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w4_config.py": {
+          "sha256": "f1b9de40ea3f453a8ca1653f319456f3fcfba30197da4590c928edf86b33aba6",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/schema.py": {
+          "sha256": "e201e9baeda3cb7fd3486429d83ea12adcaba7eb06887a553b62084cfb9df870",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w1_context.py": {
+          "sha256": "fefe2dd75dae0ab056928ec191527802627b63c728de4c3372d6ee1488d9b4af",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/resource_refs.py": {
+          "sha256": "60c010942053418c65d49b028e9d673cd218400018e20f44188de62502effd7a",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/projection.py": {
+          "sha256": "b03de854cadae093a5f7e5a98de55d9f309e5df9520ec9d99dbee3fa4447a101",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w3_v6.py": {
+          "sha256": "6540834b1e5f3df508e1ef4ca886ef63f84b6608ebe38abb8d2d42fec719ef39",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/repository.py": {
+          "sha256": "ad940ee18a0095637c9b40c2e69f9015eafd5179c85fefa70da237d19edbc3bd",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w3.py": {
+          "sha256": "ae13ecc75648f0fc3b58028c3ed8a204c74c622e330bd14c51128f0a45b15296",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/bounded_inputs.py": {
+          "sha256": "48452d0ac86b7481251746dd18279975e4c1ff25af50c3a6e07f106d02b12870",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w3_contracts.py": {
+          "sha256": "b1c988026e98f3cd15749d187380654cdc94b2f3e6781e304b261ec76cdb1f19",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/owner_exit.py": {
+          "sha256": "668a20657eb74c842a40b9ad1067d236824e9006a4ff43d44357980d4fa6f8c1",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w3_research_store.py": {
+          "sha256": "ed0ba2cfe9adb89c437105177565709a2abf4cda33fa4ec490ece4ce59bc61c3",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/providers.py": {
+          "sha256": "e3fc182119ee8ecd9b9d5953d8f72773f65ffeb0e1671d8c010a45163361eb94",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/daily_index.py": {
+          "sha256": "b656e718a7efc5973e505114fe3d83827a64d546956d2cdfc37fcb2935defa7e",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/trade_output.py": {
+          "sha256": "41e84688a3fa52f8c7329268aa13715707347c2e74eff4598566a5725c98675f",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/case_output_contract.py": {
+          "sha256": "0e56d29312da865f552eb8b5fedbd19d1482608969adf28b325ae966c28bbc51",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/heartbeat.py": {
+          "sha256": "f5fd08b0102ca10f951f295966eb665e3c06254bfcda04a1a81108992ad6d90d",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/case_outcomes.py": {
+          "sha256": "831ce18526f19c3c6ba853e20f030459154923054b3abdbf9f919fd75f4bde5c",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/bus_orchestration.py": {
+          "sha256": "c2860aa298c9d90ddc61677118c00031bd1de4db7605306732aa3815edb9bfe4",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/worker_receipts.py": {
+          "sha256": "54353abcac3308ba1071460b5a29815a9cdcc8c818d01a54d15e13a2509c9432",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/delivery_worker.py": {
+          "sha256": "e9e8a50b8212737a56a7e4af9027eb1b351625390ceb25e6f2b25078740b851b",
+          "local_same_lf": false
+        },
+        "persistent_runtime_v2/w3_time_awareness.py": {
+          "sha256": "df5c955527edc8bc2fc906a45ca39ba35a8bffecebd7573d769acd89d515905d",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/fencing.py": {
+          "sha256": "7f0a17b0a46d1488f23daf26688f95c6a95011025595cd72bf6d44dc6da866bf",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/reference_capture.py": {
+          "sha256": "93fea9549b1106c516c0044c3f2ec6cf521cbf74c68cef87cd536d8d6089f629",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/message_pin.py": {
+          "sha256": "0df6b37ad6e92f61d8bdb632866ca275af67130d1ad2c7df4692af673d78a816",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/openai_platform.py": {
+          "sha256": "90577c72706549b1f2837553fb4e215d3e867d4c2eb3acbf5d3519e609cc05e5",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/retained_events.py": {
+          "sha256": "3d16c6e2fddf0038f23aae4c542f5c22f0d7dd4f9435818e5b2e41acf9784122",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/bailian_chat.py": {
+          "sha256": "deb978aafe6bc9873864e733344f659eeb7b395bea9c3f86ba3a6b21a5868e7b",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/factory.py": {
+          "sha256": "86ea1deab4e5269db3fc9d296ddeaeba70df1be77870f6dc48e69552b17be226",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/__init__.py": {
+          "sha256": "d3c54b730a4be1de31a51452aeb69ff9b27c869f659904b3146aca077836af80",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/storage_maintenance.py": {
+          "sha256": "d7b9cdeb69b7df0d6102979c95ff05e9cba407c6e1f8634d6a8a1c3bd84a2483",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/execution_bundle.py": {
+          "sha256": "8233478eb69d70fad42c477e15bf5e3db7d5cbb020fd33f02938d3f35f660823",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w3_assets.py": {
+          "sha256": "ff728b64fa60ebbaf83bb5ba8ebe07a7ecc87365d9769424d0ae7a250d7881a9",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/case_cache.py": {
+          "sha256": "8f94f28d7c44ac530d7302116a410d3c168f935338fd91fd967dcfdb251dd91f",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/router.py": {
+          "sha256": "d2818dcb923ae650ec46767ab71d8caaf33455726a79f4fb7a30b0ae5ad3b512",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/calendar.py": {
+          "sha256": "09267306afdcf4e30d5d8d85caeed14200e364a12ca80104a6243dc0d58b2ba7",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/policy_watch.py": {
+          "sha256": "e50ee6beb50f65cefb9bd83ec454cb22e159e7a0a3d95b60a98bd9a28ac14482",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/operations.py": {
+          "sha256": "d238ebe24b95e00bb33e3062d17174b7fd8571eac2d2f9db1224b8535dca5ac5",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/message_content.py": {
+          "sha256": "23bfa4e86d1f419d6fb49f13d69f9d6ef53ec1c856bfb6dedd98ddbfacd7f75b",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/coordinator.py": {
+          "sha256": "6bd6513ab35326312d9fe5caeee3101b51b0aede29adf0d36da567a7d0c1e2b0",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/selection.py": {
+          "sha256": "6e8f99d437dfae5e236c6b94641b64fcb4f3d7f6990a07052d5448ecb4b4bd94",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/policy_consumption.py": {
+          "sha256": "a5ee4cf70cf2c9e2e538b4d7408f5407dd013d520c51bdff00eb1e9a3ae568df",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w3_models.py": {
+          "sha256": "24d1c055e527cc84708c7b463e56053dd6c4c5801e9736a6867f3dfbce0975c3",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/resource_gc.py": {
+          "sha256": "96203f9c1b0033e2dd1737024be607f2a351378cb474634515cea01ca16b556a",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/round_receipt.py": {
+          "sha256": "99a8204402a43c1ddf44488c56c7c83114cd3bef5722412e80ad95b80b7aca2a",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w3_research_assets.py": {
+          "sha256": "0880d0de4285e4c8fe316d94d053710a0c13a664c804d75374be58b6480d6d2a",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/history_exit.py": {
+          "sha256": "5820c59f75860365b4e84dcac4cd3f8c0794efb03680c4ee24e8cc74666b699a",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/openrouter.py": {
+          "sha256": "c012aac6448b5168702bf5c702503f25edb7bd2d521062064c20e134d17b063e",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w3_context.py": {
+          "sha256": "de705d324eb7ef49285828dda5d2bd653c17b9ba7b054ebb534a919ba5ec2584",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/future_model_profiles.py": {
+          "sha256": "de3de958c606f6b67ba9b522f47d74b772188a2e53b3b8b9ab11e948d3d0d145",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w3_threads.py": {
+          "sha256": "2903ba1ca17d69426491b0e1ddd270201baa1061bc1727be4fd267e032b686a7",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/normal_o2.py": {
+          "sha256": "5a8102aa6634e4fb578743abd160d2e4114c2fc4c84c54623fce686117694491",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/journal.py": {
+          "sha256": "5f855421b5f64af1861cd03ce5f177a948c04574b11d7716bd1c56476089a2e4",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/maintenance.py": {
+          "sha256": "03bdc0a27ed7f4fd1ce65921bad24d4b371c731d876ea932d6bfe389332bc995",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/service.py": {
+          "sha256": "78e2fe1616535d92c3158d1295c6c96035af7fad81b51c7b155ceab2063e5903",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/vertex.py": {
+          "sha256": "de379b725e22319f2d10c0ef4537341328a68c9f9878eb487a12e165e7ce50b7",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/prompts.py": {
+          "sha256": "b6c95d725bce7394c8cbd6ebf6d4c18fd842a67108f81191e90d5bcc21b1dc51",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w1_r2_context.py": {
+          "sha256": "04ea04d1dadf94761bda1e1400108e998d39b7a05d0b76f3cefa71f1d3834f18",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/transport.py": {
+          "sha256": "267d2bf3367d4259b122400fa95447ae2cfd150d0492971d2c85233b5635d7e7",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w2_alignment.py": {
+          "sha256": "df7ce443444b26716624559cbe82d39dbefcaaf39ebc7eed316edb34abf9b063",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/w3_execution.py": {
+          "sha256": "6c11f799953054a2441e30b0ef9c877b974685b0524b2358eeb882b13213d5ea",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/fast_execution.py": {
+          "sha256": "326ef1c303ae490a8e3f51feec720397540e53b1e66c13a3cacf9dbbe5274799",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/fast_race.py": {
+          "sha256": "b968b48ed8eac4dd7d44eb5bd6b1f3c9e5b4f38554a8ecdf3a0a1d4d3ae14e55",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/fast_lane.py": {
+          "sha256": "ddbbd1938650892b38b283ee296c7aadc2c31d478ad1db9e5c70d4c9aa41c4f8",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/fact_periods.py": {
+          "sha256": "1dcdf3f2dfb2fa045df448fdcc4cddaf6dae990e134d8822ff5a8c814caf97af",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/o2_lifecycle.py": {
+          "sha256": "1fde4417e5416c9fd7339b4db12cd36379251253d72d17ac689edc906afe1f40",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/o2_cleanup.py": {
+          "sha256": "2d78454daf475088ef880a9d3c9751246661f6bbfecb65852edbbec3f2ee3016",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/schedule235.py": {
+          "sha256": "2b1608a79870071080cf3d01f1511d35f553770b02cc85ed02d6bb09cf0bf755",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/selection_clock.py": {
+          "sha256": "565027c580938b43debbb5ddc8af294b3bafce160cc34cfb21b9f79a13d7c16b",
+          "local_same_lf": true
+        },
+        "persistent_runtime_v2/legacy235.py": {
+          "sha256": "fa5c32d636eaaad9ce06d4cb2f97c21618fae34b36c47beadf399ccf8fca27a0",
+          "local_same_lf": true
+        },
+        "message_bus_v2/monitoring_terms.py": {
+          "sha256": "5e4e15e510c28cbf0d1c09e467c4aa835c326691d4f2b36f3a406e73e7e99e39",
+          "local_same_lf": true
+        },
+        "message_bus_v2/service.py": {
+          "sha256": "c548a0b1e31cf863a45060aae81d494673a2b07c4c294f1f7bb734d253167145",
+          "local_same_lf": false
+        }
+      }
+    },
+    "v2-api": {
+      "image": "sha256:398c5cc46f47886c050afb4fd093981c20fff0ae906af27affc1c2b7f756261f",
+      "start_utc": "2026-12-27T10:23:30.946675765Z",
+      "checked": 2,
+      "different_after_lf": 0,
+      "source_manifest": {
+        "api_v2/monitoring_terms.py": {
+          "sha256": "e928f4dd26965b43d88a798484a9c9e0dde6ca88470a31bae42d0cbd04eb8711",
+          "local_same_lf": true
+        },
+        "message_bus_v2/monitoring_terms.py": {
+          "sha256": "5e4e15e510c28cbf0d1c09e467c4aa835c326691d4f2b36f3a406e73e7e99e39",
+          "local_same_lf": true
+        }
+      }
+    },
+    "v2-control": {
+      "image": "sha256:6f3af3abc50a979291a1c90b1f7a9635cb05eb3f0b433df639e06720c18ea546",
+      "start_utc": "2026-12-27T17:03:14.96717707Z",
+      "checked": 4,
+      "different_after_lf": 1,
+      "source_manifest": {
+        "v2_control/monitoring_terms.py": {
+          "sha256": "7542d273bfb29f3630568c6310480bc0bfe22aacd2fa8feb6d8ae011626841d8",
+          "local_same_lf": true
+        },
+        "v2_control/bindings.py": {
+          "sha256": "5372c3bccdcb1ee80e7598bf2787154ae39aabacf7821e9a291da07ac46118ee",
+          "local_same_lf": true
+        },
+        "message_bus_v2/monitoring_terms.py": {
+          "sha256": "5e4e15e510c28cbf0d1c09e467c4aa835c326691d4f2b36f3a406e73e7e99e39",
+          "local_same_lf": true
+        },
+        "message_bus_v2/repository.py": {
+          "sha256": "523746dc761a21f6e49605f1801ce1260993fb63660a7b4bd18939bea0952cf5",
+          "local_same_lf": false
+        }
+      }
+    },
+    "codex-worker": {
+      "image": "sha256:648abaf533f932278efef20c6bb337309f38d89ece836c6ecb4154c2a6e49d56",
+      "start_utc": "2026-12-26T16:14:44.536934785Z",
+      "checked": 35,
+      "different_after_lf": 0,
+      "source_manifest": {
+        "codex_worker/telemetry.py": {
+          "sha256": "43805f849c7906e139af5285ed80d61f08c86709a38b87d4a14f6b02ece43d64",
+          "local_same_lf": true
+        },
+        "codex_worker/time_awareness.py": {
+          "sha256": "67c05b5ec9e34accacc3f903c6d3878e4dd2b43361386bc709784c2e4bdff8ee",
+          "local_same_lf": true
+        },
+        "codex_worker/workspace_retention.py": {
+          "sha256": "9441802d8029746ebc413b37d4e8ea39b8218b6a1d3176d9a434401a9475d711",
+          "local_same_lf": true
+        },
+        "codex_worker/local_client.py": {
+          "sha256": "a2653e923726c7aad61feab6a500fc0d30ee0b1d9fafada374dd088cc672170f",
+          "local_same_lf": true
+        },
+        "codex_worker/startup_admission.py": {
+          "sha256": "17acfc0b23c8a1fa14b0c85c7febabdb0bda1cb71cee7d448212a03d57784e01",
+          "local_same_lf": true
+        },
+        "codex_worker/jobs.py": {
+          "sha256": "854dbd1a09ff59d5a41e2794bcd6718c24a965d434356082cad99af54a3b45ac",
+          "local_same_lf": true
+        },
+        "codex_worker/schema.py": {
+          "sha256": "bff7c1bd99c65070269d3bf69ff7e5fea63f9342acacae4ab0837b5c623201cd",
+          "local_same_lf": true
+        },
+        "codex_worker/sdk_runtime.py": {
+          "sha256": "1d9b60e459b01b5b4445407171d71400d494ab738ce2cd56dcec0406e45733af",
+          "local_same_lf": true
+        },
+        "codex_worker/workspace_store.py": {
+          "sha256": "14fe3e04eb66e7ad0d21fb81283b09bb1f24aea688017342dc4275c8f4e3000e",
+          "local_same_lf": true
+        },
+        "codex_worker/local_sessions.py": {
+          "sha256": "a7193d16f47ffb99fdb2131d0ab64121d34ef5019fa4a403363a7e6079a0891a",
+          "local_same_lf": true
+        },
+        "codex_worker/login.py": {
+          "sha256": "1eccfb56e741ffd46ceb5d4755bd7673eec26f72bbc3c230aa71a2f2295f10a4",
+          "local_same_lf": true
+        },
+        "codex_worker/session_retention.py": {
+          "sha256": "5a29daaab9059d0cf90a26ee375f5095bbeb5eb0358a0162d1341c6789e25ade",
+          "local_same_lf": true
+        },
+        "codex_worker/w3_harness.py": {
+          "sha256": "7c09e5a12c28d3af294c984ba612f36950696f748e5dfb32859ee54cccee0fcd",
+          "local_same_lf": true
+        },
+        "codex_worker/w3_ready.py": {
+          "sha256": "7da8807a89a75fa1c7b0058b0a120ebfe8df2a837b5b6aa38a6432f7bcd61022",
+          "local_same_lf": true
+        },
+        "codex_worker/thread_lifecycle.py": {
+          "sha256": "49c023b306372cc29e08e827cb291eda6347c4dc2d1c3bc12f219ec86c3b574f",
+          "local_same_lf": true
+        },
+        "codex_worker/w3_resources.py": {
+          "sha256": "b5851076d0e3f77c8b1b25ca1b0ad88cbaec3ca25e3e1f0a83d4b06fb379ac0d",
+          "local_same_lf": true
+        },
+        "codex_worker/job_store.py": {
+          "sha256": "a0f65a3cc3c18bb5edf338b3f53ab782ad58ce7561fba935af7828388921b3e3",
+          "local_same_lf": true
+        },
+        "codex_worker/snapshot_retention.py": {
+          "sha256": "4995af4295a878aa93b736a0da78ee2fa3171ba44ce7ab78aece93f843f35e4b",
+          "local_same_lf": true
+        },
+        "codex_worker/capsules.py": {
+          "sha256": "b6c3444ab053eb9efa7d1bcb0af440543cae5cd88fa7253acbc9961b71c6efed",
+          "local_same_lf": true
+        },
+        "codex_worker/w3_market.py": {
+          "sha256": "5a136d7d34ca062d4e7e030d32d34536324712d0c9ee9914d2b1fc5a1cd8e788",
+          "local_same_lf": true
+        },
+        "codex_worker/recover_startup.py": {
+          "sha256": "a1a91446f301e4cb854688c74922147a2c6f9507cfc4d59d185366e609cd7e6c",
+          "local_same_lf": true
+        },
+        "codex_worker/capsule_child.py": {
+          "sha256": "335dda4340d5a0812f6e4f38be68f2302420939d58772b45736e494a4a3ce24b",
+          "local_same_lf": true
+        },
+        "codex_worker/__init__.py": {
+          "sha256": "b0b141b268a4d39da7b8c1ed1f3488f729b2676b52c561e2c6e5bdef1f193ffe",
+          "local_same_lf": true
+        },
+        "codex_worker/app.py": {
+          "sha256": "4d65c4bfe37e28edf5d8a0caf19523f5d4f88152e1bb51590e06728f35fdc833",
+          "local_same_lf": true
+        },
+        "codex_worker/turn_deadline.py": {
+          "sha256": "e58209c318cf37849b1ac1fdc7b03ebbcaf7dfae7502c1bba6e4a4e4baa2d31e",
+          "local_same_lf": true
+        },
+        "codex_worker/initialization_owners.py": {
+          "sha256": "00f16e9bea0dd57d3322a285660cc336cc4a0be58347aa4dcaa7bbea3ed2d080",
+          "local_same_lf": true
+        },
+        "codex_worker/result_receipt.py": {
+          "sha256": "692b7fa45b1d6dab5333f0795f22d3c36b4844e2404b3f6399b0f6ce98365989",
+          "local_same_lf": true
+        },
+        "codex_worker/resource_maintenance.py": {
+          "sha256": "686e2849244dd2e515ef5e070cc800cec626eb96d5c09b532eed1d88b327e3b5",
+          "local_same_lf": true
+        },
+        "codex_worker/io_budget.py": {
+          "sha256": "de7b8be9b0b481de66d6c73a60058644359173f8ee728d0d7617a33a3efc6a80",
+          "local_same_lf": true
+        },
+        "codex_worker/w3_turn_probe.py": {
+          "sha256": "01e8473081a4df1dbe5c48d4900f8a476df44f95aa97490485886ad51a9ea99d",
+          "local_same_lf": true
+        },
+        "codex_worker/process_tree.py": {
+          "sha256": "b4b59d41d14254dc756fd47c230801569facf0336327a920027120ac4d09947d",
+          "local_same_lf": true
+        },
+        "codex_worker/turn_usage.py": {
+          "sha256": "6eeb9414a715fe5de4412f2f6657c0489e273568b030093b8ee6ebfa3fc54003",
+          "local_same_lf": true
+        },
+        "codex_worker/cleanup.py": {
+          "sha256": "e9b2486d79139e933206871508d65d525e2679b0e9e37dcd6913b95d25a82ef2",
+          "local_same_lf": true
+        },
+        "codex_worker/__main__.py": {
+          "sha256": "c5db5c39e8b78b7a05a5c8793c779f272027b60cfc5a456ad3252e23cdb9c7fc",
+          "local_same_lf": true
+        },
+        "codex_worker/usage_repair.py": {
+          "sha256": "9ad3ce7125897dad3f55e37d44019dc76621bafbc0cb90eb6526b36fd5aa4643",
+          "local_same_lf": true
+        }
+      }
+    },
+    "v2-message-collector": {
+      "image": "sha256:6bb9582c8b5186109556a6629aa41de95bc4edb633dd29e90a7a332c3cfc6f86",
+      "start_utc": "2026-12-22T18:43:15.844623464Z",
+      "checked": 17,
+      "different_after_lf": 3,
+      "source_manifest": {
+        "message_bus_v2/collection_plane/acceptance.py": {
+          "sha256": "12b350060b5eb1735bac44d935a89840dfc5a03815b32f51610249fe538ffd4b",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/store.py": {
+          "sha256": "b55e11bba2c62fe1347dfaaed6616bc1a02617fb624149f3385aa48669575b43",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/observability.py": {
+          "sha256": "d0b11dcfd0f98da4ea935640e6ebbf8d5107777c658a55dfde87001f7eb91dff",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/maintenance_upgrade.py": {
+          "sha256": "0d73ef87debeec0fb79daf5e826239c84d8a4fcbf2f7f7c6d162c756460c4a88",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/__init__.py": {
+          "sha256": "881fab82f1b66e6980c7b38b9ecaa3e5f396ad51a92933f55fb8aff4e76f6d43",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/lean_store.py": {
+          "sha256": "e464b784c49e86664cfa17d7ef8243928abe1b79643bbf7efe943a7d8e65b49f",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/lean_migration.py": {
+          "sha256": "6b810f4c26776c49a87fa6155dc142f85e68518a06be9c4ce431cad0339a8321",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/source_rounds.py": {
+          "sha256": "1c7996e69dee8bbd6117ed84d0a662f0c59e79cb832f41c95d7cc48175880fca",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/install.py": {
+          "sha256": "8d1917c8267e5121c1e0952602a1d8e995b4616e7ab7111d8e5a4f5565254791",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/config.py": {
+          "sha256": "2e93a3cffefd96f1dcf18cc1c6b20b381f8fd725e17f6de6430bca145dd9797d",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/worker.py": {
+          "sha256": "c80c9874c7f3a37fbd535da324072a833191139be5aebf1322f6d7f836d816ea",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/bridge.py": {
+          "sha256": "5bd76f679b551bcaa3175e80ec8d99f6a49888b07aa1558329a732fd08beefd6",
+          "local_same_lf": false
+        },
+        "message_bus_v2/collection_plane/maintenance.py": {
+          "sha256": "c52181fa7b4b6a00c3a3fdfbcc3cd508cd0a71604b83045d096f291566a15607",
+          "local_same_lf": true
+        },
+        "message_bus_v2/ibkr_identity.py": {
+          "sha256": "52959cec0dcd1423ea3e89d03eca9822d3815d528480a79d1a081830802b334a",
+          "local_same_lf": false
+        },
+        "message_bus_v2/monitoring_terms.py": {
+          "sha256": "5e4e15e510c28cbf0d1c09e467c4aa835c326691d4f2b36f3a406e73e7e99e39",
+          "local_same_lf": true
+        },
+        "message_bus_v2/live_repository.py": {
+          "sha256": "fd23e2bcdcb00efb5527d45d74f72a80584e5d085babff7078a6068a4bc5d1df",
+          "local_same_lf": false
+        },
+        "message_bus_v2/news_adapters.py": {
+          "sha256": "3d2db04ebc2ef8361906acf5fc59e0aa227a715ea67ec133160a86a331b80d9e",
+          "local_same_lf": true
+        }
+      }
+    },
+    "v2-initialization": {
+      "image": "sha256:f35debf60df630a5957365a7599330d979ff2b0ab8305f444ff0854c1db15d60",
+      "start_utc": "2026-12-26T16:14:44.910753944Z",
+      "checked": 2,
+      "different_after_lf": 1,
+      "source_manifest": {
+        "message_bus_v2/monitoring_terms.py": {
+          "sha256": "5e4e15e510c28cbf0d1c09e467c4aa835c326691d4f2b36f3a406e73e7e99e39",
+          "local_same_lf": true
+        },
+        "message_bus_v2/collection_plane/config.py": {
+          "sha256": "81b299dd19556fee3373cacb288db14b933e8d5b79c1116b5b39faff33c590c8",
+          "local_same_lf": false
+        }
+      }
+    }
+  },
+  "scheduler_whitelisted_settings": [
+    "DOXAGENT_FAST_LANE_SOURCE_IDS=corporate_ir_press_releases,sec_edgar,synoptic_prnewswire,ibkr_broadtape_press,access_newswire_massive,businesswire_massive,globenewswire_massive,prnewswire_massive,ibkr_news,tmx_newsfile_massive",
+    "DOXAGENT_FAST_LANE_TICKERS=CGEM,GPCR,PRAX,RGNX,XENE,ABSI,IVA,KOD,ANNX,ORKA,MNOV,BIOA,BHVN,TARA,TGTX,IGC,OCS",
+    "DOXAGENT_W3_READY_LUNA=6",
+    "DOXAGENT_FAST_LANE_SHADOW_ONLY=false",
+    "DOXAGENT_W3_READY_SOL=6",
+    "DOXAGENT_FAST_LANE_ENABLED=true"
+  ],
+  "extra_digest_lf": [
+    "v2-api api_v2/wire_schema.json a0183c687cfb5138f29ce63a8e432feb730dfa1a2be0926d5bdf3462eb1f3039",
+    "v2-api v2_control/monitoring_terms.py 7542d273bfb29f3630568c6310480bc0bfe22aacd2fa8feb6d8ae011626841d8",
+    "v2-api api_v2/app.py 6b5ada8ec7e8c0ad2f3227613e8b47fb009ecc21b67b42a6a05453c400cfd4d0",
+    "v2-scheduler settings.py 38d578974e7210bf13091c946a79c37ae5f152814c6505d3e7a3168466aaf3d4",
+    "v2-scheduler persistent_runtime_v2/service.py 78e2fe1616535d92c3158d1295c6c96035af7fad81b51c7b155ceab2063e5903",
+    "v2-scheduler message_bus_v2/schema.py b48d788e01b4aa648f73380ddea894ae85cf091bf049bda542db7952a062f0c6",
+    "v2-message-collector message_bus_v2/ibkr_news.py c10f87e2ab279c782def5603a2dbfac0898bd7351585d23e5a90bb735c1195d0",
+    "v2-message-collector message_bus_v2/press_streams.py 336932549badffd7243ebf0f69831069ea44b1ee954951db3c431b86e9a6240c",
+    "v2-message-bus message_bus_v2/monitoring_terms.py 5e4e15e510c28cbf0d1c09e467c4aa835c326691d4f2b36f3a406e73e7e99e39",
+    "v2-message-bus content_enrichment/publisher_cleanup.py 4645ba261deedd003c18c7b1e89ddcb161e8f87a63118925b4b935ee5302744c",
+    "v2-message-bus content_enrichment/native.py a8b8e8006531d0b836401976a6ffa33d42359a3e3488eaf6cc55efc5834639b0"
+  ],
+  "web_image_prefix": "6750369a0a14",
+  "input_hashes": {
+    "current-fast-inv.jsonl": "fee72353ecd46a886f87dc357dd7b8deb7bf4e115c0c6d5bcb3ced075257c435",
+    "massive_identity_history_cases.jsonl": "363a66a899624faac361c3c92e2933a95579040f81076c93c2041c812c404342",
+    "post_cases.jsonl": "e7c71ac981d8516e7992a91b7419787af61a385f86211a747a614d2635c25d86",
+    "article-post.ndjson": "44f8e4e77de6914099364cbb0baa54e30fe11d3f36b1ec2364d9145e427dd260",
+    "post-raw.ndjson": "90409e663262dcace4b43b497818efc1f017f747af93e8b63829502afa493dad",
+    "wire-post.jsonl": "de99dff4808b2dd489ad10ee2f00974421c84858c69932021b8732b7c31f5283",
+    "raw-peers.jsonl": "d99b0777e5d05c7c2a7f4a14546ddccbfb94697d2a9f5d12938820634323cab5",
+    "slot-post.ndjson": "1dd3c547db3b65676769d7e9e0c80fd6e101fef00023ba2aeacc640836efd7ad",
+    "mu-jobs.jsonl": "3978f9c24dc4568f3e4b012209e316ea38db96105650b8d77b659fafeb256be2",
+    "oldwire.jsonl": "6e4245240f6468141c2a718c2a2231145ba6e6a5e18b7d2862e67af7d2228849",
+    "post-turns.jsonl": "c7f9a8f9b603b2582ea219a60516a351eac7b1ac8a6bbc60b3e20991bc2e5182",
+    "rerun-cases.json": "846de91333e4d14909e84352d532504441faca4a298e9c4d1afbc4c4e9f1e585"
+  },
+  "requirements_sha256": "0dd99a76e34fddbcefd0ce9dfd404e24a0beec57770d9589c2b434da7fe9b658",
+  "post_utc": [
+    "2026-12-23T07:00:00Z",
+    "2026-12-27T07:00:00Z"
+  ],
+  "previous_utc": [
+    "2026-12-08T07:00:00Z",
+    "2026-12-22T07:00:00Z"
+  ],
+  "trading_days": [
+    "2026-12-23",
+    "2026-12-24"
+  ],
+  "notes": "Files other than current review evidence are kept outside the repo. End dates exclusive. Role files are relative to /app/src/doxagent."
+}

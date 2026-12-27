@@ -762,6 +762,7 @@ export interface MonitoringL2Group { id: string; any: MonitoringL2Term[]; all: M
 export interface MonitoringL2Language { groups: MonitoringL2Group[] }
 export interface MonitoringTermsValue {
   massive_l2?: Record<string, MonitoringL2Language>;
+  massive_fastlane?: Record<string, MonitoringL2Language>;
   x_accounts?: string[];
   l1_concepts: MonitoringL1Concept[];
   l2: Record<string, MonitoringL2Language>;
@@ -787,6 +788,7 @@ export interface MonitoringTermsConfig {
   consumers: MonitoringTermsConsumer[];
 }
 export interface MonitoringTermsValidation {
+  normalized_massive_l2?: Record<string, MonitoringL2Language>;
   valid: boolean; issues: { path: string; code: string; message: string }[];
   search_previews: MonitoringTermsConsumer[];
 }

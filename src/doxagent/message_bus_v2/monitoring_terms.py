@@ -99,6 +99,7 @@ class TickerMonitoringTerms(BusModel):
     l1_concepts: list[L1Concept] = Field(min_length=1, max_length=3)
     l2: dict[str, L2Language]
     massive_l2: dict[str, L2Language] = Field(default_factory=dict)
+    massive_fastlane: dict[str, L2Language] = Field(default_factory=dict)
     definition: RelevanceDefinition
 
     @field_validator('x_accounts')
@@ -137,7 +138,7 @@ def validate_terms(terms: TickerMonitoringTerms, languages: set[str]) -> None:
     terms.validate_languages(languages)
     if not terms.definition.relevant.strip() or not terms.definition.irrelevant.strip():
         raise ValueError("/definition: relevant and irrelevant must not be blank")
-    for scope in ("l2", "massive_l2"):
+    for scope in ("l2", "massive_l2", "massive_fastlane"):
         validate_rule_map(getattr(terms, scope), scope)
 
 
@@ -163,6 +164,32 @@ def validate_rule_map(rule_map, scope="l2"):
                             raise ValueError(f"{term_path}/regex: invalid regex: {exc}") from None
 
 
+def prepare_terms(terms, saved, languages, massive_languages):
+    """Normalize only at edit time. A later Fast edit never widens existing recall."""
+    prior = saved or {}
+    merged = terms.model_dump(mode="json")
+    for key in ("massive_l2", "massive_fastlane"):
+        if key not in terms.model_fields_set:
+            merged[key] = prior.get(key, {})
+    full = dict(merged["massive_l2"])
+    for lang, rules in merged["massive_fastlane"].items():
+        if (rules["groups"] and not full.get(lang, {}).get("groups")
+                and not prior.get("massive_l2", {}).get(lang, {}).get("groups")):
+            full[lang] = rules
+    terms = TickerMonitoringTerms.model_validate({**merged, "massive_l2": full})
+    validate_terms(terms, languages)
+    for lang in massive_languages:
+        if lang not in full or not full[lang]["groups"]:
+            raise ValueError(f"/massive_l2/{lang}: MASSIVE_TERMS_MISSING")
+    # Empty Fast maps are omitted on disk so restored heads work with older readers.
+    payload = canonical_json(terms.model_dump(
+        mode="json", exclude=set() if terms.massive_fastlane else {"massive_fastlane"}
+    ))
+    if len(payload.encode("utf-8")) > 65536:
+        raise ValueError("monitoring terms exceed 64 KiB")
+    return terms, payload
+
+
 class MonitoringTermsService:
     def __init__(self, repository: MessageBusV2Repository) -> None:
         self.repository = repository
@@ -176,7 +203,7 @@ class MonitoringTermsService:
             self.repository.list_bindings(ticker=ticker.upper() if ticker else None),
         ))
 
-    def apply(self, terms: TickerMonitoringTerms, *, actor: str) -> int:
+    def seed_accounts(self, terms):
         # A requested X binding can be prepared before a candidate ticker has
         # its first governed terms. Seed once; later explicit clears stay clear.
         if terms.ticker in {'COIN','XENE','RGNX','PRAX','CGEM','SMMT'} and terms.expected_revision == 0 and not terms.x_accounts:
@@ -184,13 +211,26 @@ class MonitoringTermsService:
             binding = self.repository.get_binding(terms.ticker+':'+SOURCE_ID)
             if binding and binding.enabled and terms.ticker in ACCOUNTS:
                 terms = terms.model_copy(update={'x_accounts':[a.lower() for a in ACCOUNTS[terms.ticker]]})
-        payload = canonical_json(terms.model_dump(mode="json"))
-        if len(payload.encode("utf-8")) > 65536:
-            raise ValueError("monitoring terms exceed 64 KiB")
-        validate_terms(terms, self.required_languages(terms.ticker))
-        for language in language_requirements(self.repository.list_sources(), self.repository.list_bindings(ticker=terms.ticker), massive=True):
-            if language not in terms.massive_l2 or not terms.massive_l2[language].groups:
-                raise ValueError(f"/massive_l2/{language}: MASSIVE_TERMS_MISSING")
+        return terms
+
+    def prepare(self, terms: TickerMonitoringTerms):
+        terms = self.seed_accounts(terms)
+        found = self.get(terms.ticker) if terms.expected_revision else None
+        saved = found[1].model_dump(mode="json") if found else None
+        sources = self.repository.list_sources()
+        bindings = self.repository.list_bindings(ticker=terms.ticker)
+        return prepare_terms(terms, saved, set(language_requirements(sources, bindings)),
+                             language_requirements(sources, bindings, massive=True))
+
+    def apply(self, terms: TickerMonitoringTerms, *, actor: str, snapshot=None) -> int:
+        if snapshot is None:
+            terms, payload = self.prepare(terms)
+        else:
+            # Control already has a consistent binding and head snapshot in this transaction.
+            terms, payload = prepare_terms(
+                self.seed_accounts(terms), snapshot["configuration"],
+                set(snapshot["required_languages"]), snapshot["massive_required_languages"]
+            )
         created_at = utc_now().isoformat()
         with self.repository.transaction() as db:
             row = db.execute(

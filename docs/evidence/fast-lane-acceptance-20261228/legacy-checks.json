@@ -1,0 +1,19 @@
+{
+  "legacy_forward_ok": 0,
+  "legacy_rollback_ok": 44,
+  "probes": 66,
+  "mismatch": [],
+  "exchange_symbol_exceptions": [],
+  "cli_sources": [
+    "access_newswire_massive",
+    "businesswire_massive",
+    "corporate_ir_press_releases",
+    "globenewswire_massive",
+    "ibkr_broadtape_press",
+    "ibkr_news",
+    "prnewswire_massive",
+    "sec_edgar",
+    "synoptic_prnewswire",
+    "tmx_newsfile_massive"
+  ]
+}

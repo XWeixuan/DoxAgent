@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "source_sha256": "dddb00b514e534541d1d044819177759a15f161434129e4be84a60e8e8bacb91",
+  "source_sha256": "a16affb35eb462f3d46f89ed7aabf50dacd543cc53013c4f595b832ca8ddff15",
   "$defs": {
     "Id": {
       "type": "string"
@@ -7333,6 +7333,12 @@
             "$ref": "#/$defs/MonitoringL2Language"
           }
         },
+        "massive_fastlane": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/MonitoringL2Language"
+          }
+        },
         "x_accounts": {
           "type": "array",
           "items": {
@@ -7587,6 +7593,12 @@
     "MonitoringTermsValidation": {
       "type": "object",
       "properties": {
+        "normalized_massive_l2": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/MonitoringL2Language"
+          }
+        },
         "valid": {
           "type": "boolean"
         },
