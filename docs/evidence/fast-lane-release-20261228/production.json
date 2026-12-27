@@ -1,0 +1,1338 @@
+{
+  "commit": "528ce78b83d0c40cd73e7fbad0ca677d6395fd9d",
+  "host_time_zone": "Asia/Shanghai",
+  "timestamps": "ISO UTC",
+  "roles": {
+    "v2-scheduler": {
+      "started": "2026-12-27T20:26:53.185537482Z",
+      "running": true,
+      "health": null,
+      "restarts": 0,
+      "oom": false,
+      "image": "sha256:aae92a15959a9af57d85872b8d205e643a54f656cd7091f047d5a1aacbc082d2",
+      "label": "528ce78b83d0c40cd73e7fbad0ca677d6395fd9d",
+      "files": 9,
+      "hash_ok": true,
+      "consistent": true
+    },
+    "v2-message-bus": {
+      "started": "2026-12-27T20:23:14.752552614Z",
+      "running": true,
+      "health": null,
+      "restarts": 0,
+      "oom": false,
+      "image": "sha256:399a4d1e32acd26381015dc65066b8420ea1f48e62dd67bccc3ff39fdf170666",
+      "label": "528ce78b83d0c40cd73e7fbad0ca677d6395fd9d",
+      "files": 10,
+      "hash_ok": true,
+      "consistent": true
+    },
+    "codex-worker": {
+      "started": "2026-12-27T20:21:57.280671367Z",
+      "running": true,
+      "health": "healthy",
+      "restarts": 0,
+      "oom": false,
+      "image": "sha256:b7a0db7342704825e85060de9ba130b01c55428f65852467ae35cc7af4f05176",
+      "label": "528ce78b83d0c40cd73e7fbad0ca677d6395fd9d",
+      "files": 1,
+      "hash_ok": true,
+      "consistent": true
+    },
+    "v2-content-enrichment": {
+      "started": "2026-12-27T20:20:59.448757579Z",
+      "running": true,
+      "health": null,
+      "restarts": 0,
+      "oom": false,
+      "image": "sha256:bea95dade08c2c51d50e0669b61f1c60b026977a48cf30a47c1f28f3bf7b779a",
+      "label": "528ce78b83d0c40cd73e7fbad0ca677d6395fd9d",
+      "files": 1,
+      "hash_ok": true,
+      "consistent": true
+    },
+    "v2-message-collector": {
+      "started": "2026-12-27T20:20:26.12677889Z",
+      "running": true,
+      "health": "healthy",
+      "restarts": 0,
+      "oom": false,
+      "image": "sha256:7cf07d15aa8859225c5bc035884e43470467ccf3152faf133bffb247d8662f28",
+      "label": "528ce78b83d0c40cd73e7fbad0ca677d6395fd9d",
+      "files": 1,
+      "hash_ok": true,
+      "consistent": true
+    },
+    "v2-initialization": {
+      "started": "2026-12-27T20:19:49.643393625Z",
+      "running": true,
+      "health": null,
+      "restarts": 0,
+      "oom": false,
+      "image": "sha256:0c7f82e0c8bca3c9742af061dc9a91a3549ccbeac3858c1a432b8e9cecb86b93",
+      "label": "528ce78b83d0c40cd73e7fbad0ca677d6395fd9d",
+      "files": 1,
+      "hash_ok": true,
+      "consistent": true
+    },
+    "v2-web": {
+      "started": "2026-12-27T20:19:10.87846633Z",
+      "running": true,
+      "health": "healthy",
+      "restarts": 0,
+      "oom": false,
+      "image": "sha256:042cbd683ea01ca99dc6461423d48bf18a7b7aa9bbd1aef0abfdec57dd147596",
+      "label": "528ce78b83d0c40cd73e7fbad0ca677d6395fd9d",
+      "files": 43,
+      "hash_ok": true,
+      "consistent": true
+    },
+    "v2-api": {
+      "started": "2026-12-27T20:18:13.362661785Z",
+      "running": true,
+      "health": "healthy",
+      "restarts": 0,
+      "oom": false,
+      "image": "sha256:d86d452072b572c84e491d184eafb92487d37f738c807bd29cd874419b2a807b",
+      "label": "528ce78b83d0c40cd73e7fbad0ca677d6395fd9d",
+      "files": 3,
+      "hash_ok": true,
+      "consistent": true
+    },
+    "v2-control": {
+      "started": "2026-12-27T20:17:37.786661621Z",
+      "running": true,
+      "health": null,
+      "restarts": 0,
+      "oom": false,
+      "image": "sha256:687782f37023dab0586d0e7e3ec20372bf0f90aa64af6fc6849684e8ac3113d5",
+      "label": "528ce78b83d0c40cd73e7fbad0ca677d6395fd9d",
+      "files": 2,
+      "hash_ok": true,
+      "consistent": true
+    }
+  },
+  "roles_checked_at": "2026-12-27T20:27:29.976769+00:00",
+  "rollback_images_available": 9,
+  "other_running": 10,
+  "hashes": {
+    "v2-control": {
+      "src/doxagent/message_bus_v2/monitoring_terms.py": "c55a7ea019a035fa121bcf5bf1b70168a30817cedba4ff4d7337596180c0562c",
+      "src/doxagent/v2_control/monitoring_terms.py": "40bf0bc3840ec649651fc2b57e49210ef9bcfbef0e74464a72800b3f45d17373"
+    },
+    "v2-api": {
+      "src/doxagent/message_bus_v2/monitoring_terms.py": "c55a7ea019a035fa121bcf5bf1b70168a30817cedba4ff4d7337596180c0562c",
+      "src/doxagent/v2_control/monitoring_terms.py": "40bf0bc3840ec649651fc2b57e49210ef9bcfbef0e74464a72800b3f45d17373",
+      "src/doxagent/api_v2/wire_schema.json": "c3e7ed9e90a91a33aeec02bebe15dd7011932fa055024bab239ef5fb7852bfad"
+    },
+    "v2-web": {
+      "favicon.svg": "1ab154d76a6d4c41e821d5b77a482501b0c465dee7767b505ef3f48af3ed9500",
+      "index.html": "af60a3ada5c89eb8323bffc64cb630712cbc90405cb953eab56bd7221dd5080f",
+      "fonts/Satoshi-FFL.txt": "7cfe5997a4765f88ba120722008e1b81fc5a15b212a5ce63803e89d5ef197dfc",
+      "fonts/Sansation-OFL.txt": "156ea6985861158c7dea63ecaac4c78ab0ed737d168ddffc3e34c687985a033b",
+      "fonts/Satoshi-Variable.woff2": "e739aff9b4d02c264341d6d4872edcda28e79373aeda936f659566a1cd3eb47f",
+      "fonts/README.md": "d5ba0e2325bac902f2f3b92c876bbdee612fe4245797cb5f180f4f2e1d8124ee",
+      "fonts/Sansation-Light.ttf": "ef7798f2d0a3435797793ac8b703bd3131e5a5b1ec5ccbd15f397f11a6ce1811",
+      "assets/git-pull-request-arrow-C8vlfAra.js": "707ca3abc98a6f8d9493fd8aa687c700e3a0edaa59a85b1cb55109f875fbeffe",
+      "assets/events-CVQUCPxF.js": "8d67fefc05822bdd40aa2b0f5e970651446fd6cd8ad3a8b4549608f140ccd36a",
+      "assets/event-rail-DxD3oO96.js": "51d71964267d068cf50be46b03ec310625d4e0ad2593f016a4d05fc4384b2cde",
+      "assets/nwd-CPSRUths.css": "a68c0be0bd690c93487d329d431c1244ab5e24133a675dd9e4a0271a826070fc",
+      "assets/audit-DtRb2Ock.css": "db86dd1844a00faed94373671bd146074967a00400246f7b563087a4d8e471e7",
+      "assets/query-runtime-CNaHfXLr.js": "3d5961120f822f4e6a6c1f50c02d5e2a91cc4cef0808b4f5db932e7af47d7f50",
+      "assets/react-runtime-BDIxgnof.js": "0d45efc5e1686698d9d0d23dc2da299d1fa27d2e4f8854b1d880b1b4be960834",
+      "assets/network-B4pJGWz4.js": "6e2717284a83410f8666ad6b87c55bfa09bf8901a0b061b69bc481e8ae3f0575",
+      "assets/index-BN6bFp1e.css": "20108ca8bd36d414ca0713ed5cc5d054b4229942c0b9fe510d79bc4238f02de0",
+      "assets/expectations-BJISDtV2.js": "e90dc4a7a233a122db4cbc3f333044cf628c89ca81829ac2dbae746954ad4499",
+      "assets/chevron-right-Ds5NoLL8.js": "6dd5ef9c8b99b1dcb916e6af7445065a5dcfa4caaed3049926d3062f8ea346c3",
+      "assets/wire-validation-CUxxoACA.js": "8ff9b6263c9b12d49a84140f8417e0843d15836b5c9cc163e547810f75f1ceef",
+      "assets/source-catalog-CjtUMZas.css": "2835b733239c79f128d9304685e8a0d4bc00356708b7a851b5ffb43b45b4b6a5",
+      "assets/nwd-TDertyYU.js": "8bdcb614507b73695c43b4f2cb3f9f3895523cea34e4f9bcbacdf1add5009812",
+      "assets/format-BVifgWkV.js": "2471bd8617601cac594ea71978cf2fb0570d6f6aa0d0768914c109f74110033b",
+      "assets/metrics-B4lu3cuC.js": "27d290c0f70f57b245058444a680b86e84c5e52f0e6abfae2811171629122c42",
+      "assets/calendar-days-C3PD4tiz.js": "40e0020317788da0d3705ca0cad56ca4ee8dc7aa0e22a12e123add8627fbd0e9",
+      "assets/message-bus-BQntknh-.js": "a4290f4504fa0b997133a36cf2932f9267d53b6c68beaa5695aad632ef64dd43",
+      "assets/table-DnrDTJ3h.js": "effeb1a7ee572c35c5948aeb095ac466c4b5c211cfed8edeeb222b26a11651e0",
+      "assets/index-CjIXifQa.js": "047e6c726fc6564a22c1a620ac7763d3ace74a09053b458fb9efa813efbb3a4a",
+      "assets/auth-runtime-CQoOg3v1.js": "718689eeb8d6a336bb5f8625f6bb6f38312a08910c734e22e0a20076cd39c34b",
+      "assets/research-HgJzwRof.js": "89cd111cac60192d2dcae3c5df9f458590b12ea87f39d507b3e7daec4d4f0e86",
+      "assets/layers-6gcHwZSf.js": "cc6ff1a321a1091e70e83d3855fd0b3f9717bbda19a000c0395f1a3cabea7082",
+      "assets/load-more-XthfUygN.js": "149630a935b50a33c80da75e964b4e8166c3fd9591c1387da87ca08d63d14d55",
+      "assets/source-catalog-D7-iU_PW.js": "8f699ec1f5ae04733a6bf4e737df4f030783434637ac0de0d9daeb0156dd58d6",
+      "assets/external-link-B5gXP2Me.js": "f4038a767eb1d2a02546253867bf8e0fe13c163b7cc665a3b09f1f893c1764f5",
+      "assets/business-metrics-ugSkisNg.js": "92d2f4406a973fd38e256b34355ebc3dd7247d8a4fc2032dc553f20c838ac7f2",
+      "assets/scan-line-D6fa0Nwd.js": "7937f422f4ab2b308a7bc99b33e637cfcf377ccb06cb7c10d5ed6ac47ecb9afd",
+      "assets/audit-BFV64Zb9.js": "6253a455b90a5c07b32d75a4c0297c3ba4f9183246bfbff952074d1fda414ba3",
+      "assets/live-query-BloNDCfh.js": "28743aeb0dbacc97e3a878303f6530d55d9df182b612dcc8147339289e0ec1e3",
+      "assets/runtime-mv3of2vT.js": "0291aa8150e911b402bf32426b8e9a9f36ee0f5544e77f93e7d37a9ca9e9c419",
+      "assets/timer-DH5Zx4vE.js": "d3bc83ede696f001fdf4a85f18037805cebf676a272ed79449ae8741921964ab",
+      "assets/index-DhO9SVVI.js": "e64e455cf465586838e66ca0c7256fea235a62c7df9b0439c078662f52ef02d6",
+      "assets/ticker-workspace-CIbcM5V7.js": "1db833651a79c66b9143c82c92fb87f3d4de07cd7ba5e10b14a1066e90c1aa8b",
+      "assets/strategy-BSr_dDAD.js": "26fb11cf0080a93cb515875f8e20d68c2ebd0391b209d859af86efeda748c152",
+      "assets/message-bus-DQQsQ9iw.css": "453ee2289565fbfd3f9fb55d2f39f4df4c09cfe9e898564de365544492b196dd"
+    },
+    "v2-initialization": {
+      "src/doxagent/message_bus_v2/monitoring_terms.py": "c55a7ea019a035fa121bcf5bf1b70168a30817cedba4ff4d7337596180c0562c"
+    },
+    "v2-message-collector": {
+      "src/doxagent/message_bus_v2/monitoring_terms.py": "c55a7ea019a035fa121bcf5bf1b70168a30817cedba4ff4d7337596180c0562c"
+    },
+    "v2-content-enrichment": {
+      "src/doxagent/message_bus_v2/monitoring_terms.py": "c55a7ea019a035fa121bcf5bf1b70168a30817cedba4ff4d7337596180c0562c"
+    },
+    "codex-worker": {
+      "src/doxagent/codex_worker/w3_ready.py": "badbab96e7fee3988f4732a7da98c350b869847d3473b0e94235688def86acc2"
+    },
+    "v2-message-bus": {
+      "src/doxagent/fast_sources.py": "e3a2baf36d963da0d0434d93b31cf01ebaaf57d41ac28e1248487360458fea68",
+      "src/doxagent/message_bus_v2/monitoring_terms.py": "c55a7ea019a035fa121bcf5bf1b70168a30817cedba4ff4d7337596180c0562c",
+      "src/doxagent/message_bus_v2/cli.py": "527999faca1ce3c5b3ffd94d727f7d2200df8df940c54692dd54250f5242a948",
+      "src/doxagent/message_bus_v2/dispatch_store.py": "898599a660f6e6149a1f1c74eb6317e5ea339882384b9eabc1eab68f157bfaad",
+      "src/doxagent/message_bus_v2/live.py": "7df55eca0ed43dfa62dc5c198e8a5284d40c501948855b9cf8d26def448a7e0d",
+      "src/doxagent/message_bus_v2/live_repository.py": "c4063cd3fe5f77bb908ce8e07a57f5cc063b5b2f4d12c99a62f86fee11699ce3",
+      "src/doxagent/message_bus_v2/massive_relevance.py": "81c3680624da618e8ac7569a3486480a7ccfaa5c67401ee2a88843a1efc48f2d",
+      "src/doxagent/message_bus_v2/publisher_deduplication.py": "dfafd30eef54cc2a8755c69fb73676977afa082c28dda42bed37eb3864f3161e",
+      "src/doxagent/message_bus_v2/relevance.py": "8ce89cf722b2ed578b188261cb110e17053b565c7fa90e23918a0aded2b52663",
+      "src/doxagent/message_bus_v2/service.py": "34255f95747d5bdfee09541b0a590a8f6cc23772d1eaa2849dfe93287125627c"
+    },
+    "v2-scheduler": {
+      "src/doxagent/message_bus_v2/monitoring_terms.py": "c55a7ea019a035fa121bcf5bf1b70168a30817cedba4ff4d7337596180c0562c",
+      "src/doxagent/fast_sources.py": "e3a2baf36d963da0d0434d93b31cf01ebaaf57d41ac28e1248487360458fea68",
+      "src/doxagent/settings.py": "1d5e2f16c35d5d42708b73f58da6db3dd371299cba850fd5bf927908c9e432f1",
+      "src/doxagent/persistent_runtime_v2/coordinator.py": "810d507bc2ca98cdedda42e033ef466f942b9188179ba5f94f5803f1c57cfcee",
+      "src/doxagent/persistent_runtime_v2/fast_execution.py": "e725768677d56d1826ffe23f1848e12e1495bf572bb5a48dea739bb490a701fc",
+      "src/doxagent/persistent_runtime_v2/fast_lane.py": "47cd64fd0016cadcff76ee24e81f1ccec825e40688ec8d370a36db3869cb7ef4",
+      "src/doxagent/persistent_runtime_v2/message_content.py": "d94c0e571bb0f539f839d2432adcaed2ad75c9497a8a52efb5fb232072a42e73",
+      "src/doxagent/persistent_runtime_v2/service.py": "0a6066ebfba276f9d55b4bea9ea2b31f599c92ffb175d6378cc0ff3f6c8d0ed0",
+      "src/doxagent/persistent_runtime_v2/w3_execution.py": "f54f2ad8eb4f3b1fafef14fbeaf56d0c72b92b0f057c4d15ba948e7fb8db2408"
+    }
+  },
+  "role_delta_roundtrip": {
+    "v2-message-bus": "src/doxagent/message_bus_v2/live_repository.py",
+    "v2-scheduler": "src/doxagent/settings.py"
+  },
+  "routing": {
+    "tickers": [
+      "ABSI",
+      "ACHR",
+      "ALM",
+      "ANNX",
+      "APLD",
+      "ASTS",
+      "AUR",
+      "BE",
+      "BHVN",
+      "BIOA",
+      "CEG",
+      "CGEM",
+      "COHR",
+      "COIN",
+      "FLY",
+      "GPCR",
+      "HIMS",
+      "IGC",
+      "INTC",
+      "IONQ",
+      "IVA",
+      "KOD",
+      "LAES",
+      "LEU",
+      "MNOV",
+      "MU",
+      "NBIS",
+      "NTRA",
+      "OCS",
+      "ONDS",
+      "ORKA",
+      "PRAX",
+      "QUBT",
+      "RGNX",
+      "RKLB",
+      "SECZ",
+      "SMMT",
+      "SNOW",
+      "TARA",
+      "TEM",
+      "TGTX",
+      "UAMY",
+      "USAR",
+      "XENE"
+    ],
+    "sources": [
+      "access_newswire_massive",
+      "businesswire_massive",
+      "corporate_ir_press_releases",
+      "globenewswire_massive",
+      "ibkr_broadtape_press",
+      "ibkr_news",
+      "prnewswire_massive",
+      "sec_edgar",
+      "synoptic_prnewswire",
+      "tmx_newsfile_massive"
+    ],
+    "excluded": [
+      [
+        "MU",
+        "ibkr_news"
+      ]
+    ],
+    "approved_with_proof": 439,
+    "approved_without_proof": 88,
+    "invalid_denied": 1760,
+    "shadow": false,
+    "age": null,
+    "deadline_seconds": 25.0
+  },
+  "terms": {
+    "terms": [
+      {
+        "ticker": "ABSI",
+        "old": 4,
+        "new": 5,
+        "before": "a708d6e40541c2a8078ee38dc9f39e18aa9c11c07039852640688bef39389b74",
+        "after": "7593be19e97de9a8689843ea815d02dd3cae8598ac27bfc99c14366bbcecac27",
+        "date": "2026-12-27T20:25:30.629601+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "ACHR",
+        "old": 1,
+        "new": 2,
+        "before": "95266fb7021c7a7301b03e397400c9dae3bf60b3dcc1f06e8a73b167e5d22872",
+        "after": "abf46ca434a43360960b9ecc6360bce9deb4d3bec717f3fd9969aadc5f11327a",
+        "date": "2026-12-27T20:25:31.103631+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "ALM",
+        "old": 2,
+        "new": 3,
+        "before": "f02b001ed927823935dfe91476dadb502347487d95b46654b83ce827a536e852",
+        "after": "8b4991c48851081abe3f4505e118846c6dde6a68c333a7dd4d5880f6699e4c03",
+        "date": "2026-12-27T20:25:31.513077+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "ANNX",
+        "old": 2,
+        "new": 3,
+        "before": "4ae0765a60bfb8ee0fe6c8d18557158b267446106a580d22d88a0f85f2f2bc0d",
+        "after": "1a5b24f6e50b9915809db8e1a0d57f99e751dda708ec92d9eb9f409d0b1afaea",
+        "date": "2026-12-27T20:25:31.901154+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "APLD",
+        "old": 1,
+        "new": 2,
+        "before": "3e13099d7c3feba5356dec490fec5fbe5e36e8e104cd94b11c76dc5c71b4b94f",
+        "after": "dc488b1e4ea0a73f2d988f8f1c7e71e672ca9eb67efe202700dff0a67a508010",
+        "date": "2026-12-27T20:25:32.324707+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "ASTS",
+        "old": 1,
+        "new": 2,
+        "before": "9146becd0c6ef7ce5576dbda0a4c2f8a3d84dfea7ec00a4b8a3916a920e3928e",
+        "after": "099df9d2bf1a2c3e9e107aacc9488cac817b77c57b566b478601ae0f6ef1444b",
+        "date": "2026-12-27T20:25:32.788060+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "AUR",
+        "old": 1,
+        "new": 2,
+        "before": "c1195b2f45eadeaa8a1a7124c46eddd2144e490c02546120f9b7d0ac7153568f",
+        "after": "f496317b222bb61f4686afb6352a95baae2a9eedc0cd09cac90b65258f38ce46",
+        "date": "2026-12-27T20:25:33.286127+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "BE",
+        "old": 6,
+        "new": 7,
+        "before": "55d0f515d6b9b9bf11d64be694de0d09b215081afb5390c5e571f0d385f55fcb",
+        "after": "0d0d9e70f010058ca5d10b4740bd316bb9804987edfe5c625c710e8755945805",
+        "date": "2026-12-27T20:25:33.868837+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "BHVN",
+        "old": 1,
+        "new": 2,
+        "before": "6dddca0c2b9e2419f67148938e6d1525c411146d4dc7d6b0ff502f21cb6b906f",
+        "after": "f4fbde32bceb8ec7a3e1ec2e8ef8c05ab74b2983dfd137cd3e17ac46211db96d",
+        "date": "2026-12-27T20:25:34.385250+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "BIOA",
+        "old": 2,
+        "new": 3,
+        "before": "adfb2efb504a96382db5afd0fe4e5c604b242fff84966fca475d0eca6f3e9f03",
+        "after": "14bd93dc341cae54bf31abb395878c420e8ed856c5f9320af53a4837e26877ec",
+        "date": "2026-12-27T20:25:34.775567+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "CEG",
+        "old": 4,
+        "new": 5,
+        "before": "70bc6844fca3bf06873eb2e9c4e1795dcadf16db21f5b86d8878711d9535d6d9",
+        "after": "22dbe6628f5cd4f0cb818084a6555b7ba3d9c55e2c0887be79ace317936a5db3",
+        "date": "2026-12-27T20:25:35.182378+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "CGEM",
+        "old": 4,
+        "new": 5,
+        "before": "08767b02094a9bf493a5e86435ff5ab47be78eee87f2f96f6ab25d87357e6723",
+        "after": "c5696c6574987f7f82f3a04b709db0688ab3a7694e39b3a51f5bd058f015b81b",
+        "date": "2026-12-27T20:25:35.738595+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "COHR",
+        "old": 5,
+        "new": 6,
+        "before": "b6c10ae3d1df8aaf73e5a3a3280585bfb8efd689afda396f47320980ab9f8d29",
+        "after": "b0877d4e559e4a069938d5d00f72bdddb2990e8bdfa76ada717052602b3cfb8c",
+        "date": "2026-12-27T20:25:36.315543+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "COIN",
+        "old": 2,
+        "new": 3,
+        "before": "07325cb1e9a01cefaf15999b1555a280180c9541793f9d13f94029f3d2904cc9",
+        "after": "4c9e77b3848b4f88eec09a7b00f2289b65fcddc85246322a771a83c9ac22afa5",
+        "date": "2026-12-27T20:25:36.896751+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "FLY",
+        "old": 1,
+        "new": 2,
+        "before": "b5f6ec8b52f2b9ae91b9ffeac15fe23916312f6a99fabde9074c8b765c542995",
+        "after": "174ef5d7388f3b25ad525cec434f0f39680df93a9281d0c1a81cc945ebef43e6",
+        "date": "2026-12-27T20:25:37.352640+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "GPCR",
+        "old": 4,
+        "new": 5,
+        "before": "8e39303b65b50871e02bb5459298610fc51edfd1cec6458d8eda5df0bf20f141",
+        "after": "1b5be053fc240f5d42e87bf7bd4387104e8257ebc6b0b73cad7259045940fb74",
+        "date": "2026-12-27T20:25:37.791981+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "HIMS",
+        "old": 1,
+        "new": 2,
+        "before": "0e103db0af0ffc0b032cf8d393e5a41fb86d5e1a65cc6207ba6a785ae28d4790",
+        "after": "95a85ed00e309699d24b75c21a74cf4f48bda27142758d0d394e9403be9e8e2e",
+        "date": "2026-12-27T20:25:38.373379+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "IGC",
+        "old": 1,
+        "new": 2,
+        "before": "ba6c875708eb61ab54f284e29afd28ba3f6fab1d0566220a98f657e2344d90f6",
+        "after": "54f35b09b89c423239e048a1ad6751efd89c4e9957906649f5e0292c6f8e144b",
+        "date": "2026-12-27T20:25:38.797284+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "INTC",
+        "old": 7,
+        "new": 8,
+        "before": "eddc27a1f0529f694ab922bebd5b519b13e0bc31bae419e003b41fbfb4cd991b",
+        "after": "708d6eb8cb10cccc4de5e266916e17f5e05e186858b3699fd62079fdff362715",
+        "date": "2026-12-27T20:25:39.335925+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "IONQ",
+        "old": 5,
+        "new": 6,
+        "before": "8f9300cdb15d1da83100b48a24c3a9e3c66734e1adc797065416b36320acab33",
+        "after": "ec4c37aa48c100f0f362b4bf499c9be850b0b37440b245ae887b7f525f2fd873",
+        "date": "2026-12-27T20:25:39.787679+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "IVA",
+        "old": 4,
+        "new": 5,
+        "before": "aa5bb058a8433b0806fe6d96b1ce64bd526d8d3ce4be951945e576c1ea0b543b",
+        "after": "13781a93eac3f41894cc56ec9dc55fecd6b26911f145027c9744ae688fdafc81",
+        "date": "2026-12-27T20:25:40.206297+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "KOD",
+        "old": 4,
+        "new": 5,
+        "before": "55fa42c45d0eb57459445c66a7d9885a83315dba250ff836503a36aebe4403bc",
+        "after": "d716c8a7292e17d68d86e20e18f5af750d0a967a0c43fe9843bfb98ea23282f2",
+        "date": "2026-12-27T20:25:40.659008+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "LAES",
+        "old": 1,
+        "new": 2,
+        "before": "66837592d915482398245bd8bf5020475f5e0679ecb2153950e8346545da4e35",
+        "after": "99ad00e5989716959a7a3f9eb49ab58c0cc89c49826bed4176a5ad460abd3261",
+        "date": "2026-12-27T20:25:41.329803+00:00",
+        "lang": [
+          "en",
+          "es"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "LEU",
+        "old": 1,
+        "new": 2,
+        "before": "551b2876367e8e99f0c8ef0c075b7df2a34c529b67d37e49858a8f7516aed3df",
+        "after": "7861c9e7912c9bda4d2433fd1f459994e37bed61f81964c374ed26ad1bc8b5d8",
+        "date": "2026-12-27T20:25:41.846347+00:00",
+        "lang": [
+          "en",
+          "ko",
+          "ru"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "MNOV",
+        "old": 2,
+        "new": 3,
+        "before": "bf1acbe17f2f0f07b1576962c411cfd329bc5959768a87883db511857b2b1485",
+        "after": "36afee8df72ebc268f4b0740926b1420c06d356191e1c8982a3543ea09602394",
+        "date": "2026-12-27T20:25:42.250951+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "MU",
+        "old": 9,
+        "new": 10,
+        "before": "37ccd8f963190ebeed9257909d7abc0c6f2b73469ae16cdcf5b9eb4022d6a13a",
+        "after": "8af73582566e9eb2cef79f61225405e55cf7e81eb8076c87ba6293a4419b5fb9",
+        "date": "2026-12-27T20:25:42.899711+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "NBIS",
+        "old": 5,
+        "new": 6,
+        "before": "3a4c6df641bf3acb3067a4e61ef7a1c59f89237b85a961c5b24db7a6e199c599",
+        "after": "a0b1bd0bf15b20e27dedf59e79017bf779ea185992aeed8c7aa8d50688ea530b",
+        "date": "2026-12-27T20:25:43.488578+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "NTRA",
+        "old": 1,
+        "new": 2,
+        "before": "496dd4c26991b37cb4eacce6f99c185ce84d5ff9f56f099b7074c7f783f619d1",
+        "after": "2436d6c2a3d0637a6da4202150e3349c0bc983e80b22ed35b940d04af7a1f2a3",
+        "date": "2026-12-27T20:25:43.926660+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "OCS",
+        "old": 1,
+        "new": 2,
+        "before": "e34d4bf9515ac39559ee2e8a91c1d7bb0b50d796d1a75c71ec3f432b2de56a28",
+        "after": "8e1882bb90ffd4aced1fec124e6537f045fa10be1e37b406e0df473876359417",
+        "date": "2026-12-27T20:25:44.328245+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "ONDS",
+        "old": 7,
+        "new": 8,
+        "before": "b4e9285f8080856456eb64fca3044c732f6a225f96e503a6d50060dce9a783e6",
+        "after": "e850548336fd1da15442af6308aba60e468391a21fff6e37f704ba6ff73fe4c4",
+        "date": "2026-12-27T20:25:44.799077+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "ORKA",
+        "old": 2,
+        "new": 3,
+        "before": "41ab73780457115f40ae4e493d316a0448776b66377dd9b6ac8b5de1a2b3716f",
+        "after": "b23e9973b8b64f5c99f643d4da9178e52342bc8e79c6887c7e34c0e479a9eeae",
+        "date": "2026-12-27T20:25:45.180221+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "PRAX",
+        "old": 4,
+        "new": 5,
+        "before": "8f2ce0c923b50fad45478b034be783ac3e006230b9e557ada7a307d7d2fc226b",
+        "after": "a4dd037d53e7e43b2048d409ffbb29e88dead79d81079d44e8a06f6dd1ece473",
+        "date": "2026-12-27T20:25:45.618383+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "QUBT",
+        "old": 1,
+        "new": 2,
+        "before": "ae6b50f991912fc3ac68537edccb500b95a049d0d92b1e0b1a72857470fc1f3f",
+        "after": "f4b6e9c4df4acc26aa2c55b797b5e083925f9803946d953c4cc6055489eb7829",
+        "date": "2026-12-27T20:25:46.246384+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "RGNX",
+        "old": 4,
+        "new": 5,
+        "before": "4f70f1291ec3b1b755278424189f96aeb414a0fa8e23fff3dc6fad5b4b5dfec8",
+        "after": "d2a957efd1e479d393d256883f9a1f5150cfbc68587428a6e5562d4c50884ca7",
+        "date": "2026-12-27T20:25:46.760003+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "RKLB",
+        "old": 5,
+        "new": 6,
+        "before": "d95dfe6b252ea5e71ba9b0d4f66785b130645b3331645c50022a41b89d09d4d7",
+        "after": "f4a29f739c048183254df97e05ee30c6e9bfd37dd39797b4e8ab313aeca43337",
+        "date": "2026-12-27T20:25:47.195323+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "SECZ",
+        "old": 3,
+        "new": 4,
+        "before": "600037bc569b71ef33b04135889f87a945bd988f85529b453b210e634acdb63e",
+        "after": "476da9a6d745bf0c9668f76a2b313a1b77217eb54ab70693e12d8c774708ca44",
+        "date": "2026-12-27T20:25:47.706233+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "SMMT",
+        "old": 1,
+        "new": 2,
+        "before": "bc85b6ea0452967d4f546316ca219b46168fb0a500a54a3ca12d833663c1a83b",
+        "after": "63790db2695167d4d29fd16d553868dadd80b642afddd033b8b72593942a5a49",
+        "date": "2026-12-27T20:25:48.183993+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "SNOW",
+        "old": 5,
+        "new": 6,
+        "before": "d5e42e62657d640d71178cc8cdaaa14932534db8b4c9844eaf19b56932869749",
+        "after": "3f50b047b72d60d0b8f4af442c261c9647be1ad2f3ab90d027e8af8a97f053da",
+        "date": "2026-12-27T20:25:48.608071+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "TARA",
+        "old": 1,
+        "new": 2,
+        "before": "68651bc8fe317adb80168aa4b5a44cb98aa8c68b3aeedc7de63d9645e7ff2214",
+        "after": "4cd6b4e23d0292d1b42b67516276f110d8d858acae26da7ea51682b8add3472d",
+        "date": "2026-12-27T20:25:49.028969+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "TEM",
+        "old": 1,
+        "new": 2,
+        "before": "b053e2b7485e76fe8d56888c42bb7903ee6b4879a68ce2327e9af66b7f618308",
+        "after": "bb2f4cea85c959b0c89fc248e2d625b0da7e0bc67ff306667e3ab3fdffc621a3",
+        "date": "2026-12-27T20:25:49.544931+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "TGTX",
+        "old": 1,
+        "new": 2,
+        "before": "9c8f471b8860fe74ad578904ce490989bd1fbeb1510bf13624f672241acddd53",
+        "after": "a6597baa8ee955ca3e84b2e3602224aa922e5b8637c4905f41c0273178386f61",
+        "date": "2026-12-27T20:25:49.982953+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      },
+      {
+        "ticker": "UAMY",
+        "old": 3,
+        "new": 4,
+        "before": "497706fd3f3f6e897f3696b62c45906b573f2fffbc49c525482c5431244c37fd",
+        "after": "7603361378cd78ed8715416a026a05d0bf1bc41e28d3ba2a3ffe10086ecef68a",
+        "date": "2026-12-27T20:25:50.529281+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "USAR",
+        "old": 4,
+        "new": 5,
+        "before": "c0cc07e04ca3bf23cc8fbc632843adaa561484c5a5068ff5623fd0b9f53c15ad",
+        "after": "e4178a95e5032bdd7344ac97db95615cd070ecf0d78026dfc1d866ab3d321085",
+        "date": "2026-12-27T20:25:51.003211+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": false
+      },
+      {
+        "ticker": "XENE",
+        "old": 4,
+        "new": 5,
+        "before": "7c2be2ecc940ec04671b88b628465414b7e672c7abf5b567fb6b1881c2b40dbb",
+        "after": "13008b4276ae84119fd98927c1a2967848cc85b991cf3c9404c97fdc93231b11",
+        "date": "2026-12-27T20:25:51.538894+00:00",
+        "lang": [
+          "en"
+        ],
+        "copied": true
+      }
+    ],
+    "identical_except_fast_and_revision": 44,
+    "copied": 17,
+    "paused": [
+      "XENE",
+      "SMMT",
+      "IVA",
+      "ABSI",
+      "KOD",
+      "ANNX",
+      "ORKA"
+    ],
+    "before": [
+      5542
+    ],
+    "after": [
+      5586
+    ],
+    "bindings": 440,
+    "enabled": 428,
+    "active": 364,
+    "active_after_exclusion": 363,
+    "mu_stock": true,
+    "mu_tape": true
+  },
+  "proof": {
+    "terms": 44,
+    "ambiguity": 66,
+    "hits": {
+      "synoptic_prnewswire": 44,
+      "access_newswire_massive": 44,
+      "businesswire_massive": 44,
+      "globenewswire_massive": 44,
+      "tmx_newsfile_massive": 44,
+      "ibkr_news": 44,
+      "prnewswire_massive": 44,
+      "ibkr_broadtape_press": 44
+    },
+    "full_gate_rejections": [],
+    "guarded": 704
+  },
+  "symbol_only_full_gate_miss": [
+    "BE",
+    "CEG",
+    "COHR",
+    "COIN",
+    "LEU",
+    "MU"
+  ],
+  "before": {
+    "at": "2026-12-27T20:13:51.874606+00:00",
+    "jobs": [],
+    "ready": [
+      [
+        "fast_deepseek",
+        "READY",
+        2
+      ],
+      [
+        "fast_sol",
+        "READY",
+        2
+      ],
+      [
+        "ordinary",
+        "READY",
+        6
+      ]
+    ],
+    "effects": [],
+    "inflight": [],
+    "orders": [],
+    "active_jobs": [],
+    "trade": {
+      "te_jobs": [
+        416,
+        "a5357e39be5aa0dbac413c0b99c7f8816bd56231948bf3d536d5b2fde9fa47ca"
+      ],
+      "te_attempts": [
+        258,
+        "1b5c4425e2cf4af8bc41e40f552cdaf94af7c8596f3a5adb998339b32a441433"
+      ],
+      "te_lots": [
+        99,
+        "56a645a5aa97338401f376ad1a3eb9c7e1aea530fb59430f48f9f902ada19c39"
+      ],
+      "te_executions": [
+        223,
+        "3ea93be6b602750bd6b0b6aa9c804cb92b8fa0ac44b3f6b4df76d934c376d39e"
+      ]
+    },
+    "intents": [
+      269,
+      "e170c60a3f0b56a20f4e92a97eef3f9c1366193d1a05246171da92dc9b00c259"
+    ],
+    "control": [
+      44,
+      "6e55b6d22d449b03e45e3bae4fe0a1a336629c57197d09b258d13aab03bb325e"
+    ],
+    "bindings": [
+      1439,
+      "1480a649932c656f25ec926e86a02fe0dc83c2721b8d2c52ddec166ab0817811"
+    ],
+    "config_rev": 5542,
+    "db": {
+      "runtime": [
+        "wal",
+        639621792
+      ],
+      "bus": [
+        "wal",
+        20356952
+      ],
+      "jobs": [
+        "wal",
+        4194192
+      ]
+    }
+  },
+  "after": {
+    "at": "2026-12-27T20:30:19.154471+00:00",
+    "jobs": [],
+    "ready": [
+      [
+        "fast_deepseek",
+        "READY",
+        3
+      ],
+      [
+        "fast_sol",
+        "READY",
+        3
+      ],
+      [
+        "ordinary",
+        "READY",
+        6
+      ]
+    ],
+    "effects": [],
+    "inflight": [],
+    "orders": [],
+    "active_jobs": [],
+    "trade": {
+      "te_jobs": [
+        416,
+        "a5357e39be5aa0dbac413c0b99c7f8816bd56231948bf3d536d5b2fde9fa47ca"
+      ],
+      "te_attempts": [
+        258,
+        "1b5c4425e2cf4af8bc41e40f552cdaf94af7c8596f3a5adb998339b32a441433"
+      ],
+      "te_lots": [
+        99,
+        "56a645a5aa97338401f376ad1a3eb9c7e1aea530fb59430f48f9f902ada19c39"
+      ],
+      "te_executions": [
+        223,
+        "3ea93be6b602750bd6b0b6aa9c804cb92b8fa0ac44b3f6b4df76d934c376d39e"
+      ]
+    },
+    "intents": [
+      269,
+      "e170c60a3f0b56a20f4e92a97eef3f9c1366193d1a05246171da92dc9b00c259"
+    ],
+    "control": [
+      44,
+      "6e55b6d22d449b03e45e3bae4fe0a1a336629c57197d09b258d13aab03bb325e"
+    ],
+    "bindings": [
+      1439,
+      "1480a649932c656f25ec926e86a02fe0dc83c2721b8d2c52ddec166ab0817811"
+    ],
+    "config_rev": 5586,
+    "db": {
+      "runtime": [
+        "wal",
+        639621792
+      ],
+      "bus": [
+        "wal",
+        20356952
+      ],
+      "jobs": [
+        "wal",
+        3996432
+      ]
+    }
+  },
+  "db": {
+    "at": "2026-12-27T20:30:14.949553+00:00",
+    "inbox": [
+      0,
+      null,
+      null
+    ],
+    "delivery": [],
+    "failed_terms": [
+      [
+        "google_news_search_rss",
+        "JEV_HTTP_404",
+        516,
+        0,
+        "2026-12-13T13:27:35.798435+00:00",
+        "2026-12-27T20:17:08.531322+00:00"
+      ]
+    ],
+    "recent_cases": [],
+    "worker": [
+      [
+        "READY",
+        1,
+        null,
+        6
+      ],
+      [
+        "READY",
+        1,
+        "fast_deepseek",
+        3
+      ],
+      [
+        "READY",
+        1,
+        "fast_sol",
+        3
+      ]
+    ],
+    "effects": [
+      [
+        "COMPLETED",
+        112980
+      ],
+      [
+        "FAILED",
+        2212
+      ]
+    ],
+    "newest_arrivals": []
+  },
+  "collector": {
+    "access_newswire_massive": [
+      22,
+      "2026-12-27T20:30:36.970172+00:00",
+      "2026-12-27T20:30:38.842284+00:00"
+    ],
+    "businesswire_massive": [
+      22,
+      "2026-12-27T20:30:01.832932+00:00",
+      "2026-12-27T20:30:02.537300+00:00"
+    ],
+    "corporate_ir_press_releases": [
+      55,
+      "2026-12-27T20:30:40.484142+00:00",
+      "2026-12-27T20:30:40.880957+00:00"
+    ],
+    "globenewswire_massive": [
+      34,
+      "2026-12-27T20:30:38.423846+00:00",
+      "2026-12-27T20:30:38.969354+00:00"
+    ],
+    "ibkr_broadtape_press": 0,
+    "ibkr_news": [
+      44,
+      "2026-12-27T20:30:40.077649+00:00",
+      "2026-12-27T20:30:40.316020+00:00"
+    ],
+    "prnewswire_massive": [
+      32,
+      "2026-12-27T20:29:55.187990+00:00",
+      "2026-12-27T20:29:55.386756+00:00"
+    ],
+    "sec_edgar": [
+      44,
+      "2026-12-27T20:30:40.487741+00:00",
+      "2026-12-27T20:30:40.528261+00:00"
+    ],
+    "synoptic_prnewswire": 0,
+    "tmx_newsfile_massive": [
+      22,
+      "2026-12-27T20:29:56.322128+00:00",
+      "2026-12-27T20:29:56.718887+00:00"
+    ],
+    "uamy": {
+      "last_attempt_at": "2026-12-27T20:30:28.751900+00:00",
+      "last_capture_at": "2026-12-27T20:30:15.436314+00:00",
+      "last_success_at": "2026-12-27T20:30:15.438427+00:00",
+      "next_dispatch_at": "2026-12-27T20:30:38.669667+00:00"
+    }
+  },
+  "stream": {
+    "ibkr_broadtape_press": {
+      "at": "2026-12-27T20:31:17.640607+00:00",
+      "state": "CONNECTED",
+      "revision": null,
+      "error": null,
+      "subscription_ack_at": null,
+      "provider_keepalive_at": null,
+      "active": 36
+    },
+    "synoptic_prnewswire": {
+      "at": "2026-12-27T20:31:00.265738+00:00",
+      "state": "CONNECTED",
+      "revision": null,
+      "error": null,
+      "subscription_ack_at": "2026-12-27T20:21:13.195165+00:00",
+      "provider_keepalive_at": "2026-12-27T20:31:00.265723+00:00",
+      "active": 36
+    },
+    "configuration": {
+      "at": "2026-12-27T20:30:52.273551+00:00",
+      "state": null,
+      "revision": null,
+      "error": null,
+      "subscription_ack_at": null,
+      "provider_keepalive_at": null,
+      "active": 0
+    },
+    "IR:uamy.press": [
+      "2026-12-27T20:30:53.770105+00:00",
+      "2026-12-27T20:31:00.608077+00:00"
+    ],
+    "IR:igc.press": [
+      "2026-12-27T20:30:51.630766+00:00",
+      "2026-12-27T20:30:53.405527+00:00"
+    ]
+  },
+  "logs": {
+    "since": "2026-12-27T20:26:52Z",
+    "until": "2026-12-27T20:30:10.932318+00:00",
+    "roles": {
+      "v2-control": {
+        "busy": 0,
+        "traceback": 0,
+        "error": 0,
+        "degraded": 0,
+        "timeout": 0,
+        "lines": 3,
+        "fd": 7,
+        "db_fds": 1,
+        "db_deleted": 0,
+        "slow_write_count": 0,
+        "max_write_wait": 0,
+        "max_write_hold": 0
+      },
+      "v2-api": {
+        "busy": 0,
+        "traceback": 0,
+        "error": 0,
+        "degraded": 0,
+        "timeout": 0,
+        "lines": 0,
+        "fd": 76,
+        "db_fds": 0,
+        "db_deleted": 0,
+        "slow_write_count": 0,
+        "max_write_wait": 0,
+        "max_write_hold": 0
+      },
+      "v2-web": {
+        "busy": 0,
+        "traceback": 0,
+        "error": 0,
+        "degraded": 0,
+        "timeout": 0,
+        "lines": 104,
+        "fd": 159,
+        "db_fds": 0,
+        "db_deleted": 0,
+        "slow_write_count": 0,
+        "max_write_wait": 0,
+        "max_write_hold": 0
+      },
+      "v2-initialization": {
+        "busy": 0,
+        "traceback": 0,
+        "error": 0,
+        "degraded": 0,
+        "timeout": 0,
+        "lines": 4,
+        "fd": 10,
+        "db_fds": 0,
+        "db_deleted": 0,
+        "slow_write_count": 0,
+        "max_write_wait": 0,
+        "max_write_hold": 0
+      },
+      "v2-message-collector": {
+        "busy": 0,
+        "traceback": 0,
+        "error": 0,
+        "degraded": 0,
+        "timeout": 1,
+        "lines": 11,
+        "fd": 510,
+        "db_fds": 13,
+        "db_deleted": 0,
+        "slow_write_count": 0,
+        "max_write_wait": 0,
+        "max_write_hold": 0
+      },
+      "v2-content-enrichment": {
+        "busy": 0,
+        "traceback": 0,
+        "error": 0,
+        "degraded": 0,
+        "timeout": 0,
+        "lines": 0,
+        "fd": 23,
+        "db_fds": 10,
+        "db_deleted": 0,
+        "slow_write_count": 0,
+        "max_write_wait": 0,
+        "max_write_hold": 0
+      },
+      "codex-worker": {
+        "busy": 0,
+        "traceback": 0,
+        "error": 0,
+        "degraded": 0,
+        "timeout": 0,
+        "lines": 32,
+        "fd": 860,
+        "db_fds": 360,
+        "db_deleted": 0,
+        "slow_write_count": 0,
+        "max_write_wait": 0,
+        "max_write_hold": 0
+      },
+      "v2-message-bus": {
+        "busy": 0,
+        "traceback": 0,
+        "error": 0,
+        "degraded": 0,
+        "timeout": 0,
+        "lines": 3,
+        "fd": 85,
+        "db_fds": 56,
+        "db_deleted": 0,
+        "slow_write_count": 0,
+        "max_write_wait": 0,
+        "max_write_hold": 0
+      },
+      "v2-scheduler": {
+        "busy": 0,
+        "traceback": 0,
+        "error": 0,
+        "degraded": 0,
+        "timeout": 0,
+        "lines": 18,
+        "fd": 78,
+        "db_fds": 67,
+        "db_deleted": 0,
+        "slow_write_count": 0,
+        "max_write_wait": 0,
+        "max_write_hold": 0
+      },
+      "v2-executor": {
+        "busy": 0,
+        "traceback": 0,
+        "error": 0,
+        "degraded": 0,
+        "timeout": 0,
+        "lines": 1,
+        "fd": 50,
+        "db_fds": 38,
+        "db_deleted": 0,
+        "slow_write_count": 0,
+        "max_write_wait": 0,
+        "max_write_hold": 0
+      },
+      "v2-projector": {
+        "busy": 0,
+        "traceback": 0,
+        "error": 0,
+        "degraded": 0,
+        "timeout": 0,
+        "lines": 3,
+        "fd": 15,
+        "db_fds": 9,
+        "db_deleted": 0,
+        "slow_write_count": 0,
+        "max_write_wait": 0,
+        "max_write_hold": 0
+      },
+      "v2-delivery": {
+        "busy": 0,
+        "traceback": 0,
+        "error": 0,
+        "degraded": 0,
+        "timeout": 0,
+        "lines": 0,
+        "fd": 15,
+        "db_fds": 5,
+        "db_deleted": 0,
+        "slow_write_count": 0,
+        "max_write_wait": 0,
+        "max_write_hold": 0
+      }
+    }
+  },
+  "resource_sample": [
+    "Sun Dec 27 08:29:22 PM UTC 2026",
+    " 04:29:22 up 12 days,  9:06,  2 users,  load average: 9.87, 16.16, 17.13",
+    "               total        used        free      shared  buff/cache   available",
+    "Mem:           31706       20737        1782        1031       10664       10968",
+    "Swap:           2047        1529         518",
+    "18  0 1566040 1838136 681664 10232464    4    0    72  1708 27822 61654 67 10 22  0  0  0",
+    "12  0 1565964 1877080 681664 10226076   76    0   132  1516 29631 54464 52 11 36  1  0  0",
+    "18  0 1565964 1778948 681664 10231616    0    0    52  2580 39531 98504 75 14 11  0  0  0",
+    "doxagent-v2-v2-scheduler-1 125.83% 254.8MiB / 8GiB 31",
+    "doxagent-v2-v2-message-bus-1 34.43% 258.3MiB / 4GiB 44",
+    "doxagent-v2-codex-worker-1 1.00% 1.684GiB / 20GiB 416",
+    "doxagent-v2-v2-content-enrichment-1 8.29% 115.1MiB / 4GiB 15",
+    "doxagent-v2-v2-message-collector-1 95.04% 1.085GiB / 4GiB 65",
+    "doxagent-v2-v2-api-1 0.41% 572.3MiB / 4GiB 47",
+    "doxagent-v2-v2-control-1 4.07% 92.59MiB / 2GiB 9",
+    "doxagent-v2-v2-executor-1 6.20% 125.6MiB / 2GiB 13",
+    "JEV_HTTP_404 1030 L2_timeouts 78 Fast_degraded 0"
+  ]
+}
