@@ -100,6 +100,7 @@ def features(message, source):
 
 
 class AdvancedDeduplication:
+    compare_editions = False
     features = staticmethod(features)
 
     def _compatible(self, incoming, key):
@@ -195,7 +196,7 @@ class AdvancedDeduplication:
             if not bucket:
                 return None, epoch
             urls, titles, lengths, _ = bucket
-            compatible = self._compatible if getattr(f, "slug", "") else None
+            compatible = self._compatible if self.compare_editions or getattr(f, "slug", "") else None
             for gate, index, value in (("url", urls, f.url), ("title", titles, f.title)):
                 if value and value in index and (compatible is None or compatible(f, index[value])):
                     self.metrics[gate] += 1

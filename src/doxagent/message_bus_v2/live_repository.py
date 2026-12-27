@@ -14,6 +14,7 @@ import threading
 from collections import OrderedDict
 from datetime import UTC, datetime, timedelta
 
+from doxagent.nwd import SOURCES as NWD_SOURCES
 from .admission import AdmissionContext, evaluate_admission
 from .body_results import article_key, update_hint
 from .schema import canonical_json, new_id, sha256_text, utc_now
@@ -176,6 +177,7 @@ class LiveRepository:
         bootstrap=False,
         admission=None,
         recheck=False,
+        wire_observations=None,
     ):
         from .schema import RawMessageInput
 
@@ -201,7 +203,11 @@ class LiveRepository:
             )
             message = message.model_copy(update={"metadata": {**message.metadata, "_delivery_mode": source.delivery_mode}})
             targets = original_targets
-            if any(t[1] == 'NWD' for t in targets):
+            nwd_target = any(t[1] == 'NWD' for t in targets)
+            if nwd_target or (source.source_id in NWD_SOURCES and hasattr(self.bus, "_nwd_observations")):
+                from doxagent.nwd.bus import capture
+                capture(self.bus, message, source, observed_at, wire_observations)
+            if nwd_target:
                 from doxagent.nwd.freshness import early_expired
                 nwd_binding = binding_for(next(t[0] for t in targets if t[1] == 'NWD'))
                 seconds = 90 if nwd_binding.source_parameters.get('nwd_test_mode', False) else 60
@@ -458,7 +464,10 @@ class LiveRepository:
                                               (capture_id,)).fetchone():
                     return []
                 rows.commit(db)
-                return self.accept(list(rows), capture_id=capture_id)
+                accepted = self.accept(list(rows), capture_id=capture_id)
+            for history, item in rows.observations:
+                history.remember(item)
+            return accepted
         keys = []
         now = utc_now().isoformat()
         with self.bus.transaction() as db:
@@ -1526,6 +1535,10 @@ class LiveRepository:
 
     def _publish_checked(self, prepared):
         dedup = self._dedup_engine(prepared['row']['ticker'])
+        if clock := prepared.get("nwd_clock"):
+            history, item, seconds = prepared["row"]["_nwd_observation"]
+            if history.effective(item) != clock or clock.admission(utc_now(), seconds):
+                return False
         advanced = prepared.get('advanced')
         if advanced and dedup.epochs[prepared['row']['ticker']] != advanced[1]:
             return False

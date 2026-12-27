@@ -477,8 +477,19 @@ class LiveDeliveryWorker:
         if source.acquisition_mode is AcquisitionMode.BY_DISTRIBUTION:
             row['_extra_relevance_checked'] = binding.extra_relevance
         for _ in range(4):
+            pending = row.get("_nwd_observation")
+            if pending:
+                history, item, seconds = pending
+                clock = history.effective(item)
+                if reason := clock.admission(utc_now(), seconds):
+                    return await self._decision(None, row, "IRRELEVANT", error="NWD_" + reason)
+                md = message.metadata
+                message = message.model_copy(update={"metadata": {
+                    **md, "nwd": {**md["nwd"], "publication": clock.model_dump(mode="json")}}})
             prepared = await self.bus.storage.prepare(
                 self.repository.prepare_publication, self.bus, row, source, binding, message)
+            if pending:
+                prepared["nwd_clock"] = clock
             try:
                 result = await self.bus.storage.call(self.repository.publish, prepared,
                     _lane_priority=1 if row['ticker'] == 'NWD' else 0)
@@ -871,6 +882,16 @@ class LiveDeliveryWorker:
             discoveries=[asyncio.create_task(target(row,facts)) for row,*facts in prepared if row['ticker'] == 'NWD']
             positives.extend(discoveries)
             if discoveries:await asyncio.gather(*discoveries)
+            elif prepared and hasattr(self.bus.repository, "_nwd_observations"):
+                # Expiry may already have removed NWD while ordinary subscribers
+                # still obtained a complete body. Observe once, after delivery.
+                row, message, source, *_ = prepared[0]
+                from doxagent.nwd import SOURCES
+                if source and source.source_id in SOURCES and not row.get("_prepare_error"):
+                    from doxagent.nwd.observations import complete, proof
+                    if complete(message):
+                        self.bus.repository._nwd_observations.remember(proof(
+                            message, source.source_id, source.delivery_mode, row["first_seen_at"], full=True))
             if decisions:await self.bus.storage.call(self.repository.decisions,decisions)
         finally:
             if race is not None:race['regex_done'].set()
@@ -882,6 +903,14 @@ class LiveDeliveryWorker:
             await asyncio.gather(*tasks,return_exceptions=True)
 
     async def run(self):
+        from doxagent.nwd.bus import observations
+        # Never wait for cold metadata on either publication path.
+        async def warm():
+            binding = await asyncio.to_thread(self.bus.repository.get_binding, "NWD:businesswire_massive")
+            if binding and binding.enabled:
+                await asyncio.to_thread(observations(self.bus.repository).warm, self.repository)
+
+        preload = asyncio.create_task(warm())
         try:
             while True:
                 try:
@@ -893,7 +922,7 @@ class LiveDeliveryWorker:
                     processed = 0
                 await asyncio.sleep(0 if processed else .05)
         finally:
-            tasks = tuple(self._fast_tasks.values()) + tuple(self.decisions)
+            tasks = tuple(self._fast_tasks.values()) + tuple(self.decisions) + (preload,)
             for task in tasks:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)

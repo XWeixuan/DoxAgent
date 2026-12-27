@@ -5,9 +5,42 @@ import threading
 from pathlib import Path
 
 from . import SCOPE, SOURCES
-from .freshness import publication
+from .observations import Observations, proof
 
 _LOAD_LOCK = threading.Lock()
+
+
+def observations(repository):
+    if not hasattr(repository, "_nwd_observations"):
+        with _LOAD_LOCK:
+            if not hasattr(repository, "_nwd_observations"):
+                repository._nwd_observations = Observations()
+    return repository._nwd_observations
+
+
+def capture(repository, message, source, observed_at, deferred):
+    # An ordinary capture is already durable. Wire material assembled from a
+    # speculative snapshot becomes usable only once its transaction commits.
+    if source.source_id not in SOURCES or not message.metadata.get("wire_material", {}).get(
+        "complete", True
+    ):
+        return
+    history = observations(repository)
+    item = proof(
+        message,
+        source.source_id,
+        source.delivery_mode,
+        observed_at,
+        full=bool(
+            (message.metadata.get("content_evidence") or {}).get("kind") == "FULL"
+            or message.metadata.get("wire_material", {}).get("complete")
+        ),
+        default_language=source.content_language,
+    )
+    if deferred is None:
+        history.remember(item)
+    else:
+        deferred.append((history, item))
 
 
 def securities(repository):
@@ -41,11 +74,23 @@ async def process(worker, row, source, binding, message, decisions):
 
     from .rules import VERSION, screen
 
-    if source.source_id not in SOURCES or not _complete_body_verified(message):
+    if source.source_id not in SOURCES:
         return await worker._decision(decisions, row, "NO_PUBLIC_BODY")
-    p = publication(message, source.source_id, first_seen_at=row.get("first_seen_at"))
+    history = observations(worker.bus.repository)
+    full = _complete_body_verified(message)
+    item = proof(message, source.source_id, source.delivery_mode, row["first_seen_at"], full=full)
+    if not full:
+        history.remember(item)
+        return await worker._decision(decisions, row, "NO_PUBLIC_BODY")
+    if item.title in history.cold or item.url in history.cold:
+        await worker.bus.storage.prepare(history.restore, worker.repository, item)
+    history.remember(item)
+    p = history.effective(item)
     seconds = 90 if binding.source_parameters.get("nwd_test_mode", False) else 60
-    reason = p.admission(utc_now(), seconds) if p else "TIME_UNKNOWN"
+    now = utc_now()
+    reason = p.admission(now, seconds) if p else "TIME_UNKNOWN"
+    if item.clock and item.clock.admission(now, seconds) == "FUTURE_PUBLICATION":
+        reason = "FUTURE_PUBLICATION"
     if reason:
         return await worker._decision(decisions, row, "IRRELEVANT", error="NWD_" + reason)
 
@@ -65,6 +110,7 @@ async def process(worker, row, source, binding, message, decisions):
         epoch=binding.source_parameters.get("nwd_epoch"),
     )
     message = message.model_copy(update={"metadata": {**message.metadata, "nwd": md}})
+    row["_nwd_observation"] = (history, item, seconds)
     row["_positive_regex"] = True
     await worker.publish(row, source, binding, message)
 

@@ -130,7 +130,8 @@ def assembled_content(payload):
 
 
 class WireBatch(list):
-    def __init__(self, rows, snapshots, updates, aliases=()):
+    def __init__(self, rows, snapshots, updates, aliases=(), observations=()):
+        self.observations = observations
         super().__init__(rows)
         self.snapshots, self.updates = snapshots, updates
         self.aliases = aliases
@@ -169,7 +170,7 @@ class WireStories:
 
     def prepare(self, source, targets, messages, *, observed_at, unit, bootstrap=False, admission=None, recheck=False):
         repo = self.live.bus
-        normal, incoming = [], []
+        normal, incoming, observations = [], [], []
         for msg in messages:
             msg = msg if isinstance(msg, RawMessageInput) else RawMessageInput.model_validate(msg)
             if not supported(msg):
@@ -257,14 +258,15 @@ class WireStories:
                 context = AdmissionContext.model_validate(origin['admission']) if origin['admission'] else admission
                 prepared = self.live._prepare_input(selected, [tuple(t) for t in output_targets], [message],
                     observed_at=max(v['observed_at'] for v in known.values()), unit=origin['unit'],
-                    bootstrap=origin['bootstrap'], admission=context, recheck=recheck)
+                    bootstrap=origin['bootstrap'], admission=context, recheck=recheck,
+                    wire_observations=observations)
                 if not message.metadata['wire_material']['complete']:
                     # A per-story fallback, not a wait window for normal news.
                     due = (datetime.fromisoformat(origin['observed_at']) + timedelta(seconds=2)).isoformat()
                     for row in prepared:
                         row['body_due'] = due
                 rows.extend(prepared)
-        return WireBatch(rows, snapshots, updates, aliases)
+        return WireBatch(rows, snapshots, updates, aliases, observations)
 
     @staticmethod
     def materials(observations):
