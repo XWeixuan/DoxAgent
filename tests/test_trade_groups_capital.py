@@ -451,16 +451,39 @@ def test_archived_shared_cycle_rebases_broker_equity_to_own_capital(tmp_path):
     assert result["equity"] == "4000" and result["principal"] == "4000"
 
 
-def test_shared_etf_opposite_groups_exit_their_own_quantities(tmp_path):
-    clock, repo, revision, executor, broker = setup_shared(tmp_path)
+@pytest.mark.parametrize("versions", [(1, 1), (2, 2), (1, 2), (2, 1)])
+def test_shared_etf_opposite_groups_exit_their_own_quantities(tmp_path, versions):
+    setup = setup_shared(tmp_path)
+    clock, repo, revision, executor, broker = setup
+    if 2 in versions:
+        sink = broker.sink
+
+        def emit(kind, value):
+            if kind == "order":
+                value = dict(value, source="status", connection_generation=1,
+                             perm_id=1000 + value["order_id"])
+            sink(kind, value)
+
+        broker.sink = emit
+
+    def enter(version, ticker, name, direction):
+        if version == 1:
+            return open_trade(repo, revision, ticker, name, cfg, direction)
+        from tests.test_target_entry import start
+
+        opts = repo.select_version(revision, 2, "shared ETF test")["options"]
+        start(setup, name, direction, ticker, options=opts, config=cfg.model_dump(mode="json"))
+        broker.mode = "fill"
+        repo.select_version(revision, 1, "roll back new releases")
+
     broker.symbols = {**broker.symbols, "SOXX": 100001}
     broker.prices["SOXX"] = Decimal(100)
     cfg = TradingConfig(hedge_enabled=True, margin_index_etf="SOXX")
-    open_trade(repo, revision, "MU", "overlap:long", cfg, "LONG")
+    enter(versions[0], "MU", "overlap:long", "LONG")
     for suffix in (":entry", ":hedge:entry"):
         asyncio.run(run_job(executor, repo, clock, "overlap:long" + suffix))
     first = repo.require("lots", "overlap:long:hedge")["remaining_qty"]
-    open_trade(repo, revision, "BE", "overlap:short", cfg, "SHORT")
+    enter(versions[1], "BE", "overlap:short", "SHORT")
     for suffix in (":entry", ":hedge:entry"):
         asyncio.run(run_job(executor, repo, clock, "overlap:short" + suffix))
     second = repo.require("lots", "overlap:short:hedge")["remaining_qty"]
