@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from datetime import timedelta
 from pathlib import Path
 
+from doxagent import w3_timing
 from doxagent.trade_execution.intake import ExecutionIntake
 from doxagent.v2_read.outbox import SourceOutbox
 from tests.test_trade_execution_shared_equity import setup_shared
@@ -53,6 +54,10 @@ async def run(path, count, version):
             "delivery",
             "held",
             "wait",
+            "gate",
+            "begin",
+            "connect",
+            "commit",
             "tx",
             "cdc",
             "cpu",
@@ -67,6 +72,25 @@ async def run(path, count, version):
     b.sync = snapshot
     b.resident_snapshot = lambda: dict(sync(), connection_generation=1)
     original = journal.transaction
+
+    span = w3_timing.span
+    sections = {
+        "journal.gate": "gate",
+        "journal.sqlite_begin": "begin",
+        "journal.connect": "connect",
+        "journal.commit": "commit",
+    }
+
+    @contextmanager
+    def segment(name, *args, **kw):
+        with span(name, *args, **kw):
+            field = sections.get(name)
+            if not field or "send" in trace:
+                yield
+                return
+            t = stamp()
+            yield
+            times[field].append((stamp() - t) / 1e6)
 
     @contextmanager
     def measure(*args, **kw):
@@ -121,6 +145,7 @@ async def run(path, count, version):
         )
 
     b.what_if = preview
+    w3_timing.span = segment
     journal.transaction = measure
     for idx in range(count + 1):
         if idx == 1:
@@ -185,6 +210,7 @@ async def run(path, count, version):
         executor.drain_events()
     executor.close()
     journal.transaction = original
+    w3_timing.span = span
     rss = None
     if sys.platform.startswith("linux"):
         import resource

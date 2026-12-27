@@ -377,10 +377,11 @@ class IbkrSession:
             tick = self.bidask.get((contract["con_id"], contract["exchange"]))
             if (
                 tick
-                and (tick.get("bid_received_at", 0)
+                and (tick.get("received_at", tick.get("bid_received_at", 0))
                      > max(book.get(k + "_received_at", 0) for k in ("bid", "ask"))
                      or (book.get("error") or not self.complete_tick(book))
-                     and time.time() - tick.get("bid_received_at", 0) <= self.profile.strategy.quote_max_age_seconds)
+                     and time.time() - tick.get("received_at", tick.get("bid_received_at", 0))
+                     <= self.profile.strategy.quote_max_age_seconds)
                 and self.complete_tick(tick)
             ):
                 return dict(tick, market_data_type=1, source="BidAsk", _continuous=True)
@@ -1083,13 +1084,17 @@ class IbkrSession:
                     # cannot acquire freshness by arriving after a socket stall.
                     if not stamp or stamp < int(now) - session.profile.strategy.quote_max_age_seconds:
                         return
+                    # An opposite-side change alone must not uncover our retired price.
+                    if tick.get("bid") != bidPrice or tick.get("bid_size") != str(bidSize):
+                        tick["bid_received_at"] = now
+                    if tick.get("ask") != askPrice or tick.get("ask_size") != str(askSize):
+                        tick["ask_received_at"] = now
                     tick.update(
                         bid=bidPrice,
                         ask=askPrice,
                         bid_size=str(bidSize),
                         ask_size=str(askSize),
-                        bid_received_at=now,
-                        ask_received_at=now,
+                        received_at=now,
                         market_data_type=1,
                         source="BidAsk",
                     )

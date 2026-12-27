@@ -399,6 +399,8 @@ async def reconcile_target(executor: Executor, ctx, a, job, group, broker, fills
             if not settle_in(db, executor, ctx, a, job, stop, now, executor.cursor, fills):
                 return True
         executor.remember_order(a)
+        if (a.get("cancel_intent") or {}).get("reason") == "OBSERVE":
+            ctx["observation_start"] = datetime.fromisoformat(a["cancel_intent"]["at"])
         # A closed, quantity-matched attempt has no unknown remainder.
         # Reuse the attribution proof for the same job and contract only.
         for k in ("cancel", "verified", "checked", "probe", "masked_since", "recheck"):
@@ -598,9 +600,21 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
                 q = executor.external_book(ctx["contract"]["con_id"], prior)
                 session = executor.sessions.classify(cut, ctx["contract"])
                 stamp = time.time() - (now - cut).total_seconds()
-                frozen["target"] = te.price_target(
-                    q, side, session, ctx["rules"], profile.strategy.quote_max_age_seconds, stamp
-                )
+                own_side = "bid" if side == "BUY" else "ask"
+                if (
+                    ctx.get("observe_after")
+                    and q.get(own_side + "_received_at", 0) <= ctx["observe_after"]
+                ):
+                    frozen["target"] = None
+                else:
+                    frozen["target"] = te.price_target(
+                        q,
+                        side,
+                        session,
+                        ctx["rules"],
+                        profile.strategy.quote_max_age_seconds,
+                        stamp,
+                    )
         if not ctx["observed"] and (not anchor or anchor.get("status") != "FIXED"):
             stop = "PROTECTION_EVIDENCE_LOST"
         elif ctx.get("rules") or (active and active.get("rules")):
@@ -615,6 +629,20 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
             revised = te.boundary(
                 cut, now, entry, fills, side, rules, candidate, observed=ctx["observed"]
             )
+            if (
+                revised
+                and revised["status"] == "NO_PRICE_AT_CUT"
+                and not anchor
+                and not active
+                and ctx.get("reader")
+                and now > cut
+            ):
+                # A late timer can already see the first external quote after the
+                # cutoff. Keep it as post-cut evidence without waiting for another tick.
+                after = target_quote(executor, ctx, profile, now)[2]
+                if after:
+                    ctx["after"] = after
+                    revised = te.boundary(cut, now, entry, fills, side, rules, after, observed=True)
             if revised:
                 ctx["frozen_anchor"] = revised
             if not revised:
@@ -664,6 +692,9 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
             return
         if await reconcile_target(executor, ctx, active, job, group, broker, fills, stop, now):
             return
+        if active.get("confirmed") and (started := ctx.pop("observation_start", None)):
+            # Raise the interval for a slow book only within this build window.
+            ctx["measured_gap"] = max(ctx.get("measured_gap", 0), (now - started).total_seconds())
         if (
             role == "HEDGE"
             and (now - datetime.fromisoformat(active["sent_at"])).total_seconds()
@@ -773,7 +804,7 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
             if te.observation_due(
                 (now - ctx.setdefault("masked_since", now)).total_seconds(),
                 (end - now).total_seconds(),
-                gap,
+                max(gap, ctx.get("measured_gap", 0)) if gap else None,
             ):
                 await cancel_target(executor, ctx, active, broker, "OBSERVE")
         return

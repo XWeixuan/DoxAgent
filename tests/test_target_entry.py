@@ -1119,10 +1119,18 @@ def test_observe_requires_sustained_mask_and_post_terminal_quote(setup):
     q.update(book(".65", ".97", stale))
     step(setup)
     assert len(b.sent) == 1
+    clock.advance(4)
     q.update(book(".65", ".97", time.time()))
     step(setup)
     assert len(b.sent) == 2 and a["order_id"] < b.sent[-1]["order_id"]
     assert len(b.estimates) == 1
+    step(setup)
+    assert ex.targets["v2:entry"]["measured_gap"] >= 4
+    q.update(book(".65", b.sent[-1]["limit_price"], time.time()))
+    step(setup)
+    clock.advance(8.1)
+    step(setup)
+    assert len(b.cancels) == 1
 
 
 def test_report_dedup_only_after_commit_and_not_corrections(setup):
@@ -1174,6 +1182,11 @@ def test_tick_stream_lifecycle_and_socket_loss():
     assert not seen
     app.tickByTickBidAsk(req, int(time.time()), 9, 10, 5, 6, None)
     assert len(seen) == 2 and s.target_snapshot(c)["bid"] == 9
+    before = s.target_snapshot(c)["ask_received_at"]
+    app.tickByTickBidAsk(req, int(time.time()), 9.1, 10, 6, 6, None)
+    assert s.target_snapshot(c)["ask_received_at"] == before
+    app.tickByTickBidAsk(req, int(time.time()), 9.1, 10, 6, 9, None)
+    assert s.target_snapshot(c)["ask_received_at"] >= before
     s.release_quote(c, "a")
     app.error(-1, 0, 1100, "down")
     app.error(-1, 0, 1102, "up")
