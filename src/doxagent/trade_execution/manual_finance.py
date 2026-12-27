@@ -80,9 +80,11 @@ def attach(repo, adjustment_id, fill, *, actor, evidence):
         return finance
 
 
-def closes(db, account):
+def closes(db, account, leg_id=None):
     for (payload,) in db.execute(
-        "SELECT payload FROM te_lot_adjustments WHERE account=?", (account,)
+        "SELECT payload FROM te_lot_adjustments WHERE account=?"
+        + (" AND json_extract(payload,'$.lot_id')=?" if leg_id else ""),
+        (account, leg_id) if leg_id else (account,),
     ):
         adjustment = json.loads(payload)
         if finance := adjustment.get("financial_close"):

@@ -827,16 +827,18 @@ class Executor:
                     "AND cycle_id=? AND status='ACTIVE'",
                     (account, profile.environment, cycle_id),
                 ).fetchone()
+                if existing:
+                    continue
                 outstanding = db.execute(
                     "SELECT 1 FROM te_attempts WHERE account=? AND state NOT IN "
                     "('SETTLED','NOT_SENT') LIMIT 1",
                     (account,),
                 ).fetchone()
-                open_lot = any(
-                    decimal(json.loads(row[0]).get("remaining_qty", 0)) > 0
-                    for row in db.execute("SELECT payload FROM te_lots WHERE account=?", (account,))
-                )
-            if existing or outstanding or open_lot:
+                open_lot = db.execute(
+                    "SELECT 1 FROM te_lots WHERE account=? AND "
+                    "CAST(json_extract(payload,'$.remaining_qty') AS REAL)>0 LIMIT 1", (account,)
+                ).fetchone()
+            if outstanding or open_lot:
                 continue
             async with self.account_locks.setdefault(account, asyncio.Lock()):
                 try:
@@ -965,10 +967,11 @@ class Executor:
             self.own[a["id"]] = (cid, field, prices)
             old = old - prices
         if old:
-            self.retired[cid, field] = (
-                time.time(),
-                old | self.retired.get((cid, field), (0, set()))[1],
-            )
+            # A fresh external tick can arrive while terminal persistence is
+            # waiting for SQLite. Do not require yet another change at that price.
+            after = (a.get("terminal_evidence") or {}).get("received_at") or time.time()
+            stamp, previous = self.retired.get((cid, field), (0, set()))
+            self.retired[cid, field] = (max(after, stamp), old | previous)
 
     def release_target(self, identity):
         self.waiting_events.pop(identity, None)
@@ -1033,7 +1036,10 @@ class Executor:
                 "generation",
             )
         )
-        if signature == ctx.get("tick_signature"):
+        # A zero-to-positive size transition or the first post-cancel
+        # observation matters even if the displayed prices did not change.
+        signature += tuple(quote.get(k) in (None, 0, "0", "0.0") for k in ("bid_size", "ask_size"))
+        if signature == ctx.get("tick_signature") and not ctx.get("observe_after"):
             return
         ctx["tick_signature"] = signature
         if (
@@ -1051,6 +1057,25 @@ class Executor:
 
     async def _step(self, job: Any) -> Any:
         if job.get("execution_version") == 2 and job["leg"] == "ENTRY":
+            # Wait once for a busy writer before recomputing a new order. Active
+            # orders (including urgent withdrawals) never join this queue.
+            ctx = self.targets.get(job["id"])
+            if ctx and hasattr(self, "dispatch") and not job.get("exit_requested_at"):
+                watermark = self.repository.event_heads.get(job["account"], 0)
+                if self.cursor < watermark:
+                    self.waiting_events[job["id"]] = watermark
+                    return
+            if ctx and hasattr(self, "dispatch") and (
+                ctx.get("auth") or ctx.get("kind") == "auth" and ctx["task"].done()
+            ):
+                lane = self.issue.get(id(ctx["broker"]))
+                if lane and lane.locked():
+                    async with lane:
+                        job = self.repository.require("jobs", job["id"])
+                        if job["state"] in {"DONE", "FAILED", "WAIT_MAIN"}:
+                            self.release_target(job["id"])
+                            return
+                        return await target_execution.advance_v2(self, job, issuing=True)
             return await target_execution.advance_v2(self, job)
         repo = self.repository
         if not self.repository.fast_loop:

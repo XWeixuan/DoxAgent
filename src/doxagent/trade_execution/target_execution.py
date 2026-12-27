@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from contextlib import nullcontext
 from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
@@ -74,7 +75,11 @@ async def inputs(executor: Executor, ctx, group, profile, broker):
                         c,
                         owner,
                         tick,
-                        group["intent"].get("execution_options", {}).get("bid_ask_streams", 0),
+                        group["intent"].get("execution_options", {}).get("bid_ask_streams", 0)
+                        if job["role"] == "MAIN"
+                        and executor.sessions.classify(executor.journal.clock(), c)
+                        not in {"RTH", "CLOSED"}
+                        else 0,
                     )
         finally:
             rules = await rules_task
@@ -151,6 +156,10 @@ def target_quote(executor: Executor, ctx, profile, now, limit=None):
     q = executor.external_book(c["con_id"], quote)
     session = executor.sessions.classify(now, c)
     main = job["role"] == "MAIN"
+    if after := ctx.get("observe_after"):
+        field = "bid" if job["side"] == "BUY" else "ask"
+        if q.get(field + "_received_at", 0) <= after:
+            return q, session, None
     target = price_target(
         q,
         job["side"],
@@ -288,6 +297,10 @@ def settle_in(db, executor, ctx, a, job, stop, now, cursor, fills):
     entry = current["entry"]
     entry.pop("active_attempt_id", None)
     entry["settled_at"] = a["settled_at"]
+    if (a.get("cancel_intent") or {}).get("reason") == "OBSERVE":
+        entry["observe_after"] = (a.get("terminal_evidence") or {}).get(
+            "received_at"
+        ) or time.time()
     if entry.get("resize_to") is not None:
         entry["q_cap"] = min(entry["q_cap"], entry.pop("resize_to"))
     current.update(state="READY", due_at=now.isoformat())
@@ -443,7 +456,7 @@ async def reconcile_target(executor: Executor, ctx, a, job, group, broker, fills
     return True
 
 
-async def advance_v2(executor: Executor, job):
+async def advance_v2(executor: Executor, job, *, issuing=False):
     from doxagent.exit_strategy.repository import entry_blocked
 
     from . import risk_budget as risk
@@ -484,6 +497,7 @@ async def advance_v2(executor: Executor, job):
         executor.schedule(ctx, 0)
         return
     entry = job.get("entry", {}).copy()
+    ctx["observe_after"] = entry.get("observe_after")
     side = job["side"]
     active = (
         repo.get("attempts", entry["active_attempt_id"]) if entry.get("active_attempt_id") else None
@@ -537,6 +551,14 @@ async def advance_v2(executor: Executor, job):
     if account in executor.callback_faults:
         return
     watermark = max(executor.legacy_fee_watermark, repo.event_heads.get(account, 0))
+    if (
+        not active
+        and hasattr(executor, "dispatch")
+        and repo.appending
+        and any(a == account for a, _ in tuple(repo.appending))
+    ):
+        executor.waiting_events[identity] = executor.cursor + 1
+        return
     if executor.cursor < watermark:
         if hasattr(executor, "dispatch"):
             executor.waiting_events[identity] = watermark
@@ -709,6 +731,20 @@ async def advance_v2(executor: Executor, job):
     ):
         await cancel_target(executor, ctx, active, broker, "SESSION_CHANGED", urgent=True)
         return
+    field = "bid" if side == "BUY" else "ask"
+    observing = (
+        active
+        and main
+        and not target
+        and quote.get("masked") == field
+        and active.get("confirmed")
+        and not active.get("pending")
+        and not active.get("held")
+        and session != "RTH"
+        and valid_quote_side(quote, side, profile.strategy.quote_max_age_seconds)
+    )
+    if not observing:
+        ctx.pop("masked_since", None)
     if not target:
         if (
             (not quote or quote.get("error"))
@@ -727,7 +763,7 @@ async def advance_v2(executor: Executor, job):
                     strategy=profile.strategy,
                 ),
             )
-        if active and quote.get("masked"):
+        if observing:
             gap = (
                 group["intent"]
                 .get("execution_options", {})
@@ -735,7 +771,7 @@ async def advance_v2(executor: Executor, job):
                 .get(c["exchange"] + "/" + session)
             )
             if te.observation_due(
-                (now - datetime.fromisoformat(active["sent_at"])).total_seconds(),
+                (now - ctx.setdefault("masked_since", now)).total_seconds(),
                 (end - now).total_seconds(),
                 gap,
             ):
@@ -818,9 +854,11 @@ async def advance_v2(executor: Executor, job):
     unit = decimal(target["sizing_price"])
     price = decimal(target["limit_price"])
     first = not entry.get("Q")
-    if main:
-        floor, qty = risk.initial_plan(u - cost, min(u, view.nominal) - cost, unit)
-        floor = floor if first else 1
+    if main and first:
+        floor, qty = risk.initial_plan(u, view.nominal, unit)
+    elif main:
+        floor = 1
+        qty = risk.reprice_quantity(u, view.nominal, cost, unit, entry["q_cap"] - filled)
     else:
         floor = 1
         qty = risk.hedge_size(
@@ -960,9 +998,10 @@ async def advance_v2(executor: Executor, job):
     if action not in {"NEW", "REPRICE"}:
         return
     lock = executor.issue.setdefault(id(broker), asyncio.Lock())
-    if lock.locked():
+    if not issuing and lock.locked():
         executor.schedule(ctx, 0.005)
         return
+    entry.pop("observe_after", None)
     entry.setdefault("Q", qty)
     entry.setdefault(
         "initial_plan_used", str(max(Decimal(0), decimal(auth["initial_margin"]))) if auth else "0"
@@ -1028,7 +1067,7 @@ async def advance_v2(executor: Executor, job):
     )
     if active:
         data["accepted"] = accepted
-    async with lock:
+    async with nullcontext() if issuing else lock:
         try:
             a = repo.commit_action(
                 job,

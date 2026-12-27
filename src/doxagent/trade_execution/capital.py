@@ -219,7 +219,7 @@ class CapitalLedger:
         fills = list(self.repo._effective_fills(db, account) if fills is None else fills)
         from .manual_finance import closes
 
-        fills += [f for f in closes(db, account) if not leg_id or f["lot_id"] == leg_id]
+        fills.extend(closes(db, account, leg_id))
         attempts = {
             r["id"]: {"job_id": r["job_id"]}
             for r in db.execute(
@@ -250,8 +250,8 @@ class CapitalLedger:
                 r[0]: json.loads(r[1])
                 for r in db.execute(
                     "SELECT key,payload FROM runtime_values WHERE namespace='execution_fees' AND "
-                    "key LIKE ?",
-                    (account + ":%",),
+                    "key>=? AND key<?",
+                    (account + ":", account + ";"),
                 )
             }
         )

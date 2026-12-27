@@ -86,12 +86,12 @@ def parser() -> Any:
     cmd.add_argument("--profile", required=True)
     cmd.add_argument("--version", type=int, choices=[1, 2], required=True)
     cmd.add_argument("--reason", required=True)
-    cmd.add_argument("--modify-route", action="append", default=[])
-    cmd.add_argument("--fast-settle-route", action="append", default=[])
-    cmd.add_argument("--bid-ask-streams", type=int, default=0)
-    cmd.add_argument(
-        "--observation-gap", action="append", default=[], metavar="ROUTE/SESSION=SECONDS"
-    )
+    for name in ("modify-route", "fast-settle-route", "observation-gap"):
+        choice = cmd.add_mutually_exclusive_group()
+        choice.add_argument("--" + name, action="append",
+                            metavar="ROUTE/SESSION=SECONDS" if name == "observation-gap" else "ROUTE/SESSION")
+        choice.add_argument("--no-" + name, dest=name.replace("-", "_"), action="store_const", const=[])
+    cmd.add_argument("--bid-ask-streams", type=int)
     cmd = sub.add_parser("run-worker")
     cmd.add_argument("--once", action="store_true")
     sub.add_parser("status")
@@ -309,7 +309,8 @@ def main() -> Any:
             modify=args.modify_route,
             fast_settle=args.fast_settle_route,
             bid_ask_streams=args.bid_ask_streams,
-            observation_gap=dict(item.split("=", 1) for item in args.observation_gap),
+            observation_gap=(dict(item.split("=", 1) for item in args.observation_gap)
+                             if args.observation_gap is not None else None),
         )
     elif args.command == "set-main-limit":
         from .capital import CapitalLedger

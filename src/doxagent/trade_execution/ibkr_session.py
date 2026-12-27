@@ -49,6 +49,7 @@ class IbkrSession:
         self.rule_requests: dict[int, dict[str, Any]] = {}
         self.previews = {}
         self.preview_ids = set()
+        self.durable_reports = {}
         self.invalid_previews = set()
         self.open_started = 0
         self.last_issued = -1
@@ -113,6 +114,17 @@ class IbkrSession:
         else:
             self.event_sink(kind, value)
 
+    def _report(self, kind, payload):
+        # Repeated reqExecutions snapshots can deliver the same fills and fees
+        # hundreds of times. Cache only successful durable appends on this socket.
+        key = kind, payload["exec_id"]
+        if self.durable_reports.get(key) == payload:
+            return
+        self._emit(kind, payload)
+        if len(self.durable_reports) >= 1024 and key not in self.durable_reports:
+            self.durable_reports.pop(next(iter(self.durable_reports)))
+        self.durable_reports[key] = payload
+
     def connect(self) -> Any:
         with self.connect_lock:
             if self.app and self.app.isConnected() and self.healthy:
@@ -134,6 +146,7 @@ class IbkrSession:
                 p["error"] = "PREVIEW_GENERATION_LOST"
                 p["event"].set()
             self.preview_ids.clear()
+            self.durable_reports.clear()
             self.invalid_previews.clear()
             self.bidask.clear()
             self.bidask_ids.clear()
@@ -330,14 +343,14 @@ class IbkrSession:
                 not quota
                 or key in self.bidask
                 or len(self.bidask) >= quota
-                or time.monotonic() < self.bidask_after.get(key, 0)
+                or time.monotonic() < self.bidask_after.get(key[0], 0)
                 or not self.healthy
             ):
                 return
             with self.request_lock:
                 self.serial += 1
                 req = self.serial
-            self.bidask_after[key] = time.monotonic() + 15
+            self.bidask_after[key[0]] = time.monotonic() + 15
             self.bidask[key] = dict(request_id=req, generation=(self.connection_generation, req))
             self.bidask_ids[req] = key
             try:
@@ -357,18 +370,17 @@ class IbkrSession:
             book = self.quote_snapshot(contract)
             if (
                 not book
-                or book.get("error")
                 or book.get("halted") in (1, 2)
-                or book.get("market_data_type") != 1
+                or book.get("market_data_type") not in (None, 1)
             ):
                 return book
             tick = self.bidask.get((contract["con_id"], contract["exchange"]))
             if (
                 tick
-                and tick.get("bid_received_at", 0)
-                > max(book.get(k + "_received_at", 0) for k in ("bid", "ask"))
-                and not book.get("bid_pending")
-                and not book.get("ask_pending")
+                and (tick.get("bid_received_at", 0)
+                     > max(book.get(k + "_received_at", 0) for k in ("bid", "ask"))
+                     or (book.get("error") or not self.complete_tick(book))
+                     and time.time() - tick.get("bid_received_at", 0) <= self.profile.strategy.quote_max_age_seconds)
                 and self.complete_tick(tick)
             ):
                 return dict(tick, market_data_type=1, source="BidAsk", _continuous=True)
@@ -1067,6 +1079,10 @@ class IbkrSession:
                         return
                     tick = session.bidask[key]
                     now = time.time()
+                    # IB tick timestamps are whole UTC seconds. A delayed batch
+                    # cannot acquire freshness by arriving after a socket stall.
+                    if not stamp or stamp < int(now) - session.profile.strategy.quote_max_age_seconds:
+                        return
                     tick.update(
                         bid=bidPrice,
                         ask=askPrice,
@@ -1080,8 +1096,7 @@ class IbkrSession:
                     current = session.quotes[key]
                     if (
                         session.complete_tick(tick)
-                        and current.get("market_data_type") == 1
-                        and not current.get("error")
+                        and current.get("market_data_type") in (None, 1)
                         and current.get("halted") not in (1, 2)
                     ):
                         session.note_tick(key, tick)
@@ -1214,6 +1229,7 @@ class IbkrSession:
                     "client_id": clientId,
                     "status": status,
                     "source": "status",
+                    "received_at": time.time(),
                     "connection_generation": session.connection_generation,
                     "why_held": whyHeld,
                     "price_cap": mktCapPrice if mktCapPrice and 0 < mktCapPrice < 1e300 else 0,
@@ -1222,7 +1238,7 @@ class IbkrSession:
                     "perm_id": permId,
                 }
                 last = session.orders.get(orderId, {})
-                if all(last.get(k) == v for k, v in value.items()):
+                if all(last.get(k) == v for k, v in value.items() if k != "received_at"):
                     return
                 session._emit("order", value)
                 session.orders[orderId] = {**last, **value}
@@ -1244,7 +1260,7 @@ class IbkrSession:
                     return
                 if execution.acctNumber != session.profile.expected_account_id:
                     return
-                session._emit(
+                session._report(
                     "fill",
                     {
                         "account": execution.acctNumber,
@@ -1270,7 +1286,7 @@ class IbkrSession:
             def commissionAndFeesReport(self, report: Any) -> Any:
                 if session.app is not self:
                     return
-                session._emit(
+                session._report(
                     "fees",
                     {
                         "exec_id": report.execId,

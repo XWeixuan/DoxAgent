@@ -258,6 +258,8 @@ class ReadOnlyDataSession(IbkrSession):
             self.backend_up = self.healthy = False
             self._fail_requests("MARKET_DATA_BACKEND_DOWN: IBKR_1100")
             with self.quote_lock:
+                for key, tick in list(self.bidask.items()):
+                    self.bidask[key] = dict(request_id=tick["request_id"], generation=tick["generation"])
                 for key, value in list(self.quotes.items()):
                     self.quotes[key] = {
                         k: value[k]
@@ -274,6 +276,8 @@ class ReadOnlyDataSession(IbkrSession):
                 with self.quote_lock:
                     self.quotes.clear()
                     self.quote_ids.clear()
+                    self.bidask.clear()
+                    self.bidask_ids.clear()
             else:
                 with self.quote_lock:
                     for value in self.quotes.values():

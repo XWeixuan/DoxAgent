@@ -260,7 +260,12 @@ class RuntimeJournal:
                 db.commit()
         except BaseException as exc:
             primary_code = getattr(exc, "sqlite_errorcode", 0) & 255
-            if reusable and hot:
+            # A lost zero-wait BEGIN has no body or snapshot to discard.
+            # Keep the thread-local schema and statement cache on that path only.
+            if reusable and hot and not (
+                write and timeout == 0 and acquired is None and not db.in_transaction
+                and is_sqlite_contention(exc)
+            ):
                 setattr(self._reads, slot, None)
                 reusable = False
             db.rollback()

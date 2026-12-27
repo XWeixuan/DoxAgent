@@ -84,6 +84,7 @@ def reduce_order(a, event):
             filled=None if filled is None else str(filled),
             generation=event.get("connection_generation"),
             source=event.get("source"),
+            received_at=event.get("received_at"),
             perm_id=event.get("perm_id"),
         )
         return a

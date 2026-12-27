@@ -19,6 +19,14 @@ def initial_plan(limit, nominal, unit):
     return ceil(limit / (4 * unit)), int(max(ZERO, min(limit, nominal)) // unit)
 
 
+def reprice_quantity(limit, room, cost, unit, remaining):
+    """Preserve an existing grant only. U is fixed across all edits and replacements."""
+    gross = cost + unit * remaining
+    if gross <= min(room, limit + min(D("5"), limit / 200)):
+        return remaining
+    return min(remaining, int(max(ZERO, min(room, limit) - cost) // unit))
+
+
 def hedge_size(main, ratio, hard, price, available, spent=ZERO):
     if not price or price <= 0 or main <= 0:
         return 0

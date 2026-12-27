@@ -37,6 +37,32 @@ async def measure(path, keys, batches):
     callbacks = []
     timers = {}
 
+    previous_step = executor.step
+
+    async def tracked(identity):
+        if t := timers.get(identity):
+            t.setdefault("first_step", at())
+            t["steps"] = t.get("steps", 0) + int("sent" not in t)
+        return await previous_step(identity)
+
+    executor.step = tracked
+    previous_commit = repo.commit_action
+
+    def commit(job, *args):
+        t = timers[job["id"]]
+        t.setdefault("first_commit", at())
+        t["attempted"] = t.get("attempted", 0) + 1
+        return previous_commit(job, *args)
+
+    repo.commit_action = commit
+    old_unsent = repo.unsent
+
+    def unsent(a, *args):
+        t = timers[a["job_id"]]
+        t["unsent"] = t.get("unsent", 0) + 1
+        return old_unsent(a, *args)
+
+    repo.unsent = unsent
     project = repo.apply_order
 
     def projected(account, event, **kwargs):
@@ -122,6 +148,7 @@ async def measure(path, keys, batches):
                 ids.append(identity + ":entry")
                 timers[ids[-1]] = dict(start=at())
                 await asyncio.to_thread(start, setup, identity, ticker=symbol)
+                timers[ids[-1]]["admitted"] = at()
             notify(repo.journal, "executor")
             await wait(ids, "sent")
             if os.getenv("AWAIT_ECHO") == "1":
@@ -156,7 +183,13 @@ async def measure(path, keys, batches):
         assert group["finish_reason"] == j["reason"] and not group["commitments"]
         assert sum(a["state"] == "SETTLED" for a in repo.attempts(i)) == 1
     result = dict(keys=keys, completed=len(values), await_echo=os.getenv("AWAIT_ECHO") == "1")
+    for field in ("steps", "attempted", "unsent"):
+        result[field] = sum(t.get(field, 0) for t in values)
     for label, first, last in (
+        ("admit", "start", "admitted"),
+        ("dispatch", "start", "first_step"),
+        ("to_commit", "first_step", "first_commit"),
+        ("until_send", "first_commit", "sent"),
         ("admission_to_api", "start", "sent"),
         ("cancel", "deadline", "cancel"),
         ("raw", "terminal", "durable"),

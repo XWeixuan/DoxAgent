@@ -26,6 +26,7 @@ class ExecutionRepository:
     def __init__(self, journal: RuntimeJournal, *, initialize=True) -> None:
         self.journal = journal
         self.event_heads = {}
+        self.appending = set()
         self.wallets = {}
         self.verified_positions = {}
         self.charges = {}
@@ -101,6 +102,16 @@ class ExecutionRepository:
             if not db.in_transaction:  # executescript ends the outer transaction
                 db.execute("BEGIN IMMEDIATE")
             self._migrate_targets(db)
+            # Maintenance and exit checks scale with active responsibility,
+            # including upgrades of databases that already have targets_schema.
+            for sql in (
+                "te_unfinished_jobs ON te_jobs(account,execution_id) WHERE state NOT IN ('DONE','FAILED')",
+                "te_unsettled ON te_attempts(account,job_id) WHERE state NOT IN ('SETTLED','NOT_SENT')",
+                "te_prepared ON te_attempts(job_id) WHERE state='PREPARED'",
+                "te_adjusted_leg ON te_lot_adjustments(account,json_extract(payload,'$.lot_id'))",
+                "te_nonzero_lots ON te_lots(account) WHERE CAST(json_extract(payload,'$.remaining_qty') AS REAL)>0",
+            ):
+                db.execute("CREATE INDEX IF NOT EXISTS " + sql)
 
     @staticmethod
     def _migrate_targets(db):
@@ -195,9 +206,9 @@ class ExecutionRepository:
         version,
         reason,
         *,
-        modify=(),
-        fast_settle=(),
-        bid_ask_streams=0,
+        modify=None,
+        fast_settle=None,
+        bid_ask_streams=None,
         observation_gap=None,
     ):
         from .capital import get, put
@@ -206,6 +217,17 @@ class ExecutionRepository:
         account = p.expected_account_id
         import math
 
+        # Resolve once at selection. Frozen options (including explicit empty ones)
+        # are never upgraded by a later writer or by a service restart.
+        routes = ("SMART/RTH", "SMART/EXTENDED") if version == 2 else ()
+        if modify is None:
+            modify = routes
+        if fast_settle is None:
+            fast_settle = routes
+        if bid_ask_streams is None:
+            bid_ask_streams = 2 if version == 2 else 0
+        if observation_gap is None and version == 2:
+            observation_gap = {"SMART/EXTENDED": 2.0}
         gaps = {key: float(value) for key, value in (observation_gap or {}).items()}
         if (
             type(version) is not int
@@ -1324,13 +1346,23 @@ class ExecutionRepository:
         # Off-loop broker callbacks retain the durable write window.
         raw = encode(payload)
         stamp = self.journal.clock().isoformat()
-        with self.journal.transaction(hot=True, operation="repository.event") as db:
-            head = db.execute(
-                "INSERT INTO te_events(account,kind,payload,created_at) VALUES(?,?,?,?)",
-                (account, kind, raw, stamp),
-            ).lastrowid
-        if kind in {"order", "error", "fill", "fees"}:
-            self.event_heads[account] = max(head, self.event_heads.get(account, 0))
+        material = kind in {"order", "error", "fill", "fees"}
+        # A decoder may have the write lock before its committed head is
+        # published. Avoid preparing a doomed outbound call in that interval.
+        ticket = (account, id(payload))
+        if material:
+            self.appending.add(ticket)
+        try:
+            with self.journal.transaction(hot=True, operation="repository.event") as db:
+                head = db.execute(
+                    "INSERT INTO te_events(account,kind,payload,created_at) VALUES(?,?,?,?)",
+                    (account, kind, raw, stamp),
+                ).lastrowid
+            if material:
+                self.event_heads[account] = max(head, self.event_heads.get(account, 0))
+        finally:
+            if material:
+                self.appending.discard(ticket)
         if wake := getattr(self, "wake_events", None):
             wake()
 

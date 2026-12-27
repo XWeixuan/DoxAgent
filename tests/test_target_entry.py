@@ -1055,3 +1055,301 @@ def test_different_af_and_lookahead_watermarks_only_debit_the_uncovered_side(set
         laaf["asof"] = clock().timestamp()
         view = available()
         assert view.high == view.funds
+
+
+def test_micro_reprice_keeps_existing_authority_not_rolling_budget(setup):
+    _, repo, rev, _, b = setup
+    opts = repo.select_version(rev, 2, "candidate")["options"]
+    assert opts["modify"] == opts["fast_settle"] == ["SMART/RTH", "SMART/EXTENDED"]
+    assert opts["observation_gap"] == {"SMART/EXTENDED": 2}
+    assert opts["bid_ask_streams"] == 2
+    b.market_rules = lambda _: [dict(low_edge=0, increment=".0001")]
+    b.quote_price = ".5000"
+    start(setup, options=opts)
+    j = step(setup)
+    assert b.sent, j.get("error") or j.get("reason")
+    a = b.sent[0]
+    assert a["quantity"] == 2985 and D(a["limit_price"]) * 2985 <= 1500
+    for p in (".5005", ".501", ".5015"):
+        b.quote_price = p
+        step(setup)
+        assert not b.cancels and b.sent[-1]["order_id"] == a["order_id"]
+        assert b.sent[-1]["quantity"] == a["quantity"]
+        assert D(b.sent[-1]["limit_price"]) * a["quantity"] <= 1505
+    assert len(b.sent) == 4 and len(b.estimates) == 1
+    b.quote_price = ".502"
+    step(setup)
+    assert len(b.cancels) == 1
+    assert risk.reprice_quantity(D(1500), D(1501), D(750), D(".502"), 1500) < 1500
+    assert risk.reprice_quantity(D(1500), D(2000), D(750), D(".502"), 1500) == 1500
+    assert risk.reprice_quantity(D(1500), D(2000), D(754), D(".502"), 1500) < 1500
+    assert risk.reprice_quantity(D(500), D(2000), D(0), D(".503"), 1000) < 1000
+    assert (
+        repo.select_version(rev, 1, "back")["options"]
+        == repo.select_version(
+            rev, 2, "explicit", modify=[], fast_settle=[], bid_ask_streams=0, observation_gap={}
+        )["options"]
+    )
+
+
+def test_observe_requires_sustained_mask_and_post_terminal_quote(setup):
+    import time
+    from datetime import UTC, datetime
+
+    clock, repo, rev, ex, b = setup
+    clock.value = datetime(2026, 9, 8, 11, tzinfo=UTC)
+    q = book(".65", ".98", time.time())
+    b.quote = lambda *a, **kw: q
+    b.market_rules = lambda _: [dict(low_edge=0, increment=".0001")]
+    start(setup, side="SHORT", options=repo.select_version(rev, 2, "observe")["options"])
+    step(setup)
+    a = b.sent[0]
+    clock.advance(1)
+    q.update(book(".65", a["limit_price"], time.time()))
+    step(setup)
+    clock.advance(7)
+    step(setup)
+    assert not b.cancels
+    clock.advance(1)
+    step(setup)
+    assert len(b.cancels) == 1
+    stale = time.time()
+    step(setup)
+    assert repo.require("attempts", a["id"])["state"] == "SETTLED"
+    q.update(book(".65", ".97", stale))
+    step(setup)
+    assert len(b.sent) == 1
+    q.update(book(".65", ".97", time.time()))
+    step(setup)
+    assert len(b.sent) == 2 and a["order_id"] < b.sent[-1]["order_id"]
+    assert len(b.estimates) == 1
+
+
+def test_report_dedup_only_after_commit_and_not_corrections(setup):
+    from doxagent.trade_execution.ibkr_session import IbkrSession
+    from tests.test_trade_execution import profile
+
+    seen = []
+
+    def hook(kind, payload):
+        seen.append((kind, payload))
+        if len(seen) == 1:
+            raise sqlite3.OperationalError("database is locked")
+
+    s = IbkrSession(profile(), event_sink=hook)
+    v = dict(exec_id="F.01", price="9")
+    with pytest.raises(sqlite3.OperationalError):
+        s._report("fill", v)
+    for value in (v, v.copy(), dict(v, price="10"), v):
+        s._report("fill", value)
+    s._report("fees", v)
+    assert len(seen) == 5
+    for i in range(1026):
+        s._report("fill", dict(v, exec_id=str(i)))
+    assert len(s.durable_reports) == 1024
+
+
+def test_tick_stream_lifecycle_and_socket_loss():
+    import time
+
+    pytest.importorskip("ibapi.order_cancel")
+    from doxagent.trade_execution.data_session import ReadOnlyDataSession
+    from tests.test_trade_execution import profile
+
+    s = ReadOnlyDataSession(profile())
+    s.app = app = s._make_app()
+    s.healthy = s.socket_ready = True
+    sub, seen, cancelled = [], [], []
+    app.reqTickByTickData = lambda *args: sub.append(args)
+    app.cancelTickByTickData = cancelled.append
+    s._contract_object = lambda c: c
+    c = dict(con_id=77, exchange="SMART")
+    key = 77, "SMART"
+    s.quotes[key] = book(8, 10)
+    s.listen(c, "a", seen.append, 2)
+    s.listen(c, "b", seen.append, 2)
+    assert len(sub) == 1 and sub[0][2:] == ("BidAsk", 0, False)
+    req = sub[0][0]
+    app.tickByTickBidAsk(req, int(time.time()) - 70, 9, 10, 5, 6, None)
+    assert not seen
+    app.tickByTickBidAsk(req, int(time.time()), 9, 10, 5, 6, None)
+    assert len(seen) == 2 and s.target_snapshot(c)["bid"] == 9
+    s.release_quote(c, "a")
+    app.error(-1, 0, 1100, "down")
+    app.error(-1, 0, 1102, "up")
+    assert not (s.target_snapshot(c) or {}).get("bid")
+    s.release_quote(c, "b")
+    assert not s.bidask
+    s.listen(dict(c, exchange="EARLY"), "later", seen.append, 2)
+    assert len(sub) == 1
+
+
+@pytest.mark.parametrize("session", ["RTH", "EXTENDED"])
+def test_official_adapter_roundtrip_offline(setup, session):
+    """Real adapter and order objects. No socket. Model actual separate status/open packets."""
+    pytest.importorskip("ibapi.order_cancel")
+    from ibapi.order_state import OrderState
+
+    from doxagent.trade_execution.ibkr_session import IbkrSession
+
+    clock, repo, rev, executor, broker = setup
+    if session == "EXTENDED":
+        clock.value = clock().replace(hour=11)
+    start(setup, options=repo.select_version(rev, 2, "adapter")["options"])
+    adapter = IbkrSession(broker.profile, event_sink=broker.sink, write_guard=lambda: None)
+    app = adapter.app = adapter._make_app()
+    app.isConnected = lambda: True
+    adapter.accounts = [broker.profile.expected_account_id]
+    adapter.healthy = True
+    adapter.connection_generation = broker.connection_generation
+    calls = []
+    cancellations = []
+    app.placeOrder = lambda n, c, o: calls.append((n, c, o))
+    app.cancelOrder = lambda n, c: cancellations.append(n)
+
+    def send(a):
+        broker.sent.append(a)
+        adapter.submit(a)
+        broker.next_id = adapter.next_id
+
+    broker.submit = send
+    broker.cancel = adapter.cancel
+
+    def echo(n, c, o):
+        o.permId = 44
+        o.clientId = broker.profile.client_id
+        state = OrderState()
+        state.status = "Submitted"
+        app.openOrder(n, c, o, state)
+
+    def status(name, n, q):
+        app.orderStatus(n, name, q, 14 - q, 0, 44, 0, 0, broker.profile.client_id, "", 0)
+
+    step(setup)
+    n, c, o = calls[0]
+    assert o.outsideRth == (session == "EXTENDED") and int(o.totalQuantity) == 14
+    status("Submitted", n, 0)
+    step(setup)
+    assert repo.attempts("v2:entry")[0].get("pending")
+    echo(n, c, o)
+    broker.fill(broker.sent[0], 3, 100)
+    broker.quote_price = 101
+    step(setup)
+    assert len(calls) == 2 and calls[1][0] == n and int(calls[1][2].totalQuantity) == 14
+    status("Submitted", n, 3)
+    broker.quote_price = 102
+    step(setup)
+    assert len(calls) == 2
+    echo(*calls[1])
+    step(setup)
+    assert len(calls) == 3 and calls[2][0] == n
+    clock.advance(35)
+    step(setup)
+    assert cancellations == [n]
+    status("Cancelled", n, 3)
+    step(setup)
+    assert repo.require("jobs", "v2:entry")["state"] == "DONE"
+    assert repo.require("lots", "v2")["remaining_qty"] == 3
+
+
+def test_maintenance_and_leg_reads_do_not_scale_with_closed_history(setup):
+    from doxagent.trade_execution.manual_finance import closes
+
+    _, repo, _, ex, b = setup
+    account = "DU_TEST"
+    start(setup)
+    step(setup)
+    ex.drain_events()
+    sizes = []
+    with repo.transaction() as db:
+        for n in (1, 10, 100, 1000):
+            for i in range(n):
+                k = f"old-{n}-{i}"
+                db.execute(
+                    "INSERT INTO te_jobs(id,account,leg,state,payload) "
+                    "VALUES(?,?,'ENTRY','DONE','{}')",
+                    (k, account),
+                )
+                db.execute(
+                    "INSERT INTO te_attempts(id,account,order_id,client_id,state,payload) "
+                    "VALUES(?,?,?,82,'SETTLED','{}')",
+                    (k, account, 1000 + i),
+                )
+                db.execute(
+                    "INSERT INTO te_lots VALUES(?,?,1,?)", (k, account, '{"remaining_qty":0}')
+                )
+                db.execute(
+                    "INSERT INTO te_lot_adjustments VALUES(?,?,1,?)",
+                    (k, account, '{"lot_id":"other"}'),
+                )
+                db.execute(
+                    "INSERT INTO te_events(account,kind,payload) VALUES(?,'order','{}')", (account,)
+                )
+            cursor = db.execute("SELECT max(id) FROM te_events").fetchone()[0]
+            steps = []
+            db.set_progress_handler(lambda log=steps: log.append(1), 1)
+            try:
+                assert not list(closes(db, account, "v2"))
+                assert not repo.leg_fills(db, ("v2:entry", "v2:exit"))
+                for sql in (
+                    "SELECT execution_id FROM te_jobs WHERE state NOT IN ('DONE','FAILED')",
+                    "SELECT 1 FROM te_attempts WHERE account='DU_TEST' "
+                    "AND state NOT IN ('SETTLED','NOT_SENT') LIMIT 1",
+                    "SELECT MAX(order_id) FROM te_attempts WHERE account='DU_TEST' "
+                    "AND client_id=82",
+                    "SELECT 1 FROM te_lots WHERE account='DU_TEST' "
+                    "AND CAST(json_extract(payload,'$.remaining_qty') AS REAL)>0 LIMIT 1",
+                    "SELECT id FROM te_attempts WHERE state='PREPARED'",
+                ):
+                    db.execute(sql).fetchall()
+                assert not db.execute(
+                    "SELECT * FROM te_events WHERE id>? ORDER BY id LIMIT 500", (cursor,)
+                ).fetchall()
+            finally:
+                db.set_progress_handler(None, 0)
+            sizes.append(len(steps))
+    print("sql_vm_steps_cold_then_warm", sizes)
+    assert max(sizes[1:]) - min(sizes[1:]) <= 10
+    assert max(sizes) < 300
+
+
+def test_mnov_gateway_bidask_shadow():
+    # reqHistoricalTicks BID_ASK, 2026-12-23 UTC. Whole-second timestamps only.
+    from datetime import UTC, datetime
+
+    released = datetime(2026, 12, 23, 11, 0, 35, 760521, tzinfo=UTC)
+    cut, end = te.window(
+        dict(
+            released_at=released.isoformat(), expires_at=(released + timedelta(hours=1)).isoformat()
+        )
+    )
+    rows = [
+        (36, ".6128", ".9993", 100, 200),
+        (40, ".6128", ".9993", 200, 200),
+        (42, ".6128", ".9993", 300, 200),
+        (50, ".655", ".9993", 100, 200),
+        (52, ".65", ".9993", 100, 200),
+        (53, ".65", ".98", 100, 5000),
+        (66, ".65", ".9799", 100, 100),
+        (68, ".65", ".9799", 1100, 100),
+        (69, ".654", ".9799", 200, 100),
+    ]
+    rules = [dict(low_edge=0, increment=".0001"), dict(low_edge=1, increment=".01")]
+    prices = []
+    entry = {}
+    previous = None
+    for sec, bid, ask, n, m in rows:
+        at = released.replace(second=0, microsecond=0) + timedelta(seconds=sec)
+        assert released < at < end
+        if at >= cut and not entry:
+            entry["anchor"] = te.boundary(cut, cut, {}, [], "SELL", rules, previous, observed=True)
+        q = dict(book(bid, ask, at.timestamp()), bid_size=n, ask_size=m)
+        previous = te.price_target(
+            q, "SELL", "EXTENDED", rules, 5, at.timestamp(), entry.get("anchor", {}).get("limit")
+        )
+        assert previous["mode"] == "PASSIVE"
+        prices.append(D(previous["limit_price"]))
+    assert D(entry["anchor"]["limit"]) == D(".8298")
+    assert prices == list(
+        map(D, [".9220"] * 3 + [".9305", ".9295", ".9140", ".9140", ".9140", ".9148"])
+    )
