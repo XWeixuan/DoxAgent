@@ -22,7 +22,7 @@ def initial_plan(limit, nominal, unit):
 def reprice_quantity(limit, room, cost, unit, remaining):
     """Preserve an existing grant only. U is fixed across all edits and replacements."""
     gross = cost + unit * remaining
-    if gross <= min(room, limit + min(D("5"), limit / 200)):
+    if gross <= min(room, limit + D("30")):
         return remaining
     return min(remaining, int(max(ZERO, min(room, limit) - cost) // unit))
 

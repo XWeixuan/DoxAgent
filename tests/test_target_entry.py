@@ -1070,20 +1070,29 @@ def test_micro_reprice_keeps_existing_authority_not_rolling_budget(setup):
     assert b.sent, j.get("error") or j.get("reason")
     a = b.sent[0]
     assert a["quantity"] == 2985 and D(a["limit_price"]) * 2985 <= 1500
-    for p in (".5005", ".501", ".5015"):
+    for p in (".5005", ".502", ".509"):
         b.quote_price = p
         step(setup)
         assert not b.cancels and b.sent[-1]["order_id"] == a["order_id"]
         assert b.sent[-1]["quantity"] == a["quantity"]
-        assert D(b.sent[-1]["limit_price"]) * a["quantity"] <= 1505
+        assert D(b.sent[-1]["limit_price"]) * a["quantity"] <= 1530
     assert len(b.sent) == 4 and len(b.estimates) == 1
-    b.quote_price = ".502"
+    b.quote_price = ".51"
     step(setup)
     assert len(b.cancels) == 1
     assert risk.reprice_quantity(D(1500), D(1501), D(750), D(".502"), 1500) < 1500
     assert risk.reprice_quantity(D(1500), D(2000), D(750), D(".502"), 1500) == 1500
-    assert risk.reprice_quantity(D(1500), D(2000), D(754), D(".502"), 1500) < 1500
-    assert risk.reprice_quantity(D(500), D(2000), D(0), D(".503"), 1000) < 1000
+    assert risk.reprice_quantity(D(1500), D(2000), D(778), D(".502"), 1500) < 1500
+    assert risk.reprice_quantity(D(500), D(2000), D(0), D(".530"), 1000) == 1000
+    assert risk.initial_plan(D(1500), D(2000), D("1.53"))[1] == 980
+    for cost, unit, room, expected in (
+        ("750", ".5200", "1530", 1500),
+        ("750", ".5201", "2000", 1442),
+        ("750", ".5200", "1529.99", 1442),
+        ("0", "1.0200", "1530", 1500),
+        ("0", "1.0201", "2000", 1470),
+    ):
+        assert risk.reprice_quantity(D(1500), D(room), D(cost), D(unit), 1500) == expected
     assert (
         repo.select_version(rev, 1, "back")["options"]
         == repo.select_version(
