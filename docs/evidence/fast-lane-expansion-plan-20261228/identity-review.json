@@ -1,0 +1,3122 @@
+{
+  "description": "Candidate evaluation only. 26 issuer rules. Requires full Massive recall before acceleration. Not a production import.",
+  "rules": {
+    "ACHR": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bArcher\\s+Aviation(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bArcher\\b(?i:(?=.{0,55}\\b(?:Midnight|eVTOL|air[ -]?taxi|aircraft|aviation)\\b))",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)ACHR(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ACHR(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ACHR(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bArcher\\s+Aviation(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bArcher\\b(?i:(?=.{0,55}\\b(?:Midnight|eVTOL|air[ -]?taxi|aircraft|aviation)\\b))",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)ACHR(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ACHR(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ACHR(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bArcher\\s+Aviation(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bArcher\\b(?i:(?=.{0,55}\\b(?:Midnight|eVTOL|air[ -]?taxi|aircraft|aviation)\\b))",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)ACHR(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ACHR(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ACHR(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "ALM": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bAlmonty(?:\\s+Industries)?(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)ALM(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ALM(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bAlmonty(?:\\s+Industries)?(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)ALM(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ALM(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bAlmonty(?:\\s+Industries)?(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)ALM(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ALM(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "APLD": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bApplied\\s+Digital(?:\\s+Corporation|\\s+Corp\\.?)?(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)APLD(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])APLD(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])APLD(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bApplied\\s+Digital(?:\\s+Corporation|\\s+Corp\\.?)?(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)APLD(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])APLD(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])APLD(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bApplied\\s+Digital(?:\\s+Corporation|\\s+Corp\\.?)?(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)APLD(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])APLD(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])APLD(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "ASTS": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bAST\\s+SpaceMobile(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bAST\\s*(?:&|and)\\s*Science(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bSpaceMobile(?:\\s+Service)?(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)ASTS(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ASTS(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ASTS(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bAST\\s+SpaceMobile(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bAST\\s*(?:&|and)\\s*Science(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bSpaceMobile(?:\\s+Service)?(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)ASTS(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ASTS(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ASTS(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bAST\\s+SpaceMobile(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bAST\\s*(?:&|and)\\s*Science(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bSpaceMobile(?:\\s+Service)?(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)ASTS(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ASTS(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ASTS(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "AUR": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bAurora\\s+(?:Innovation|Operations)(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bAurora\\b(?i:(?=.{0,85}\\b(?:self[ -]driving|driverless|autonomous\\s+(?:trucks?|trucking|freight|driving))\\b))",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)AUR(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])AUR(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bAurora\\s+(?:Innovation|Operations)(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bAurora\\b(?i:(?=.{0,85}\\b(?:self[ -]driving|driverless|autonomous\\s+(?:trucks?|trucking|freight|driving))\\b))",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)AUR(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])AUR(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bAurora\\s+(?:Innovation|Operations)(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bAurora\\b(?i:(?=.{0,85}\\b(?:self[ -]driving|driverless|autonomous\\s+(?:trucks?|trucking|freight|driving))\\b))",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)AUR(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])AUR(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "BE": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bBloom\\s+Energy(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)BE(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])BE(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bBloom\\s+Energy(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)BE(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])BE(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bBloom\\s+Energy(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)BE(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])BE(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "CEG": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bConstellation\\s+Energy(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bConstellation\\b(?i:(?=.{0,65}\\b(?:nuclear|electricity|power|utilities|utility|energy|reactors?)\\b))",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)CEG(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])CEG(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bConstellation\\s+Energy(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bConstellation\\b(?i:(?=.{0,65}\\b(?:nuclear|electricity|power|utilities|utility|energy|reactors?)\\b))",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)CEG(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])CEG(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bConstellation\\s+Energy(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bConstellation\\b(?i:(?=.{0,65}\\b(?:nuclear|electricity|power|utilities|utility|energy|reactors?)\\b))",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)CEG(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])CEG(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "COHR": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bCoherent(?:\\s*,?\\s*(?:Corp(?:oration)?|Inc)\\.?)(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bCoherent\\b(?i:(?=.{0,100}\\b(?:shares?|stock|CEO|company|corporation|announc\\w*|NYSE|NASDAQ)\\b))",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)COHR(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])COHR(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])COHR(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bCoherent(?:\\s*,?\\s*(?:Corp(?:oration)?|Inc)\\.?)(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bCoherent\\b(?i:(?=.{0,100}\\b(?:shares?|stock|CEO|company|corporation|announc\\w*|NYSE|NASDAQ)\\b))",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)COHR(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])COHR(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])COHR(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bCoherent(?:\\s*,?\\s*(?:Corp(?:oration)?|Inc)\\.?)(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bCoherent\\b(?i:(?=.{0,100}\\b(?:shares?|stock|CEO|company|corporation|announc\\w*|NYSE|NASDAQ)\\b))",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)COHR(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])COHR(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])COHR(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "COIN": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bCoinbase(?:\\s+Global)?(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)COIN(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])COIN(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bCoinbase(?:\\s+Global)?(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)COIN(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])COIN(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bCoinbase(?:\\s+Global)?(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)COIN(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])COIN(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "FLY": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bFirefly\\s+Aerospace(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bFirefly\\b(?i:(?=.{0,65}\\b(?:rocket|launch|lunar|spacecraft|aerospace)\\b))",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)FLY(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])FLY(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bFirefly\\s+Aerospace(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bFirefly\\b(?i:(?=.{0,65}\\b(?:rocket|launch|lunar|spacecraft|aerospace)\\b))",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)FLY(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])FLY(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bFirefly\\s+Aerospace(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bFirefly\\b(?i:(?=.{0,65}\\b(?:rocket|launch|lunar|spacecraft|aerospace)\\b))",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)FLY(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])FLY(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "HIMS": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bHims\\s*(?:&|and|\\+)\\s*Hers(?:\\s+Health)?(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bHims(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bHers\\b(?i:(?=.{0,65}\\b(?:telehealth|pharmacy|prescription|platform|brand|Health)\\b))",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)HIMS(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])HIMS(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bHims\\s*(?:&|and|\\+)\\s*Hers(?:\\s+Health)?(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bHims(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bHers\\b(?i:(?=.{0,65}\\b(?:telehealth|pharmacy|prescription|platform|brand|Health)\\b))",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)HIMS(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])HIMS(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bHims\\s*(?:&|and|\\+)\\s*Hers(?:\\s+Health)?(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bHims(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bHers\\b(?i:(?=.{0,65}\\b(?:telehealth|pharmacy|prescription|platform|brand|Health)\\b))",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)HIMS(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])HIMS(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "INTC": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "(?<!(?i:fintech|market|sports|threat|competitive|business|security|sales)\\s{1,3})\\bIntel\\s+(?:Corporation|Corp\\.?|Foundry)(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!(?i:fintech|market|sports|threat|competitive|business|security|sales)\\s{1,3})\\bIntel\\b(?i:(?=.{0,100}\\b(?:semiconductor|chips?|processors?|CPUs?|Xeon|x86|Core\\s+Ultra|foundr\\w*|shares?|stock|CEO|corporation|NASDAQ|earnings|revenue|announc\\w*|partner\\w*|collaborat\\w*)\\b))",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\b(?:semiconductor|chips?|processors?|Xeon|foundr\\w*|partnership\\s+with|partnered\\s+with)\\b.{0,70}(?<!(?i:fintech|market|sports|threat|competitive|business|security|sales)\\s{1,3})\\bIntel(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\b(?i:collaborat\\w*|partner\\w*|working\\s+with)\\b.{0,70}(?<!(?i:fintech|market|sports|threat|competitive|business|security|sales)\\s{1,3})\\bIntel(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)INTC(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])INTC(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])INTC(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "(?<!(?i:fintech|market|sports|threat|competitive|business|security|sales)\\s{1,3})\\bIntel\\s+(?:Corporation|Corp\\.?|Foundry)(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!(?i:fintech|market|sports|threat|competitive|business|security|sales)\\s{1,3})\\bIntel\\b(?i:(?=.{0,100}\\b(?:semiconductor|chips?|processors?|CPUs?|Xeon|x86|Core\\s+Ultra|foundr\\w*|shares?|stock|CEO|corporation|NASDAQ|earnings|revenue|announc\\w*|partner\\w*|collaborat\\w*)\\b))",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\b(?:semiconductor|chips?|processors?|Xeon|foundr\\w*|partnership\\s+with|partnered\\s+with)\\b.{0,70}(?<!(?i:fintech|market|sports|threat|competitive|business|security|sales)\\s{1,3})\\bIntel(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\b(?i:collaborat\\w*|partner\\w*|working\\s+with)\\b.{0,70}(?<!(?i:fintech|market|sports|threat|competitive|business|security|sales)\\s{1,3})\\bIntel(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)INTC(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])INTC(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])INTC(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "(?<!(?i:fintech|market|sports|threat|competitive|business|security|sales)\\s{1,3})\\bIntel\\s+(?:Corporation|Corp\\.?|Foundry)(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!(?i:fintech|market|sports|threat|competitive|business|security|sales)\\s{1,3})\\bIntel\\b(?i:(?=.{0,100}\\b(?:semiconductor|chips?|processors?|CPUs?|Xeon|x86|Core\\s+Ultra|foundr\\w*|shares?|stock|CEO|corporation|NASDAQ|earnings|revenue|announc\\w*|partner\\w*|collaborat\\w*)\\b))",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\b(?:semiconductor|chips?|processors?|Xeon|foundr\\w*|partnership\\s+with|partnered\\s+with)\\b.{0,70}(?<!(?i:fintech|market|sports|threat|competitive|business|security|sales)\\s{1,3})\\bIntel(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\b(?i:collaborat\\w*|partner\\w*|working\\s+with)\\b.{0,70}(?<!(?i:fintech|market|sports|threat|competitive|business|security|sales)\\s{1,3})\\bIntel(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)INTC(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])INTC(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])INTC(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "IONQ": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bIonQ(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)IONQ(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])IONQ(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])IONQ(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bIonQ(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)IONQ(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])IONQ(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])IONQ(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bIonQ(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)IONQ(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])IONQ(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])IONQ(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "LAES": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bSEALSQ(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bSEAL[ -]?SQ(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)LAES(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])LAES(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])LAES(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bSEALSQ(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bSEAL[ -]?SQ(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)LAES(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])LAES(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])LAES(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bSEALSQ(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bSEAL[ -]?SQ(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)LAES(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])LAES(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])LAES(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "LEU": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bCentrus(?:\\s+Energy)?(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bUnited\\s+States\\s+Enrichment\\s+Corporation(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bUSEC\\s+Inc\\.?(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)LEU(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])LEU(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bCentrus(?:\\s+Energy)?(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bUnited\\s+States\\s+Enrichment\\s+Corporation(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bUSEC\\s+Inc\\.?(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)LEU(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])LEU(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bCentrus(?:\\s+Energy)?(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bUnited\\s+States\\s+Enrichment\\s+Corporation(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bUSEC\\s+Inc\\.?(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)LEU(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])LEU(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "MU": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bMicron\\s+Technology(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bMicron\\b(?i:(?=.{0,90}\\b(?:memory|DRAM|NAND|HBM\\w*|semiconductor|chips?|shares?|stock|CEO|company|NASDAQ)\\b))",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\b(?:memory|DRAM|NAND|HBM\\w*|semiconductor)\\b.{0,65}\\bMicron(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)MU(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])MU(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bMicron\\s+Technology(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bMicron\\b(?i:(?=.{0,90}\\b(?:memory|DRAM|NAND|HBM\\w*|semiconductor|chips?|shares?|stock|CEO|company|NASDAQ)\\b))",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\b(?:memory|DRAM|NAND|HBM\\w*|semiconductor)\\b.{0,65}\\bMicron(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)MU(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])MU(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bMicron\\s+Technology(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bMicron\\b(?i:(?=.{0,90}\\b(?:memory|DRAM|NAND|HBM\\w*|semiconductor|chips?|shares?|stock|CEO|company|NASDAQ)\\b))",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\b(?:memory|DRAM|NAND|HBM\\w*|semiconductor)\\b.{0,65}\\bMicron(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)MU(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])MU(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "NBIS": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bNebius(?:\\s+Group)?(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)NBIS(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])NBIS(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])NBIS(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bNebius(?:\\s+Group)?(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)NBIS(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])NBIS(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])NBIS(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bNebius(?:\\s+Group)?(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)NBIS(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])NBIS(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])NBIS(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "NTRA": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bNatera(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)NTRA(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])NTRA(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])NTRA(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bNatera(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)NTRA(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])NTRA(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])NTRA(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bNatera(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)NTRA(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])NTRA(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])NTRA(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "ONDS": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bOndas(?:\\s+(?:Holdings|Inc))?(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)ONDS(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ONDS(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ONDS(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bOndas(?:\\s+(?:Holdings|Inc))?(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)ONDS(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ONDS(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ONDS(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bOndas(?:\\s+(?:Holdings|Inc))?(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)ONDS(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ONDS(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])ONDS(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "QUBT": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bQuantum\\s+Computing\\s*,?\\s*Inc(?:orporated)?\\.?(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bQCi(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)QUBT(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])QUBT(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])QUBT(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bQuantum\\s+Computing\\s*,?\\s*Inc(?:orporated)?\\.?(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bQCi(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)QUBT(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])QUBT(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])QUBT(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bQuantum\\s+Computing\\s*,?\\s*Inc(?:orporated)?\\.?(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bQCi(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)QUBT(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])QUBT(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])QUBT(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "RKLB": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bRocket\\s*Lab(?:\\s+Corporation|\\s+USA)?(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)RKLB(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])RKLB(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])RKLB(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bRocket\\s*Lab(?:\\s+Corporation|\\s+USA)?(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)RKLB(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])RKLB(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])RKLB(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bRocket\\s*Lab(?:\\s+Corporation|\\s+USA)?(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)RKLB(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])RKLB(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])RKLB(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "SECZ": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bSecuritize(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)SECZ(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])SECZ(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])SECZ(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bSecuritize(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)SECZ(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])SECZ(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])SECZ(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bSecuritize(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)SECZ(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])SECZ(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])SECZ(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "SNOW": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bSnowflake\\s*,?\\s*(?:Inc(?:orporated)?|Corporation|Corp)\\.?(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bSnowflake\\b(?i:(?=.{0,100}\\b(?:cloud|data|database|warehouse|Cortex|platform|NYSE|shares?|stock|CEO|AI|comput\\w*|earnings|revenue|announc\\w*|partner\\w*|acquir\\w*|investors?)\\b))",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\b(?:cloud|data|database|warehouse|Cortex|platform)\\b.{0,65}\\bSnowflake(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)SNOW(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])SNOW(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bSnowflake\\s*,?\\s*(?:Inc(?:orporated)?|Corporation|Corp)\\.?(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bSnowflake\\b(?i:(?=.{0,100}\\b(?:cloud|data|database|warehouse|Cortex|platform|NYSE|shares?|stock|CEO|AI|comput\\w*|earnings|revenue|announc\\w*|partner\\w*|acquir\\w*|investors?)\\b))",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\b(?:cloud|data|database|warehouse|Cortex|platform)\\b.{0,65}\\bSnowflake(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)SNOW(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])SNOW(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bSnowflake\\s*,?\\s*(?:Inc(?:orporated)?|Corporation|Corp)\\.?(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bSnowflake\\b(?i:(?=.{0,100}\\b(?:cloud|data|database|warehouse|Cortex|platform|NYSE|shares?|stock|CEO|AI|comput\\w*|earnings|revenue|announc\\w*|partner\\w*|acquir\\w*|investors?)\\b))",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\b(?:cloud|data|database|warehouse|Cortex|platform)\\b.{0,65}\\bSnowflake(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)SNOW(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])SNOW(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "TEM": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bTempus\\s+(?:AI|Labs)(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bTempus\\b(?i:(?=.{0,80}\\b(?:genomic\\w*|genetic|oncology|diagnos\\w*|healthcare|clinical|medical|cancer|sequencing)\\b))",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)TEM(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])TEM(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bTempus\\s+(?:AI|Labs)(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bTempus\\b(?i:(?=.{0,80}\\b(?:genomic\\w*|genetic|oncology|diagnos\\w*|healthcare|clinical|medical|cancer|sequencing)\\b))",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)TEM(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])TEM(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bTempus\\s+(?:AI|Labs)(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bTempus\\b(?i:(?=.{0,80}\\b(?:genomic\\w*|genetic|oncology|diagnos\\w*|healthcare|clinical|medical|cancer|sequencing)\\b))",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)TEM(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])TEM(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "UAMY": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bUnited\\s+States\\s+Antimony(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bU\\.?S\\.?\\s+Antimony(?:\\s+Corp\\w*)?(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)UAMY(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])UAMY(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])UAMY(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bUnited\\s+States\\s+Antimony(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bU\\.?S\\.?\\s+Antimony(?:\\s+Corp\\w*)?(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)UAMY(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])UAMY(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])UAMY(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bUnited\\s+States\\s+Antimony(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "\\bU\\.?S\\.?\\s+Antimony(?:\\s+Corp\\w*)?(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)UAMY(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])UAMY(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])UAMY(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    },
+    "USAR": {
+      "en": {
+        "groups": [
+          {
+            "id": "issuer_title",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bUSA\\s+Rare\\s+Earth(?![A-Za-z])",
+                "field": "title",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)USAR(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])USAR(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])USAR(?![\\w-])",
+                "field": "title",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_summary",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bUSA\\s+Rare\\s+Earth(?![A-Za-z])",
+                "field": "summary",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)USAR(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])USAR(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])USAR(?![\\w-])",
+                "field": "summary",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          },
+          {
+            "id": "issuer_body",
+            "any": [
+              {
+                "literal": null,
+                "regex": "\\bUSA\\s+Rare\\s+Earth(?![A-Za-z])",
+                "field": "body",
+                "case_sensitive": false,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<!\\w)(?:\\$|(?i:NASDAQ|NYSE)(?:\\s+American)?\\s*[:：(]\\s*|(?i:ticker|trading\\s+symbol|stock\\s+symbol)\\s*[:=]?\\s*[\"\\x27]?\\s*)USAR(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])USAR(?![\\w-])\\s+(?i:shares?|stock|earnings|investors?|shareholders?)\\b",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              },
+              {
+                "literal": null,
+                "regex": "(?<![\\w$])USAR(?![\\w-])",
+                "field": "body",
+                "case_sensitive": true,
+                "whole_word": false
+              }
+            ],
+            "all": [],
+            "none": []
+          }
+        ]
+      }
+    }
+  }
+}

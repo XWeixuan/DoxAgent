@@ -106,7 +106,7 @@ def test_direct_light_route_skips_both_model_gates(tmp_path, phase):
 
 
 @pytest.mark.asyncio
-async def test_ready_groups_preserve_six_plus_one_plus_one(tmp_path):
+async def test_ready_groups_preserve_six_plus_three_plus_three(tmp_path):
     import json
     from contextlib import closing
     from types import SimpleNamespace
@@ -119,7 +119,7 @@ async def test_ready_groups_preserve_six_plus_one_plus_one(tmp_path):
                          SimpleNamespace(w3_ready_sol=6, w3_ready_luna=6), None)
     slots._start_build = lambda *args: None
     try:
-        for group, count in [('ordinary', 6), ('fast_sol', 2), ('fast_deepseek', 2)]:
+        for group, count in [('ordinary', 6), ('fast_sol', 3), ('fast_deepseek', 3)]:
             config = dict(parent_thread_id='parent-' + group, instructions={}, profile=dict(
                 model='gpt-6.2-sol', effort='high', provider=None, inventory_group=group))
             key = await slots.configure(config)
@@ -130,9 +130,9 @@ async def test_ready_groups_preserve_six_plus_one_plus_one(tmp_path):
         with closing(jobs.store.connect()) as db:
             rows = db.execute("SELECT config,count(*) FROM w3_ready_slots WHERE state IN ('READY','BUILDING') GROUP BY scope").fetchall()
         counts = {json.loads(config)['profile']['inventory_group']: n for config, n in rows}
-        assert counts == {'ordinary': 6, 'fast_sol': 2, 'fast_deepseek': 2}
+        assert counts == {'ordinary': 6, 'fast_sol': 3, 'fast_deepseek': 3}
         assert len(slots.configs) == 3
-        assert sorted(jobs._runtime.w3_ready_targets.values()) == [2, 2, 6]
+        assert sorted(jobs._runtime.w3_ready_targets.values()) == [3, 3, 6]
     finally:
         await slots.close()
 

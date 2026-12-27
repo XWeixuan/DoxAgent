@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from .fencing import assert_write_lease
 from .fast_lane import branch_case, expired
 from .fast_race import TradeRace
-from .journal import digest
+from .journal import digest, encode
 from .schema import RuntimeEffect, RuntimeSideEffect, W3ContextVersionPin
 from .w3 import W3Error, W3PreparedContext
 from .w3_context import build_case_payload, case_labels, global_snapshot
@@ -214,10 +214,13 @@ class FastW3Execution:
                 state['race'].acknowledge(label)
                 continue
             result, job = value
-            main = self.registry.stage(case_id, TRADE_PHASE)
+            # A non-directional receipt cannot win early. Resolve it once at settlement.
+            uncommitted_direction = (
+                result.decision in {'LONG', 'SHORT'}
+                and self.registry.stage(case_id, TRADE_PHASE)['status'] != 'COMMITTED'
+            )
             pending = self.execution._prepare_result(phase, result, job, job.thread_id)
-            committed = (main['status'] != 'COMMITTED' and result.decision in {'LONG', 'SHORT'}
-                         and not expired(case, self.journal.clock()))
+            committed = uncommitted_direction and not expired(case, self.journal.clock())
             if committed:
                 pending += self.execution._prepare_result(TRADE_PHASE, result, job, job.thread_id)
                 try:
@@ -241,36 +244,41 @@ class FastW3Execution:
             state['race'].acknowledge(label)
         if not state['race'].finished or state['race'].completed:
             return self._next(case, state)
-        main = self.registry.stage(case_id, TRADE_PHASE)
+        # Both branches are settled. Reuse one short snapshot for selection and ACK.
+        stages = self.registry.trade_stages(case_id)
+        main = stages[TRADE_PHASE]
         if main['status'] != 'COMMITTED':
-            branches = [self.registry.stage(case_id, TRADE_PHASE + ':' + k) for k in ('A', 'B')]
+            branches = [stages[TRADE_PHASE + ':' + k] for k in ('A', 'B')]
             selected = next((k for k, s in zip(('A', 'B'), branches)
                              if s['result_json'] and s['result_json']['decision'] == 'NO_TRADE'), None)
             if selected is None:
                 self.agent._fast_races.pop(case_id, None)
                 raise W3Error('fast_no_valid_result', 'Neither branch returned a valid decision')
-            saved = self.registry.stage(case_id, TRADE_PHASE + ':' + selected)
+            saved = stages[TRADE_PHASE + ':' + selected]
             result = contract_models(case.w3_contract_version)[0].model_validate(saved['result_json'])
             job = SimpleNamespace(job_id=saved['worker_job_id'], thread_id=saved['thread_id'])
             record = state['records'].get(selected) or self.registry.bound(case_id, saved['phase'])
             self.execution._commit_trade(case, record, result,
                 pending=self.execution._prepare_result(TRADE_PHASE, result, job, job.thread_id))
         sol = state['records'].get('A') or self.registry.bound(case_id, TRADE_PHASE + ':A')
+        ack = stages[TRADE_PHASE + ':A'].get('worker_job_id')
         if sol and sol.get('thread_id'):
             effect = RuntimeEffect(case_id=case_id, effect_type=RuntimeSideEffect.W3_POST_DECISION,
                                    idempotency_key=f'{case_id}:W3:{OPERATIONS_PHASE}')
             with self.journal.transaction() as db:
                 assert_write_lease(db)
                 self.execution._enqueue_in_transaction(db, effect)
+                if ack:
+                    db.execute("INSERT OR IGNORE INTO runtime_values VALUES('w3_ack_pending',?,?)",
+                               (ack, encode({'case_id': case_id})))
         else:
             case.w3_operations_status = 'FAILED'
             case.w3_operations_error = 'Sol branch has no recoverable Thread'
             self.execution.service.repository.save_case(case)
             self.registry.release(case_id)
-        for label in ('A',):
-            stage = self.registry.stage(case_id, TRADE_PHASE + ':' + label)
-            if stage.get('worker_job_id'):
-                self.journal.set('w3_ack_pending', stage['worker_job_id'], {'case_id': case_id})
-                self.execution._queue_ack([stage['worker_job_id']])
+            if ack:
+                self.journal.set('w3_ack_pending', ack, {'case_id': case_id})
+        if ack:
+            self.execution._queue_ack([ack])
         self.agent._fast_races.pop(case_id, None)
         self.execution.service._wake_effects()

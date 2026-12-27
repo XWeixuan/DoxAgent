@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-28",
+  "semantic_days": [
+    "2026-12-08",
+    "2026-12-21"
+  ],
+  "utc_interval": [
+    "2026-12-08T07:00:00Z",
+    "2026-12-22T07:00:00Z"
+  ],
+  "trading_days": 10,
+  "calendar_days": 14,
+  "source": "Read-only production SQLite plus NativeContent, existing frozen Case text, historical W4 results and W3 directions",
+  "matcher": "Current repository doxagent.message_bus_v2.relevance.match_rules; same 20ms term timeout",
+  "cohort": {
+    "all_cases": 4908,
+    "all_added_with_tmx_cases": 4615,
+    "seven_massive_sources_cases": 3795,
+    "seven_massive_sources_retained": 354,
+    "reduced22_no_globe_with_tmx_before": 1640,
+    "reduced22_no_globe_with_tmx_after": 509
+  },
+  "input_files": [
+    {
+      "name": "massive_identity_history_cases.jsonl",
+      "local_path": "C:\\Users\\WEIXUANXIE\\.codex\\visualizations\\2026\\12\\22\\01a29d05-a02f-7671-9cec-6795fed2bd97\\massive_identity_history_cases.jsonl",
+      "size": 40390876,
+      "sha256": "363a66a899624faac361c3c92e2933a95579040f81076c93c2041c812c404342"
+    },
+    {
+      "name": "massive_identity_terms_current.json",
+      "local_path": "C:\\Users\\WEIXUANXIE\\.codex\\visualizations\\2026\\12\\22\\01a29d05-a02f-7671-9cec-6795fed2bd97\\massive_identity_terms_current.json",
+      "size": 732883,
+      "sha256": "b4108c18c9d5e3e13040394a049a83f307b4f38226c945ca38a3c60a933d883d"
+    },
+    {
+      "name": "massive_identity_historical_directions.json",
+      "local_path": "C:\\Users\\WEIXUANXIE\\.codex\\visualizations\\2026\\12\\22\\01a29d05-a02f-7671-9cec-6795fed2bd97\\massive_identity_historical_directions.json",
+      "size": 5036,
+      "sha256": "dafbdbaa8edbaa210db1fb47001a064dbebf2b7e1f9b78ba82351fd82af8059c"
+    },
+    {
+      "name": "replay_massive_identity.py",
+      "local_path": "C:\\Users\\WEIXUANXIE\\.codex\\visualizations\\2026\\12\\22\\01a29d05-a02f-7671-9cec-6795fed2bd97\\replay_massive_identity.py",
+      "size": 10198,
+      "sha256": "eb16b92e2796ff8ed7bf5fd0e05a6962fafeeffd0d525a5b6396cc357d7f5802"
+    },
+    {
+      "name": "summarize_massive_identity.py",
+      "local_path": "C:\\Users\\WEIXUANXIE\\.codex\\visualizations\\2026\\12\\22\\01a29d05-a02f-7671-9cec-6795fed2bd97\\summarize_massive_identity.py",
+      "size": 5441,
+      "sha256": "bed34b7fa00b5b8633824f14d7c7e095aacd878194e277b7c95a1d65b7551ca7"
+    },
+    {
+      "name": "verify_massive_identity.py",
+      "local_path": "C:\\Users\\WEIXUANXIE\\.codex\\visualizations\\2026\\12\\22\\01a29d05-a02f-7671-9cec-6795fed2bd97\\verify_massive_identity.py",
+      "size": 3008,
+      "sha256": "415a185189ae94614b3f01e26fa1e4c10b5b2f2bb04e089d0efef7da75eb6e31"
+    }
+  ],
+  "limitations": [
+    "Historical accepted Case subset; not a replay of all globally captured articles",
+    "Current terms applied to historical frozen title/body and retained raw summary; native input refs decoded",
+    "Historical pre-20261223 completeness/dedup version; costs and latest production rates require new sample",
+    "Issuer-only aliases are a draft, subsidiaries, products, customers and industry topics are excluded",
+    "Historical W4 PASS and LONG/SHORT are observations, not a gold standard or filled trade outcomes"
+  ]
+}

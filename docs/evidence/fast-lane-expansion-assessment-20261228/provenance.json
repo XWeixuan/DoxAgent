@@ -1,0 +1,144 @@
+{
+  "report_date": "2026-12-28",
+  "historical_semantic_days": [
+    "2026-12-08",
+    "2026-12-21"
+  ],
+  "historical_utc_window": [
+    "2026-12-08T07:00:00Z",
+    "2026-12-22T07:00:00Z"
+  ],
+  "day_boundary": "02:00 America/New_York",
+  "trading_days": [
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-21"
+  ],
+  "historical_extraction_context": "Original analysis on 2026-12-22; Native references resolved before final aggregates",
+  "current_config_readonly_snapshot": {
+    "checked_at": "2026-12-28T00:04:49+08:00",
+    "scheduler_image": "sha256:ff0ab11883e1550fef72abc80706bb3cf9d7fb21dc8642fece44cd3ef54af4cd",
+    "scheduler_started_at": "2026-12-27T10:22:34.378129671Z",
+    "enabled": true,
+    "shadow_only": false,
+    "tickers": [
+      "ABSI",
+      "ANNX",
+      "BHVN",
+      "BIOA",
+      "CGEM",
+      "GPCR",
+      "IGC",
+      "IVA",
+      "KOD",
+      "MNOV",
+      "OCS",
+      "ORKA",
+      "PRAX",
+      "RGNX",
+      "TARA",
+      "TGTX",
+      "XENE"
+    ],
+    "sources": [
+      "access_newswire_massive",
+      "businesswire_massive",
+      "corporate_ir_press_releases",
+      "globenewswire_massive",
+      "ibkr_broadtape_press",
+      "ibkr_news",
+      "prnewswire_massive",
+      "sec_edgar",
+      "synoptic_prnewswire"
+    ],
+    "decision_seconds": "25 from current repository default; no environment override observed",
+    "max_age_seconds": "None from current repository default; no environment override observed",
+    "active_revision_count": 44,
+    "active_revision_running_mode": "LIGHTWEIGHT",
+    "paused_tickers": [
+      "ABSI",
+      "ANNX",
+      "IVA",
+      "KOD",
+      "ORKA",
+      "SMMT",
+      "XENE"
+    ],
+    "source": "Read-only SSH docker inspect and SQLite mode=ro in this report task"
+  },
+  "inputs": [
+    {
+      "name": "fast_lane_history_verified.jsonl",
+      "local_path": "C:\\Users\\WEIXUANXIE\\.codex\\visualizations\\2026\\12\\22\\01a29d05-a02f-7671-9cec-6795fed2bd97\\fast_lane_history_verified.jsonl",
+      "bytes": 1141432,
+      "sha256": "e3df75c1ecdc96626607cd4d3a7b9b6450af7b7ce5c5e27c34298115dee9a0b7"
+    },
+    {
+      "name": "fast_lane_reduced_scope_w4.json",
+      "local_path": "C:\\Users\\WEIXUANXIE\\.codex\\visualizations\\2026\\12\\22\\01a29d05-a02f-7671-9cec-6795fed2bd97\\fast_lane_reduced_scope_w4.json",
+      "bytes": 64784,
+      "sha256": "e3e83a7b3ea5b1ce142eebb05140b31491c7f16c26dc2f5c794ba1d68d6a253e"
+    },
+    {
+      "name": "fast_lane_daily_by_ticker_and_source.csv",
+      "local_path": "C:\\Users\\WEIXUANXIE\\.codex\\visualizations\\2026\\12\\22\\01a29d05-a02f-7671-9cec-6795fed2bd97\\fast_lane_daily_by_ticker_and_source.csv",
+      "bytes": 336358,
+      "sha256": "1fa11daf82286aa81714af35c8534532d388f6355bd71154ccbd3ed4b3e9ad0b"
+    },
+    {
+      "name": "fast_lane_reduced_scope_rank_by_ticker.csv",
+      "local_path": "C:\\Users\\WEIXUANXIE\\.codex\\visualizations\\2026\\12\\22\\01a29d05-a02f-7671-9cec-6795fed2bd97\\fast_lane_reduced_scope_rank_by_ticker.csv",
+      "bytes": 2211,
+      "sha256": "c0bc4955b2a2797de3799d966f3659b8a9416c434956521338c4ef47b899eae7"
+    },
+    {
+      "name": "fast_lane_reduced_scope_rank_by_ticker_source.csv",
+      "local_path": "C:\\Users\\WEIXUANXIE\\.codex\\visualizations\\2026\\12\\22\\01a29d05-a02f-7671-9cec-6795fed2bd97\\fast_lane_reduced_scope_rank_by_ticker_source.csv",
+      "bytes": 16906,
+      "sha256": "95b1521e4e6165277935a9f1c6a00159a2e4c666712acffae996937edb13ad34"
+    },
+    {
+      "name": "fast_lane_history_readonly.py",
+      "local_path": "C:\\Users\\WEIXUANXIE\\.codex\\visualizations\\2026\\12\\22\\01a29d05-a02f-7671-9cec-6795fed2bd97\\fast_lane_history_readonly.py",
+      "bytes": 8661,
+      "sha256": "bfb5c0e9ddd31fc9145402e6ea851e79448334874701245b4facf4c446b3ba64"
+    },
+    {
+      "name": "fast_lane_w4_history_readonly.py",
+      "local_path": "C:\\Users\\WEIXUANXIE\\.codex\\visualizations\\2026\\12\\22\\01a29d05-a02f-7671-9cec-6795fed2bd97\\fast_lane_w4_history_readonly.py",
+      "bytes": 2373,
+      "sha256": "5fb9e0d0dd2b72dae6b4f5ab6b3eb403c2b08d1100786794afe52ebf08a3a04c"
+    }
+  ],
+  "checks": {
+    "all_added_ticker_cases": 4319,
+    "reduced_candidate_cases": 1482,
+    "reduced_bus_messages": 1488,
+    "w4_pass": 365,
+    "w4_drop": 611,
+    "w4_skipped_source": 406,
+    "w4_failed": 100,
+    "w1_new_w4_drop": 592,
+    "w1_old_w4_drop_overlap": 19,
+    "original_w3_route": 688,
+    "original_archive_route": 793,
+    "route_unknown": 1,
+    "pilot_cases_8sources": 238,
+    "pilot_cases_9sources": 307,
+    "ir_sec_pairs_cases": 85
+  },
+  "limitations": [
+    "Fixed-history masks, not current-version causal simulations",
+    "W4 records cover only the reduced 22-ticker, 8-source cohort",
+    "No monetary cost or profitability measurement",
+    "No post-20261223 replay of completeness and deduplication changes",
+    "Current pause statuses are not retroactively applied to the historical comparison baseline"
+  ]
+}

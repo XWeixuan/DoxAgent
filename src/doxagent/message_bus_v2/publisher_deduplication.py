@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 
 from doxagent.content_enrichment.release_links import release_key
+from doxagent.fast_sources import FAST_DISTRIBUTION
 
 from .advanced_deduplication import AdvancedDeduplication, Features, features, normalize
 
@@ -52,6 +53,21 @@ class ReleaseFeatures(Features):
     release: str = ""
     slug: str = ""
     body_key: str = ""
+
+
+_IR = "corporate_ir_press_releases"
+_WIRES = FAST_DISTRIBUTION - {"ibkr_broadtape_press"}
+
+
+def _release_text(body, title):
+    # IR templates repeat the headline and collapse contact-line whitespace.
+    # Keep every character of the announcement, including numbers and negations.
+    body = body.removeprefix(title + " ")
+    core, marker, contacts = body.rpartition(" contacts ir contact ")
+    if marker and " source: " in contacts:
+        contacts = re.sub(r" released [a-z]+ \d{1,2}, \d{4}$", "", contacts)
+        return core, "".join(contacts.split())
+    return body, ""
 
 
 class PublisherDeduplication(AdvancedDeduplication):
@@ -117,7 +133,25 @@ class PublisherDeduplication(AdvancedDeduplication):
                                 )
                                 self.metrics[gate] += 1
                                 return (gate, representative), self.epochs[f.bucket[0]]
-        return super().check(f, now=now)
+        hit, epoch = super().check(f, now=now)
+        if (hit or not f or not f.body or not f.title or f.bucket[1] != "production"
+                or f.bucket[2] not in ("", "en") or (f.source != _IR and f.source not in _WIRES)):
+            return hit, epoch
+        # The original language-scoped gates have priority. Probe just one
+        # alternate title bucket, leaving the ordinary epoch race check intact.
+        peer_bucket = (*f.bucket[:2], "" if f.bucket[2] else "en", f.bucket[3])
+        with self.lock:
+            index = self.buckets.get(peer_bucket)
+            if not index or not (key := index[1].get(f.title)):
+                return None, epoch
+            peer, _, body_id = self.records[key]
+            if not body_id or not (peer.source in _WIRES if f.source == _IR else peer.source == _IR):
+                return None, epoch
+            body = self.pool[body_id][0]
+        if _release_text(f.body, f.title) == _release_text(body, f.title):
+            self.metrics["ir_wire"] += 1
+            return ("ir_wire", key), epoch
+        return None, epoch
 
     def remember(self, f, key, stamp):
         if not getattr(f, "releases", ()):

@@ -8,6 +8,27 @@ description: >
 
 # Goal
 
+## Fast Lane issuer rules
+
+Use `massive_fastlane` for optional issuer-only acceleration. Its language maps and
+group syntax match `massive_l2`. Keep company names, verified aliases and qualified
+tickers. Test ambiguous words against unrelated uses in titles, summaries and bodies.
+Use unambiguous exchange or stock context for short symbols. Keep themes, executives,
+products and peers in the recall rules.
+
+The seven designated Massive sources must pass the full rules first. IBKR stock
+news tests the issuer rules independently. Unmatched legitimate articles keep
+their ordinary route. IR and SEC use source eligibility. Ticker activation, source
+bindings and the scheduler allowlist still apply.
+
+Read the current head before editing. Omission preserves saved Fast rules. Explicit
+`{}` clears Fast rules while retaining the full rules. On initial setup of a
+language with no prior or supplied full groups, validation and save copy its
+Fast groups into the full map once. Review the copy and any later drift. Never
+assume a change to either map will update the other. Rebase on the current revision
+after conflicts. Use `terms test --source ibkr_news --ticker MU --article FILE`
+for an offline prediction before the scheduler allowlist.
+
 Produce compact monitoring terms that retrieve a ticker's relevant news environment without trying to predict which future events will matter.
 
 Core model:

@@ -1,0 +1,185 @@
+{
+  "encoding": "sha256 after CRLF to LF conversion",
+  "candidate": {
+    "src/doxagent/codex_worker/w3_ready.py": "badbab96e7fee3988f4732a7da98c350b869847d3473b0e94235688def86acc2",
+    "src/doxagent/message_bus_v2/cli.py": "527999faca1ce3c5b3ffd94d727f7d2200df8df940c54692dd54250f5242a948",
+    "src/doxagent/message_bus_v2/dispatch_store.py": "898599a660f6e6149a1f1c74eb6317e5ea339882384b9eabc1eab68f157bfaad",
+    "src/doxagent/message_bus_v2/live.py": "7df55eca0ed43dfa62dc5c198e8a5284d40c501948855b9cf8d26def448a7e0d",
+    "src/doxagent/message_bus_v2/live_repository.py": "c502aee3d50975fa6284993156a83c376fd9ce8aca6f9bc034e8cbf67f0666d0",
+    "src/doxagent/message_bus_v2/massive_relevance.py": "81c3680624da618e8ac7569a3486480a7ccfaa5c67401ee2a88843a1efc48f2d",
+    "src/doxagent/message_bus_v2/monitoring_terms.py": "c55a7ea019a035fa121bcf5bf1b70168a30817cedba4ff4d7337596180c0562c",
+    "src/doxagent/message_bus_v2/publisher_deduplication.py": "dfafd30eef54cc2a8755c69fb73676977afa082c28dda42bed37eb3864f3161e",
+    "src/doxagent/message_bus_v2/relevance.py": "8ce89cf722b2ed578b188261cb110e17053b565c7fa90e23918a0aded2b52663",
+    "src/doxagent/message_bus_v2/service.py": "34255f95747d5bdfee09541b0a590a8f6cc23772d1eaa2849dfe93287125627c",
+    "src/doxagent/persistent_runtime_v2/coordinator.py": "810d507bc2ca98cdedda42e033ef466f942b9188179ba5f94f5803f1c57cfcee",
+    "src/doxagent/persistent_runtime_v2/fast_execution.py": "e725768677d56d1826ffe23f1848e12e1495bf572bb5a48dea739bb490a701fc",
+    "src/doxagent/persistent_runtime_v2/fast_lane.py": "47cd64fd0016cadcff76ee24e81f1ccec825e40688ec8d370a36db3869cb7ef4",
+    "src/doxagent/persistent_runtime_v2/message_content.py": "d94c0e571bb0f539f839d2432adcaed2ad75c9497a8a52efb5fb232072a42e73",
+    "src/doxagent/persistent_runtime_v2/service.py": "0a6066ebfba276f9d55b4bea9ea2b31f599c92ffb175d6378cc0ff3f6c8d0ed0",
+    "src/doxagent/persistent_runtime_v2/w3_execution.py": "f54f2ad8eb4f3b1fafef14fbeaf56d0c72b92b0f057c4d15ba948e7fb8db2408",
+    "src/doxagent/settings.py": "10db40d3ee3344579702a038e9ca8a6f1d8d25526d2b03cfecef772d1da7d076",
+    "src/doxagent/v2_control/monitoring_terms.py": "40bf0bc3840ec649651fc2b57e49210ef9bcfbef0e74464a72800b3f45d17373",
+    "src/doxagent/api_v2/wire_schema.json": "c3e7ed9e90a91a33aeec02bebe15dd7011932fa055024bab239ef5fb7852bfad",
+    "frontend/v2/src/core/wire-schema.json": "d16abf68f243db07d24de31ec036e6c057037782b5b1b1bdc302085f3724dd98",
+    "frontend/v2/src/pages/monitoring-terms-settings.tsx": "055afe24956638e22b4055b0b0d0a2292366a42865968426702c055a5fc040b8",
+    "frontend/v2/tests/browser/monitoring-terms-integration.spec.ts": "dffe34542bd09b2f4c47191b6e8dc6196b4cb6983c634336a7051bc301033af7",
+    "dev_plan/workflow_v2/api_contract/doxagent-v2-api.types.ts": "a16affb35eb462f3d46f89ed7aabf50dacd543cc53013c4f595b832ca8ddff15",
+    "tests/test_fast_lane.py": "fca5f8b6b5028e0f0cc6f0beed0721acc2465a0cff30d537a8e9a5897066c8a0",
+    "tests/test_message_bus_monitoring_terms.py": "e8d1687b4244b5ca503664b61bdbb519383a0aaeda7184c4c0c6098caf728cd9",
+    "tests/test_w3_latency_implementation.py": "ddb6e43a1f5fb9f7b4d9813a560221a0ddd1b07033894545dc05ae79679df029",
+    "tests/test_w3_deterministic_repair.py": "6f563c7232ed0bd4526bc053c7911667dff28f79dc5092cfc791e1b18a78948f",
+    "tests/v2_backend/test_monitoring_terms.py": "9215740f8e963b09e9da4935f9e257a842e85dabfbb8e2a1220d75f5edb26b4c",
+    "src/doxagent/fast_sources.py": "e3a2baf36d963da0d0434d93b31cf01ebaaf57d41ac28e1248487360458fea68",
+    "scripts/ops/fast_lane_contention_probe.py": "bff6fa11bd2e1a9ef0376c29c551cf66428b894544c234a4040422c1eedea554",
+    "scripts/ops/fast_lane_terms_20261228.py": "61d1000971408f338a23e631e9891c3997e93491146c51ecdc68d18650263a6a",
+    "tests/test_fast_lane_expansion.py": "4e97f3b5a7fcb9bd21ad949ea26baa798b3f808dafffd7bc997b6f4d30181e27",
+    "deploy/fast-lane-expansion-20261228/scheduler.env.example": "ff2eb8fcd0187cd9068ac1af44fc631c7824c8020a0e5cbe759a4c02745ad82d",
+    "deploy/fast-lane-expansion-20261228/terms.json": "e30d90b89714ef385e13e351aeb493436a137042c143bd1726a2c475ad4617b6"
+  },
+  "executor_role_python": {
+    "trade_execution/strategy.py": "5b65caf7248571e3a3fad2232b74485bb82d9571608283bd09b14a76d04df437",
+    "trade_execution/management.py": "113dd6dc75fa0d384adb615cec4ae8b99833f7757a08de28d501759f4bfca647",
+    "trade_execution/acceptance.py": "73ebe49b006b1d301fc013c5b249e3d36c985140324c6f90510c4279f95b9fbd",
+    "trade_execution/cli.py": "213eb2057fdf513cd40472ed72558cf481912cf0782d85166e698150ad3269c8",
+    "trade_execution/portfolio.py": "2e3c4a292efc8896dc3eac472003a2fdc344581655fdd73db789a38fcea8a276",
+    "trade_execution/market_data.py": "c2df4319588a9726183333653f1433ede6c0819adecf4185a4f85bcce9ea100d",
+    "trade_execution/schema.py": "c3ad586a2e18586faf9ce6580dfedc4b46442ea4b33bdf1113fc32e458451738",
+    "trade_execution/planning.py": "337c8068895b8b66ad775b7a9e70e5ace65e8f06d9f6a4530fab2c3f75bf937b",
+    "trade_execution/repository.py": "19c694b78d0d653c8e3ba3777ae7c310f6d28828aa8b9855d25d69468efe472b",
+    "trade_execution/ownership.py": "bcf34ef2e504480f1f6e11a4aaf140e9e9c931e3397172bb675ddaa0ecfc227d",
+    "trade_execution/configuration.py": "7cda95c02ea0177108ed1819cf712b1a5458439215d681c4bdb9a9f953cc7535",
+    "trade_execution/executor.py": "a690c41eb5ae17bba6b067f34f16f33dcb1ab9bde49e63b5e990a2b6bf705c54",
+    "trade_execution/__init__.py": "d3c9c738b3548e40b2f44700f56061313ded23a534536e9af51f608958639dce",
+    "trade_execution/recovery.py": "a4433cfe64cf36b54fad19f7b2d26a4ee80c28ce79cb8733da98bb76cdf1cfe8",
+    "trade_execution/capital.py": "f9e314b80c9713e461846106fda64547f3aac1071930b26a6f6b9a0ca6821ce7",
+    "trade_execution/operations.py": "100c64d8deb0b5be589346806fd8e5c8dac0013a122976301031be53ca481c47",
+    "trade_execution/manual_finance.py": "e6f33372ad1a80440a06b899466add155808d61e0689e820df8db2ff1920bc5e",
+    "trade_execution/metrics.py": "5edd828fe3c56417cbe8c238efffb3873829089638c44cc5ca9edd91740d1bfe",
+    "trade_execution/intake.py": "f6c38a3d0c2d0b3ced811bc9cebb2a4973d22e73b6a8fe87075c6c9b79a7a246",
+    "trade_execution/worker.py": "f35440ebb74d5ca75f1fe6c0372928166a8df576f05886b8fde86f34cebeafae",
+    "trade_execution/groups.py": "ec2be7189657027ad2ae0d73d195eb36f09bdb1ed8ae8da1433ff254486b6215",
+    "trade_execution/sessions.py": "1e590d3e5b93412eebda11dcc4910c9ab832a60835c13f7433a660c4fdf56557",
+    "trade_execution/ibkr_session.py": "fdef125ece12946c4b6cf54352227c1f9c7de99e99fc51c17b3fab79db79888a",
+    "trade_execution/exit_guard.py": "c5115ad1ec866be78d222c9c5d4541e0802637361e1e670fadf23e70e8f48bb8",
+    "trade_execution/discovery.py": "66d37773756008c11deef15408b4e6a15d214aa17c8f576308913fca87cc8fbc",
+    "trade_execution/independent_budget.py": "600059abcde2852253527c5c2ff338a962895100e21c18b01bb808c4ecbb8f98",
+    "trade_execution/target_execution.py": "f314293e98f41951621ad8226961a7a7e3acec986d7876a1b7729c6085cb0409",
+    "trade_execution/data_session.py": "5d959bac8ae76cdf4ca40cbd24eb445d57e266a266cf3ed21809a68a618fec3f",
+    "trade_execution/order_control.py": "5e1286a3e086f565a1b7545ce653316fe7800cae9719b049a3164c4f20845c97",
+    "trade_execution/risk_budget.py": "422053ed90abe932b07571d8acc307797e8f7c57bd4c27011a1618eca95091c7",
+    "trade_execution/target_entry.py": "6542fa8591b8885061ff814bf42d26d96665eb9d9c58ba3bee01ca3b792c1d9e",
+    "trade_execution/callback_spill.py": "bc39db75670c30a7b54bd56cd3ad6a625cc90e94b6ff98ded3bdb1b4c6938a91",
+    "trade_execution/opposite_exit.py": "ae73bbd095a224a1ee6c37ffb9e1a8d10644481f581ac47f3b24bf6ba3348cdd",
+    "trade_execution/order_session.py": "eae26f5c62ff8a89501479bae947d2730779bb1dad874d2f97060b8739d245bf"
+  },
+  "versions": {
+    "worker": "648abaf533f9",
+    "executor": "db55656e5898",
+    "scheduler": "ff0ab11883e1",
+    "message_bus": "a2a40a897cc5"
+  },
+  "tests": {
+    "core_python": {
+      "passed": 331
+    },
+    "after_receipt_read_optimization": {
+      "passed": 224,
+      "initial_ibkr_skips": 5
+    },
+    "contention_retest": {
+      "ibapi_from": "executor",
+      "protobuf": "7.36.2",
+      "passed": 20,
+      "skipped": 0,
+      "cancel_hold_and_elapsed_ms": [
+        [
+          60,
+          0
+        ],
+        [
+          120,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          550,
+          0
+        ],
+        [
+          1800,
+          16
+        ]
+      ],
+      "decoder_hold_and_elapsed_ms": [
+        [
+          0,
+          16
+        ],
+        [
+          120,
+          78
+        ],
+        [
+          260,
+          78
+        ],
+        [
+          550,
+          94
+        ],
+        [
+          5250,
+          78
+        ]
+      ]
+    },
+    "playwright_monitoring_terms": 13,
+    "vitest_monitoring_terms": 1,
+    "missing_optional": "eval/businesswire-regex-screen-20261103/original-4078-feed.xml"
+  },
+  "history": {
+    "market_sessions": [
+      "2026-12-23",
+      "2026-12-24"
+    ],
+    "earlier_input_count": 1478,
+    "after_wire_reassembly_including_weekends": 4315,
+    "active_weekday_cases": 4153,
+    "early_proxy_delta_vs_plan": 0,
+    "peer_groups": 29,
+    "changed_peer_results": 0,
+    "dj_replays": [
+      {
+        "sort": "observed_at",
+        "inputs": 504,
+        "complete": 189,
+        "material_tickers": 4794,
+        "multipart": 27,
+        "dual_same_ticker": {
+          "AUR": [
+            true,
+            true
+          ]
+        },
+        "blocked_fast": 0
+      },
+      {
+        "sort": "acquisition_committed_at",
+        "inputs": 504,
+        "complete": 189,
+        "material_tickers": 4794,
+        "multipart": 27,
+        "dual_same_ticker": {
+          "AUR": [
+            true,
+            true
+          ]
+        },
+        "blocked_fast": 0
+      }
+    ]
+  }
+}

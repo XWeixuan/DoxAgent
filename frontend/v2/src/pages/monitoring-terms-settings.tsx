@@ -76,7 +76,6 @@ export default function MonitoringTermsSettings({ ticker }: { ticker: string }) 
     setDraft((prior) => {
       if (!prior) return prior;
       const next = structuredClone(prior);
-      next.massive_l2 ??= {};
       change(next);
       return next;
     });
@@ -87,7 +86,7 @@ export default function MonitoringTermsSettings({ ticker }: { ticker: string }) 
   const language = languages.includes(selectedLanguage) ? selectedLanguage : languages[0];
 
   const remoteChanges = saved && saved.revision !== baseline.revision ? [
-    ["搜索监测词", "l1_concepts"], ["分发匹配规则", "l2"], ["Massive Distribution", "massive_l2"], ["Jev 定义", "definition"], ["X 官方账号", "x_accounts"],
+    ["搜索监测词", "l1_concepts"], ["分发匹配规则", "l2"], ["Massive Distribution", "massive_l2"], ["Fast Lane", "massive_fastlane"], ["Jev 定义", "definition"], ["X 官方账号", "x_accounts"],
   ].filter(([, key]) => JSON.stringify(baseline.configuration?.[key as keyof MonitoringTermsValue]) !== JSON.stringify(saved.configuration?.[key as keyof MonitoringTermsValue])).map(([label]) => label) : [];
   const check = async () => {
     setError(""); setBusy(true);
@@ -95,6 +94,12 @@ export default function MonitoringTermsSettings({ ticker }: { ticker: string }) 
       const result = await api.request("MonitoringTermsValidation", path + "/validate", { method: "POST", body: { configuration: draft } });
       setIssues(result.data.issues);
       setPreview(result.data.search_previews);
+      const full = result.data.normalized_massive_l2;
+      if (result.data.valid && full && Object.keys(full).some((lang) => full[lang].groups.length && !draft.massive_l2?.[lang]?.groups.length)) {
+        setDraft((current) => current === draft ? { ...draft, massive_l2: full } : current);
+        resetEditors((value) => value + 1);
+        toast.info("已补齐首次配置的 Massive 完整规则，请核对后保存");
+      }
       if (result.data.valid) toast.success("监测词校验通过");
     } catch (cause) { setError((cause as Error).message); }
     finally { setBusy(false); }
@@ -149,6 +154,7 @@ export default function MonitoringTermsSettings({ ticker }: { ticker: string }) 
     </section>
     </> : <Notice>当前没有已启用且使用统一监测词的消息源。</Notice>}
     <RuleEditor key={`${ticker}:${baseline.revision}:${editorEpoch}:massive`} scope="massive_l2" title="Massive Distribution 监测词" rules={draft.massive_l2 ?? {}} languages={Array.from(new Set(["en", ...(saved?.massive_required_languages ?? []), ...Object.keys(draft.massive_l2 ?? {})]))} edit={edit} invalid={invalid} />
+    <RuleEditor key={`${ticker}:${baseline.revision}:${editorEpoch}:fast`} scope="massive_fastlane" title="Fast Lane 监测词" rules={draft.massive_fastlane ?? {}} languages={Array.from(new Set(["en", ...(saved?.massive_required_languages ?? []), ...Object.keys(draft.massive_fastlane ?? {})]))} edit={edit} invalid={invalid} />
     <p className="terms-note">仅正则，不走 Decision Model。{(saved?.consumers ?? []).filter(c => c.acquisition_mode === "massive_distribution").map(c => c.name).join("、")}</p>
     {issues.length > 0 && <Notice danger><ul>{issues.map((issue, index) => <li key={index}>{issue.path}：{issue.message}</li>)}</ul></Notice>}
     {error && <Notice danger>{error}</Notice>}
@@ -158,7 +164,7 @@ export default function MonitoringTermsSettings({ ticker }: { ticker: string }) 
   </section>;
 }
 
-function RuleEditor({ scope, title, rules, languages, edit, invalid }: { scope: "l2" | "massive_l2"; title: string; rules: NonNullable<MonitoringTermsValue["massive_l2"]>; languages: string[]; edit: (change: (value: MonitoringTermsValue) => void) => void; invalid: (scope: string, value: boolean) => void }) {
+function RuleEditor({ scope, title, rules, languages, edit, invalid }: { scope: "l2" | "massive_l2" | "massive_fastlane"; title: string; rules: NonNullable<MonitoringTermsValue["massive_l2"]>; languages: string[]; edit: (change: (value: MonitoringTermsValue) => void) => void; invalid: (scope: string, value: boolean) => void }) {
   const [selectedLanguage, setLanguage] = useState("en");
   const language = languages.includes(selectedLanguage) ? selectedLanguage : languages[0] ?? "en";
   const [mode, setMode] = useState<"RULES" | "JSON">("RULES");
@@ -171,6 +177,7 @@ function RuleEditor({ scope, title, rules, languages, edit, invalid }: { scope: 
   return <div>
     <section className="terms-section" id={`monitoring-${scope}`}>
       <h3>{title}</h3>
+      {scope === "massive_fastlane" && <p>通讯社和 BroadTape 须同时命中完整规则。IBKR 个股新闻单独匹配，未命中仍普通投递。首次只填加速词会补齐该语言的完整规则。输入 <code>{"{}"}</code> 清空加速词，保留完整规则。</p>}
       <div className="terms-actions"><label>语言 <select value={language} onChange={(event) => setLanguage(event.target.value)}>{languages.map((lang) => <option key={lang}>{lang}</option>)}</select></label><Button variant={mode === "RULES" ? "default" : "outline"} onClick={() => {
         if (mode === "JSON") { try { parseRulesJson(jsonText); setMode("RULES"); } catch (cause) { setError((cause as Error).message); } }
         else setMode("RULES");
@@ -187,7 +194,7 @@ function RuleEditor({ scope, title, rules, languages, edit, invalid }: { scope: 
             <Button variant="outline" onClick={() => edit((next) => { next[scope]![language].groups[index][bucket].splice(number, 1); })}>删除</Button>
           </div>)}<Button variant="outline" onClick={() => edit((next) => { next[scope]![language].groups[index][bucket].push(newTerm()); })}>添加条件</Button></div>)}
         </details>)}
-        <Button variant="outline" onClick={() => edit((next) => { next[scope]![language] ??= { groups: [] }; next[scope]![language].groups.push({ id: crypto.randomUUID(), any: [newTerm()], all: [], none: [] }); })}>新增规则组</Button>
+        <Button variant="outline" onClick={() => edit((next) => { next[scope] ??= {}; next[scope]![language] ??= { groups: [] }; next[scope]![language].groups.push({ id: crypto.randomUUID(), any: [newTerm()], all: [], none: [] }); })}>新增规则组</Button>
       </>}
     </section>
 {jsonInvalid && <Notice danger>{error}</Notice>}</div>;

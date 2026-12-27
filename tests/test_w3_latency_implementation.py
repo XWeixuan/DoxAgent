@@ -60,7 +60,9 @@ def test_public_prepare_reconfigures_but_does_not_rewrite_unchanged_markers(tmp_
     profiles.clear();writes=[];old=journal.set
     monkeypatch.setattr(journal,'set',lambda *a,**kw:(writes.append(a[:2]),old(*a,**kw))[1])
     execution.prepare_public('MU')
-    assert profiles == ['gpt-6-luna']  # Production now has one unified Trade profile.
+    assert profiles == ['gpt-6.2-sol']  # Reconfirm the initialized template once.
+    execution.prepare_public('MU')
+    assert profiles == ['gpt-6.2-sol']  # No additional IPC inside this refresh cycle.
     assert writes == []
 
 

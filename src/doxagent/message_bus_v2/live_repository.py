@@ -1429,6 +1429,7 @@ class LiveRepository:
                 if known
                 else None
             )
+        metadata.pop("fast_match_v1", None)
         metadata.pop("v2_control_origin", None)
         if known and known.metadata.get("v2_control_origin"):
             metadata["v2_control_origin"] = known.metadata["v2_control_origin"]
@@ -1491,6 +1492,13 @@ class LiveRepository:
             advanced = (feature, epoch)
             if hit and not consumed:
                 return dict(row=row, advanced=advanced, advanced_hit=hit)
+        if not same and "_fast_context" in row:
+            from .massive_relevance import fast_proof
+            proof = fast_proof(row, source, raw, message, revision)
+            if proof:
+                standard = standard.model_copy(update={
+                    "metadata": {**standard.metadata, "fast_match_v1": proof}
+                })
         raw_json = self.bus._json(raw)
         standard_json = self.bus._json(standard)
         refs = set(native_hashes(raw_json)) | set(native_hashes(standard_json))
@@ -1574,7 +1582,11 @@ class LiveRepository:
             terms = db.execute(
                 "SELECT current_revision FROM ticker_monitoring_terms WHERE ticker=?", (ticker,)
             ).fetchone()
-            if (not prepared.get("known") or prepared.get("massive_regex")) and terms and terms[0] != row["terms_revision"]:
+            if "_fast_context" in row:
+                evaluated, _ = row["_fast_context"]
+                if (terms[0] if terms else None) != (evaluated[0] if evaluated else None):
+                    raise RuntimeError("live_publication_terms_changed")
+            elif (not prepared.get("known") or prepared.get("massive_regex")) and terms and terms[0] != row["terms_revision"]:
                 raise RuntimeError("live_publication_terms_changed")
             if prepared.get("rejected"):
                 if message := prepared.get("rejected_input"):

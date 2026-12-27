@@ -70,8 +70,21 @@ def prepare_message_inputs(inputs: dict[str, Any], *, path: str | Path) -> dict[
         )
         if current.source_message_id != source.source_message_id:
             raise ValueError("Runtime source identity changed")
+    proof = None
+    if (
+        len(members) == 1
+        and current.source_id == source.source_id
+        and (current.binding_id == source.binding_id and standard.ticker == source.snapshot.ticker)
+    ):
+        candidate = standard.metadata.get("fast_match_v1")
+        if (
+            isinstance(candidate, dict)
+            and candidate.get("content_revision") == revisions[source.source_message_id]
+        ):
+            proof = candidate
     return {
-        **inputs,
+        **{k: v for k, v in inputs.items() if k != "fast_match"},
+        **({"fast_match": proof} if proof else {}),
         "source": json.loads(
             source.model_copy(update={"snapshot": current.snapshot}).model_dump_json()
         ),

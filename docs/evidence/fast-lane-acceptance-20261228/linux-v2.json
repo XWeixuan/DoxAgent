@@ -1,0 +1,6231 @@
+{
+  "before": {
+    "0": {
+      "burst": {
+        "n": 3,
+        "p50": 0.003,
+        "p95": 0.005,
+        "p99": 0.005,
+        "maximum": 0.005
+      },
+      "operations": {
+        "n": 3,
+        "p50": 98.787,
+        "p95": 129.782,
+        "p99": 129.782,
+        "maximum": 129.782
+      },
+      "normal": {
+        "n": 3,
+        "p50": 184.162,
+        "p95": 206.445,
+        "p99": 206.445,
+        "maximum": 206.445
+      },
+      "trading": {
+        "n": 3,
+        "p50": 317.678,
+        "p95": 319.403,
+        "p99": 319.403,
+        "maximum": 319.403
+      },
+      "entry": {
+        "n": 3,
+        "p50": 208.771,
+        "p95": 239.03,
+        "p99": 239.03,
+        "maximum": 239.03
+      },
+      "entry_submit": {
+        "n": 3,
+        "p50": 165.861,
+        "p95": 199.432,
+        "p99": 199.432,
+        "maximum": 199.432
+      },
+      "entry_settled": {
+        "n": 3,
+        "p50": 22.865,
+        "p95": 26.794,
+        "p99": 26.794,
+        "maximum": 26.794
+      },
+      "entry_quote": {
+        "n": 3,
+        "p50": 10.534,
+        "p95": 11.472,
+        "p99": 11.472,
+        "maximum": 11.472
+      },
+      "exit": {
+        "n": 3,
+        "p50": 106.307,
+        "p95": 110.246,
+        "p99": 110.246,
+        "maximum": 110.246
+      },
+      "exit_submit": {
+        "n": 3,
+        "p50": 31.047,
+        "p95": 43.951,
+        "p99": 43.951,
+        "maximum": 43.951
+      },
+      "exit_settled": {
+        "n": 3,
+        "p50": 52.614,
+        "p95": 64.166,
+        "p99": 64.166,
+        "maximum": 64.166
+      },
+      "exit_quote": {
+        "n": 3,
+        "p50": 10.94,
+        "p95": 14.088,
+        "p99": 14.088,
+        "maximum": 14.088
+      },
+      "cpu": {
+        "n": 3,
+        "p50": 244.913,
+        "p95": 261.273,
+        "p99": 261.273,
+        "maximum": 261.273
+      },
+      "writes": {
+        "n": 3,
+        "p50": 48,
+        "p95": 48,
+        "p99": 48,
+        "maximum": 48
+      },
+      "acquire": {
+        "n": 144,
+        "p50": 2.451,
+        "p95": 14.458,
+        "p99": 31.15,
+        "maximum": 45.975
+      },
+      "held": {
+        "n": 144,
+        "p50": 2.974,
+        "p95": 9.955,
+        "p99": 23.067,
+        "maximum": 46.842
+      },
+      "wal_bytes": {
+        "n": 3,
+        "p50": 2266032,
+        "p95": 2266032,
+        "p99": 2266032,
+        "maximum": 2266032
+      },
+      "retries": 4,
+      "affected": 2
+    },
+    "-4": {
+      "operations": {
+        "n": 18,
+        "p50": 135.291,
+        "p95": 224.502,
+        "p99": 224.502,
+        "maximum": 224.502
+      },
+      "normal": {
+        "n": 18,
+        "p50": 249.064,
+        "p95": 341.521,
+        "p99": 341.521,
+        "maximum": 341.521
+      },
+      "burst": {
+        "n": 18,
+        "p50": 572.354,
+        "p95": 688.894,
+        "p99": 688.894,
+        "maximum": 688.894
+      },
+      "trading": {
+        "n": 18,
+        "p50": 506.919,
+        "p95": 704.808,
+        "p99": 704.808,
+        "maximum": 704.808
+      },
+      "entry": {
+        "n": 18,
+        "p50": 350.442,
+        "p95": 628.446,
+        "p99": 628.446,
+        "maximum": 628.446
+      },
+      "entry_submit": {
+        "n": 18,
+        "p50": 292.922,
+        "p95": 596.267,
+        "p99": 596.267,
+        "maximum": 596.267
+      },
+      "entry_settled": {
+        "n": 18,
+        "p50": 29.317,
+        "p95": 61.66,
+        "p99": 61.66,
+        "maximum": 61.66
+      },
+      "entry_quote": {
+        "n": 18,
+        "p50": 12.168,
+        "p95": 54.053,
+        "p99": 54.053,
+        "maximum": 54.053
+      },
+      "exit": {
+        "n": 18,
+        "p50": 154.018,
+        "p95": 227.482,
+        "p99": 227.482,
+        "maximum": 227.482
+      },
+      "exit_submit": {
+        "n": 18,
+        "p50": 44.258,
+        "p95": 77.048,
+        "p99": 77.048,
+        "maximum": 77.048
+      },
+      "exit_settled": {
+        "n": 18,
+        "p50": 84.899,
+        "p95": 129.705,
+        "p99": 129.705,
+        "maximum": 129.705
+      },
+      "exit_quote": {
+        "n": 18,
+        "p50": 20.96,
+        "p95": 42.458,
+        "p99": 42.458,
+        "maximum": 42.458
+      },
+      "cpu": {
+        "n": 18,
+        "p50": 529.595,
+        "p95": 603.947,
+        "p99": 603.947,
+        "maximum": 603.947
+      },
+      "writes": {
+        "n": 18,
+        "p50": 90.5,
+        "p95": 92,
+        "p99": 92,
+        "maximum": 92
+      },
+      "acquire": {
+        "n": 1625,
+        "p50": 4.754,
+        "p95": 25.407,
+        "p99": 53.23,
+        "maximum": 125.342
+      },
+      "held": {
+        "n": 1625,
+        "p50": 3.246,
+        "p95": 8.749,
+        "p99": 30.359,
+        "maximum": 62.258
+      },
+      "wal_bytes": {
+        "n": 18,
+        "p50": 3180672.0,
+        "p95": 3205392,
+        "p99": 3205392,
+        "maximum": 3205392
+      },
+      "retries": 52,
+      "affected": 16
+    },
+    "4": {
+      "operations": {
+        "n": 36,
+        "p50": 129.202,
+        "p95": 212.109,
+        "p99": 248.028,
+        "maximum": 248.028
+      },
+      "normal": {
+        "n": 36,
+        "p50": 253.168,
+        "p95": 313.637,
+        "p99": 340.278,
+        "maximum": 340.278
+      },
+      "trading": {
+        "n": 36,
+        "p50": 564.847,
+        "p95": 796.381,
+        "p99": 856.811,
+        "maximum": 856.811
+      },
+      "entry": {
+        "n": 36,
+        "p50": 403.878,
+        "p95": 711.862,
+        "p99": 769.1,
+        "maximum": 769.1
+      },
+      "entry_submit": {
+        "n": 36,
+        "p50": 340.987,
+        "p95": 684.258,
+        "p99": 741.336,
+        "maximum": 741.336
+      },
+      "entry_settled": {
+        "n": 36,
+        "p50": 32.743,
+        "p95": 67.228,
+        "p99": 67.313,
+        "maximum": 67.313
+      },
+      "entry_quote": {
+        "n": 36,
+        "p50": 9.493,
+        "p95": 17.601,
+        "p99": 22.915,
+        "maximum": 22.915
+      },
+      "exit": {
+        "n": 36,
+        "p50": 155.021,
+        "p95": 196.945,
+        "p99": 200.738,
+        "maximum": 200.738
+      },
+      "exit_submit": {
+        "n": 36,
+        "p50": 40.717,
+        "p95": 57.623,
+        "p99": 61.019,
+        "maximum": 61.019
+      },
+      "exit_settled": {
+        "n": 36,
+        "p50": 91.347,
+        "p95": 116.791,
+        "p99": 140.194,
+        "maximum": 140.194
+      },
+      "exit_quote": {
+        "n": 36,
+        "p50": 17.361,
+        "p95": 28.537,
+        "p99": 29.935,
+        "maximum": 29.935
+      },
+      "burst": {
+        "n": 36,
+        "p50": 608.396,
+        "p95": 679.101,
+        "p99": 721.815,
+        "maximum": 721.815
+      },
+      "cpu": {
+        "n": 36,
+        "p50": 570.504,
+        "p95": 661.967,
+        "p99": 664.642,
+        "maximum": 664.642
+      },
+      "writes": {
+        "n": 36,
+        "p50": 99.0,
+        "p95": 100,
+        "p99": 100,
+        "maximum": 100
+      },
+      "acquire": {
+        "n": 3561,
+        "p50": 5.333,
+        "p95": 23.828,
+        "p99": 48.245,
+        "maximum": 73.159
+      },
+      "held": {
+        "n": 3561,
+        "p50": 3.182,
+        "p95": 8.82,
+        "p99": 29.095,
+        "maximum": 67.397
+      },
+      "wal_bytes": {
+        "n": 36,
+        "p50": 3275432.0,
+        "p95": 3287792,
+        "p99": 3287792,
+        "maximum": 3287792
+      },
+      "retries": 131,
+      "affected": 34
+    },
+    "18": {
+      "operations": {
+        "n": 3,
+        "p50": 105.953,
+        "p95": 113.066,
+        "p99": 113.066,
+        "maximum": 113.066
+      },
+      "normal": {
+        "n": 3,
+        "p50": 237.459,
+        "p95": 270.442,
+        "p99": 270.442,
+        "maximum": 270.442
+      },
+      "trading": {
+        "n": 3,
+        "p50": 528.582,
+        "p95": 1801.554,
+        "p99": 1801.554,
+        "maximum": 1801.554
+      },
+      "entry": {
+        "n": 3,
+        "p50": 354.018,
+        "p95": 1676.745,
+        "p99": 1676.745,
+        "maximum": 1676.745
+      },
+      "entry_submit": {
+        "n": 3,
+        "p50": 308.716,
+        "p95": 1652.415,
+        "p99": 1652.415,
+        "maximum": 1652.415
+      },
+      "entry_settled": {
+        "n": 3,
+        "p50": 31.591,
+        "p95": 42.503,
+        "p99": 42.503,
+        "maximum": 42.503
+      },
+      "entry_quote": {
+        "n": 3,
+        "p50": 12.458,
+        "p95": 12.882,
+        "p99": 12.882,
+        "maximum": 12.882
+      },
+      "exit": {
+        "n": 3,
+        "p50": 130.974,
+        "p95": 173.647,
+        "p99": 173.647,
+        "maximum": 173.647
+      },
+      "exit_submit": {
+        "n": 3,
+        "p50": 33.967,
+        "p95": 40.422,
+        "p99": 40.422,
+        "maximum": 40.422
+      },
+      "exit_settled": {
+        "n": 3,
+        "p50": 85.884,
+        "p95": 112.413,
+        "p99": 112.413,
+        "maximum": 112.413
+      },
+      "exit_quote": {
+        "n": 3,
+        "p50": 14.564,
+        "p95": 21.947,
+        "p99": 21.947,
+        "maximum": 21.947
+      },
+      "burst": {
+        "n": 3,
+        "p50": 1852.65,
+        "p95": 1891.428,
+        "p99": 1891.428,
+        "maximum": 1891.428
+      },
+      "cpu": {
+        "n": 3,
+        "p50": 1576.364,
+        "p95": 1623.558,
+        "p99": 1623.558,
+        "maximum": 1623.558
+      },
+      "writes": {
+        "n": 3,
+        "p50": 281,
+        "p95": 281,
+        "p99": 281,
+        "maximum": 281
+      },
+      "acquire": {
+        "n": 842,
+        "p50": 3.413,
+        "p95": 15.334,
+        "p99": 27.522,
+        "maximum": 45.912
+      },
+      "held": {
+        "n": 842,
+        "p50": 2.583,
+        "p95": 7.446,
+        "p99": 12.635,
+        "maximum": 27.964
+      },
+      "wal_bytes": {
+        "n": 3,
+        "p50": 4136512,
+        "p95": 4144752,
+        "p99": 4144752,
+        "maximum": 4144752
+      },
+      "retries": 16,
+      "affected": 3
+    },
+    "rounds": [
+      {
+        "operations": {
+          "n": 12,
+          "p50": 130.81,
+          "p95": 190.939,
+          "p99": 190.939,
+          "maximum": 190.939
+        },
+        "normal": {
+          "n": 12,
+          "p50": 260.999,
+          "p95": 289.671,
+          "p99": 289.671,
+          "maximum": 289.671
+        },
+        "trading": {
+          "n": 12,
+          "p50": 540.033,
+          "p95": 796.381,
+          "p99": 796.381,
+          "maximum": 796.381
+        },
+        "entry": {
+          "n": 12,
+          "p50": 360.815,
+          "p95": 711.862,
+          "p99": 711.862,
+          "maximum": 711.862
+        },
+        "entry_submit": {
+          "n": 12,
+          "p50": 306.379,
+          "p95": 684.258,
+          "p99": 684.258,
+          "maximum": 684.258
+        },
+        "entry_settled": {
+          "n": 12,
+          "p50": 36.559,
+          "p95": 59.098,
+          "p99": 59.098,
+          "maximum": 59.098
+        },
+        "entry_quote": {
+          "n": 12,
+          "p50": 11.545,
+          "p95": 22.915,
+          "p99": 22.915,
+          "maximum": 22.915
+        },
+        "exit": {
+          "n": 12,
+          "p50": 161.537,
+          "p95": 200.738,
+          "p99": 200.738,
+          "maximum": 200.738
+        },
+        "exit_submit": {
+          "n": 12,
+          "p50": 44.0,
+          "p95": 57.623,
+          "p99": 57.623,
+          "maximum": 57.623
+        },
+        "exit_settled": {
+          "n": 12,
+          "p50": 98.918,
+          "p95": 116.791,
+          "p99": 116.791,
+          "maximum": 116.791
+        },
+        "exit_quote": {
+          "n": 12,
+          "p50": 18.231,
+          "p95": 27.786,
+          "p99": 27.786,
+          "maximum": 27.786
+        },
+        "burst": {
+          "n": 12,
+          "p50": 606.253,
+          "p95": 679.101,
+          "p99": 679.101,
+          "maximum": 679.101
+        },
+        "cpu": {
+          "n": 12,
+          "p50": 568.138,
+          "p95": 661.967,
+          "p99": 661.967,
+          "maximum": 661.967
+        },
+        "writes": {
+          "n": 12,
+          "p50": 99.0,
+          "p95": 100,
+          "p99": 100,
+          "maximum": 100
+        },
+        "acquire": {
+          "n": 1185,
+          "p50": 5.965,
+          "p95": 23.466,
+          "p99": 44.747,
+          "maximum": 58.086
+        },
+        "held": {
+          "n": 1185,
+          "p50": 3.229,
+          "p95": 9.517,
+          "p99": 26.692,
+          "maximum": 44.004
+        },
+        "wal_bytes": {
+          "n": 12,
+          "p50": 3275432.0,
+          "p95": 3287792,
+          "p99": 3287792,
+          "maximum": 3287792
+        },
+        "retries": 35,
+        "affected": 11
+      },
+      {
+        "operations": {
+          "n": 12,
+          "p50": 127.887,
+          "p95": 248.028,
+          "p99": 248.028,
+          "maximum": 248.028
+        },
+        "normal": {
+          "n": 12,
+          "p50": 257.046,
+          "p95": 340.278,
+          "p99": 340.278,
+          "maximum": 340.278
+        },
+        "trading": {
+          "n": 12,
+          "p50": 607.37,
+          "p95": 856.811,
+          "p99": 856.811,
+          "maximum": 856.811
+        },
+        "entry": {
+          "n": 12,
+          "p50": 450.873,
+          "p95": 769.1,
+          "p99": 769.1,
+          "maximum": 769.1
+        },
+        "entry_submit": {
+          "n": 12,
+          "p50": 386.235,
+          "p95": 741.336,
+          "p99": 741.336,
+          "maximum": 741.336
+        },
+        "entry_settled": {
+          "n": 12,
+          "p50": 32.184,
+          "p95": 67.313,
+          "p99": 67.313,
+          "maximum": 67.313
+        },
+        "entry_quote": {
+          "n": 12,
+          "p50": 12.179,
+          "p95": 17.601,
+          "p99": 17.601,
+          "maximum": 17.601
+        },
+        "exit": {
+          "n": 12,
+          "p50": 147.346,
+          "p95": 196.945,
+          "p99": 196.945,
+          "maximum": 196.945
+        },
+        "exit_submit": {
+          "n": 12,
+          "p50": 40.276,
+          "p95": 61.019,
+          "p99": 61.019,
+          "maximum": 61.019
+        },
+        "exit_settled": {
+          "n": 12,
+          "p50": 85.396,
+          "p95": 140.194,
+          "p99": 140.194,
+          "maximum": 140.194
+        },
+        "exit_quote": {
+          "n": 12,
+          "p50": 16.925,
+          "p95": 29.935,
+          "p99": 29.935,
+          "maximum": 29.935
+        },
+        "burst": {
+          "n": 12,
+          "p50": 594.55,
+          "p95": 721.815,
+          "p99": 721.815,
+          "maximum": 721.815
+        },
+        "cpu": {
+          "n": 12,
+          "p50": 562.672,
+          "p95": 664.642,
+          "p99": 664.642,
+          "maximum": 664.642
+        },
+        "writes": {
+          "n": 12,
+          "p50": 99.0,
+          "p95": 100,
+          "p99": 100,
+          "maximum": 100
+        },
+        "acquire": {
+          "n": 1188,
+          "p50": 5.286,
+          "p95": 24.109,
+          "p99": 51.958,
+          "maximum": 73.159
+        },
+        "held": {
+          "n": 1188,
+          "p50": 3.148,
+          "p95": 8.547,
+          "p99": 33.892,
+          "maximum": 67.397
+        },
+        "wal_bytes": {
+          "n": 12,
+          "p50": 3275432.0,
+          "p95": 3287792,
+          "p99": 3287792,
+          "maximum": 3287792
+        },
+        "retries": 44,
+        "affected": 11
+      },
+      {
+        "operations": {
+          "n": 12,
+          "p50": 122.33,
+          "p95": 212.109,
+          "p99": 212.109,
+          "maximum": 212.109
+        },
+        "normal": {
+          "n": 12,
+          "p50": 243.919,
+          "p95": 313.637,
+          "p99": 313.637,
+          "maximum": 313.637
+        },
+        "burst": {
+          "n": 12,
+          "p50": 611.105,
+          "p95": 629.78,
+          "p99": 629.78,
+          "maximum": 629.78
+        },
+        "trading": {
+          "n": 12,
+          "p50": 622.851,
+          "p95": 754.296,
+          "p99": 754.296,
+          "maximum": 754.296
+        },
+        "entry": {
+          "n": 12,
+          "p50": 452.757,
+          "p95": 664.826,
+          "p99": 664.826,
+          "maximum": 664.826
+        },
+        "entry_submit": {
+          "n": 12,
+          "p50": 399.984,
+          "p95": 638.296,
+          "p99": 638.296,
+          "maximum": 638.296
+        },
+        "entry_settled": {
+          "n": 12,
+          "p50": 23.744,
+          "p95": 67.228,
+          "p99": 67.228,
+          "maximum": 67.228
+        },
+        "entry_quote": {
+          "n": 12,
+          "p50": 8.644,
+          "p95": 13.377,
+          "p99": 13.377,
+          "maximum": 13.377
+        },
+        "exit": {
+          "n": 12,
+          "p50": 145.715,
+          "p95": 178.719,
+          "p99": 178.719,
+          "maximum": 178.719
+        },
+        "exit_submit": {
+          "n": 12,
+          "p50": 32.225,
+          "p95": 55.637,
+          "p99": 55.637,
+          "maximum": 55.637
+        },
+        "exit_settled": {
+          "n": 12,
+          "p50": 86.522,
+          "p95": 116.067,
+          "p99": 116.067,
+          "maximum": 116.067
+        },
+        "exit_quote": {
+          "n": 12,
+          "p50": 14.895,
+          "p95": 27.705,
+          "p99": 27.705,
+          "maximum": 27.705
+        },
+        "cpu": {
+          "n": 12,
+          "p50": 577.579,
+          "p95": 615.871,
+          "p99": 615.871,
+          "maximum": 615.871
+        },
+        "writes": {
+          "n": 12,
+          "p50": 99.0,
+          "p95": 100,
+          "p99": 100,
+          "maximum": 100
+        },
+        "acquire": {
+          "n": 1188,
+          "p50": 4.828,
+          "p95": 23.986,
+          "p99": 48.842,
+          "maximum": 59.539
+        },
+        "held": {
+          "n": 1188,
+          "p50": 3.144,
+          "p95": 8.418,
+          "p99": 30.532,
+          "maximum": 48.06
+        },
+        "wal_bytes": {
+          "n": 12,
+          "p50": 3275432.0,
+          "p95": 3287792,
+          "p99": 3287792,
+          "maximum": 3287792
+        },
+        "retries": 52,
+        "affected": 12
+      }
+    ],
+    "trials": [
+      {
+        "trial": 0,
+        "fast": 0,
+        "ms": {
+          "burst": 0.005,
+          "operations": 98.787,
+          "normal": 172.292,
+          "trading": 319.403,
+          "entry": 208.771,
+          "entry_submit": 165.861,
+          "entry_settled": 22.865,
+          "entry_quote": 10.534,
+          "exit": 110.246,
+          "exit_submit": 31.047,
+          "exit_settled": 64.166,
+          "exit_quote": 14.088,
+          "cpu": 261.273
+        },
+        "writes": 48,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 2266032
+      },
+      {
+        "trial": 0,
+        "fast": 4,
+        "ms": {
+          "operations": 131.634,
+          "normal": 239.013,
+          "trading": 496.302,
+          "entry": 308.536,
+          "entry_submit": 227.468,
+          "entry_settled": 37.695,
+          "entry_quote": 10.856,
+          "exit": 186.83,
+          "exit_submit": 51.935,
+          "exit_settled": 112.511,
+          "exit_quote": 26.674,
+          "burst": 660.384,
+          "cpu": 567.649
+        },
+        "writes": 98,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3263072
+      },
+      {
+        "trial": 0,
+        "fast": -4,
+        "ms": {
+          "operations": 117.614,
+          "normal": 239.281,
+          "burst": 591.269,
+          "trading": 604.537,
+          "entry": 451.129,
+          "entry_submit": 410.07,
+          "entry_settled": 29.455,
+          "entry_quote": 8.424,
+          "exit": 153.083,
+          "exit_submit": 52.168,
+          "exit_settled": 83.119,
+          "exit_quote": 35.18,
+          "cpu": 536.468
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ]
+        ],
+        "wal": 3193032
+      },
+      {
+        "trial": 0,
+        "fast": -4,
+        "ms": {
+          "operations": 123.722,
+          "normal": 223.826,
+          "trading": 497.104,
+          "entry": 315.066,
+          "entry_submit": 271.681,
+          "entry_settled": 24.719,
+          "entry_quote": 10.822,
+          "exit": 181.144,
+          "exit_submit": 38.962,
+          "exit_settled": 112.159,
+          "exit_quote": 17.142,
+          "burst": 562.242,
+          "cpu": 485.469
+        },
+        "writes": 89,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3176552
+      },
+      {
+        "trial": 0,
+        "fast": 4,
+        "ms": {
+          "operations": 153.87,
+          "normal": 256.471,
+          "trading": 632.015,
+          "entry": 440.137,
+          "entry_submit": 387.993,
+          "entry_settled": 32.517,
+          "entry_quote": 15.881,
+          "exit": 191.548,
+          "exit_submit": 57.623,
+          "exit_settled": 116.791,
+          "exit_quote": 25.754,
+          "burst": 679.101,
+          "cpu": 661.967
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ]
+        ],
+        "wal": 3275432
+      },
+      {
+        "trial": 0,
+        "fast": 4,
+        "ms": {
+          "operations": 115.567,
+          "normal": 220.409,
+          "trading": 519.884,
+          "entry": 362.573,
+          "entry_submit": 300.419,
+          "entry_settled": 35.324,
+          "entry_quote": 9.351,
+          "exit": 156.857,
+          "exit_submit": 45.138,
+          "exit_settled": 92.004,
+          "exit_quote": 17.734,
+          "burst": 577.419,
+          "cpu": 557.086
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3275432
+      },
+      {
+        "trial": 0,
+        "fast": 4,
+        "ms": {
+          "operations": 161.54,
+          "normal": 289.671,
+          "trading": 627.386,
+          "entry": 438.499,
+          "entry_submit": 343.078,
+          "entry_settled": 57.879,
+          "entry_quote": 9.802,
+          "exit": 183.885,
+          "exit_submit": 49.966,
+          "exit_settled": 105.832,
+          "exit_quote": 16.691,
+          "burst": 671.548,
+          "cpu": 595.643
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3275432
+      },
+      {
+        "trial": 0,
+        "fast": 4,
+        "ms": {
+          "operations": 113.564,
+          "normal": 279.053,
+          "trading": 429.011,
+          "entry": 288.576,
+          "entry_submit": 216.125,
+          "entry_settled": 59.098,
+          "entry_quote": 15.589,
+          "exit": 137.897,
+          "exit_submit": 42.862,
+          "exit_settled": 78.957,
+          "exit_quote": 14.013,
+          "burst": 563.308,
+          "cpu": 552.015
+        },
+        "writes": 98,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3263072
+      },
+      {
+        "trial": 0,
+        "fast": -4,
+        "ms": {
+          "operations": 142.15,
+          "normal": 284.527,
+          "trading": 446.33,
+          "entry": 291.018,
+          "entry_submit": 226.649,
+          "entry_settled": 40.563,
+          "entry_quote": 12.532,
+          "exit": 154.953,
+          "exit_submit": 57.203,
+          "exit_settled": 84.036,
+          "exit_quote": 29.101,
+          "burst": 585.273,
+          "cpu": 520.767
+        },
+        "writes": 90,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3180672
+      },
+      {
+        "trial": 0,
+        "fast": -4,
+        "ms": {
+          "operations": 122.726,
+          "normal": 265.897,
+          "burst": 482.831,
+          "trading": 704.808,
+          "entry": 628.446,
+          "entry_submit": 596.267,
+          "entry_settled": 20.985,
+          "entry_quote": 14.449,
+          "exit": 76.016,
+          "exit_submit": 22.159,
+          "exit_settled": 47.306,
+          "exit_quote": 10.357,
+          "cpu": 533.298
+        },
+        "writes": 92,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3205392
+      },
+      {
+        "trial": 0,
+        "fast": 4,
+        "ms": {
+          "operations": 190.939,
+          "normal": 276.012,
+          "burst": 588.54,
+          "trading": 796.381,
+          "entry": 711.862,
+          "entry_submit": 684.258,
+          "entry_settled": 16.544,
+          "entry_quote": 8.484,
+          "exit": 84.007,
+          "exit_submit": 26.189,
+          "exit_settled": 50.435,
+          "exit_quote": 10.63,
+          "cpu": 625.695
+        },
+        "writes": 100,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3287792
+      },
+      {
+        "trial": 0,
+        "fast": 4,
+        "ms": {
+          "operations": 129.987,
+          "normal": 274.181,
+          "trading": 433.376,
+          "entry": 316.544,
+          "entry_submit": 211.34,
+          "entry_settled": 48.794,
+          "entry_quote": 22.915,
+          "exit": 116.024,
+          "exit_submit": 28.68,
+          "exit_settled": 71.99,
+          "exit_quote": 13.74,
+          "burst": 587.506,
+          "cpu": 568.628
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [],
+        "wal": 3283672
+      },
+      {
+        "trial": 0,
+        "fast": 4,
+        "ms": {
+          "operations": 138.384,
+          "normal": 263.051,
+          "trading": 513.024,
+          "entry": 331.502,
+          "entry_submit": 250.254,
+          "entry_settled": 46.504,
+          "entry_quote": 13.829,
+          "exit": 180.989,
+          "exit_submit": 42.382,
+          "exit_settled": 108.745,
+          "exit_quote": 18.728,
+          "burst": 674.771,
+          "cpu": 556.349
+        },
+        "writes": 98,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3263072
+      },
+      {
+        "trial": 0,
+        "fast": 4,
+        "ms": {
+          "operations": 140.492,
+          "normal": 259.281,
+          "trading": 483.338,
+          "entry": 325.587,
+          "entry_submit": 243.215,
+          "entry_settled": 46.68,
+          "entry_quote": 12.235,
+          "exit": 157.39,
+          "exit_submit": 39.054,
+          "exit_settled": 107.494,
+          "exit_quote": 17.336,
+          "burst": 600.321,
+          "cpu": 548.151
+        },
+        "writes": 97,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3246592
+      },
+      {
+        "trial": 0,
+        "fast": -4,
+        "ms": {
+          "operations": 154.784,
+          "normal": 278.46,
+          "trading": 523.046,
+          "entry": 318.301,
+          "entry_submit": 273.56,
+          "entry_settled": 29.18,
+          "entry_quote": 12.449,
+          "exit": 204.351,
+          "exit_submit": 61.021,
+          "exit_settled": 121.24,
+          "exit_quote": 18.211,
+          "burst": 636.855,
+          "cpu": 572.679
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3193032
+      },
+      {
+        "trial": 0,
+        "fast": -4,
+        "ms": {
+          "operations": 159.073,
+          "normal": 233.582,
+          "trading": 472.481,
+          "entry": 302.327,
+          "entry_submit": 230.128,
+          "entry_settled": 34.655,
+          "entry_quote": 12.516,
+          "exit": 169.701,
+          "exit_submit": 26.798,
+          "exit_settled": 129.227,
+          "exit_quote": 10.22,
+          "burst": 581.763,
+          "cpu": 519.492
+        },
+        "writes": 88,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3164192
+      },
+      {
+        "trial": 0,
+        "fast": 4,
+        "ms": {
+          "operations": 129.195,
+          "normal": 224.653,
+          "trading": 560.182,
+          "entry": 359.058,
+          "entry_submit": 312.34,
+          "entry_settled": 30.724,
+          "entry_quote": 8.226,
+          "exit": 200.738,
+          "exit_submit": 54.562,
+          "exit_settled": 110.124,
+          "exit_quote": 27.786,
+          "burst": 612.186,
+          "cpu": 571.681
+        },
+        "writes": 100,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3287792
+      },
+      {
+        "trial": 0,
+        "fast": 4,
+        "ms": {
+          "operations": 114.878,
+          "normal": 208.415,
+          "trading": 565.219,
+          "entry": 421.761,
+          "entry_submit": 376.733,
+          "entry_settled": 24.94,
+          "entry_quote": 8.238,
+          "exit": 143.076,
+          "exit_submit": 41.176,
+          "exit_settled": 74.463,
+          "exit_quote": 22.906,
+          "burst": 570.729,
+          "cpu": 540.274
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ]
+        ],
+        "wal": 3275432
+      },
+      {
+        "trial": 0,
+        "fast": 4,
+        "ms": {
+          "operations": 119.316,
+          "normal": 262.717,
+          "trading": 564.476,
+          "entry": 398.014,
+          "entry_submit": 341.702,
+          "entry_settled": 35.424,
+          "entry_quote": 13.538,
+          "exit": 165.685,
+          "exit_submit": 54.512,
+          "exit_settled": 90.69,
+          "exit_quote": 20.538,
+          "burst": 629.3,
+          "cpu": 605.173
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ]
+        ],
+        "wal": 3250712
+      },
+      {
+        "trial": 0,
+        "fast": 18,
+        "ms": {
+          "operations": 105.953,
+          "normal": 270.442,
+          "trading": 528.582,
+          "entry": 354.018,
+          "entry_submit": 308.716,
+          "entry_settled": 31.591,
+          "entry_quote": 12.458,
+          "exit": 173.647,
+          "exit_submit": 40.422,
+          "exit_settled": 112.413,
+          "exit_quote": 21.947,
+          "burst": 1891.428,
+          "cpu": 1623.558
+        },
+        "writes": 281,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ]
+        ],
+        "wal": 4136512
+      },
+      {
+        "trial": 3,
+        "fast": 0,
+        "ms": {
+          "burst": 0.003,
+          "operations": 129.782,
+          "normal": 206.445,
+          "trading": 317.678,
+          "entry": 239.03,
+          "entry_submit": 199.432,
+          "entry_settled": 22.761,
+          "entry_quote": 11.472,
+          "exit": 78.307,
+          "exit_submit": 25.812,
+          "exit_settled": 43.307,
+          "exit_quote": 9.44,
+          "cpu": 244.913
+        },
+        "writes": 48,
+        "version": 2,
+        "retries": [],
+        "wal": 2266032
+      },
+      {
+        "trial": 3,
+        "fast": 4,
+        "ms": {
+          "operations": 119.076,
+          "normal": 274.062,
+          "trading": 482.162,
+          "entry": 309.587,
+          "entry_submit": 226.715,
+          "entry_settled": 67.313,
+          "entry_quote": 9.344,
+          "exit": 171.557,
+          "exit_submit": 61.019,
+          "exit_settled": 94.961,
+          "exit_quote": 24.667,
+          "burst": 645.112,
+          "cpu": 557.345
+        },
+        "writes": 98,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3263072
+      },
+      {
+        "trial": 3,
+        "fast": -4,
+        "ms": {
+          "operations": 224.502,
+          "normal": 341.521,
+          "trading": 568.493,
+          "entry": 395.376,
+          "entry_submit": 315.454,
+          "entry_settled": 61.66,
+          "entry_quote": 11.229,
+          "exit": 172.809,
+          "exit_submit": 46.577,
+          "exit_settled": 103.491,
+          "exit_quote": 23.71,
+          "burst": 688.894,
+          "cpu": 603.947
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3193032
+      },
+      {
+        "trial": 3,
+        "fast": -4,
+        "ms": {
+          "operations": 132.239,
+          "normal": 245.102,
+          "burst": 574.151,
+          "trading": 585.441,
+          "entry": 452.423,
+          "entry_submit": 397.024,
+          "entry_settled": 26.846,
+          "entry_quote": 11.887,
+          "exit": 132.776,
+          "exit_submit": 58.057,
+          "exit_settled": 54.586,
+          "exit_quote": 42.458,
+          "cpu": 531.045
+        },
+        "writes": 90,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ]
+        ],
+        "wal": 3180672
+      },
+      {
+        "trial": 3,
+        "fast": 4,
+        "ms": {
+          "operations": 248.028,
+          "normal": 340.278,
+          "trading": 665.089,
+          "entry": 492.004,
+          "entry_submit": 435.111,
+          "entry_settled": 33.858,
+          "entry_quote": 12.55,
+          "exit": 172.807,
+          "exit_submit": 49.149,
+          "exit_settled": 107.535,
+          "exit_quote": 29.935,
+          "burst": 721.815,
+          "cpu": 664.642
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3275432
+      },
+      {
+        "trial": 3,
+        "fast": 4,
+        "ms": {
+          "operations": 141.742,
+          "normal": 244.94,
+          "trading": 458.494,
+          "entry": 307.866,
+          "entry_submit": 225.186,
+          "entry_settled": 53.585,
+          "entry_quote": 14.03,
+          "exit": 150.276,
+          "exit_submit": 39.776,
+          "exit_settled": 95.833,
+          "exit_quote": 23.179,
+          "burst": 582.667,
+          "cpu": 551.856
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3275432
+      },
+      {
+        "trial": 3,
+        "fast": 4,
+        "ms": {
+          "operations": 131.888,
+          "normal": 244.626,
+          "burst": 539.358,
+          "trading": 856.811,
+          "entry": 769.1,
+          "entry_submit": 741.336,
+          "entry_settled": 18.933,
+          "entry_quote": 6.216,
+          "exit": 87.363,
+          "exit_submit": 22.013,
+          "exit_settled": 54.326,
+          "exit_quote": 9.893,
+          "cpu": 558.105
+        },
+        "writes": 100,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ],
+          [
+            "trade:A:entry",
+            0.2
+          ]
+        ],
+        "wal": 3287792
+      },
+      {
+        "trial": 3,
+        "fast": 4,
+        "ms": {
+          "operations": 124.602,
+          "normal": 202.062,
+          "trading": 449.85,
+          "entry": 284.432,
+          "entry_submit": 193.235,
+          "entry_settled": 43.65,
+          "entry_quote": 12.153,
+          "exit": 164.788,
+          "exit_submit": 40.94,
+          "exit_settled": 102.036,
+          "exit_quote": 17.701,
+          "burst": 582.126,
+          "cpu": 538.747
+        },
+        "writes": 97,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3258952
+      },
+      {
+        "trial": 3,
+        "fast": -4,
+        "ms": {
+          "operations": 120.197,
+          "normal": 290.528,
+          "trading": 466.963,
+          "entry": 349.135,
+          "entry_submit": 284.755,
+          "entry_settled": 23.445,
+          "entry_quote": 54.053,
+          "exit": 115.898,
+          "exit_submit": 22.924,
+          "exit_settled": 80.041,
+          "exit_quote": 11.094,
+          "burst": 565.7,
+          "cpu": 528.146
+        },
+        "writes": 90,
+        "version": 2,
+        "retries": [],
+        "wal": 3180672
+      },
+      {
+        "trial": 3,
+        "fast": -4,
+        "ms": {
+          "operations": 149.613,
+          "normal": 248.459,
+          "burst": 482.235,
+          "trading": 691.956,
+          "entry": 608.251,
+          "entry_submit": 579.155,
+          "entry_settled": 17.698,
+          "entry_quote": 6.387,
+          "exit": 83.359,
+          "exit_submit": 20.437,
+          "exit_settled": 55.323,
+          "exit_quote": 8.513,
+          "cpu": 513.077
+        },
+        "writes": 92,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3205392
+      },
+      {
+        "trial": 3,
+        "fast": 4,
+        "ms": {
+          "operations": 115.703,
+          "normal": 196.232,
+          "burst": 475.115,
+          "trading": 625.232,
+          "entry": 537.578,
+          "entry_submit": 509.099,
+          "entry_settled": 18.771,
+          "entry_quote": 5.942,
+          "exit": 87.415,
+          "exit_submit": 26.218,
+          "exit_settled": 50.918,
+          "exit_quote": 14.178,
+          "cpu": 531.421
+        },
+        "writes": 100,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3287792
+      },
+      {
+        "trial": 3,
+        "fast": 4,
+        "ms": {
+          "operations": 120.923,
+          "normal": 270.335,
+          "burst": 536.778,
+          "trading": 730.893,
+          "entry": 636.939,
+          "entry_submit": 610.868,
+          "entry_settled": 17.952,
+          "entry_quote": 15.437,
+          "exit": 93.704,
+          "exit_submit": 20.336,
+          "exit_settled": 60.615,
+          "exit_quote": 8.426,
+          "cpu": 586.423
+        },
+        "writes": 100,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3287792
+      },
+      {
+        "trial": 3,
+        "fast": 4,
+        "ms": {
+          "operations": 140.87,
+          "normal": 293.265,
+          "burst": 620.827,
+          "trading": 646.475,
+          "entry": 523.98,
+          "entry_submit": 479.042,
+          "entry_settled": 30.511,
+          "entry_quote": 12.204,
+          "exit": 121.532,
+          "exit_submit": 40.495,
+          "exit_settled": 65.458,
+          "exit_quote": 12.276,
+          "cpu": 633.896
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ]
+        ],
+        "wal": 3275432
+      },
+      {
+        "trial": 3,
+        "fast": 4,
+        "ms": {
+          "operations": 131.171,
+          "normal": 264.563,
+          "burst": 529.301,
+          "trading": 664.937,
+          "entry": 592.433,
+          "entry_submit": 566.172,
+          "entry_settled": 17.109,
+          "entry_quote": 7.082,
+          "exit": 72.217,
+          "exit_submit": 20.923,
+          "exit_settled": 43.284,
+          "exit_quote": 9.396,
+          "cpu": 565.637
+        },
+        "writes": 100,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3287792
+      },
+      {
+        "trial": 3,
+        "fast": -4,
+        "ms": {
+          "operations": 186.613,
+          "normal": 309.069,
+          "trading": 516.734,
+          "entry": 375.173,
+          "entry_submit": 301.088,
+          "entry_settled": 34.515,
+          "entry_quote": 23.443,
+          "exit": 141.209,
+          "exit_submit": 45.301,
+          "exit_settled": 85.761,
+          "exit_quote": 24.376,
+          "burst": 626.624,
+          "cpu": 576.831
+        },
+        "writes": 88,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3164192
+      },
+      {
+        "trial": 3,
+        "fast": -4,
+        "ms": {
+          "operations": 112.845,
+          "normal": 288.507,
+          "trading": 495.601,
+          "entry": 351.749,
+          "entry_submit": 317.974,
+          "entry_settled": 25.281,
+          "entry_quote": 7.485,
+          "exit": 143.397,
+          "exit_submit": 43.214,
+          "exit_settled": 71.302,
+          "exit_quote": 24.794,
+          "burst": 570.557,
+          "cpu": 548.491
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ]
+        ],
+        "wal": 3193032
+      },
+      {
+        "trial": 3,
+        "fast": 4,
+        "ms": {
+          "operations": 131.388,
+          "normal": 249.53,
+          "trading": 507.201,
+          "entry": 309.847,
+          "entry_submit": 213.213,
+          "entry_settled": 65.175,
+          "entry_quote": 7.793,
+          "exit": 196.945,
+          "exit_submit": 40.056,
+          "exit_settled": 140.194,
+          "exit_quote": 17.234,
+          "burst": 628.2,
+          "cpu": 559.707
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3250712
+      },
+      {
+        "trial": 3,
+        "fast": 4,
+        "ms": {
+          "operations": 118.133,
+          "normal": 293.352,
+          "trading": 488.489,
+          "entry": 343.7,
+          "entry_submit": 209.492,
+          "entry_settled": 55.357,
+          "entry_quote": 17.013,
+          "exit": 144.416,
+          "exit_submit": 49.721,
+          "exit_settled": 75.83,
+          "exit_quote": 16.617,
+          "burst": 606.433,
+          "cpu": 574.776
+        },
+        "writes": 98,
+        "version": 2,
+        "retries": [],
+        "wal": 3246592
+      },
+      {
+        "trial": 3,
+        "fast": 4,
+        "ms": {
+          "operations": 106.678,
+          "normal": 244.176,
+          "trading": 589.508,
+          "entry": 409.742,
+          "entry_submit": 337.359,
+          "entry_settled": 30.494,
+          "entry_quote": 17.601,
+          "exit": 179.471,
+          "exit_submit": 51.021,
+          "exit_settled": 108.652,
+          "exit_quote": 28.537,
+          "burst": 636.072,
+          "cpu": 590.327
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3275432
+      },
+      {
+        "trial": 3,
+        "fast": 18,
+        "ms": {
+          "operations": 113.066,
+          "normal": 237.459,
+          "trading": 1801.554,
+          "entry": 1676.745,
+          "entry_submit": 1652.415,
+          "entry_settled": 16.574,
+          "entry_quote": 7.609,
+          "exit": 124.424,
+          "exit_submit": 33.91,
+          "exit_settled": 72.077,
+          "exit_quote": 10.492,
+          "burst": 1852.65,
+          "cpu": 1576.364
+        },
+        "writes": 281,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ],
+          [
+            "trade:A:entry",
+            0.2
+          ],
+          [
+            "trade:A:entry",
+            0.2
+          ],
+          [
+            "trade:A:entry",
+            0.2
+          ],
+          [
+            "trade:A:entry",
+            0.2
+          ],
+          [
+            "trade:A:entry",
+            0.2
+          ]
+        ],
+        "wal": 4144752
+      },
+      {
+        "trial": 4,
+        "fast": 0,
+        "ms": {
+          "burst": 0.002,
+          "operations": 85.088,
+          "normal": 184.162,
+          "trading": 299.087,
+          "entry": 192.021,
+          "entry_submit": 151.964,
+          "entry_settled": 26.794,
+          "entry_quote": 10.307,
+          "exit": 106.307,
+          "exit_submit": 43.951,
+          "exit_settled": 52.614,
+          "exit_quote": 10.94,
+          "cpu": 238.286
+        },
+        "writes": 48,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 2266032
+      },
+      {
+        "trial": 4,
+        "fast": 4,
+        "ms": {
+          "operations": 111.831,
+          "normal": 241.422,
+          "burst": 521.793,
+          "trading": 657.865,
+          "entry": 568.966,
+          "entry_submit": 535.091,
+          "entry_settled": 22.767,
+          "entry_quote": 6.29,
+          "exit": 88.549,
+          "exit_submit": 26.466,
+          "exit_settled": 50.796,
+          "exit_quote": 12.403,
+          "cpu": 576.057
+        },
+        "writes": 100,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3287792
+      },
+      {
+        "trial": 4,
+        "fast": -4,
+        "ms": {
+          "operations": 139.201,
+          "normal": 243.19,
+          "trading": 445.114,
+          "entry": 327.41,
+          "entry_submit": 237.439,
+          "entry_settled": 32.821,
+          "entry_quote": 17.142,
+          "exit": 116.528,
+          "exit_submit": 29.868,
+          "exit_settled": 78.534,
+          "exit_quote": 12.288,
+          "burst": 564.762,
+          "cpu": 515.342
+        },
+        "writes": 89,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3176552
+      },
+      {
+        "trial": 4,
+        "fast": -4,
+        "ms": {
+          "operations": 109.318,
+          "normal": 232.54,
+          "trading": 445.987,
+          "entry": 218.047,
+          "entry_submit": 156.932,
+          "entry_settled": 39.852,
+          "entry_quote": 11.346,
+          "exit": 227.482,
+          "exit_submit": 77.048,
+          "exit_settled": 129.705,
+          "exit_quote": 29.854,
+          "burst": 553.31,
+          "cpu": 470.522
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [],
+        "wal": 3180672
+      },
+      {
+        "trial": 4,
+        "fast": 4,
+        "ms": {
+          "operations": 212.109,
+          "normal": 289.009,
+          "trading": 518.356,
+          "entry": 379.805,
+          "entry_submit": 340.272,
+          "entry_settled": 23.163,
+          "entry_quote": 11.126,
+          "exit": 138.245,
+          "exit_submit": 34.577,
+          "exit_settled": 87.621,
+          "exit_quote": 17.386,
+          "burst": 620.999,
+          "cpu": 615.871
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3275432
+      },
+      {
+        "trial": 4,
+        "fast": 4,
+        "ms": {
+          "operations": 107.977,
+          "normal": 235.926,
+          "trading": 538.496,
+          "entry": 359.332,
+          "entry_submit": 315.334,
+          "entry_settled": 32.969,
+          "entry_quote": 9.273,
+          "exit": 178.719,
+          "exit_submit": 44.58,
+          "exit_settled": 116.067,
+          "exit_quote": 25.889,
+          "burst": 616.823,
+          "cpu": 556.491
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3275432
+      },
+      {
+        "trial": 4,
+        "fast": 4,
+        "ms": {
+          "operations": 122.716,
+          "normal": 235.469,
+          "burst": 629.78,
+          "trading": 657.976,
+          "entry": 493.394,
+          "entry_submit": 446.532,
+          "entry_settled": 28.995,
+          "entry_quote": 8.43,
+          "exit": 163.83,
+          "exit_submit": 44.717,
+          "exit_settled": 104.158,
+          "exit_quote": 19.345,
+          "cpu": 561.121
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ]
+        ],
+        "wal": 3275432
+      },
+      {
+        "trial": 4,
+        "fast": 4,
+        "ms": {
+          "operations": 129.209,
+          "normal": 244.752,
+          "trading": 489.43,
+          "entry": 329.215,
+          "entry_submit": 239.211,
+          "entry_settled": 67.228,
+          "entry_quote": 13.377,
+          "exit": 159.847,
+          "exit_submit": 39.827,
+          "exit_settled": 104.665,
+          "exit_quote": 20.458,
+          "burst": 611.85,
+          "cpu": 579.102
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3275432
+      },
+      {
+        "trial": 4,
+        "fast": -4,
+        "ms": {
+          "operations": 134.947,
+          "normal": 224.247,
+          "trading": 409.756,
+          "entry": 276.467,
+          "entry_submit": 211.869,
+          "entry_settled": 42.901,
+          "entry_quote": 19.441,
+          "exit": 132.909,
+          "exit_submit": 35.499,
+          "exit_settled": 82.74,
+          "exit_quote": 16.866,
+          "burst": 523.355,
+          "cpu": 481.528
+        },
+        "writes": 90,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3180672
+      },
+      {
+        "trial": 4,
+        "fast": -4,
+        "ms": {
+          "operations": 135.635,
+          "normal": 249.67,
+          "trading": 587.536,
+          "entry": 402.113,
+          "entry_submit": 353.717,
+          "entry_settled": 34.261,
+          "entry_quote": 11.107,
+          "exit": 184.977,
+          "exit_submit": 73.922,
+          "exit_settled": 96.1,
+          "exit_quote": 28.872,
+          "burst": 613.265,
+          "cpu": 555.181
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3193032
+      },
+      {
+        "trial": 4,
+        "fast": 4,
+        "ms": {
+          "operations": 116.136,
+          "normal": 228.875,
+          "trading": 588.097,
+          "entry": 412.119,
+          "entry_submit": 353.437,
+          "entry_settled": 37.396,
+          "entry_quote": 8.857,
+          "exit": 175.676,
+          "exit_submit": 44.37,
+          "exit_settled": 111.818,
+          "exit_quote": 20.257,
+          "burst": 627.085,
+          "cpu": 587.746
+        },
+        "writes": 98,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3263072
+      },
+      {
+        "trial": 4,
+        "fast": 4,
+        "ms": {
+          "operations": 90.868,
+          "normal": 242.925,
+          "burst": 514.914,
+          "trading": 697.645,
+          "entry": 601.629,
+          "entry_submit": 572.316,
+          "entry_settled": 21.51,
+          "entry_quote": 7.882,
+          "exit": 95.655,
+          "exit_submit": 29.682,
+          "exit_settled": 57.983,
+          "exit_quote": 11.359,
+          "cpu": 572.335
+        },
+        "writes": 100,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3287792
+      },
+      {
+        "trial": 4,
+        "fast": 4,
+        "ms": {
+          "operations": 145.517,
+          "normal": 243.085,
+          "burst": 526.965,
+          "trading": 657.605,
+          "entry": 590.705,
+          "entry_submit": 570.966,
+          "entry_settled": 13.082,
+          "entry_quote": 7.547,
+          "exit": 66.637,
+          "exit_submit": 18.635,
+          "exit_settled": 39.776,
+          "exit_quote": 9.131,
+          "cpu": 569.327
+        },
+        "writes": 100,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3287792
+      },
+      {
+        "trial": 4,
+        "fast": 4,
+        "ms": {
+          "operations": 141.336,
+          "normal": 259.794,
+          "trading": 516.097,
+          "entry": 345.777,
+          "entry_submit": 309.076,
+          "entry_settled": 24.325,
+          "entry_quote": 9.634,
+          "exit": 170.022,
+          "exit_submit": 55.637,
+          "exit_settled": 85.422,
+          "exit_quote": 27.705,
+          "burst": 610.36,
+          "cpu": 567.918
+        },
+        "writes": 99,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3275432
+      },
+      {
+        "trial": 4,
+        "fast": -4,
+        "ms": {
+          "operations": 151.042,
+          "normal": 269.39,
+          "trading": 575.125,
+          "entry": 404.018,
+          "entry_submit": 358.239,
+          "entry_settled": 28.304,
+          "entry_quote": 10.852,
+          "exit": 170.617,
+          "exit_submit": 51.668,
+          "exit_settled": 93.214,
+          "exit_quote": 17.877,
+          "burst": 629.926,
+          "cpu": 589.311
+        },
+        "writes": 90,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3180672
+      },
+      {
+        "trial": 4,
+        "fast": -4,
+        "ms": {
+          "operations": 105.721,
+          "normal": 212.621,
+          "trading": 484.261,
+          "entry": 321.066,
+          "entry_submit": 283.096,
+          "entry_settled": 23.445,
+          "entry_quote": 12.519,
+          "exit": 162.898,
+          "exit_submit": 42.057,
+          "exit_settled": 103.319,
+          "exit_quote": 24.903,
+          "burst": 553.878,
+          "cpu": 509.947
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3193032
+      },
+      {
+        "trial": 4,
+        "fast": 4,
+        "ms": {
+          "operations": 99.746,
+          "normal": 266.836,
+          "burst": 528.019,
+          "trading": 697.804,
+          "entry": 618.0,
+          "entry_submit": 595.647,
+          "entry_settled": 15.07,
+          "entry_quote": 6.045,
+          "exit": 79.521,
+          "exit_submit": 24.672,
+          "exit_settled": 48.563,
+          "exit_quote": 12.215,
+          "cpu": 608.45
+        },
+        "writes": 100,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3287792
+      },
+      {
+        "trial": 4,
+        "fast": 4,
+        "ms": {
+          "operations": 130.133,
+          "normal": 313.637,
+          "burst": 550.78,
+          "trading": 754.296,
+          "entry": 664.826,
+          "entry_submit": 638.296,
+          "entry_settled": 18.066,
+          "entry_quote": 7.902,
+          "exit": 88.977,
+          "exit_submit": 24.22,
+          "exit_settled": 53.752,
+          "exit_quote": 11.485,
+          "cpu": 608.075
+        },
+        "writes": 100,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3287792
+      },
+      {
+        "trial": 4,
+        "fast": 4,
+        "ms": {
+          "operations": 121.944,
+          "normal": 249.865,
+          "trading": 491.755,
+          "entry": 336.904,
+          "entry_submit": 246.2,
+          "entry_settled": 36.453,
+          "entry_quote": 9.11,
+          "exit": 153.186,
+          "exit_submit": 29.873,
+          "exit_settled": 92.646,
+          "exit_quote": 11.981,
+          "burst": 612.602,
+          "cpu": 587.719
+        },
+        "writes": 95,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3242472
+      },
+      {
+        "trial": 4,
+        "fast": 18,
+        "ms": {
+          "operations": 98.853,
+          "normal": 200.376,
+          "trading": 443.523,
+          "entry": 312.147,
+          "entry_submit": 218.513,
+          "entry_settled": 42.503,
+          "entry_quote": 12.882,
+          "exit": 130.974,
+          "exit_submit": 33.967,
+          "exit_settled": 85.884,
+          "exit_quote": 14.564,
+          "burst": 1662.769,
+          "cpu": 1540.472
+        },
+        "writes": 280,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 4132392
+      }
+    ]
+  },
+  "candidate": {
+    "0": {
+      "burst": {
+        "n": 3,
+        "p50": 0.004,
+        "p95": 0.005,
+        "p99": 0.005,
+        "maximum": 0.005
+      },
+      "operations": {
+        "n": 3,
+        "p50": 92.904,
+        "p95": 104.711,
+        "p99": 104.711,
+        "maximum": 104.711
+      },
+      "normal": {
+        "n": 3,
+        "p50": 162.126,
+        "p95": 183.237,
+        "p99": 183.237,
+        "maximum": 183.237
+      },
+      "trading": {
+        "n": 3,
+        "p50": 287.343,
+        "p95": 309.176,
+        "p99": 309.176,
+        "maximum": 309.176
+      },
+      "entry": {
+        "n": 3,
+        "p50": 191.426,
+        "p95": 213.031,
+        "p99": 213.031,
+        "maximum": 213.031
+      },
+      "entry_submit": {
+        "n": 3,
+        "p50": 157.7,
+        "p95": 177.738,
+        "p99": 177.738,
+        "maximum": 177.738
+      },
+      "entry_settled": {
+        "n": 3,
+        "p50": 21.359,
+        "p95": 22.842,
+        "p99": 22.842,
+        "maximum": 22.842
+      },
+      "entry_quote": {
+        "n": 3,
+        "p50": 8.71,
+        "p95": 10.509,
+        "p99": 10.509,
+        "maximum": 10.509
+      },
+      "exit": {
+        "n": 3,
+        "p50": 95.762,
+        "p95": 99.314,
+        "p99": 99.314,
+        "maximum": 99.314
+      },
+      "exit_submit": {
+        "n": 3,
+        "p50": 26.435,
+        "p95": 31.988,
+        "p99": 31.988,
+        "maximum": 31.988
+      },
+      "exit_settled": {
+        "n": 3,
+        "p50": 54.802,
+        "p95": 58.117,
+        "p99": 58.117,
+        "maximum": 58.117
+      },
+      "exit_quote": {
+        "n": 3,
+        "p50": 10.51,
+        "p95": 10.582,
+        "p99": 10.582,
+        "maximum": 10.582
+      },
+      "cpu": {
+        "n": 3,
+        "p50": 235.28,
+        "p95": 243.507,
+        "p99": 243.507,
+        "maximum": 243.507
+      },
+      "writes": {
+        "n": 3,
+        "p50": 48,
+        "p95": 48,
+        "p99": 48,
+        "maximum": 48
+      },
+      "acquire": {
+        "n": 144,
+        "p50": 2.312,
+        "p95": 12.517,
+        "p99": 24.115,
+        "maximum": 25.641
+      },
+      "held": {
+        "n": 144,
+        "p50": 2.845,
+        "p95": 9.15,
+        "p99": 16.606,
+        "maximum": 20.595
+      },
+      "wal_bytes": {
+        "n": 3,
+        "p50": 2266032,
+        "p95": 2266032,
+        "p99": 2266032,
+        "maximum": 2266032
+      },
+      "retries": 2,
+      "affected": 2
+    },
+    "-4": {
+      "operations": {
+        "n": 18,
+        "p50": 130.01,
+        "p95": 146.753,
+        "p99": 146.753,
+        "maximum": 146.753
+      },
+      "normal": {
+        "n": 18,
+        "p50": 263.193,
+        "p95": 299.659,
+        "p99": 299.659,
+        "maximum": 299.659
+      },
+      "trading": {
+        "n": 18,
+        "p50": 542.387,
+        "p95": 718.77,
+        "p99": 718.77,
+        "maximum": 718.77
+      },
+      "entry": {
+        "n": 18,
+        "p50": 374.185,
+        "p95": 614.526,
+        "p99": 614.526,
+        "maximum": 614.526
+      },
+      "entry_submit": {
+        "n": 18,
+        "p50": 320.686,
+        "p95": 577.937,
+        "p99": 577.937,
+        "maximum": 577.937
+      },
+      "entry_settled": {
+        "n": 18,
+        "p50": 32.493,
+        "p95": 65.397,
+        "p99": 65.397,
+        "maximum": 65.397
+      },
+      "entry_quote": {
+        "n": 18,
+        "p50": 14.244,
+        "p95": 43.129,
+        "p99": 43.129,
+        "maximum": 43.129
+      },
+      "exit": {
+        "n": 18,
+        "p50": 160.146,
+        "p95": 226.38,
+        "p99": 226.38,
+        "maximum": 226.38
+      },
+      "exit_submit": {
+        "n": 18,
+        "p50": 44.452,
+        "p95": 73.944,
+        "p99": 73.944,
+        "maximum": 73.944
+      },
+      "exit_settled": {
+        "n": 18,
+        "p50": 90.959,
+        "p95": 132.758,
+        "p99": 132.758,
+        "maximum": 132.758
+      },
+      "exit_quote": {
+        "n": 18,
+        "p50": 18.192,
+        "p95": 45.992,
+        "p99": 45.992,
+        "maximum": 45.992
+      },
+      "burst": {
+        "n": 18,
+        "p50": 591.448,
+        "p95": 674.203,
+        "p99": 674.203,
+        "maximum": 674.203
+      },
+      "cpu": {
+        "n": 18,
+        "p50": 527.88,
+        "p95": 590.006,
+        "p99": 590.006,
+        "maximum": 590.006
+      },
+      "writes": {
+        "n": 18,
+        "p50": 91.0,
+        "p95": 92,
+        "p99": 92,
+        "maximum": 92
+      },
+      "acquire": {
+        "n": 1640,
+        "p50": 5.055,
+        "p95": 22.506,
+        "p99": 50.842,
+        "maximum": 61.916
+      },
+      "held": {
+        "n": 1640,
+        "p50": 3.429,
+        "p95": 9.096,
+        "p99": 28.327,
+        "maximum": 47.689
+      },
+      "wal_bytes": {
+        "n": 18,
+        "p50": 3193032.0,
+        "p95": 3205392,
+        "p99": 3205392,
+        "maximum": 3205392
+      },
+      "retries": 51,
+      "affected": 14
+    },
+    "4": {
+      "operations": {
+        "n": 36,
+        "p50": 135.5,
+        "p95": 171.612,
+        "p99": 221.171,
+        "maximum": 221.171
+      },
+      "normal": {
+        "n": 36,
+        "p50": 263.284,
+        "p95": 314.567,
+        "p99": 342.556,
+        "maximum": 342.556
+      },
+      "burst": {
+        "n": 36,
+        "p50": 579.31,
+        "p95": 673.472,
+        "p99": 683.254,
+        "maximum": 683.254
+      },
+      "trading": {
+        "n": 36,
+        "p50": 603.457,
+        "p95": 757.792,
+        "p99": 827.56,
+        "maximum": 827.56
+      },
+      "entry": {
+        "n": 36,
+        "p50": 435.979,
+        "p95": 670.69,
+        "p99": 679.423,
+        "maximum": 679.423
+      },
+      "entry_submit": {
+        "n": 36,
+        "p50": 382.228,
+        "p95": 637.141,
+        "p99": 653.627,
+        "maximum": 653.627
+      },
+      "entry_settled": {
+        "n": 36,
+        "p50": 29.01,
+        "p95": 46.758,
+        "p99": 66.392,
+        "maximum": 66.392
+      },
+      "entry_quote": {
+        "n": 36,
+        "p50": 11.374,
+        "p95": 58.893,
+        "p99": 60.438,
+        "maximum": 60.438
+      },
+      "exit": {
+        "n": 36,
+        "p50": 142.186,
+        "p95": 196.187,
+        "p99": 203.64,
+        "maximum": 203.64
+      },
+      "exit_submit": {
+        "n": 36,
+        "p50": 42.549,
+        "p95": 81.465,
+        "p99": 86.058,
+        "maximum": 86.058
+      },
+      "exit_settled": {
+        "n": 36,
+        "p50": 71.992,
+        "p95": 108.644,
+        "p99": 119.615,
+        "maximum": 119.615
+      },
+      "exit_quote": {
+        "n": 36,
+        "p50": 16.013,
+        "p95": 38.266,
+        "p99": 39.004,
+        "maximum": 39.004
+      },
+      "cpu": {
+        "n": 36,
+        "p50": 569.589,
+        "p95": 633.934,
+        "p99": 635.807,
+        "maximum": 635.807
+      },
+      "writes": {
+        "n": 36,
+        "p50": 95.0,
+        "p95": 96,
+        "p99": 96,
+        "maximum": 96
+      },
+      "acquire": {
+        "n": 3413,
+        "p50": 5.26,
+        "p95": 24.913,
+        "p99": 50.781,
+        "maximum": 78.009
+      },
+      "held": {
+        "n": 3413,
+        "p50": 3.245,
+        "p95": 9.088,
+        "p99": 24.09,
+        "maximum": 61.895
+      },
+      "wal_bytes": {
+        "n": 36,
+        "p50": 3205392.0,
+        "p95": 3263072,
+        "p99": 3287792,
+        "maximum": 3287792
+      },
+      "retries": 137,
+      "affected": 33
+    },
+    "18": {
+      "operations": {
+        "n": 3,
+        "p50": 135.551,
+        "p95": 162.851,
+        "p99": 162.851,
+        "maximum": 162.851
+      },
+      "normal": {
+        "n": 3,
+        "p50": 297.532,
+        "p95": 350.961,
+        "p99": 350.961,
+        "maximum": 350.961
+      },
+      "trading": {
+        "n": 3,
+        "p50": 593.405,
+        "p95": 1172.055,
+        "p99": 1172.055,
+        "maximum": 1172.055
+      },
+      "entry": {
+        "n": 3,
+        "p50": 404.481,
+        "p95": 1077.145,
+        "p99": 1077.145,
+        "maximum": 1077.145
+      },
+      "entry_submit": {
+        "n": 3,
+        "p50": 343.551,
+        "p95": 1047.277,
+        "p99": 1047.277,
+        "maximum": 1047.277
+      },
+      "entry_settled": {
+        "n": 3,
+        "p50": 40.185,
+        "p95": 46.417,
+        "p99": 46.417,
+        "maximum": 46.417
+      },
+      "entry_quote": {
+        "n": 3,
+        "p50": 9.152,
+        "p95": 40.221,
+        "p99": 40.221,
+        "maximum": 40.221
+      },
+      "exit": {
+        "n": 3,
+        "p50": 152.489,
+        "p95": 188.159,
+        "p99": 188.159,
+        "maximum": 188.159
+      },
+      "exit_submit": {
+        "n": 3,
+        "p50": 37.962,
+        "p95": 51.953,
+        "p99": 51.953,
+        "maximum": 51.953
+      },
+      "exit_settled": {
+        "n": 3,
+        "p50": 92.936,
+        "p95": 118.272,
+        "p99": 118.272,
+        "maximum": 118.272
+      },
+      "exit_quote": {
+        "n": 3,
+        "p50": 12.858,
+        "p95": 23.253,
+        "p99": 23.253,
+        "maximum": 23.253
+      },
+      "burst": {
+        "n": 3,
+        "p50": 1703.206,
+        "p95": 1793.635,
+        "p99": 1793.635,
+        "maximum": 1793.635
+      },
+      "cpu": {
+        "n": 3,
+        "p50": 1475.656,
+        "p95": 1477.367,
+        "p99": 1477.367,
+        "maximum": 1477.367
+      },
+      "writes": {
+        "n": 3,
+        "p50": 262,
+        "p95": 263,
+        "p99": 263,
+        "maximum": 263
+      },
+      "acquire": {
+        "n": 787,
+        "p50": 3.386,
+        "p95": 15.788,
+        "p99": 47.776,
+        "maximum": 55.335
+      },
+      "held": {
+        "n": 787,
+        "p50": 2.675,
+        "p95": 7.151,
+        "p99": 18.335,
+        "maximum": 48.938
+      },
+      "wal_bytes": {
+        "n": 3,
+        "p50": 4128272,
+        "p95": 4136512,
+        "p99": 4136512,
+        "maximum": 4136512
+      },
+      "retries": 14,
+      "affected": 3
+    },
+    "rounds": [
+      {
+        "operations": {
+          "n": 12,
+          "p50": 140.843,
+          "p95": 221.171,
+          "p99": 221.171,
+          "maximum": 221.171
+        },
+        "normal": {
+          "n": 12,
+          "p50": 271.01,
+          "p95": 308.449,
+          "p99": 308.449,
+          "maximum": 308.449
+        },
+        "burst": {
+          "n": 12,
+          "p50": 553.215,
+          "p95": 683.254,
+          "p99": 683.254,
+          "maximum": 683.254
+        },
+        "trading": {
+          "n": 12,
+          "p50": 682.879,
+          "p95": 827.56,
+          "p99": 827.56,
+          "maximum": 827.56
+        },
+        "entry": {
+          "n": 12,
+          "p50": 589.593,
+          "p95": 679.423,
+          "p99": 679.423,
+          "maximum": 679.423
+        },
+        "entry_submit": {
+          "n": 12,
+          "p50": 562.426,
+          "p95": 653.627,
+          "p99": 653.627,
+          "maximum": 653.627
+        },
+        "entry_settled": {
+          "n": 12,
+          "p50": 23.202,
+          "p95": 36.152,
+          "p99": 36.152,
+          "maximum": 36.152
+        },
+        "entry_quote": {
+          "n": 12,
+          "p50": 9.125,
+          "p95": 38.195,
+          "p99": 38.195,
+          "maximum": 38.195
+        },
+        "exit": {
+          "n": 12,
+          "p50": 115.699,
+          "p95": 186.908,
+          "p99": 186.908,
+          "maximum": 186.908
+        },
+        "exit_submit": {
+          "n": 12,
+          "p50": 34.35,
+          "p95": 86.058,
+          "p99": 86.058,
+          "maximum": 86.058
+        },
+        "exit_settled": {
+          "n": 12,
+          "p50": 66.116,
+          "p95": 99.818,
+          "p99": 99.818,
+          "maximum": 99.818
+        },
+        "exit_quote": {
+          "n": 12,
+          "p50": 12.171,
+          "p95": 37.937,
+          "p99": 37.937,
+          "maximum": 37.937
+        },
+        "cpu": {
+          "n": 12,
+          "p50": 579.762,
+          "p95": 633.934,
+          "p99": 633.934,
+          "maximum": 633.934
+        },
+        "writes": {
+          "n": 12,
+          "p50": 96.0,
+          "p95": 96,
+          "p99": 96,
+          "maximum": 96
+        },
+        "acquire": {
+          "n": 1144,
+          "p50": 4.754,
+          "p95": 23.807,
+          "p99": 49.609,
+          "maximum": 67.263
+        },
+        "held": {
+          "n": 1144,
+          "p50": 3.194,
+          "p95": 9.14,
+          "p99": 22.322,
+          "maximum": 50.223
+        },
+        "wal_bytes": {
+          "n": 12,
+          "p50": 3213632.0,
+          "p95": 3287792,
+          "p99": 3287792,
+          "maximum": 3287792
+        },
+        "retries": 57,
+        "affected": 11
+      },
+      {
+        "operations": {
+          "n": 12,
+          "p50": 122.024,
+          "p95": 142.514,
+          "p99": 142.514,
+          "maximum": 142.514
+        },
+        "normal": {
+          "n": 12,
+          "p50": 256.647,
+          "p95": 301.745,
+          "p99": 301.745,
+          "maximum": 301.745
+        },
+        "trading": {
+          "n": 12,
+          "p50": 521.926,
+          "p95": 740.538,
+          "p99": 740.538,
+          "maximum": 740.538
+        },
+        "entry": {
+          "n": 12,
+          "p50": 347.858,
+          "p95": 646.583,
+          "p99": 646.583,
+          "maximum": 646.583
+        },
+        "entry_submit": {
+          "n": 12,
+          "p50": 295.613,
+          "p95": 614.614,
+          "p99": 614.614,
+          "maximum": 614.614
+        },
+        "entry_settled": {
+          "n": 12,
+          "p50": 28.501,
+          "p95": 46.758,
+          "p99": 46.758,
+          "maximum": 46.758
+        },
+        "entry_quote": {
+          "n": 12,
+          "p50": 13.195,
+          "p95": 60.438,
+          "p99": 60.438,
+          "maximum": 60.438
+        },
+        "exit": {
+          "n": 12,
+          "p50": 142.342,
+          "p95": 203.64,
+          "p99": 203.64,
+          "maximum": 203.64
+        },
+        "exit_submit": {
+          "n": 12,
+          "p50": 45.754,
+          "p95": 73.831,
+          "p99": 73.831,
+          "maximum": 73.831
+        },
+        "exit_settled": {
+          "n": 12,
+          "p50": 79.168,
+          "p95": 119.615,
+          "p99": 119.615,
+          "maximum": 119.615
+        },
+        "exit_quote": {
+          "n": 12,
+          "p50": 21.679,
+          "p95": 39.004,
+          "p99": 39.004,
+          "maximum": 39.004
+        },
+        "burst": {
+          "n": 12,
+          "p50": 561.375,
+          "p95": 670.845,
+          "p99": 670.845,
+          "maximum": 670.845
+        },
+        "cpu": {
+          "n": 12,
+          "p50": 564.209,
+          "p95": 589.847,
+          "p99": 589.847,
+          "maximum": 589.847
+        },
+        "writes": {
+          "n": 12,
+          "p50": 95.0,
+          "p95": 96,
+          "p99": 96,
+          "maximum": 96
+        },
+        "acquire": {
+          "n": 1137,
+          "p50": 5.298,
+          "p95": 22.93,
+          "p99": 50.01,
+          "maximum": 60.835
+        },
+        "held": {
+          "n": 1137,
+          "p50": 3.306,
+          "p95": 8.705,
+          "p99": 23.42,
+          "maximum": 45.614
+        },
+        "wal_bytes": {
+          "n": 12,
+          "p50": 3201272.0,
+          "p95": 3238352,
+          "p99": 3238352,
+          "maximum": 3238352
+        },
+        "retries": 40,
+        "affected": 12
+      },
+      {
+        "operations": {
+          "n": 12,
+          "p50": 137.743,
+          "p95": 158.811,
+          "p99": 158.811,
+          "maximum": 158.811
+        },
+        "normal": {
+          "n": 12,
+          "p50": 272.88,
+          "p95": 342.556,
+          "p99": 342.556,
+          "maximum": 342.556
+        },
+        "burst": {
+          "n": 12,
+          "p50": 593.035,
+          "p95": 673.472,
+          "p99": 673.472,
+          "maximum": 673.472
+        },
+        "trading": {
+          "n": 12,
+          "p50": 572.029,
+          "p95": 729.105,
+          "p99": 729.105,
+          "maximum": 729.105
+        },
+        "entry": {
+          "n": 12,
+          "p50": 394.078,
+          "p95": 628.63,
+          "p99": 628.63,
+          "maximum": 628.63
+        },
+        "entry_submit": {
+          "n": 12,
+          "p50": 347.421,
+          "p95": 595.002,
+          "p99": 595.002,
+          "maximum": 595.002
+        },
+        "entry_settled": {
+          "n": 12,
+          "p50": 34.073,
+          "p95": 66.392,
+          "p99": 66.392,
+          "maximum": 66.392
+        },
+        "entry_quote": {
+          "n": 12,
+          "p50": 12.519,
+          "p95": 56.605,
+          "p99": 56.605,
+          "maximum": 56.605
+        },
+        "exit": {
+          "n": 12,
+          "p50": 158.037,
+          "p95": 196.187,
+          "p99": 196.187,
+          "maximum": 196.187
+        },
+        "exit_submit": {
+          "n": 12,
+          "p50": 42.549,
+          "p95": 74.102,
+          "p99": 74.102,
+          "maximum": 74.102
+        },
+        "exit_settled": {
+          "n": 12,
+          "p50": 95.072,
+          "p95": 108.644,
+          "p99": 108.644,
+          "maximum": 108.644
+        },
+        "exit_quote": {
+          "n": 12,
+          "p50": 16.013,
+          "p95": 38.266,
+          "p99": 38.266,
+          "maximum": 38.266
+        },
+        "cpu": {
+          "n": 12,
+          "p50": 559.874,
+          "p95": 635.807,
+          "p99": 635.807,
+          "maximum": 635.807
+        },
+        "writes": {
+          "n": 12,
+          "p50": 94.0,
+          "p95": 96,
+          "p99": 96,
+          "maximum": 96
+        },
+        "acquire": {
+          "n": 1132,
+          "p50": 5.634,
+          "p95": 29.25,
+          "p99": 52.008,
+          "maximum": 78.009
+        },
+        "held": {
+          "n": 1132,
+          "p50": 3.281,
+          "p95": 9.593,
+          "p99": 28.069,
+          "maximum": 61.895
+        },
+        "wal_bytes": {
+          "n": 12,
+          "p50": 3205392.0,
+          "p95": 3263072,
+          "p99": 3263072,
+          "maximum": 3263072
+        },
+        "retries": 40,
+        "affected": 10
+      }
+    ],
+    "trials": [
+      {
+        "trial": 1,
+        "fast": 0,
+        "ms": {
+          "burst": 0.003,
+          "operations": 85.372,
+          "normal": 162.126,
+          "trading": 272.458,
+          "entry": 191.426,
+          "entry_submit": 157.7,
+          "entry_settled": 18.493,
+          "entry_quote": 7.969,
+          "exit": 80.694,
+          "exit_submit": 25.821,
+          "exit_settled": 47.829,
+          "exit_quote": 10.51,
+          "cpu": 235.28
+        },
+        "writes": 48,
+        "version": 2,
+        "retries": [],
+        "wal": 2266032
+      },
+      {
+        "trial": 1,
+        "fast": 4,
+        "ms": {
+          "operations": 153.525,
+          "normal": 308.449,
+          "burst": 595.831,
+          "trading": 630.189,
+          "entry": 509.281,
+          "entry_submit": 457.921,
+          "entry_settled": 28.698,
+          "entry_quote": 12.751,
+          "exit": 120.575,
+          "exit_submit": 44.766,
+          "exit_settled": 66.116,
+          "exit_quote": 24.366,
+          "cpu": 622.686
+        },
+        "writes": 95,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ]
+        ],
+        "wal": 3201272
+      },
+      {
+        "trial": 1,
+        "fast": -4,
+        "ms": {
+          "operations": 116.663,
+          "normal": 207.916,
+          "trading": 527.947,
+          "entry": 337.151,
+          "entry_submit": 281.276,
+          "entry_settled": 28.797,
+          "entry_quote": 22.476,
+          "exit": 190.44,
+          "exit_submit": 69.546,
+          "exit_settled": 100.54,
+          "exit_quote": 28.747,
+          "burst": 599.255,
+          "cpu": 526.28
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ]
+        ],
+        "wal": 3193032
+      },
+      {
+        "trial": 1,
+        "fast": -4,
+        "ms": {
+          "operations": 137.891,
+          "normal": 249.339,
+          "trading": 552.662,
+          "entry": 367.263,
+          "entry_submit": 305.789,
+          "entry_settled": 33.156,
+          "entry_quote": 15.07,
+          "exit": 184.861,
+          "exit_submit": 44.715,
+          "exit_settled": 112.51,
+          "exit_quote": 16.432,
+          "burst": 600.933,
+          "cpu": 510.532
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ]
+        ],
+        "wal": 3180672
+      },
+      {
+        "trial": 1,
+        "fast": 4,
+        "ms": {
+          "operations": 117.847,
+          "normal": 254.465,
+          "burst": 535.98,
+          "trading": 755.52,
+          "entry": 644.358,
+          "entry_submit": 609.79,
+          "entry_settled": 21.254,
+          "entry_quote": 13.04,
+          "exit": 110.823,
+          "exit_submit": 28.073,
+          "exit_settled": 68.035,
+          "exit_quote": 11.617,
+          "cpu": 571.297
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3238352
+      },
+      {
+        "trial": 1,
+        "fast": 4,
+        "ms": {
+          "operations": 145.194,
+          "normal": 295.288,
+          "burst": 564.547,
+          "trading": 827.56,
+          "entry": 679.423,
+          "entry_submit": 653.627,
+          "entry_settled": 17.927,
+          "entry_quote": 7.137,
+          "exit": 147.814,
+          "exit_submit": 86.058,
+          "exit_settled": 49.918,
+          "exit_quote": 11.102,
+          "cpu": 622.389
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3238352
+      },
+      {
+        "trial": 1,
+        "fast": 4,
+        "ms": {
+          "operations": 171.612,
+          "normal": 259.884,
+          "burst": 532.031,
+          "trading": 686.975,
+          "entry": 586.636,
+          "entry_submit": 563.509,
+          "entry_settled": 15.994,
+          "entry_quote": 8.126,
+          "exit": 100.027,
+          "exit_submit": 21.484,
+          "exit_settled": 69.5,
+          "exit_quote": 9.8,
+          "cpu": 561.713
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3238352
+      },
+      {
+        "trial": 1,
+        "fast": 4,
+        "ms": {
+          "operations": 146.065,
+          "normal": 305.825,
+          "burst": 641.527,
+          "trading": 674.612,
+          "entry": 543.524,
+          "entry_submit": 479.733,
+          "entry_settled": 35.196,
+          "entry_quote": 7.754,
+          "exit": 130.728,
+          "exit_submit": 40.626,
+          "exit_settled": 74.484,
+          "exit_quote": 20.748,
+          "cpu": 633.934
+        },
+        "writes": 95,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ]
+        ],
+        "wal": 3176552
+      },
+      {
+        "trial": 1,
+        "fast": -4,
+        "ms": {
+          "operations": 98.986,
+          "normal": 284.079,
+          "burst": 566.832,
+          "trading": 718.77,
+          "entry": 614.526,
+          "entry_submit": 577.937,
+          "entry_settled": 23.587,
+          "entry_quote": 11.651,
+          "exit": 103.962,
+          "exit_submit": 22.022,
+          "exit_settled": 63.345,
+          "exit_quote": 9.444,
+          "cpu": 529.481
+        },
+        "writes": 92,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3205392
+      },
+      {
+        "trial": 1,
+        "fast": -4,
+        "ms": {
+          "operations": 127.167,
+          "normal": 243.856,
+          "burst": 526.129,
+          "trading": 708.143,
+          "entry": 608.209,
+          "entry_submit": 577.146,
+          "entry_settled": 17.728,
+          "entry_quote": 7.317,
+          "exit": 99.634,
+          "exit_submit": 24.919,
+          "exit_settled": 56.874,
+          "exit_quote": 10.189,
+          "cpu": 522.558
+        },
+        "writes": 92,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3205392
+      },
+      {
+        "trial": 1,
+        "fast": 4,
+        "ms": {
+          "operations": 143.792,
+          "normal": 280.849,
+          "burst": 561.402,
+          "trading": 718.89,
+          "entry": 630.992,
+          "entry_submit": 603.623,
+          "entry_settled": 18.651,
+          "entry_quote": 7.361,
+          "exit": 87.648,
+          "exit_submit": 25.3,
+          "exit_settled": 53.213,
+          "exit_quote": 10.044,
+          "cpu": 576.497
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3213632
+      },
+      {
+        "trial": 1,
+        "fast": 4,
+        "ms": {
+          "operations": 221.171,
+          "normal": 285.045,
+          "trading": 596.901,
+          "entry": 409.622,
+          "entry_submit": 347.82,
+          "entry_settled": 31.137,
+          "entry_quote": 10.077,
+          "exit": 186.908,
+          "exit_submit": 63.752,
+          "exit_settled": 99.818,
+          "exit_quote": 37.937,
+          "burst": 683.254,
+          "cpu": 600.606
+        },
+        "writes": 94,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3164192
+      },
+      {
+        "trial": 1,
+        "fast": 4,
+        "ms": {
+          "operations": 137.893,
+          "normal": 235.966,
+          "trading": 469.678,
+          "entry": 298.284,
+          "entry_submit": 221.924,
+          "entry_settled": 32.278,
+          "entry_quote": 38.195,
+          "exit": 170.525,
+          "exit_submit": 59.91,
+          "exit_settled": 99.596,
+          "exit_quote": 34.967,
+          "burst": 616.514,
+          "cpu": 515.209
+        },
+        "writes": 92,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3172432
+      },
+      {
+        "trial": 1,
+        "fast": 4,
+        "ms": {
+          "operations": 137.858,
+          "normal": 278.975,
+          "burst": 543.525,
+          "trading": 757.792,
+          "entry": 670.69,
+          "entry_submit": 637.141,
+          "entry_settled": 25.15,
+          "entry_quote": 20.246,
+          "exit": 86.684,
+          "exit_submit": 25.683,
+          "exit_settled": 46.949,
+          "exit_quote": 12.725,
+          "cpu": 583.027
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3213632
+      },
+      {
+        "trial": 1,
+        "fast": -4,
+        "ms": {
+          "operations": 133.908,
+          "normal": 287.391,
+          "trading": 503.498,
+          "entry": 322.845,
+          "entry_submit": 239.315,
+          "entry_settled": 44.01,
+          "entry_quote": 11.816,
+          "exit": 180.219,
+          "exit_submit": 39.155,
+          "exit_settled": 119.033,
+          "exit_quote": 13.358,
+          "burst": 625.684,
+          "cpu": 523.213
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3193032
+      },
+      {
+        "trial": 1,
+        "fast": -4,
+        "ms": {
+          "operations": 134.561,
+          "normal": 224.404,
+          "burst": 575.276,
+          "trading": 590.284,
+          "entry": 413.931,
+          "entry_submit": 359.58,
+          "entry_settled": 21.477,
+          "entry_quote": 14.051,
+          "exit": 176.032,
+          "exit_submit": 68.907,
+          "exit_settled": 89.604,
+          "exit_quote": 45.992,
+          "cpu": 506.967
+        },
+        "writes": 90,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ]
+        ],
+        "wal": 3180672
+      },
+      {
+        "trial": 1,
+        "fast": 4,
+        "ms": {
+          "operations": 101.17,
+          "normal": 263.046,
+          "burst": 545.028,
+          "trading": 740.33,
+          "entry": 660.4,
+          "entry_submit": 633.637,
+          "entry_settled": 18.429,
+          "entry_quote": 6.851,
+          "exit": 79.658,
+          "exit_submit": 22.122,
+          "exit_settled": 49.547,
+          "exit_quote": 9.696,
+          "cpu": 595.701
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3188912
+      },
+      {
+        "trial": 1,
+        "fast": 4,
+        "ms": {
+          "operations": 93.885,
+          "normal": 262.937,
+          "trading": 369.072,
+          "entry": 202.251,
+          "entry_submit": 150.964,
+          "entry_settled": 36.152,
+          "entry_quote": 10.472,
+          "exit": 166.524,
+          "exit_submit": 81.465,
+          "exit_settled": 66.116,
+          "exit_quote": 14.878,
+          "burst": 531.739,
+          "cpu": 512.556
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [],
+        "wal": 3213632
+      },
+      {
+        "trial": 1,
+        "fast": 4,
+        "ms": {
+          "operations": 127.348,
+          "normal": 238.341,
+          "burst": 532.391,
+          "trading": 678.783,
+          "entry": 592.55,
+          "entry_submit": 561.344,
+          "entry_settled": 18.436,
+          "entry_quote": 8.173,
+          "exit": 85.927,
+          "exit_submit": 24.467,
+          "exit_settled": 49.069,
+          "exit_quote": 10.972,
+          "cpu": 546.102
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3287792
+      },
+      {
+        "trial": 1,
+        "fast": 18,
+        "ms": {
+          "operations": 135.551,
+          "normal": 350.961,
+          "trading": 539.021,
+          "entry": 386.049,
+          "entry_submit": 303.686,
+          "entry_settled": 40.185,
+          "entry_quote": 40.221,
+          "exit": 152.489,
+          "exit_submit": 37.962,
+          "exit_settled": 92.936,
+          "exit_quote": 11.355,
+          "burst": 1793.635,
+          "cpu": 1474.702
+        },
+        "writes": 262,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 4136512
+      },
+      {
+        "trial": 2,
+        "fast": 0,
+        "ms": {
+          "burst": 0.005,
+          "operations": 92.904,
+          "normal": 156.097,
+          "trading": 287.343,
+          "entry": 187.63,
+          "entry_submit": 152.189,
+          "entry_settled": 22.842,
+          "entry_quote": 10.509,
+          "exit": 99.314,
+          "exit_submit": 31.988,
+          "exit_settled": 54.802,
+          "exit_quote": 9.048,
+          "cpu": 234.349
+        },
+        "writes": 48,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 2266032
+      },
+      {
+        "trial": 2,
+        "fast": 4,
+        "ms": {
+          "operations": 121.682,
+          "normal": 225.94,
+          "trading": 477.913,
+          "entry": 290.568,
+          "entry_submit": 240.234,
+          "entry_settled": 27.68,
+          "entry_quote": 13.689,
+          "exit": 186.659,
+          "exit_submit": 59.319,
+          "exit_settled": 105.556,
+          "exit_quote": 21.77,
+          "burst": 581.612,
+          "cpu": 579.598
+        },
+        "writes": 94,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3164192
+      },
+      {
+        "trial": 2,
+        "fast": -4,
+        "ms": {
+          "operations": 129.851,
+          "normal": 238.797,
+          "trading": 449.374,
+          "entry": 285.01,
+          "entry_submit": 211.722,
+          "entry_settled": 41.83,
+          "entry_quote": 16.606,
+          "exit": 163.888,
+          "exit_submit": 50.58,
+          "exit_settled": 96.998,
+          "exit_quote": 15.994,
+          "burst": 557.378,
+          "cpu": 507.406
+        },
+        "writes": 92,
+        "version": 2,
+        "retries": [],
+        "wal": 3205392
+      },
+      {
+        "trial": 2,
+        "fast": -4,
+        "ms": {
+          "operations": 125.831,
+          "normal": 277.081,
+          "burst": 586.274,
+          "trading": 652.817,
+          "entry": 513.455,
+          "entry_submit": 466.329,
+          "entry_settled": 24.03,
+          "entry_quote": 10.703,
+          "exit": 138.99,
+          "exit_submit": 36.509,
+          "exit_settled": 78.67,
+          "exit_quote": 17.76,
+          "cpu": 583.04
+        },
+        "writes": 92,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ]
+        ],
+        "wal": 3205392
+      },
+      {
+        "trial": 2,
+        "fast": 4,
+        "ms": {
+          "operations": 136.776,
+          "normal": 257.248,
+          "trading": 566.259,
+          "entry": 376.509,
+          "entry_submit": 331.749,
+          "entry_settled": 29.322,
+          "entry_quote": 10.308,
+          "exit": 188.9,
+          "exit_submit": 56.682,
+          "exit_settled": 119.615,
+          "exit_quote": 27.287,
+          "burst": 607.891,
+          "cpu": 587.043
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3238352
+      },
+      {
+        "trial": 2,
+        "fast": 4,
+        "ms": {
+          "operations": 122.367,
+          "normal": 301.745,
+          "trading": 504.328,
+          "entry": 358.349,
+          "entry_submit": 293.168,
+          "entry_settled": 30.666,
+          "entry_quote": 58.893,
+          "exit": 144.58,
+          "exit_submit": 45.744,
+          "exit_settled": 76.275,
+          "exit_quote": 27.402,
+          "burst": 607.066,
+          "cpu": 576.009
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3168312
+      },
+      {
+        "trial": 2,
+        "fast": 4,
+        "ms": {
+          "operations": 142.514,
+          "normal": 229.455,
+          "trading": 455.957,
+          "entry": 322.09,
+          "entry_submit": 244.26,
+          "entry_settled": 36.687,
+          "entry_quote": 12.702,
+          "exit": 133.493,
+          "exit_submit": 41.055,
+          "exit_settled": 82.061,
+          "exit_quote": 21.449,
+          "burst": 577.008,
+          "cpu": 547.209
+        },
+        "writes": 95,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3201272
+      },
+      {
+        "trial": 2,
+        "fast": 4,
+        "ms": {
+          "operations": 142.464,
+          "normal": 256.046,
+          "burst": 542.41,
+          "trading": 740.538,
+          "entry": 645.518,
+          "entry_submit": 609.63,
+          "entry_settled": 25.281,
+          "entry_quote": 9.702,
+          "exit": 94.67,
+          "exit_submit": 29.897,
+          "exit_settled": 54.919,
+          "exit_quote": 10.058,
+          "cpu": 571.649
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3213632
+      },
+      {
+        "trial": 2,
+        "fast": -4,
+        "ms": {
+          "operations": 118.469,
+          "normal": 268.667,
+          "trading": 460.102,
+          "entry": 327.859,
+          "entry_submit": 226.018,
+          "entry_settled": 43.343,
+          "entry_quote": 23.304,
+          "exit": 131.638,
+          "exit_submit": 44.189,
+          "exit_settled": 72.97,
+          "exit_quote": 18.623,
+          "burst": 549.364,
+          "cpu": 536.763
+        },
+        "writes": 89,
+        "version": 2,
+        "retries": [],
+        "wal": 3176552
+      },
+      {
+        "trial": 2,
+        "fast": -4,
+        "ms": {
+          "operations": 88.419,
+          "normal": 277.675,
+          "trading": 543.407,
+          "entry": 402.107,
+          "entry_submit": 365.611,
+          "entry_settled": 23.416,
+          "entry_quote": 14.437,
+          "exit": 141.024,
+          "exit_submit": 51.577,
+          "exit_settled": 81.175,
+          "exit_quote": 18.762,
+          "burst": 587.994,
+          "cpu": 590.006
+        },
+        "writes": 92,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3205392
+      },
+      {
+        "trial": 2,
+        "fast": 4,
+        "ms": {
+          "operations": 121.557,
+          "normal": 275.753,
+          "trading": 539.524,
+          "entry": 335.511,
+          "entry_submit": 257.619,
+          "entry_settled": 46.758,
+          "entry_quote": 60.438,
+          "exit": 203.64,
+          "exit_submit": 73.831,
+          "exit_settled": 98.777,
+          "exit_quote": 39.004,
+          "burst": 670.845,
+          "cpu": 589.847
+        },
+        "writes": 92,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3180672
+      },
+      {
+        "trial": 2,
+        "fast": 4,
+        "ms": {
+          "operations": 120.664,
+          "normal": 263.488,
+          "burst": 527.245,
+          "trading": 731.126,
+          "entry": 646.583,
+          "entry_submit": 614.614,
+          "entry_settled": 24.776,
+          "entry_quote": 7.263,
+          "exit": 84.233,
+          "exit_submit": 21.545,
+          "exit_settled": 44.576,
+          "exit_quote": 9.139,
+          "cpu": 584.173
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3213632
+      },
+      {
+        "trial": 2,
+        "fast": 4,
+        "ms": {
+          "operations": 118.734,
+          "normal": 251.304,
+          "trading": 477.84,
+          "entry": 337.366,
+          "entry_submit": 298.059,
+          "entry_settled": 26.47,
+          "entry_quote": 14.828,
+          "exit": 140.103,
+          "exit_submit": 51.333,
+          "exit_settled": 76.086,
+          "exit_quote": 27.539,
+          "burst": 545.741,
+          "cpu": 539.608
+        },
+        "writes": 95,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3201272
+      },
+      {
+        "trial": 2,
+        "fast": 4,
+        "ms": {
+          "operations": 114.365,
+          "normal": 269.936,
+          "burst": 525.423,
+          "trading": 698.392,
+          "entry": 629.247,
+          "entry_submit": 599.267,
+          "entry_settled": 18.851,
+          "entry_quote": 6.858,
+          "exit": 68.88,
+          "exit_submit": 20.425,
+          "exit_settled": 41.869,
+          "exit_quote": 10.02,
+          "cpu": 553.115
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3213632
+      },
+      {
+        "trial": 2,
+        "fast": -4,
+        "ms": {
+          "operations": 146.221,
+          "normal": 252.353,
+          "trading": 454.204,
+          "entry": 308.183,
+          "entry_submit": 245.55,
+          "entry_settled": 24.121,
+          "entry_quote": 14.502,
+          "exit": 145.679,
+          "exit_submit": 37.627,
+          "exit_settled": 92.315,
+          "exit_quote": 15.51,
+          "burst": 555.678,
+          "cpu": 523.881
+        },
+        "writes": 90,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3180672
+      },
+      {
+        "trial": 2,
+        "fast": -4,
+        "ms": {
+          "operations": 131.856,
+          "normal": 266.216,
+          "trading": 473.248,
+          "entry": 324.891,
+          "entry_submit": 226.124,
+          "entry_settled": 65.397,
+          "entry_quote": 32.217,
+          "exit": 145.824,
+          "exit_submit": 35.532,
+          "exit_settled": 89.175,
+          "exit_quote": 16.14,
+          "burst": 599.45,
+          "cpu": 524.271
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3193032
+      },
+      {
+        "trial": 2,
+        "fast": 4,
+        "ms": {
+          "operations": 114.843,
+          "normal": 236.321,
+          "trading": 454.381,
+          "entry": 305.898,
+          "entry_submit": 227.998,
+          "entry_settled": 36.853,
+          "entry_quote": 48.669,
+          "exit": 148.167,
+          "exit_submit": 45.765,
+          "exit_settled": 85.145,
+          "exit_quote": 21.587,
+          "burst": 536.606,
+          "cpu": 530.222
+        },
+        "writes": 95,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3176552
+      },
+      {
+        "trial": 2,
+        "fast": 4,
+        "ms": {
+          "operations": 122.937,
+          "normal": 260.227,
+          "burst": 508.829,
+          "trading": 691.52,
+          "entry": 615.31,
+          "entry_submit": 589.711,
+          "entry_settled": 18.159,
+          "entry_quote": 7.275,
+          "exit": 75.877,
+          "exit_submit": 25.705,
+          "exit_settled": 41.808,
+          "exit_quote": 11.266,
+          "cpu": 553.339
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3238352
+      },
+      {
+        "trial": 2,
+        "fast": 4,
+        "ms": {
+          "operations": 137.864,
+          "normal": 245.263,
+          "trading": 486.976,
+          "entry": 326.788,
+          "entry_submit": 243.799,
+          "entry_settled": 42.463,
+          "entry_quote": 15.102,
+          "exit": 159.745,
+          "exit_submit": 46.581,
+          "exit_settled": 97.562,
+          "exit_quote": 21.782,
+          "burst": 624.767,
+          "cpu": 556.769
+        },
+        "writes": 95,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3176552
+      },
+      {
+        "trial": 2,
+        "fast": 18,
+        "ms": {
+          "operations": 124.263,
+          "normal": 272.06,
+          "trading": 593.405,
+          "entry": 404.481,
+          "entry_submit": 343.551,
+          "entry_settled": 46.417,
+          "entry_quote": 9.152,
+          "exit": 188.159,
+          "exit_submit": 51.953,
+          "exit_settled": 118.272,
+          "exit_quote": 23.253,
+          "burst": 1703.206,
+          "cpu": 1477.367
+        },
+        "writes": 263,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 4128272
+      },
+      {
+        "trial": 5,
+        "fast": 0,
+        "ms": {
+          "burst": 0.004,
+          "operations": 104.711,
+          "normal": 183.237,
+          "trading": 309.176,
+          "entry": 213.031,
+          "entry_submit": 177.738,
+          "entry_settled": 21.359,
+          "entry_quote": 8.71,
+          "exit": 95.762,
+          "exit_submit": 26.435,
+          "exit_settled": 58.117,
+          "exit_quote": 10.582,
+          "cpu": 243.507
+        },
+        "writes": 48,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 2266032
+      },
+      {
+        "trial": 5,
+        "fast": 4,
+        "ms": {
+          "operations": 143.754,
+          "normal": 314.567,
+          "burst": 637.092,
+          "trading": 678.64,
+          "entry": 564.611,
+          "entry_submit": 484.192,
+          "entry_settled": 34.554,
+          "entry_quote": 13.956,
+          "exit": 113.569,
+          "exit_submit": 34.553,
+          "exit_settled": 66.017,
+          "exit_quote": 16.301,
+          "cpu": 608.651
+        },
+        "writes": 94,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ]
+        ],
+        "wal": 3221872
+      },
+      {
+        "trial": 5,
+        "fast": -4,
+        "ms": {
+          "operations": 131.109,
+          "normal": 243.358,
+          "trading": 541.368,
+          "entry": 381.106,
+          "entry_submit": 335.582,
+          "entry_settled": 32.266,
+          "entry_quote": 8.307,
+          "exit": 159.952,
+          "exit_submit": 50.079,
+          "exit_settled": 93.793,
+          "exit_quote": 21.272,
+          "burst": 594.902,
+          "cpu": 543.022
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3193032
+      },
+      {
+        "trial": 5,
+        "fast": -4,
+        "ms": {
+          "operations": 139.927,
+          "normal": 299.659,
+          "trading": 554.0,
+          "entry": 434.064,
+          "entry_submit": 378.939,
+          "entry_settled": 32.72,
+          "entry_quote": 8.908,
+          "exit": 119.455,
+          "exit_submit": 27.775,
+          "exit_settled": 73.64,
+          "exit_quote": 11.841,
+          "burst": 582.268,
+          "cpu": 569.772
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3193032
+      },
+      {
+        "trial": 5,
+        "fast": 4,
+        "ms": {
+          "operations": 93.65,
+          "normal": 270.876,
+          "burst": 488.271,
+          "trading": 726.009,
+          "entry": 628.63,
+          "entry_submit": 595.002,
+          "entry_settled": 20.917,
+          "entry_quote": 8.671,
+          "exit": 97.09,
+          "exit_submit": 26.85,
+          "exit_settled": 61.264,
+          "exit_quote": 10.979,
+          "cpu": 562.095
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3188912
+      },
+      {
+        "trial": 5,
+        "fast": 4,
+        "ms": {
+          "operations": 126.774,
+          "normal": 248.943,
+          "trading": 527.374,
+          "entry": 364.949,
+          "entry_submit": 309.386,
+          "entry_settled": 33.592,
+          "entry_quote": 9.886,
+          "exit": 162.12,
+          "exit_submit": 60.216,
+          "exit_settled": 92.771,
+          "exit_quote": 24.072,
+          "burst": 582.271,
+          "cpu": 530.008
+        },
+        "writes": 94,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3188912
+      },
+      {
+        "trial": 5,
+        "fast": 4,
+        "ms": {
+          "operations": 143.594,
+          "normal": 274.885,
+          "trading": 618.016,
+          "entry": 462.336,
+          "entry_submit": 405.12,
+          "entry_settled": 42.412,
+          "entry_quote": 12.232,
+          "exit": 155.001,
+          "exit_submit": 42.391,
+          "exit_settled": 98.0,
+          "exit_quote": 18.405,
+          "burst": 655.351,
+          "cpu": 628.443
+        },
+        "writes": 94,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3213632
+      },
+      {
+        "trial": 5,
+        "fast": 4,
+        "ms": {
+          "operations": 134.224,
+          "normal": 257.775,
+          "burst": 560.349,
+          "trading": 729.105,
+          "entry": 626.732,
+          "entry_submit": 590.102,
+          "entry_settled": 23.496,
+          "entry_quote": 7.547,
+          "exit": 102.049,
+          "exit_submit": 33.886,
+          "exit_settled": 58.263,
+          "exit_quote": 10.891,
+          "cpu": 551.481
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3213632
+      },
+      {
+        "trial": 5,
+        "fast": -4,
+        "ms": {
+          "operations": 110.914,
+          "normal": 266.284,
+          "burst": 633.809,
+          "trading": 649.077,
+          "entry": 486.664,
+          "entry_submit": 442.344,
+          "entry_settled": 27.869,
+          "entry_quote": 21.435,
+          "exit": 162.079,
+          "exit_submit": 49.268,
+          "exit_settled": 86.151,
+          "exit_quote": 31.613,
+          "cpu": 572.759
+        },
+        "writes": 92,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ]
+        ],
+        "wal": 3205392
+      },
+      {
+        "trial": 5,
+        "fast": -4,
+        "ms": {
+          "operations": 146.753,
+          "normal": 260.169,
+          "trading": 592.195,
+          "entry": 416.579,
+          "entry_submit": 361.267,
+          "entry_settled": 36.314,
+          "entry_quote": 9.305,
+          "exit": 174.892,
+          "exit_submit": 55.134,
+          "exit_settled": 100.883,
+          "exit_quote": 34.049,
+          "burst": 674.203,
+          "cpu": 565.973
+        },
+        "writes": 90,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ]
+        ],
+        "wal": 3180672
+      },
+      {
+        "trial": 5,
+        "fast": 4,
+        "ms": {
+          "operations": 131.219,
+          "normal": 267.483,
+          "trading": 481.892,
+          "entry": 317.02,
+          "entry_submit": 219.259,
+          "entry_settled": 66.392,
+          "entry_quote": 35.256,
+          "exit": 164.577,
+          "exit_submit": 44.187,
+          "exit_settled": 97.374,
+          "exit_quote": 15.725,
+          "burst": 593.066,
+          "cpu": 551.341
+        },
+        "writes": 93,
+        "version": 2,
+        "retries": [],
+        "wal": 3209512
+      },
+      {
+        "trial": 5,
+        "fast": 4,
+        "ms": {
+          "operations": 141.262,
+          "normal": 296.818,
+          "trading": 506.725,
+          "entry": 344.148,
+          "entry_submit": 241.613,
+          "entry_settled": 44.495,
+          "entry_quote": 10.515,
+          "exit": 161.932,
+          "exit_submit": 31.769,
+          "exit_settled": 108.644,
+          "exit_quote": 14.643,
+          "burst": 589.973,
+          "cpu": 567.881
+        },
+        "writes": 93,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ]
+        ],
+        "wal": 3160072
+      },
+      {
+        "trial": 5,
+        "fast": 4,
+        "ms": {
+          "operations": 154.392,
+          "normal": 342.556,
+          "trading": 594.469,
+          "entry": 397.461,
+          "entry_submit": 359.337,
+          "entry_settled": 22.852,
+          "entry_quote": 21.916,
+          "exit": 196.187,
+          "exit_submit": 74.102,
+          "exit_settled": 102.431,
+          "exit_quote": 29.169,
+          "burst": 673.472,
+          "cpu": 635.807
+        },
+        "writes": 94,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ]
+        ],
+        "wal": 3188912
+      },
+      {
+        "trial": 5,
+        "fast": 4,
+        "ms": {
+          "operations": 158.811,
+          "normal": 283.434,
+          "trading": 535.255,
+          "entry": 390.696,
+          "entry_submit": 335.505,
+          "entry_settled": 35.948,
+          "entry_quote": 12.805,
+          "exit": 144.268,
+          "exit_submit": 69.95,
+          "exit_settled": 60.305,
+          "exit_quote": 38.266,
+          "burst": 626.234,
+          "cpu": 547.058
+        },
+        "writes": 94,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ]
+        ],
+        "wal": 3188912
+      },
+      {
+        "trial": 5,
+        "fast": -4,
+        "ms": {
+          "operations": 130.169,
+          "normal": 248.077,
+          "trading": 465.117,
+          "entry": 237.871,
+          "entry_submit": 189.726,
+          "entry_settled": 33.013,
+          "entry_quote": 43.129,
+          "exit": 226.38,
+          "exit_submit": 73.944,
+          "exit_settled": 132.758,
+          "exit_quote": 28.78,
+          "burst": 596.647,
+          "cpu": 497.234
+        },
+        "writes": 91,
+        "version": 2,
+        "retries": [],
+        "wal": 3193032
+      },
+      {
+        "trial": 5,
+        "fast": -4,
+        "ms": {
+          "operations": 129.826,
+          "normal": 267.979,
+          "trading": 487.007,
+          "entry": 325.646,
+          "entry_submit": 238.578,
+          "entry_settled": 49.641,
+          "entry_quote": 9.001,
+          "exit": 160.34,
+          "exit_submit": 38.197,
+          "exit_settled": 105.546,
+          "exit_quote": 18.848,
+          "burst": 604.87,
+          "cpu": 534.408
+        },
+        "writes": 92,
+        "version": 2,
+        "retries": [],
+        "wal": 3205392
+      },
+      {
+        "trial": 5,
+        "fast": 4,
+        "ms": {
+          "operations": 156.962,
+          "normal": 286.942,
+          "trading": 501.889,
+          "entry": 340.343,
+          "entry_submit": 242.57,
+          "entry_settled": 42.118,
+          "entry_quote": 56.605,
+          "exit": 161.074,
+          "exit_submit": 42.707,
+          "exit_settled": 101.515,
+          "exit_quote": 13.533,
+          "burst": 617.199,
+          "cpu": 589.147
+        },
+        "writes": 93,
+        "version": 2,
+        "retries": [],
+        "wal": 3209512
+      },
+      {
+        "trial": 5,
+        "fast": 4,
+        "ms": {
+          "operations": 112.16,
+          "normal": 263.08,
+          "trading": 549.588,
+          "entry": 377.349,
+          "entry_submit": 323.214,
+          "entry_settled": 32.851,
+          "entry_quote": 14.957,
+          "exit": 171.869,
+          "exit_submit": 50.234,
+          "exit_settled": 101.469,
+          "exit_quote": 22.404,
+          "burst": 593.005,
+          "cpu": 557.653
+        },
+        "writes": 95,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ]
+        ],
+        "wal": 3201272
+      },
+      {
+        "trial": 5,
+        "fast": 4,
+        "ms": {
+          "operations": 106.11,
+          "normal": 215.062,
+          "burst": 460.147,
+          "trading": 610.013,
+          "entry": 540.223,
+          "entry_submit": 516.186,
+          "entry_settled": 16.571,
+          "entry_quote": 6.223,
+          "exit": 69.521,
+          "exit_submit": 18.925,
+          "exit_settled": 43.577,
+          "exit_quote": 8.689,
+          "cpu": 504.294
+        },
+        "writes": 96,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ]
+        ],
+        "wal": 3263072
+      },
+      {
+        "trial": 5,
+        "fast": 18,
+        "ms": {
+          "operations": 162.851,
+          "normal": 297.532,
+          "trading": 1172.055,
+          "entry": 1077.145,
+          "entry_submit": 1047.277,
+          "entry_settled": 17.716,
+          "entry_quote": 6.472,
+          "exit": 94.63,
+          "exit_submit": 22.673,
+          "exit_settled": 58.584,
+          "exit_quote": 12.858,
+          "burst": 1688.225,
+          "cpu": 1475.656
+        },
+        "writes": 262,
+        "version": 2,
+        "retries": [
+          [
+            "trade:A:entry",
+            0.005
+          ],
+          [
+            "trade:A:entry",
+            0.01
+          ],
+          [
+            "trade:A:entry",
+            0.02
+          ],
+          [
+            "trade:A:entry",
+            0.04
+          ],
+          [
+            "trade:A:entry",
+            0.08
+          ],
+          [
+            "trade:A:entry",
+            0.16
+          ],
+          [
+            "trade:A:entry",
+            0.2
+          ],
+          [
+            "trade:A:entry",
+            0.2
+          ]
+        ],
+        "wal": 4120032
+      }
+    ]
+  }
+}

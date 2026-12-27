@@ -665,6 +665,7 @@ def test_public_prewarm_and_case_share_template_key_without_sweep_assets(tmp_pat
     identity = journal.freeze(dict(compatibility=1, assets=assets))
     journal.set("execution", "active", identity)
     service.input_snapshot_loader = lambda ticker: SimpleNamespace(
+        running_mode="FULL",
         event_library_root=str(tmp_path / "events"),
         document1_run_id="d1",
         document2_run_id="d2",

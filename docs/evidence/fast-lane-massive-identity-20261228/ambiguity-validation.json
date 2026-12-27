@@ -1,0 +1,116 @@
+{
+  "ambiguity_probes": [
+    [
+      "SNOW",
+      "SNOW blankets highways",
+      false
+    ],
+    [
+      "SNOW",
+      "Snowflake decorations brighten winter festival",
+      false
+    ],
+    [
+      "SNOW",
+      "Snowflake introduces its AI Data Cloud",
+      true
+    ],
+    [
+      "SNOW",
+      "SNOW shares advance after earnings",
+      true
+    ],
+    [
+      "SNOW",
+      "NYSE: SNOW",
+      true
+    ],
+    [
+      "INTC",
+      "FinTech Intel shares market insights about chips",
+      false
+    ],
+    [
+      "INTC",
+      "Threat intel platform reports new indicators",
+      false
+    ],
+    [
+      "INTC",
+      "Intel Corporation announces new facility",
+      true
+    ],
+    [
+      "INTC",
+      "Duality collaborates with Intel and Red Hat to enable sovereign AI",
+      true
+    ],
+    [
+      "INTC",
+      "Intel launches new Xeon processors",
+      true
+    ],
+    [
+      "COHR",
+      "Coherent light transforms quantum communication",
+      false
+    ],
+    [
+      "COHR",
+      "Coherent Corp announces a new business",
+      true
+    ],
+    [
+      "MU",
+      "A micron precision laser launched",
+      false
+    ],
+    [
+      "MU",
+      "Micron Technology expands manufacturing",
+      true
+    ],
+    [
+      "BE",
+      "BE KIND TO STAFF",
+      false
+    ],
+    [
+      "BE",
+      "NYSE: BE",
+      true
+    ],
+    [
+      "ALM",
+      "ALM platform for insurance risk",
+      false
+    ],
+    [
+      "LEU",
+      "Low enriched uranium LEU supply",
+      false
+    ],
+    [
+      "TEM",
+      "TEM analysis shows lattice structures",
+      false
+    ],
+    [
+      "COIN",
+      "COIN market expands",
+      false
+    ],
+    [
+      "AUR",
+      "Aurora borealis surprises residents",
+      false
+    ],
+    [
+      "FLY",
+      "FLY HIGH ABOVE THE CLOUDS",
+      false
+    ]
+  ],
+  "passed": 22,
+  "historical_cases": 4908
+}

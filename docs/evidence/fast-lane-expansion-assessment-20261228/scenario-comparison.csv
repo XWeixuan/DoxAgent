@@ -1,0 +1,10 @@
+﻿scenario,new_ticker_count,new_cases_total,new_cases_per_trading_day,new_cases_per_calendar_day,original_scope_cases_per_trading_day,total_cases_per_trading_day,total_daily_peak,total_rolling_25s_peak,scope_kind
+原17范围,0,0,0,0.0,26.6,26.6,90,7,global_source_whitelist
+全部扩围,27,4319,431.9,310.14285714285717,26.6,458.5,663,31,global_source_whitelist
+排除前五,22,2248,224.8,161.28571428571428,26.6,251.4,408,12,global_source_whitelist
+全局移除GlobeNewswire,27,2882,288.2,207.14285714285714,23.6,311.8,470,29,global_source_whitelist
+排除前五并全局移除GlobeNewswire,22,1482,148.2,106.35714285714286,23.6,171.8,314,12,global_source_whitelist
+上项再暂缓CEG和SNOW,20,1198,119.8,85.85714285714286,23.6,143.4,271,12,global_source_whitelist
+五ticker小批，9来源,5,307,30.7,21.928571428571427,26.6,57.3,137,8,global_source_whitelist
+五ticker小批，8来源,5,238,23.8,17.0,23.6,47.4,119,8,global_source_whitelist
+新增27家仅IR/SEC，原17家保留9来源,27,85,8.5,6.071428571428571,26.6,35.1,101,7,ticker_source_pairs

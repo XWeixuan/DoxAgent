@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import time
+from threading import Lock
 from doxagent.running_mode import RunningMode
 
 from datetime import UTC, datetime
@@ -64,6 +65,9 @@ class W3Execution:
         self.service = service
         self.journal = service.journal
         self.registry = W3ThreadRegistry(self.journal)
+        self._public_lock = Lock()
+        self._public_ready = {}
+        self._public_pending = set()
         bind = getattr(self.agent, 'bind_recovery_notifier', None)
         if bind:
             bind(self.service._wake_effects)
@@ -123,6 +127,25 @@ class W3Execution:
 
         if fast_branch != "B" and (not new_public or not self.journal.get("w3_research_v2", research_pin_key(asset_case))):
             self.agent.prepare_public_assets(asset_case)
+        args = ticker, bundle, assets, pin, business_contract, new_public, {}
+        initializing = self._prepare_public_profile(*args, fast_branch)
+        if not initializing and not fast_branch:
+            if self.journal.get("w3_public_preparation", ticker) != identity:
+                self.journal.set("w3_public_preparation", ticker, identity)
+            if new_public and self.journal.get("w3_entry_active", ticker) != active:
+                self.journal.set("w3_entry_active", ticker, active)
+        config = getattr(self.service, "fast_lane_config", None)
+        if (not fast_branch and config and config.enabled and ticker in config.tickers
+                and str(pin.running_mode) == "LIGHTWEIGHT"):
+            for branch in ("A", "B"):
+                try:
+                    self._prepare_public_profile(*args, branch)
+                except Exception as exc:
+                    self.journal.gap("fast-public-prepare", ticker, type(exc).__name__, str(exc)[:1000])
+
+    def _prepare_public_profile(self, ticker, bundle, assets, pin, business_contract, new_public, templates, fast_branch):
+        from types import SimpleNamespace
+
         initializing = False
         for model, effort in (("gpt-6.2-sol", "high"),):
             profile = dict(
@@ -176,7 +199,12 @@ class W3Execution:
                 ]
             )
             key = digest([None if new_public else ticker, compatibility, layout])
-            template, acquired = self.registry.template(ticker, key, compatibility)
+            if key in templates:
+                template, acquired = templates[key], False
+            else:
+                template, acquired = self.registry.template(ticker, key, compatibility)
+                if new_public and template["status"] == "READY":
+                    templates[key] = template
             if template["status"] != "READY":
                 if not acquired:
                     initializing = True
@@ -188,19 +216,29 @@ class W3Execution:
                     initializing = True
                 else:
                     self._initialize_template(case, template)
-                    if new_public and hasattr(self.agent, "configure_ready"):
-                        prepared = self.agent.configure_ready(case, template)
-                        if prepared and not prepared.get("ready"):
-                            initializing = True
             elif new_public and hasattr(self.agent, "configure_ready"):
-                prepared = self.agent.configure_ready(case, template)
-                if prepared and not prepared.get("ready"):
-                    initializing = True
-        if not initializing and not fast_branch:
-            if self.journal.get("w3_public_preparation", ticker) != identity:
-                self.journal.set("w3_public_preparation", ticker, identity)
-            if new_public and self.journal.get("w3_entry_active", ticker) != active:
-                self.journal.set("w3_entry_active", ticker, active)
+                # Only background prepares share a success within this refresh
+                # period. Cases and the Worker refill path never wait on this lock.
+                token = (fast_branch, key, template["thread_id"],
+                         getattr(environment, "web_search_mode", None))
+                with self._public_lock:
+                    recent = self._public_ready.get(fast_branch)
+                    if recent and token == recent[0] and time.monotonic() - recent[1] < 29:
+                        continue
+                    if token in self._public_pending:
+                        return True
+                    self._public_pending.add(token)
+                try:
+                    prepared = self.agent.configure_ready(case, template)
+                    if prepared and not prepared.get("ready"):
+                        initializing = True
+                    else:
+                        with self._public_lock:
+                            self._public_ready[fast_branch] = (token, time.monotonic())
+                finally:
+                    with self._public_lock:
+                        self._public_pending.discard(token)
+        return initializing
 
     @observed("case.events")
     def _events(self, case):

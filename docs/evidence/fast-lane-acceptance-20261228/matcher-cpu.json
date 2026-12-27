@@ -1,0 +1,68 @@
+{
+  "total": 423,
+  "distribution": 368,
+  "identical": 5,
+  "loops_per_round": 5,
+  "measurements": [
+    {
+      "fresh": true,
+      "per_case_cpu_ms": 0.04433,
+      "per_case_wall_ms": 0.04006
+    },
+    {
+      "fresh": false,
+      "per_case_cpu_ms": 0.32506,
+      "per_case_wall_ms": 0.32872
+    },
+    {
+      "fresh": false,
+      "per_case_cpu_ms": 0.31767,
+      "per_case_wall_ms": 0.31401
+    },
+    {
+      "fresh": true,
+      "per_case_cpu_ms": 0.03694,
+      "per_case_wall_ms": 0.0385
+    },
+    {
+      "fresh": true,
+      "per_case_cpu_ms": 0.03694,
+      "per_case_wall_ms": 0.0366
+    },
+    {
+      "fresh": false,
+      "per_case_cpu_ms": 0.28073,
+      "per_case_wall_ms": 0.2823
+    },
+    {
+      "fresh": false,
+      "per_case_cpu_ms": 0.27335,
+      "per_case_wall_ms": 0.27805
+    },
+    {
+      "fresh": true,
+      "per_case_cpu_ms": 0.03694,
+      "per_case_wall_ms": 0.0325
+    },
+    {
+      "fresh": true,
+      "per_case_cpu_ms": 0.02955,
+      "per_case_wall_ms": 0.03248
+    },
+    {
+      "fresh": false,
+      "per_case_cpu_ms": 0.28812,
+      "per_case_wall_ms": 0.28371
+    },
+    {
+      "fresh": false,
+      "per_case_cpu_ms": 0.28073,
+      "per_case_wall_ms": 0.27936
+    },
+    {
+      "fresh": true,
+      "per_case_cpu_ms": 0.02955,
+      "per_case_wall_ms": 0.03324
+    }
+  ]
+}

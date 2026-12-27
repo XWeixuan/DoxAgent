@@ -541,6 +541,7 @@ class PersistentRuntimeV2Service:
         input_snapshot: RuntimeInputSnapshot | None = None,
         execution_bundle_id: str | None = None,
         trade_expired: bool = False,
+        fast_match: dict | None = None,
     ) -> RuntimeCase:
         if self._closed:
             raise RuntimeStopping("Persistent Runtime V2 service is closed")
@@ -822,8 +823,10 @@ class PersistentRuntimeV2Service:
             case.orchestration_revision = 3
             case.w2_contract_version = None
             case.frozen_inputs.pop("w2_contracts", None)
-        if self.fast_lane_config.admits(case.ticker, case.source.source_id, case.running_mode, mode):
+        if self.fast_lane_config.admits(case.ticker, case.source.source_id, case.running_mode, mode, fast_match):
             case.frozen_inputs['fast_lane'] = self.fast_lane_config.freeze(case.source.published_at, case.created_at)
+            if fast_match:
+                case.frozen_inputs["fast_lane"]["match"] = fast_match
         if self.journal and hasattr(self.repository, 'save_admitted_case') and self.repository.path.resolve() == self.journal.path.resolve():
             case = self.repository.save_admitted_case(case, ControlRepository(self.journal))
         else:

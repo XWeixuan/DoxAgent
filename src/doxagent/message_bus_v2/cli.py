@@ -15,7 +15,6 @@ from doxagent.message_bus_v2.factory import build_message_bus_v2_runtime
 from doxagent.message_bus_v2.monitoring_terms import (
     MonitoringTermsService,
     TickerMonitoringTerms,
-    validate_terms,
 )
 from doxagent.message_bus_v2.repository import MessageBusV2Repository
 from doxagent.message_bus_v2.schema import AcquisitionMode, RawMessageInput
@@ -151,7 +150,8 @@ def main() -> None:
                 parser.error("--file is required")
             data = yaml.safe_load(Path(args.file).read_text(encoding="utf-8"))
             terms = TickerMonitoringTerms.model_validate(data)
-            validate_terms(terms, service.required_languages(terms.ticker))
+            if args.action == "validate":
+                terms, _ = service.prepare(terms)
             revision = (
                 service.apply(terms, actor=args.actor)
                 if args.action == "apply"
@@ -161,6 +161,8 @@ def main() -> None:
                 "ticker": terms.ticker,
                 "revision": revision,
                 "languages": sorted(service.required_languages(terms.ticker)),
+                **({"normalized_massive_l2": terms.model_dump(mode="json")["massive_l2"]}
+                   if args.action == "validate" else {}),
             }
             subscribed = {
                 binding.source_id for binding in repository.list_bindings(ticker=terms.ticker)
@@ -183,7 +185,24 @@ def main() -> None:
             )
             source = repository.get_source(args.source) if args.source else None
             language = args.language or (source.content_language if source else None) or "en"
+            from doxagent.fast_sources import FAST_MATCH_REQUIRED, FAST_DISTRIBUTION
+            from .massive_relevance import fast_hit, massive_relevant
+            from .relevance import PreparedText
+            distribution = args.source in FAST_DISTRIBUTION
+            if distribution and not args.language:
+                language = article.metadata.get("language") or language
+            view = PreparedText(article)
+            full = massive_relevant(found[1], language, view) if distribution else None
+            hit = None
+            if args.source in FAST_MATCH_REQUIRED:
+                hit = full is not False and not view.errors and fast_hit(
+                    found[1], language, view, distribution=distribution, full_positive=full is True
+                )
             output = {
+                "full_hit": full, "fast_hit": hit,
+                "route_before_allowlist": ("FILTERED" if full is False else
+                    "FAST_CANDIDATE" if hit or args.source in {"corporate_ir_press_releases", "sec_edgar"}
+                    else "ORDINARY"),
                 "ticker": args.ticker.upper(),
                 "revision": found[0],
                 "language": language,

@@ -34,6 +34,7 @@ def _terms(
                 "zh-Hant": {"groups": [{"id": "zh", "any": [{"literal": "美光"}]}]},
                 "ko": {"groups": [{"id": "ko", "any": [{"literal": "마이크론"}]}]},
             },
+            "massive_l2": {"en": {"groups": [{"id": "issuer", "any": [{"literal": "Micron"}]}]}},
             "definition": {"relevant": "Memory chips", "irrelevant": "Unrelated products"},
         }
     )

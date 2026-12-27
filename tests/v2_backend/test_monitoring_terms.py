@@ -177,6 +177,15 @@ def test_defense_hebrew_requirement_is_scoped_in_api_control(tmp_path):
     bus.bootstrap()
     for ticker in ("RKLB", "ONDS", "MU"):
         bus.start_ticker(ticker)
+        # The historical defense seed predates default Massive subscriptions.
+        # Supply the required complete scope without removing any default binding.
+        if ticker != "MU":
+            import json
+            from pathlib import Path
+            from doxagent.message_bus_v2.monitoring_terms import TickerMonitoringTerms
+            seed = json.loads(Path("scripts/ops/defense-monitoring-terms-20261024.json").read_text("utf8"))[ticker]
+            seed["massive_l2"] = {"en": seed["l2"]["en"]}
+            MonitoringTermsService(repo).apply(TickerMonitoringTerms.model_validate(seed), actor="fixture")
     configure(bus)
     control = MonitoringTermsControl(repo.path)
     assert "he" in control.get_terms("ONDS")["required_languages"]
@@ -311,8 +320,8 @@ def test_terms_and_idempotency_receipt_roll_back_together(tmp_path, monkeypatch)
     config = _terms().model_dump(mode="json", exclude={"ticker", "expected_revision"})
     original = MonitoringTermsService.apply
 
-    def interrupted(self, value, *, actor):
-        original(self, value, actor=actor)
+    def interrupted(self, value, *, actor, **kwargs):
+        original(self, value, actor=actor, **kwargs)
         raise RuntimeError("failure before command receipt")
 
     with monkeypatch.context() as patch:
