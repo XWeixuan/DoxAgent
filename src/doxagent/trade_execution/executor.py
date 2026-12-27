@@ -362,6 +362,8 @@ class Executor:
             self.cursor = advanced
             self.offset += len(rows)
             for event in prepared:
+                if event["kind"] == "fill":
+                    repo.pending_fills.pop((event["account"], event["data"].get("exec_id")), None)
                 if masked := event.get("mask_order"):
                     self.remember_order(masked)
                 if order := event.get("visible_order"):

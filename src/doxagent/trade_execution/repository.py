@@ -27,6 +27,8 @@ class ExecutionRepository:
         self.journal = journal
         self.event_heads = {}
         self.appending = set()
+        self.pending_fills = {}
+        self.fill_wake = False
         self.spill = None
         self.wallets = {}
         self.verified_positions = {}
@@ -1353,6 +1355,11 @@ class ExecutionRepository:
         ticket = (account, id(payload))
         if material:
             self.appending.add(ticket)
+        # Temporary references only, until the matching cursor commit. A fill
+        # can trigger a withdrawal here, never an allocation or a settlement.
+        fill = kind == "fill" and self.spill and payload.get("exec_id")
+        if fill:
+            self.pending_fills.setdefault((account, fill), payload)
         try:
             row = account, kind, raw, stamp
             if self.spill and self.spill.pending:
@@ -1374,9 +1381,15 @@ class ExecutionRepository:
                 else:
                     if material:
                         self.event_heads[account] = max(head, self.event_heads.get(account, 0))
+        except Exception:
+            if fill:
+                self.pending_fills.pop((account, fill), None)
+            raise
         finally:
             if material:
                 self.appending.discard(ticket)
+        if fill:
+            self.fill_wake = True
         if wake := getattr(self, "wake_events", None):
             wake()
 
@@ -1624,9 +1637,7 @@ class ExecutionRepository:
             if fill["con_id"] != attempt["contract"]["con_id"] or fill["side"] != attempt["side"]:
                 raise ValueError("FILL_IDENTITY_MISMATCH")
             exec_id = fill["exec_id"]
-            family, sep, revision = exec_id.rpartition(".")
-            if not sep or not revision.isdigit():
-                family, revision = exec_id, "0"
+            family, revision = self.fill_revision(exec_id)
             value = {**fill, "attempt_id": attempt["id"], "exit_at": exit_at}
             inserted = db.execute(
                 "INSERT OR IGNORE INTO te_fills VALUES(?,?,?,?,?,?,?)",
@@ -1769,6 +1780,55 @@ class ExecutionRepository:
             (json.loads(r["payload"]) for r in latest.values()),
             key=lambda f: (f["time"], f["exec_id"]),
         )
+
+    @staticmethod
+    def fill_revision(exec_id):
+        family, sep, revision = exec_id.rpartition(".")
+        return (family, int(revision)) if sep and revision.isdigit() else (exec_id, 0)
+
+    def withdrawal_fills(self, db, job, active):
+        """Cancel-only snapshot. Do not project callbacks or scan either raw queue."""
+        from .order_control import compatible
+
+        fills = self.fills(job["id"], db=db)
+        tentative = False
+        latest = {self.fill_revision(f["exec_id"])[0]: f for f in fills}
+        for (account, eid), f in tuple(self.pending_fills.items()):
+            if (
+                account != job["account"] or f.get("account") != account
+                or f.get("con_id") != active["contract"]["con_id"]
+                or f.get("side") != job["side"]
+            ):
+                continue
+            try:
+                family, revision = self.fill_revision(eid)
+                old = latest.get(family)
+                if old and self.fill_revision(old["exec_id"])[1] >= revision:
+                    continue
+                qty = decimal(f["quantity"])
+                if qty < 0 or qty != int(qty) or (qty and decimal(f["price"]) <= 0):
+                    continue
+                if (
+                    datetime.fromisoformat(f["time"]).tzinfo is None
+                    or f.get("precision_s", 0) < 0
+                ):
+                    continue
+                if (
+                    f.get("client_id") == active["client_id"]
+                    and f.get("order_id") == active["order_id"]
+                ):
+                    compatible(active, f)
+                    owner = active
+                else:
+                    # An earlier attempt of this job can fill during replacement.
+                    owner = self.owner(db, account, f)
+                if owner and owner["job_id"] == job["id"]:
+                    latest[family] = dict(f, attempt_id=owner["id"])
+                    tentative = True
+            except (KeyError, ValueError, TypeError, ArithmeticError):
+                # Leave invalid or ambiguous evidence to the normal gap handler.
+                continue
+        return list(latest.values()), tentative
 
     def fills(self, job_id: str, *, db=None) -> list[dict[str, Any]]:
         with self.transaction(write=False) if db is None else nullcontext(db) as db:

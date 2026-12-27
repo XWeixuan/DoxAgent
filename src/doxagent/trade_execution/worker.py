@@ -314,7 +314,23 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
             loop.call_soon_threadsafe(events.set)
 
     async def drain():
-        if executor.drain_events(single=not once):
+        repo = executor.repository
+        try:
+            more = executor.drain_events(single=not once)
+        finally:
+            # A busy projection may have no cursor wake for a late fill. Coalesce
+            # one notification per arrival, not per retry of the blocked writer.
+            if not once and repo.fill_wake:
+                repo.fill_wake = False
+                if repo.pending_fills:
+                    affected = {
+                        (a, f.get("con_id")) for (a, _), f in tuple(repo.pending_fills.items())
+                    }
+                    for ctx in executor.targets.values():
+                        key = ctx["job"]["account"], (ctx.get("contract") or {}).get("con_id")
+                        if key in affected and not ctx.get("cancel"):
+                            dispatch(ctx["job"])
+        if more:
             events.set()
             await asyncio.sleep(0)
         if getattr(executor, "jobs_changed", False):

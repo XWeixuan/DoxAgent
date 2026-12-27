@@ -568,6 +568,11 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
         and session_changed(ctx, executor, broker, now)
     ):
         stop = "SESSION_CHANGED"
+    withdrawable = (
+        active and not active.get("cancel_intent") and not active.get("terminal_evidence")
+    )
+    fills = None
+    tentative = False
     if not stop:
         executor.schedule(ctx, ((cut if main and now < cut else end) - now).total_seconds())
         with repo.transaction(write=False) as db:
@@ -575,14 +580,16 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
             stop = groups.entry_block_reason(group, job, now, cfg["configuration"] if cfg else None)
             if entry_lock(db, group) or entry_blocked(db, account, job["ticker"]):
                 stop = "POSITION_EXIT_REQUESTED"
+            elif active and not stop and not ctx.get("cancel") and entry.get("Q"):
+                # Reuse this read snapshot, even under a blocked writer.
+                if repo.pending_fills and withdrawable:
+                    fills, tentative = repo.withdrawal_fills(db, job, active)
+                else:
+                    fills = repo.fills(identity, db=db)
     ctx["waiting_echo"] = bool(active and (active.get("pending") or active.get("restricted")))
     if active:
         executor.remember_order(active)
-        if (
-            (stop or ctx.get("cancel"))
-            and not active.get("terminal_evidence")
-            and not active.get("cancel_intent")
-        ):
+        if withdrawable and (stop or ctx.get("cancel")):
             if (
                 hasattr(executor, "dispatch")
                 and ctx.get("cancel")
@@ -595,26 +602,40 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
     if stop and not active:
         repo.finish(job, stop, disabled=stop == "DIRECTION_DISABLED")
         return
-    if account in executor.callback_faults or repo.spill.pending:
+    if (
+        withdrawable
+        and active.get("pending")
+        and active["pending"].get("kind") == "NEW"
+        and active["pending"].get("error")
+    ):
+        await cancel_target(executor, ctx, active, broker, "REQUEST_REJECTED", urgent=True)
         return
+
+    # The event barrier fences new exposure and settlement, never a necessary
+    # withdrawal. Keep the original watermark wake and the normal fast path.
     watermark = max(executor.legacy_fee_watermark, repo.event_heads.get(account, 0))
+    lag = executor.cursor < watermark
+    blocked = account in executor.callback_faults or repo.spill.pending
+    worker = hasattr(executor, "dispatch")
+    if lag and worker:
+        executor.waiting_events[identity] = watermark
     if (
         not active
-        and hasattr(executor, "dispatch")
+        and worker
         and repo.appending
         and any(a == account for a, _ in tuple(repo.appending))
     ):
-        executor.waiting_events[identity] = executor.cursor + 1
+        executor.waiting_events[identity] = max(executor.cursor + 1, watermark)
         return
-    if executor.cursor < watermark:
-        if hasattr(executor, "dispatch"):
-            executor.waiting_events[identity] = watermark
-            return
-        executor.drain_events()
-        return await advance_v2(executor, repo.require("jobs", identity))
-    fills = repo.fills(identity) if entry.get("Q") else []
+    protect_only = blocked or lag or tentative
+    if protect_only and not (withdrawable and ((main and now >= cut) or fills)):
+        if lag and not worker and not blocked:
+            executor.drain_events()
+            return await advance_v2(executor, repo.require("jobs", identity))
+        return
+    if fills is None:
+        fills = repo.fills(identity) if entry.get("Q") else []
     filled = sum(int(decimal(f["quantity"])) for f in fills)
-    cost = sum((decimal(f["quantity"]) * decimal(f["price"]) for f in fills), Decimal(0))
     outstanding = 0
     if active:
         outstanding = active["quantity"] - sum(
@@ -625,16 +646,6 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
             if not active.get("cancel_intent") and not active.get("terminal_evidence"):
                 await cancel_target(executor, ctx, active, broker, stop, urgent=True)
                 return
-    if task := ctx.get("task"):
-        if task.done():
-            ctx.pop("task")
-            kind = ctx.pop("kind")
-            try:
-                ctx[kind] = task.result()
-            except Exception as exc:
-                if kind == "auth" and margin_denial(exc):
-                    return await probe_minimum(executor, ctx, job, group, broker, fills)
-                raise
     complete = filled and filled == entry.get("q_cap") and not outstanding
     if main and now >= cut and not stop and not complete:
         anchor = entry.get("anchor")
@@ -722,9 +733,7 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
                 entry["anchor"] = revised
                 cap = revised.get("limit")
                 if (
-                    active
-                    and not active.get("cancel_intent")
-                    and not active.get("terminal_evidence")
+                    withdrawable
                     and (
                         not cap
                         or any(
@@ -733,34 +742,35 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
                         )
                     )
                 ):
-                    ctx["frozen_anchor"] = revised
                     await cancel_target(
                         executor, ctx, active, broker, "PRICE_PROTECTION", urgent=True
                     )
                     return
-                if revised != anchor:
+                if revised != anchor and not protect_only:
                     job = repo.update_job(job, entry=entry)
                     entry = entry.copy()
                 if not cap and not active and ctx.get("inputs"):
                     return
-        if (
-            stop
-            and active
-            and not active.get("cancel_intent")
-            and not active.get("terminal_evidence")
-        ):
+        if stop and withdrawable:
             await cancel_target(executor, ctx, active, broker, stop, urgent=True)
             return
+    if protect_only:
+        if lag and not worker and not blocked:
+            executor.drain_events()
+            return await advance_v2(executor, repo.require("jobs", identity))
+        return
+    cost = sum((decimal(f["quantity"]) * decimal(f["price"]) for f in fills), Decimal(0))
+    if task := ctx.get("task"):
+        if task.done():
+            ctx.pop("task")
+            kind = ctx.pop("kind")
+            try:
+                ctx[kind] = task.result()
+            except Exception as exc:
+                if kind == "auth" and margin_denial(exc):
+                    return await probe_minimum(executor, ctx, job, group, broker, fills)
+                raise
     if active:
-        if (
-            active.get("pending")
-            and active["pending"].get("kind") == "NEW"
-            and active["pending"].get("error")
-            and not active.get("cancel_intent")
-            and not active.get("terminal_evidence")
-        ):
-            await cancel_target(executor, ctx, active, broker, "REQUEST_REJECTED", urgent=True)
-            return
         if await reconcile_target(executor, ctx, active, job, group, broker, fills, stop, now):
             return
         if active.get("confirmed") and (started := ctx.pop("observation_start", None)):
