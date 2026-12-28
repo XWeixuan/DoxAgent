@@ -39,7 +39,7 @@ EXIT_REASONS = {
 
 
 class DynamicExitPolicy(ExitPolicy):
-    policy_id: Literal["tbufferatr_v1", "tbufferatr_v2"] = "tbufferatr_v1"
+    policy_id: Literal["tbufferatr_v1", "tbufferatr_v2", "hold_freeze2"] = "tbufferatr_v1"
     max_spread_fraction: Decimal = Decimal("0.05")
 
     @model_validator(mode="after")

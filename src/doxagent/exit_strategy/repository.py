@@ -65,6 +65,7 @@ def start_sampling(db, execution):
             )
             _put(db, value, row[1] + 1)
             ExitRepository._publish(db, value)
+            return dict(value, state_version=row[1] + 1)
 
 
 def refresh_books(db, account, con_id, clock, identity=None):
@@ -98,6 +99,7 @@ def refresh_books(db, account, con_id, clock, identity=None):
         cash = notional = fees = 0.0
         ids = []
         allocated = {}
+        entry_times = []
         rows = db.execute(
             "SELECT fill_id,qty,kind FROM te_allocations WHERE account=? AND con_id=? AND lot_id=?",
             (account, con_id, lot["id"]),
@@ -110,6 +112,8 @@ def refresh_books(db, account, con_id, clock, identity=None):
             cash += (-1 if kind == "ENTRY" else 1) * lot["sign"] * qty * price
             if kind == "ENTRY":
                 notional += qty * price
+                if execution.get("hold_freeze2") and qty:
+                    entry_times.append(f.get("time"))
             ids.append(fill_id)
             allocated.setdefault(f["attempt_id"], []).append((f, qty))
         for attempt_id, parts in allocated.items():
@@ -178,6 +182,15 @@ def refresh_books(db, account, con_id, clock, identity=None):
             "book_version": fingerprint,
             "updated_at": clock().isoformat(),
         }
+        if execution.get("hold_freeze2"):
+            value["hold_freeze2"] = True
+            if not old:
+                value["hold_new"] = True
+            try:
+                times = [datetime.fromisoformat(stamp) for stamp in entry_times]
+                value["hold_entry_at"] = max(times).isoformat() if all(t.tzinfo for t in times) else None
+            except (ValueError, TypeError):
+                value["hold_entry_at"] = None
         if execution.get("execution_version") == 2:
             value.setdefault("sample_from", execution.get("main_finished_at"))
             value.setdefault("seed_before", execution["intent"]["released_at"])
@@ -241,7 +254,7 @@ class ExitRepository:
             )
 
     def import_policy(self, policy: ExitPolicy):
-        if policy.policy_id.startswith('tbufferatr_'):
+        if policy.policy_id == 'hold_freeze2' or policy.policy_id.startswith('tbufferatr_'):
             from .schema import DynamicExitPolicy
             policy = DynamicExitPolicy.model_validate(policy.model_dump())
         payload = policy.model_dump(mode="json")
@@ -289,7 +302,8 @@ class ExitRepository:
             raise ValueError("unknown exit policy")
         from .schema import DynamicExitPolicy
         payload = json.loads(row[0])
-        model = DynamicExitPolicy if payload.get('policy_id', '').startswith('tbufferatr_') else ExitPolicy
+        identity = payload.get('policy_id', '')
+        model = DynamicExitPolicy if identity == 'hold_freeze2' or identity.startswith('tbufferatr_') else ExitPolicy
         return model.model_validate(payload)
 
     def positions(self, *, include_closed=False):
@@ -327,6 +341,54 @@ class ExitRepository:
             value = json.loads(row[0])
             value.update(paused=paused, pause_reason=reason)
             _put(db, value, row[1] + 1)
+
+    def save_hold(self, updates):
+        """A single writer transaction per batch. Rebase fee-only CAS conflicts in place."""
+        from .hold import basis
+        from doxagent.trade_execution.groups import group_exit_reason
+
+        results = {}
+        with self.journal.transaction(timeout=0.2) as db:
+            for ident, key, fields, request, proof in updates:
+                row = db.execute("SELECT payload,version FROM ts_positions WHERE id=?", (ident,)).fetchone()
+                if not row:
+                    results[ident] = "STALE"
+                    continue
+                value = json.loads(row[0])
+                if (value.get("exit_requested_at") or value.get("paused") or value.get("basis_invalid")
+                        or value.get("pending_reason")
+                        or value["phase"] in {"CLOSED", "EXIT_REQUESTED"} or basis(value) != key
+                        or not value.get("hold_freeze2") or not value.get("sample_from")):
+                    results[ident] = "STALE"
+                    continue
+                db.execute("SAVEPOINT hold_position")
+                try:
+                    value.update(fields)
+                    value.pop("hold_new", None)
+                    now = self.journal.clock()
+                    if now >= datetime.fromisoformat(value["legs"][0]["scheduled_exit"]):
+                        request = "SESSION_CUTOFF"
+                    if request:
+                        execution = json.loads(db.execute(
+                            "SELECT payload FROM te_executions WHERE id=?", (ident,)
+                        ).fetchone()[0])
+                        reason = group_exit_reason(db, execution, request)
+                        self._commit_request(
+                            db, _position_payload(value), reason, now.isoformat(), row[1]+1, proof
+                        )
+                        results[ident] = "LOCKED"
+                    else:
+                        _put(db, value, row[1]+1)
+                        if fields.get("publish"):
+                            self._publish(db, value)
+                        results[ident] = "SAVED"
+                    db.execute("RELEASE hold_position")
+                except ValueError as exc:
+                    db.execute("ROLLBACK TO hold_position")
+                    db.execute("RELEASE hold_position")
+                    logging.getLogger(__name__).error("HOLD_COMMIT_FAILED %s %s", ident, exc)
+                    results[ident] = str(exc)
+        return results
 
     def save_batch(self, updates):
         """CAS against fill updates; one short transaction per observation batch."""
@@ -483,6 +545,8 @@ class ExitRepository:
             job.setdefault("exit_requested_at", now)
             job.setdefault("exit_reason", reason)
             job["position_id"] = position_id
+            if value.get("hold_freeze2"):
+                job["hold_cutoff"] = leg["scheduled_exit"]
             if job["state"] not in {"ACTIVE", "RECONCILE_REQUIRED", "DONE", "FAILED"}:
                 job.update(state="READY", due_at=min(job["due_at"], now))
             db.execute(

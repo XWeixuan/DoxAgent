@@ -309,6 +309,11 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
     events = asyncio.Event()
     loop = asyncio.get_running_loop()
 
+    if not once:
+        executor.repository.sampling_ready = lambda value: loop.call_soon_threadsafe(
+            exit_runner.hold.sync, value
+        )
+
     def signal_events():
         if not events.is_set() and not stop.is_set():
             loop.call_soon_threadsafe(events.set)
@@ -537,6 +542,7 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
         stop.set()
         events.set()
         if not once:
+            executor.repository.sampling_ready = None
             executor.repository.fast_loop = None
             executor.repository.wake_events = None
             del executor.wake_jobs

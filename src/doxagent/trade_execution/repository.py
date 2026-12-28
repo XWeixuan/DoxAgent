@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+import logging
 from datetime import datetime, timedelta
 from decimal import Decimal
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from typing import Any
 
 from doxagent.persistent_runtime_v2.journal import RuntimeJournal, digest, encode
@@ -25,6 +26,8 @@ class ActionChanged(Exception):
 class ExecutionRepository:
     def __init__(self, journal: RuntimeJournal, *, initialize=True) -> None:
         self.journal = journal
+        self.sampling_ready = None
+        self._ready = {}
         self.event_heads = {}
         self.appending = set()
         self.pending_fills = {}
@@ -283,7 +286,24 @@ class ExecutionRepository:
             if threading.get_ident() == self.fast_loop:
                 timeout = 0
         # A contended Runtime writer must defer, not block the shared loop for 30s.
-        return self.journal.transaction(write=write, timeout=timeout, hot=True)
+        txn = self.journal.transaction(write=write, timeout=timeout, hot=True)
+        return self._notify_after_commit(txn) if write and self.sampling_ready else txn
+
+    @contextmanager
+    def _notify_after_commit(self, txn):
+        # finish may run inside the fill watermark transaction. Never notify on rollback.
+        with txn as db:
+            try:
+                yield db
+            finally:
+                ready = self._ready.pop(id(db), ())
+        if ready and self.sampling_ready:
+            for snapshot in ready:
+                try:
+                    self.sampling_ready(snapshot)
+                except Exception:
+                    # A committed fill must never be retried because notification failed.
+                    logging.getLogger(__name__).exception("HOLD_NOTIFY_FAILED")
 
     def import_profile(self, profile: ExecutionProfile) -> str:
         payload = profile.model_dump(mode="json")
@@ -405,8 +425,16 @@ class ExecutionRepository:
         if enabled:
             from doxagent.exit_strategy.schema import ExitPolicy, DynamicExitPolicy
 
-            model = (DynamicExitPolicy(policy_id='tbufferatr_'+selection[-2:].lower())
-                     if selection in {'TBUFFERATR_V1', 'TBUFFERATR_V2'} else ExitPolicy())
+            if selection in {"TBUFFERATR_V1", "TBUFFERATR_V2", "HOLD_FREEZE2"}:
+                model = DynamicExitPolicy(policy_id=selection.lower())
+                if selection == "HOLD_FREEZE2":
+                    if value["execution_version"] != 2:
+                        raise ValueError("HOLD_REQUIRES_CURRENT_EXECUTION")
+                    value["hold_freeze2"] = True
+            elif selection in {None, "LEGACY_TRAILING"}:
+                model = ExitPolicy()
+            else:
+                raise ValueError("UNKNOWN_EXIT_STRATEGY")
             policy = model.model_dump(mode="json")
         return profile, value, policy
 
@@ -2191,7 +2219,9 @@ class ExecutionRepository:
                 if not prefix and value.get("execution_version") == 2 and quantity:
                     from doxagent.exit_strategy.repository import start_sampling
 
-                    start_sampling(db, value)
+                    snapshot = start_sampling(db, value)
+                    if snapshot and value.get("hold_freeze2") and self.sampling_ready:
+                        self._ready.setdefault(id(db), []).append(snapshot)
             return current
         lot = self.get("lots", job.get("leg_id", job["execution_id"]))
         remaining = lot["remaining_qty"] if lot else 0

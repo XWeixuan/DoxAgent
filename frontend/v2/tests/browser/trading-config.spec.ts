@@ -45,6 +45,8 @@ for (const width of [1262, 1559]) {
     await expect(dialog.getByLabel("开启对冲")).toBeChecked();
     await expect(dialog.getByLabel(/^指数 ETF/)).toHaveCount(0);
     await dialog.getByLabel("退出策略", { exact: true }).selectOption("TBUFFERATR_V2");
+    await dialog.getByLabel("退出策略", { exact: true }).selectOption("HOLD_FREEZE2");
+    await expect(dialog.getByLabel("退出策略", { exact: true })).toHaveValue("HOLD_FREEZE2");
     expect(page.url()).toBe(before);
     await expect(dialog).toBeVisible();
     await dialog.getByLabel(/^正向（LONG）指数 ETF/).fill("SOXL");

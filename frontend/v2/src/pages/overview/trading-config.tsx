@@ -215,6 +215,7 @@ function TradingDialog({
               }}
             >
               <option value="NONE">不启用动态退出（保留固定退出）</option>
+              <option value="HOLD_FREEZE2">Hold Freeze2 · 复核止损</option>
               <option value="TBUFFERATR_V2">TbufferATR V2 · 动态止盈止损</option>
               <option value="TBUFFERATR_V1">TbufferATR V1 · 连续有效盘口确认</option>
               <option value="LEGACY_TRAILING">原滑动止盈</option>

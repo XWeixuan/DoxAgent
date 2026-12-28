@@ -69,6 +69,8 @@ class IbkrSession:
         self.quotes: dict[tuple[Any, ...], dict[str, Any]] = {}
         self.quote_ids: dict[int, tuple[Any, ...]] = {}
         self.quote_lock = threading.RLock()
+        # Populated only for managed Hold L1 keys. No new IB listeners or streams.
+        self.close_views = {}
         self.quote_owners: dict[tuple, set[str]] = {}
         self.quote_refresh_after: dict[tuple, float] = {}
         self.contracts: dict[tuple[Any, ...], dict[str, Any]] = {}
@@ -466,6 +468,47 @@ class IbkrSession:
                 self.quote_owners.pop(key, None)
                 self._cancel_quote(key)
                 self.quote_refresh_after.pop(key, None)
+
+    def track_close(self, contract, enabled):
+        key = contract["con_id"], contract["exchange"]
+        with self.quote_lock:
+            if enabled:
+                self.close_views.setdefault(key, (int(time.time()), None))
+            else:
+                self.close_views.pop(key, None)
+
+    def _before_change(self, key):
+        prior = self.close_views.get(key)
+        if prior is not None:
+            second = int(time.time())
+            if prior[0] != second:
+                self.close_views[key] = (second, self.quotes[key].copy())
+
+    def completed_quote(self, contract, t):
+        """A lock miss consumes one observation, never delays an order."""
+        key = contract["con_id"], contract["exchange"]
+        if not self.quote_lock.acquire(blocking=False):
+            return None, None
+        try:
+            if not self.healthy:
+                return "DOWN", None
+            current = self.quotes.get(key)
+            if not current:
+                return "DETACHED", None
+
+            def epoch(q):
+                return q.get("generation"), q.get("request_id"), q.get("subscribed_mono")
+
+            token = epoch(current)
+            prior = self.close_views.get(key)
+            if prior is None or int(time.time()) != t or prior[0] > t:
+                return token, None
+            value = prior[1] if prior[0] == t else current
+            if not value or epoch(value) != token:
+                return token, None
+            return token, dict(value, _continuous=bool(getattr(self, "read_only", False)))
+        finally:
+            self.quote_lock.release()
 
     def quote_snapshot(self, contract):
         # Never reset received times on a cache read or account heartbeat.
@@ -1021,6 +1064,8 @@ class IbkrSession:
                 with session.quote_lock:
                     key = session.quote_ids.get(reqId)
                     if key:
+                        if session.close_views:
+                            session._before_change(key)
                         session.quotes[key]["error"] = f"IBKR_{errorCode}: {errorString}"
                 order_rejection = errorCode in {201, 203, 321, 387, 10052}
                 if (request or key) and not order_rejection:
@@ -1078,6 +1123,8 @@ class IbkrSession:
                 with session.quote_lock:
                     key = session.quote_ids.get(reqId)
                     if key:
+                        if session.close_views:
+                            session._before_change(key)
                         session.quotes[key]["market_data_type"] = marketDataType
                         session.note_tick(key, session.quotes[key])
 
@@ -1086,6 +1133,8 @@ class IbkrSession:
                     with session.quote_lock:
                         key = session.quote_ids.get(reqId)
                         if key:
+                            if session.close_views:
+                                session._before_change(key)
                             session.quotes[key]['halted'] = value
                             session.note_tick(key, session.quotes[key])
 
@@ -1093,6 +1142,8 @@ class IbkrSession:
                 with session.quote_lock:
                     key = session.quote_ids.get(reqId)
                     if key and tickType in {1, 2}:
+                        if session.close_views:
+                            session._before_change(key)
                         value = session.quotes[key]
                         field = "bid" if tickType == 1 else "ask"
                         value[field] = price
@@ -1104,6 +1155,8 @@ class IbkrSession:
                 with session.quote_lock:
                     key = session.quote_ids.get(reqId)
                     if key and tickType in {0, 3}:
+                        if session.close_views:
+                            session._before_change(key)
                         value = session.quotes[key]
                         field = "bid" if tickType == 0 else "ask"
                         value[field + "_size"] = str(size)

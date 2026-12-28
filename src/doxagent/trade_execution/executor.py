@@ -961,7 +961,7 @@ class Executor:
         if price > 0:
             self.own[key] = (event["con_id"], "bid" if event["side"] == "BUY" else "ask", {price})
 
-    def external_book(self, cid, quote):
+    def external_book(self, cid, quote, *, observe_only=False):
         """Mask all possible versions, including retired prices until a new side tick."""
         if not quote:
             return {}
@@ -976,7 +976,8 @@ class Executor:
                 stamp, prices = self.retired[k]
                 received = result.get(field + "_received_at", 0)
                 if result.get(field + "_both_after", received) > stamp:
-                    self.retired.pop(k)
+                    if not observe_only:
+                        self.retired.pop(k)
                 elif received <= stamp and result.get(field) and decimal(result[field]) in prices:
                     result[field + "_pending"] = True
                     result["masked"] = field
@@ -1418,11 +1419,12 @@ class Executor:
         if quote_contract["con_id"] != contract["con_id"]:
             raise ValueError("QUOTE_CONTRACT_MISMATCH")
         rules = await main_rules if main_rules is not None else []
+        strict_hold = not entry and self.hold_extended(execution, job, session, now)
         quote_kwargs = {"strategy": strategy}
         from .market_data import ReadOnlyQuotes
 
         if (isinstance(quote_broker, ReadOnlyQuotes)
-                and (execution.get("manual_exit_pricing") or {}).get("mode") == "MIDPOINT"):
+                and (strict_hold or (execution.get("manual_exit_pricing") or {}).get("mode") == "MIDPOINT")):
             quote_kwargs["both"] = True
         independent = execution.get("allocation_policy_version") == 3
         hedge_plan = None
@@ -1523,6 +1525,9 @@ class Executor:
         def build_order(quote):
             if not entry:
                 quote = self.external_book(contract["con_id"], quote)
+                if strict_hold and not self.hold_book_ready(quote, strategy):
+                    repo.update_job(job, state="WAIT_QUOTE", delay=1, error="HOLD_BOOK_UNAVAILABLE")
+                    return None
                 if not valid_quote_side(quote, side, strategy.quote_max_age_seconds):
                     return None
             remaining = decimal(cycle["equity"]) if entry and cycle else None
@@ -1776,6 +1781,21 @@ class Executor:
         attempt = repo.prepare_attempt(job, data, next_id, broker.profile.client_id)
         await self._submit_prepared(repo, job, execution, broker, strategy, attempt, entry)
 
+    @staticmethod
+    def hold_book_ready(quote, strategy):
+        # 1102 may retain the request id. Neither side may predate resubscription.
+        return (entry_book_ready(quote, strategy.quote_max_age_seconds)
+                and all(quote.get(side + "_received_mono", 0) >= quote.get("subscribed_mono", 0)
+                        for side in ("bid", "ask")))
+
+    @staticmethod
+    def hold_extended(execution, job, session, now):
+        return bool(execution.get("hold_freeze2") and session not in {"RTH", "CLOSED"}
+                    and job.get("role", "MAIN") == "MAIN" and job["leg"] == "EXIT"
+                    and job.get("exit_reason") in {"DYNAMIC_LOSS", "DYNAMIC_CATASTROPHE", "TRAILING_PROFIT"}
+                    and not execution.get("manual_exit_pricing")
+                    and job.get("hold_cutoff") and now < datetime.fromisoformat(job["hold_cutoff"]))
+
     async def _submit_prepared(self, repo, job, execution, broker, *args, **kwargs):
         async with self.issue.setdefault(id(broker), asyncio.Lock()):
             return await self._issue_prepared(repo, job, execution, broker, *args, **kwargs)
@@ -1831,6 +1851,7 @@ class Executor:
         stamp = attempt["quote"].get(field + "_received_at", attempt["quote"].get(field + "_at"))
         invalid_quote |= bool(stamp and not attempt['quote'].get('_continuous')
                               and time.time() - stamp > strategy.quote_max_age_seconds)
+        reader = None
         if attempt['quote'].get('_continuous'):
             watch = self.quote_watches.get(job['id'])
             reader = watch[0] if watch else next((r for r, c, _ in self.preparing.get(job['id'], ())
@@ -1838,6 +1859,15 @@ class Executor:
                 self.data_readers.get('shared'))
             invalid_quote |= not (reader and reader.current_subscription(attempt['contract'], attempt['quote'],
                 attempt['side'], strategy, both=attempt.get('pricing_mode') == 'MIDPOINT'))
+        if (not entry and execution.get("hold_freeze2")
+                and self.hold_extended(execution, current, attempt["session"], self.journal.clock())):
+            source = reader if attempt["quote"].get("_continuous") else self.market_data(
+                repo.profile(execution["profile_revision"]), execution["profile_revision"])
+            latest = source.quote_snapshot(attempt["contract"]) if hasattr(source, "quote_snapshot") else None
+            latest = self.external_book(attempt["contract"]["con_id"], latest)
+            invalid_quote |= (not self.hold_book_ready(latest, strategy)
+                              or any(latest.get(k) != attempt["quote"].get(k)
+                                     for k in ("generation", "request_id", "subscribed_mono")))
         if attempt.get("pricing_mode") == "MIDPOINT":
             invalid_quote |= not all(
                 valid_quote_side(attempt["quote"], s, strategy.quote_max_age_seconds)

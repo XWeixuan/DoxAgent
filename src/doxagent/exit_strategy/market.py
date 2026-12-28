@@ -16,12 +16,17 @@ def quote_quality(quote, mono, policy: ExitPolicy):
         if not isfinite(b + a) or not 0 < b <= a:
             return "INVALID_PRICE"
         for side in ("bid", "ask"):
-            if quote.get(side + "_pending") or float(quote.get(side + "_size", 0)) <= 0:
+            size = float(quote.get(side + "_size", 0))
+            if (quote.get(side + "_pending") or size <= 0
+                    or policy.policy_id == "hold_freeze2" and not isfinite(size)):
                 return "INVALID_SIZE"
             age = mono - float(quote.get(side + "_received_mono", float("-inf")))
             if not isfinite(age) or age < 0 or (
                     quote.get("_continuous") is not True and age > policy.quote_max_age_seconds):
                 return "STALE"
+        if policy.policy_id == "hold_freeze2":
+            from decimal import Decimal
+            return "OK" if 39 * Decimal(str(a)) < 41 * Decimal(str(b)) else "WIDE_SPREAD"
         spread = (a - b) / ((a + b) / 2)
         if (spread >= float(policy.max_spread_fraction) if policy.policy_id.startswith('tbufferatr_')
                 else spread > float(policy.max_spread_fraction)):

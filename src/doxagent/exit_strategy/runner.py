@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 from .dynamic import DynamicState
 from .engine import StopState, observe
 from .market import PriceWindow, quote_quality
+from .hold_runtime import HoldMonitor
 from .repository import ExitRepository
 
 log = logging.getLogger(__name__)
@@ -112,6 +113,7 @@ class ExitRunner:
         self.audit = ObservationLog(executor.journal.path.parent / "exit_strategy" / "observations")
         self.last_tick_seconds = 0.0
         self.session_bounds = {}
+        self.hold = HoldMonitor(self)
 
     def regular_minutes(self, first, now):
         from datetime import timedelta
@@ -158,6 +160,8 @@ class ExitRunner:
                     await self.net_io(old[0].release_quote, old[1], key)
                 await self.net_io(broker.subscribe_quote, contract, key, refresh=refresh)
                 self.contexts[key] = (broker, contract)
+                if managed := self.hold.active.get(value["position_id"]):
+                    managed.attach(broker, contract, self)
                 if value["position_id"] not in self.seeded:
                     first = datetime.fromisoformat(
                         value.get("seed_before") or value["first_fill_at"]
@@ -251,6 +255,10 @@ class ExitRunner:
                         value, leg, venue, key, refresh=bool(stale or quote and quote.get("error"))
                     )
                 )
+        if different and value.get("hold_freeze2"):
+            if managed := self.hold.active.get(value["position_id"]):
+                managed.disconnect()
+            return None, None
         return ctx, quote if not different else None
 
     async def tick(self, *, mono=None):
@@ -258,11 +266,25 @@ class ExitRunner:
         injected_clock = mono is not None
         mono = began if mono is None else mono
         now = self.executor.journal.clock()
+        prior_hold = set(self.hold.active)
         positions = await self.io(self.repository.positions)
         compute_began = time.perf_counter()
         updates, records = [], []
         active_ids = {v["position_id"] for v in positions}
+        for ident in prior_hold - active_ids:
+            self.hold.remove(ident)
+        self.hold.claimed.intersection_update(active_ids)
         for value in positions:
+            if value.get("hold_freeze2"):
+                try:
+                    self.hold.sync(value)
+                    if value["position_id"] in self.hold.active:
+                        continue
+                    if value["position_id"] in self.hold.claimed and not value.get("exit_requested_at"):
+                        continue
+                except Exception:
+                    log.exception("HOLD_REGISTER_FAILED %s", value["position_id"])
+                    continue
             if "sample_from" in value and not value["sample_from"]:
                 continue
             original = dict(value)
@@ -278,6 +300,7 @@ class ExitRunner:
                     policy = await self.io(self.repository.policy, value["policy_revision"])
                     self.policies[value["policy_revision"]] = policy
                 dynamic = policy.policy_id.startswith('tbufferatr_')
+                hold_only = value.get("hold_freeze2") or policy.policy_id == "hold_freeze2"
                 if dynamic:
                     basis = tuple((leg['lot_id'], leg['con_id'], leg['sign'],
                                    round(-leg['cash']/leg['quantity'], 8) if leg['quantity'] else None)
@@ -335,10 +358,10 @@ class ExitRunner:
                     value.update(request_reason=reason, publish=True)
                     updates.append(value)
                     continue
-                if value.get("basis_invalid") or value.get("paused"):
+                if hold_only or value.get("basis_invalid") or value.get("paused"):
                     state.reset_window()
                     value.update(
-                        data_health="STATE_GAP" if value.get("basis_invalid") else "PAUSED",
+                        data_health="PAUSED" if value.get("paused") else "STATE_GAP",
                         publish=(value.get('data_health') != ('STATE_GAP' if value.get('basis_invalid') else 'PAUSED')
                                  or mono-self.last_publish.get(ident, float('-inf')) >= 30),
                         updated_at=now.isoformat(),
@@ -506,6 +529,8 @@ class ExitRunner:
             if v["phase"] != "CLOSED"
             for leg in v["legs"]
         }
+        active_ids.update(self.hold.active)
+        wanted.update(p.owner for p in self.hold.active.values())
         for key in list(self.contexts):
             if key not in wanted and (key not in self.preparing or self.preparing[key].done()):
                 broker, contract = self.contexts.pop(key)
@@ -565,6 +590,7 @@ class ExitRunner:
             await asyncio.sleep(max(0, deadline - time.monotonic()))
 
     async def close(self):
+        await self.hold.close()
         tasks = list(self.preparing.values())
         for task in tasks:
             task.cancel()

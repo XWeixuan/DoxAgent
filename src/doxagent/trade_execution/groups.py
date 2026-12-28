@@ -143,10 +143,7 @@ def request_exit(db, identity, now, reason):
             save_job(db, job)
 
 
-def request_group_exit(repo, db, execution, now, reason, *, evidence=None):
-    """Shared managed/group handoff; orders stay in the existing Executor."""
-    from doxagent.exit_strategy.repository import ExitRepository
-
+def group_exit_reason(db, execution, reason):
     from .exit_guard import locked
 
     identity = execution["id"]
@@ -172,6 +169,15 @@ def request_group_exit(repo, db, execution, now, reason, *, evidence=None):
             (identity,),
         ).fetchone()
         first_reason = "SESSION_CUTOFF" if started else reason
+    return first_reason
+
+
+def request_group_exit(repo, db, execution, now, reason, *, evidence=None):
+    """Shared managed/group handoff; orders stay in the existing Executor."""
+    from doxagent.exit_strategy.repository import ExitRepository
+
+    identity = execution["id"]
+    first_reason = group_exit_reason(db, execution, reason)
     managed = db.execute("SELECT payload FROM ts_positions WHERE id=?", (identity,)).fetchone()
     if managed:
         value = json.loads(managed[0])
