@@ -4211,3 +4211,5 @@ Investing three-active production acceptance: scope9→10 at19:54:11 UTC, three 
 - Investing 只在既有计时字典增加原生读取次数、耗时与首次正文通过时刻，用于核实剩余长尾。
 - 最终版 068adc36d 已经 Release Owner 发布 Site Access 与 Content Enrichment。首轮 179 项、真实验收补充 99 项回归通过，候选镜像实际完成 20 秒续租。
 - 真实 9 请求保留 8 篇 FULL、1 篇正确权限拒绝，PR Newswire 三稿并发均在 6.175 秒内完成。记录启动过渡失败与恢复后的独立稳定窗口，不外推自然高峰收益。
+
+2026-12-28 IR403 repair: finite production-method comparisons verified15 failed IR entries on fixed TR/JP exits with valid original parsers, while old DE/US, direct and SG paths returned Akamai Access Denied. Add CAS-protected, idempotent control-plane patch splitting only those15 entries across two existing routes; preserve URLs, methods, coverage, target intervals, healthy entries and bindings. No app-role restart, Chrome, recurring probes or request-budget increase. Regression covers exact patch scope, idempotence and version conflicts.
