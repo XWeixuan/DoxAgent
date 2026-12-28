@@ -4209,3 +4209,5 @@ Investing three-active production acceptance: scope9→10 at19:54:11 UTC, three 
 - 文章级权限不足保留同会话已有订阅证明，认证探测要求真实订阅全文证据。
 - 真实 canary 补充修正 PR Newswire 导航空壳误判与同文绝对 Continue Reading 锚点，复用原就绪轮询等待真实发布正文。
 - Investing 只在既有计时字典增加原生读取次数、耗时与首次正文通过时刻，用于核实剩余长尾。
+- 最终版 068adc36d 已经 Release Owner 发布 Site Access 与 Content Enrichment。首轮 179 项、真实验收补充 99 项回归通过，候选镜像实际完成 20 秒续租。
+- 真实 9 请求保留 8 篇 FULL、1 篇正确权限拒绝，PR Newswire 三稿并发均在 6.175 秒内完成。记录启动过渡失败与恢复后的独立稳定窗口，不外推自然高峰收益。

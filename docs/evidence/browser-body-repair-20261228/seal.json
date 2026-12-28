@@ -1,0 +1,24 @@
+{
+  "checks": {
+    "v2-site-access": {
+      "source_hashes_match": true,
+      "owner_matches": true,
+      "file_count": 8
+    },
+    "v2-content-enrichment": {
+      "source_hashes_match": true,
+      "owner_matches": true,
+      "file_count": 3
+    }
+  },
+  "windows": {
+    "before": [
+      "2026-12-28T08:56:08+00:00",
+      "2026-12-28T09:01:08+00:00"
+    ],
+    "after": [
+      "2026-12-28T09:11:18.498000+00:00",
+      "2026-12-28T09:18:52.344591+00:00"
+    ]
+  }
+}

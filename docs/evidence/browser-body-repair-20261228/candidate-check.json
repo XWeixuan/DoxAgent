@@ -1,0 +1,15 @@
+{
+  "site": {
+    "investing_reason": "subscription_required",
+    "newsfile_chars": 5046,
+    "prnewswire_chars": 6188
+  },
+  "worker": {
+    "heartbeat_seconds": 21,
+    "spent_ms": 6543,
+    "fetch_round": 3,
+    "stale_claim_rejected": true
+  },
+  "network": "none",
+  "production_volumes": false
+}

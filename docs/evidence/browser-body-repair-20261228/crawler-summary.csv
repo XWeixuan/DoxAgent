@@ -1,0 +1,10 @@
+﻿segment,site,n,success,queue_p95,network_p95
+before,investing,240,240,81.4,1880.65
+before,investorshub,234,234,22.35,3279.85
+before,reuters,113,113,12.0,1836.2
+stable,investing,191,191,4.5,1360.0
+stable,investorshub,188,188,6.0,3022.5
+stable,reuters,91,91,4.0,1596.5
+transition,investing,147,123,8044.7,10792.4
+transition,investorshub,147,126,8005.8,9747.2
+transition,reuters,77,72,19999.2,14943.0

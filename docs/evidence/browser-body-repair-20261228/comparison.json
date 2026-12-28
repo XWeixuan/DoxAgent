@@ -1,0 +1,29 @@
+[
+  {
+    "site": "investing",
+    "before_seconds": 13.971873411908746,
+    "after_seconds": 5.003381794085726,
+    "before_post_ms": 11962,
+    "same_valid_body": false,
+    "chars_before": 0,
+    "chars_after": 0
+  },
+  {
+    "site": "newsfile",
+    "before_seconds": 11.042078186990693,
+    "after_seconds": 9.633013894082978,
+    "before_post_ms": 1879,
+    "same_valid_body": true,
+    "chars_before": 5046,
+    "chars_after": 5046
+  },
+  {
+    "site": "prnewswire",
+    "before_seconds": 7.619354048045352,
+    "after_seconds": 10.431998176965863,
+    "before_post_ms": 2534,
+    "same_valid_body": true,
+    "chars_before": 6188,
+    "chars_after": 6188
+  }
+]

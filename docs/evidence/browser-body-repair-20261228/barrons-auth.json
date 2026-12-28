@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "diagnostic": {
+    "html_bytes": 7332,
+    "page_kind": "article",
+    "access_reason": null,
+    "outcome": "FULL",
+    "reason": "complete_article",
+    "candidate_chars": 6096,
+    "auth_certified": true
+  }
+}
