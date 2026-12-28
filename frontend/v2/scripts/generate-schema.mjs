@@ -86,6 +86,7 @@ if (existsSync(backendPath)) {
     "AgentOperationsPage", "OperationsOverviewPage", "OperationsOverview",
     "RevenueSnapshot", "RevenueEvaluation", "RevenueReport", "RevenueDetail", "RevenueRecord", "RevenueLeg", "RevenueHypothesis", "RevenueOrder",
     "TradingConfiguration",
+    "TradingSettings",
     "TradingCapital",
     "OverviewStatus",
     "ClockContext",

@@ -22,6 +22,7 @@ def test_configuration_and_capital_http_receipts(tmp_path):
         config = {
             **first["configuration"],
             "trailing_profit_enabled": True,
+            "exit_strategy": "HOLD_FREEZE2",
             "banned_semantic_dates": ["2026-11-04", "2026-11-05"],
         }
         response = client.put(
@@ -47,6 +48,7 @@ def test_configuration_and_capital_http_receipts(tmp_path):
             "2026-11-05",
         ]
         assert actual["active"]["ticker_revision"] == desired["revision"]
+        assert actual["active"]["configuration"]["exit_strategy"] == "HOLD_FREEZE2"
         response = client.put(
             PREFIX + "/trading-capital/PAPER",
             headers={**headers, "Idempotency-Key": "allocation-http-1"},
