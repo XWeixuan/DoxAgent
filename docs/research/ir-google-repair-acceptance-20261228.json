@@ -5,3889 +5,587 @@
     "sources": {
       "corporate_ir_press_releases": {
         "BE:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:43:00.766914+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:43:00.769883+00:00",
-          "last_dispatch_at": "2026-12-28T09:43:00.438527+00:00",
-          "last_latency_ms": 331,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:05.336334+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:05.336334+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [
-              {
-                "channels": {
-                  "http": {
-                    "error": null,
-                    "items": 0,
-                    "seconds": 0.324,
-                    "success": true,
-                    "validated_request_ids": [
-                      "9af933403f384000ad95cc71f63946c7"
-                    ]
-                  }
-                },
-                "winner": "http"
-              }
-            ],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investor.bloomenergy.com"
-                ],
-                "binding_id": "BE:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "a87d0e72b1a344edd188dd59c10e3664f5e9bda063a9fc497344f2232e35261b",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Bloom Energy press releases",
-                "enabled": true,
-                "endpoint_id": "be.press",
-                "entry_url": "https://investor.bloomenergy.com/rss/pressrelease.aspx",
-                "etag": "\"72bdc4813dfb3233953e93fa8ffd2127\"",
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:43:00.438527+00:00",
-                "last_change_at": "2026-10-26T19:34:12.843111Z",
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:20.922547Z",
-                "latency_ms": 1015,
-                "method": "rss",
-                "method_used": "http_rss_race",
-                "next_dispatch_at": "2026-10-27T16:04:08.154307Z",
-                "next_due_at": "2026-12-28T09:43:05.336334+00:00",
-                "owner_ticker": "BE",
-                "parser_parameters": {
-                  "body_http_route": "us-standard-5",
-                  "http_route": "us-standard-5",
-                  "http_rss_race": true,
-                  "urllib_hosts": [
-                    "investor.bloomenergy.com"
-                  ]
-                },
-                "parser_ref": "rss",
-                "representation_hash": "db4345562c3b8c0d1bfafab690093470de0c2d7c223e8dac818727f0b30bc313",
-                "revision": 3,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 30,
-                "updated_at": "2026-10-27T16:03:40.273098Z"
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "CEG:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:43:01.554344+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:43:01.787903+00:00",
-          "last_dispatch_at": "2026-12-28T09:43:01.091218+00:00",
-          "last_latency_ms": 464,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:02.014497+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:02.014497+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "www.constellationenergy.com"
-                ],
-                "binding_id": "CEG:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 8644,
-                "config_revision": "01a85551bee612791bb02ec331401846a4f26b2b37aee293a7d6120489001a22",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Constellation press releases",
-                "enabled": true,
-                "endpoint_id": "ceg.press",
-                "entry_url": "https://www.constellationenergy.com/content/constellationenergy/paths/newsroom.json?sortorder=desc&limit=6&offset=1",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:43:01.091218+00:00",
-                "last_change_at": "2026-10-21T12:00:11.167320Z",
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:20.741164Z",
-                "latency_ms": 1062,
-                "method": "json",
-                "method_used": "json",
-                "next_dispatch_at": "2026-10-27T16:04:10.154307Z",
-                "next_due_at": "2026-12-28T09:43:02.014497+00:00",
-                "owner_ticker": "CEG",
-                "parser_parameters": {},
-                "parser_ref": "ceg",
-                "representation_hash": "2fceec86ae85a05769f70f55166de795daace30a0199cffe1fcd94303d81d1ea",
-                "revision": 2,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": "2026-10-27T16:03:51.856538Z"
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "COHR:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:36:39.236720+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:36:39.237364+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:14.935237+00:00",
-          "last_latency_ms": 380,
           "last_error_code": "IR_HTTP_403",
-          "last_error_message": "IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:43:14.497568+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:14.497568+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "ir.coherent.com"
-                ],
-                "binding_id": "COHR:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "9a46a242c794cf579cc5f7f4188c4cdaebe2c4c6d21f7fa0ea7bb998fc7e9782",
-                "consecutive_failures": 9,
-                "date_timezone": "America/New_York",
-                "display_name": "Coherent corporate releases",
-                "enabled": true,
-                "endpoint_id": "cohr.corporate",
-                "entry_url": "https://ir.coherent.com/news-events/corporate-releases",
-                "etag": "\"1797940835\"",
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:42:14.935237+00:00",
-                "last_change_at": "2026-10-27T14:31:04.225966Z",
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": "Tue, 22 Dec 2026 12:00:35 GMT",
-                "last_success_at": "2026-12-28T09:36:40.481321Z",
-                "latency_ms": 452,
-                "method": "html",
-                "method_used": "html",
-                "next_dispatch_at": "2026-10-27T16:04:09.154307Z",
-                "next_due_at": "2026-12-28T09:43:15.299151+00:00",
-                "owner_ticker": "COHR",
-                "parser_parameters": {
-                  "http_route": "de-standard-1"
-                },
-                "parser_ref": "coherent",
-                "representation_hash": "3705423399ea281037af4ba3a7f969460eada808140fc40d58a711bce3d13f0f",
-                "revision": 4,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": "2026-10-27T16:03:48.362862Z"
-              },
-              {
-                "allowed_article_hosts": [
-                  "ir.coherent.com"
-                ],
-                "binding_id": "COHR:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 95745,
-                "config_revision": "154f2e4f7c5c83f5924707df7d9e6b51e3d3170adf8c01bb7a8ca559abb00e9a",
-                "consecutive_failures": 9,
-                "date_timezone": "America/New_York",
-                "display_name": "Coherent financial releases",
-                "enabled": true,
-                "endpoint_id": "cohr.financial",
-                "entry_url": "https://ir.coherent.com/news-events/financial-releases",
-                "etag": "\"1797940823\"",
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:42:14.101440+00:00",
-                "last_change_at": "2026-10-27T15:15:58.361961Z",
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": "Tue, 22 Dec 2026 12:00:23 GMT",
-                "last_success_at": "2026-12-28T09:36:39.237222Z",
-                "latency_ms": 795,
-                "method": "html",
-                "method_used": "html",
-                "next_dispatch_at": "2026-10-27T16:04:11.154307Z",
-                "next_due_at": "2026-12-28T09:43:14.497568+00:00",
-                "owner_ticker": "COHR",
-                "parser_parameters": {
-                  "http_route": "de-standard-1"
-                },
-                "parser_ref": "coherent",
-                "representation_hash": "9df1bbd61ea8c0dc0798775bc736cbb3f767b20645a502a2f1093cb4709a3a7b",
-                "revision": 4,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": "2026-10-27T16:03:48.738573Z"
-              }
-            ]
-          }
+          "last_error_message": "IrHttpError:IR_HTTP_403"
         },
         "INTC:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:56.933902+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:57.816564+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:56.516969+00:00",
-          "last_latency_ms": 510,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:01.447445+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:01.447445+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [
-              {
-                "channels": {
-                  "http": {
-                    "error": null,
-                    "items": 0,
-                    "seconds": 0.436,
-                    "success": true,
-                    "validated_request_ids": [
-                      "aef7c08d79f7431a9e705e41968de079"
-                    ]
-                  }
-                },
-                "winner": "http"
-              }
-            ],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "www.intc.com"
-                ],
-                "binding_id": "INTC:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 8751,
-                "config_revision": "12ace567dd6b6e4aeffde26ee5491733641c370d6900d1abf6b677e3456a2089",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Intel press releases",
-                "enabled": true,
-                "endpoint_id": "intc.press",
-                "entry_url": "https://www.intc.com/news-events/press-releases/rss",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:42:56.516969+00:00",
-                "last_change_at": "2026-10-27T16:03:48.001443Z",
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:16.885856Z",
-                "latency_ms": 57,
-                "method": "rss",
-                "method_used": "http_rss_race",
-                "next_dispatch_at": "2026-10-27T16:04:10.154307Z",
-                "next_due_at": "2026-12-28T09:43:01.447445+00:00",
-                "owner_ticker": "INTC",
-                "parser_parameters": {
-                  "http_route": "us-standard-5",
-                  "http_rss_race": true
-                },
-                "parser_ref": "rss",
-                "representation_hash": "95dd65021c9b6e99f8d4f234674fd497da66bd1c5acce3d5a36606b9930b5080",
-                "revision": 3,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": "2026-10-27T16:03:48.059117Z"
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "MU:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:59.882449+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:59.912181+00:00",
-          "last_dispatch_at": "2026-12-28T09:43:00.542764+00:00",
-          "last_latency_ms": 462,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:02.474508+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:02.474508+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [
-              {
-                "channels": {
-                  "http": {
-                    "error": null,
-                    "items": 0,
-                    "seconds": 0.549,
-                    "success": true,
-                    "validated_request_ids": [
-                      "bec453d854ee4e6fb138e156352e59db"
-                    ]
-                  }
-                },
-                "winner": "http"
-              }
-            ],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.micron.com"
-                ],
-                "binding_id": "MU:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "9dd67bc2e2d103995d990b58fc58057909ab80e260ff8ef5c3b4187e64826462",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Micron IR",
-                "enabled": true,
-                "endpoint_id": "mu.ir",
-                "entry_url": "https://investors.micron.com/rss/pressrelease.aspx",
-                "etag": "\"ce1d8782f9059c329e5f0459ff87d68c\"",
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:42:59.331483+00:00",
-                "last_change_at": "2026-10-27T12:51:20.325099Z",
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:20.024725Z",
-                "latency_ms": 665,
-                "method": "rss",
-                "method_used": "http_rss_race",
-                "next_dispatch_at": "2026-10-27T16:04:10.154307Z",
-                "next_due_at": "2026-12-28T09:43:04.225223+00:00",
-                "owner_ticker": "MU",
-                "parser_parameters": {
-                  "body_http_route": "us-standard-5",
-                  "http_route": "us-standard-5",
-                  "http_rss_race": true,
-                  "urllib_hosts": [
-                    "investors.micron.com"
-                  ]
-                },
-                "parser_ref": "rss",
-                "representation_hash": "0aeaaa89bdf1fa0b9f9c93f5273a37bf5483fca2076a6fee044717ebed1130fe",
-                "revision": 3,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": "2026-10-27T16:03:51.474293Z"
-              },
-              {
-                "allowed_article_hosts": [
-                  "www.micron.com",
-                  "investors.micron.com"
-                ],
-                "binding_id": "MU:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 293152,
-                "config_revision": "75001f82ca4db99575bd70da627c5d505a8b9e7678190f6a55e9a2135338d9b9",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Micron newsroom",
-                "enabled": true,
-                "endpoint_id": "mu.newsroom",
-                "entry_url": "https://www.micron.com/about/press/news",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:43:00.542764+00:00",
-                "last_change_at": "2026-10-22T20:28:17.625223Z",
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:20.880673Z",
-                "latency_ms": 220,
-                "method": "html",
-                "method_used": "html",
-                "next_dispatch_at": "2026-10-27T16:04:11.154307Z",
-                "next_due_at": "2026-12-28T09:43:02.474508+00:00",
-                "owner_ticker": "MU",
-                "parser_parameters": {
-                  "fresh_poll_seconds": 2,
-                  "urllib_hosts": [
-                    "investors.micron.com"
-                  ]
-                },
-                "parser_ref": "micron",
-                "representation_hash": "7bb6be8a80b5c1a03a4852a7f3cf751b6936c41426b0c8dffa821705ff5a9683",
-                "revision": 3,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": "2026-10-27T16:03:48.358918Z"
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "NBIS:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:57.678148+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:57.837578+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:57.582877+00:00",
-          "last_latency_ms": 97,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:02.558556+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:02.558556+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "nebius.com"
-                ],
-                "binding_id": "NBIS:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "8509320e87c58df9b5df4dd3013693b7d55c4c0b724f981cf76c1ae3dc1beb8d",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Nebius press releases",
-                "enabled": true,
-                "endpoint_id": "nbis.press",
-                "entry_url": "https://nebius.com/newsroom",
-                "etag": "W/\"3kcsaoxs5l6lw0\"",
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:42:57.582877+00:00",
-                "last_change_at": "2026-10-27T16:02:18.787638Z",
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": "Fri, 11 Dec 2026 19:00:04 GMT",
-                "last_success_at": "2026-12-28T09:43:18.235403Z",
-                "latency_ms": 822,
-                "method": "html",
-                "method_used": "html",
-                "next_dispatch_at": "2026-10-27T16:04:09.154307Z",
-                "next_due_at": "2026-12-28T09:43:02.558556+00:00",
-                "owner_ticker": "NBIS",
-                "parser_parameters": {},
-                "parser_ref": "nebius",
-                "representation_hash": "171687df5c4cfeb495fc9ee00e98c3035e3f675280f379fc8a5ca37bd1b5762c",
-                "revision": 2,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": "2026-10-27T16:03:40.964362Z"
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "ONDS:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:58.609509+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:59.171066+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:58.207683+00:00",
-          "last_latency_ms": 442,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:03.114111+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:03.114111+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [
-              {
-                "channels": {
-                  "http": {
-                    "error": null,
-                    "items": 0,
-                    "seconds": 0.395,
-                    "success": true,
-                    "validated_request_ids": [
-                      "d326875626ae4af484eb8dc3bb0a6448"
-                    ]
-                  },
-                  "rss": {
-                    "error": null,
-                    "items": 0,
-                    "seconds": 0.421,
-                    "success": true,
-                    "validated_request_ids": [
-                      "ec4d2ff21c464f438417e081f414fd32"
-                    ]
-                  }
-                },
-                "winner": "http"
-              }
-            ],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "ir.ondas.com"
-                ],
-                "binding_id": "ONDS:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 350962,
-                "config_revision": "0e935627f0315f738a6a47300d458e13051e2b28254573f082c11941f219ef80",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Ondas press releases",
-                "enabled": true,
-                "endpoint_id": "onds.press",
-                "entry_url": "https://ir.ondas.com/rss",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:42:58.207683+00:00",
-                "last_change_at": "2026-10-27T16:03:50.824709Z",
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:20.129368Z",
-                "latency_ms": 102,
-                "method": "rss",
-                "method_used": "http_rss_race",
-                "next_dispatch_at": "2026-10-27T16:04:11.154307Z",
-                "next_due_at": "2026-12-28T09:43:03.114111+00:00",
-                "owner_ticker": "ONDS",
-                "parser_parameters": {
-                  "http_route": "us-standard-5",
-                  "http_rss_race": true
-                },
-                "parser_ref": "rss",
-                "representation_hash": "66473fc61e150a1c6f916b6f1397e535a53e3a75802d43554874862d79aec3fc",
-                "revision": 3,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": "2026-10-27T16:03:50.927482Z"
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "RKLB:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:36:37.725063+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:36:38.178230+00:00",
-          "last_dispatch_at": "2026-12-28T09:43:01.199120+00:00",
-          "last_latency_ms": 258,
           "last_error_code": "HTTP_RSS_BOTH_FAILED",
-          "last_error_message": "http:ValueError:public_listing_http_403; rss:IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:43:03.089893+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:03.089893+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [
-              {
-                "channels": {
-                  "http": {
-                    "error": "ValueError:public_listing_http_403",
-                    "items": 0,
-                    "seconds": 0.332,
-                    "success": false,
-                    "validated_request_ids": []
-                  },
-                  "rss": {
-                    "error": "IrHttpError:IR_HTTP_403",
-                    "items": 0,
-                    "seconds": 0.333,
-                    "success": false,
-                    "validated_request_ids": []
-                  }
-                },
-                "winner": null
-              }
-            ],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.rocketlabcorp.com"
-                ],
-                "binding_id": "RKLB:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "45e9db4becd720ccc97c04a867410cbcd38dffb04a4a2825fde3b81378e73cf7",
-                "consecutive_failures": 9,
-                "date_timezone": "America/New_York",
-                "display_name": "Rocket Lab IR",
-                "enabled": true,
-                "endpoint_id": "rklb.ir",
-                "entry_url": "https://investors.rocketlabcorp.com/rss.xml",
-                "etag": "\"1798415167\"",
-                "fallback_urls": [
-                  "https://investors.rocketlabcorp.com/news"
-                ],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:42:13.748212+00:00",
-                "last_change_at": "2026-10-23T08:49:14.019064Z",
-                "last_error_code": "HTTP_RSS_BOTH_FAILED",
-                "last_error_message": "http:ValueError:public_listing_http_403; rss:IrHttpError:IR_HTTP_403",
-                "last_modified": "Sun, 27 Dec 2026 23:46:07 GMT",
-                "last_success_at": "2026-12-28T09:36:38.178107Z",
-                "latency_ms": 62,
-                "method": "rss",
-                "method_used": "http_rss_race",
-                "next_dispatch_at": "2026-10-27T16:04:08.154307Z",
-                "next_due_at": "2026-12-28T09:43:14.100056+00:00",
-                "owner_ticker": "RKLB",
-                "parser_parameters": {
-                  "http_route": "de-standard-1",
-                  "http_rss_race": true
-                },
-                "parser_ref": "rss",
-                "representation_hash": "f8edd19136f420dbad83292ca9affc71c3ea7f5bf8e213fa46ef235b43cc6e86",
-                "revision": 5,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": "2026-10-27T16:03:40.285389Z"
-              },
-              {
-                "allowed_article_hosts": [
-                  "rocketlabcorp.com"
-                ],
-                "binding_id": "RKLB:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "3d81cb406171f3ff4d020a92e0c6e411b05ebc769239a3b58006be5e1880d99c",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Rocket Lab updates",
-                "enabled": true,
-                "endpoint_id": "rklb.updates",
-                "entry_url": "https://rocketlabcorp.com/updates/",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:43:01.199120+00:00",
-                "last_change_at": "2026-10-27T15:51:13.921232Z",
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": "Sun, 27 Dec 2026 15:32:37 GMT",
-                "last_success_at": "2026-12-28T09:43:19.419378Z",
-                "latency_ms": 1208,
-                "method": "html",
-                "method_used": "html",
-                "next_dispatch_at": "2026-10-27T16:04:10.154307Z",
-                "next_due_at": "2026-12-28T09:43:03.089893+00:00",
-                "owner_ticker": "RKLB",
-                "parser_parameters": {
-                  "http_route": "sg-standard-1",
-                  "urllib_hosts": [
-                    "rocketlabcorp.com"
-                  ]
-                },
-                "parser_ref": "rocketlab",
-                "representation_hash": "ce2c42cd6e8458122eceaaf04eb7fb9b46133c0b723bebbfef80139e0ddcdeda",
-                "revision": 4,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": "2026-10-27T16:03:41.481410Z"
-              }
-            ]
-          }
+          "last_error_message": "http:ValueError:public_listing_http_403; rss:IrHttpError:IR_HTTP_403"
         },
         "SNOW:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:43:00.320562+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:43:00.337185+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:59.965184+00:00",
-          "last_latency_ms": 356,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:01.859124+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:01.859124+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "www.snowflake.com",
-                  "investors.snowflake.com",
-                  "publish-p57963-e462109.adobeaemcloud.com"
-                ],
-                "binding_id": "SNOW:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 508828,
-                "config_revision": "08baa794538b6cb389b87ae16ebe472e9ed2d3d345b6f22b6ec30e174af9c5f9",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Snowflake press releases",
-                "enabled": true,
-                "endpoint_id": "snow.press",
-                "entry_url": "https://publish-p57963-e462109.adobeaemcloud.com/content/snowflake-site/global/en/news/press-releases/_jcr_content/root/responsivegrid/container_copy_30927/flexible_column_cont/flexible_column_content_container_1/filterable_resources.filter.json?offset=0&pageSize=12&orderBy=customPublicationDate&sortOrder=desc",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:42:59.965184+00:00",
-                "last_change_at": "2026-10-27T16:03:48.678338Z",
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:20.613877Z",
-                "latency_ms": 860,
-                "method": "json",
-                "method_used": "html",
-                "next_dispatch_at": "2026-10-27T16:04:10.154307Z",
-                "next_due_at": "2026-12-28T09:43:01.859124+00:00",
-                "owner_ticker": "SNOW",
-                "parser_parameters": {
-                  "body_http_route": "us-standard-5"
-                },
-                "parser_ref": "snowflake_json",
-                "representation_hash": "8724b00d74cbb856ffd2ad45ae1d7af48fc8979adb21012e8f5740ec9d35a02f",
-                "revision": 4,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": "2026-10-27T16:03:49.538863Z"
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "IONQ:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:43:01.804089+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:43:03.344773+00:00",
-          "last_dispatch_at": "2026-12-28T09:43:01.587299+00:00",
-          "last_latency_ms": 217,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:03.397585+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:03.397585+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "www.ionq.com",
-                  "ionq.com"
-                ],
-                "binding_id": "IONQ:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "ccff4cd3ff35b07c349e6bc7c0de3dff58f3e8b668a2cf876ccd5d9096b48b1d",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "IonQ press releases",
-                "enabled": true,
-                "endpoint_id": "ionq.press",
-                "entry_url": "https://www.ionq.com/news?251779c9_page=1",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:43:01.587299+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": "Wed, 23 Dec 2026 20:12:40 GMT",
-                "last_success_at": "2026-12-28T09:43:19.862183Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:03.397585+00:00",
-                "owner_ticker": "IONQ",
-                "parser_parameters": {},
-                "parser_ref": "ionq",
-                "representation_hash": "4637eda7de9610cff298523d4031710879a6e446ebde2f92c2998efa5997fc9c",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "COIN:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:43:00.208203+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:43:00.216887+00:00",
-          "last_dispatch_at": "2026-12-28T09:43:01.585251+00:00",
-          "last_latency_ms": 548,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:02.012970+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:02.012970+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "contentful.coinbase.com",
-                  "www.coinbase.com",
-                  "coinbase.com"
-                ],
-                "binding_id": "COIN:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "dd4333f8dadd7b57d66f7f57f01b9eca166da8b3e6f40ca03fc4fd080e9ff42e",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Coinbase Blog / Most Recent",
-                "enabled": true,
-                "endpoint_id": "coin.blog",
-                "entry_url": "https://contentful.coinbase.com/spaces/sygt3q11s4a9/environments/master/entries?content_type=page&fields.content.sys.contentType.sys.id=CDXV2_EditorialTemplate&order=-fields.publicationDate&limit=30&include=0&locale=en&select=sys.id%2Cfields.title%2Cfields.slug%2Cfields.publicationDate",
-                "etag": "W/\"15057430575506712056\"",
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:43:01.583078+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:20.792429Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:03.551432+00:00",
-                "owner_ticker": "COIN",
-                "parser_parameters": {
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "coinbase_blog",
-                "representation_hash": "ea438458e36076d01a08d44ec390f6ef17eb821843db5ff8d5117f67813ee2fc",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              },
-              {
-                "allowed_article_hosts": [
-                  "investor.coinbase.com"
-                ],
-                "binding_id": "COIN:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "368316047a5a09f1b808bf8cdedffa5c7cfeee1d6779f6d91efd78aad874e99a",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Coinbase IR / News",
-                "enabled": true,
-                "endpoint_id": "coin.ir",
-                "entry_url": "https://investor.coinbase.com/feed/PressRelease.svc/GetPressReleaseList?LanguageId=1&bodyType=0&pressReleaseDateFilter=1&categoryId=00000000-0000-0000-0000-000000000000&year=-1&pageNumber=0&pageSize=30&includeTags=true",
-                "etag": "\"e060780a3b2c849a49bf66ff6eae4375\"",
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:43:01.585251+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:20.669240Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:02.414497+00:00",
-                "owner_ticker": "COIN",
-                "parser_parameters": {
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "coinbase_q4",
-                "representation_hash": "8fa916a34844d46bee614e3b884a5edbc88d07efda2c98ef4c34e7546bc9c2af",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              },
-              {
-                "allowed_article_hosts": [
-                  "insights.deribit.com"
-                ],
-                "binding_id": "COIN:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "d84911cca4447c13e29b7605044fe35f327fcd1f7b5b5c3b638a8c0c7846b666",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Deribit / Exchange Updates",
-                "enabled": true,
-                "endpoint_id": "coin.deribit",
-                "entry_url": "https://insights.deribit.com/exchange-updates/",
-                "etag": "W/\"36573c1adcce532004264d5c7e1693fb\"",
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:43:00.090959+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": "Fri, 18 Dec 2026 14:35:32 GMT",
-                "last_success_at": "2026-12-28T09:43:20.209484Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:02.012970+00:00",
-                "owner_ticker": "COIN",
-                "parser_parameters": {},
-                "parser_ref": "deribit",
-                "representation_hash": "484b7e98dded3ceacfb4af05e85f2d54201c7e97de4375f34c6fe49d59a0af85",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "XENE:corporate_ir_press_releases": {
-          "collection_active": false,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "disabled",
-          "last_capture_at": "2026-12-20T16:49:14.211872+00:00",
+          "collection_active": false,
           "last_success_at": "2026-12-20T16:49:14.294479+00:00",
-          "last_dispatch_at": "2026-12-20T16:49:42.637495+00:00",
-          "last_latency_ms": 0,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": null,
-          "next_dispatch_at": null,
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investor.xenon-pharma.com"
-                ],
-                "binding_id": "XENE:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "6219b932772c0864af6321dab1c03ea3b1b9c7a77bca01d5b061eac5b4420903",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Xenon Press Releases",
-                "enabled": true,
-                "endpoint_id": "xene.press",
-                "entry_url": "https://investor.xenon-pharma.com/news-events/press-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-20T16:49:42.637495+00:00",
-                "last_change_at": null,
-                "last_error_code": "COLLECTION_BINDING_DISABLED",
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-20T16:49:14.294385Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-20T16:49:44.569637+00:00",
-                "owner_ticker": "XENE",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "de-standard-1"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "ea85e2f8274b1ae46636892f332d6602266d630bbf7e855d5077e8b32624cf57",
-                "revision": 3,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "PRAX:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:37:02.422674+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:37:02.546007+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:39.308539+00:00",
-          "last_latency_ms": 487,
           "last_error_code": "IR_HTTP_403",
-          "last_error_message": "IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:43:39.795527+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:39.795527+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investor.praxismedicines.com"
-                ],
-                "binding_id": "PRAX:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "9d556b9edfe17cff864c1b4e60a8a0cea11258a37eaf5f7d3c18c8114d5a3253",
-                "consecutive_failures": 8,
-                "date_timezone": "America/New_York",
-                "display_name": "Praxis Press Releases",
-                "enabled": true,
-                "endpoint_id": "prax.press",
-                "entry_url": "https://investor.praxismedicines.com/press-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:42:39.308539+00:00",
-                "last_change_at": null,
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:37:02.545912Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:39.795527+00:00",
-                "owner_ticker": "PRAX",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "de-standard-1"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "5733557cecffdcb08aa5523392d547ecb308e4842b164556ff8dbeb8faa7bdd7",
-                "revision": 3,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": "IrHttpError:IR_HTTP_403"
         },
         "RGNX:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:37:09.972628+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:37:09.991605+00:00",
-          "last_dispatch_at": "2026-12-28T09:41:45.028782+00:00",
-          "last_latency_ms": 330,
           "last_error_code": "IR_HTTP_403",
-          "last_error_message": "IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:42:45.359099+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:45.359099+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "ir.regenxbio.com"
-                ],
-                "binding_id": "RGNX:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "dc0ce856049d76f75dd4745a9a70c73ef8553d0ff8a2c119aeed03bb6a9b21fe",
-                "consecutive_failures": 8,
-                "date_timezone": "America/New_York",
-                "display_name": "REGENXBIO Press Releases",
-                "enabled": true,
-                "endpoint_id": "rgnx.press",
-                "entry_url": "https://ir.regenxbio.com/press-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:41:45.028782+00:00",
-                "last_change_at": null,
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:37:09.991492Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:42:45.359099+00:00",
-                "owner_ticker": "RGNX",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "de-standard-1"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "29d501f9f6c1b72ce65653f859674da0241632ee62472aa9da151606ad0ce53c",
-                "revision": 3,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": "IrHttpError:IR_HTTP_403"
         },
         "CGEM:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:36:24.518814+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:36:24.569805+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:00.738641+00:00",
-          "last_latency_ms": 381,
           "last_error_code": "IR_HTTP_403",
-          "last_error_message": "IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:43:01.119666+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:01.119666+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.cullinantherapeutics.com"
-                ],
-                "binding_id": "CGEM:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "24ae6a96947b98cf8eb6d1751e0618221cb4f15a8e44cc8867ae18179f7b104b",
-                "consecutive_failures": 9,
-                "date_timezone": "America/New_York",
-                "display_name": "Cullinan Press Releases",
-                "enabled": true,
-                "endpoint_id": "cgem.press",
-                "entry_url": "https://investors.cullinantherapeutics.com/news-releases/",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:42:00.738641+00:00",
-                "last_change_at": null,
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:36:24.569698Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:01.119666+00:00",
-                "owner_ticker": "CGEM",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "de-standard-1"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "7d646cf24b8edbe49b9b4ba49d2885bc46cd131d0bc7fa5a24ff3f8177382167",
-                "revision": 3,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": "IrHttpError:IR_HTTP_403"
         },
         "SMMT:corporate_ir_press_releases": {
-          "collection_active": false,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "disabled",
-          "last_capture_at": "2026-11-30T14:28:15.392975+00:00",
+          "collection_active": false,
           "last_success_at": "2026-11-30T14:28:15.393245+00:00",
-          "last_dispatch_at": "2026-11-30T14:28:29.358899+00:00",
-          "last_latency_ms": 0,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": null,
-          "next_dispatch_at": null,
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "smmttx.com"
-                ],
-                "binding_id": "SMMT:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "31b754c032c8615aec695c6864d4f9bdd861a2de7fc9e2b624fa2df1a0f23057",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Summit Press Releases",
-                "enabled": true,
-                "endpoint_id": "smmt.press",
-                "entry_url": "https://smmttx.com/feed/PressRelease.svc/GetPressReleaseList?LanguageId=1&bodyType=0&pressReleaseDateFilter=1&categoryId=00000000-0000-0000-0000-000000000000&year=-1&pageNumber=0&pageSize=30&includeTags=true",
-                "etag": "\"a6ecf537f764c470c1f8bd8794e0eefb\"",
-                "fallback_urls": [],
-                "http_status": null,
-                "last_attempt_at": "2026-11-30T14:28:29.358899+00:00",
-                "last_change_at": null,
-                "last_error_code": "COLLECTION_BINDING_DISABLED",
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-11-30T14:28:15.393100Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-11-30T14:28:49.352327+00:00",
-                "owner_ticker": "SMMT",
-                "parser_parameters": {
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "q4",
-                "representation_hash": "d0e3c8bfdd0a3d8288a9b0cffdfe6b4a5eaa6a54b691fa9d413967acfb8f94e6",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "SECZ:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:43:02.397746+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:43:03.356219+00:00",
-          "last_dispatch_at": "2026-12-28T09:43:01.741202+00:00",
-          "last_latency_ms": 657,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:03.705278+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:03.705278+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.securitize.io"
-                ],
-                "binding_id": "SECZ:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "ca120e0843d8307e542afc871f5015f5934536d95fbacddad385df6dada1bda5",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Securitize IR / News",
-                "enabled": true,
-                "endpoint_id": "secz.press",
-                "entry_url": "https://investors.securitize.io/feed/PressRelease.svc/GetPressReleaseList?LanguageId=1&bodyType=0&pressReleaseDateFilter=1&categoryId=00000000-0000-0000-0000-000000000000&year=-1&pageNumber=0&pageSize=40&includeTags=true",
-                "etag": "\"fe60b739318155d7d4d9a07277cf3d51\"",
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:43:01.741202+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:20.163534Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:03.705278+00:00",
-                "owner_ticker": "SECZ",
-                "parser_parameters": {
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "q4",
-                "representation_hash": "0a91d4c3f2f8de9e039b4a2e9af9bc363f8816151bff3bca514804067630bb50",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "UAMY:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:43:01.624083+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:43:01.840386+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:58.873147+00:00",
-          "last_latency_ms": 2758,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:03.669667+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:03.669667+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "usantimony.com"
-                ],
-                "binding_id": "UAMY:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "1ce63cfd477599d115912014d587cae9e43291018c0b4ab199724ae9c016ee9c",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "US Antimony / Investor Press Releases",
-                "enabled": true,
-                "endpoint_id": "uamy.press",
-                "entry_url": "https://usantimony.com/investors/",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:42:58.873147+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:16.597545Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:03.669667+00:00",
-                "owner_ticker": "UAMY",
-                "parser_parameters": {
-                  "http_method": "POST"
-                },
-                "parser_ref": "materials",
-                "representation_hash": "abbe5b3e66798897cca3efbfba8cbc3abb47ec71d3ccac813180b3c99a08fa4a",
-                "revision": 2,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "USAR:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:36:59.437261+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:36:59.463484+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:35.101007+00:00",
-          "last_latency_ms": 373,
           "last_error_code": "IR_HTTP_403",
-          "last_error_message": "IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:43:35.474040+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:35.474040+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.usare.com"
-                ],
-                "binding_id": "USAR:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "47e0f7b1c0477dd8acd550c5fed07864d48a2f8042e5fd2282f08daaa23dc0d8",
-                "consecutive_failures": 8,
-                "date_timezone": "America/New_York",
-                "display_name": "USA Rare Earth / News Releases",
-                "enabled": true,
-                "endpoint_id": "usar.press",
-                "entry_url": "https://investors.usare.com/news-events/news-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:42:35.101007+00:00",
-                "last_change_at": null,
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:36:59.463336Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:35.474040+00:00",
-                "owner_ticker": "USAR",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "de-standard-1"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "9d45b2356300cc791aa248bac54e367e6a5a020b8540be5f7a5eee37f7b28be1",
-                "revision": 4,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": "IrHttpError:IR_HTTP_403"
         },
         "ALM:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:43:01.115452+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:43:01.117256+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:59.834580+00:00",
-          "last_latency_ms": 1281,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:01.814497+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:01.814497+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "almonty.com",
-                  "www.almonty.com"
-                ],
-                "binding_id": "ALM:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "0055ccc790aa222c7c3d08599c8f554d6e15974cb886571ca885944d3f237b7c",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Almonty / Market Announcements",
-                "enabled": true,
-                "endpoint_id": "alm.press",
-                "entry_url": "https://almonty.com/wp-json/wp/v2/posts?per_page=40&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,categories",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:42:59.834580+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:20.143259Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:01.814497+00:00",
-                "owner_ticker": "ALM",
-                "parser_parameters": {},
-                "parser_ref": "materials",
-                "representation_hash": "73732a84ef0e7cce74d70aac995e19367ecaa067a623f40cb4e27607582c91ae",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "GPCR:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:36:33.978448+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:36:34.004064+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:09.431039+00:00",
-          "last_latency_ms": 358,
           "last_error_code": "IR_HTTP_403",
-          "last_error_message": "IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:43:09.788976+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:09.788976+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "ir.structuretx.com"
-                ],
-                "binding_id": "GPCR:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "5e9b9f09a3e716c5d2016c1456a8844aca404c859547caad7e78ea0c7ff04706",
-                "consecutive_failures": 9,
-                "date_timezone": "America/New_York",
-                "display_name": "Structure Therapeutics Press Releases",
-                "enabled": true,
-                "endpoint_id": "gpcr.press",
-                "entry_url": "https://ir.structuretx.com/press-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:42:09.431039+00:00",
-                "last_change_at": null,
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:36:34.003930Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:09.788976+00:00",
-                "owner_ticker": "GPCR",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "de-standard-1"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "63b099bbed06d99970a6da4ebb0dd5e7dfa4845c86538d58a57ebda105b083ce",
-                "revision": 3,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": "IrHttpError:IR_HTTP_403"
         },
         "IVA:corporate_ir_press_releases": {
-          "collection_active": false,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "disabled",
-          "last_capture_at": "2026-12-10T18:41:03.281170+00:00",
+          "collection_active": false,
           "last_success_at": "2026-12-10T18:41:03.340299+00:00",
-          "last_dispatch_at": "2026-12-10T18:41:09.490270+00:00",
-          "last_latency_ms": 0,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": null,
-          "next_dispatch_at": null,
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "inventivapharma.com"
-                ],
-                "binding_id": "IVA:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "5b17f5969ac76b9a6fd945088c63c136bd235434c7efc50ae4a5be3bdf7e5a10",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Inventiva Official Press Releases",
-                "enabled": true,
-                "endpoint_id": "iva.press",
-                "entry_url": "https://inventivapharma.com/wp-json/wp/v2/inv_press_release?lang=en&per_page=30&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,lang",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-10T18:41:09.490270+00:00",
-                "last_change_at": null,
-                "last_error_code": "COLLECTION_BINDING_DISABLED",
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-10T18:41:05.543338Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-10T18:41:14.430248+00:00",
-                "owner_ticker": "IVA",
-                "parser_parameters": {
-                  "http_route": "direct"
-                },
-                "parser_ref": "biopharma",
-                "representation_hash": "b32cf322c38722adab4a6e67f0f779df8b381657aee74f6e0b81b426f0f647a7",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              },
-              {
-                "allowed_article_hosts": [
-                  "live.euronext.com"
-                ],
-                "binding_id": "IVA:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "47d62b6f356dec18616f28978be4ddac6c27496d3442335100e6caa94cf1e1d1",
-                "consecutive_failures": 0,
-                "date_timezone": "Europe/Paris",
-                "display_name": "Euronext Inventiva Company Press Releases",
-                "enabled": true,
-                "endpoint_id": "iva.euronext",
-                "entry_url": "https://live.euronext.com/en/listview/company-press-release/222127",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-10T18:41:07.220006+00:00",
-                "last_change_at": null,
-                "last_error_code": "COLLECTION_BINDING_DISABLED",
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-10T18:41:03.340187Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-10T18:41:12.157521+00:00",
-                "owner_ticker": "IVA",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "de-standard-1"
-                },
-                "parser_ref": "biopharma",
-                "representation_hash": "f1b9e85cd736bbd31ef562e59bfdc5cb467666028ceb5c24ef872eae06183481",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "KOD:corporate_ir_press_releases": {
-          "collection_active": false,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "disabled",
-          "last_capture_at": "2026-12-20T16:49:14.213636+00:00",
+          "collection_active": false,
           "last_success_at": "2026-12-20T16:49:14.295338+00:00",
-          "last_dispatch_at": "2026-12-20T16:49:42.839307+00:00",
-          "last_latency_ms": 0,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": null,
-          "next_dispatch_at": null,
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "ir.kodiak.com"
-                ],
-                "binding_id": "KOD:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "3d0060a695fccd3cb5b6efaaf6f376e510e5f0992530eaf6af01574a1fbea29d",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Kodiak Sciences News Releases",
-                "enabled": true,
-                "endpoint_id": "kod.press",
-                "entry_url": "https://ir.kodiak.com/news-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-20T16:49:42.839307+00:00",
-                "last_change_at": null,
-                "last_error_code": "COLLECTION_BINDING_DISABLED",
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-20T16:49:14.295274Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-20T16:49:44.819637+00:00",
-                "owner_ticker": "KOD",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "de-standard-1"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "8b2cdfa0c0c2be848cf94100cf3cd54ce478b370992465a52bb15ab82f295b35",
-                "revision": 3,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "ABSI:corporate_ir_press_releases": {
-          "collection_active": false,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "disabled",
-          "last_capture_at": "2026-12-20T16:49:14.420382+00:00",
+          "collection_active": false,
           "last_success_at": "2026-12-20T16:49:14.499103+00:00",
-          "last_dispatch_at": "2026-12-20T16:49:43.273524+00:00",
-          "last_latency_ms": 0,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": null,
-          "next_dispatch_at": null,
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.absci.com"
-                ],
-                "binding_id": "ABSI:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "7fc478b832959d49ba5ef803df0b6a1ae63db91a4745d73d46d929cb0e4aa665",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Absci News Releases",
-                "enabled": true,
-                "endpoint_id": "absi.press",
-                "entry_url": "https://investors.absci.com/news-and-events/news-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-20T16:49:43.273524+00:00",
-                "last_change_at": null,
-                "last_error_code": "COLLECTION_BINDING_DISABLED",
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-20T16:49:14.498968Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-20T16:49:45.194637+00:00",
-                "owner_ticker": "ABSI",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "de-standard-1"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "df12c506b330a4053f48e2edb8967bee499ffcb93f54f187054987c1dc0cbd92",
-                "revision": 3,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "QUBT:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:43:01.002433+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:43:01.004101+00:00",
-          "last_dispatch_at": "2026-12-28T09:43:00.988013+00:00",
-          "last_latency_ms": 15,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:05.891889+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:05.891889+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "qci-us.com",
-                  "www.qci-us.com"
-                ],
-                "binding_id": "QUBT:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "a556c6bcea3d9434776ee5456ef43f4fc1ed93fa24266d79e08aa738dac58883",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Quantum Computing Inc. press releases",
-                "enabled": true,
-                "endpoint_id": "qubt.press",
-                "entry_url": "https://qci-us.com/news/press-releases",
-                "etag": "W/\"db26be2f9eb020a5323680fbed73dcb7-ssl\"",
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:43:00.988013+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:20.973689Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:05.891889+00:00",
-                "owner_ticker": "QUBT",
-                "parser_parameters": {},
-                "parser_ref": "quantum",
-                "representation_hash": "e052843c6200575353d8fbd84aa6d847190163bcf5e71f309a5ca29f1297d761",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "LAES:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:59.972368+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:59.984514+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:59.835894+00:00",
-          "last_latency_ms": 137,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:04.780778+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:04.780778+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "www.sealsq.com",
-                  "sealsq.com"
-                ],
-                "binding_id": "LAES:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "473d9f11f6c2854f7758b7255d5f9f2f574dfce64e39b8e33248041eadfc108e",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "SEALSQ press releases",
-                "enabled": true,
-                "endpoint_id": "laes.press",
-                "entry_url": "https://www.sealsq.com/investors/news-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:42:59.835894+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": "Fri, 18 Dec 2026 15:49:38 GMT",
-                "last_success_at": "2026-12-28T09:43:19.990520Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:04.780778+00:00",
-                "owner_ticker": "LAES",
-                "parser_parameters": {},
-                "parser_ref": "quantum",
-                "representation_hash": "65ebf0202f0a4e1cf9203efbbb23cd13633a73e28c1f34eb3ba112f9a3da7282",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "ACHR:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:57.595851+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:57.829217+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:57.083360+00:00",
-          "last_latency_ms": 513,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:02.003000+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:02.003000+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.archer.com"
-                ],
-                "binding_id": "ACHR:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "dc185b8e7b35c1e3d07fdfaf26ec735dd221dca001f8f1d74b04cfb3c0590563",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Archer IR press releases",
-                "enabled": true,
-                "endpoint_id": "achr.press",
-                "entry_url": "https://investors.archer.com/feed/PressRelease.svc/GetPressReleaseList?LanguageId=1&bodyType=0&pressReleaseDateFilter=1&categoryId=00000000-0000-0000-0000-000000000000&year=-1&pageNumber=0&pageSize=30&includeTags=true",
-                "etag": "\"15b9f74ef4fcafa274ce6d7cfcfa6225\"",
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:42:57.083360+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:17.955002Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:02.003000+00:00",
-                "owner_ticker": "ACHR",
-                "parser_parameters": {
-                  "http_route": "us-standard-5",
-                  "include_revision": true,
-                  "publication_date_only": true
-                },
-                "parser_ref": "q4",
-                "representation_hash": "8ecb2ec55302b051d6196f05d4d3073c38b11fa4574353cf3660da35ef6d4757",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "ASTS:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:27.200946+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:27.559554+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:54.643127+00:00",
-          "last_latency_ms": 490,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:46.613889+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:46.613889+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.ast-science.com",
-                  "feeds.issuerdirect.com",
-                  "www.accessnewswire.com"
-                ],
-                "binding_id": "ASTS:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "22d5cfada32b0ca76d5fd558f653abf4f847423e1f4907c256bd0b205d69ab82",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "AST SpaceMobile IR press releases",
-                "enabled": true,
-                "endpoint_id": "asts.press",
-                "entry_url": "https://www.accessnewswire.com/qm/data/getHeadlines.json?topics=ASTS&excludeTopics=NONCOMPANY&noSrc=qmr&src=pzo%2Cbayaw%2Cprn%2Cbwi%2CTheNewsWire%2Cnfil%2Cactw%2Cirw%2Cacn%2Ccnw%2Cnwd%2Cglpr%2Cnwmw&summary=true&thumbnailurl=false&summLen=300&limit=50",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:42:54.643127+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:15.367539Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:14.613889+00:00",
-                "owner_ticker": "ASTS",
-                "parser_parameters": {
-                  "http_route": "us-standard-5",
-                  "subscriber_tickers": [
-                    "FLY"
-                  ]
-                },
-                "parser_ref": "astspacemobile",
-                "representation_hash": "fc46bd7405cc2d101e6c35303da1543ce16ba25543b81cdfc69fae771c305513",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              },
-              {
-                "allowed_article_hosts": [
-                  "feeds.issuerdirect.com",
-                  "www.businesswire.com",
-                  "investors.ast-science.com"
-                ],
-                "binding_id": "ASTS:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "8d5b8d5ff0972cdb82352c1827c0010f4c1ea63dcee4c00f1fb3760e8b15bbfa",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "AST SpaceMobile IR custom releases",
-                "enabled": true,
-                "endpoint_id": "asts.custom",
-                "entry_url": "https://feeds.issuerdirect.com/data/custom_pr_feed.json",
-                "etag": "\"6b2d2dab-11bec9\"",
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:42:26.679744+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": "Thu, 24 Dec 2026 14:35:23 GMT",
-                "last_success_at": "2026-12-28T09:43:07.242441Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:42:46.613889+00:00",
-                "owner_ticker": "ASTS",
-                "parser_parameters": {
-                  "http_route": "us-standard-5",
-                  "subscriber_tickers": [
-                    "FLY"
-                  ]
-                },
-                "parser_ref": "astspacemobile",
-                "representation_hash": "82deca0c022b51353d64ea3d40ffa264d5f0d36338bd8dc7a9fe5b51e25f294e",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "HIMS:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:26.015161+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:27.419105+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:43.633176+00:00",
-          "last_latency_ms": 358,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:45.613889+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:45.613889+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.hims.com"
-                ],
-                "binding_id": "HIMS:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "39d44ad867e51c1907d81c6bee0226d6525a099bf2bab1f625eefbfa65c7edd5",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Hims & Hers IR press releases",
-                "enabled": true,
-                "endpoint_id": "hims.press",
-                "entry_url": "https://investors.hims.com/feed/PressRelease.svc/GetPressReleaseList?LanguageId=1&bodyType=0&pressReleaseDateFilter=1&categoryId=00000000-0000-0000-0000-000000000000&year=-1&pageNumber=0&pageSize=30&includeTags=true",
-                "etag": "\"640378339aff0f0b8512d5735892a60c\"",
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:42:43.633176+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:04.174235Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:03.613889+00:00",
-                "owner_ticker": "HIMS",
-                "parser_parameters": {
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "q4",
-                "representation_hash": "d1f6291046ceb5dfebc7e3c0caa6c86bef86cd58bef0a24e39623d13eb1a65c8",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              },
-              {
-                "allowed_article_hosts": [
-                  "news.hims.com"
-                ],
-                "binding_id": "HIMS:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "97114cf65d7cf89dbfef3701b45400874b015dcbe7fc7f0a6ea5491b0becbee9",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Hims & Hers Newsroom",
-                "enabled": true,
-                "endpoint_id": "hims.newsroom",
-                "entry_url": "https://news.hims.com/",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:42:25.788315+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": "Wed, 23 Dec 2026 22:15:25 GMT",
-                "last_success_at": "2026-12-28T09:43:05.815447Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:42:45.613889+00:00",
-                "owner_ticker": "HIMS",
-                "parser_parameters": {},
-                "parser_ref": "biopharma",
-                "representation_hash": "75b4056e89ba5ec256ffbf1623f4b8019ca9d1ecb173483e7d2d49974d9572fa",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "NTRA:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:58.203876+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:58.211478+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:57.684830+00:00",
-          "last_latency_ms": 519,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:17.613889+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:17.613889+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investor.natera.com"
-                ],
-                "binding_id": "NTRA:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "119cecfa6d4065f77925544b2680abee57507ac2a8d1ef00d7be26f6403dc723",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Natera News",
-                "enabled": true,
-                "endpoint_id": "ntra.press",
-                "entry_url": "https://investor.natera.com/feed/PressRelease.svc/GetPressReleaseList?LanguageId=1&bodyType=0&pressReleaseDateFilter=1&categoryId=00000000-0000-0000-0000-000000000000&year=-1&pageNumber=0&pageSize=30&includeTags=true",
-                "etag": "\"f560346392ae0f179c23a4e8cf4d7b73\"",
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:42:57.684830+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:18.608575Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:17.613889+00:00",
-                "owner_ticker": "NTRA",
-                "parser_parameters": {
-                  "http_route": "us-standard-5",
-                  "include_revision": true,
-                  "midnight_date_only": true
-                },
-                "parser_ref": "q4",
-                "representation_hash": "52046faee5508aab5083882483c2665ffd6c1bbff3279c397acc2931c61fe72b",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "FLY:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:37:54.006336+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:37:54.006974+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:56.634606+00:00",
-          "last_latency_ms": 593,
           "last_error_code": "IR_HTTP_403",
-          "last_error_message": "IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:42:50.613889+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:50.613889+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.fireflyspace.com"
-                ],
-                "binding_id": "FLY:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "42315dc9842be12159487afa491798c5e078d2442ded2f6f934538b641d8eb15",
-                "consecutive_failures": 7,
-                "date_timezone": "America/New_York",
-                "display_name": "Firefly Investor News",
-                "enabled": true,
-                "endpoint_id": "fly.press",
-                "entry_url": "https://investors.fireflyspace.com/news",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:42:05.831788+00:00",
-                "last_change_at": null,
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:37:54.006841Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:06.341306+00:00",
-                "owner_ticker": "FLY",
-                "parser_parameters": {
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "36d07e4a1e47fc924c49358ad49343cf4b74c0509c6d2c2f4a6aac3ca8568612",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              },
-              {
-                "allowed_article_hosts": [
-                  "investors.ast-science.com",
-                  "feeds.issuerdirect.com",
-                  "www.accessnewswire.com"
-                ],
-                "binding_id": "FLY:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "22d5cfada32b0ca76d5fd558f653abf4f847423e1f4907c256bd0b205d69ab82",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "AST SpaceMobile IR press releases",
-                "enabled": true,
-                "endpoint_id": "asts.press",
-                "entry_url": "https://www.accessnewswire.com/qm/data/getHeadlines.json?topics=ASTS&excludeTopics=NONCOMPANY&noSrc=qmr&src=pzo%2Cbayaw%2Cprn%2Cbwi%2CTheNewsWire%2Cnfil%2Cactw%2Cirw%2Cacn%2Ccnw%2Cnwd%2Cglpr%2Cnwmw&summary=true&thumbnailurl=false&summLen=300&limit=50",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:42:30.656049+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:11.386845Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:42:50.613889+00:00",
-                "owner_ticker": "ASTS",
-                "parser_parameters": {
-                  "http_route": "us-standard-5",
-                  "subscriber_tickers": [
-                    "FLY"
-                  ]
-                },
-                "parser_ref": "astspacemobile",
-                "representation_hash": "fc46bd7405cc2d101e6c35303da1543ce16ba25543b81cdfc69fae771c305513",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              },
-              {
-                "allowed_article_hosts": [
-                  "feeds.issuerdirect.com",
-                  "www.businesswire.com",
-                  "investors.ast-science.com"
-                ],
-                "binding_id": "FLY:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "8d5b8d5ff0972cdb82352c1827c0010f4c1ea63dcee4c00f1fb3760e8b15bbfa",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "AST SpaceMobile IR custom releases",
-                "enabled": true,
-                "endpoint_id": "asts.custom",
-                "entry_url": "https://feeds.issuerdirect.com/data/custom_pr_feed.json",
-                "etag": "\"6b2d2dab-11bec9\"",
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:42:56.634606+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": "Thu, 24 Dec 2026 14:35:23 GMT",
-                "last_success_at": "2026-12-28T09:43:17.138306Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:16.613889+00:00",
-                "owner_ticker": "ASTS",
-                "parser_parameters": {
-                  "http_route": "us-standard-5",
-                  "subscriber_tickers": [
-                    "FLY"
-                  ]
-                },
-                "parser_ref": "astspacemobile",
-                "representation_hash": "82deca0c022b51353d64ea3d40ffa264d5f0d36338bd8dc7a9fe5b51e25f294e",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": "IrHttpError:IR_HTTP_403"
         },
         "TEM:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:43:00.085014+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:43:00.111124+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:59.621631+00:00",
-          "last_latency_ms": 464,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:19.613889+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:19.613889+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.tempus.com"
-                ],
-                "binding_id": "TEM:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "d2142002d153e7d60f09acf17ff011a211c77ba5ce36ef0fb393409a779b5145",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Tempus Press Releases",
-                "enabled": true,
-                "endpoint_id": "tem.press",
-                "entry_url": "https://investors.tempus.com/feed/PressRelease.svc/GetPressReleaseList?LanguageId=1&bodyType=0&pressReleaseDateFilter=1&categoryId=00000000-0000-0000-0000-000000000000&year=-1&pageNumber=0&pageSize=30&includeTags=true",
-                "etag": "\"4d03f2ef8751332123bc360bdc980eef\"",
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:42:59.621631+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:20.312648Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:19.613889+00:00",
-                "owner_ticker": "TEM",
-                "parser_parameters": {
-                  "http_route": "us-standard-5",
-                  "include_revision": true,
-                  "midnight_date_only": true
-                },
-                "parser_ref": "q4",
-                "representation_hash": "1149dc146f218e9d05f27e1a65520e7b11eca0e27a2e3aac4e79e0819050279c",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "AUR:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:29.944793+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:29.947315+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:58.871994+00:00",
-          "last_latency_ms": 186,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:49.613889+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:49.613889+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "ir.aurora.tech"
-                ],
-                "binding_id": "AUR:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "89c6cf0aba3015284fd5af6a3aa6c94885eafa6a8af88b5424e1c51484618450",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Aurora IR Press Releases",
-                "enabled": true,
-                "endpoint_id": "aur.press",
-                "entry_url": "https://ir.aurora.tech/news-events/press-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:42:58.871994+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:18.815502Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:18.613889+00:00",
-                "owner_ticker": "AUR",
-                "parser_parameters": {},
-                "parser_ref": "mobility_datacenter",
-                "representation_hash": "f27f940ef430af5190f67e8dc1556228c7891c0aa1747d799c4b65f090088c7e",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              },
-              {
-                "allowed_article_hosts": [
-                  "aurora.tech",
-                  "ir.aurora.tech"
-                ],
-                "binding_id": "AUR:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "74fa8eec1117c495739428ff0a86bfa54584c3a47dbeb1adfaa6cc11ae111d13",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Aurora Corporate Newsroom",
-                "enabled": true,
-                "endpoint_id": "aur.newsroom",
-                "entry_url": "https://aurora.tech/newsroom/",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:42:29.710402+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:09.906027Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:42:49.613889+00:00",
-                "owner_ticker": "AUR",
-                "parser_parameters": {
-                  "publication_date_only": true
-                },
-                "parser_ref": "mobility_datacenter",
-                "representation_hash": "2c88b3ceeb6bc10b63036c1a6b2b86fc68af1c61605995b6fcbc81fcaea55636",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "LEU:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:43.064778+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:43.228304+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:42.677844+00:00",
-          "last_latency_ms": 387,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:02.613889+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:02.613889+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.centrusenergy.com"
-                ],
-                "binding_id": "LEU:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "26346ef9b8368513fc0f17d2eee6d817aa8dd95c702868b47b0d98afbb348ad0",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Centrus News Releases",
-                "enabled": true,
-                "endpoint_id": "leu.press",
-                "entry_url": "https://investors.centrusenergy.com/feed/PressRelease.svc/GetPressReleaseList?LanguageId=1&bodyType=0&pressReleaseDateFilter=1&categoryId=00000000-0000-0000-0000-000000000000&year=-1&pageNumber=0&pageSize=40&includeTags=true",
-                "etag": "\"3994edbd728be42296ce29a19911f3de\"",
-                "fallback_urls": [],
-                "http_status": 304,
-                "last_attempt_at": "2026-12-28T09:42:42.677844+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:03.691523Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:02.613889+00:00",
-                "owner_ticker": "LEU",
-                "parser_parameters": {
-                  "http_route": "sg-standard-1",
-                  "include_revision": true,
-                  "midnight_date_only": true
-                },
-                "parser_ref": "q4",
-                "representation_hash": "f0ad4ab276db48c81200d0fb0f6218802aad7fd07db93bd7c3a0030d3a367b34",
-                "revision": 2,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "APLD:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:44.772845+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:44.773560+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:44.683904+00:00",
-          "last_latency_ms": 89,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:04.613889+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:04.613889+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "ir.applieddigital.com"
-                ],
-                "binding_id": "APLD:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "897639e8b99164fef50f7afb92dfd00e89b841d9ef3d06ff2136e02f802f5732",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Applied Digital Press Releases",
-                "enabled": true,
-                "endpoint_id": "apld.press",
-                "entry_url": "https://ir.applieddigital.com/news-events/press-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:42:44.683904+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:04.772220Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:04.613889+00:00",
-                "owner_ticker": "APLD",
-                "parser_parameters": {},
-                "parser_ref": "mobility_datacenter",
-                "representation_hash": "d21708c9eca3c02731f908596cea5c5f0c2ef0cd77e67b6b0672635b5d0ad0b5",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "MNOV:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:38:02.525817+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:38:02.587913+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:13.626250+00:00",
-          "last_latency_ms": 317,
           "last_error_code": "IR_HTTP_403",
-          "last_error_message": "IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:43:13.943333+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:13.943333+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.medicinova.com"
-                ],
-                "binding_id": "MNOV:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "08c3ad6d63c9ea4fc64cc33d5b86c22e41b96124addab4f564512d291737f011",
-                "consecutive_failures": 7,
-                "date_timezone": "America/New_York",
-                "display_name": "MediciNova News Releases",
-                "enabled": true,
-                "endpoint_id": "mnov.press",
-                "entry_url": "https://investors.medicinova.com/news-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:42:13.626250+00:00",
-                "last_change_at": null,
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:38:02.587793Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:13.943333+00:00",
-                "owner_ticker": "MNOV",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "d88561fb3aec468144d2e742c683188c2966dadaf9402d4346fd81973670eaf8",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": "IrHttpError:IR_HTTP_403"
         },
         "ANNX:corporate_ir_press_releases": {
-          "collection_active": false,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "disabled",
-          "last_capture_at": "2026-12-20T16:52:28.184281+00:00",
+          "collection_active": false,
           "last_success_at": "2026-12-20T16:52:28.192746+00:00",
-          "last_dispatch_at": "2026-12-20T16:52:53.904397+00:00",
-          "last_latency_ms": 0,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": null,
-          "next_dispatch_at": null,
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "ir.annexonbio.com"
-                ],
-                "binding_id": "ANNX:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "06a0fbd543765fbd5b8701c29996cf04edb1c23942b0145b931c4b5373f3bc5a",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Annexon News Releases",
-                "enabled": true,
-                "endpoint_id": "annx.press",
-                "entry_url": "https://ir.annexonbio.com/news-releases/",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-20T16:52:53.904397+00:00",
-                "last_change_at": null,
-                "last_error_code": "COLLECTION_BINDING_DISABLED",
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-20T16:52:28.192656Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-20T16:53:13.760267+00:00",
-                "owner_ticker": "ANNX",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "d36abe222042cbbce3f2e8826e06ca282c31df1b515e22ea94e8e583d744cadf",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "ORKA:corporate_ir_press_releases": {
-          "collection_active": false,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "disabled",
-          "last_capture_at": "2026-12-20T16:52:36.221831+00:00",
+          "collection_active": false,
           "last_success_at": "2026-12-20T16:52:36.247058+00:00",
-          "last_dispatch_at": "2026-12-20T16:52:35.074689+00:00",
-          "last_latency_ms": 1171,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": null,
-          "next_dispatch_at": null,
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "ir.orukatx.com"
-                ],
-                "binding_id": "ORKA:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "4194199f0c3c0689afc0de525e9d0064d065b719ca1555d5ab3e5df52f01b68f",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "Oruka Therapeutics Press Releases",
-                "enabled": true,
-                "endpoint_id": "orka.press",
-                "entry_url": "https://ir.orukatx.com/news-events/press-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-20T16:52:35.074689+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-20T16:52:36.245816Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-20T16:52:55.054298+00:00",
-                "owner_ticker": "ORKA",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "62d82702fb24f3b50b03a3ea88f14b434fff2a067cbb5b94671d91163794e236",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "BIOA:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:36:36.845929+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:36:36.857339+00:00",
-          "last_dispatch_at": "2026-12-28T09:41:48.002129+00:00",
-          "last_latency_ms": 337,
           "last_error_code": "IR_HTTP_403",
-          "last_error_message": "IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:42:48.338579+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:48.338579+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "ir.bioagelabs.com"
-                ],
-                "binding_id": "BIOA:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "a405dad3f3c57aa57db173ce995b3c8028b8824a91e1c47540eba2385cde33a8",
-                "consecutive_failures": 8,
-                "date_timezone": "America/New_York",
-                "display_name": "BioAge Labs Press Releases",
-                "enabled": true,
-                "endpoint_id": "bioa.press",
-                "entry_url": "https://ir.bioagelabs.com/news-events/press-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:41:48.002129+00:00",
-                "last_change_at": null,
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:36:36.857167Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:42:48.338579+00:00",
-                "owner_ticker": "BIOA",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "ed11de8d88820815b45a098b2253ac6ff8bdcfaf570df540ccb1d094c713fb4e",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": "IrHttpError:IR_HTTP_403"
         },
         "TARA:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:36:13.956645+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:36:13.990076+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:25.519453+00:00",
-          "last_latency_ms": 387,
           "last_error_code": "IR_HTTP_403",
-          "last_error_message": "IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:43:25.906454+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:25.906454+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "ir.protaratx.com"
-                ],
-                "binding_id": "TARA:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "be7e90f6f1f28eb3b06c60b69a0af82712541dd0d90d436d254a3ad088594193",
-                "consecutive_failures": 8,
-                "date_timezone": "America/New_York",
-                "display_name": "Protara Therapeutics Press Releases",
-                "enabled": true,
-                "endpoint_id": "tara.press",
-                "entry_url": "https://ir.protaratx.com/press-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:42:25.519453+00:00",
-                "last_change_at": null,
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:36:13.989938Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:25.906454+00:00",
-                "owner_ticker": "TARA",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "36bee8de87ec44a5f39064e929c10a58b26445d8d565e38989f309f98a48ee65",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": "IrHttpError:IR_HTTP_403"
         },
         "TGTX:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:36:28.957958+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:36:28.971455+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:40.244648+00:00",
-          "last_latency_ms": 333,
           "last_error_code": "IR_HTTP_403",
-          "last_error_message": "IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:43:40.577806+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:40.577806+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "ir.tgtherapeutics.com"
-                ],
-                "binding_id": "TGTX:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "8f6e7e663525b0e85aee847390b310de1fc9006e3a5cd98005835c5ffc27f6ce",
-                "consecutive_failures": 8,
-                "date_timezone": "America/New_York",
-                "display_name": "TG Therapeutics Press Releases",
-                "enabled": true,
-                "endpoint_id": "tgtx.press",
-                "entry_url": "https://ir.tgtherapeutics.com/press-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:42:40.244648+00:00",
-                "last_change_at": null,
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:36:28.971335Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:40.577806+00:00",
-                "owner_ticker": "TGTX",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "605fa1d8475c1cc98d2cdb8177a7ea0aaf7638eb4e58dbf5f280bd3cea2841a2",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": "IrHttpError:IR_HTTP_403"
         },
         "BHVN:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:36:21.900716+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:36:22.024652+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:33.418763+00:00",
-          "last_latency_ms": 351,
           "last_error_code": "IR_HTTP_403",
-          "last_error_message": "IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:43:33.770175+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:33.770175+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "ir.biohaven.com"
-                ],
-                "binding_id": "BHVN:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "c2d047a362c72ac02fede2e768ed8b9bdce4ae99220a765e279ab60e9358e00f",
-                "consecutive_failures": 8,
-                "date_timezone": "America/New_York",
-                "display_name": "Biohaven Press Releases",
-                "enabled": true,
-                "endpoint_id": "bhvn.press",
-                "entry_url": "https://ir.biohaven.com/press-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:42:33.418763+00:00",
-                "last_change_at": null,
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:36:22.024481Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:33.770175+00:00",
-                "owner_ticker": "BHVN",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "306924e30a79b62c6486f20c4c747155c031c239b74290297852966c526e0f5f",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": "IrHttpError:IR_HTTP_403"
         },
         "IGC:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:53.463641+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:54.226227+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:51.675530+00:00",
-          "last_latency_ms": 1788,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:11.613889+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:11.613889+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investor.igcpharma.com"
-                ],
-                "binding_id": "IGC:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "10daad414e5eda08bc433a3cbdde8d5576ab6802c8e500f642264e847ed1eba5",
-                "consecutive_failures": 0,
-                "date_timezone": "America/New_York",
-                "display_name": "IGC Pharma Press Releases",
-                "enabled": true,
-                "endpoint_id": "igc.press",
-                "entry_url": "https://investor.igcpharma.com/wp-json/wp/v2/posts?categories=23&per_page=20&orderby=date&order=desc&_fields=id,date_gmt,modified_gmt,link,title,categories",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 200,
-                "last_attempt_at": "2026-12-28T09:42:51.675530+00:00",
-                "last_change_at": null,
-                "last_error_code": null,
-                "last_error_message": null,
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:43:15.903026Z",
-                "latency_ms": 0,
-                "method": "json",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:11.613889+00:00",
-                "owner_ticker": "IGC",
-                "parser_parameters": {
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "biopharma",
-                "representation_hash": "f0e7e478d68353e3d1e5e6b9197b320c2dc6614554dde1e1285eced4c4f90dac",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "succeeded",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": null
         },
         "OCS:corporate_ir_press_releases": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "failed",
-          "last_capture_at": "2026-12-28T09:36:29.835540+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:36:29.846722+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:41.970351+00:00",
-          "last_latency_ms": 466,
           "last_error_code": "IR_HTTP_403",
-          "last_error_message": "IrHttpError:IR_HTTP_403",
-          "target_due_at": "2026-12-28T09:43:42.435998+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:42.435998+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": [
-              {
-                "allowed_article_hosts": [
-                  "investors.oculis.com"
-                ],
-                "binding_id": "OCS:corporate_ir_press_releases",
-                "bootstrap_complete": true,
-                "bytes_received": 0,
-                "config_revision": "34899460518eb1115ddf43c4bed076e0593cc5d1473dc8a69c758e73e6b48c55",
-                "consecutive_failures": 8,
-                "date_timezone": "America/New_York",
-                "display_name": "Oculis Press Releases",
-                "enabled": true,
-                "endpoint_id": "ocs.press",
-                "entry_url": "https://investors.oculis.com/press-releases",
-                "etag": null,
-                "fallback_urls": [],
-                "http_status": 403,
-                "last_attempt_at": "2026-12-28T09:42:41.970351+00:00",
-                "last_change_at": null,
-                "last_error_code": "IR_HTTP_403",
-                "last_error_message": "IrHttpError:IR_HTTP_403",
-                "last_modified": null,
-                "last_success_at": "2026-12-28T09:36:29.846594Z",
-                "latency_ms": 0,
-                "method": "html",
-                "method_used": null,
-                "next_dispatch_at": null,
-                "next_due_at": "2026-12-28T09:43:42.435998+00:00",
-                "owner_ticker": "OCS",
-                "parser_parameters": {
-                  "http_method": "POST",
-                  "http_route": "us-standard-5"
-                },
-                "parser_ref": "nir",
-                "representation_hash": "a5b7141660e193490aa8be33621e846ea60e239fa3c3bd079ffdf041d7a9c948",
-                "revision": 1,
-                "schedule_interval_seconds": null,
-                "status": "failed",
-                "target_interval_seconds": 20,
-                "updated_at": null
-              }
-            ]
-          }
+          "last_error_message": "IrHttpError:IR_HTTP_403"
         }
       },
       "google_news_search_rss": {
         "BE:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:43.387167+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:43.485952+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:43.270728+00:00",
-          "last_latency_ms": 190,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:03.215081+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:03.215081+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "INTC:google_news_search_rss": {
-          "collection_active": false,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "disabled",
-          "last_capture_at": "2026-10-28T15:14:48.675394+00:00",
+          "collection_active": false,
           "last_success_at": "2026-10-28T15:14:51.841031+00:00",
-          "last_dispatch_at": "2026-11-26T06:59:57.103750+00:00",
-          "last_latency_ms": 2286,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": null,
-          "next_dispatch_at": null,
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "CEG:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:32.984426+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:33.010018+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:32.973395+00:00",
-          "last_latency_ms": 34,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:52.912050+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:52.912050+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "COHR:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:31.855204+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:31.861239+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:31.769088+00:00",
-          "last_latency_ms": 88,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:51.699929+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:51.699929+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "IONQ:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:43:00.212027+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:43:00.218404+00:00",
-          "last_dispatch_at": "2026-12-28T09:43:00.199959+00:00",
-          "last_latency_ms": 17,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:20.184778+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:20.184778+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "NBIS:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:55.460634+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:55.939151+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:55.362570+00:00",
-          "last_latency_ms": 179,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:15.336293+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:15.336293+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "ONDS:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:45.185408+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:45.189090+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:45.103453+00:00",
-          "last_latency_ms": 85,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:05.033262+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:05.033262+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "RKLB:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:54.815961+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:54.853824+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:54.797547+00:00",
-          "last_latency_ms": 43,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:14.730232+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:14.730232+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "SNOW:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:59.652128+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:59.792402+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:59.622828+00:00",
-          "last_latency_ms": 105,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:19.578717+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:19.578717+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "COIN:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "partial",
-          "last_capture_at": "2026-12-28T09:41:47.645361+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:41:47.703642+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:07.530698+00:00",
-          "last_latency_ms": 458,
           "last_error_code": "HTTP_RATE_LIMIT",
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:07.988436+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:07.988436+00:00",
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "CGEM:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:26.971746+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:27.502025+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:26.689630+00:00",
-          "last_latency_ms": 283,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:46.245384+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:46.245384+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "PRAX:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:54.195639+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:54.506510+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:54.141442+00:00",
-          "last_latency_ms": 55,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:14.124172+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:14.124172+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "RGNX:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:42.345180+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:43.034488+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:42.164365+00:00",
-          "last_latency_ms": 181,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:02.002959+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:02.002959+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "SMMT:google_news_search_rss": {
-          "collection_active": false,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "disabled",
-          "last_capture_at": null,
+          "collection_active": false,
           "last_success_at": null,
-          "last_dispatch_at": "2026-11-30T14:27:43.671018+00:00",
-          "last_latency_ms": 13068,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": null,
-          "next_dispatch_at": null,
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "XENE:google_news_search_rss": {
-          "collection_active": false,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "disabled",
-          "last_capture_at": null,
+          "collection_active": false,
           "last_success_at": null,
-          "last_dispatch_at": "2026-12-20T16:49:27.801487+00:00",
-          "last_latency_ms": 166,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": null,
-          "next_dispatch_at": null,
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "SECZ:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:58.535753+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:59.027124+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:58.424026+00:00",
-          "last_latency_ms": 199,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:18.366596+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:18.366596+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "USAR:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:43:01.698910+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:43:03.342749+00:00",
-          "last_dispatch_at": "2026-12-28T09:43:01.594303+00:00",
-          "last_latency_ms": 174,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:21.396899+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:21.396899+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "ALM:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:31.695109+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:31.786230+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:31.542833+00:00",
-          "last_latency_ms": 166,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:51.093869+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:51.093869+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "UAMY:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:28.451277+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:28.454065+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:28.141410+00:00",
-          "last_latency_ms": 312,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:48.063565+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:48.063565+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "GPCR:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:57.809660+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:57.850432+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:57.792788+00:00",
-          "last_latency_ms": 20,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:17.760535+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:17.760535+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "IVA:google_news_search_rss": {
-          "collection_active": false,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "disabled",
-          "last_capture_at": "2026-12-10T10:49:35.531686+00:00",
+          "collection_active": false,
           "last_success_at": "2026-12-10T10:49:35.634306+00:00",
-          "last_dispatch_at": "2026-12-10T18:40:54.371431+00:00",
-          "last_latency_ms": 325,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": null,
-          "next_dispatch_at": null,
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "KOD:google_news_search_rss": {
-          "collection_active": false,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "disabled",
-          "last_capture_at": "2026-12-10T10:49:46.168157+00:00",
+          "collection_active": false,
           "last_success_at": "2026-12-10T10:49:46.196002+00:00",
-          "last_dispatch_at": "2026-12-20T16:49:30.259265+00:00",
-          "last_latency_ms": 88,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": null,
-          "next_dispatch_at": null,
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "ABSI:google_news_search_rss": {
-          "collection_active": false,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "disabled",
-          "last_capture_at": "2026-12-10T10:49:43.954876+00:00",
+          "collection_active": false,
           "last_success_at": "2026-12-10T10:49:43.959070+00:00",
-          "last_dispatch_at": "2026-12-20T16:49:37.363712+00:00",
-          "last_latency_ms": 221,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": null,
-          "next_dispatch_at": null,
-          "last_window_coverage": "PARTIAL",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "LAES:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:25.880543+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:27.415363+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:25.796795+00:00",
-          "last_latency_ms": 143,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:45.639323+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:45.639323+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "QUBT:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:56.182784+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:56.199671+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:55.978122+00:00",
-          "last_latency_ms": 206,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:15.942353+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:15.942353+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "ACHR:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:53.985147+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:54.509866+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:53.650443+00:00",
-          "last_latency_ms": 552,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:13.518111+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:13.518111+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "ASTS:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:56.769430+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:57.813074+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:56.646521+00:00",
-          "last_latency_ms": 305,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:16.548414+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:16.548414+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "HIMS:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:43:00.973009+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:43:00.975220+00:00",
-          "last_dispatch_at": "2026-12-28T09:43:00.887281+00:00",
-          "last_latency_ms": 88,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:20.790838+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:20.790838+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "NTRA:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:59.263180+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:59.605510+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:59.121189+00:00",
-          "last_latency_ms": 204,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:18.972656+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:18.972656+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "FLY:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:32.583406+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:32.598663+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:32.362790+00:00",
-          "last_latency_ms": 226,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:52.305990+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:52.305990+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "TEM:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:42.932328+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:43.075054+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:42.680596+00:00",
-          "last_latency_ms": 322,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:02.609020+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:02.609020+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "AUR:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:30.792402+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:30.796896+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:30.553985+00:00",
-          "last_latency_ms": 243,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:50.487808+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:50.487808+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "LEU:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:30.217428+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:30.220373+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:29.929662+00:00",
-          "last_latency_ms": 290,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:49.881747+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:49.881747+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "APLD:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:27.197727+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:27.566519+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:27.052266+00:00",
-          "last_latency_ms": 321,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:46.851444+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:46.851444+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "BHVN:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:28.783374+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:28.784700+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:28.772040+00:00",
-          "last_latency_ms": 12,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:48.669626+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:48.669626+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "IGC:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:44.547636+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:44.551667+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:44.458880+00:00",
-          "last_latency_ms": 89,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:04.427202+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:04.427202+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "OCS:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:43.972887+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:43.993849+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:43.833938+00:00",
-          "last_latency_ms": 139,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:03.821141+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:03.821141+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "TARA:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:57.671339+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:57.834992+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:57.590836+00:00",
-          "last_latency_ms": 81,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:43:17.154475+00:00",
-          "next_dispatch_at": "2026-12-28T09:43:17.154475+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         },
         "TGTX:google_news_search_rss": {
-          "collection_active": true,
-          "collection_observed_at": "2026-12-28T09:43:12.016346+00:00",
           "status": "succeeded",
-          "last_capture_at": "2026-12-28T09:42:29.507634+00:00",
+          "collection_active": true,
           "last_success_at": "2026-12-28T09:42:29.508993+00:00",
-          "last_dispatch_at": "2026-12-28T09:42:29.295957+00:00",
-          "last_latency_ms": 212,
           "last_error_code": null,
-          "last_error_message": null,
-          "target_due_at": "2026-12-28T09:42:49.275687+00:00",
-          "next_dispatch_at": "2026-12-28T09:42:49.275687+00:00",
-          "last_window_coverage": "COMPLETE",
-          "checkpoint": {
-            "race_channels": [],
-            "ir_endpoints": []
-          }
+          "last_error_message": null
         }
       }
     }
