@@ -1831,7 +1831,7 @@ class SiteAccessRuntime:
                                 **capture_options)
                         else:
                             native_document = await capture_document(lease.browser_cdp,gate.root_target_id,
-                                                                      request.url,**capture_options)
+                                                                      request.url,timings=command_timings,**capture_options)
                         if (
                             observed_response is not None
                             and 200 <= observed_response.status < 300
@@ -2324,6 +2324,11 @@ class SiteAccessRuntime:
                     capture = RuntimeResponse(response.status, page.url, {}, body=html)
                     if validate_capture(capture, resolved).body in {'FULL','SHORT_FULL'}:
                         return html, response
+                if resolved.site_id in {"prnewswire", "newsfile"}:
+                    # A navigation-only shell is not release content. Keep
+                    # observing this visit until the publisher body arrives.
+                    await asyncio.sleep(min(.25, max(0, deadline-time.monotonic())))
+                    continue
                 if info.access_reason != 'render_required':
                     selector = request.recipe_parameters.get('wait_selector')
                     if not selector or await page.locator(selector).count():

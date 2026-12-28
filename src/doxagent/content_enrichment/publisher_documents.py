@@ -154,8 +154,11 @@ def apply_document(
             if publisher == 'prnewswire.com':
                 # Mobile "Continue reading" scrolls to text already present in
                 # this release. It neither reveals nor downloads missing text.
-                for link in node.xpath('.//a[@href="#continue-jump"]'):
-                    if node.xpath('.//*[@id="continue-jump"]'):
+                for link in node.xpath('.//a[@href]'):
+                    target = urljoin(url, link.get("href"))
+                    if (urlsplit(target).fragment == "continue-jump"
+                            and same_article(target, url)
+                            and node.xpath('.//*[@id="continue-jump"]')):
                         link.drop_tree()
             text = node_text(node)
             if text:

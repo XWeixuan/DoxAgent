@@ -152,3 +152,14 @@ async def test_real_browser_reuses_verified_body_after_native_202_navigation(tmp
  finally:
   await service.runtime.fetch_anchors.close()
   await service.runtime.close();repo.close()
+
+def test_wire_navigation_shell_and_absolute_continue_link(monkeypatch):
+ import doxagent.content_enrichment.quality as q
+ url='https://www.prnewswire.com/news-releases/story-123.html'
+ monkeypatch.setattr(q,'_default_extractor',lambda:lambda raw:BODY)
+ assert choose_candidate(q.inspect_html('<header>'+BODY+'</header>',url,''),'')[0] is None
+ raw='<h1>'+TITLE+'</h1><section class="release-body"><p>'+BODY+'</p><a href="'+url+'#continue-jump">Continue Reading</a><p id="continue-jump">Final closing paragraph.</p></section>'
+ c,outcome,_=choose_candidate(q.inspect_html(raw,url,TITLE),TITLE)
+ assert outcome=='FULL' and c.text.endswith('Final closing paragraph.')
+ raw=raw.replace(url+'#continue-jump','https://other.example/missing#continue-jump')
+ assert choose_candidate(q.inspect_html(raw,url,TITLE),TITLE)[0] is None

@@ -79,6 +79,7 @@ async def capture_document(
     on_challenge=None,
     listing_only=False,
     on_observation=None,
+    timings=None,
 ):
     """No JS evaluation, interception, resource blocking, navigation or CAPTCHA clicks."""
     deadline = time.monotonic() + timeout
@@ -157,6 +158,8 @@ async def capture_document(
                 if not listing_only:
                     candidate, quality, _ = choose_candidate(info, "")
                     if candidate and quality in {"FULL", "SHORT_FULL"}:
+                        if timings is not None:
+                            timings["native_body_ready_ms"] = int((time.monotonic()-started)*1000)
                         return last, final_url
                 # Extra time is for an observed check, not every ad-heavy
                 # incomplete document. Preserve the previous healthy-path cap.
@@ -171,6 +174,9 @@ async def capture_document(
             return last, final_url
         raise
     finally:
+        if timings is not None:
+            timings["native_document_reads"] = reads
+            timings["native_document_ms"] = int((time.monotonic()-started)*1000)
         logger.info(
             "investing_native_capture target=%s elapsed=%.3f reads=%s first_challenge_s=%s kind=%s",
             target_id,

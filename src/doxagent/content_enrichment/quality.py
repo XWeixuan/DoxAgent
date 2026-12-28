@@ -391,6 +391,8 @@ def inspect_html(
     configured_nodes = configured_nodes or body_nodes(root, url)
     strategy_document = select_article_nodes(strategy, root, path, generic_nodes, configured_nodes)
     article_nodes = strategy_document.article_nodes
+    if publisher_host(url) in {"prnewswire.com", "newsfilecorp.com"}:
+        article_nodes = body_nodes(root, url)
     if publisher_host(url) == "investing.com":
         # Title wrappers and page-wide extraction include promotions and the
         # footer disclosure. Only publisher article scopes can certify a body.
@@ -467,7 +469,7 @@ def inspect_html(
     # generic body extractor. Normal body acceptance keeps the full cascade.
     extracted = (
         _default_extractor()(html)
-        if generic_extraction and publisher_host(url) != "investing.com"
+        if generic_extraction and publisher_host(url) not in {"investing.com", "prnewswire.com", "newsfilecorp.com"}
         else None
     )
     if extracted:

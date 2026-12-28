@@ -4207,3 +4207,5 @@ Investing three-active production acceptance: scope9→10 at19:54:11 UTC, three 
 - Newsfile 等 BODY 处理导航竞态并复用已验证快照，PR Newswire 复用现有有界页面池。
 - 准入延期保留真实 retry_after 并尊重已知站点节奏，避免忙身份下频繁重新领取。
 - 文章级权限不足保留同会话已有订阅证明，认证探测要求真实订阅全文证据。
+- 真实 canary 补充修正 PR Newswire 导航空壳误判与同文绝对 Continue Reading 锚点，复用原就绪轮询等待真实发布正文。
+- Investing 只在既有计时字典增加原生读取次数、耗时与首次正文通过时刻，用于核实剩余长尾。
