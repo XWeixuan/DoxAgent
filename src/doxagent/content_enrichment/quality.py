@@ -391,6 +391,15 @@ def inspect_html(
     configured_nodes = configured_nodes or body_nodes(root, url)
     strategy_document = select_article_nodes(strategy, root, path, generic_nodes, configured_nodes)
     article_nodes = strategy_document.article_nodes
+    if publisher_host(url) == "investing.com":
+        # Title wrappers and page-wide extraction include promotions and the
+        # footer disclosure. Only publisher article scopes can certify a body.
+        article_nodes = root.xpath(
+            '//*[@id="article"]|//*[@data-test="article-content"]|//*[@itemprop="articleBody"]'
+        )
+        if not article_nodes and result.headline:
+            article_nodes = [node for node in root.xpath("//article[.//h1][.//p]")
+                             if title_match(clean(node.xpath(".//h1")[0].text_content()), result.headline)]
     gate_text = " ".join(_node_text(n) for n in article_nodes) or visible
     if re.search(
         r"This headline only article is a sample of real.time intelligence", gate_text, re.I
@@ -410,6 +419,10 @@ def inspect_html(
             continue
         for article in articles:
             headline = str(article.get("headline") or article.get("name") or "")
+            if publisher_host(url) == "investing.com" and (
+                not headline or not result.headline or not title_match(headline, result.headline)
+            ):
+                continue
             if headline and expected_title and not title_match(headline, expected_title):
                 continue
             published = article.get("datePublished")
@@ -452,7 +465,11 @@ def inspect_html(
             )
     # Challenge inspection needs document/access evidence, not a cold-loaded
     # generic body extractor. Normal body acceptance keeps the full cascade.
-    extracted = _default_extractor()(html) if generic_extraction else None
+    extracted = (
+        _default_extractor()(html)
+        if generic_extraction and publisher_host(url) != "investing.com"
+        else None
+    )
     if extracted:
         result.candidates.append(
             Candidate(clean(extracted), "trafilatura", bool(article_nodes), result.headline)

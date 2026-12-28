@@ -4200,3 +4200,10 @@ Investing three-active production acceptance: scope9→10 at19:54:11 UTC, three 
 2026-12-28 NWD 并发优化。提交时仅比较本稿相关索引键的快照，发生变化才在写事务外重算时钟，避免重复稿集中时在共享写线程扫描历史。
 
 2026-12-28 Fast Lane 生产发布 528ce78b83d0。九角色切换，44 份词表按修订迁移，44 家十源仅 MU 个股 IBKR 普通，暂停与订阅不变。3+3 和普通 6 实机核验通过。Linux 分进程 456 次补验，保留开仓尾延时及 Google News JEV 404 观察。详见 docs/fast-lane-expansion-production-release-20261228.md。
+
+2026-12-28 浏览器正文抓取修复
+- 补齐正文 Worker 续租 fetch_round 的窄覆盖发布，保留各角色既有发现和去重逻辑。
+- Investing 限定正文候选范围，识别明确付费占位，阻止页脚披露误报全文。
+- Newsfile 等 BODY 处理导航竞态并复用已验证快照，PR Newswire 复用现有有界页面池。
+- 准入延期保留真实 retry_after 并尊重已知站点节奏，避免忙身份下频繁重新领取。
+- 文章级权限不足保留同会话已有订阅证明，认证探测要求真实订阅全文证据。

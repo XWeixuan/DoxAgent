@@ -287,7 +287,9 @@ def test_profile_probe_reports_extraction_quality_without_returning_body(
     title = "Memory Prices Could Peak Early. What That Means for Micron Stock."
     url = "https://www.barrons.com/articles/micron-stock-price-rise-8033b63a"
     body = "This is a full article sentence. " * 45
-    html = f"<html><h1>{title}</h1><article><p>{body}</p></article></html>"
+    from doxagent.site_strategy.barrons_document import snapshot
+    html = snapshot(dict(id="micron-stock-price-rise-8033b63a", canonical=url,
+                         headline=title, free=False, complete=True, paragraphs=[body]))
 
     async def probe(*_args):
         return AccessResult(

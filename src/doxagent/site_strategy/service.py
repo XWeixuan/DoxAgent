@@ -3412,6 +3412,15 @@ class SiteStrategyService:
         identity = (await registry_io(self.repository.get_identity, result.identity_id))
         if identity is None or identity.profile_id != profile_id:
             raise ValueError("probe identity binding is unavailable")
+        from .verification import validate_capture
+        proof = validate_capture(
+            RuntimeResponse(result.status_code or 0, result.final_url or article_url, {}, result.body),
+            resolved,
+        )
+        if proof.body not in {"FULL", "SHORT_FULL"} or (
+            self._auth_required(resolved, SitePurpose.BODY) and proof.authentication != "VALID"
+        ):
+            raise ValueError("probe has not proven subscription access")
         async with self.profile_use.business(profile_id):
             runtime = (await registry_io(self.repository.get_identity_runtime, identity.identity_id))
             if (

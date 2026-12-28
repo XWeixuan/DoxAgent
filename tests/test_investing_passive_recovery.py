@@ -73,9 +73,9 @@ async def test_external_crawler_verify_does_not_recover_human_playwright_handle(
 
     runtime = WorkerSiteAccessRuntime.__new__(WorkerSiteAccessRuntime)
     identity = SimpleNamespace(runtime_kind=BrowserRuntimeKind.EXTERNAL_CHROME)
-    runtime._binding = lambda token: ("investing", identity, "egress")
+    runtime._binding = AsyncMock(return_value=("investing", identity, "egress"))
     runtime.resolver = SimpleNamespace(resolve=lambda url: "resolved")
-    runtime._maintenance_refs = lambda token: {"expected_instance_id": "chrome"}
+    runtime._maintenance_refs = AsyncMock(return_value={"expected_instance_id": "chrome"})
     runtime._browser = AsyncMock(
         return_value=RuntimeResponse(
             200, URL, {}, LISTING, provenance=SimpleNamespace(instance_id="chrome")

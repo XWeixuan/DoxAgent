@@ -982,13 +982,22 @@ class GovernanceRepository:
                 }
                 else old_auth.auth_state
             )
+            # A cleared challenge ending on one premium article is not proof
+            # that a previously verified subscription has expired.
+            preserve_subscription = (
+                report.authentication == "ENTITLEMENT_MISSING"
+                and old_auth.auth_state is AuthState.VALID
+                and old_auth.observed_session_revision == runtime.session_revision
+            )
+            if preserve_subscription:
+                auth_state = old_auth.auth_state
             auth = SiteIdentityAuth(
                 site_id=scope.owner_site_id,
                 identity_id=identity_id,
                 auth_state=auth_state,
                 verified_at=(
                     now
-                    if report.authentication in {"VALID", "REAUTH_REQUIRED", "ENTITLEMENT_MISSING"}
+                    if not preserve_subscription and report.authentication in {"VALID", "REAUTH_REQUIRED", "ENTITLEMENT_MISSING"}
                     else old_auth.verified_at
                 ),
                 reason_code=report.reason,

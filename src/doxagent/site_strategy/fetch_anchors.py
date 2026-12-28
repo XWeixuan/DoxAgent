@@ -54,11 +54,13 @@ class FetchAnchors:
                 or anchor.gate.blocked
             ):
                 await self._close(anchor)
-                return None
+                return await self.take(identity, egress, purpose=purpose, site_id=site_id,
+                                       strategy_revision=strategy_revision)
             if anchor.frozen:
                 if not await self._lifecycle(anchor, 'active'):
                     await self._close(anchor)
-                    return None
+                    return await self.take(identity, egress, purpose=purpose, site_id=site_id,
+                                           strategy_revision=strategy_revision)
                 anchor.thawed = True
             return anchor
         except BaseException:

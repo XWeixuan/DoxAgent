@@ -238,6 +238,11 @@ def apply_document(
             ]
     if publisher == "investing.com":
         article = root.xpath('//*[@id="article"]|//*[@data-test="article-content"]')
+        if not article and root.xpath('//*[@id="article-paywall"]'):
+            info.access_reason = "subscription_required"
+            info.subscription_article = True
+            info.candidates = []
+            return root
         if article:
             # Expansion evidence belongs to the news body. The surrounding page
             # has unrelated recommendation and account-promotion controls.

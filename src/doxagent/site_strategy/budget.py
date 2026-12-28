@@ -335,7 +335,10 @@ class JointBudget:
                             break
                         if purpose is SitePurpose.BODY and task_key and now >= admission_until:
                             pacing = max(self._site_next.get(site_key, now), self._identity_next.get(identity_id, now))
-                            raise AdmissionDeferred(max(.1, min(2.0, pacing-now if pacing>now else 1.0)))
+                            # A known pacing clock cannot admit work before this
+                            # time. Do not predict busy-page completion and risk
+                            # sleeping through capacity that became available.
+                            raise AdmissionDeferred(max(.1, min(5.0, pacing-now if pacing>now else 1.0)))
                         try:
                             # Keep the condition wait and cancellation in this task;
                             # wait_for creates a child that also reacquires the lock.
@@ -350,6 +353,8 @@ class JointBudget:
                 yield max(0, int((time.monotonic() - started) * 1000))
             finally:
                 BROWSER_ADMITTED.reset(token)
+        except AdmissionDeferred:
+            raise
         except TimeoutError:
             if waiter is not None and not acquired and purpose is SitePurpose.BODY and task_key:
                 raise AdmissionDeferred(1.0) from None

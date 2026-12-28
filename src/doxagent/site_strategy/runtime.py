@@ -1394,7 +1394,7 @@ class SiteAccessRuntime:
             )
         )
         body_anchor = (request.purpose is SitePurpose.BODY
-                       and resolved.site_id in {"barrons", "investorshub", "newsfile"}
+                       and resolved.site_id in {"barrons", "investorshub", "newsfile", "prnewswire"}
                        and not any(k.startswith(("_maintenance", "_recovery")) for k in request.recipe_parameters))
         anchor_eligible = anchor_eligible or body_anchor
         anchor = await self.fetch_anchors.take(identity, egress, purpose=request.purpose.value, site_id=resolved.site_id, strategy_revision=resolved.strategy_revision) if anchor_eligible else None
@@ -1875,7 +1875,15 @@ class SiteAccessRuntime:
                             polling=250,
                             timeout=min(request.remaining_budget_ms, 12_000),
                         )
-                    initial_html = native_document[0] if native_document else await page.content()
+                    # BODY's readiness loop handles navigation replacement. An
+                    # eager content() here races Newsfile's 202 -> 200 redirect
+                    # before that loop can observe the new main document.
+                    initial_html = (native_document[0] if native_document else ""
+                                    if request.purpose is SitePurpose.BODY
+                                    and status in {200, 202}
+                                    and resolved.site_id != "barrons"
+                                    and not request.recipe_parameters.get("expand")
+                                    else await page.content())
                     if native_document and request.purpose.value == "CRAWLER":
                         snapshot = inspect_html(
                             initial_html, native_document[1], "", generic_extraction=False
@@ -1897,7 +1905,11 @@ class SiteAccessRuntime:
                                 native_document = (complete, native_document[1])
                                 initial_html = complete
                     body_ready = False
-                    if request.purpose is SitePurpose.BODY and not native_document and not request.recipe_parameters.get('expand'):
+                    visible_barrons = (
+                        resolved.site_id == "barrons"
+                        and urlsplit(request.url).path.startswith(("/articles/", "/press-release/"))
+                    )
+                    if request.purpose is SitePurpose.BODY and not native_document and not request.recipe_parameters.get('expand') and not visible_barrons:
                         initial_html, response = await self._body_ready_document(
                             page, response, lambda: observed_response, resolved, request, deadline)
                         if gate.blocked:
@@ -2030,7 +2042,8 @@ class SiteAccessRuntime:
                         from .barrons_document import capture_document
                         html = await capture_document(page, timeout=max(.001,min(12,deadline-time.monotonic())))
                     else:
-                        html = native_document[0] if native_document else await page.content()
+                        html = (native_document[0] if native_document else
+                                initial_html if body_ready else await page.content())
                     command_timings["body_capture_ms"] = int((time.monotonic()-capture_started)*1000)
                     if len(html.encode("utf-8")) > request.max_response_bytes:
                         return RuntimeResponse(
@@ -2302,6 +2315,11 @@ class SiteAccessRuntime:
                 info = inspect_html(html, page.url, '', generic_extraction=False)
                 if info.access_reason not in {None, 'render_required'}:
                     return html, response
+                if response is not None and response.status == 202 and resolved.site_id == "newsfile":
+                    # An AWS check document can look like an ordinary short
+                    # page. Only its observed navigation to 200 can be ready.
+                    await asyncio.sleep(min(.25, max(0, deadline-time.monotonic())))
+                    continue
                 if response is not None and 200 <= response.status < 300:
                     capture = RuntimeResponse(response.status, page.url, {}, body=html)
                     if validate_capture(capture, resolved).body in {'FULL','SHORT_FULL'}:
