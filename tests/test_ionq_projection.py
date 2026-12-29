@@ -110,3 +110,32 @@ def test_derived_rebuild(tmp_path):
     assert rebuild(mixed, "MU", "trade:lab") == seq
     apply(mixed, events[0], ":stale")
     assert state(mixed) == state(clean)
+
+
+def test_trade_error_redaction_and_coalescing(tmp_path, capsys):
+    from doxagent.v2_read.projector import ProjectionWorker
+
+    store = ReadStore(tmp_path / "test.db")
+    worker = ProjectionWorker(store, [], lambda event: ([], []))
+    event = dict(table_name="te_executions", seq=12)
+    for _ in range(4):
+        worker._trade_failure(event, ValueError("ExecutionSummary/: additionalProperties"))
+    worker._trade_failure(event, ValueError("sensitive_value"))
+    text = capsys.readouterr().out
+    assert text.count("trade_projection_error") == 2
+    assert "sensitive_value" not in text and "ExecutionSummary" in text
+
+
+def test_rebuild_rejects_native_or_changed_input(tmp_path):
+    import pytest
+
+    store = ReadStore(tmp_path / "read.db")
+    store.migrate()
+    row = dict(kind="native:te_jobs", ticker="MU", id="order-job", data={"key": 1})
+    seq = store.ingest("runtime", "1", [row], position=1)
+    with pytest.raises(ValueError, match="TRADE_REBUILD_NOT_DERIVED"):
+        store.ingest("runtime", "trade-rebuild:bad", [row], trade_rebuild=(seq, {1: 1}))
+    store.ingest("runtime", "2", [dict(row, data={"key": 2})], position=2)
+    with pytest.raises(ValueError, match="TRADE_REBUILD_STALE"):
+        store.ingest("runtime", "trade-rebuild:stale", [row], trade_rebuild=(seq, {1: 1}))
+    assert store.get("native:te_jobs", "MU", "order-job") == {"key": 2}

@@ -30,6 +30,31 @@ class ProjectionWorker:
         self.timings = {}
         self.store.projection_timings = self.timings
         self._slow_window = (0.0, 0)
+        self._trade_failures = {}
+
+    def _trade_failure(self, event, exc):
+        # Never log native payloads, broker ids or arbitrary exception strings.
+        import os
+
+        match = re.fullmatch(
+            r"(ExecutionSummary|Fill|OrderSummary|CaseSummary)/([A-Za-z0-9_/]{0,120}): ([A-Za-z]+)",
+            str(exc),
+        )
+        dto, field, rule = match.groups() if match else (None, None, type(exc).__name__)
+        table = event["table_name"]
+        key = table, dto, field, rule
+        now = time.monotonic()
+        last, count = self._trade_failures.get(key, (-float("inf"), 0))
+        if now - last < 60:
+            self._trade_failures[key] = last, count + 1
+            return
+        if len(self._trade_failures) >= 32:
+            self._trade_failures.clear()
+        self._trade_failures[key] = now, 0
+        print(json.dumps({"trade_projection_error": dict(
+            seq=event["seq"], table=table, dto=dto, field=field, rule=rule,
+            suppressed=count, component=os.getenv("HOSTNAME", "")[:12],
+        )}), flush=True)
 
     @contextmanager
     def _progress_session(self):
@@ -250,6 +275,8 @@ class ProjectionWorker:
             except (ValueError, KeyError, TypeError) as exc:
                 self._clear_progress_cache()
                 self._pins_dirty.add(source.source)
+                if source.source == "runtime" and event.get("table_name", "").startswith("te_"):
+                    self._trade_failure(event, exc)
                 self.store.ingest(
                     source.source,
                     str(event["seq"]),

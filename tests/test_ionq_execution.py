@@ -12,7 +12,10 @@ def resident(b):
     sync = b.sync
     b.resident_account = b.account_stream_valid = b.healthy = True
     b.sync = lambda: dict(sync(), connection_generation=b.connection_generation)
-    b.resident_snapshot = lambda: {k: v for k, v in b.sync().items() if k not in ("at", "complete")}
+    b.resident_snapshot = lambda: dict(
+        {k: v for k, v in sync().items() if k not in ("at", "complete")},
+        connection_generation=b.connection_generation,
+    )
 
 
 @pytest.mark.parametrize("side", ["LONG", "SHORT"])
@@ -227,3 +230,73 @@ def test_overlay_contract_closure():
         verify_code({MAPPER: "partial"})
     props = dto.SCHEMA["$defs"]["ExecutionSummary"]["properties"]
     assert {"main_finished_at", "finish_reason", "execution_version"} <= props.keys()
+
+
+@pytest.mark.parametrize("stale", [False, True])
+def test_hedge_reuses_covered_baseline_but_not_an_old_generation(tmp_path, stale):
+    from tests.test_trade_execution_shared_equity import setup_shared
+
+    data = setup_shared(tmp_path)
+    clock, repo, _, ex, b = data
+    start(data, config=dict(hedge_enabled=True, margin_index_etf="BE", hedge_ratio="0.5"))
+    resident(b)
+    b.mode = "fill"
+    sink = b.sink
+
+    def emit(kind, value):
+        if kind == "order":
+            value = dict(
+                value,
+                perm_id=1000 + value["order_id"],
+                connection_generation=b.connection_generation,
+                source="status",
+            )
+        sink(kind, value)
+
+    b.sink = emit
+    step(data)
+    assert step(data)["state"] == "DONE"
+    job = repo.require("jobs", "v2:hedge:entry")
+    assert job["state"] == "READY"
+    before = repo.require("executions", "v2")["commitments"]
+    assert "MAIN" in before
+    calls, sync = [], b.sync
+
+    def counted():
+        calls.append(1)
+        return sync()
+
+    b.sync = counted
+    if stale:
+        b.connection_generation += 1
+    clock.advance(2)
+    step(data, job["id"])
+    assert step(data, job["id"])["state"] == "DONE"
+    assert len(calls) == int(stale)
+    assert len(b.estimates) == len(b.sent) == 2
+    assert b.estimates[0][0] != b.estimates[1][0]
+    assert repo.require("lots", "v2:hedge")["remaining_qty"] == 7
+
+
+def test_funds_still_override_pending_position(fixture):
+    _, repo, _, ex, b = fixture
+    start(fixture)
+    resident(b)
+    step(fixture)
+    (a,) = b.sent
+    b.mode = "stuck_cancel"
+    b.positions[9939] = "52"
+    step(fixture)
+    assert ex.targets["v2:entry"]["basis_pending"]
+    source = b.resident_snapshot
+
+    def depleted():
+        val = source()
+        for key in ("AvailableFunds", "LookAheadAvailableFunds"):
+            val["account_values"][key]["value"] = "0"
+        return val
+
+    b.resident_snapshot = depleted
+    step(fixture)
+    assert repo.require("attempts", a["id"])["cancel_intent"]["reason"] == "CAPACITY"
+    assert len(b.sent) == len(b.estimates) == 1

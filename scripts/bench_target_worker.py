@@ -48,11 +48,11 @@ async def measure(path, keys, batches):
     executor.step = tracked
     previous_commit = repo.commit_action
 
-    def commit(job, *args):
+    def commit(job, *args, **kwargs):
         t = timers[job["id"]]
         t.setdefault("first_commit", at())
         t["attempted"] = t.get("attempted", 0) + 1
-        return previous_commit(job, *args)
+        return previous_commit(job, *args, **kwargs)
 
     repo.commit_action = commit
     old_unsent = repo.unsent

@@ -31,6 +31,15 @@ def note(ctx, event, **values):
     )
 
 
+def entry_timing(ctx, order, generation, timing):
+    # Keep formatting and the log sink outside the shared issue lock.
+    start = timing["start"]
+    note(ctx, "entry", order=order, generation=generation, start_mono=str(round(start, 6)), **{
+        k: round((v - start) * 1000, 3) if type(v) is float and k != "age_ms" else v
+        for k, v in timing.items()
+    })
+
+
 async def inputs(executor: Executor, ctx, group, profile, broker):
     job = ctx["job"]
     reader = executor.market_data(profile, group["profile_revision"])
@@ -107,7 +116,7 @@ async def inputs(executor: Executor, ctx, group, profile, broker):
         if (isinstance(broker, IbkrSession) and broker.resident_account
                 and hasattr(executor, "dispatch") and not ctx.get("closed")):
             def changed():
-                if not ctx.get("closed") and ctx.get("auth"):
+                if not ctx.get("closed") and ctx.get("auth") and not loop.is_closed():
                     loop.call_soon_threadsafe(executor.dispatch, job)
 
             watchers = broker.position_wakes.setdefault(c["con_id"], {})
@@ -1446,13 +1455,11 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
             timing["unsent"] = timing.get("unsent", 0) + 1
             executor.schedule(ctx, 0)
             return
-        if not active:
+        if not active and "submit_return" not in timing:
             timing["submit_return"] = time.monotonic()
-            note(ctx, "entry", order=a["order_id"], generation=ctx["generation"],
-                 start_mono=str(round(timing["start"], 6)), **{
-                k: round((v - timing["start"]) * 1000, 3)
-                if type(v) is float and k != "age_ms" else v for k, v in timing.items()
-            })
+            asyncio.get_running_loop().call_soon(
+                entry_timing, ctx, a["order_id"], ctx["generation"], timing.copy()
+            )
         ctx["waiting_echo"] = True
         executor.sync_cache.clear()
         executor.schedule(ctx, 1.5)

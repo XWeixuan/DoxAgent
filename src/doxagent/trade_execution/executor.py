@@ -1042,6 +1042,8 @@ class Executor:
         ctx["closed"] = True
         if watchers := ctx.pop("position_watch", None):
             watchers.pop(identity, None)
+            if not watchers:
+                ctx["broker"].position_wakes.pop(ctx["contract"]["con_id"], None)
         if timer := ctx.get("timer"):
             timer.cancel()
         for reader, c, owner in ctx["leases"]:

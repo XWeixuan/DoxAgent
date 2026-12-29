@@ -15,11 +15,17 @@ owner.FILES_BY_ROLE = {
     "v2-projector": [
         owner.MAPPER,
         READ + "repository.py",
+        READ + "projector.py",
         READ + "trade_repair.py",
         "scripts/ops/repair_execution.py",
     ],
-    "v2-delivery": [EXEC + "intake.py", "src/doxagent/persistent_runtime_v2/delivery_worker.py"],
-    "v2-executor": [
+    "v2-delivery": [
+        *owner.WIRE,
+        EXEC + "intake.py",
+        "src/doxagent/persistent_runtime_v2/delivery_worker.py",
+    ],
+    "v2-executor": [*owner.WIRE]
+    + [
         EXEC + name + ".py"
         for name in (
             "worker",

@@ -38,7 +38,7 @@ def closure(paths):
 def verify_code(hashes):
     code = ('import hashlib; expected=' + repr(hashes)
             + '; assert all(hashlib.sha256(open("/app/"+p,"rb").read()).hexdigest()==h for p,h in expected.items())')
-    if MAPPER in hashes:
+    if MAPPER in hashes or set(WIRE).issubset(hashes):
         if not set(WIRE).issubset(hashes):
             raise ValueError('missing execution wire contract')
         code += ('; from doxagent.api_v2 import dto; import json; '
