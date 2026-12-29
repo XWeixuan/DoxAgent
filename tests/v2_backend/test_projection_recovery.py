@@ -43,6 +43,7 @@ def test_repair_storage_failure_does_not_accrue_business_backoff(tmp_path):
 
 
 def test_full_recovers_in_same_cli_loop(tmp_path,monkeypatch):
+    ReadStore(tmp_path / 'read.db').migrate()
     calls=[];delays=[]
     def tick(self,**kwargs):
         calls.append(1)

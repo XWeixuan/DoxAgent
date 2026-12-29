@@ -25,6 +25,31 @@ SOURCE_TRANSFORM = None  # Optional reviewed delta over an accepted role's actua
 BASE_IMAGES_BY_ROLE = {}  # Optional verified equivalent, compacted immutable bases.
 
 
+BEFORE_ROLE = None
+MAPPER = 'src/doxagent/v2_read/executions.py'
+WIRE = ('src/doxagent/api_v2/dto.py', 'src/doxagent/api_v2/wire_schema.json')
+
+
+def closure(paths):
+    # A role-specific override must not silently inherit its base wire contract.
+    return list(dict.fromkeys([*paths, *WIRE])) if MAPPER in paths else paths
+
+
+def verify_code(hashes):
+    code = ('import hashlib; expected=' + repr(hashes)
+            + '; assert all(hashlib.sha256(open("/app/"+p,"rb").read()).hexdigest()==h for p,h in expected.items())')
+    if MAPPER in hashes:
+        if not set(WIRE).issubset(hashes):
+            raise ValueError('missing execution wire contract')
+        code += ('; from doxagent.api_v2 import dto; import json; '
+                 'assert dto.SCHEMA == json.load(open("/app/src/doxagent/api_v2/wire_schema.json")); '
+                 'defs=dto.SCHEMA["$defs"]; '
+                 'assert {"execution_version","finish_reason","main_finished_at"} <= defs["ExecutionSummary"]["properties"].keys(); '
+                 'assert {"sample_from","protection_state","unavailable_since"} <= defs["ExitStrategySummary"]["properties"].keys(); '
+                 'dto.validator("ExecutionSummary"); dto.validator("ExitStrategySummary")')
+    return code
+
+
 def run(args):
     return subprocess.check_output(args, text=True).strip()
 
@@ -76,7 +101,7 @@ def main():
                     hashes={str(p.relative_to(web)):hashlib.sha256(p.read_bytes()).hexdigest() for p in web.rglob('*') if p.is_file()}
                     check=['docker','exec',container,'wget','-q','-T','3','--spider','http://127.0.0.1/index.html']
                 else:
-                    role_files = FILES_BY_ROLE.get(role, FILES)
+                    role_files = closure(FILES_BY_ROLE.get(role, FILES))
                     copy_roots = [root for root in COPY_ROOTS
                                   if any(path.startswith(root+'/') for path in role_files)]
                     for path in role_files:
@@ -90,7 +115,7 @@ def main():
                     compile_paths = sorted({str(Path('/app') / Path(path).parent) for path in role_files if path.endswith('.py')})
                     if compile_paths:
                         recipe+=['RUN umask 022 && python -m compileall -q --invalidation-mode checked-hash '+ ' '.join(shlex.quote(p) for p in compile_paths)]
-                    code='import hashlib; expected='+repr(hashes)+'; assert all(hashlib.sha256(open("/app/"+p,"rb").read()).hexdigest()==h for p,h in expected.items())'
+                    code=verify_code(hashes)
                     recipe+=['RUN python -c '+shlex.quote(code)]
                     check=['docker','exec',container,'python','-c',code]
                 recipe+=['USER '+(info['Config'].get('User') or 'root')]
@@ -119,6 +144,8 @@ def main():
                 current = json.loads(run(['docker','inspect','doxagent-v2-'+role+'-1']))[0]['Image']
                 if current == manifest['components'][role]['image'] and state['components'][role]['current']['image'] == current:
                     continue
+                if BEFORE_ROLE:
+                    BEFORE_ROLE(role, manifest, directory)
                 if role=='v2-executor':
                     query = "import sqlite3; d=sqlite3.connect('file:/data/runtime/runtime.sqlite3?mode=ro',uri=True); d.execute('pragma query_only=ON'); print(d.execute(\"select count(*) from te_attempts where state not in ('SETTLED','NOT_SENT')\").fetchone()[0])"
                     for _ in range(10):

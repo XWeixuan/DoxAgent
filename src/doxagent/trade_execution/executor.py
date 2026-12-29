@@ -364,6 +364,14 @@ class Executor:
             for event in prepared:
                 if event["kind"] == "fill":
                     repo.pending_fills.pop((event["account"], event["data"].get("exec_id")), None)
+                    if not event.get("exit"):
+                        # A real, unowned execution is stronger evidence than a net position.
+                        for identity, ctx in self.targets.items():
+                            if (ctx["job"]["account"] == event["account"]
+                                    and (ctx.get("contract") or {}).get("con_id") == event["data"].get("con_id")
+                                    and ctx.get("auth")):
+                                ctx["external_execution"] = True
+                                self.jobs_changed = True
                 if masked := event.get("mask_order"):
                     self.remember_order(masked)
                 if order := event.get("visible_order"):
@@ -376,6 +384,9 @@ class Executor:
                 self.entry_risks[account] = self.entry_risks.get(account, 0) + 1
                 self.sync_cache.clear()
             ready = set()
+            if hasattr(self, "dispatch") and any(i["kind"] == "fill" for i in prepared):
+                ready.update(i for i, ctx in self.targets.items()
+                             if ctx.get("basis_pending") or ctx.get("external_execution"))
             for identity, attempt_id in terminals.items():
                 if ctx := self.targets.get(identity):
                     if ctx.get("cancel") and self.cursor < repo.event_heads.get(ctx["job"]["account"], 0):
@@ -735,10 +746,18 @@ class Executor:
                     continue
                 self.journal.set('execution_gaps', 'locked:'+job['id'], dict(job_id=job['id'], error=str(exc)))
 
-    async def _sync(self, broker: Any, account: Any, *, force: bool = False) -> Any:
+    async def _sync(self, broker: Any, account: Any, *, force: bool = False, maintenance=False) -> Any:
         async with self.sync_locks.setdefault(id(broker), asyncio.Lock()):
             self.recovery.check(account)
             generation = getattr(broker, "connection_generation", 0)
+            if maintenance:
+                # A concurrent sync temporarily sets stream_valid=False. Recheck *after*
+                # taking the lock. Never coalesce explicit ownership/recovery checks.
+                base = self.entry_bases.get(id(broker))
+                if (base and base[0].get("connection_generation") == generation
+                        and broker.healthy and broker.account_stream_valid
+                        and not self.recovery.state(account) and account not in self.callback_faults):
+                    return base[0]
             cached = self.sync_cache.get(id(broker))
             if (
                 not force
@@ -763,6 +782,11 @@ class Executor:
         with self.repository.transaction(write=False) as db:
             watermark = db.execute("SELECT COALESCE(MAX(id),0) FROM te_events").fetchone()[0]
         await self.wait_watermark(watermark)
+        if stages := value.get("stage_seconds"):
+            import logging
+            logging.getLogger("doxagent.trade_execution.ibkr_session").info(
+                "v2_sync gen=%s phases_s=%s", value.get("connection_generation"), stages
+            )
         if fill_start and value.get("portfolio"):
             with self.repository.transaction(write=False) as db:
                 value["coverage"] = self.repository.coverage(db, account, value)
@@ -791,25 +815,30 @@ class Executor:
         if not getattr(broker, "resident_account", False):
             return await self._sync(broker, account)
         execution = self.repository.require("executions", job["execution_id"])
-        if job.get("role", "MAIN") != "MAIN" or execution.get("allocation_policy_version") not in (
+        hedge = (job.get("role") == "HEDGE" and job.get("execution_version") == 2
+                 and execution.get("account_type") == "MARGIN" and execution.get("main_finished_at")
+                 and not job.get("entry", {}).get("effective_qty") and not final)
+        if (job.get("role", "MAIN") != "MAIN" and not hedge) or execution.get("allocation_policy_version") not in (
             3,
             4,
         ):
             return await self._sync(broker, account)
-        recent = self.recent_intents.get(account)
-        if recent is None:
-            with self.repository.transaction(write=False) as db:
-                rows = db.execute(
-                    "SELECT id,json_extract(payload,'$.intent.released_at'),json_extract(payload,'$.created_at') FROM te_executions WHERE account=? ORDER BY COALESCE(json_extract(payload,'$.intent.released_at'),json_extract(payload,'$.created_at')) DESC LIMIT 2",
-                    (account,),
-                ).fetchall()
-            recent = self.recent_intents[account] = sorted(
-                [(r[0], datetime.fromisoformat(r[1] or r[2])) for r in rows],
-                key=lambda x:x[1], reverse=True)[:2]
-        identity = execution["id"]
-        stamp = datetime.fromisoformat(execution["intent"].get("released_at") or execution["created_at"])
-        recent = sorted({i:t for i,t in recent + [(identity,stamp)]}.items(), key=lambda x:x[1], reverse=True)[:2]
-        self.recent_intents[account] = recent
+        recent = []
+        if not hedge:
+            recent = self.recent_intents.get(account)
+            if recent is None:
+                with self.repository.transaction(write=False) as db:
+                    rows = db.execute(
+                        "SELECT id,json_extract(payload,'$.intent.released_at'),json_extract(payload,'$.created_at') FROM te_executions WHERE account=? ORDER BY COALESCE(json_extract(payload,'$.intent.released_at'),json_extract(payload,'$.created_at')) DESC LIMIT 2",
+                        (account,),
+                    ).fetchall()
+                recent = self.recent_intents[account] = sorted(
+                    [(r[0], datetime.fromisoformat(r[1] or r[2])) for r in rows],
+                    key=lambda x:x[1], reverse=True)[:2]
+            identity = execution["id"]
+            stamp = datetime.fromisoformat(execution["intent"].get("released_at") or execution["created_at"])
+            recent = sorted({i:t for i,t in recent + [(identity,stamp)]}.items(), key=lambda x:x[1], reverse=True)[:2]
+            self.recent_intents[account] = recent
         async with self.sync_locks.setdefault(id(broker), asyncio.Lock()):
             self.recovery.check(account)
             with self.repository.transaction(write=False) as db:
@@ -819,6 +848,7 @@ class Executor:
             stream = broker.resident_snapshot()
             other = max((t for i,t in recent if i != identity and (self.journal.clock()-t).total_seconds() < 180), default=None)
             valid = (base and stream and not self.recovery.state(account)
+                     and (not hedge or (base[0].get("complete") and account not in self.callback_faults))
                      and base[0].get("connection_generation") == stream["connection_generation"]
                      and (not final or base[1] == self.entry_risks.get(account, 0))
                      and (not final or
@@ -1010,6 +1040,8 @@ class Executor:
         if not ctx:
             return
         ctx["closed"] = True
+        if watchers := ctx.pop("position_watch", None):
+            watchers.pop(identity, None)
         if timer := ctx.get("timer"):
             timer.cancel()
         for reader, c, owner in ctx["leases"]:

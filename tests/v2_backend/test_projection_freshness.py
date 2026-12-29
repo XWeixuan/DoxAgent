@@ -128,6 +128,7 @@ def test_batch_reader_reuses_schema_without_pinning_source_snapshot(tmp_path, mo
 
 
 def test_projector_does_not_sleep_between_productive_ticks(tmp_path, monkeypatch):
+    ReadStore(tmp_path / "read.db").migrate()  # Production opens the pre-migrated serving generation.
     counts = iter([10, 0])
     sleeps = []
     repairs = []
@@ -183,13 +184,14 @@ def test_acknowledgement_noop_is_coalesced_but_progress_and_gaps_are_not(tmp_pat
     store = ReadStore(tmp_path / "read.db")
     store.migrate()
     calls=[]
-    original=source.acknowledge_exceptions
+    original=source.acknowledge_prepared
     def ack(*args):
         calls.append(args);return original(*args)
-    monkeypatch.setattr(source, "acknowledge_exceptions", ack)
+    monkeypatch.setattr(source, "acknowledge_prepared", ack)
     worker=ProjectionWorker(store,[source],lambda event:([],[]))
     worker.tick(limit=500)
     first=len(calls)
+    assert first == 1
     worker.tick(limit=500)
     assert len(calls)==first
     with source.connection(write=True) as db:
@@ -198,8 +200,10 @@ def test_acknowledgement_noop_is_coalesced_but_progress_and_gaps_are_not(tmp_pat
     assert len(calls)==first+1
     with store.connect(write=True) as db:
         db.execute("INSERT INTO gaps(source,event,reason,next_attempt_at) VALUES('bus','1','TEST','9999')")
+    worker._pins_dirty.add("bus")  # Match the gap writer in ProjectionWorker._events.
     worker.tick(limit=500)
     assert len(calls)==first+2
+    assert calls[-1][2] == (1,)
 
 
 @pytest.mark.parametrize("budget,expected", [(1,2),(5,9)])

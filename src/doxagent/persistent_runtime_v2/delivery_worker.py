@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import logging
 import time
 from pathlib import Path
 
@@ -18,6 +19,8 @@ from .trade_output import TradeOutputService
 
 
 async def run(journal: RuntimeJournal, *, once: bool = False) -> None:
+    logging.getLogger("doxagent.trade_execution.intake").setLevel(logging.INFO)
+    logging.basicConfig()
     service, intake = TradeOutputService(journal), ExecutionIntake(journal)
     from doxagent.execution_wake import Wake
 
@@ -30,7 +33,18 @@ async def run(journal: RuntimeJournal, *, once: bool = False) -> None:
         wake.close()
 
 
+def _warm_session(sessions, now):
+    # Existing calendar cache and override rules, no pinned signals or broker IO.
+    try:
+        sessions.signal_cycle(now)
+    except Exception:
+        logging.getLogger(__name__).exception("delivery calendar warmup deferred")
+
+
 async def _loop(journal, service, intake, wake, once):
+    from doxagent.trade_execution.sessions import ET
+
+    primed = warmup = None
     next_heartbeat = 0.0
     failures = 0
     busy = False
@@ -52,6 +66,14 @@ async def _loop(journal, service, intake, wake, once):
         failures = 0
         busy = False
         if time.monotonic() >= next_heartbeat:
+            if not once and not count:
+                now = journal.clock()
+                day = now.astimezone(ET).date()
+                if day != primed and (warmup is None or warmup.done()):
+                    primed = day
+                    warmup = asyncio.create_task(asyncio.to_thread(
+                        _warm_session, intake.repository.sessions, now
+                    ))
             try:
                 with journal.transaction(operation="delivery.heartbeat", timeout=0.05) as db:
                     db.execute(

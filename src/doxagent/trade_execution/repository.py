@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from datetime import datetime, timedelta
 from decimal import Decimal
 from contextlib import contextmanager, nullcontext
@@ -2255,7 +2256,7 @@ class ExecutionRepository:
         return 0
 
     def commit_action(
-        self, job, group, data, previous, entry, view, cycle, client_id, suggested, gen, now
+        self, job, group, data, previous, entry, view, cycle, client_id, suggested, gen, now, *, timing=None
     ):
         from .capital import put
         from .opposite_exit import entry_lock
@@ -2265,6 +2266,8 @@ class ExecutionRepository:
 
         account = job["account"]
         with self.transaction(timeout=0) as db:
+            if timing is not None:
+                timing["begin"] = time.monotonic()
             j = self.require("jobs", job["id"], db=db)
             live = self.require("executions", group["id"], db=db)
             if (
@@ -2387,6 +2390,10 @@ class ExecutionRepository:
                     db, account, "margin_decision", dict(attempt_id=a["id"], auth=entry["auth"])
                 )
             self.touch(db, account)
+            if timing is not None:
+                timing["written"] = time.monotonic()
+        if timing is not None:
+            timing["commit_return"] = time.monotonic()
         # Publish a delta only after COMMIT. A race or a non-ordinary update
         # invalidates the cache via risk_rev and is rebuilt outside the lock.
         cache = self.charges.get(account)

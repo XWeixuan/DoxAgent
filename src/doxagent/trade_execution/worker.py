@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import os
+import time
 from pathlib import Path
 from typing import Any
 
@@ -103,6 +104,9 @@ def maintain_connections(executor: Any) -> dict[str, str]:
                 and warm["symbol"] in executor.warm_tickers):
             # One already qualified stream per tick. Never prime orders or account data.
             try:
+                if hasattr(writer, "cached_terms") and writer.cached_terms(warm["symbol"], warm["exchange"]):
+                    warm = None
+                    continue
                 contract = writer.contract(warm["symbol"], warm["exchange"])
                 if contract["con_id"] == warm["con_id"]:
                     writer.market_rules(contract)
@@ -294,6 +298,8 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
     from doxagent.exit_strategy.runner import ExitRunner
 
     from .acceptance import tick_suites
+    # Import local-only sizing and order helpers before a first trade. No IB requests.
+    from . import order_control, order_session, risk_budget, target_entry  # noqa: F401
 
     exit_runner = ExitRunner(executor)
     exit_task = asyncio.create_task(exit_runner.run()) if not once else None
@@ -388,7 +394,7 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
                 base = executor.entry_bases.get(id(broker))
                 if (not base or base[0].get("connection_generation") != broker.connection_generation
                         or not broker.account_stream_valid):
-                    await executor._sync(broker, account, force=True)
+                    await executor._sync(broker, account, force=True, maintenance=True)
                     if not broker.account_stream_valid:
                         raise ConnectionError("BROKER_ACCOUNT_NOT_READY")
                 else:
@@ -452,6 +458,9 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
             retries.pop(job["id"], None)
         except Exception as exc:
             if storage_busy(exc):
+                ctx = getattr(executor, "targets", {}).get(job["id"])
+                if ctx and "timing" in ctx:
+                    ctx["timing"]["busy"] = ctx["timing"].get("busy", 0) + 1
                 # Let the regular scan re-read durable attempt state, including
                 # SUBMITTING. Never repeat the physical call in this handler.
                 busy = True
@@ -498,7 +507,10 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
                     pending.pop(key)
                     await task
             try:
+                scan = time.monotonic()
                 jobs = await asyncio.to_thread(executor.repository.jobs)
+                if jobs and not once:
+                    executor.scan_times = scan, time.monotonic()
                 for job in jobs:
                     key = (job["account"], job["ticker"])
                     # A prior step can finish while jobs() runs off-loop. Don't

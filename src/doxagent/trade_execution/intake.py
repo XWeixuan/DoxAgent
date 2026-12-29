@@ -1,5 +1,7 @@
 """Runtime delivery completes on durable acceptance, never on a synthetic fill."""
 
+import logging
+import time
 from typing import Any
 
 from doxagent.persistent_runtime_v2.trade_output import LocalTradeSink
@@ -30,19 +32,24 @@ class ExecutionIntake:
                 or scanned.get('strategy_id') == 'NWD'
                 or str(scanned.get('case_id', '')).startswith('nwd:')):
             return None
+        start = time.monotonic()
+        stamps = {}
         try:
             prepared = self.repository.prepare_admission(scanned)
+            stamps["prepared"] = time.monotonic()
         except ValueError:
             return None  # Preserve generic durable rejection/retry reporting.
         entered = False
 
         def accept():
             nonlocal entered
+            stamps["worker"] = time.monotonic()
             # One thread-local handle, never a shared transaction or a retained snapshot.
             with journal.transaction(
                 timeout=0.30, operation="delivery.local", expand=False, hot=True
             ) as db:
                 entered = True
+                stamps["begin"] = time.monotonic()
                 row = db.execute("SELECT payload FROM runtime_values WHERE namespace='trade_intents' AND key=?", (scanned['intent_id'],)).fetchone()
                 if not row:
                     return False
@@ -81,7 +88,14 @@ class ExecutionIntake:
             raise
         if accepted:
             from doxagent.execution_wake import notify
+            stamps["returned"] = time.monotonic()
             notify(journal, 'executor')
+            if scanned.get("execution_version") == 2:
+                stamps["notified"] = time.monotonic()
+                logging.getLogger(__name__).info(
+                    "v2_delivery id=%s start=%.6f elapsed_ms=%s", scanned["intent_id"], start,
+                    {k: round(1000 * (v - start), 3) for k, v in stamps.items()},
+                )
         return accepted
 
     async def readiness(self) -> Any:

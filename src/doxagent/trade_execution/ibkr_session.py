@@ -76,6 +76,7 @@ class IbkrSession:
         self.contracts: dict[tuple[Any, ...], dict[str, Any]] = {}
         self.qualifying = {}
         self.positions: dict[int, str] = {}
+        self.position_wakes = {}
         self.account_values: dict[str, Any] = {}
         self.portfolio: dict[int, dict[str, Any]] = {}
         self.account_event = threading.Event()
@@ -224,6 +225,22 @@ class IbkrSession:
         if not self.write_guard:
             raise RuntimeError("ORDER_WRITER_NOT_OWNED")
         self.write_guard()
+
+    def cached_terms(self, ticker, exchange):
+        """Memory only. Never perform socket work or wait for a pending rule here."""
+        if not self.healthy:
+            return None
+        c = self.contracts.get((ticker, exchange, datetime.now(UTC).date().isoformat()))
+        if not c:
+            return None
+        try:
+            index = c["valid_exchanges"].index(exchange)
+            rule = self.rule_requests.get(int(c["market_rule_ids"][index]))
+        except (ValueError, KeyError, TypeError, IndexError):
+            return None
+        if rule and rule["event"].is_set() and not rule["error"] and rule["rows"]:
+            return c, list(rule["rows"])
+        return None
 
     def contract(self, ticker: str, exchange: Any = "SMART") -> dict[str, Any]:
         self.connect()
@@ -841,6 +858,8 @@ class IbkrSession:
                     self.requests.pop(request, None)
 
     def submit(self, attempt: dict[str, Any]) -> Any:
+        if "timing" in attempt:
+            attempt["timing"]["submit_thread"] = time.monotonic()
         self._fuse()
         if (
             attempt["account"] != self.profile.expected_account_id
@@ -866,6 +885,8 @@ class IbkrSession:
                 return False
             self.last_issued = max(self.last_issued, attempt["order_id"])
             mark("execution.submit.place_order.enter", order_id=attempt["order_id"])
+            if "timing" in attempt:
+                attempt["timing"]["api_enter"] = time.monotonic()
             self.app.placeOrder(attempt["order_id"], self._contract_object(attempt["contract"]), order)
         self.next_id = max(self.next_id, attempt["order_id"] + 1)
 
@@ -903,6 +924,7 @@ class IbkrSession:
 
         order = Order()
         order.account = self.profile.expected_account_id
+        started = time.monotonic()
         order.orderRef = f"DA-WHATIF-{order_id}"
         order.action, order.orderType = side, order_type
         if order_type == "LMT":
@@ -925,9 +947,12 @@ class IbkrSession:
         self.previews[order_id] = request
         self.last_issued = max(self.last_issued, order_id)
         try:
+            request["thread_time"] = started
+            request["issue_time"] = time.monotonic()
             with span("execution.what_if.place_order", order_id=order_id):
                 mark("execution.what_if.place_order.enter", order_id=order_id)
                 self.app.placeOrder(order_id, self._contract_object(contract), order)
+                request["issue_return"] = time.monotonic()
             return request
         except BaseException:
             self.previews.pop(order_id, None)
@@ -944,6 +969,7 @@ class IbkrSession:
                 raise ConnectionError("PREVIEW_GENERATION_LOST")
             if request["error"]:
                 raise RuntimeError(request["error"])
+            request["ready_time"] = time.monotonic()
             rows = list(request["rows"])
             if not request["full"]:
                 rows = rows[-1:]
@@ -1232,6 +1258,7 @@ class IbkrSession:
                         ):
                             session.invalid_previews.add(orderId)
                         return
+                    request.setdefault("callback_time", time.monotonic())
                     trace = request.get("_trace")
                     if trace is not None:
                         with trace.span("execution.what_if.callback.enter", order_id=orderId):
@@ -1403,7 +1430,12 @@ class IbkrSession:
 
             def position(self, account: Any, contract: Any, pos: Any, avgCost: Any) -> Any:
                 if session.app is self and account == session.profile.expected_account_id:
-                    session.positions[contract.conId] = str(pos)
+                    cid = contract.conId
+                    old = session.positions.get(cid)
+                    session.positions[cid] = str(pos)
+                    if old != str(pos) and session.account_stream_valid:
+                        for wake in tuple(session.position_wakes.get(cid, {}).values()):
+                            wake()
 
             def positionEnd(self) -> Any:
                 if session.app is self:

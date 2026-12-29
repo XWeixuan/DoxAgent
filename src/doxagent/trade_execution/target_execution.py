@@ -24,17 +24,29 @@ if TYPE_CHECKING:
     from .executor import Executor
 
 
+def note(ctx, event, **values):
+    import logging
+    logging.getLogger("doxagent.trade_execution.ibkr_session").info(
+        "v2_%s job=%s %s", event, ctx["job"]["id"], values
+    )
+
+
 async def inputs(executor: Executor, ctx, group, profile, broker):
     job = ctx["job"]
     reader = executor.market_data(profile, group["profile_revision"])
     venue = executor.sessions.venue(executor.journal.clock())
     owner = "target:" + job["id"]
-    await read_io(broker.connect)
+    phases = ctx.setdefault("timing", {})
+    phases["inputs"] = time.monotonic()
+    cached = broker.cached_terms(job["traded_ticker"], venue) if isinstance(broker, IbkrSession) else None
+    if not cached:
+        await read_io(broker.connect)
+    phases["connected"] = time.monotonic()
     loop = asyncio.get_running_loop()
 
     async def prices():
         try:
-            c = await read_io(broker.contract, job["traded_ticker"], venue)
+            c = cached[0] if cached else await read_io(broker.contract, job["traded_ticker"], venue)
         except ValueError:
             c = None
         if not c or executor.sessions.classify(executor.journal.clock(), c) == "CLOSED":
@@ -47,10 +59,16 @@ async def inputs(executor: Executor, ctx, group, profile, broker):
                 pass
         if not c:
             raise MarketDataUnavailable("CONTRACT_NOT_AVAILABLE", scope="contract")
-        rules_task = asyncio.create_task(read_io(broker.market_rules, c))
+        phases["contract"] = time.monotonic()
+        hot = cached and c is cached[0]
+        phases["terms_hit"] = bool(hot)
+        rules_task = None if hot else asyncio.create_task(read_io(broker.market_rules, c))
         try:
             if hasattr(reader, "subscribe_quote"):
-                await read_io(reader.subscribe_quote, c, owner)
+                attach = getattr(reader, "attach_resident", None)
+                phases["resident"] = bool(attach and attach(c, owner))
+                if not phases["resident"]:
+                    await read_io(reader.subscribe_quote, c, owner)
                 if executor.targets.get(job["id"]) is not ctx:
                     reader.release_quote(c, owner)
                     return
@@ -84,7 +102,17 @@ async def inputs(executor: Executor, ctx, group, profile, broker):
                         else 0,
                     )
         finally:
-            rules = await rules_task
+            rules = cached[1] if hot else await rules_task
+        phases["prices"] = time.monotonic()
+        if (isinstance(broker, IbkrSession) and broker.resident_account
+                and hasattr(executor, "dispatch") and not ctx.get("closed")):
+            def changed():
+                if not ctx.get("closed") and ctx.get("auth"):
+                    loop.call_soon_threadsafe(executor.dispatch, job)
+
+            watchers = broker.position_wakes.setdefault(c["con_id"], {})
+            watchers[job["id"]] = changed
+            ctx["position_watch"] = watchers
         ctx.update(reader=reader, contract=c, rules=rules)
         if ctx["observed"] and executor.journal.clock().timestamp() < ctx["cut_ts"]:
             q, _, target = target_quote(executor, ctx, profile, executor.journal.clock())
@@ -93,6 +121,8 @@ async def inputs(executor: Executor, ctx, group, profile, broker):
 
     async def account():
         snap = await executor.entry_snapshot(broker, job)
+        phases["account"] = time.monotonic()
+        phases["stream"] = snap.get("source") == "STREAM"
         cycle_id = executor.cycle_id(profile)
         with executor.repository.transaction(write=False) as db:
             row = db.execute(
@@ -115,6 +145,7 @@ async def inputs(executor: Executor, ctx, group, profile, broker):
         if not cycle:
             raise PositionReconcilePending("WAIT_CYCLE_EQUITY")
         ctx.update(cycle=cycle, snapshot=snap)
+        phases["cycle"] = time.monotonic()
 
     async def hedge():
         if job["role"] != "MAIN" or len(group["legs"]) < 2:
@@ -192,10 +223,15 @@ async def preview(executor: Executor, broker, ctx, target, session, quantity, fi
     c = ctx["contract"]
     price = target["limit_price"]
     kwargs = dict(side=job["side"], price=price, quantity=quantity, session=session)
+    phases = ctx["timing"]
+    phases["preview"] = time.monotonic()
+    phases["count"] = phases.get("count", 0) + 1
     async with executor.issue.setdefault(id(broker), asyncio.Lock()):
+        phases["issue_lock"] = time.monotonic()
         number = executor.repository.allocate_order_id(
             account, broker.profile.client_id, broker.next_id
         )
+        phases["allocated"] = time.monotonic()
         if hasattr(broker, "start_preview"):
             request = await read_io(broker.start_preview, c, number, full=True, **kwargs)
         else:
@@ -205,6 +241,11 @@ async def preview(executor: Executor, broker, ctx, target, session, quantity, fi
         if request
         else await read_io(broker.what_if, c, number, **kwargs)
     )
+    phases["resumed"] = time.monotonic()
+    if isinstance(request, dict):
+        for tag in ("thread_time", "issue_time", "issue_return", "callback_time", "ready_time"):
+            if tag in request:
+                phases[tag] = request[tag]
     if response.get("status") != "VALIDATED" or not (numbers := merge_preview(response["rows"])):
         raise ValueError("MARGIN_CHECK_UNAVAILABLE")
     return dict(
@@ -415,7 +456,7 @@ async def reconcile_target(executor: Executor, ctx, a, job, group, broker, fills
             ctx["observation_start"] = datetime.fromisoformat(a["cancel_intent"]["at"])
         # A closed, quantity-matched attempt has no unknown remainder.
         # Reuse the attribution proof for the same job and contract only.
-        for k in ("cancel", "verified", "checked", "probe", "masked_since", "recheck"):
+        for k in ("cancel", "verified", "checked", "probe", "masked_since", "recheck", "basis_pending"):
             ctx.pop(k, None)
         executor.schedule(ctx, 0)
         return True
@@ -492,6 +533,36 @@ def session_changed(ctx, executor, broker, now):
     )
 
 
+def position_guard(executor, ctx, active, stream, fills, outstanding, now):
+    """Only an unconfirmed delta inside this one order may briefly lead executions."""
+    auth = ctx["auth"]
+    contract = ctx["contract"]["con_id"]
+    if ctx.get("external_execution"):
+        return "INVALID"
+    pending = ctx.get("basis_pending")
+    if not stream:
+        return "INVALID" if pending and now >= pending[1] else None
+    seen = decimal(stream["positions"].get(contract, 0))
+    delta = (seen - decimal(auth["position_basis"])) * (1 if ctx["job"]["side"] == "BUY" else -1)
+    used = sum(int(decimal(f["quantity"])) for f in fills if f["exec_id"] not in auth["covered"])
+    if (not delta.is_finite() or delta < 0 or delta != delta.to_integral_value()
+            or delta > min(auth["n0"], used + outstanding)):
+        return "INVALID"
+    if delta <= used:
+        ctx.pop("basis_pending", None)
+        return None
+    if (not active or auth["generation"] != stream.get("connection_generation")
+            or pending and (pending[0] != active["id"] or now >= pending[1])):
+        return "INVALID"
+    if not pending:
+        from datetime import timedelta
+
+        pending = ctx["basis_pending"] = (active["id"], now + timedelta(milliseconds=300))
+        note(ctx, "position_lead", delta=str(delta), attributed=used, remaining=outstanding)
+    executor.schedule(ctx, (pending[1] - now).total_seconds())
+    return "KEEP"
+
+
 async def advance_v2(executor: Executor, job, *, issuing=False):
     from doxagent.exit_strategy.repository import entry_blocked
 
@@ -524,8 +595,13 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
         profile = repo.profile(group["profile_revision"])
         broker = executor.broker(group["profile_revision"])
         ctx = executor.targets[identity] = dict(
-            job=job, leases=[], observed=now < cut, profile=profile, broker=broker
+            job=job, leases=[], observed=now < cut, profile=profile, broker=broker,
+            timing={"start": time.monotonic(), "age_ms": round((now - datetime.fromisoformat(
+                (group["intent"].get("released_at") if main else group.get("main_finished_at")) or group["created_at"]
+            )).total_seconds()*1000, 2)}
         )
+        if stamps := getattr(executor, "scan_times", None):
+            ctx["timing"].update(scan=stamps[0], jobs=stamps[1])
     else:
         profile, broker = ctx["profile"], ctx["broker"]
     ctx["cut_ts"] = cut.timestamp()
@@ -628,7 +704,10 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
         executor.waiting_events[identity] = max(executor.cursor + 1, watermark)
         return
     protect_only = blocked or lag or tentative
-    if protect_only and not (withdrawable and ((main and now >= cut) or fills)):
+    if protect_only and not (withdrawable and (
+        (main and now >= cut) or fills or ctx.get("basis_pending") or ctx.get("external_execution")
+        or (ctx.get("auth") and getattr(broker, "resident_account", False))
+    )):
         if lag and not worker and not blocked:
             executor.drain_events()
             return await advance_v2(executor, repo.require("jobs", identity))
@@ -754,6 +833,20 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
         if stop and withdrawable:
             await cancel_target(executor, ctx, active, broker, stop, urgent=True)
             return
+    # Stop, quantity and price protection always win. Do not wait behind an echo,
+    # a quote refresh or a stalled cursor once a previously detected lead expires.
+    keep_basis = False
+    stream = None
+    if (withdrawable and not ctx.get("cancel") and ctx.get("auth") and ctx.get("contract")
+            and getattr(broker, "resident_account", False)
+            and group["account_type"] == "MARGIN"):
+        stream = broker.resident_snapshot()
+        decision = position_guard(executor, ctx, active, stream, fills, outstanding, now)
+        if decision == "INVALID":
+            ctx.update(authority_checked=False, auth=None)
+            await cancel_target(executor, ctx, active, broker, "POSITION_BASIS_CHANGED", urgent=True)
+            return
+        keep_basis = decision == "KEEP"
     if protect_only:
         if lag and not worker and not blocked:
             executor.drain_events()
@@ -828,6 +921,8 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
     if active and c["con_id"] != active["contract"]["con_id"]:
         await cancel_target(executor, ctx, active, broker, "CONTRACT_CHANGED", urgent=True)
         return
+    if not active:
+        ctx["timing"]["quote"] = time.monotonic()
     quote, session, target = target_quote(
         executor, ctx, profile, now, (entry.get("anchor") or {}).get("limit")
     )
@@ -860,6 +955,8 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
     if not observing:
         ctx.pop("masked_since", None)
     if not target:
+        if keep_basis:
+            return
         after = ctx.get("observe_after")
         if (
             after
@@ -911,7 +1008,7 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
     snapshot = ctx["snapshot"]
     cash = group["account_type"] == "CASH"
     if getattr(broker, "resident_account", False):
-        stream = broker.resident_snapshot()
+        stream = stream or broker.resident_snapshot()
         if not stream:
             # A concurrent account refresh temporarily clears the stream flag.
             # Recheck under the shared sync lock rather than forcing N more syncs.
@@ -922,22 +1019,14 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
             return
         ctx.pop("stream_probe", None)
         snapshot = {**snapshot, **stream, "source": "STREAM"}
-    if not cash and (auth := ctx.get("auth")) and snapshot.get("source") == "STREAM":
-        # Position callbacks can trail executions. Only a move outside the
-        # attributable interval invalidates the basis.
-        basis = decimal(auth["position_basis"])
-        seen = decimal(snapshot["positions"].get(c["con_id"], 0))
-        attributed = sum(
-            int(decimal(f["quantity"])) for f in fills if f["exec_id"] not in auth["covered"]
-        )
-        delta = (seen - basis) * (1 if side == "BUY" else -1)
-        if delta < 0 or delta > attributed:
+    if not active and not cash and ctx.get("auth") and snapshot.get("source") == "STREAM":
+        if position_guard(executor, ctx, None, snapshot, fills, 0, now) == "INVALID":
             ctx.update(authority_checked=False, auth=None)
-            if active:
-                await cancel_target(
-                    executor, ctx, active, broker, "POSITION_BASIS_CHANGED", urgent=True
-                )
-                return
+            ctx.pop("external_execution", None)
+    if not active:
+        ctx.pop("basis_pending", None)
+        if not ctx.get("auth"):
+            ctx.pop("external_execution", None)
     if not active and ctx.get("authority_checked"):
         with repo.transaction(write=False) as db:
             if db.execute(
@@ -990,6 +1079,11 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
     unit = decimal(target["sizing_price"])
     price = decimal(target["limit_price"])
     first = not entry.get("Q")
+    if keep_basis:
+        # Never resize an existing order based on an unconfirmed future candidate.
+        # Evaluate the actual live terms, retaining all normal capacity checks.
+        price = decimal(active["limit_price"])
+        unit = decimal(active["sizing_price"])
     if main and first:
         floor, qty = risk.initial_plan(u, view.nominal, unit)
     elif main:
@@ -1043,7 +1137,10 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
             # A residual preview is incremental on the reconciled position.
             # A stale snapshot must not erase the already filled obligation.
             if fills and c["con_id"] not in (snapshot.get("coverage") or {}).get("contracts", ()):
-                if not ctx.get("residual_sync") or ctx["residual_sync"] != filled:
+                if (not ctx.get("residual_sync") or ctx["residual_sync"] != filled) and not (
+                    ctx.get("refreshed") and snapshot.get("complete")
+                    and snapshot.get("at", "") >= entry.get("settled_at", "~")
+                ):
                     ctx.update(residual_sync=filled, authority_checked=False)
                     if await executor.launch(
                         ctx, "snapshot", executor._sync(broker, account, force=True)
@@ -1136,6 +1233,9 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
         repo.update_job(job, entry=entry)
         await cancel_target(executor, ctx, active, broker, "RESIZE", urgent=True)
         return
+    if keep_basis:
+        # No resize, reprice or increase while executions are still catching up.
+        return
     opts = group["intent"].get("execution_options", {})
     action = choose_action(
         active,
@@ -1220,6 +1320,8 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
     if active:
         data["accepted"] = accepted
     async with nullcontext() if issuing else lock:
+        if not active:
+            ctx["timing"]["pre_commit"] = time.monotonic()
         try:
             a = repo.commit_action(
                 job,
@@ -1233,6 +1335,7 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
                 max(broker.next_id, getattr(broker, "last_issued", -1) + 1),
                 ctx["generation"],
                 now,
+                timing=None if active else ctx["timing"],
             )
         except ActionChanged:
             return
@@ -1323,9 +1426,11 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
                 and not ctx.get("closed")
             )
 
+        timing = ctx["timing"]
+        timing["committed"] = time.monotonic()
         wire = dict(a, limit_price=target["limit_price"])
         if isinstance(broker, IbkrSession):
-            result = await read_io(broker.submit, dict(wire, fence=fence))
+            result = await read_io(broker.submit, dict(wire, fence=fence, timing=timing))
         else:
             result = await read_io(broker.submit, wire) if fence() else False
         if result is False:
@@ -1338,8 +1443,16 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
                 executor.own.pop(a["id"], None)
             if error := ctx.pop("fence_error", None):
                 raise error
+            timing["unsent"] = timing.get("unsent", 0) + 1
             executor.schedule(ctx, 0)
             return
+        if not active:
+            timing["submit_return"] = time.monotonic()
+            note(ctx, "entry", order=a["order_id"], generation=ctx["generation"],
+                 start_mono=str(round(timing["start"], 6)), **{
+                k: round((v - timing["start"]) * 1000, 3)
+                if type(v) is float and k != "age_ms" else v for k, v in timing.items()
+            })
         ctx["waiting_echo"] = True
         executor.sync_cache.clear()
         executor.schedule(ctx, 1.5)

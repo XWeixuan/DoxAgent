@@ -102,8 +102,9 @@ class ReadOnlyQuotes:
                 if not old or self.session.quote_snapshot(contract) is None:
                     self.subscribe_quote(contract, "resident")
                 self.resident[symbol] = contract
-                if old is not contract:
-                    return contract
+                # Retry writer cache misses on the next rotation even when L1
+                # survived a writer reconnect or a qualification failure.
+                return contract
         except MarketDataUnavailable:
             return  # A failed background qualification cannot delay the next symbol.
 
@@ -239,6 +240,23 @@ class ReadOnlyQuotes:
                                         max(0, wake_at - now))
         finally:
             self.release_quote(contract, owner)
+
+    def attach_resident(self, contract, owner):
+        """Acquire an existing L1 lease only. Miss or lock contention uses normal IO."""
+        s = self.session
+        key = contract["con_id"], contract["exchange"]
+        if not s.quote_lock.acquire(False):
+            return False
+        try:
+            owners = s.quote_owners.get(key)
+            if (s.healthy and owners and "resident" in owners and key in s.quotes
+                    and key not in s.rejections and key in s.subscriptions
+                    and s.subscriptions[key]["symbol"] == contract["symbol"]):
+                owners.add(owner)
+                return True
+            return False
+        finally:
+            s.quote_lock.release()
 
     def subscribe_quote(self, contract, owner, refresh=False):
         actual = self._contract(contract)

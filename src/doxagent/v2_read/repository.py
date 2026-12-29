@@ -461,6 +461,7 @@ class ReadStore:
         gap: str | None = None,
         resolved_gap: str | None = None,
         expected_usage_versions: list[tuple[str, str, int]] | None = None,
+        trade_rebuild: tuple[int, dict[tuple, int]] | None = None,
         refresh_bus_members: list[tuple[str, str]] | None = None,
     ) -> int:
         proofs = [record for record in records if record["kind"] == "capture_coverage"]
@@ -483,6 +484,16 @@ class ReadStore:
         records, folded_costs = prepare_costs(records, contributions)
         prior_costs, skipped_costs = {}, set()
         with self.connect(write=True) as db:
+            if trade_rebuild is not None:
+                version, witnessed = trade_rebuild
+                if (source != "runtime" or not event.startswith("trade-rebuild:")
+                        or position is not None or gap or resolved_gap
+                        or self.highwater(db) != version):
+                    raise ValueError("TRADE_REBUILD_STALE")
+                # Exclusive offline repair only. A global generation fence covers all
+                # mapper inputs. Verify exact per-key positions again under the lock.
+                from .trade_repair import check_witnesses
+                check_witnesses(db, records, contributions or [], witnessed)
             # A cost backfill must not overwrite a receipt updated by the live projector.
             for ticker, identity, revision in expected_usage_versions or ():
                 current = db.execute("SELECT valid_from FROM object_current WHERE kind='usage' AND ticker=? AND id=?", (ticker, identity)).fetchone()
