@@ -1,0 +1,2598 @@
+{
+  "from": "2026-12-30T12:29:51.552371+00:00",
+  "to": "2026-12-30T12:40:10.605862+00:00",
+  "seconds": 619.053491,
+  "sources": {
+    "corporate_ir_press_releases": {
+      "work_count": 47,
+      "counts": {
+        "seq": 7895,
+        "requests": 8364,
+        "refreshes": 7894,
+        "failures": 1,
+        "deferred": 0,
+        "latency_ms": 5081977
+      },
+      "mean_cycle_ms": 643.7,
+      "final_states": {
+        "succeeded": 37,
+        "disabled": 7
+      },
+      "units": [
+        {
+          "unit": "IR:be.press",
+          "seq": 121,
+          "requests": 140,
+          "refreshes": 121,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 70159
+        },
+        {
+          "unit": "IR:ceg.press",
+          "seq": 534,
+          "requests": 534,
+          "refreshes": 534,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 239274
+        },
+        {
+          "unit": "IR:cohr.corporate",
+          "seq": 540,
+          "requests": 540,
+          "refreshes": 540,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 246100
+        },
+        {
+          "unit": "IR:cohr.financial",
+          "seq": 528,
+          "requests": 528,
+          "refreshes": 528,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 239719
+        },
+        {
+          "unit": "IR:intc.press",
+          "seq": 120,
+          "requests": 138,
+          "refreshes": 120,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 89605
+        },
+        {
+          "unit": "IR:mu.ir",
+          "seq": 122,
+          "requests": 141,
+          "refreshes": 122,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 65388
+        },
+        {
+          "unit": "IR:mu.newsroom",
+          "seq": 294,
+          "requests": 294,
+          "refreshes": 294,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 87578
+        },
+        {
+          "unit": "IR:nbis.press",
+          "seq": 121,
+          "requests": 121,
+          "refreshes": 121,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 16129
+        },
+        {
+          "unit": "IR:onds.press",
+          "seq": 121,
+          "requests": 242,
+          "refreshes": 121,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 132993
+        },
+        {
+          "unit": "IR:rklb.ir",
+          "seq": 292,
+          "requests": 584,
+          "refreshes": 292,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 181415
+        },
+        {
+          "unit": "IR:rklb.updates",
+          "seq": 294,
+          "requests": 294,
+          "refreshes": 294,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 22264
+        },
+        {
+          "unit": "IR:snow.press",
+          "seq": 294,
+          "requests": 294,
+          "refreshes": 294,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 102527
+        },
+        {
+          "unit": "IR:ionq.press",
+          "seq": 295,
+          "requests": 295,
+          "refreshes": 295,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 30750
+        },
+        {
+          "unit": "IR:coin.blog",
+          "seq": 294,
+          "requests": 294,
+          "refreshes": 293,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 178007
+        },
+        {
+          "unit": "IR:coin.ir",
+          "seq": 549,
+          "requests": 549,
+          "refreshes": 549,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 217800
+        },
+        {
+          "unit": "IR:coin.deribit",
+          "seq": 295,
+          "requests": 295,
+          "refreshes": 295,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 23872
+        },
+        {
+          "unit": "IR:prax.press",
+          "seq": 283,
+          "requests": 283,
+          "refreshes": 283,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 363346
+        },
+        {
+          "unit": "IR:rgnx.press",
+          "seq": 277,
+          "requests": 277,
+          "refreshes": 277,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 370552
+        },
+        {
+          "unit": "IR:cgem.press",
+          "seq": 286,
+          "requests": 286,
+          "refreshes": 286,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 324187
+        },
+        {
+          "unit": "IR:secz.press",
+          "seq": 294,
+          "requests": 294,
+          "refreshes": 294,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 129051
+        },
+        {
+          "unit": "IR:uamy.press",
+          "seq": 118,
+          "requests": 118,
+          "refreshes": 118,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 296922
+        },
+        {
+          "unit": "IR:usar.press",
+          "seq": 276,
+          "requests": 276,
+          "refreshes": 276,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 363317
+        },
+        {
+          "unit": "IR:alm.press",
+          "seq": 272,
+          "requests": 272,
+          "refreshes": 272,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 359105
+        },
+        {
+          "unit": "IR:gpcr.press",
+          "seq": 283,
+          "requests": 283,
+          "refreshes": 283,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 339933
+        },
+        {
+          "unit": "IR:qubt.press",
+          "seq": 122,
+          "requests": 122,
+          "refreshes": 122,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 8470
+        },
+        {
+          "unit": "IR:laes.press",
+          "seq": 121,
+          "requests": 121,
+          "refreshes": 121,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 11753
+        },
+        {
+          "unit": "IR:achr.press",
+          "seq": 121,
+          "requests": 121,
+          "refreshes": 121,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 69877
+        },
+        {
+          "unit": "IR:asts.press",
+          "seq": 33,
+          "requests": 33,
+          "refreshes": 33,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 25894
+        },
+        {
+          "unit": "IR:asts.custom",
+          "seq": 33,
+          "requests": 33,
+          "refreshes": 33,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 20346
+        },
+        {
+          "unit": "IR:hims.press",
+          "seq": 30,
+          "requests": 30,
+          "refreshes": 30,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 16748
+        },
+        {
+          "unit": "IR:hims.newsroom",
+          "seq": 32,
+          "requests": 32,
+          "refreshes": 32,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 3048
+        },
+        {
+          "unit": "IR:ntra.press",
+          "seq": 31,
+          "requests": 31,
+          "refreshes": 31,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 16398
+        },
+        {
+          "unit": "IR:fly.press",
+          "seq": 32,
+          "requests": 32,
+          "refreshes": 32,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 19253
+        },
+        {
+          "unit": "IR:asts.press",
+          "seq": 33,
+          "requests": 33,
+          "refreshes": 33,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 27851
+        },
+        {
+          "unit": "IR:asts.custom",
+          "seq": 32,
+          "requests": 32,
+          "refreshes": 32,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 17033
+        },
+        {
+          "unit": "IR:tem.press",
+          "seq": 30,
+          "requests": 30,
+          "refreshes": 30,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 14954
+        },
+        {
+          "unit": "IR:aur.press",
+          "seq": 31,
+          "requests": 31,
+          "refreshes": 31,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 5202
+        },
+        {
+          "unit": "IR:aur.newsroom",
+          "seq": 32,
+          "requests": 32,
+          "refreshes": 32,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 9273
+        },
+        {
+          "unit": "IR:leu.press",
+          "seq": 30,
+          "requests": 30,
+          "refreshes": 30,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 19314
+        },
+        {
+          "unit": "IR:apld.press",
+          "seq": 30,
+          "requests": 30,
+          "refreshes": 30,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 5114
+        },
+        {
+          "unit": "IR:mnov.press",
+          "seq": 30,
+          "requests": 30,
+          "refreshes": 30,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 38305
+        },
+        {
+          "unit": "IR:bioa.press",
+          "seq": 31,
+          "requests": 31,
+          "refreshes": 31,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 37724
+        },
+        {
+          "unit": "IR:tara.press",
+          "seq": 32,
+          "requests": 32,
+          "refreshes": 32,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 35732
+        },
+        {
+          "unit": "IR:tgtx.press",
+          "seq": 32,
+          "requests": 32,
+          "refreshes": 32,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 42756
+        },
+        {
+          "unit": "IR:bhvn.press",
+          "seq": 30,
+          "requests": 30,
+          "refreshes": 30,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 37130
+        },
+        {
+          "unit": "IR:igc.press",
+          "seq": 32,
+          "requests": 32,
+          "refreshes": 32,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 66954
+        },
+        {
+          "unit": "IR:ocs.press",
+          "seq": 32,
+          "requests": 32,
+          "refreshes": 32,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 42855
+        }
+      ]
+    },
+    "google_news_search_rss": {
+      "work_count": 33,
+      "counts": {
+        "seq": 974,
+        "requests": 993,
+        "refreshes": 941,
+        "failures": 33,
+        "deferred": 0,
+        "latency_ms": 624399
+      },
+      "mean_cycle_ms": 641.1,
+      "final_states": {
+        "partial": 2,
+        "disabled": 6,
+        "succeeded": 31
+      },
+      "units": [
+        {
+          "unit": "QUERY:8aa376197c9e76db457a8f24",
+          "seq": 29,
+          "requests": 29,
+          "refreshes": 28,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 21468
+        },
+        {
+          "unit": "QUERY:c9839bc2877c4cde5a65b337",
+          "seq": 31,
+          "requests": 31,
+          "refreshes": 31,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 22046
+        },
+        {
+          "unit": "QUERY:ff662a20cd54f34fabc5d6cb",
+          "seq": 27,
+          "requests": 27,
+          "refreshes": 25,
+          "failures": 2,
+          "deferred": 0,
+          "latency_ms": 5064
+        },
+        {
+          "unit": "QUERY:8a380147de17d641eb8f8a56",
+          "seq": 30,
+          "requests": 31,
+          "refreshes": 29,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 39862
+        },
+        {
+          "unit": "QUERY:923c790ba759a949a947e748",
+          "seq": 29,
+          "requests": 30,
+          "refreshes": 28,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 26856
+        },
+        {
+          "unit": "QUERY:15042b742f5e0bee5c2a0833",
+          "seq": 27,
+          "requests": 27,
+          "refreshes": 24,
+          "failures": 3,
+          "deferred": 0,
+          "latency_ms": 14082
+        },
+        {
+          "unit": "QUERY:1df4773039dd7ab6167ddafa",
+          "seq": 26,
+          "requests": 26,
+          "refreshes": 24,
+          "failures": 2,
+          "deferred": 0,
+          "latency_ms": 11854
+        },
+        {
+          "unit": "QUERY:b6e3e4bb4fd64dab32efe95e",
+          "seq": 28,
+          "requests": 29,
+          "refreshes": 27,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 27233
+        },
+        {
+          "unit": "QUERY:bac4509e3d7689352c6a9dad",
+          "seq": 29,
+          "requests": 29,
+          "refreshes": 28,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 2969
+        },
+        {
+          "unit": "QUERY:8f3828445b5e254b3819cb0e",
+          "seq": 31,
+          "requests": 34,
+          "refreshes": 31,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 26033
+        },
+        {
+          "unit": "QUERY:9c701750e393225f8a5eed6e",
+          "seq": 29,
+          "requests": 29,
+          "refreshes": 28,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 25322
+        },
+        {
+          "unit": "QUERY:7f486c20a8e5b69b832cc6fd",
+          "seq": 28,
+          "requests": 29,
+          "refreshes": 27,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 27127
+        },
+        {
+          "unit": "QUERY:c117f04dbb540e293fcbe1e5",
+          "seq": 31,
+          "requests": 35,
+          "refreshes": 30,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 19368
+        },
+        {
+          "unit": "QUERY:82a72d6f362d30387874cfc0",
+          "seq": 31,
+          "requests": 31,
+          "refreshes": 30,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 7380
+        },
+        {
+          "unit": "QUERY:9c2222b50d357c5ba929ff24",
+          "seq": 30,
+          "requests": 32,
+          "refreshes": 29,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 22634
+        },
+        {
+          "unit": "QUERY:a03dd13c1b3bb470696f0ddb",
+          "seq": 30,
+          "requests": 30,
+          "refreshes": 29,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 6691
+        },
+        {
+          "unit": "QUERY:e7908073a02ef77e364d1f5a",
+          "seq": 29,
+          "requests": 29,
+          "refreshes": 28,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 15566
+        },
+        {
+          "unit": "QUERY:81461dc6b0127cceb8e1e4e7",
+          "seq": 30,
+          "requests": 30,
+          "refreshes": 30,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 3727
+        },
+        {
+          "unit": "QUERY:6a8b5078c9cbf2c2fbd3342e",
+          "seq": 30,
+          "requests": 32,
+          "refreshes": 29,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 30487
+        },
+        {
+          "unit": "QUERY:5bc3246a26ce5ec7bc445763",
+          "seq": 30,
+          "requests": 30,
+          "refreshes": 29,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 17318
+        },
+        {
+          "unit": "QUERY:2b1bad5065e972c8e8088389",
+          "seq": 30,
+          "requests": 31,
+          "refreshes": 29,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 28676
+        },
+        {
+          "unit": "QUERY:d4b195b8d749509ff13248e7",
+          "seq": 31,
+          "requests": 31,
+          "refreshes": 30,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 6641
+        },
+        {
+          "unit": "QUERY:9a8edc930968f9f8521d82d9",
+          "seq": 29,
+          "requests": 29,
+          "refreshes": 28,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 17629
+        },
+        {
+          "unit": "QUERY:2fc737f5980b4eb3cd321bf1",
+          "seq": 30,
+          "requests": 31,
+          "refreshes": 29,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 36742
+        },
+        {
+          "unit": "QUERY:5b6b2331ae871614e661c28c",
+          "seq": 30,
+          "requests": 30,
+          "refreshes": 29,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 15187
+        },
+        {
+          "unit": "QUERY:5f956ae2fec908d4ba049a58",
+          "seq": 29,
+          "requests": 30,
+          "refreshes": 28,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 32024
+        },
+        {
+          "unit": "QUERY:ece875972982dc194e2b73e7",
+          "seq": 30,
+          "requests": 30,
+          "refreshes": 29,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 3666
+        },
+        {
+          "unit": "QUERY:697a9d833a4b73d2d65e9b08",
+          "seq": 30,
+          "requests": 31,
+          "refreshes": 29,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 33887
+        },
+        {
+          "unit": "QUERY:6e066d2414df87e2cfa03006",
+          "seq": 30,
+          "requests": 30,
+          "refreshes": 29,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 16263
+        },
+        {
+          "unit": "QUERY:37d8cdd7a45f042e375fac24",
+          "seq": 32,
+          "requests": 32,
+          "refreshes": 32,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 10081
+        },
+        {
+          "unit": "QUERY:6502bc60592104db6063e5c1",
+          "seq": 29,
+          "requests": 29,
+          "refreshes": 28,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 17290
+        },
+        {
+          "unit": "QUERY:405220cfea7db93ecdfc8c2c",
+          "seq": 31,
+          "requests": 31,
+          "refreshes": 31,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 4410
+        },
+        {
+          "unit": "QUERY:c5c6e893ad7f1742972593f7",
+          "seq": 28,
+          "requests": 28,
+          "refreshes": 26,
+          "failures": 2,
+          "deferred": 0,
+          "latency_ms": 28816
+        }
+      ]
+    },
+    "financial_times_massive": {
+      "work_count": 1,
+      "counts": {
+        "seq": 31,
+        "requests": 31,
+        "refreshes": 31,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 9477
+      },
+      "mean_cycle_ms": 305.7,
+      "final_states": {
+        "succeeded": 35
+      },
+      "units": [
+        {
+          "unit": "WIRE:all",
+          "seq": 31,
+          "requests": 31,
+          "refreshes": 31,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 9477
+        }
+      ]
+    },
+    "sec_latest_filings": {
+      "work_count": 2,
+      "counts": {
+        "seq": 487,
+        "requests": 488,
+        "refreshes": 485,
+        "failures": 2,
+        "deferred": 0,
+        "latency_ms": 845716
+      },
+      "mean_cycle_ms": 1736.6,
+      "final_states": {
+        "succeeded": 35
+      },
+      "units": [
+        {
+          "unit": "LATEST:html",
+          "seq": 230,
+          "requests": 230,
+          "refreshes": 228,
+          "failures": 2,
+          "deferred": 0,
+          "latency_ms": 440512
+        },
+        {
+          "unit": "LATEST:atom",
+          "seq": 257,
+          "requests": 258,
+          "refreshes": 257,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 405204
+        }
+      ]
+    },
+    "sec_edgar": {
+      "work_count": 37,
+      "counts": {
+        "seq": 2308,
+        "requests": 2308,
+        "refreshes": 2308,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 445143
+      },
+      "mean_cycle_ms": 192.9,
+      "final_states": {
+        "succeeded": 37,
+        "disabled": 7
+      },
+      "units": [
+        {
+          "unit": "HEAD",
+          "seq": 61,
+          "requests": 61,
+          "refreshes": 61,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 8985
+        },
+        {
+          "unit": "HEAD",
+          "seq": 61,
+          "requests": 61,
+          "refreshes": 61,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 11395
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 8833
+        },
+        {
+          "unit": "HEAD",
+          "seq": 64,
+          "requests": 64,
+          "refreshes": 64,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 10663
+        },
+        {
+          "unit": "HEAD",
+          "seq": 64,
+          "requests": 64,
+          "refreshes": 64,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 10549
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 8146
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 13762
+        },
+        {
+          "unit": "HEAD",
+          "seq": 61,
+          "requests": 61,
+          "refreshes": 61,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 7767
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 16824
+        },
+        {
+          "unit": "HEAD",
+          "seq": 61,
+          "requests": 61,
+          "refreshes": 61,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 9275
+        },
+        {
+          "unit": "HEAD",
+          "seq": 62,
+          "requests": 62,
+          "refreshes": 62,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 8963
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 11823
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 18021
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 11259
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 11164
+        },
+        {
+          "unit": "HEAD",
+          "seq": 62,
+          "requests": 62,
+          "refreshes": 62,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 12519
+        },
+        {
+          "unit": "HEAD",
+          "seq": 61,
+          "requests": 61,
+          "refreshes": 61,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 14594
+        },
+        {
+          "unit": "HEAD",
+          "seq": 61,
+          "requests": 61,
+          "refreshes": 61,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 12905
+        },
+        {
+          "unit": "HEAD",
+          "seq": 62,
+          "requests": 62,
+          "refreshes": 62,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 11314
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 10159
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 10490
+        },
+        {
+          "unit": "HEAD",
+          "seq": 62,
+          "requests": 62,
+          "refreshes": 62,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 12836
+        },
+        {
+          "unit": "HEAD",
+          "seq": 62,
+          "requests": 62,
+          "refreshes": 62,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 10076
+        },
+        {
+          "unit": "HEAD",
+          "seq": 64,
+          "requests": 64,
+          "refreshes": 64,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 12116
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 20892
+        },
+        {
+          "unit": "HEAD",
+          "seq": 62,
+          "requests": 62,
+          "refreshes": 62,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 9260
+        },
+        {
+          "unit": "HEAD",
+          "seq": 62,
+          "requests": 62,
+          "refreshes": 62,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 10725
+        },
+        {
+          "unit": "HEAD",
+          "seq": 61,
+          "requests": 61,
+          "refreshes": 61,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 15679
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 7660
+        },
+        {
+          "unit": "HEAD",
+          "seq": 62,
+          "requests": 62,
+          "refreshes": 62,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 14307
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 16034
+        },
+        {
+          "unit": "HEAD",
+          "seq": 64,
+          "requests": 64,
+          "refreshes": 64,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 12587
+        },
+        {
+          "unit": "HEAD",
+          "seq": 61,
+          "requests": 61,
+          "refreshes": 61,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 11657
+        },
+        {
+          "unit": "HEAD",
+          "seq": 61,
+          "requests": 61,
+          "refreshes": 61,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 12284
+        },
+        {
+          "unit": "HEAD",
+          "seq": 62,
+          "requests": 62,
+          "refreshes": 62,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 13466
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 12628
+        },
+        {
+          "unit": "HEAD",
+          "seq": 63,
+          "requests": 63,
+          "refreshes": 63,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 13526
+        }
+      ]
+    }
+  },
+  "initial_at": "2026-12-30T12:02:46.932193+00:00",
+  "initial_states": {
+    "corporate_ir_press_releases": {
+      "succeeded": 36,
+      "failed": 1,
+      "disabled": 7
+    },
+    "google_news_search_rss": {
+      "partial": 14,
+      "disabled": 6,
+      "succeeded": 19
+    },
+    "financial_times_massive": {
+      "partial": 35
+    },
+    "sec_latest_filings": {
+      "partial": 35
+    },
+    "sec_edgar": {
+      "succeeded": 37,
+      "disabled": 7
+    }
+  },
+  "initialization_transition": {
+    "from": "2026-12-30T12:28:31.291941+00:00",
+    "to": "2026-12-30T12:29:51.552371+00:00",
+    "seconds": 80.26043,
+    "sources": {
+      "corporate_ir_press_releases": {
+        "work_count": 47,
+        "counts": {
+          "seq": 167,
+          "requests": 166,
+          "refreshes": 155,
+          "failures": 12,
+          "deferred": 0,
+          "latency_ms": 427329
+        },
+        "mean_cycle_ms": 2558.9,
+        "final_states": {
+          "succeeded": 37,
+          "disabled": 7
+        },
+        "units": [
+          {
+            "unit": "IR:be.press",
+            "seq": 3,
+            "requests": 5,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 22214
+          },
+          {
+            "unit": "IR:ceg.press",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 4963
+          },
+          {
+            "unit": "IR:cohr.corporate",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 7255
+          },
+          {
+            "unit": "IR:cohr.financial",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 7262
+          },
+          {
+            "unit": "IR:intc.press",
+            "seq": 3,
+            "requests": 5,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 22087
+          },
+          {
+            "unit": "IR:mu.ir",
+            "seq": 3,
+            "requests": 4,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 17592
+          },
+          {
+            "unit": "IR:mu.newsroom",
+            "seq": 3,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 5211
+          },
+          {
+            "unit": "IR:nbis.press",
+            "seq": 4,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 7077
+          },
+          {
+            "unit": "IR:onds.press",
+            "seq": 2,
+            "requests": 4,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 20948
+          },
+          {
+            "unit": "IR:rklb.ir",
+            "seq": 2,
+            "requests": 4,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 20635
+          },
+          {
+            "unit": "IR:rklb.updates",
+            "seq": 5,
+            "requests": 5,
+            "refreshes": 5,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 3582
+          },
+          {
+            "unit": "IR:snow.press",
+            "seq": 3,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 5704
+          },
+          {
+            "unit": "IR:ionq.press",
+            "seq": 3,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 6205
+          },
+          {
+            "unit": "IR:coin.blog",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 5552
+          },
+          {
+            "unit": "IR:coin.ir",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 5485
+          },
+          {
+            "unit": "IR:coin.deribit",
+            "seq": 3,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 4916
+          },
+          {
+            "unit": "IR:prax.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 10637
+          },
+          {
+            "unit": "IR:rgnx.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 10550
+          },
+          {
+            "unit": "IR:cgem.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 10000
+          },
+          {
+            "unit": "IR:secz.press",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 5247
+          },
+          {
+            "unit": "IR:uamy.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 12819
+          },
+          {
+            "unit": "IR:usar.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 10808
+          },
+          {
+            "unit": "IR:alm.press",
+            "seq": 4,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 10696
+          },
+          {
+            "unit": "IR:gpcr.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 10594
+          },
+          {
+            "unit": "IR:qubt.press",
+            "seq": 3,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 4971
+          },
+          {
+            "unit": "IR:laes.press",
+            "seq": 4,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 7245
+          },
+          {
+            "unit": "IR:achr.press",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 6281
+          },
+          {
+            "unit": "IR:asts.press",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 5864
+          },
+          {
+            "unit": "IR:asts.custom",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 5304
+          },
+          {
+            "unit": "IR:hims.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 7010
+          },
+          {
+            "unit": "IR:hims.newsroom",
+            "seq": 3,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 6195
+          },
+          {
+            "unit": "IR:ntra.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 6297
+          },
+          {
+            "unit": "IR:fly.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 7260
+          },
+          {
+            "unit": "IR:asts.press",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 5549
+          },
+          {
+            "unit": "IR:asts.custom",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 5301
+          },
+          {
+            "unit": "IR:tem.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 6392
+          },
+          {
+            "unit": "IR:aur.press",
+            "seq": 4,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 6854
+          },
+          {
+            "unit": "IR:aur.newsroom",
+            "seq": 4,
+            "requests": 5,
+            "refreshes": 3,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 9921
+          },
+          {
+            "unit": "IR:leu.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 8076
+          },
+          {
+            "unit": "IR:apld.press",
+            "seq": 4,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 6652
+          },
+          {
+            "unit": "IR:mnov.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 11759
+          },
+          {
+            "unit": "IR:bioa.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 8787
+          },
+          {
+            "unit": "IR:tara.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 10211
+          },
+          {
+            "unit": "IR:tgtx.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 10432
+          },
+          {
+            "unit": "IR:bhvn.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 11144
+          },
+          {
+            "unit": "IR:igc.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 10950
+          },
+          {
+            "unit": "IR:ocs.press",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 10835
+          }
+        ]
+      },
+      "google_news_search_rss": {
+        "work_count": 33,
+        "counts": {
+          "seq": 79,
+          "requests": 94,
+          "refreshes": 78,
+          "failures": 1,
+          "deferred": 0,
+          "latency_ms": 910477
+        },
+        "mean_cycle_ms": 11525.0,
+        "final_states": {
+          "succeeded": 33,
+          "disabled": 6
+        },
+        "units": [
+          {
+            "unit": "QUERY:8aa376197c9e76db457a8f24",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 25191
+          },
+          {
+            "unit": "QUERY:c9839bc2877c4cde5a65b337",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 25671
+          },
+          {
+            "unit": "QUERY:ff662a20cd54f34fabc5d6cb",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 19830
+          },
+          {
+            "unit": "QUERY:8a380147de17d641eb8f8a56",
+            "seq": 2,
+            "requests": 3,
+            "refreshes": 1,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 30231
+          },
+          {
+            "unit": "QUERY:923c790ba759a949a947e748",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 26400
+          },
+          {
+            "unit": "QUERY:15042b742f5e0bee5c2a0833",
+            "seq": 2,
+            "requests": 3,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 23012
+          },
+          {
+            "unit": "QUERY:1df4773039dd7ab6167ddafa",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 28242
+          },
+          {
+            "unit": "QUERY:b6e3e4bb4fd64dab32efe95e",
+            "seq": 2,
+            "requests": 3,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 34277
+          },
+          {
+            "unit": "QUERY:bac4509e3d7689352c6a9dad",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 11813
+          },
+          {
+            "unit": "QUERY:8f3828445b5e254b3819cb0e",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 26136
+          },
+          {
+            "unit": "QUERY:9c701750e393225f8a5eed6e",
+            "seq": 3,
+            "requests": 4,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 29082
+          },
+          {
+            "unit": "QUERY:7f486c20a8e5b69b832cc6fd",
+            "seq": 2,
+            "requests": 3,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 36769
+          },
+          {
+            "unit": "QUERY:c117f04dbb540e293fcbe1e5",
+            "seq": 2,
+            "requests": 3,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 23108
+          },
+          {
+            "unit": "QUERY:82a72d6f362d30387874cfc0",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 22624
+          },
+          {
+            "unit": "QUERY:9c2222b50d357c5ba929ff24",
+            "seq": 3,
+            "requests": 4,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 27014
+          },
+          {
+            "unit": "QUERY:a03dd13c1b3bb470696f0ddb",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 21946
+          },
+          {
+            "unit": "QUERY:e7908073a02ef77e364d1f5a",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 22514
+          },
+          {
+            "unit": "QUERY:81461dc6b0127cceb8e1e4e7",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 28260
+          },
+          {
+            "unit": "QUERY:6a8b5078c9cbf2c2fbd3342e",
+            "seq": 1,
+            "requests": 2,
+            "refreshes": 1,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 30265
+          },
+          {
+            "unit": "QUERY:5bc3246a26ce5ec7bc445763",
+            "seq": 3,
+            "requests": 4,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 24584
+          },
+          {
+            "unit": "QUERY:2b1bad5065e972c8e8088389",
+            "seq": 2,
+            "requests": 3,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 29392
+          },
+          {
+            "unit": "QUERY:d4b195b8d749509ff13248e7",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 22331
+          },
+          {
+            "unit": "QUERY:9a8edc930968f9f8521d82d9",
+            "seq": 2,
+            "requests": 3,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 34099
+          },
+          {
+            "unit": "QUERY:2fc737f5980b4eb3cd321bf1",
+            "seq": 2,
+            "requests": 3,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 30218
+          },
+          {
+            "unit": "QUERY:5b6b2331ae871614e661c28c",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 27232
+          },
+          {
+            "unit": "QUERY:5f956ae2fec908d4ba049a58",
+            "seq": 1,
+            "requests": 2,
+            "refreshes": 1,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 33588
+          },
+          {
+            "unit": "QUERY:ece875972982dc194e2b73e7",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 26690
+          },
+          {
+            "unit": "QUERY:697a9d833a4b73d2d65e9b08",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 29232
+          },
+          {
+            "unit": "QUERY:6e066d2414df87e2cfa03006",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 28118
+          },
+          {
+            "unit": "QUERY:37d8cdd7a45f042e375fac24",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 27155
+          },
+          {
+            "unit": "QUERY:6502bc60592104db6063e5c1",
+            "seq": 2,
+            "requests": 3,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 39426
+          },
+          {
+            "unit": "QUERY:405220cfea7db93ecdfc8c2c",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 27879
+          },
+          {
+            "unit": "QUERY:c5c6e893ad7f1742972593f7",
+            "seq": 2,
+            "requests": 3,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 38148
+          }
+        ]
+      },
+      "financial_times_massive": {
+        "work_count": 1,
+        "counts": {
+          "seq": 4,
+          "requests": 4,
+          "refreshes": 4,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 15534
+        },
+        "mean_cycle_ms": 3883.5,
+        "final_states": {
+          "succeeded": 35
+        },
+        "units": [
+          {
+            "unit": "WIRE:all",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 15534
+          }
+        ]
+      },
+      "sec_latest_filings": {
+        "work_count": 2,
+        "counts": {
+          "seq": 6,
+          "requests": 7,
+          "refreshes": 6,
+          "failures": 0,
+          "deferred": 0,
+          "latency_ms": 58153
+        },
+        "mean_cycle_ms": 9692.2,
+        "final_states": {
+          "succeeded": 35
+        },
+        "units": [
+          {
+            "unit": "LATEST:html",
+            "seq": 3,
+            "requests": 4,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 31697
+          },
+          {
+            "unit": "LATEST:atom",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 26456
+          }
+        ]
+      },
+      "sec_edgar": {
+        "work_count": 37,
+        "counts": {
+          "seq": 102,
+          "requests": 100,
+          "refreshes": 100,
+          "failures": 2,
+          "deferred": 0,
+          "latency_ms": 738769
+        },
+        "mean_cycle_ms": 7242.8,
+        "final_states": {
+          "succeeded": 37,
+          "disabled": 7
+        },
+        "units": [
+          {
+            "unit": "HEAD",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 18431
+          },
+          {
+            "unit": "HEAD",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 19296
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 20154
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 19535
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 19831
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 20163
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 21486
+          },
+          {
+            "unit": "HEAD",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 23048
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 21701
+          },
+          {
+            "unit": "HEAD",
+            "seq": 4,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 7237
+          },
+          {
+            "unit": "HEAD",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 19696
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 21106
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 21467
+          },
+          {
+            "unit": "HEAD",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 19423
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 21587
+          },
+          {
+            "unit": "HEAD",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 23516
+          },
+          {
+            "unit": "HEAD",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 23631
+          },
+          {
+            "unit": "HEAD",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 18412
+          },
+          {
+            "unit": "HEAD",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 20199
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 21835
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 19935
+          },
+          {
+            "unit": "HEAD",
+            "seq": 4,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 1,
+            "deferred": 0,
+            "latency_ms": 9466
+          },
+          {
+            "unit": "HEAD",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 20246
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 19608
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 20554
+          },
+          {
+            "unit": "HEAD",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 20303
+          },
+          {
+            "unit": "HEAD",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 23001
+          },
+          {
+            "unit": "HEAD",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 18670
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 19779
+          },
+          {
+            "unit": "HEAD",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 19258
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 21696
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 18239
+          },
+          {
+            "unit": "HEAD",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 22281
+          },
+          {
+            "unit": "HEAD",
+            "seq": 3,
+            "requests": 3,
+            "refreshes": 3,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 22783
+          },
+          {
+            "unit": "HEAD",
+            "seq": 4,
+            "requests": 4,
+            "refreshes": 4,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 19240
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 21376
+          },
+          {
+            "unit": "HEAD",
+            "seq": 2,
+            "requests": 2,
+            "refreshes": 2,
+            "failures": 0,
+            "deferred": 0,
+            "latency_ms": 20580
+          }
+        ]
+      }
+    }
+  },
+  "google_lanes": {
+    "third": {
+      "seq": 294,
+      "requests": 301,
+      "refreshes": 283,
+      "failures": 11,
+      "latency_ms": 179185,
+      "failure_rate_percent": 3.74,
+      "mean_cycle_ms": 609.5
+    },
+    "direct": {
+      "seq": 271,
+      "requests": 271,
+      "refreshes": 264,
+      "failures": 7,
+      "latency_ms": 50629,
+      "failure_rate_percent": 2.58,
+      "mean_cycle_ms": 186.8
+    },
+    "primary": {
+      "seq": 409,
+      "requests": 421,
+      "refreshes": 394,
+      "failures": 15,
+      "latency_ms": 394585,
+      "failure_rate_percent": 3.67,
+      "mean_cycle_ms": 964.8
+    }
+  },
+  "google_query_counts": {
+    "third": 10,
+    "direct": 9,
+    "primary": 14
+  },
+  "exits": [
+    {
+      "route": "direct",
+      "status": 200,
+      "ip": "43.163.67.97",
+      "country": "SG"
+    },
+    {
+      "route": "sg-standard-1",
+      "status": 200,
+      "ip": "185.253.73.65",
+      "country": "IL"
+    },
+    {
+      "route": "jp-standard-6",
+      "status": 200,
+      "ip": "205.198.126.114",
+      "country": "DE"
+    }
+  ],
+  "ceg_patch": {
+    "changed": true,
+    "before_version": 39,
+    "version": 40
+  },
+  "ceg_body": {
+    "endpoint": "ceg.press",
+    "route": "direct",
+    "source_version": 40,
+    "list_status": 200,
+    "url": "https://www.constellationenergy.com/news/2026/12/constellation-is-rewriting-the-playbook-for-nuclear-power-operations-with-ai.html",
+    "succeeded": true,
+    "status": 200,
+    "reason": null,
+    "outcome": "FULL",
+    "chars": 4927,
+    "elapsed_ms": 2893
+  },
+  "ft_body": {
+    "succeeded": false,
+    "reason": "challenge_required",
+    "http_status": 403,
+    "chars": 0,
+    "diagnostics": {
+      "site_id": "ft",
+      "strategy_ref": "builtin:generic@1",
+      "outcome": "UNAVAILABLE",
+      "reason_code": "challenge_required",
+      "public_http_status": 403,
+      "public_http_reason": "publisher_http_403"
+    }
+  },
+  "ft_focus": {
+    "target": "C811500C778785327E8C4D83A463ACC4",
+    "observations": [
+      {
+        "focused": false,
+        "url": "https://www.ft.com/content/fbff9c7c-4346-4e30-9110-50c6d13b8534?syn-25a6b1a6=1",
+        "title": "Just a moment...",
+        "visibility": "visible",
+        "text": "Financial Times\nSecurity verification\n\nReviewing the security of your connection\n\nFor help please visit help.ft.com. We apologise for any inconvenience.\n\nThe following information ",
+        "articleChars": 0,
+        "frames": []
+      },
+      {
+        "focused": true,
+        "url": "https://www.ft.com/content/fbff9c7c-4346-4e30-9110-50c6d13b8534?syn-25a6b1a6=1",
+        "title": "Just a moment...",
+        "visibility": "visible",
+        "text": "Financial Times\nSecurity verification\n\nReviewing the security of your connection\n\nFor help please visit help.ft.com. We apologise for any inconvenience.\n\nThe following information ",
+        "articleChars": 0,
+        "frames": []
+      }
+    ]
+  },
+  "ft_fetch_deferred": {
+    "disposition": "RECOVERY_PENDING",
+    "status": null,
+    "reason": "automatic_verification_stalled",
+    "identity": null,
+    "quality": null,
+    "body_reason": null,
+    "chars": 0,
+    "retry_at": "2026-12-30 12:30:46.056473+00:00",
+    "attempts": []
+  },
+  "ft_fetch_real": {
+    "disposition": "ACCESS_EXHAUSTED",
+    "status": null,
+    "reason": "risk_combinations_exhausted",
+    "identity": null,
+    "quality": null,
+    "body_reason": null,
+    "chars": 0,
+    "retry_at": "2026-12-30 12:33:50.876341+00:00",
+    "attempts": [
+      {
+        "status": 403,
+        "reason": "challenge_required",
+        "transport": "BROWSER_FETCH"
+      }
+    ]
+  },
+  "release": {
+    "commit": "ae9df2ee36563a520408816529616259e310630f",
+    "baselines": {
+      "v2-message-collector": "sha256:1b876d304d4ed2737306ecc455e4e18733d4de1606707545de99295a2e323e8d"
+    },
+    "hashes": {
+      "v2-message-collector": {
+        "src/doxagent/message_bus_v2/sec_edgar/latest.py": "aee6b893c65875e67ffde7a73ee8cdbeafc3b3025e73d3e227f329cd69a53b0d"
+      }
+    },
+    "deployed": {
+      "commit": "ae9df2ee36563a520408816529616259e310630f",
+      "roles": {
+        "v2-message-collector": "sha256:1c722497b7c9ce15b4916769d7769867d46de402a6b27ae70687d8f4252573b7"
+      }
+    },
+    "roles": {
+      "v2-message-collector": {
+        "image": "sha256:1c722497b7c9ce15b4916769d7769867d46de402a6b27ae70687d8f4252573b7",
+        "started_at": "2026-12-30T12:28:02.962777748Z",
+        "running": true,
+        "restart_count": 0
+      },
+      "v2-content-enrichment": {
+        "image": "sha256:1d887bf3c13026da3996363c406a62c69066d8f58c61de3067bab71e6dba87d0",
+        "started_at": "2026-12-28T09:11:54.93968138Z",
+        "running": true,
+        "restart_count": 0
+      },
+      "v2-site-access": {
+        "image": "sha256:453bf9ef27f1d5658722d9fd31c6d81cf0a54faa02d8704105799a02cb3797d0",
+        "started_at": "2026-12-28T09:11:18.49781464Z",
+        "running": true,
+        "restart_count": 0
+      },
+      "v2-chrome-supervisor": {
+        "image": "sha256:cd702848e268c502dfa3a602a72aa7c43ccc66b0f679534548874ab5d0b0cc09",
+        "started_at": "2026-12-15T12:07:42.779533691Z",
+        "running": true,
+        "restart_count": 0
+      }
+    }
+  },
+  "tests": {
+    "first_suite_passed": 49,
+    "sec_followup_passed": 14,
+    "overlap": true
+  },
+  "resource_sample": "doxagent-v2-v2-message-collector-1 93.51% 963.9MiB / 4GiB\ndoxagent-v2-v2-content-enrichment-1 0.60% 742MiB / 4GiB\ndoxagent-v2-v2-site-access-1 168.61% 5.647GiB / 10GiB\n               total        used        free      shared  buff/cache   available\nMem:           31706       22217        2207        1005        8733        9489\nSwap:           2047        1965          82\n",
+  "final_failures": {
+    "corporate_ir_press_releases": {},
+    "google_news_search_rss": {
+      "BE:google_news_search_rss": {
+        "status": "partial",
+        "last_error_code": "HTTP_RATE_LIMIT",
+        "last_success_at": "2026-12-30T12:38:43.658323+00:00"
+      },
+      "NTRA:google_news_search_rss": {
+        "status": "partial",
+        "last_error_code": "HTTP_RATE_LIMIT",
+        "last_success_at": "2026-12-30T12:38:39.896834+00:00"
+      }
+    },
+    "financial_times_massive": {},
+    "sec_latest_filings": {},
+    "sec_edgar": {}
+  },
+  "steady_error_evidence": {
+    "corporate_ir_press_releases": {
+      "unit": "IR:coin.blog",
+      "code": "IR_HTTP_502",
+      "count": 1,
+      "final_recovered": true
+    },
+    "sec_latest_filings": {
+      "unit": "LATEST:html",
+      "code": "ReadTimeout",
+      "count": 2,
+      "final_recovered": true
+    }
+  },
+  "deployed_collector_code_hashes": {
+    "src/doxagent/message_bus_v2/adapters.py": "20ff0c84063ed56469cdedeafafa1e044a675c4b0d892235fdb92a36bfdb6b75",
+    "src/doxagent/message_bus_v2/news_adapters.py": "c64b8ad9970bd6737914ebdfa24d38a7b4b2f40a5743a58b981398cc17b5fce3",
+    "src/doxagent/message_bus_v2/premium_publishers.py": "aa8442ff4f3b8eb889e4e20cf9606464d59dfeea37f004f2bcc2e4edbcbf4f4d",
+    "src/doxagent/message_bus_v2/sec_edgar/latest.py": "aee6b893c65875e67ffde7a73ee8cdbeafc3b3025e73d3e227f329cd69a53b0d"
+  }
+}
