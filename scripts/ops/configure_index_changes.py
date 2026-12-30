@@ -34,7 +34,7 @@ def configure(repo, *, apply=False):
                     source_id=ID,
                     enabled=ready,
                     polling={"enabled": ready, "target_interval_seconds": 20},
-                    actor=UpdateActor.USER,
+                    actor=UpdateActor.USER if ready else UpdateActor.SYSTEM,
                     reason="User requested global index changes for non-biopharma tickers",
                 )
             assert repo.get_ticker_state(ticker) == state

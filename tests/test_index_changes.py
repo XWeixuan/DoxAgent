@@ -106,9 +106,12 @@ def test_existing_portfolios_only_and_biopharma_excluded(tmp_path):
                 ),
                 actor="test",
             )
+        bus.start_ticker("NWD")
         states = repo.list_ticker_states()
         out = configure(repo, apply=True)
-        assert set(out["bound"]) == {"MU", "IONQ"}
+        assert set(out["bound"]) == {"MU", "IONQ", "NWD"}
+        assert not out["bound"]["NWD"]["ready"]
+        assert not repo.get_binding("NWD:" + source.ID).enabled
         assert not repo.get_binding("BHVN:" + source.ID)
         assert repo.get_binding("MU:" + source.ID).polling.target_interval_seconds == 20
         assert repo.list_ticker_states() == states
