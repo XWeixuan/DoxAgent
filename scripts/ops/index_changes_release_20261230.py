@@ -59,7 +59,19 @@ def transform(role, path, desired):
         target = Path(temporary) / path
         target.parent.mkdir(parents=True)
         target.write_bytes(current.replace(b"\r\n", b"\n"))
-        subprocess.run(["git", "apply", "--check", "-"], input=patch, cwd=temporary, check=True)
+        forward = subprocess.run(
+            ["git", "apply", "--check", "-"], input=patch, cwd=temporary, capture_output=True
+        )
+        if forward.returncode:
+            # A partial/follow-up release can already contain this exact delta.
+            # Require all hunks in reverse, retaining unrelated live changes.
+            subprocess.run(
+                ["git", "apply", "--reverse", "--check", "-"],
+                input=patch,
+                cwd=temporary,
+                check=True,
+            )
+            return target.read_bytes()
         subprocess.run(
             ["git", "apply", "--whitespace=nowarn", "-"], input=patch, cwd=temporary, check=True
         )

@@ -109,7 +109,7 @@ def relevant(title, summary=""):
     text = title + " " + summary
     index = re.search(
         r"\b(?:index|indices|indexes|S&P\s*(?:(?:SmallCap|MidCap|Composite)\s*)?\d+|"
-        r"Nasdaq[ -]?\d+)\b",
+        r"Nasdaq[ -]?\d+|Dow Jones (?:Industrial|Transportation|Utility) Average)\b",
         text,
         re.I,
     )

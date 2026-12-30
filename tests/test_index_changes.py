@@ -19,6 +19,7 @@ GNW = Path(__file__).parent / "fixtures/index_changes/gnw.html"
         ("Changes to S&P Global Index Constituents", True),
         ("S&P Index Methodology Consultation Update", True),
         ("S&P 500 Float Adjustment", True),
+        ("Acme to Replace Example in the Dow Jones Industrial Average", True),
         ("S&P Dow Jones Indices Announces Quarterly Dividend", False),
         ("Nasdaq Announces Monthly Short Interest Positions", False),
         ("Nasdaq Launches a New Index", False),
