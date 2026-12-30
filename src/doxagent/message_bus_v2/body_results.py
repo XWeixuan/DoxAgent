@@ -19,6 +19,9 @@ def article_key(message, source_id: str) -> str:
     if source_id == "businesswire_massive":
         from .newswire_listing import businesswire_item_key
         wire_identity = businesswire_item_key(message.url)
+    if source_id == "index_constituent_changes":
+        from .index_changes import nasdaq_locator
+        wire_identity = nasdaq_locator(message)
     locator = wire_identity or story_id(message, source_id) or url or (
         f"{source_id}:{message.external_id}"
         if evidence.get("id_kind") == "stable_article" and message.external_id

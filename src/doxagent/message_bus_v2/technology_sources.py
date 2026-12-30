@@ -247,6 +247,7 @@ def endpoint_units(source):
 
 
 def source_specs():
+    from .index_changes import ID as index_id, SPEC as index_spec
     from .fintech_sources import SOURCES as fintech_sources
     from .biopharma_sources import SOURCES as biopharma_sources
     from .securities_sources import SOURCES as securities_sources
@@ -258,7 +259,7 @@ def source_specs():
     from .nuclear_health_sources import SOURCES as nh_sources
     from .fly_sources import SOURCES as fly_sources
     from .hims_sources import SOURCES as hims_sources
-    return {**SOURCES, **fintech_sources, **biopharma_sources, **securities_sources, **materials_sources, **quantum_sources, **aviation_sources, **space_sources, **hims_sources, **fly_sources, **nh_sources, **md_sources}
+    return {**SOURCES, **fintech_sources, **biopharma_sources, **securities_sources, **materials_sources, **quantum_sources, **aviation_sources, **space_sources, **hims_sources, **fly_sources, **nh_sources, **md_sources, index_id: index_spec}
 
 
 def initial_sources():

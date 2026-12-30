@@ -1,0 +1,12 @@
+{"ticker": "ASTS", "parser": "space_fcc_edocs", "query": "AST & Science", "status": 200, "rows": 0, "first": null}
+{"ticker": "ASTS", "parser": "space_fcc_edocs", "query": "AST SpaceMobile", "status": 200, "rows": 10, "first": "FCC Authorizes AST to Provide Supplemental Coverage from Space"}
+{"ticker": "ASTS", "parser": "space_fcc_ecfs", "query": "docket:25-201", "status": 200, "rows": 100, "first": "FCC ECFS: Amateur Radio Digital Communications (ARDC) \u2014 REPLY TO COMMENTS \u2014 25-201"}
+{"ticker": "ASTS", "parser": "space_fcc_ecfs", "query": "filer:AST & Science", "status": 200, "rows": 2, "first": "FCC ECFS: AST & Science, LLC \u2014 COMMENT \u2014 25-201"}
+{"ticker": "ASTS", "parser": "space_fcc_icfs", "query": "callsign:S3065", "status": 201, "rows": 34, "first": "FCC ICFS: SAT-STA-20251210-00378 \u2014 Filed - payment received"}
+{"ticker": "RKLB", "parser": "space_fcc_edocs", "query": "Rocket Lab", "status": 200, "rows": 10, "first": "Iridium Transfer Applications Accepted for Filing"}
+{"ticker": "ASTS", "parser": "space_fcc_icfs", "query": "frn:0027863257", "status": 201, "rows": 137, "first": "FCC ICFS: SAT-STA-20251210-00378 \u2014 Filed - payment received"}
+{"ticker": "RKLB", "parser": "space_fcc_ecfs", "query": "docket:26-257", "status": 200, "rows": 16, "first": "FCC ECFS: Space Bureau \u2014 REPORT AND ORDER \u2014 26-257"}
+{"ticker": "RKLB", "parser": "space_fcc_edocs", "query": "Iridium", "status": 200, "rows": 10, "first": "FCC Approves RL Space's $8 Billion Acquisition of Iridium"}
+{"ticker": "RKLB", "parser": "space_fcc_ecfs", "query": "filer:Rocket Lab", "status": 200, "rows": 3, "first": "FCC ECFS: Rocket Lab \u2014 NOTICE OF EXPARTE \u2014 26-257"}
+{"ticker": "RKLB", "parser": "space_fcc_icfs", "query": "company:Rocket Lab", "status": 201, "rows": 0, "first": null}
+{"ticker": "RKLB", "parser": "space_fcc_icfs", "query": "file:SAT-T/C-20260720-00302", "status": 201, "rows": 1, "first": "FCC ICFS: SAT-T/C-20260720-00302 \u2014 Action Complete"}

@@ -89,6 +89,7 @@ def _source(
 
 
 def initial_sources() -> list[SourceDefinition]:
+    from .index_changes import initial_source as index_changes_source
     from .defense_sources import initial_sources as defense_sources
     from .sec_edgar import initial_source as initial_sec_source
     from .sec_edgar.latest import initial_source as initial_latest_sec_source
@@ -119,6 +120,7 @@ def initial_sources() -> list[SourceDefinition]:
     from .x_official import initial_source as x_source
     from .polling_cadence import RETIRED_SOURCES, source_defaults
     sources = [
+        index_changes_source(),
         x_source(),
         *press_sources(),
         initial_sec_source(),

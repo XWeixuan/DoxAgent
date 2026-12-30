@@ -4375,6 +4375,31 @@
       "sector_ids": [
         "L1-06"
       ]
+    },
+    "index_constituent_changes": {
+      "short_name": "指数成分股变更",
+      "description": "S&P官方Index Announcements与Nasdaq官方新闻稿、GlobeNewswire Nasdaq专属列表。全局共享、独立入口并行，监测纳入、剔除、重构、再平衡及相关调整；仅绑定非生物医药ticker。S&P网页及RSS、Nasdaq IR当前HTTP 403，保留显式失败，不以GNW成功掩盖覆盖缺口。",
+      "listing": {
+        "primary": [
+          "HTTP",
+          "RSS"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "GLOBAL",
+      "sector_ids": [],
+      "entry_points": [
+        "https://www.spglobal.com/spdji/en/media-center/news-announcements/#indexNews",
+        "https://www.spglobal.com/spdji/en/rss/rss-details/?rssFeedName=index-news-announcements",
+        "https://ir.nasdaq.com/news-and-events/press-releases",
+        "https://www.globenewswire.com/en/search/organization/Nasdaq%CE%B4%2520Inc%C2%A7"
+      ]
     }
   }
 }

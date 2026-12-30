@@ -51,6 +51,12 @@ class TechnologyBodyReader:
 
             return await TheFlyBodyReader(self.http).extract(job, record)
         spec = self.sources[job.source.source_id]
+        if spec.source_id == "index_constituent_changes":
+            from .index_changes import body_spec
+            spec = body_spec(record.url)
+            if urlsplit(record.url).path.lower().endswith(".pdf"):
+                from .fintech_body import document_body
+                return await document_body(self.http, spec, record)
         if spec.source_id == "dart_skbp":
             from .biopharma_fifth import dart_body
             return await dart_body(self, spec, job, record)
