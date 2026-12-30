@@ -50,6 +50,7 @@ async def test_google_default_publish_vs_opt_in_regex_and_semantic_routing(enabl
     async def prepare(operation, *args, **kwargs):
         return operation(*args, **kwargs)
     worker.bus.storage.prepare = prepare
+    worker.bus.storage.cpu = prepare
     worker._cpu_slots = asyncio.Semaphore(4)
     worker.repository = SimpleNamespace(decision=object())
     worker.publish = AsyncMock()

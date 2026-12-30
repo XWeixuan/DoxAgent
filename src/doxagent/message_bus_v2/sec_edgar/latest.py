@@ -12,10 +12,25 @@ from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo
 
 from lxml import html
+from lxml.etree import ParserError
 
 SOURCE_ID = "sec_latest_filings"
 LATEST_URL = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&owner=exclude&count=100"
 ATOM = "{http://www.w3.org/2005/Atom}"
+
+
+class RecoveryOffsetRejected(ValueError):
+    """The valid head is readable but SEC rejects this catch-up offset."""
+
+
+def rejected_recovery_page(raw):
+    try:
+        root = html.fromstring(raw)
+    except (ValueError, ParserError):
+        return False
+    return bool(root.xpath("//title[normalize-space()='Latest EDGAR Filings']")
+                and root.xpath("//*[not(*) and normalize-space()='Invalid parameter']")
+                and not root.xpath("//table[.//th[normalize-space()='Accepted']]"))
 
 
 def entry(form, company, cik, link, accepted, role="Filer"):
@@ -309,6 +324,7 @@ class LatestFilings:
         pending = []
         observations = []
         gap = False
+        boundary = None
 
         async def fetch_page(start):
             async with context.request_permit():
@@ -316,7 +332,14 @@ class LatestFilings:
                     latest_url(channel, start), max_bytes=2 * 1024 * 1024
                 )
             received = utc_now()
-            rows = (parse_html if channel == "html" else parse_atom)(raw)
+            try:
+                rows = (parse_html if channel == "html" else parse_atom)(raw)
+            except (ValueError, ET.ParseError):
+                if start > 0 and rejected_recovery_page(raw):
+                    observations.append(dict(start=start, status=status, count=None,
+                                             recovery_offset_rejected=True))
+                    raise RecoveryOffsetRejected('sec_latest_recovery_offset_rejected') from None
+                raise
             observations.append(
                 dict(
                     start=start,
@@ -384,7 +407,16 @@ class LatestFilings:
                 gap = True
                 offset = max(100, int(cp.get("recovery_offset", 100)) - 100)
                 for _ in range(3):
-                    page, received = await fetch_page(offset)
+                    try:
+                        page, received = await fetch_page(offset)
+                    except RecoveryOffsetRejected:
+                        # Repeating an unsupported old offset cannot fill the
+                        # historical gap. Rebase to the successfully processed
+                        # head; expose this boundary as PARTIAL for this cycle.
+                        boundary = dict(start=offset, reason='sec_latest_recovery_offset_rejected',
+                                        historical_coverage='unavailable_beyond_offset')
+                        gap = False
+                        break
                     offset += 100
                     await process(page, received)
                     if not page or anchors.intersection(entry_key(r) for r in page):
@@ -402,8 +434,8 @@ class LatestFilings:
             return PollResult(
                 messages=messages,
                 next_checkpoint=cp,
-                window_coverage="PARTIAL" if gap or pending else "COMPLETE",
-                window_done=not (gap or pending),
+                window_coverage="PARTIAL" if gap or pending or boundary else "COMPLETE",
+                window_done=not (gap or pending or boundary),
                 acquisition_metadata={
                     "channel": channel,
                     "pages": observations,
@@ -411,6 +443,7 @@ class LatestFilings:
                     "recovery_pending": gap,
                     "mapped_ciks": len(cik_targets),
                     "unmapped_tickers": unmapped,
+                    **({'recovery_boundary': boundary} if boundary else {}),
                 },
             )
         except SecHttpError as exc:

@@ -9,7 +9,7 @@ import re
 from dataclasses import replace
 from html import escape
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import parse_qs, urlsplit, urlunsplit
 from xml.etree import ElementTree as ET
 
 from lxml import html
@@ -102,6 +102,12 @@ def canonical_url(sid, url):
 
 def ft_non_article_kind(parts):
     """Known publisher content families; unknown aliases remain partial errors."""
+    if parts.scheme == 'https' and parts.hostname in {'www.youtube.com', 'youtube.com', 'youtu.be'}:
+        video_id = (parse_qs(parts.query).get('v', [''])[0].split('?', 1)[0]
+                    if parts.path == '/watch' else parts.path.strip('/')
+                    if parts.hostname == 'youtu.be' else '')
+        if re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id):
+            return 'external_video'
     if parts.scheme != 'https' or parts.hostname not in {'www.ft.com', 'ft.com'}:
         return None
     path = parts.path.rstrip('/')
@@ -134,7 +140,8 @@ def parse_feed(sid, raw, now, *, authenticated=False, diagnostics=None):
         if non_article_kind:
             if diagnostics is not None:
                 diagnostics.setdefault('non_article_entries', []).append({
-                    'url':urlunsplit(('https','www.ft.com',parts.path,'','')),
+                    'url':urlunsplit(('https',parts.hostname,parts.path,
+                                     parts.query if non_article_kind == 'external_video' else '', '')),
                     'kind':non_article_kind})
             continue
         try:

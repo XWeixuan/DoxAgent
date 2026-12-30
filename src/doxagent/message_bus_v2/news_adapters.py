@@ -605,10 +605,12 @@ def _rss_rows(xml_text: str) -> list[JsonObject]:
 
 class GoogleNewsSearchRssAdapter:
     def __init__(self, settings: DoxAgentSettings, client: httpx.AsyncClient,
-                 *, direct_client: httpx.AsyncClient | None = None) -> None:
+                 *, direct_client: httpx.AsyncClient | None = None,
+                 third_client: httpx.AsyncClient | None = None) -> None:
         self.settings = settings
         self.client = client
         self.direct_client = direct_client
+        self.third_client = third_client
 
     async def poll(self, context: PollContext) -> PollResult:
         plan = context.query_plan
@@ -641,10 +643,13 @@ class GoogleNewsSearchRssAdapter:
             {"q": query, "hl": region[0], "gl": region[1], "ceid": region[2]}
         )
         from .publisher_http import source_http_scope
-        # Fixed query affinity across two already-owned clients. Never switch
+        # Fixed query affinity across owned clients. Never switch
         # after a 429, duplicate a request, or reset its existing retry deadline.
         client, lane = self.client, 'primary'
-        if self.direct_client is not None and int(sha256_text(query)[:8], 16) % 2 == 1:
+        if self.third_client is not None and self.direct_client is not None:
+            client, lane = ((self.client, 'primary'), (self.direct_client, 'direct'),
+                            (self.third_client, 'third'))[int(sha256_text(query)[:8], 16) % 3]
+        elif self.direct_client is not None and int(sha256_text(query)[:8], 16) % 2 == 1:
             client, lane = self.direct_client, 'direct'
         async with source_http_scope(context.request_permit):
             response = await client.get(

@@ -81,13 +81,18 @@ class AdapterRegistry:
 
         install(self.client)
         self._owns_client = client is None
-        # Finnhub retains SG; Google splits fixed queries between this existing
-        # SG client and the already-owned direct client, without another pool owner.
+        # Finnhub retains SG; Google shares SG/direct plus one dedicated fixed exit.
         from .http_routes import HTTP_EGRESSES
         self._sg_client = (
             PublisherHttpx(timeout=settings.tool_http_timeout_seconds, trust_env=False,
                            proxy=HTTP_EGRESSES['sg-standard-1'])
             if client is None else client
+        )
+        # Google-only third fixed exit; all requests keep the existing shared
+        # source/role budget. No response-triggered route switch or replay.
+        self._google_third_client = (
+            PublisherHttpx(timeout=settings.tool_http_timeout_seconds, trust_env=False,
+                           proxy=HTTP_EGRESSES['jp-standard-6']) if client is None else None
         )
         self.crawler_plane = crawler_plane
         self._builtins: dict[str, SourceAdapter] = {
@@ -108,7 +113,8 @@ class AdapterRegistry:
                 self.client,
             ),
             "google_news_search_rss": GoogleNewsSearchRssAdapter(
-                settings, self._sg_client, direct_client=self.client),
+                settings, self._sg_client, direct_client=self.client,
+                third_client=self._google_third_client),
             "ctee_semiconductor": CteeSemiconductorAdapter(
                 crawler_plane.browser if crawler_plane is not None else None
             ),
@@ -205,6 +211,8 @@ class AdapterRegistry:
             if inspect.isawaitable(result):
                 await result
         if self._owns_client:
+            if self._google_third_client is not None:
+                await self._google_third_client.aclose()
             await self._sg_client.aclose()
             await self.client.aclose()
 
