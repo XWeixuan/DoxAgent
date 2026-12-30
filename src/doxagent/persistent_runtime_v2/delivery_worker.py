@@ -49,11 +49,15 @@ async def _loop(journal, service, intake, wake, once):
     warming_day = warmup = None
     attempts = 0
     next_heartbeat = 0.0
+    scan_after_timeout = False
     failures = 0
     busy = False
     while True:
         try:
+            timed_out, scan_after_timeout = scan_after_timeout, False
             count = await service.deliver(intake, limit=20)
+            if timed_out and count:
+                logging.getLogger(__name__).warning("delivery_timeout_scan count=%s", count)
         except AdmissionBusy:
             if once:
                 raise
@@ -94,7 +98,7 @@ async def _loop(journal, service, intake, wake, once):
         if once:
             return
         if count != 20:
-            await wake.wait(1)
+            scan_after_timeout = await wake.wait(1) is False
 
 
 def main() -> None:

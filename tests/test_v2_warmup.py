@@ -201,3 +201,53 @@ async def test_unlinked_socket_restored(tmp_path):
         await asyncio.wait_for(wake.event.wait(), 1)
     finally:
         wake.close()
+
+@pytest.mark.asyncio
+async def test_saturated_pool_does_not_capture_issue(tmp_path):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from doxagent.trade_execution.warmup import preview_once
+
+    _, e, r, w, calls = system(tmp_path)
+    gate = threading.Event()
+    loop = asyncio.get_running_loop()
+    with ThreadPoolExecutor(1) as pool:
+        loop.set_default_executor(pool)
+        full = loop.run_in_executor(None, gate.wait, 4)
+        try:
+            args = (r.contract("TQQQ", "SMART"), 54.01, "RTH")
+            task = asyncio.create_task(preview_once(e, w, args, lambda: True))
+            async with asyncio.timeout(1):
+                while not calls or e.issue[id(w)].locked():
+                    await asyncio.sleep(0.002)
+                respond(w, calls)
+                await task
+            assert not full.done()
+        finally:
+            gate.set()
+            await full
+
+
+@pytest.mark.asyncio
+async def test_recovery_full_roster_and_rollover(tmp_path):
+    a, e, r, w, calls = system(tmp_path)
+    a.enabled = False
+    e.warm_tickers |= frozenset(f"T{i}" for i in range(37))
+    seen = []
+    original = w.contract
+
+    def qualify(s, v):
+        seen.append((s, v))
+        return original(s, v)
+
+    w.contract = qualify
+    await a.prepare(e, r, w, lambda: len(seen) < 3)
+    assert len(seen) == 3 and seen[0][0] == "TQQQ"
+    await a.prepare(e, r, w, lambda: True)
+    assert len(seen) == 39 and set(r.resident) == e.warm_tickers
+    e.sessions.market.venue = lambda _: "CLOSED"
+    await a.prepare(e, r, w, lambda: True)
+    assert not r.resident and len(seen) == 39
+    e.sessions.market.venue = lambda _: "SMART"
+    await a.prepare(e, r, w, lambda: True)
+    assert len(seen) == 39 and set(r.resident) == e.warm_tickers and not calls

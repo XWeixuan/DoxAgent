@@ -1174,6 +1174,10 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
                     min(qty, int(auth["n0"] * u * 4 // (decimal(auth["initial_margin"]) * 3))),
                 )
             ctx.pop("probe", None)
+            if ctx["timing"].get("count"):
+                ctx["timing"]["recheck"] = (
+                    "reuse_boundary" if valid else "residual" if fills else "invalidated"
+                )
             ctx.update(proposal=(target, session, floor), auth=None)
             return await authorize(executor, ctx, broker, job, group, qty, fills)
         pressure, stress, maintenance = demand
@@ -1234,6 +1238,7 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
             if candidate < floor or candidate >= auth["n0"] or ctx.get("probe") == size_basis:
                 repo.finish(job, "INSUFFICIENT_MARGIN")
                 return
+            ctx["timing"]["recheck"] = "margin_cap" if over_cap else "capacity"
             ctx.update(probe=size_basis, proposal=(target, session, floor))
             return await authorize(executor, ctx, broker, job, group, candidate, fills)
         if stress > view.funds and stress > pressure:
@@ -1502,4 +1507,5 @@ async def probe_minimum(executor: Executor, ctx, job, group, broker, fills):
     if ctx.get("probe") is True or not floor:
         executor.repository.finish(job, "INSUFFICIENT_MARGIN")
         return
+    ctx["timing"]["recheck"] = "minimum"
     return await authorize(executor, ctx, broker, job, group, floor, fills)

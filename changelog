@@ -4229,3 +4229,4 @@ IR403 production acceptance v39: 10m41 natural window, all37 active IR tickers s
 2026-12-30 Index source production receipt: four relevant roles match the Release Owner and all25 deployed file hashes; Reuters/FCC modules match their pre-release images. Bound24 non-biopharma tickers, enabled23 with terms and left NWD disabled awaiting terms; Read Store shows24. Verified exactly three shared physical units with23 members each; normal GNW poll succeeds while S&P RSS/Nasdaq IR correctly remain403 failures. Three real GNW index bodies FULL. Full coverage and natural publisher-to-discovery/Bus latency remain unaccepted; no history injection or browser/trading-service changes.
 
 2026-12-31 交易执行 V2：连接恢复后按缺口准备 Reader/Writer 和规则，空闲时单次受保护 TQQQ 预估。修复握手明确失败仍等待、日历准备失败和唤醒故障，补充预估分段计时、回归用例与双角色发布入口。
+2026-12-31 预热验收补强：仅恢复探针临时使用独立派工线程，避免占用发送锁排队。补记 Delivery 超时补扫命中与末次重估原因，覆盖共享线程池饱和及 39 标的中断接续。

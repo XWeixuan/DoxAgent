@@ -44,7 +44,9 @@ def probe_price(reader, writer, now):
 
 async def preview_once(executor, writer, args, idle):
     """Consume a normal sequence number; never grant funds or emit a trading intent."""
-    from doxagent.control_io import read_io
+    from concurrent.futures import ThreadPoolExecutor
+
+    from doxagent.control_io import settled
 
     c, price, session = args
     generation = writer.connection_generation
@@ -54,27 +56,31 @@ async def preview_once(executor, writer, args, idle):
     profile = writer.profile
     account = profile.expected_account_id
     repo = executor.repository
-    async with lock:
-        with repo.transaction(timeout=0) as db:
-            if get(db, "execution_version", "LIVE/" + account, {}).get("version") != 2:
+    # A single short-lived worker per recovery. Never queue behind the shared
+    # pool under issue, nor consume one of its slots waiting for the reply.
+    with ThreadPoolExecutor(1, thread_name_prefix="margin-warm") as lane:
+        async with lock:
+            with repo.transaction(timeout=0) as db:
+                if get(db, "execution_version", "LIVE/" + account, {}).get("version") != 2:
+                    return
+                number = repo._allocate_order_id_in(
+                    db, account, profile.client_id, max(writer.next_id, writer.last_issued + 1)
+                )
+            if not idle() or writer.connection_generation != generation:
                 return
-            number = repo._allocate_order_id_in(
-                db, account, profile.client_id, max(writer.next_id, writer.last_issued + 1)
+            sent = lane.submit(
+                writer.start_preview,
+                c,
+                number,
+                full=True,
+                side="BUY",
+                quantity=1,
+                price=price,
+                session=session,
+                warm_generation=generation,
             )
-        if not idle() or writer.connection_generation != generation:
-            return
-        req = await read_io(
-            writer.start_preview,
-            c,
-            number,
-            full=True,
-            side="BUY",
-            quantity=1,
-            price=price,
-            session=session,
-            warm_generation=generation,
-        )
-    await read_io(writer.await_preview, req)
+            req = await settled(asyncio.wrap_future(sent))
+        await settled(asyncio.wrap_future(lane.submit(writer.await_preview, req)))
     log.info(
         "v2_warm preview=validated gen=%s id=%s elapsed_ms=%.1f callbacks=%d",
         generation,

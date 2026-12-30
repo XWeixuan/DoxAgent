@@ -1,12 +1,12 @@
 """Best-effort post-commit hints. Durable work is always read from SQLite."""
 import asyncio
+import logging
 import socket
 import sys
-import logging
 import time
+from pathlib import Path
 
 _failures = {}
-from pathlib import Path
 
 
 def address(journal, lane):
@@ -48,7 +48,6 @@ class Wake(asyncio.DatagramProtocol):
                     lambda: self, local_addr=path, family=socket.AF_UNIX
                 )
             except OSError:
-                import logging
                 logging.getLogger(__name__).warning("wake unavailable for %s", lane)
 
     async def repair(self, journal, lane):
@@ -65,7 +64,9 @@ class Wake(asyncio.DatagramProtocol):
             await asyncio.wait_for(self.event.wait(), seconds)
         except TimeoutError:
             pass
+        signalled = self.event.is_set()
         self.event.clear()
+        return signalled
 
     def close(self):
         if self.transport:
