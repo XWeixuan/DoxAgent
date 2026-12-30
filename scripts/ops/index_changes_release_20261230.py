@@ -58,7 +58,7 @@ def transform(role, path, desired):
     with tempfile.TemporaryDirectory(dir=release.ROOT, prefix="index-delta-") as temporary:
         target = Path(temporary) / path
         target.parent.mkdir(parents=True)
-        target.write_bytes(current)
+        target.write_bytes(current.replace(b"\r\n", b"\n"))
         subprocess.run(["git", "apply", "--check", "-"], input=patch, cwd=temporary, check=True)
         subprocess.run(
             ["git", "apply", "--whitespace=nowarn", "-"], input=patch, cwd=temporary, check=True

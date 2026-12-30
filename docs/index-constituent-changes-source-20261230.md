@@ -24,7 +24,7 @@ Nasdaq同一发行者、完全相同规范化标题与相同美东出版日构�
 
 ## 测试和操作范围
 
-新功能12项通过，覆盖真实GNW卡片、发行者范围、UTC/ET日期、筛选正反例、双入口事件键、不同日期/标题不合并、独立FEED、普通词表的现有绑定配置与生物医药排除。附加正文缓存/旧列表测试97项通过、3项失败：两个旧30分钟recheck断言、一个已退役via_satellite注册断言，均不属于新增源分支；目录另有旧的已退役条目断言失败（基线已含eu_council_space、via_satellite、telecoms_satellite），没有借本轮清理旧业务。新增脚本Ruff检查通过，不宣称全仓测试全绿。
+新功能12项通过，覆盖真实GNW卡片、发行者范围、UTC/ET日期、筛选正反例、双入口事件键、不同日期/标题不合并、独立FEED、普通词表的现有绑定配置与生物医药排除。包含新功能在内的正文缓存/旧列表联合测试97项通过、3项失败：两个旧30分钟recheck断言、一个已退役via_satellite注册断言，均不属于新增源分支；目录另有旧的已退役条目断言失败（基线已含eu_council_space、via_satellite、telecoms_satellite），没有借本轮清理旧业务。新增脚本Ruff检查通过，不宣称全仓测试全绿。
 
 Reuters/FCC只读排查报告独立于本实现，未改它们的源模块、参数或身份。后续发布按现有Release Owner对运行镜像做本轮增量合并，只涉及API/Collector/Bus/BODY，不动Scheduler/Executor/Site Access/Chrome。
 

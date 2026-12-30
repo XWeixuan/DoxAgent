@@ -4378,7 +4378,7 @@
     },
     "index_constituent_changes": {
       "short_name": "指数成分股变更",
-      "description": "S&P官方Index Announcements与Nasdaq官方新闻稿、GlobeNewswire Nasdaq专属列表。全局共享、独立入口并行，监测纳入、剔除、重构、再平衡及相关调整；仅绑定非生物医药ticker。S&P网页及RSS、Nasdaq IR当前HTTP 403，保留显式失败，不以GNW成功掩盖覆盖缺口。",
+      "description": "S&P官方Index Announcements与Nasdaq官方新闻稿、GlobeNewswire Nasdaq专属列表。全局共享、独立入口并行，监测成分股纳入、剔除、重构、再平衡及相关调整；仅绑定非生物医药ticker。",
       "listing": {
         "primary": [
           "HTTP",
