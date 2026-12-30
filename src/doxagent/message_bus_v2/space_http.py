@@ -2,6 +2,9 @@
 
 import re
 import time
+import logging
+
+log = logging.getLogger(__name__)
 
 
 async def fierce_headers(http, spec):
@@ -33,6 +36,22 @@ async def fetch_listing(adapter, recipe, spec, headers, context):
             from .space_icfs import capture
 
             return await capture(adapter, recipe, spec)
+        if recipe.parser == "space_fcc_ecfs":
+            capture = await adapter._fetch(recipe.url, spec, headers=headers, method=recipe.method)
+            # Production's continuously used client can stay denied while a
+            # fresh client on the exact same exit/query succeeds. Retire only
+            # this idle HTTP generation; the next normal poll opens a new one.
+            # Keep this 403 visible, with no immediate retry or extra traffic.
+            clients = getattr(adapter.http, "clients", None)
+            now = time.monotonic()
+            if (capture.status == 403 and clients is not None
+                    and now - getattr(adapter.http, "_fcc_ecfs_reset_at", float("-inf")) >= 60):
+                key = (spec.domain, spec.route)
+                current = clients.clients.get(key)
+                if clients.retire(key, current):
+                    adapter.http._fcc_ecfs_reset_at = now
+                    log.warning("fcc_ecfs_http_generation_retired status=403 route=%s", spec.route)
+            return capture
     if recipe.parser == "space_verizon":
         from .space_verizon import capture
 

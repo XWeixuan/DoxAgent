@@ -94,7 +94,9 @@ def listing_recipes():
                 NASDAQ,
                 NASDAQ,
                 "index_nasdaq",
-                route="us-standard-5",
+                # Fixed listener; currently Flower Germany 2, despite its alias.
+                # POST returns the uncached native listing on this tested exit.
+                route="nl-standard-2",
                 method="POST",
                 rss_fallback=False,
                 cache_diagnostic_only=True,
@@ -219,5 +221,5 @@ def body_spec(url):
         raise ValueError("index_article_host_not_approved")
     host = urlsplit(url).hostname.removeprefix("www.")
     return replace(
-        SPEC, domain=host, route="us-standard-5" if host == "ir.nasdaq.com" else "direct"
+        SPEC, domain=host, route="nl-standard-2" if host == "ir.nasdaq.com" else "direct"
     )
