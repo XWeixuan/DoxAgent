@@ -78,6 +78,7 @@ async def inputs(executor: Executor, ctx, group, profile, broker):
                 phases["resident"] = bool(attach and attach(c, owner))
                 if not phases["resident"]:
                     await read_io(reader.subscribe_quote, c, owner)
+                    phases["subscribed"] = time.monotonic()
                 if executor.targets.get(job["id"]) is not ctx:
                     reader.release_quote(c, owner)
                     return
@@ -221,6 +222,8 @@ def target_quote(executor: Executor, ctx, profile, now, limit=None):
         time.time(),
         limit,
     )
+    if target and not ctx["timing"].get("resident"):
+        ctx["timing"].setdefault("first_target", time.monotonic())
     return q, session, target
 
 
@@ -252,7 +255,13 @@ async def preview(executor: Executor, broker, ctx, target, session, quantity, fi
     )
     phases["resumed"] = time.monotonic()
     if isinstance(request, dict):
-        for tag in ("thread_time", "issue_time", "issue_return", "callback_time", "ready_time"):
+        if "issue_time" in request and "ready_time" in request:
+            phases.setdefault("first_issue", request["issue_time"])
+            phases["wait_us"] = phases.get("wait_us", 0) + round(
+                (request["ready_time"] - request["issue_time"]) * 1e6)
+            phases["callbacks"] = len(request["rows"])
+        for tag in ("thread_time", "issue_time", "issue_return", "callback_time", "ready_time",
+                    "initial_time", "complete_time"):
             if tag in request:
                 phases[tag] = request[tag]
     if response.get("status") != "VALIDATED" or not (numbers := merge_preview(response["rows"])):

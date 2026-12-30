@@ -33,6 +33,7 @@ class ReadOnlyDataSession(IbkrSession):
         self.connect_lock = threading.RLock()
         self.callback_lock = threading.RLock()
         self.handshake = threading.Event()
+        self.loss_epoch = 0
         self.socket_ready = False
         self.backend_up = True
         self.closed = False
@@ -271,6 +272,7 @@ class ReadOnlyDataSession(IbkrSession):
             self.backend_up = True
             self.healthy = self.socket_ready
             if code == 1101:
+                self.loss_epoch += 1
                 self.restore_pending = True
                 # Remove lost reqIds immediately; late ticks cannot populate new books.
                 with self.quote_lock:

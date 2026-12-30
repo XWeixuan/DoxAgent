@@ -206,8 +206,13 @@ def test_reheat_after_writer_miss_and_reuse_validated_rules(monkeypatch):
     )
     reader.contract = lambda *_: c
     for expected in (1, 2, 2):
-        e.warm_contract = reader.warm(e.warm_tickers, now)
-        worker.maintain_connections(e)
+        from doxagent.trade_execution.warmup import warm_terms
+        candidate = reader.warm(e.warm_tickers, now)
+        if expected == 1:
+            with pytest.raises(TimeoutError):
+                warm_terms(writer, candidate)
+        else:
+            assert warm_terms(writer, candidate)
         assert len(calls) == expected
     assert writer.cached_terms("MU", "SMART")[0] is c
     assert not writer.cached_terms("MU", "EARLY")

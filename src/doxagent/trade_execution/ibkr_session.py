@@ -48,6 +48,8 @@ class IbkrSession:
         self.requests: dict[int, dict[str, Any]] = {}
         self.rule_requests: dict[int, dict[str, Any]] = {}
         self.previews = {}
+        self.handshake_error = None
+        self.preview_generation = None
         self.preview_ids = set()
         self.durable_reports = {}
         self.invalid_previews = set()
@@ -137,6 +139,7 @@ class IbkrSession:
             self.close()
             if self.thread and self.thread.is_alive():
                 raise ConnectionError("IBKR_PREVIOUS_SOCKET_STILL_RUNNING")
+            self.handshake_error = None
             self.ready.clear()
             self.accounts_ready.clear()
             self.accounts = []
@@ -171,11 +174,15 @@ class IbkrSession:
             self.thread = threading.Thread(target=self.app.run, daemon=True, name="doxagent-ibkr")
             self.thread.start()
             timeout = self.profile.strategy.request_timeout_seconds
-            if not self.ready.wait(timeout) or not self.accounts_ready.wait(timeout):
+            deadline = time.monotonic() + timeout
+            if (not self.ready.wait(timeout)
+                    or not self.accounts_ready.wait(max(0, deadline - time.monotonic()))
+                    or self.handshake_error or not self.app.isConnected()):
+                failure = self.handshake_error
                 self.close()
                 self.connection_failures += 1
                 self.retry_after = time.monotonic() + DELAYS[min(self.connection_failures - 1, 4)]
-                raise ConnectionError("IBKR_HANDSHAKE_TIMEOUT")
+                raise ConnectionError(failure or "IBKR_HANDSHAKE_TIMEOUT")
             account_fuse(self.profile, self.accounts)
             self.healthy = True
             self.connection_failures = 0
@@ -915,6 +922,7 @@ class IbkrSession:
         order_type: str = "LMT",
         session: str = "RTH",
         full=False,
+        warm_generation=None,
     ) -> dict[str, Any]:
         # Broker validation only: whatIf=True cannot place a transmitted trading order.
         self._fuse()
@@ -951,7 +959,17 @@ class IbkrSession:
             request["issue_time"] = time.monotonic()
             with span("execution.what_if.place_order", order_id=order_id):
                 mark("execution.what_if.place_order.enter", order_id=order_id)
-                self.app.placeOrder(order_id, self._contract_object(contract), order)
+                if warm_generation is not None:
+                    if not (order.whatIf is True and order.totalQuantity == 1
+                            and order.action == "BUY" and order.orderType == "LMT"
+                            and order.tif == "DAY" and contract["symbol"] == "TQQQ"
+                            and contract["exchange"] == "SMART" and contract["currency"] == "USD"
+                            and contract["con_id"] == 72539702 and order.lmtPrice > 0
+                            and self.connection_generation == warm_generation
+                            and self.account_stream_valid and request["app"] is self.app):
+                        raise ValueError("WARM_PREVIEW_FENCE")
+                self.preview_generation = self.connection_generation
+                request["app"].placeOrder(order_id, self._contract_object(contract), order)
                 request["issue_return"] = time.monotonic()
             return request
         except BaseException:
@@ -961,6 +979,9 @@ class IbkrSession:
     def await_preview(self, request):
         try:
             if not request["event"].wait(max(0, request["deadline"] - time.monotonic())):
+                logging.getLogger(__name__).warning(
+                    "preview_timeout id=%s callbacks=%s missing=%s", request["order_id"],
+                    len(request["rows"]), request.get("missing", "all"))
                 raise TimeoutError("IBKR_PREVIEW_TIMEOUT")
             if (
                 request["app"] is not self.app
@@ -1010,9 +1031,16 @@ class IbkrSession:
                 session.accounts = [a for a in accountsList.split(",") if a]
                 session.accounts_ready.set()
 
+            def fail_handshake(self, reason):
+                if not session.healthy and not session.handshake_error:
+                    session.handshake_error = reason
+                    session.ready.set()
+                    session.accounts_ready.set()
+
             def connectionClosed(self) -> Any:
                 if session.app is not self:
                     return
+                self.fail_handshake("IBKR_HANDSHAKE_CLOSED")
                 session.account_stream_valid = False
                 session.healthy = False
                 session._emit(
@@ -1045,6 +1073,9 @@ class IbkrSession:
                 del session.errors[:-100]
                 if errorCode in {1100, 1101, 1102, 1300, 504, 326, 2100, 2101}:
                     session.account_stream_valid = False
+                if errorCode == 326 and not session.healthy:
+                    self.fail_handshake("IBKR_HANDSHAKE_CLIENT_IN_USE")
+                    return
                 if errorCode in {1100, 1300, 504, 326}:
                     session.healthy = False
                     session.connection_failures += 1
@@ -1283,7 +1314,7 @@ class IbkrSession:
                             "reject_reason": getattr(orderState, "rejectReason", ""),
                         }
                     )
-                    from .risk_budget import merge_preview, margin_number
+                    from .risk_budget import FIELDS, merge_preview, margin_number
 
                     try:
                         latest = request["rows"][-1]
@@ -1292,6 +1323,20 @@ class IbkrSession:
                             if request["full"]
                             else margin_number(latest["initial_margin_change"]) is not None
                         )
+                        if request["full"]:
+                            if margin_number(latest["initial_margin_change"]) is not None:
+                                request.setdefault("initial_time", time.monotonic())
+                            if ready:
+                                request["complete_time"] = time.monotonic()
+                            else:
+                                request["missing"] = [
+                                    k for k in FIELDS if not any(
+                                        margin_number(row.get(k + "_change")) is not None
+                                        or all(margin_number(row.get(k + part)) is not None
+                                               for part in ("_before", "_after"))
+                                        for row in request["rows"]
+                                    )
+                                ]
                         if not ready and not latest["reject_reason"]:
                             return
                     except ValueError as exc:

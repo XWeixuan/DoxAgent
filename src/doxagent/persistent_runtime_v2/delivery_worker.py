@@ -37,14 +37,17 @@ def _warm_session(sessions, now):
     # Existing calendar cache and override rules, no pinned signals or broker IO.
     try:
         sessions.signal_cycle(now)
+        return True
     except Exception:
         logging.getLogger(__name__).exception("delivery calendar warmup deferred")
+        return False
 
 
 async def _loop(journal, service, intake, wake, once):
     from doxagent.trade_execution.sessions import ET
 
-    primed = warmup = None
+    warming_day = warmup = None
+    attempts = 0
     next_heartbeat = 0.0
     failures = 0
     busy = False
@@ -69,8 +72,11 @@ async def _loop(journal, service, intake, wake, once):
             if not once and not count:
                 now = journal.clock()
                 day = now.astimezone(ET).date()
-                if day != primed and (warmup is None or warmup.done()):
-                    primed = day
+                await wake.repair(journal, "delivery")
+                if day != warming_day and (not warmup or warmup.done()):
+                    warming_day, attempts, warmup = day, 0, None
+                if attempts < 2 and (not warmup or warmup.done() and not warmup.result()):
+                    attempts += 1
                     warmup = asyncio.create_task(asyncio.to_thread(
                         _warm_session, intake.repository.sessions, now
                     ))

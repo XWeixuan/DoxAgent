@@ -80,33 +80,37 @@ class ReadOnlyQuotes:
         """One rotating qualification per maintenance tick, never a full cold sweep."""
         sessions = self.executor.sessions
         venue = sessions.market.venue(now)
-        desired = tickers if venue != "CLOSED" else ()
+        self.trim(tickers, venue)
+        if tickers and venue != "CLOSED" and self.healthy:
+            return self.warm_one(self.rotate(tickers), venue, now)
+
+    def trim(self, tickers, venue):
         for symbol, contract in list(self.resident.items()):
-            if symbol not in desired or contract["exchange"] != venue:
+            if symbol not in tickers or contract["exchange"] != venue:
                 self.release_quote(contract, "resident")
                 self.resident.pop(symbol)
 
-        if not desired or not self.healthy:
-            return
-        symbols = sorted(desired, key=lambda s: (s not in {"TQQQ", "SOXL"}, s))
+    def rotate(self, tickers):
+        symbols = sorted(tickers, key=lambda s: (s not in {"TQQQ", "SOXL"}, s))
         symbol = symbols[self.warm_cursor % len(symbols)]
         self.warm_cursor += 1
-        try:
-            contract = self.contract(symbol, venue)
-            old = self.resident.get(symbol)
-            eligible = sessions.classify(now, contract) != "CLOSED"
-            if old and (not eligible or old["con_id"] != contract["con_id"]):
-                self.release_quote(old, "resident")
-                del self.resident[symbol]
-            if eligible:
-                if not old or self.session.quote_snapshot(contract) is None:
-                    self.subscribe_quote(contract, "resident")
-                self.resident[symbol] = contract
-                # Retry writer cache misses on the next rotation even when L1
-                # survived a writer reconnect or a qualification failure.
-                return contract
-        except MarketDataUnavailable:
-            return  # A failed background qualification cannot delay the next symbol.
+        return symbol
+
+    def warm_one(self, symbol, venue, now):
+        # Qualification is independent of price eligibility. Never synthesize a live lease.
+        if venue == "CLOSED":
+            return self.contract(symbol, "SMART")
+        contract = self.contract(symbol, venue)
+        old = self.resident.get(symbol)
+        eligible = self.executor.sessions.classify(now, contract) != "CLOSED"
+        if old and (not eligible or old["con_id"] != contract["con_id"]):
+            self.release_quote(old, "resident")
+            del self.resident[symbol]
+        if eligible:
+            if not old or self.session.quote_snapshot(contract) is None:
+                self.subscribe_quote(contract, "resident")
+            self.resident[symbol] = contract
+        return contract
 
     def _call(self, operation, *args):
         try:

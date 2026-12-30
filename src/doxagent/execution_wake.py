@@ -2,6 +2,10 @@
 import asyncio
 import socket
 import sys
+import logging
+import time
+
+_failures = {}
 from pathlib import Path
 
 
@@ -16,8 +20,16 @@ def notify(journal, lane):
         with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sock:
             sock.setblocking(False)
             sock.sendto(b"1", address(journal, lane))
-    except OSError:
-        pass  # Receiver down or already has pending signals.
+        return True
+    except OSError as exc:
+        now = time.monotonic()
+        last, count = _failures.get(lane, (-60, 0))
+        if now - last >= 60:
+            logging.getLogger(__name__).warning(
+                "wake_send_failed lane=%s errno=%s count=%s", lane, exc.errno, count + 1)
+            last, count = now, -1
+        _failures[lane] = last, count + 1
+        return False  # The durable scan remains authoritative.
 
 
 class Wake(asyncio.DatagramProtocol):
@@ -39,6 +51,12 @@ class Wake(asyncio.DatagramProtocol):
                 import logging
                 logging.getLogger(__name__).warning("wake unavailable for %s", lane)
 
+    async def repair(self, journal, lane):
+        if sys.platform == "linux" and (not self.transport or self.transport.is_closing()
+                                      or not Path(address(journal, lane)).is_socket()):
+            self.close()
+            await self.bind(journal, lane)
+
     def datagram_received(self, data, addr):
         self.event.set()
 
@@ -52,3 +70,4 @@ class Wake(asyncio.DatagramProtocol):
     def close(self):
         if self.transport:
             self.transport.close()
+            self.transport = None

@@ -69,7 +69,6 @@ def active_profile_revisions(executor: Any) -> list[str]:
 def maintain_connections(executor: Any) -> dict[str, str]:
     """Keep configured execution sockets ready without submitting broker commands."""
     results = {}
-    warm = getattr(executor, "warm_contract", None)
     for revision in active_profile_revisions(executor):
         account = executor.repository.profile(revision).expected_account_id
         try:
@@ -100,19 +99,6 @@ def maintain_connections(executor: Any) -> dict[str, str]:
             except Exception as exc:
                 if not storage_busy(exc):
                     raise
-        if (warm and results[revision] == "CONNECTED" and writer.profile.environment == "LIVE"
-                and warm["symbol"] in executor.warm_tickers):
-            # One already qualified stream per tick. Never prime orders or account data.
-            try:
-                if hasattr(writer, "cached_terms") and writer.cached_terms(warm["symbol"], warm["exchange"]):
-                    warm = None
-                    continue
-                contract = writer.contract(warm["symbol"], warm["exchange"])
-                if contract["con_id"] == warm["con_id"]:
-                    writer.market_rules(contract)
-            except (ValueError, RuntimeError, OSError):
-                pass  # Re-evaluate at the real demand boundary.
-            warm = None
     return results
 
 
@@ -127,8 +113,6 @@ def maintain_market_data(executor):
             return
         reader = executor.market_data(executor.repository.profile(revision), revision)
     reader.maintain()
-    if hasattr(reader, "warm") and hasattr(executor, "warm_tickers"):
-        return reader.warm(executor.warm_tickers, executor.journal.clock())
 
 
 async def recover_idle_accounts(executor):
@@ -404,6 +388,15 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
                     executor.recovery.fail(account, exc)
                 raise
 
+    from .warmup import Warmup
+    warmup = Warmup()
+
+    def idle():
+        repo = executor.repository
+        return not (stop.is_set() or pending or dirty or executor.targets or executor.callback_faults
+                    or repo.pending_fills or repo.spill.pending or repo.appending
+                    or executor.cursor < max(repo.event_heads.values(), default=0))
+
     async def connections():
         # Both operations belong to the existing single-flight lane. A slow writer
         # handshake/reconciliation must not delay independent quote recovery.
@@ -411,10 +404,12 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
             order_connections(), asyncio.to_thread(maintain_market_data, executor),
             return_exceptions=True,
         )
-        executor.warm_contract = None if isinstance(results[1], BaseException) else results[1]
         for result in results:
             if isinstance(result, Exception):
                 raise result
+
+        if not once:
+            warmup.schedule(executor, idle)
 
     async def configurations():
         from .configuration import ExecutionConfiguration
@@ -488,9 +483,14 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
                 else:
                     dirty.pop(key, None)
 
+    async def heartbeat():
+        if not once:
+            await wake.repair(executor.journal, "executor")
+        await asyncio.to_thread(scheduler_health, executor)
+
     lanes = [
         ("configurations", configurations, 2),
-        ("heartbeat", lambda: asyncio.to_thread(scheduler_health, executor), 10),
+        ("heartbeat", heartbeat, 10),
         ("connections", connections, 1),
         ("cycles", cycles, 30),
         ("entry_limits", lambda: synchronous(executor.enforce_entry_failure_limits), 10),
@@ -560,6 +560,8 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
             del executor.wake_jobs
         # Do not cancel physical socket/SQLite work or release the sole writer early.
         await asyncio.gather(*pending.values(), *maintenance, return_exceptions=True)
+        if warmup.task:
+            await warmup.task
         if exit_task:
             exit_task.cancel()
             await asyncio.gather(exit_task, return_exceptions=True)

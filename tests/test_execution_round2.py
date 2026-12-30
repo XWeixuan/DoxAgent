@@ -283,7 +283,9 @@ def test_connection_metadata_busy_keeps_downstream_maintenance(setup, monkeypatc
     _, repo, rev, executor, broker = setup
     monkeypatch.setattr("doxagent.trade_execution.worker.active_profile_revisions", lambda _: [rev])
     broker.profile = broker.profile.model_copy(update={"environment": "LIVE"})  # Test double only.
-    executor.warm_contract = dict(symbol="MU", exchange="SMART", con_id=9939)
+    from doxagent.trade_execution.warmup import warm_terms
+    candidate = dict(symbol="MU", exchange="SMART", con_id=9939)
+    broker.cached_terms = lambda *_: None
     executor.warm_tickers = {"MU"}
     called = []
     broker.market_rules = lambda contract: called.append(contract["con_id"])
@@ -291,6 +293,8 @@ def test_connection_metadata_busy_keeps_downstream_maintenance(setup, monkeypatc
     lock.execute("BEGIN IMMEDIATE")
     try:
         assert maintain_connections(executor)[rev] == "CONNECTED"
+        assert not called  # Metadata maintenance never waits for optional preparation.
+        assert warm_terms(broker, candidate)
         assert called == [9939]
         assert repo.journal.get("execution_connections", rev) is None
     finally:
