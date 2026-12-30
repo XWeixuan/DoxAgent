@@ -323,10 +323,14 @@ class LatestFilings:
         messages = []
         pending = []
         observations = []
+        validated_requests = []
         gap = False
         boundary = None
 
         async def fetch_page(start):
+            from ..poll_trace import REQUESTS, validate_listing
+            events = REQUESTS.get()
+            event_offset = len(events) if events is not None else 0
             async with context.request_permit():
                 status, headers, raw = await self.http.get(
                     latest_url(channel, start), max_bytes=2 * 1024 * 1024
@@ -340,6 +344,9 @@ class LatestFilings:
                                              recovery_offset_rejected=True))
                     raise RecoveryOffsetRejected('sec_latest_recovery_offset_rejected') from None
                 raise
+            if events is not None:
+                validated_requests.extend(r['physical_request_id'] for r in
+                                          validate_listing(events, since=event_offset))
             observations.append(
                 dict(
                     start=start,
@@ -443,6 +450,7 @@ class LatestFilings:
                     "recovery_pending": gap,
                     "mapped_ciks": len(cik_targets),
                     "unmapped_tickers": unmapped,
+                    **({'validated_request_ids': validated_requests} if validated_requests else {}),
                     **({'recovery_boundary': boundary} if boundary else {}),
                 },
             )

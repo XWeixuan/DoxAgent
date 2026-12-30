@@ -1,4 +1,4 @@
-"""Overlay only the four reviewed collector files on its verified live baseline."""
+"""Follow-up SEC transport proof overlay on the accepted four-file repair."""
 import hashlib
 import subprocess
 import sys
@@ -7,12 +7,9 @@ from pathlib import Path
 
 import dynamic_ownership_release as release
 
-BASE = 'eb85d04427b5dbc14dc790664d2635eb9d4971ee'
+BASE = '57cd52cef6aa02f9b985cdd8e2fc0b2f4c6002a1'
 EXPECTED = {
-    'src/doxagent/message_bus_v2/adapters.py': 'edb2f8914f9d46aec9bb349b6ab55418bb6c14133fa71896e7b5d002a4341b30',
-    'src/doxagent/message_bus_v2/news_adapters.py': '3d2db04ebc2ef8361906acf5fc59e0aa227a715ea67ec133160a86a331b80d9e',
-    'src/doxagent/message_bus_v2/premium_publishers.py': '1a1dcbd7e63eb6ea7649cb3366fae741fe2e8382d8e97c86ab8e1054c45d6245',
-    'src/doxagent/message_bus_v2/sec_edgar/latest.py': '9f3e438fc255fb6767a7500fd0c5517b6c845aae3697eb6016087695c1e20b94',
+    'src/doxagent/message_bus_v2/sec_edgar/latest.py': '2a388fe6bdd667f9f778aa1929147cb66dd46bb4c7754ea7615e85f2b6e31953',
 }
 OWNER = Path('/var/lib/doxagent/releases/storage_release.py')
 OWNER_SHA = 'dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb'

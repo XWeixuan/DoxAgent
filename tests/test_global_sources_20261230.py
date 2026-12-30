@@ -17,19 +17,26 @@ INVALID = b'<html><title>Latest EDGAR Filings</title><body><p>Invalid parameter<
 
 @pytest.mark.parametrize('channel', ['html', 'atom'])
 async def test_sec_rejected_old_offset_rebases_head_but_does_not_claim_history_complete(channel):
+    from doxagent.message_bus_v2.poll_trace import REQUESTS
     payload = (Path(__file__).parent/'fixtures/sec_latest'/('current.html' if channel=='html' else 'current.atom')).read_bytes()
     calls=[]
     async def get(url, **kw):
         start=int(parse_qs(urlsplit(url).query).get('start',['0'])[0]);calls.append(start)
+        events.append({'physical_request_id':str(start),'role':'listing','proof_basis':'TRANSPORT_SEND',
+                       'status_code':200,'response_received_at':'2026-12-30T12:00:00+00:00'})
         return 200, {}, INVALID if start==5100 else payload
     worker=LatestFilings(SimpleNamespace());worker._http=SimpleNamespace(get=get)
     context=ctx({'initialized':True,'head_keys':['old-anchor'],'recovery_offset':5000}).model_copy(update={'acquisition_unit':'LATEST:'+channel,'bindings':[]})
-    result=await worker.poll(context)
+    events=[];token=REQUESTS.set(events)
+    try:result=await worker.poll(context)
+    finally:REQUESTS.reset(token)
     assert calls==[0,4900,5000,5100]
     assert result.window_coverage=='PARTIAL' and not result.window_done
     assert result.acquisition_metadata['recovery_boundary']['start']==5100
     assert result.next_checkpoint['recovery_offset']==0
     assert result.next_checkpoint['head_keys']!=['old-anchor']
+    assert result.acquisition_metadata['validated_request_ids']==['0','4900','5000']
+    assert [r['physical_request_id']for r in events if r.get('list_validated')]==['0','4900','5000']
     calls.clear()
     again=await worker.poll(context.model_copy(update={'checkpoint':result.next_checkpoint}))
     assert calls==[0] and again.window_done and again.window_coverage=='COMPLETE'
