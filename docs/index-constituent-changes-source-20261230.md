@@ -24,8 +24,22 @@ Nasdaq同一发行者、完全相同规范化标题与相同美东出版日构�
 
 ## 测试和操作范围
 
-新功能12项通过，覆盖真实GNW卡片、发行者范围、UTC/ET日期、筛选正反例、双入口事件键、不同日期/标题不合并、独立FEED、普通词表的现有绑定配置与生物医药排除。包含新功能在内的正文缓存/旧列表联合测试97项通过、3项失败：两个旧30分钟recheck断言、一个已退役via_satellite注册断言，均不属于新增源分支；目录另有旧的已退役条目断言失败（基线已含eu_council_space、via_satellite、telecoms_satellite），没有借本轮清理旧业务。新增脚本Ruff检查通过，不宣称全仓测试全绿。
+新功能13项通过，覆盖真实GNW卡片、发行者范围、UTC/ET日期、筛选正反例、双入口事件键、不同日期/标题不合并、独立FEED、普通词表的现有绑定配置与生物医药排除。包含新功能在内的正文缓存/旧列表联合测试97项通过、3项失败：两个旧30分钟recheck断言、一个已退役via_satellite注册断言，均不属于新增源分支；目录另有旧的已退役条目断言失败（基线已含eu_council_space、via_satellite、telecoms_satellite），没有借本轮清理旧业务。新增脚本Ruff检查通过，不宣称全仓测试全绿。
 
 Reuters/FCC只读排查报告独立于本实现，未改它们的源模块、参数或身份。后续发布按现有Release Owner对运行镜像做本轮增量合并，只涉及API/Collector/Bus/BODY，不动Scheduler/Executor/Site Access/Chrome。
 
-生产回执及最终验收边界在操作完成后追加。
+## 生产回执（北京时间2026-12-30 23:06）
+
+最终业务镜像批次`57f2411e2a396eae1be43261510a7ae151a3f560`，四个角色运行中、restart_count=0；25项部署文件哈希全部一致，实际镜像与既有Release Owner匹配。各角色相对发布前镜像复核Reuters/FCC四个源模块，全部哈希未变。未切换Scheduler、Executor、Site Access或Chrome服务。主工作树的其他任务改动保留，代码与文档已同步origin/main。
+
+24个非生物医药ticker均已绑定：ACHR、ALM、APLD、ASTS、AUR、BE、CEG、COHR、COIN、FLY、INTC、IONQ、LAES、LEU、MU、NBIS、NWD、ONDS、QUBT、RKLB、SECZ、SNOW、UAMY、USAR。其中23个已有词表、绑定和轮询均启用；NWD缺少统一监测词，按既有SYSTEM禁用预配置路径绑定，不编造词表。21个生物医药ticker无此绑定。首次配置遇到缺词保护时整批回滚，修正禁用预配置后重跑并验证幂等，没有留下部分绑定状态。前端Read Store已投影24条绑定。
+
+正常采集已实际落账：仅3个共享物理工作，每个有23个required成员，合计69个逻辑入口关联；不是69次HTTP请求。23:06的正常轮询中GNW为succeeded、执行502ms；S&P官方RSS、Nasdaq IR仍明确HTTP_LISTING_FAILED/403。绑定级Owner状态显示failed，未用GNW成功掩盖其他入口的缺口；失败通道也未阻塞GNW后续轮询。502ms是执行耗时，不是新闻发现延迟。
+
+生产已安装链路canary取得GNW 3条筛选结果和真实物理请求证明；3篇正文均FULL，长度分别4380、4302、2539字符，正文发布时刻与列表一致。对23个现有普通词表做无模型、无入Bus的离线匹配，第一篇候选NBIS、第二篇无候选、第三篇CEG；这证明沿用普通词表的筛选接口，不代替最终相关性模型结论。未注入旧文章、未重放历史Case或触发交易。
+
+发布后资源快照：Collector约1020MiB、BODY约147MiB、API约582MiB；Collector CPU约88%（100%代表一核）。发布前Collector约973MiB、CPU约107%。重启后的缓存、实时交易及其他来源负载不同，这些快照不构成可比压力测试，也不据此承诺全系统性能零波动。设计上的新增持续负载仅3个20秒HTTP任务，无新增常驻服务或浏览器。
+
+真实入口验收状态：GNW发现、过滤、公开正文、共享调度、配置和去重合同通过；S&P与Nasdaq IR可用性未通过，完整跨入口覆盖、真实新消息发布到首次发现/Bus分发时延未通过。观测期间未取得足够自然新公告样本；本轮历史公告成功不用于证明实时性。若要完成S&P覆盖及真实赛马验收，需先解决正常HTTP访问限制，再用相同新公告逐入口记录首见。当前不能宣称本源整体已稳定、完整达标。
+
+安全回执在`docs/evidence/index-changes-20261230/`，包括正常轮询、部署哈希、配置/幂等、真实入口及正文/词表结果。

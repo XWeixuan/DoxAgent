@@ -46,3 +46,5 @@ EDOCS也是首屏10条，没有追尾分页；ICFS会遍历num_pages、保留更
 ## 留痕与限制
 
 证据在`docs/evidence/reuters-fcc-20261230/`：hours.json、snapshot.json、site-summary.json、reuters-access-results.json及fcc-canary.jsonl。查过当前生产源码、运行日志和实际原站查询；日志没有足够细节时以结构化台账为主，并保留未知结论。本轮没有执行上述任何修复。发布新增指数源时，也不覆盖Reuters/FCC模块或修改其绑定。
+
+操作补充：初次尝试导出Site Access明细时发现体积过大，已终止本轮独立只读导出进程，改为流式聚合与有限样本；未停止或重启任何业务服务。新增指数源发布后逐角色验证Reuters/FCC四个模块与发布前哈希一致，相关功能未实施修复。
