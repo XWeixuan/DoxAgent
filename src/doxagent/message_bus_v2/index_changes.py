@@ -168,21 +168,29 @@ def parse_listing(recipe, raw, now):
         rows = list(parse_feed(replace(SPEC, parser="rss"), raw, recipe.url, now))
         return finish(rows, "sp", recipe)
     if recipe.parser == "index_nasdaq":
-        from .corporate_ir.parsers import parse_listing as parse_ir
-        from .corporate_ir.schema import IrEndpointSpec
-
-        endpoint = IrEndpointSpec(
-            endpoint_id="index.nasdaq",
-            owner_ticker="NDAQ",
-            display_name="Nasdaq",
-            entry_url=NASDAQ,
-            method="html",
-            parser_ref="nir",
-            allowed_article_hosts=["ir.nasdaq.com"],
-            target_interval_seconds=20,
+        doc = html.fromstring(raw)
+        cards = doc.xpath(
+            '//table[contains(concat(" ",normalize-space(@class)," ")," news-releases ")]'
+            '//tr[td[@data-before="Date"]]'
         )
-        parsed, _ = parse_ir(endpoint, raw)
-        return finish(parsed, "nasdaq", recipe)
+        if not cards:
+            raise ValueError("nasdaq_ir_listing_missing_or_denied")
+        for card in cards:
+            dates = card.xpath('./td[@data-before="Date"]')
+            names = card.xpath('./td[@data-before="Title"]//a[contains(@class,"news--accordion-toggle")]')
+            links = card.xpath('.//a[contains(@href,"/news-releases/news-release-details/")]')
+            if not dates or not names or not links:
+                raise ValueError("nasdaq_ir_title_time_or_url_missing")
+            stamp = datetime.strptime(" ".join(dates[0].text_content().split()), "%b %d, %Y")
+            summaries = card.xpath('.//div[contains(@class,"nir-widget--news--teaser")]')
+            m = article(SPEC, urljoin(NASDAQ, links[0].get("href")), names[0].text_content(),
+                        stamp.replace(tzinfo=ZoneInfo("America/New_York")).isoformat(), now,
+                        summary=summaries[0].text_content() if summaries else None)
+            if m:
+                m.publication_time_basis = "DATE"
+                m.metadata["publication_time_precision"] = "day"
+                rows.append(m)
+        return finish(rows, "nasdaq", recipe)
     doc = html.fromstring(raw)
     cards = doc.xpath(
         '//div[contains(concat(" ",normalize-space(@class)," ")," recentNewsH ")]'

@@ -8,7 +8,7 @@ import index_changes_release_20261230 as delta
 
 if __name__ == "__main__":
     assert hashlib.sha256(delta.OWNER.read_bytes()).hexdigest() == delta.OWNER_SHA
-    delta.BASE = "062d1114d431f2a8a3c1e882c80a5a656e70c27a"
+    delta.BASE = "a32617eb0dd8f613e41dc8755a95469e080ee470"
     delta.COMMIT = sys.argv[sys.argv.index("--commit") + 1]
     original_git = release.git
     release.git = lambda commit, path: (
@@ -17,7 +17,7 @@ if __name__ == "__main__":
     )
     release.ROLES = ["v2-api", "v2-message-collector", "v2-message-bus", "v2-content-enrichment"]
     release.FILES_BY_ROLE = {
-        role: ["src/doxagent/message_bus_v2/" + name for name in ("index_changes.py", "space_http.py")]
+        role: ["src/doxagent/message_bus_v2/" + name for name in ("index_changes.py",)]
         for role in release.ROLES
     }
     release.COPY_ROOTS = ("src/doxagent/message_bus_v2",)

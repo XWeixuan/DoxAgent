@@ -118,3 +118,19 @@ def test_existing_portfolios_only_and_biopharma_excluded(tmp_path):
         assert all(not r["created"] for r in configure(repo, apply=True)["bound"].values())
     finally:
         repo.close()
+
+def test_real_nasdaq_table_uses_headline_not_html_link_and_keeps_day_precision():
+    raw = (GNW.parent / 'nasdaq.html').read_text(encoding='utf8')
+    recipe = source.listing_recipes()[source.ID][1]
+    rows = source.parse_listing(recipe, raw, NOW)
+    assert len(rows) == 2
+    assert rows[0].title == 'Nasdaq Announces Annual Reconstitution of the Nasdaq-100 Index®'
+    assert rows[0].published_at == datetime(2026, 12, 11, 5, tzinfo=UTC)
+    assert rows[0].publication_time_basis == 'DATE'
+    assert rows[0].metadata['publication_time_precision'] == 'day'
+    gnw = source.parse_listing(source.listing_recipes()[source.ID][2], GNW.read_text(encoding='utf8'), NOW)
+    assert article_key(rows[0], source.ID) == article_key(gnw[0], source.ID)
+    with pytest.raises(ValueError, match='listing_missing_or_denied'):
+        source.parse_listing(recipe, '<html><h1>Access denied</h1></html>', NOW)
+    with pytest.raises(ValueError):
+        source.parse_listing(recipe, raw.replace('Dec 11, 2026', 'Unknown date'), NOW)
