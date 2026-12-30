@@ -1,0 +1,56 @@
+{
+  "2026-12-30T08:00:00+00:00": {
+    "polls": 720,
+    "requests": 720,
+    "refreshes": 62,
+    "failures": 658
+  },
+  "2026-12-30T09:00:00+00:00": {
+    "polls": 720,
+    "requests": 721,
+    "refreshes": 425,
+    "failures": 295
+  },
+  "2026-12-30T10:00:00+00:00": {
+    "polls": 716,
+    "requests": 716,
+    "refreshes": 60,
+    "failures": 656
+  },
+  "2026-12-30T11:00:00+00:00": {
+    "polls": 720,
+    "requests": 720,
+    "refreshes": 422,
+    "failures": 298
+  },
+  "2026-12-30T12:00:00+00:00": {
+    "polls": 711,
+    "requests": 711,
+    "refreshes": 484,
+    "failures": 227
+  },
+  "2026-12-30T13:00:00+00:00": {
+    "polls": 720,
+    "requests": 720,
+    "refreshes": 104,
+    "failures": 616
+  },
+  "2026-12-30T14:00:00+00:00": {
+    "polls": 703,
+    "requests": 703,
+    "refreshes": 364,
+    "failures": 339
+  },
+  "2026-12-30T15:00:00+00:00": {
+    "polls": 719,
+    "requests": 719,
+    "refreshes": 474,
+    "failures": 245
+  },
+  "2026-12-30T16:00:00+00:00": {
+    "polls": 546,
+    "requests": 546,
+    "refreshes": 60,
+    "failures": 486
+  }
+}

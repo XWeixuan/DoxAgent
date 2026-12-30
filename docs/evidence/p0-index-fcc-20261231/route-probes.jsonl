@@ -1,0 +1,15 @@
+{"site": "sp", "route": "de-standard-1", "status": 403, "size": 571, "headers": {"server": "AkamaiGHost", "content-type": "text/html"}}
+{"site": "nasdaq", "route": "de-standard-1", "status": 403, "size": 411, "headers": {"content-type": "text/html", "cache-control": "max-age=0"}}
+{"site": "ecfs", "route": "de-standard-1", "status": 200, "size": 126912, "headers": {"content-type": "application/json; charset=utf-8", "cache-control": "max-age=59"}}
+{"site": "sp", "route": "nl-standard-2", "status": 403, "size": 573, "headers": {"server": "AkamaiGHost", "content-type": "text/html"}}
+{"site": "nasdaq", "route": "nl-standard-2", "status": 200, "size": 122664, "headers": {"content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, s-maxage=2592000"}}
+{"site": "ecfs", "route": "nl-standard-2", "status": 200, "size": 126912, "headers": {"content-type": "application/json; charset=utf-8", "cache-control": "max-age=53"}}
+{"site": "sp", "route": "jp-standard-6", "status": 403, "size": 573, "headers": {"server": "AkamaiGHost", "content-type": "text/html"}}
+{"site": "nasdaq", "route": "jp-standard-6", "error": "SSLError"}
+{"site": "ecfs", "route": "jp-standard-6", "status": 200, "size": 126912, "headers": {"content-type": "application/json; charset=utf-8", "cache-control": "max-age=48"}}
+{"site": "sp", "route": "tr-standard-1", "status": 403, "size": 573, "headers": {"server": "AkamaiGHost", "content-type": "text/html"}}
+{"site": "nasdaq", "route": "tr-standard-1", "status": 200, "size": 122664, "headers": {"content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, s-maxage=2592000"}}
+{"site": "ecfs", "route": "tr-standard-1", "status": 200, "size": 126912, "headers": {"content-type": "application/json; charset=utf-8", "cache-control": "max-age=41"}}
+{"site": "sp", "route": "sg-standard-1", "status": 403, "size": 571, "headers": {"server": "AkamaiGHost", "content-type": "text/html"}}
+{"site": "nasdaq", "route": "sg-standard-1", "status": 200, "size": 122664, "headers": {"content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, s-maxage=2592000"}}
+{"site": "ecfs", "route": "sg-standard-1", "status": 200, "size": 126912, "headers": {"content-type": "application/json; charset=utf-8", "cache-control": "max-age=33"}}

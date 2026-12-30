@@ -1,0 +1,334 @@
+{
+  "phase1": {
+    "from": "2026-12-30T17:02:49.801307+00:00",
+    "to": "2026-12-30T17:14:30.545932+00:00",
+    "samples": 36,
+    "seconds": 700.744625,
+    "units": {
+      "FEED:20421523293959f24f5ea2ff": {
+        "seq": 33,
+        "requests": 33,
+        "refreshes": 33,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 367735,
+        "mean_execution_ms": 11143.48,
+        "max_observed_head_age_seconds": 84.0
+      },
+      "FEED:3fb8bb447b877476e0322ece": {
+        "seq": 36,
+        "requests": 36,
+        "refreshes": 0,
+        "failures": 36,
+        "deferred": 0,
+        "latency_ms": 67361,
+        "mean_execution_ms": 1871.14,
+        "max_observed_head_age_seconds": null
+      },
+      "FEED:482165c4049eaa9fd960c47c": {
+        "seq": 36,
+        "requests": 36,
+        "refreshes": 35,
+        "failures": 1,
+        "deferred": 0,
+        "latency_ms": 50881,
+        "mean_execution_ms": 1413.36,
+        "max_observed_head_age_seconds": 147.73
+      },
+      "FEED:bceb84442012fbd8a525bcd7": {
+        "seq": 35,
+        "requests": 35,
+        "refreshes": 0,
+        "failures": 35,
+        "deferred": 0,
+        "latency_ms": 5801,
+        "mean_execution_ms": 165.74,
+        "max_observed_head_age_seconds": null
+      },
+      "FEED:4c9ec0ceb438830f9733c08e": {
+        "seq": 35,
+        "requests": 69,
+        "refreshes": 34,
+        "failures": 1,
+        "deferred": 0,
+        "latency_ms": 92811,
+        "mean_execution_ms": 2651.74,
+        "max_observed_head_age_seconds": 140.35
+      },
+      "FEED:44db8520cb492e703460bab7": {
+        "seq": 34,
+        "requests": 34,
+        "refreshes": 34,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 38632,
+        "mean_execution_ms": 1136.24,
+        "max_observed_head_age_seconds": 84.21
+      },
+      "FEED:1ea3c55da698d10020a7b82d": {
+        "seq": 32,
+        "requests": 32,
+        "refreshes": 32,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 359787,
+        "mean_execution_ms": 11243.34,
+        "max_observed_head_age_seconds": 84.0
+      },
+      "FEED:23359c0848d97c0c715fd2af": {
+        "seq": 34,
+        "requests": 34,
+        "refreshes": 34,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 26087,
+        "mean_execution_ms": 767.26,
+        "max_observed_head_age_seconds": 84.0
+      },
+      "FEED:d23096238c8a1f8b4a1e8a8e": {
+        "seq": 33,
+        "requests": 33,
+        "refreshes": 33,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 321981,
+        "mean_execution_ms": 9757.0,
+        "max_observed_head_age_seconds": 81.94
+      },
+      "FEED:2ad0e724e008f20cd6564424": {
+        "seq": 34,
+        "requests": 34,
+        "refreshes": 34,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 15553,
+        "mean_execution_ms": 457.44,
+        "max_observed_head_age_seconds": 57.75
+      },
+      "FEED:a34f75174589e9bcb947e4b4": {
+        "seq": 34,
+        "requests": 71,
+        "refreshes": 33,
+        "failures": 1,
+        "deferred": 0,
+        "latency_ms": 78224,
+        "mean_execution_ms": 2300.71,
+        "max_observed_head_age_seconds": 131.46
+      },
+      "FEED:aeb2738d0486aa19a0bb047e": {
+        "seq": 34,
+        "requests": 34,
+        "refreshes": 34,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 29006,
+        "mean_execution_ms": 853.12,
+        "max_observed_head_age_seconds": 84.0
+      },
+      "FEED:200461e0934bdee1c99b77ed": {
+        "seq": 33,
+        "requests": 33,
+        "refreshes": 33,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 358296,
+        "mean_execution_ms": 10857.45,
+        "max_observed_head_age_seconds": 80.38
+      },
+      "FEED:77e30832d7a372b501170277": {
+        "seq": 35,
+        "requests": 35,
+        "refreshes": 34,
+        "failures": 1,
+        "deferred": 0,
+        "latency_ms": 49441,
+        "mean_execution_ms": 1412.6,
+        "max_observed_head_age_seconds": 129.85
+      },
+      "FEED:b3032a3a9d50b332e238ec02": {
+        "seq": 36,
+        "requests": 36,
+        "refreshes": 36,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 34532,
+        "mean_execution_ms": 959.22,
+        "max_observed_head_age_seconds": 81.89
+      }
+    },
+    "ecfs": {
+      "seq": 138,
+      "requests": 138,
+      "refreshes": 138,
+      "failures": 0,
+      "latency_ms": 128257,
+      "mean_execution_ms": 929.4
+    }
+  },
+  "phase2": {
+    "from": "2026-12-30T17:16:39.816173+00:00",
+    "to": "2026-12-30T17:28:40.271826+00:00",
+    "samples": 37,
+    "seconds": 720.455653,
+    "units": {
+      "FEED:20421523293959f24f5ea2ff": {
+        "seq": 37,
+        "requests": 37,
+        "refreshes": 37,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 415458,
+        "mean_execution_ms": 11228.59,
+        "max_observed_head_age_seconds": 60.88
+      },
+      "FEED:3fb8bb447b877476e0322ece": {
+        "seq": 38,
+        "requests": 38,
+        "refreshes": 38,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 63324,
+        "mean_execution_ms": 1666.42,
+        "max_observed_head_age_seconds": 63.33
+      },
+      "FEED:482165c4049eaa9fd960c47c": {
+        "seq": 38,
+        "requests": 38,
+        "refreshes": 38,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 23186,
+        "mean_execution_ms": 610.16,
+        "max_observed_head_age_seconds": 58.77
+      },
+      "FEED:bceb84442012fbd8a525bcd7": {
+        "seq": 38,
+        "requests": 38,
+        "refreshes": 0,
+        "failures": 38,
+        "deferred": 0,
+        "latency_ms": 5779,
+        "mean_execution_ms": 152.08,
+        "max_observed_head_age_seconds": null
+      },
+      "FEED:4c9ec0ceb438830f9733c08e": {
+        "seq": 39,
+        "requests": 79,
+        "refreshes": 39,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 89094,
+        "mean_execution_ms": 2284.46,
+        "max_observed_head_age_seconds": 128.92
+      },
+      "FEED:44db8520cb492e703460bab7": {
+        "seq": 38,
+        "requests": 38,
+        "refreshes": 38,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 37929,
+        "mean_execution_ms": 998.13,
+        "max_observed_head_age_seconds": 54.67
+      },
+      "FEED:1ea3c55da698d10020a7b82d": {
+        "seq": 37,
+        "requests": 37,
+        "refreshes": 37,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 412626,
+        "mean_execution_ms": 11152.05,
+        "max_observed_head_age_seconds": 70.07
+      },
+      "FEED:23359c0848d97c0c715fd2af": {
+        "seq": 39,
+        "requests": 39,
+        "refreshes": 39,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 25897,
+        "mean_execution_ms": 664.03,
+        "max_observed_head_age_seconds": 53.89
+      },
+      "FEED:d23096238c8a1f8b4a1e8a8e": {
+        "seq": 35,
+        "requests": 35,
+        "refreshes": 35,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 353238,
+        "mean_execution_ms": 10092.51,
+        "max_observed_head_age_seconds": 70.01
+      },
+      "FEED:2ad0e724e008f20cd6564424": {
+        "seq": 38,
+        "requests": 38,
+        "refreshes": 38,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 16918,
+        "mean_execution_ms": 445.21,
+        "max_observed_head_age_seconds": 53.8
+      },
+      "FEED:a34f75174589e9bcb947e4b4": {
+        "seq": 38,
+        "requests": 77,
+        "refreshes": 38,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 71370,
+        "mean_execution_ms": 1878.16,
+        "max_observed_head_age_seconds": 126.14
+      },
+      "FEED:aeb2738d0486aa19a0bb047e": {
+        "seq": 38,
+        "requests": 38,
+        "refreshes": 38,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 27566,
+        "mean_execution_ms": 725.42,
+        "max_observed_head_age_seconds": 53.91
+      },
+      "FEED:200461e0934bdee1c99b77ed": {
+        "seq": 36,
+        "requests": 36,
+        "refreshes": 36,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 392789,
+        "mean_execution_ms": 10910.81,
+        "max_observed_head_age_seconds": 55.64
+      },
+      "FEED:77e30832d7a372b501170277": {
+        "seq": 37,
+        "requests": 37,
+        "refreshes": 37,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 24900,
+        "mean_execution_ms": 672.97,
+        "max_observed_head_age_seconds": 66.79
+      },
+      "FEED:b3032a3a9d50b332e238ec02": {
+        "seq": 38,
+        "requests": 38,
+        "refreshes": 38,
+        "failures": 0,
+        "deferred": 0,
+        "latency_ms": 25465,
+        "mean_execution_ms": 670.13,
+        "max_observed_head_age_seconds": 61.98
+      }
+    },
+    "ecfs": {
+      "seq": 153,
+      "requests": 153,
+      "refreshes": 153,
+      "failures": 0,
+      "latency_ms": 116857,
+      "mean_execution_ms": 763.77
+    }
+  }
+}

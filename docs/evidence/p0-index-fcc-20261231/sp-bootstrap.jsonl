@@ -1,0 +1,6 @@
+{"route": "nl-standard-2", "url": "https://www.spglobal.com/", "status": 403, "bytes": 523, "cookie_names": ["bm_s", "bm_so"]}
+{"route": "nl-standard-2", "url": "https://www.spglobal.com/spdji/en/", "status": 403, "bytes": 538, "cookie_names": ["bm_s", "bm_so"]}
+{"route": "nl-standard-2", "url": "https://www.spglobal.com/spdji/en/rss/rss-details/?rssFeedName=index-news-announcements", "status": 403, "bytes": 571, "cookie_names": ["bm_s", "bm_so"]}
+{"route": "sg-standard-1", "url": "https://www.spglobal.com/", "status": 403, "bytes": 525, "cookie_names": ["bm_s", "bm_so"]}
+{"route": "sg-standard-1", "url": "https://www.spglobal.com/spdji/en/", "status": 403, "bytes": 540, "cookie_names": ["bm_s", "bm_so"]}
+{"route": "sg-standard-1", "url": "https://www.spglobal.com/spdji/en/rss/rss-details/?rssFeedName=index-news-announcements", "status": 403, "bytes": 573, "cookie_names": ["bm_s", "bm_so"]}

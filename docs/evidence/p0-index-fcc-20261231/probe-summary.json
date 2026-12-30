@@ -1,0 +1,39 @@
+{
+  "sequential-20s.jsonl": {
+    "ecfs-0": {
+      "200": 12
+    },
+    "ecfs-1": {
+      "200": 12
+    },
+    "ecfs-2": {
+      "200": 12
+    },
+    "ecfs-3": {
+      "200": 12
+    },
+    "ecfs-baseline": {
+      "200": 12
+    },
+    "nasdaq": {
+      "200": 12
+    }
+  },
+  "ecfs-client-12min.jsonl": {
+    "curl": {
+      "200": 36
+    },
+    "urllib": {
+      "403": 35,
+      "URLError": 1
+    }
+  },
+  "nasdaq-post-paired.jsonl": {
+    "nl-standard-2": {
+      "200": 3
+    },
+    "us-standard-5": {
+      "403": 3
+    }
+  }
+}

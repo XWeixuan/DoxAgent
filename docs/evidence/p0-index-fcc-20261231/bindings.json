@@ -1,0 +1,32 @@
+{
+  "index_constituent_changes": {
+    "count": 24,
+    "enabled": 23,
+    "intervals": [
+      20
+    ],
+    "default_interval": 20,
+    "nominal_constraints": {
+      "capacity_mode": "fixed",
+      "minimum_request_gap_seconds": 0.5,
+      "max_concurrency": 2
+    },
+    "disabled": [
+      "NWD"
+    ]
+  },
+  "fcc_space_filings": {
+    "count": 2,
+    "enabled": 2,
+    "intervals": [
+      20
+    ],
+    "default_interval": 20,
+    "nominal_constraints": {
+      "capacity_mode": "fixed",
+      "minimum_request_gap_seconds": 0.5,
+      "max_concurrency": 3
+    },
+    "disabled": []
+  }
+}
