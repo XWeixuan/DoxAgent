@@ -258,6 +258,7 @@ async def preview(executor: Executor, broker, ctx, target, session, quantity, fi
             phases["issue_lock"] = time.monotonic()
             minimum = max(broker.next_id, getattr(broker, "last_issued", -1) + 1)
             if number is None or number < minimum:
+                number = None  # An overtaken reservation cannot count as a successful allocation.
                 number = allocate(account, client, minimum)
             ctx.pop("allocation_retry", None)
             if reserve and (ctx.get("closed") or ctx["generation"] != getattr(broker, "connection_generation", 0)):
@@ -269,6 +270,8 @@ async def preview(executor: Executor, broker, ctx, target, session, quantity, fi
             else:
                 request = None
     except Exception as exc:
+        if getattr(exc, "preview_api_entered", False):
+            phases["issued"] = phases.get("issued", 0) + 1
         if number is None and storage_busy(exc):
             phases["id_busy"] = phases.get("id_busy", 0) + 1
             ctx["allocation_retry"] = (op, retry[1] + 1 if retry and retry[0] == op else 1)
@@ -368,6 +371,7 @@ async def refresh_snapshot(executor, ctx, broker, job, reason, proof=True):
             raise SnapshotChanged("REFRESH_GENERATION_LOST")
         if result.get("complete"):
             ctx[reason] = proof
+            ctx["timing"][reason] = True
             if reason == "residual_sync":
                 ctx["authority_checked"] = False
         return result
@@ -1243,7 +1247,7 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
                     min(qty, int(auth["n0"] * u * 4 // (decimal(auth["initial_margin"]) * 3))),
                 )
             ctx.pop("probe", None)
-            if ctx["timing"].get("count"):
+            if ctx["timing"].get("issued"):
                 ctx["timing"]["recheck"] = (
                     "reuse_boundary" if valid else "residual" if fills else "invalidated"
                 )

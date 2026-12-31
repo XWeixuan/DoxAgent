@@ -736,7 +736,8 @@ class Executor:
                                               reason=final.get("reason"), **{
                             k: v for k, v in ctx.get("timing", {}).items()
                             if k in ("count", "busy", "issued", "id_busy", "validated", "timeouts",
-                                     "candidate", "floor", "initial_margin", "available", "recheck", "request_qty")
+                                     "candidate", "floor", "initial_margin", "available", "recheck", "request_qty",
+                                     "stream_probe", "refreshed", "residual_sync")
                         })
                     self._release_watch(job_id)
                     self.release_target(job_id)

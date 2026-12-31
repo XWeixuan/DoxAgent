@@ -684,8 +684,8 @@ class IbkrSession:
         request = self._request()
         filt = ExecutionFilter()
         filt.acctCode = self.profile.expected_account_id
-        app.reqExecutions(request, filt)
         try:
+            app.reqExecutions(request, filt)
             before = time.monotonic()
             try:
                 self._wait(request)
@@ -982,7 +982,12 @@ class IbkrSession:
                             and self.account_stream_valid and request["app"] is self.app):
                         raise ValueError("WARM_PREVIEW_FENCE")
                 self.preview_generation = self.connection_generation
-                request["app"].placeOrder(order_id, self._contract_object(contract), order)
+                instrument = self._contract_object(contract)
+                try:
+                    request["app"].placeOrder(order_id, instrument, order)
+                except Exception as exc:
+                    exc.preview_api_entered = True
+                    raise
                 request["issue_return"] = time.monotonic()
             return request
         except BaseException:

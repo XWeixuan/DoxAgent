@@ -105,8 +105,8 @@ class AccountRecovery:
             raise RecoveryDeferred(self.state(account).get("error", "ACCOUNT_RECOVERY_WAIT"))
 
     def fail(self, account, exc):
-        if storage_busy(exc):
-            return  # Runtime contention is not a failed broker connectivity probe.
+        if storage_busy(exc) or isinstance(exc, SnapshotChanged):
+            return  # Neither a local lock nor a stale proof is a failed connectivity probe.
         # Several already-running jobs may see the same outage. Count one failed probe.
         if self.delay(account):
             return

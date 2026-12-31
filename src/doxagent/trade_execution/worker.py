@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .recovery import DELAYS, RecoveryDeferred, transient, storage_busy
+from .recovery import DELAYS, RecoveryDeferred, SnapshotChanged, transient, storage_busy
 
 
 def active_profile_revisions(executor: Any) -> list[str]:
@@ -132,7 +132,8 @@ async def recover_idle_accounts(executor):
     seen = set()
     for revision in active_profile_revisions(executor):
         account = executor.repository.profile(revision).expected_account_id
-        if account in active or account in seen or not executor.recovery.state(account):
+        if (account in active or account in seen or account in getattr(executor, "callback_faults", {})
+                or not executor.recovery.state(account)):
             continue
         seen.add(account)
         try:
@@ -387,6 +388,8 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
                         raise ConnectionError("BROKER_ACCOUNT_NOT_READY")
                 else:
                     await asyncio.to_thread(broker.refresh_account)
+            except SnapshotChanged:
+                continue  # Retry on the next maintenance turn, without a lane-wide cooldown.
             except Exception as exc:
                 if transient(exc):
                     executor.recovery.fail(account, exc)

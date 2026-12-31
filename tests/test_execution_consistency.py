@@ -333,3 +333,72 @@ def test_snapshot_save_busy_after_fill_retries_only_remaining(setup, monkeypatch
         assert ctx["auth"]["covered"] == ["EXEC0001.01"]
 
     asyncio.run(run())
+
+def test_idle_recovery_rejects_cross_generation_without_new_backoff(setup, monkeypatch):
+    from doxagent.trade_execution import worker
+
+    clock, repo, rev, ex, b = setup
+    monkeypatch.setattr(worker, "active_profile_revisions", lambda _: [rev])
+    b.connection_generation = 1
+    sync = b.sync
+    b.sync = lambda: dict(sync(), connection_generation=b.connection_generation)
+    ex.recovery.fail(ACCOUNT, ConnectionError("previous"))
+    clock.advance(ex.recovery.delay(ACCOUNT))
+    pending = ex.recovery.state(ACCOUNT)
+    wait = ex.wait_watermark
+
+    async def rotate(mark):
+        await wait(mark)
+        b.connection_generation = 2
+        ex.wait_watermark = wait
+
+    ex.wait_watermark = rotate
+    asyncio.run(worker.recover_idle_accounts(ex))
+    assert ex.recovery.state(ACCOUNT) is pending
+    assert not ex.recovery.delay(ACCOUNT) and id(b) not in ex.sync_cache
+    asyncio.run(worker.recover_idle_accounts(ex))
+    assert not ex.recovery.state(ACCOUNT)
+    assert ex.sync_cache[id(b)][0] == 2
+
+
+
+def test_execution_snapshot_request_send_error_cleans_request():
+    session, _, _ = snapshot_session()
+    session.connect()
+
+    def fail(*_):
+        raise ConnectionError("transport lost")
+
+    session.app.reqExecutions = fail
+    with pytest.raises(ConnectionError, match="transport lost"):
+        session.sync()
+    assert not session.requests and not session.account_stream_valid
+
+
+def test_failed_preview_entered_count_excludes_local_abort(setup):
+    _, repo, _, ex, _ = setup
+    session, _, _ = snapshot_session()
+    session.connect()
+    session.app.isConnected = lambda: True
+    session.write_guard = lambda: None
+    session.next_id = 100
+    ctx = dict(job=dict(account=ACCOUNT, side="BUY"), timing={},
+               contract=dict(con_id=101, symbol="TEST", exchange="EARLY"))
+
+    def send(n, c, o):
+        assert o.whatIf is True
+        raise ConnectionError("transport lost")
+
+    session.app.placeOrder = send
+
+    async def probe():
+        await target.preview(ex, session, ctx, {"limit_price": "10.00"}, "RTH", 1, [])
+
+    with pytest.raises(ValueError, match="ORDER_SESSION_MISMATCH"):
+        asyncio.run(probe())
+    assert not ctx["timing"].get("issued")
+    ctx["contract"]["exchange"] = "SMART"
+    with pytest.raises(ConnectionError, match="transport lost"):
+        asyncio.run(probe())
+    assert ctx["timing"]["issued"] == 1
+    assert not session.previews and "probe" not in ctx
