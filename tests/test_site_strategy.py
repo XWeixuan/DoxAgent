@@ -100,7 +100,7 @@ async def test_egress_probe_requires_two_failures_before_withdrawing_ready_node(
             listener_port=18080,
             endpoint="http://clash:18080",
             status="READY",
-            observed_ip="203.0.113.8",
+            observed_ip="8.8.8.8",
             observed_at=datetime(2026, 9, 22, tzinfo=UTC),
             probe_endpoint="https://probe.test/ip",
         )
@@ -123,13 +123,13 @@ async def test_egress_probe_requires_two_failures_before_withdrawing_ready_node(
     try:
         first = await probe_egress(repository, "stable-node")
         assert first.status == "READY"
-        assert first.observed_ip == "203.0.113.8"
+        assert first.observed_ip == "8.8.8.8"
         assert first.consecutive_probe_failures == 1
         assert first.last_probe_error_at is not None
 
         second = await probe_egress(repository, "stable-node")
         assert second.status == "UNAVAILABLE"
-        assert second.observed_ip == "203.0.113.8"
+        assert second.observed_ip == "8.8.8.8"
         assert second.consecutive_probe_failures == 2
 
         class SuccessfulResponse:
@@ -137,7 +137,7 @@ async def test_egress_probe_requires_two_failures_before_withdrawing_ready_node(
                 pass
 
             def json(self) -> dict[str, str]:
-                return {"ip": "203.0.113.8"}
+                return {"ip": "8.8.8.8"}
 
         class SuccessfulClient(FailingClient):
             async def get(self, _url: str) -> SuccessfulResponse:
@@ -166,7 +166,7 @@ async def test_egress_probe_ip_rotation_keeps_browser_binding_generation(
         listener_port=18080,
         endpoint="http://clash:18080",
         status="READY",
-        observed_ip="203.0.113.8",
+        observed_ip="8.8.8.8",
         generation=6,
     )
     repository.upsert_egress(original)
@@ -176,7 +176,7 @@ async def test_egress_probe_ip_rotation_keeps_browser_binding_generation(
             pass
 
         def json(self) -> dict[str, str]:
-            return {"ip": "203.0.113.9"}
+            return {"ip": "8.8.4.4"}
 
     class Client:
         def __init__(self, **_kwargs: object) -> None:
@@ -195,7 +195,7 @@ async def test_egress_probe_ip_rotation_keeps_browser_binding_generation(
     try:
         updated = await probe_egress(repository, original.egress_id)
         assert updated.status == "READY"
-        assert updated.observed_ip == "203.0.113.9"
+        assert updated.observed_ip == "8.8.4.4"
         assert updated.generation == original.generation
         assert repository.get_egress(original.egress_id) == updated
     finally:
@@ -742,3 +742,38 @@ async def test_barrons_public_listing_can_use_existing_identity_while_paid_body_
     body=await site_service.execute(AccessRequest(operation_id="paid-body-auth",purpose=SitePurpose.BODY,url="https://www.barrons.com/articles/news",mode=AccessMode.BROWSER))
     assert body.disposition is AccessDisposition.AUTH_REQUIRED
     assert calls==[SitePurpose.CRAWLER]
+
+
+@pytest.mark.asyncio
+async def test_independent_probe_fallback_and_sticky_success(tmp_path, monkeypatch):
+    from doxagent.site_strategy.egress import _PLAIN_IP, _public_ipv4
+    repo = SiteStrategyRepository(tmp_path / "probe.sqlite3")
+    calls = []
+
+    async def get(self, url):
+        calls.append(url)
+        if url != _PLAIN_IP:
+            raise httpx.ConnectError("EOF")
+        return httpx.Response(200, text="1.1.1.1\n", request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", get)
+    try:
+        repo.upsert_egress(ProxyEgress(
+            egress_id="probe", node_ref="test", listener_port=18080,
+            node_fingerprint="test", endpoint="http://proxy:18080", status="UNAVAILABLE"))
+        assert (await probe_egress(repo, "probe")).observed_ip == "1.1.1.1"
+        assert (await probe_egress(repo, "probe")).status == "READY"
+        assert len(calls) == 3 and calls[1:] == [_PLAIN_IP, _PLAIN_IP]
+        for ip in ("127.0.0.1", "10.0.0.1", "224.0.0.1", "::1"):
+            assert _public_ipv4(httpx.Response(200, text=ip), _PLAIN_IP) is None
+    finally:
+        repo.close()
+
+
+def test_only_egress_exhaustion_is_not_a_rate_limit():
+    from doxagent.site_strategy.service import _blocked_by_egress
+    down = {"skip_reasons": ["egress_unavailable"]}
+    assert _blocked_by_egress([down, {"skip_reasons": ["cold_standby"]}])
+    for other in ["auth_required", "manual_attention", "cooldown", "recovery_pending"]:
+        assert not _blocked_by_egress([down, {"skip_reasons": [other]}])
+    assert not _blocked_by_egress([])

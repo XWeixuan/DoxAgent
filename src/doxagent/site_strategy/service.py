@@ -2233,6 +2233,12 @@ class SiteStrategyService:
                             "retry_at": retry_at,
                         }
                     )
+            if _blocked_by_egress(skips):
+                return self._result(
+                    request, resolved, AccessDisposition.SERVICE_UNAVAILABLE,
+                    category=FailureCategory.EGRESS_UNAVAILABLE, reason="egress_unavailable",
+                    combination_skips=skips, retry_not_before=next_retry, started=started,
+                )
             manual = any("manual_attention" in row["skip_reasons"] for row in skips)
             if any("auth_required" in row["skip_reasons"] for row in skips):
                 return self._result(
@@ -4542,3 +4548,15 @@ def classify_exception(exc: Exception) -> tuple[FailureCategory, str]:
 
 
 __all__ = ["SiteStrategyService", "classify_exception", "classify_response"]
+
+
+def _blocked_by_egress(skips):
+    """An admission failure without a send must not become a publisher 429."""
+    active = [set(row["skip_reasons"]) for row in skips
+              if "cold_standby" not in row["skip_reasons"]]
+    return bool(active) and all(
+        "egress_unavailable" in reasons and
+        not reasons.intersection({"auth_required", "manual_attention", "identity_in_maintenance",
+                                  "recovery_pending", "purpose_cooldown", "cooldown"})
+        for reasons in active
+    )

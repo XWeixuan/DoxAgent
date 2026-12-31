@@ -6,7 +6,6 @@ import hashlib
 import time
 from datetime import UTC, datetime, timedelta
 from ipaddress import ip_address
-from typing import Any
 
 import httpx
 import yaml
@@ -141,13 +140,30 @@ def render_fixed_listeners(config_text: str, egresses: list[ProxyEgress]) -> str
     return yaml.safe_dump(config, allow_unicode=True, sort_keys=False)
 
 
+_PLAIN_IP = "https://checkip.amazonaws.com"
+
+
+def _public_ipv4(response, url: str) -> str | None:
+    if url == _PLAIN_IP:
+        raw = response.text.strip()
+    else:
+        payload = response.json()
+        raw = payload.get("ip") if isinstance(payload, dict) else None
+    if not isinstance(raw, str):
+        return None
+    address = ip_address(raw.strip())
+    if address.version == 4 and address.is_global and not address.is_multicast:
+        return str(address)
+    return None
+
+
 async def probe_egress(
     repository: SiteStrategyRepository,
     egress_id: str,
     *,
     ip_urls: tuple[str, ...] = (
         "https://api.ipify.org?format=json",
-        "https://ifconfig.co/json",
+        _PLAIN_IP,
     ),
     timeout_seconds: float = 15,
 ) -> ProxyEgress:
@@ -160,18 +176,20 @@ async def probe_egress(
     last_error = None
     observed_ip: str | None = None
     probe_endpoint: str | None = None
-    async with httpx.AsyncClient(proxy=egress.endpoint, timeout=timeout_seconds) as client:
+    # Prefer the last working verifier, but never trust a URL from the registry.
+    if egress.probe_endpoint in ip_urls:
+        ip_urls = tuple(sorted(ip_urls, key=lambda u: u != egress.probe_endpoint))
+    async with httpx.AsyncClient(proxy=egress.endpoint, timeout=timeout_seconds, trust_env=False) as client:
         for ip_url in ip_urls:
             try:
                 response = await client.get(ip_url)
                 response.raise_for_status()
-                payload: Any = response.json()
-                observed_ip = str(payload.get("ip") or "").strip() or None
-                if observed_ip and ip_address(observed_ip).version == 4:
+                observed_ip = _public_ipv4(response, ip_url)
+                if observed_ip:
                     status = "READY"
                     probe_endpoint = ip_url
                     break
-                observed_ip = None
+                last_error = "invalid_ip_response"
             except (httpx.HTTPError, ValueError) as exc:
                 last_error = type(exc).__name__
                 continue
