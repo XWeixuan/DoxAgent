@@ -52,6 +52,10 @@ def transient(exc):
     )
 
 
+class SnapshotChanged(ConnectionError):
+    """A connection changed while gathering evidence. Discard only this result."""
+
+
 class RecoveryDeferred(Exception):
     pass
 
@@ -61,6 +65,26 @@ class AccountRecovery:
         self.journal = journal
         self.states = {}
         self.on_failure = on_failure
+        self.pending = {}
+        self.loop = None
+
+    def flush(self):
+        """Single loop owner. Merge superseded states and retry on connection maintenance."""
+        from doxagent.persistent_runtime_v2.journal import encode
+
+        if not self.pending:
+            return
+        batch = [(key, encode(value)) for key, value in self.pending.items()]
+        try:
+            with self.journal.transaction(timeout=0, operation="recovery.save") as db:
+                db.executemany(
+                    "INSERT OR REPLACE INTO runtime_values VALUES('execution_recovery',?,?)", batch
+                )
+        except Exception as exc:
+            if not storage_busy(exc):
+                raise
+        else:
+            self.pending.clear()
 
     def state(self, account):
         if account not in self.states:
@@ -95,11 +119,13 @@ class AccountRecovery:
             ).isoformat(),
         }
         self.states[account] = value  # Keep cooldown even if the database is temporarily busy.
-        self.journal.set("execution_recovery", account, value)
+        self.pending[account] = value
+        self.flush()
         if self.on_failure:
             self.on_failure(account)
 
     def success(self, account):
         if self.state(account):
             self.states[account] = {}
-            self.journal.set("execution_recovery", account, {})
+            self.pending[account] = {}
+            self.flush()

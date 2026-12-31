@@ -80,7 +80,10 @@ def maintain_connections(executor: Any) -> dict[str, str]:
                 results[revision] = "CONNECTED"
         except Exception as exc:
             if transient(exc):
-                executor.recovery.fail(account, exc)
+                if loop := getattr(executor.recovery, "loop", None):
+                    loop.call_soon_threadsafe(executor.recovery.fail, account, exc)
+                else:
+                    executor.recovery.fail(account, exc)
             results[revision] = f"DISCONNECTED:{type(exc).__name__}"
         current = executor.journal.get("execution_connections", revision)
         value = {"status": results[revision], "checked_at": executor.journal.clock().isoformat()}
@@ -139,7 +142,6 @@ async def recover_idle_accounts(executor):
                 broker = executor.broker(revision)
                 await asyncio.to_thread(broker.connect)
                 await executor._sync(broker, account, force=True)
-                executor.recovery.success(account)
         except RecoveryDeferred:
             pass
         except Exception as exc:
@@ -336,6 +338,8 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
         import threading
 
         executor.repository.fast_loop = threading.get_ident()
+        if hasattr(executor, "recovery"):
+            executor.recovery.loop = loop
         executor.repository.wake_events = signal_events
         executor.wake_jobs = wake.event.set
 
@@ -345,13 +349,13 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
         operation()
 
     async def order_connections():
+        if hasattr(executor.recovery, "flush"):
+            executor.recovery.flush()
         await asyncio.to_thread(maintain_connections, executor)
         for account, exc in tuple(getattr(executor, "callback_faults", {}).items()):
             recovery = executor.recovery
             if not recovery.state(account):
-                await asyncio.to_thread(
-                    recovery.fail, account, RuntimeError(f"CALLBACK_PERSIST_FAILED {exc}")
-                )
+                recovery.fail(account, RuntimeError(f"CALLBACK_PERSIST_FAILED {exc}"))
             if recovery.delay(account):
                 continue
             try:
@@ -363,10 +367,10 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
                 if not snapshot.get("complete") or not snapshot.get("history_complete"):
                     raise RuntimeError("CALLBACK_HISTORY_INCOMPLETE")
                 if executor.callback_faults.get(account) is exc:
-                    await asyncio.to_thread(recovery.success, account)
+                    recovery.success(account)
                     executor.callback_faults.pop(account, None)
             except Exception as failed:
-                await asyncio.to_thread(recovery.fail, account, failed)
+                recovery.fail(account, failed)
         await recover_idle_accounts(executor)
         for broker in list(executor.brokers.values()):
             if not getattr(broker, "resident_account", False) or not broker.healthy:
@@ -450,7 +454,11 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
         busy = False
         try:
             await executor.step(job["id"])
-            retries.pop(job["id"], None)
+            if job["id"] in retries:
+                ctx = getattr(executor, "targets", {}).get(job["id"])
+                # Launching another task has not yet completed its database step.
+                if not ctx or not ctx.get("task"):
+                    retries.pop(job["id"])[2].cancel()
         except Exception as exc:
             if storage_busy(exc):
                 ctx = getattr(executor, "targets", {}).get(job["id"])
@@ -460,9 +468,18 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
                 # SUBMITTING. Never repeat the physical call in this handler.
                 busy = True
                 if not once:
-                    delay = retries.get(job["id"], 0.005)
-                    retries[job["id"]] = min(0.2, delay * 2)
-                    loop.call_later(delay, dispatch, job)
+                    op = getattr(exc, "execution_op", None)
+                    last = retries.get(job["id"])
+                    delay = .005
+                    if last:
+                        last[2].cancel()
+                        if op is not None and last[0] == op:
+                            delay = last[1]
+                    if getattr(exc, "waited_for_writer", False):
+                        # The thread already consumed the bounded busy budget.
+                        delay = .005
+                    handle = loop.call_later(delay, dispatch, job)
+                    retries[job["id"]] = op, min(.2, delay * 2), handle
                 return
             logging.getLogger(__name__).exception("executor_job_deferred job=%s", job["id"])
             if not once and job.get("execution_version") != 2:
@@ -471,7 +488,7 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
             key = (job["account"], job["ticker"])
             if key in dirty:
                 waiting = dirty[key]
-                if busy:
+                if busy and not waiting.get(job["id"], {}).get("exit_requested_at"):
                     waiting.pop(job["id"], None)
                 if waiting:
                     # Coalesce same-job ticks and advance a different ready
@@ -574,4 +591,7 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
         if inflight:
             await asyncio.gather(*inflight, return_exceptions=True)
         await exit_runner.close()
+        if hasattr(getattr(executor, "recovery", None), "flush"):
+            executor.recovery.loop = None
+            executor.recovery.flush()
         executor.close()

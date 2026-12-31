@@ -61,6 +61,10 @@ def merge_preview(rows):
     merged = {}
     for row in rows:
         if row.get("reject_reason") or str(row.get("status")).lower() in {"rejected", "inactive"}:
+            from .portfolio import margin_denial
+
+            if margin_denial(row.get("reject_reason") or row.get("warning")):
+                raise ValueError("INSUFFICIENT_MARGIN")
             raise ValueError("MARGIN_CHECK_REJECTED")
         for key in FIELDS:
             delta = margin_number(row.get(key + "_change"))

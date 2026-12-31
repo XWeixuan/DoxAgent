@@ -55,6 +55,26 @@ def margin_after(
     return funds_after(funds, validated_margin_change(what_if), equity)
 
 
+def margin_denial(error) -> bool:
+    """Only explicit funds denials. IB also mentions these fields in diagnostics."""
+    import re
+
+    text = " ".join(str(error).lower().split())
+    if text == "insufficient_margin":
+        return True
+    if any(token in text for token in (
+        "unavailable", "missing", "invalid field", "not available", "fields_conflict",
+        "incomplete", "not enough data", "timeout", "cannot calculate",
+    )):
+        return False
+    return bool(re.search(
+        r"\binsufficient (?:available )?(?:funds|margin|equity|buying power)\b"
+        r"|\b(?:not enough|inadequate) (?:available )?(?:funds|margin|equity|buying power)\b"
+        r"|\bequity with loan(?: value)?\b.{0,120}?(?:below|less than|must exceed|must be (?:above|greater than)|is insufficient|is lower than).{0,90}?margin\b",
+        text,
+    ))
+
+
 def validated_margin_change(what_if: dict[str, Any]) -> Decimal:
     if what_if.get("status") != "VALIDATED":
         raise ValueError("MARGIN_CHECK_UNAVAILABLE")
@@ -65,10 +85,7 @@ def validated_margin_change(what_if: dict[str, Any]) -> Decimal:
     message = str(row.get("reject_reason") or row.get("warning") or "").lower()
     # A validated preview may carry informational margin warnings. Only a
     # denial or the numerical funds check below establishes insufficient funds.
-    if "insufficient" in message or (
-        "equity with loan" in message
-        and any(word in message for word in ("below", "less than", "must exceed"))
-    ):
+    if margin_denial(message):
         raise ValueError("INSUFFICIENT_MARGIN")
     if row.get("reject_reason") or str(row.get("status")).lower() == "rejected":
         raise ValueError("MARGIN_CHECK_UNAVAILABLE")

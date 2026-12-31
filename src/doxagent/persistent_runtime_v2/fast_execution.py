@@ -265,7 +265,8 @@ class FastW3Execution:
         if sol and sol.get('thread_id'):
             effect = RuntimeEffect(case_id=case_id, effect_type=RuntimeSideEffect.W3_POST_DECISION,
                                    idempotency_key=f'{case_id}:W3:{OPERATIONS_PHASE}')
-            with self.journal.transaction() as db:
+            released = (case.w3_trade_decision or {}).get("decision") in ("LONG", "SHORT")
+            with self.journal.transaction(operation="w3.post_decision" if released else "w3.post") as db:
                 assert_write_lease(db)
                 self.execution._enqueue_in_transaction(db, effect)
                 if ack:

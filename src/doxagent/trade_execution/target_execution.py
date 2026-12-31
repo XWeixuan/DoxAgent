@@ -17,6 +17,8 @@ from . import groups
 from .data_session import MarketDataUnavailable
 from .ibkr_session import IbkrSession
 from .ownership import PositionReconcilePending
+from .portfolio import margin_denial
+from .recovery import SnapshotChanged, storage_busy
 from .recovery import ENTRY_ABANDONED, ENTRY_FAILURE_LIMIT
 from .strategy import decimal, valid_quote_side
 
@@ -190,8 +192,11 @@ async def inputs(executor: Executor, ctx, group, profile, broker):
     for result in results:
         if isinstance(result, BaseException):
             raise result
+    generation = getattr(broker, "connection_generation", 0)
+    if ctx["snapshot"].get("connection_generation", generation) != generation:
+        raise SnapshotChanged("INPUT_GENERATION_LOST")
     ctx.update(
-        generation=getattr(broker, "connection_generation", 0),
+        generation=generation,
         reader_gen=getattr(reader, "connection_generation", 0),
         venue=venue,
     )
@@ -227,7 +232,7 @@ def target_quote(executor: Executor, ctx, profile, now, limit=None):
     return q, session, target
 
 
-async def preview(executor: Executor, broker, ctx, target, session, quantity, fills):
+async def preview(executor: Executor, broker, ctx, target, session, quantity, fills, basis=None):
     from .risk_budget import merge_preview
 
     job = ctx["job"]
@@ -238,16 +243,39 @@ async def preview(executor: Executor, broker, ctx, target, session, quantity, fi
     phases = ctx["timing"]
     phases["preview"] = time.monotonic()
     phases["count"] = phases.get("count", 0) + 1
-    async with executor.issue.setdefault(id(broker), asyncio.Lock()):
-        phases["issue_lock"] = time.monotonic()
-        number = executor.repository.allocate_order_id(
-            account, broker.profile.client_id, broker.next_id
-        )
-        phases["allocated"] = time.monotonic()
-        if hasattr(broker, "start_preview"):
-            request = await read_io(broker.start_preview, c, number, full=True, **kwargs)
-        else:
-            request = None
+    allocate = executor.repository.allocate_order_id
+    client = broker.profile.client_id
+    op = ("preview.allocate", session, quantity, basis)
+    number = None
+    # Once allocation alone has failed twice, let the existing bounded SQLite
+    # wait wake this operation. Never hold the issue lane during that wait.
+    retry = ctx.get("allocation_retry")
+    reserve = retry and retry[0] == op and retry[1] >= 2
+    try:
+        if reserve:
+            number = await asyncio.to_thread(allocate, account, client, broker.next_id)
+        async with executor.issue.setdefault(id(broker), asyncio.Lock()):
+            phases["issue_lock"] = time.monotonic()
+            minimum = max(broker.next_id, getattr(broker, "last_issued", -1) + 1)
+            if number is None or number < minimum:
+                number = allocate(account, client, minimum)
+            ctx.pop("allocation_retry", None)
+            if reserve and (ctx.get("closed") or ctx["generation"] != getattr(broker, "connection_generation", 0)):
+                raise SnapshotChanged("PREVIEW_GENERATION_LOST")
+            phases["allocated"] = time.monotonic()
+            phases["allocated_count"] = phases.get("allocated_count", 0) + 1
+            if hasattr(broker, "start_preview"):
+                request = await read_io(broker.start_preview, c, number, full=True, **kwargs)
+            else:
+                request = None
+    except Exception as exc:
+        if number is None and storage_busy(exc):
+            phases["id_busy"] = phases.get("id_busy", 0) + 1
+            ctx["allocation_retry"] = (op, retry[1] + 1 if retry and retry[0] == op else 1)
+            exc.execution_op = op
+            exc.waited_for_writer = bool(reserve)
+        raise
+    phases["issued"] = phases.get("issued", 0) + 1
     response = (
         await read_io(broker.await_preview, request)
         if request
@@ -266,6 +294,10 @@ async def preview(executor: Executor, broker, ctx, target, session, quantity, fi
                 phases[tag] = request[tag]
     if response.get("status") != "VALIDATED" or not (numbers := merge_preview(response["rows"])):
         raise ValueError("MARGIN_CHECK_UNAVAILABLE")
+    phases["validated"] = phases.get("validated", 0) + 1
+    # Only a completed numeric probe is evidence for the no-progress test.
+    ctx["probe"] = basis
+    ctx.pop("pending_preview", None)
     return dict(
         numbers,
         preview_id=number,
@@ -326,24 +358,42 @@ async def cancel_target(executor: Executor, ctx, a, broker, reason, *, urgent=Fa
     executor.schedule(ctx, 1.5)
 
 
+async def refresh_snapshot(executor, ctx, broker, job, reason, proof=True):
+    async def refresh():
+        if reason == "stream_probe":
+            result = await executor.entry_snapshot(broker, job)
+        else:
+            result = await executor._sync(broker, job["account"], force=True)
+        if result.get("connection_generation", ctx["generation"]) != ctx["generation"]:
+            raise SnapshotChanged("REFRESH_GENERATION_LOST")
+        if result.get("complete"):
+            ctx[reason] = proof
+            if reason == "residual_sync":
+                ctx["authority_checked"] = False
+        return result
+
+    return await executor.launch(ctx, "snapshot", refresh())
+
+
 async def verify_target(executor: Executor, broker, account, kind):
     if not getattr(broker, "healthy", True):
         await read_io(broker.connect)
     if kind == "RECOVER" or not hasattr(broker, "check_orders"):
-        result = await executor._sync(broker, account, force=True)
-        if executor.recovery.state(account):
-            executor.recovery.success(account)
-        return result
+        return await executor._sync(broker, account, force=True)
     key = (id(broker), kind)
     lock = executor.check_locks.setdefault(key, asyncio.Lock())
     started = time.monotonic()
     async with lock:
-        if getattr(lock, "verified_at", 0) > started:
-            return kind
+        generation = getattr(broker, "connection_generation", 0)
+        if getattr(lock, "verified_at", 0) > started and lock.generation == generation:
+            return dict(kind=kind, connection_generation=generation)
         await read_io(broker.check_orders, kind)
         await executor.wait_watermark(executor.repository.event_heads.get(account, 0))
+        if generation != getattr(broker, "connection_generation", 0):
+            raise SnapshotChanged("CHECK_GENERATION_LOST")
+        lock.generation = generation
         lock.verified_at = time.monotonic()
-        return kind
+        return dict(kind=kind, connection_generation=generation)
 
 
 def settle_in(db, executor, ctx, a, job, stop, now, cursor, fills):
@@ -435,7 +485,11 @@ async def reconcile_target(executor: Executor, ctx, a, job, group, broker, fills
     need = reconcile_need(a, n, gen)
     route = a["contract"]["exchange"] + "/" + a["session"]
     opts = group["intent"].get("execution_options", {})
-    checked = ctx.pop("checked", None)
+    key = (a["id"], a.get("last_broker_error_id"), n, a.get("broker_status"),
+           a.get("action_seq", len(a["changes"])), gen)
+    checked = ctx.get("checked")
+    if checked and (checked.get("connection_generation", gen) != gen or ctx.get("checking") != key):
+        checked = None
     if checked and isinstance(checked, dict) and checked.get("complete") and need == "RECOVER":
         if (
             a.get("terminal_evidence")
@@ -444,15 +498,9 @@ async def reconcile_target(executor: Executor, ctx, a, job, group, broker, fills
         ):
             a = repo.update_attempt(a, reconciled_generation=gen)
             need = reconcile_need(a, n, gen)
-    if checked and (need != "SETTLE" or checked != "OPEN"):
-        ctx["verified"] = (
-            a["id"],
-            a.get("last_broker_error_id"),
-            n,
-            a.get("broker_status"),
-            len(a["changes"]),
-        )
-    key = (a["id"], a.get("last_broker_error_id"), n, a.get("broker_status"), len(a["changes"]))
+    ctx.pop("checked", None)
+    if checked and (need != "SETTLE" or checked.get("kind") != "OPEN"):
+        ctx["verified"] = key
     if (
         need == "SETTLE"
         and (not getattr(broker, "healthy", True) or route not in opts.get("fast_settle", []))
@@ -536,6 +584,7 @@ async def reconcile_target(executor: Executor, ctx, a, job, group, broker, fills
         elif job["state"] != "RECONCILE_REQUIRED":
             repo.update_job(job, state="RECONCILE_REQUIRED", error="ORDER_EVIDENCE_GAP", delay=5)
         return True
+    ctx["checking"] = key
     if need == "HOLD":
         need = "EXECUTIONS" if decimal(a.get("broker_filled", 0)) > n else "RECOVER"
     ctx["recheck"] = now.timestamp() + 30
@@ -581,6 +630,21 @@ def position_guard(executor, ctx, active, stream, fills, outstanding, now):
     return "KEEP"
 
 
+def finish_unsent(executor, ctx):
+    attempted, job, group, proposed = ctx["unsent"]
+    current = executor.repository.unsent(attempted, job, group, proposed)
+    ctx.pop("unsent")
+    # This particular version never reached the wire. Do not retire its price.
+    executor.own.pop(attempted["id"], None)
+    if current["state"] not in ("NOT_SENT", "SETTLED"):
+        executor.remember_order(current)
+    timing = ctx["timing"]
+    timing["unsent"] = timing.get("unsent", 0) + 1
+    executor.schedule(ctx, 0)
+    if error := ctx.pop("fence_error", None):
+        raise error
+
+
 async def advance_v2(executor: Executor, job, *, issuing=False):
     from doxagent.exit_strategy.repository import entry_blocked
 
@@ -623,13 +687,20 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
     else:
         profile, broker = ctx["profile"], ctx["broker"]
     ctx["cut_ts"] = cut.timestamp()
-    if ctx.get("unsent"):
-        a, prior, original = ctx["unsent"]
-        repo.unsent(a, prior, original)
-        executor.remember_order(repo.require("attempts", a["id"]))
-        ctx.pop("unsent")
-        executor.schedule(ctx, 0)
-        return
+    cleanup = ctx.get("unsent")
+    if cleanup:
+        attempted, prior = cleanup[:2]
+        if (attempted["pending"]["kind"] == "NEW" or not active
+                or active["id"] != attempted["id"] or ctx.get("cancel")
+                or (active.get("pending") or {}).get("seq") != attempted["pending"]["seq"]):
+            return finish_unsent(executor, ctx)
+        # Only the last confirmed order can trade. Keep live fills/anchors and
+        # run the existing withdrawal checks before retrying any ordinary write.
+        active = dict(active, pending=None)
+        executor.own.pop(active_id, None)
+        for field in ("q_cap", "auth"):
+            if field in prior.get("entry", {}):
+                entry[field] = prior["entry"][field]
     if main and not ctx["observed"] and not entry and not job.get("cycle_id"):
         # No action was ever committed. A late first dispatch has no pre-cut
         # price to recover. Lock its first usable price, keeping the original end.
@@ -722,7 +793,7 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
         executor.waiting_events[identity] = max(executor.cursor + 1, watermark)
         return
     protect_only = blocked or lag or tentative
-    if protect_only and not (withdrawable and (
+    if protect_only and not cleanup and not (withdrawable and (
         (main and now >= cut) or fills or ctx.get("basis_pending") or ctx.get("external_execution")
         or (ctx.get("auth") and getattr(broker, "resident_account", False))
     )):
@@ -843,7 +914,7 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
                         executor, ctx, active, broker, "PRICE_PROTECTION", urgent=True
                     )
                     return
-                if revised != anchor and not protect_only:
+                if revised != anchor and not protect_only and not cleanup:
                     job = repo.update_job(job, entry=entry)
                     entry = entry.copy()
                 if not cap and not active and ctx.get("inputs"):
@@ -865,6 +936,8 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
             await cancel_target(executor, ctx, active, broker, "POSITION_BASIS_CHANGED", urgent=True)
             return
         keep_basis = decision == "KEEP"
+    if cleanup:
+        return finish_unsent(executor, ctx)
     if protect_only:
         if lag and not worker and not blocked:
             executor.drain_events()
@@ -1032,8 +1105,7 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
             # Recheck under the shared sync lock rather than forcing N more syncs.
             if ctx.pop("stream_probe", False):
                 raise PositionReconcilePending("ACCOUNT_STREAM_UNAVAILABLE")
-            ctx["stream_probe"] = True
-            await executor.launch(ctx, "snapshot", executor.entry_snapshot(broker, job))
+            await refresh_snapshot(executor, ctx, broker, job, "stream_probe")
             return
         ctx.pop("stream_probe", None)
         snapshot = {**snapshot, **stream, "source": "STREAM"}
@@ -1057,8 +1129,7 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
             executor._position_check(job, c, snapshot)
         except PositionReconcilePending:
             if not ctx.get("refreshed"):
-                ctx["refreshed"] = True
-                await executor.launch(ctx, "snapshot", executor._sync(broker, account, force=True))
+                await refresh_snapshot(executor, ctx, broker, job, "refreshed")
                 return
             raise
         ctx["authority_checked"] = True
@@ -1155,14 +1226,12 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
             # A residual preview is incremental on the reconciled position.
             # A stale snapshot must not erase the already filled obligation.
             if fills and c["con_id"] not in (snapshot.get("coverage") or {}).get("contracts", ()):
-                if (not ctx.get("residual_sync") or ctx["residual_sync"] != filled) and not (
+                proof = entry.get("settled_at"), tuple(f["exec_id"] for f in fills)
+                if ctx.get("residual_sync") != proof and not (
                     ctx.get("refreshed") and snapshot.get("complete")
                     and snapshot.get("at", "") >= entry.get("settled_at", "~")
                 ):
-                    ctx.update(residual_sync=filled, authority_checked=False)
-                    if await executor.launch(
-                        ctx, "snapshot", executor._sync(broker, account, force=True)
-                    ):
+                    if await refresh_snapshot(executor, ctx, broker, job, "residual_sync", proof):
                         return await advance_v2(executor, repo.require("jobs", identity))
                     return
                 executor._position_check(job, c, snapshot)
@@ -1179,6 +1248,15 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
                     "reuse_boundary" if valid else "residual" if fills else "invalidated"
                 )
             ctx.update(proposal=(target, session, floor), auth=None)
+            if pending := ctx.get("pending_preview"):
+                n, old_floor, old_session, covered = pending
+                if old_session == session and covered == tuple(f["exec_id"] for f in fills):
+                    if ctx.get("denied") and floor == old_floor:
+                        repo.finish(job, "INSUFFICIENT_MARGIN")
+                        return
+                    # A retry is a fresh check, not a new grant. Never extrapolate.
+                    qty = floor if n == old_floor else max(floor, min(qty, n))
+            ctx.pop("denied", None)
             return await authorize(executor, ctx, broker, job, group, qty, fills)
         pressure, stress, maintenance = demand
         units = 3 * entry.get("Q", 1)
@@ -1214,8 +1292,7 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
                 executor.schedule(ctx, 0)
                 return
             if not over_cap and view.high > view.funds and not ctx.get("refreshed"):
-                ctx["refreshed"] = True
-                await executor.launch(ctx, "snapshot", executor._sync(broker, account, force=True))
+                await refresh_snapshot(executor, ctx, broker, job, "refreshed")
                 return
             # A numeric estimate may still be just over the ceiling after
             # downsizing on a moving book. Require a strictly smaller grant
@@ -1235,12 +1312,13 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
                     floor, min(candidate, int(auth["n0"] * cap * p0 // (units * im * price)))
                 )
             size_basis = (auth["p0"], pressure, maintenance)
+            ctx["timing"].update(initial_margin=str(im), available=str(view.funds), candidate=candidate)
             if candidate < floor or candidate >= auth["n0"] or ctx.get("probe") == size_basis:
                 repo.finish(job, "INSUFFICIENT_MARGIN")
                 return
             ctx["timing"]["recheck"] = "margin_cap" if over_cap else "capacity"
-            ctx.update(probe=size_basis, proposal=(target, session, floor))
-            return await authorize(executor, ctx, broker, job, group, candidate, fills)
+            ctx["proposal"] = target, session, floor
+            return await authorize(executor, ctx, broker, job, group, candidate, fills, size_basis)
         if stress > view.funds and stress > pressure:
             if active:
                 await cancel_target(executor, ctx, active, broker, "MARKET_REPRICE", urgent=True)
@@ -1457,18 +1535,11 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
         else:
             result = await read_io(broker.submit, wire) if fence() else False
         if result is False:
-            ctx["unsent"] = (a, job, group)
-            repo.unsent(a, job, group)
-            ctx.pop("unsent")
-            if active:
-                executor.remember_order(active)
-            else:
-                executor.own.pop(a["id"], None)
-            if error := ctx.pop("fence_error", None):
-                raise error
-            timing["unsent"] = timing.get("unsent", 0) + 1
-            executor.schedule(ctx, 0)
-            return
+            ctx["unsent"] = (a, job, group, updated)
+            if active and executor.journal.clock() >= min(cut, end) and now < min(cut, end):
+                executor.schedule(ctx, 0)
+                return
+            return finish_unsent(executor, ctx)
         if not active and "submit_return" not in timing:
             timing["submit_return"] = time.monotonic()
             asyncio.get_running_loop().call_soon(
@@ -1479,20 +1550,13 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
         executor.schedule(ctx, 1.5)
 
 
-def margin_denial(exc):
-    return any(
-        k in str(exc).lower()
-        for k in ("insufficient margin", "insufficient funds", "equity with loan")
-    )
-
-
-async def authorize(executor: Executor, ctx, broker, job, group, qty, fills):
+async def authorize(executor: Executor, ctx, broker, job, group, qty, fills, basis=None):
     target, session, floor = ctx["proposal"]
-    if qty == floor:
-        ctx["probe"] = True
+    ctx["pending_preview"] = qty, floor, session, tuple(f["exec_id"] for f in fills)
+    ctx["timing"].update(request_qty=qty, floor=floor)
     try:
         ready = await executor.launch(
-            ctx, "auth", preview(executor, broker, ctx, target, session, qty, fills)
+            ctx, "auth", preview(executor, broker, ctx, target, session, qty, fills, basis)
         )
     except Exception as exc:
         if not margin_denial(exc):
@@ -1503,8 +1567,15 @@ async def authorize(executor: Executor, ctx, broker, job, group, qty, fills):
 
 
 async def probe_minimum(executor: Executor, ctx, job, group, broker, fills):
-    floor = ctx["proposal"][2]
-    if ctx.get("probe") is True or not floor:
+    qty, floor, session, covered = ctx["pending_preview"]
+    ctx["auth"] = None
+    if (covered != tuple(f["exec_id"] for f in fills)
+            or session_changed(ctx, executor, broker, executor.journal.clock())):
+        ctx.pop("pending_preview", None)
+        executor.schedule(ctx, 0)
+        return
+    if qty == floor or not floor:
+        ctx["denied"] = True
         executor.repository.finish(job, "INSUFFICIENT_MARGIN")
         return
     ctx["timing"]["recheck"] = "minimum"

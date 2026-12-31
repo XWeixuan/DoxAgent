@@ -192,6 +192,7 @@ class RuntimeJournal:
         started = time.monotonic()
         acquired = None
         primary_code = None
+        failure_stage = None
         commit_started = None
         if operation == "transaction":
             import sys
@@ -260,6 +261,11 @@ class RuntimeJournal:
                 db.commit()
         except BaseException as exc:
             primary_code = getattr(exc, "sqlite_errorcode", 0) & 255
+            failure_stage = ("commit" if commit_started else "body" if acquired else
+                             "sqlite_begin" if primary_code else "local_gate" if write and not held
+                             else "prepare")
+            if isinstance(exc, sqlite3.OperationalError):
+                exc.execution_op = operation
             # A lost zero-wait BEGIN has no body or snapshot to discard.
             # Keep the thread-local schema and statement cache on that path only.
             if reusable and hot and not (
@@ -276,14 +282,18 @@ class RuntimeJournal:
             if held:
                 gate.release()
             elapsed = time.monotonic() - started
-            if elapsed >= 0.25 or primary_code:
+            # Same-host monotonic intervals allow attribution without logging SQL or payloads.
+            if (elapsed >= 0.25 or primary_code
+                    or (failure_stage == "local_gate" and (timeout == 0 or operation.startswith("w3.")))
+                    or (write and acquired and started + elapsed - acquired >= .05)
+                    or operation == "w3.post_decision"):
                 from doxagent.control_io import diagnostic_warning
                 from doxagent.w3_timing import current_identity
                 identity = current_identity()
 
                 diagnostic_warning(
                     __name__,
-                    "runtime_transaction pid=%s operation=%s write=%s elapsed_ms=%s wait_ms=%s sqlite_code=%s hold_ms=%s commit_ms=%s db=%s case_id=%s effect_id=%s",
+                    "runtime_transaction pid=%s operation=%s write=%s elapsed_ms=%s wait_ms=%s sqlite_code=%s hold_ms=%s commit_ms=%s db=%s case_id=%s effect_id=%s phase=%s start_mono=%.6f acquired_mono=%.6f end_mono=%.6f",
                     os.getpid(),
                     operation,
                     write,
@@ -300,6 +310,7 @@ class RuntimeJournal:
                     self.path.name,
                     identity.get('case_id'),
                     identity.get('effect_id'),
+                    failure_stage or "done", started, acquired or 0, started + elapsed,
                 )
 
     @staticmethod

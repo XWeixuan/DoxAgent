@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from .recovery import DELAYS
+from .recovery import DELAYS, SnapshotChanged
 from .schema import ExecutionProfile, account_fuse
 
 INFO_CODES = {2100, 1101, 1102, 2104, 2106, 2107, 2108, 2158, 10167, 2186}
@@ -656,10 +656,17 @@ class IbkrSession:
     def _sync_snapshot(self) -> dict[str, Any]:
         started = time.monotonic()
         stages = {}
+        app, generation = self.app, self.connection_generation
+
+        def current():
+            if self.app is not app or self.connection_generation != generation:
+                raise SnapshotChanged("SYNC_GENERATION_LOST")
 
         def wait_end(event, stage, code):
             before = time.monotonic()
-            if not event.wait(self.profile.strategy.request_timeout_seconds):
+            ready = event.wait(self.profile.strategy.request_timeout_seconds)
+            current()
+            if not ready:
                 raise TimeoutError(
                     f"{code}: stage={stage} generation={self.connection_generation} "
                     f"elapsed={time.monotonic() - started:.3f}s"
@@ -670,19 +677,21 @@ class IbkrSession:
         self.open_event.clear()
         self.open_started = time.time()
         self.position_event.clear()
-        self.app.reqOpenOrders()
+        app.reqOpenOrders()
         wait_end(self.open_event, "open_orders", "BROKER_ORDER_SYNC_INCOMPLETE")
         from ibapi.execution import ExecutionFilter  # type: ignore[import-untyped]
 
         request = self._request()
         filt = ExecutionFilter()
         filt.acctCode = self.profile.expected_account_id
-        self.app.reqExecutions(request, filt)
+        app.reqExecutions(request, filt)
         try:
             before = time.monotonic()
             try:
                 self._wait(request)
+                current()
             except TimeoutError as exc:
+                current()
                 raise TimeoutError(
                     "IBKR_REQUEST_TIMEOUT: stage=executions "
                     f"generation={self.connection_generation}"
@@ -691,23 +700,23 @@ class IbkrSession:
             with self.account_lock:
                 self.positions = {}
             if self.resident_account:
-                self.app.cancelPositions()
-            self.app.reqPositions()
+                app.cancelPositions()
+            app.reqPositions()
             wait_end(self.position_event, "positions", "BROKER_POSITION_SYNC_INCOMPLETE")
             if not self.resident_account:
-                self.app.cancelPositions()
+                app.cancelPositions()
             self.account_event.clear()
             with self.account_lock:
                 self.account_values = {}
                 self.portfolio = {}
             if self.resident_account:
-                self.app.reqAccountUpdates(False, self.profile.expected_account_id)
-            self.app.reqAccountUpdates(True, self.profile.expected_account_id)
+                app.reqAccountUpdates(False, self.profile.expected_account_id)
+            app.reqAccountUpdates(True, self.profile.expected_account_id)
             try:
                 wait_end(self.account_event, "account", "BROKER_ACCOUNT_SYNC_INCOMPLETE")
             finally:
                 if not self.resident_account:
-                    self.app.reqAccountUpdates(False, self.profile.expected_account_id)
+                    app.reqAccountUpdates(False, self.profile.expected_account_id)
             self.account_checked = time.monotonic()
             logging.getLogger(__name__).info("account_snapshot_ready generation=%s resident=%s", self.connection_generation, self.resident_account)
             self.account_stream_valid = self.resident_account and self.healthy and str(self.account_values.get("AccountReady","")).lower() in {"true","1"}
@@ -724,6 +733,7 @@ class IbkrSession:
                     self.account_values["SettledCash"] = self.cash_value
                 else:
                     self.account_values["SettledCashError"] = self.cash_error
+            current()
             # Gateway can retain a global pending initialLoad after a backend
             # reconnect. Socket reconnects do not clear it. Keep current-state
             # reconciliation available without claiming missing history is empty.
@@ -733,7 +743,7 @@ class IbkrSession:
                 self.completed_event.clear()
                 self.completed_pending = True
                 before = time.monotonic()
-                self.app.reqCompletedOrders(True)
+                app.reqCompletedOrders(True)
                 if not self.completed_event.wait(self.profile.strategy.request_timeout_seconds):
                     self._emit(
                         "sync_history_unavailable",
@@ -744,11 +754,12 @@ class IbkrSession:
                         },
                     )
                 stages["completed_orders"] = round(time.monotonic() - before, 3)
+            current()
             history_complete = self.completed_event.is_set()
             if history_complete:
                 self.completed_pending = False
             self.last_sync = time.monotonic()
-            return {
+            snapshot = {
                 "complete": True,
                 "positions": dict(self.positions),
                 "account_values": dict(self.account_values),
@@ -756,10 +767,12 @@ class IbkrSession:
                 "at": datetime.now(UTC).isoformat(),
                 "history_complete": history_complete,
                 "history_scope": "BROKER_SESSION_WINDOW" if history_complete else "UNAVAILABLE",
-                "connection_generation": self.connection_generation,
+                "connection_generation": generation,
                 "stage_seconds": stages,
                 "informational_counts": dict(self.informational_counts),
             }
+            current()
+            return snapshot
         finally:
             self.requests.pop(request, None)
 

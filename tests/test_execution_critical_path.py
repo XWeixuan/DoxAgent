@@ -29,7 +29,7 @@ def entry(tmp_path):
     calls=[]
     def snapshot():
         calls.append(clock())
-        return dict(sync(),connection_generation=1)
+        return dict(sync(),connection_generation=broker.connection_generation)
     broker.sync=snapshot
     broker.resident_snapshot=lambda:dict(sync(),connection_generation=broker.connection_generation)
     return clock,repo,executor,broker,first,admit,calls
@@ -75,7 +75,8 @@ def test_stream_fault_requires_one_full(tmp_path,fault):
         if fault=="quantity":b.positions[1]=3
         if fault=="invalid":b.resident_snapshot=lambda:None
         if fault=="risk":e.entry_risks[j["account"]]=1
-        await e.entry_snapshot(b,j,final=True)
+        result = await e.entry_snapshot(b,j,final=True)
+        assert result["connection_generation"] == b.connection_generation
         assert len(calls)==2
     asyncio.run(run())
 

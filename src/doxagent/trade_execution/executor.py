@@ -25,6 +25,7 @@ from .recovery import (
     ENTRY_QUEUE_EXPIRED,
     AccountRecovery,
     RecoveryDeferred,
+    SnapshotChanged,
     entry_queue_expired,
     storage_busy,
     transient,
@@ -76,6 +77,7 @@ class Executor:
         self.waiting_events = {}
         self.issue = {}
         self.check_locks = {}
+        self.cancel_rechecks = {}
         self.own = {}
         self.retired = {}
         self.callback_faults = {}
@@ -277,7 +279,7 @@ class Executor:
             advanced = rows[-1]["id"]
             dirty = set()
             closed = {}
-            with repo.transaction() as db:
+            with repo.transaction(operation="events.apply") as db:
                 saved = get(db, "trade_execution", "event_cursor", 0)
                 if saved == self.cursor:
                     # A short page can go stale between SELECT and acquiring
@@ -613,15 +615,17 @@ class Executor:
                     # Serialize outage probes only; healthy ticker work stays parallel.
                     async with self.recovery_locks.setdefault(account, asyncio.Lock()):
                         self.recovery.check(account)
-                        before = self.sync_successes.get(account, 0)
                         await self._step(job)
-                        if self.sync_successes.get(account, 0) > before:
-                            self.recovery.success(account)
                 else:
                     await self._step(job)
             except PositionReconcilePending as exc:
                 self.sync_cache.clear()
                 repo.update_job(repo.require('jobs', job_id), state='RECONCILE_REQUIRED', delay=5, error=str(exc))
+            except SnapshotChanged:
+                self.sync_cache.clear()
+                if ctx := self.targets.get(job_id):
+                    self.schedule(ctx, 0)
+                return
             except RecoveryDeferred:
                 return
             except MarketDataUnavailable as exc:
@@ -646,6 +650,7 @@ class Executor:
                     # No real order was sent. The next pass still checks the
                     # original deadline and uses a fresh preview ID and quote.
                     ctx.pop("auth", None)
+                    ctx["timing"]["timeouts"] = ctx["timing"].get("timeouts", 0) + 1
                     self.schedule(ctx, 0)
                     return
                 current = repo.require("jobs", job_id)
@@ -725,6 +730,14 @@ class Executor:
                     reader.release_quote(contract, owner)
                 final = repo.require("jobs", job_id)
                 if final["state"] in {"DONE", "FAILED"}:
+                    ctx = self.targets.get(job_id)
+                    if ctx and final.get("result") == "FAILED":
+                        target_execution.note(ctx, "entry_failed", leg=job.get("role"),
+                                              reason=final.get("reason"), **{
+                            k: v for k, v in ctx.get("timing", {}).items()
+                            if k in ("count", "busy", "issued", "id_busy", "validated", "timeouts",
+                                     "candidate", "floor", "initial_margin", "available", "recheck", "request_qty")
+                        })
                     self._release_watch(job_id)
                     self.release_target(job_id)
                 if final["state"] in {"DONE", "FAILED"} and hasattr(self, "wake_jobs"):
@@ -744,7 +757,9 @@ class Executor:
             except Exception as exc:
                 if storage_busy(exc):
                     continue
-                self.journal.set('execution_gaps', 'locked:'+job['id'], dict(job_id=job['id'], error=str(exc)))
+                with self.repository.transaction(operation="locked.gap") as db:
+                    from .capital import put
+                    put(db, 'execution_gaps', 'locked:'+job['id'], dict(job_id=job['id'], error=str(exc)))
 
     async def _sync(self, broker: Any, account: Any, *, force: bool = False, maintenance=False) -> Any:
         async with self.sync_locks.setdefault(id(broker), asyncio.Lock()):
@@ -763,12 +778,13 @@ class Executor:
                 not force
                 and cached
                 and cached[0] == generation
+                and cached[1].get("connection_generation", generation) == generation
                 and (self.journal.clock() - datetime.fromisoformat(cached[1]["at"])).total_seconds()
                 < 1
             ):
                 return cached[1]
             value = await self._sync_fresh(broker, account)
-            self.sync_cache[id(broker)] = (getattr(broker, "connection_generation", 0), value)
+            self.sync_cache[id(broker)] = (value.get("connection_generation", generation), value)
             return value
 
     async def _sync_fresh(self, broker: Any, account: Any) -> Any:
@@ -776,12 +792,16 @@ class Executor:
             fill_start = db.execute('SELECT COALESCE(MAX(rowid),0) FROM te_fills').fetchone()[0]
             adjust_start = db.execute('SELECT COALESCE(MAX(rowid),0) FROM te_lot_adjustments').fetchone()[0]
         sync_started = self.journal.clock()
+        recovering = self.recovery.state(account)
         value = await asyncio.to_thread(broker.sync)
+        source = value.get("connection_generation", getattr(broker, "connection_generation", 0))
         value['ownership_fill_start'] = fill_start
         value['ownership_adjust_start'] = adjust_start
         with self.repository.transaction(write=False) as db:
             watermark = db.execute("SELECT COALESCE(MAX(id),0) FROM te_events").fetchone()[0]
         await self.wait_watermark(watermark)
+        if source != getattr(broker, "connection_generation", 0):
+            raise SnapshotChanged("SYNC_GENERATION_LOST")
         if stages := value.get("stage_seconds"):
             import logging
             logging.getLogger("doxagent.trade_execution.ibkr_session").info(
@@ -793,7 +813,7 @@ class Executor:
         payload = json.dumps(value)
 
         def save_sync():
-            with self.repository.transaction() as db:
+            with self.repository.transaction(operation="sync.save") as db:
                 db.execute("INSERT OR REPLACE INTO te_sync_state VALUES(?,?)", (account, payload))
 
         epoch = self.entry_risks.get(account, 0)
@@ -806,6 +826,11 @@ class Executor:
             await asyncio.to_thread(save_sync)
             if epoch != self.entry_risks.get(account, 0):
                 raise PositionReconcilePending("ACCOUNT_CHANGED_DURING_SYNC") from exc
+        if source != getattr(broker, "connection_generation", 0):
+            raise SnapshotChanged("SYNC_GENERATION_LOST")
+        if (recovering and value.get("complete") and account not in self.callback_faults
+                and getattr(broker, "healthy", True) and self.recovery.state(account) is recovering):
+            self.recovery.success(account)
         self.entry_bases[id(broker)] = (value, epoch, sync_started)
         self.sync_successes[account] = self.sync_successes.get(account, 0) + 1
         return value
@@ -862,7 +887,7 @@ class Executor:
                     valid = False
             if not valid:
                 value = await self._sync_fresh(broker, account)
-                self.sync_cache[id(broker)] = (getattr(broker, "connection_generation",0), value)
+                self.sync_cache[id(broker)] = (value.get("connection_generation", getattr(broker, "connection_generation", 0)), value)
                 return value
             return dict(base[0], **stream, source="STREAM", base_at=base[0]["at"], history_complete=False)
 
@@ -915,11 +940,9 @@ class Executor:
                 except Exception as exc:
                     if transient(exc):
                         self.recovery.fail(account, exc)
-                    self.journal.set(
-                        "execution_cycle_capture",
-                        account,
-                        {"cycle_id": cycle_id, "error": str(exc)},
-                    )
+                    with self.repository.transaction(operation="cycle.gap") as db:
+                        from .capital import put
+                        put(db, "execution_cycle_capture", account, {"cycle_id": cycle_id, "error": str(exc)})
 
     async def cycle_for_entry(self, *args, **kwargs):
         # Isolated reader closes its snapshot before yielding back to ledger mutation.
@@ -1328,6 +1351,12 @@ class Executor:
                 else "EXPIRED_SEMANTIC_DAY",
             )
             return
+        if not entry and attempts:
+            # Recover a pre-upgrade SETTLED / ACTIVE split without issuing a new ID.
+            last = attempts[-1]
+            if last.get("rejection") or last.get("broker_status") in {"Inactive", "Rejected"}:
+                repo.settle_exit(job, last, self._rejection_reason(last), now)
+                return
         if expired:
             repo.finish(
                 job,
@@ -1743,15 +1772,7 @@ class Executor:
                     detail = str(exc).lower()
                     reason = (
                         "INSUFFICIENT_MARGIN"
-                        if any(
-                            part in detail
-                            for part in (
-                                "insufficient_margin",
-                                "insufficient funds",
-                                "equity with loan",
-                                "margin requirement",
-                            )
-                        )
+                        if target_execution.margin_denial(detail)
                         else "MARGIN_CHECK_UNAVAILABLE"
                     )
                     with repo.transaction() as db:
@@ -1989,6 +2010,17 @@ class Executor:
         from .ownership import check
         check(self.repository, job, contract, sync)
 
+    @staticmethod
+    def _rejection_reason(attempt):
+        detail = (attempt.get("rejection") or {}).get("error") or {}
+        if target_execution.margin_denial(detail.get("message", "")):
+            return "INSUFFICIENT_MARGIN"
+        if attempt.get("precaution_rejection") or any(
+            item.get("code") == 10329 for item in attempt.get("broker_errors", ())
+        ):
+            return "ORDER_PRECAUTION_REJECTED"
+        return "BROKER_REJECTED"
+
     async def _advance_order(
         self,
         job: Any,
@@ -2041,23 +2073,23 @@ class Executor:
                 )
                 repo.update_job(job, state="RECONCILE_REQUIRED", delay=5)
                 return
+            if job["leg"] == "EXIT":
+                self.cancel_rechecks.pop(attempt["id"], None)
+                if attempt.get("rejection"):
+                    reason = self._rejection_reason(attempt)
+                elif status == "Filled" or filled == attempt["quantity"]:
+                    reason = "ORDER_FILLED"
+                elif expired or status in {"Inactive", "Rejected"}:
+                    reason = expired_reason if expired else "BROKER_REJECTED"
+                else:
+                    reason = None
+                if repo.settle_exit(job, attempt, reason, now):
+                    self.remember_order(dict(attempt, state="SETTLED"))
+                return
             repo.update_attempt(attempt, state="SETTLED", settled_at=now.isoformat())
             self.remember_order(dict(attempt, state="SETTLED"))
-            rejection = attempt.get("rejection")
-            errors = attempt.get("broker_errors", [])
-            if rejection:
-                detail = str((rejection.get("error") or {}).get("message", "")).lower()
-                if any(
-                    word in detail for word in ("margin", "insufficient funds", "equity with loan")
-                ):
-                    reason = "INSUFFICIENT_MARGIN"
-                elif attempt.get("precaution_rejection") or any(
-                    item.get("code") == 10329 for item in errors
-                ):
-                    reason = "ORDER_PRECAUTION_REJECTED"
-                else:
-                    reason = "BROKER_REJECTED"
-                repo.finish(job, reason)
+            if attempt.get("rejection"):
+                repo.finish(job, self._rejection_reason(attempt))
             elif (
                 job["leg"] == "ENTRY"
                 and job.get("role") == "HEDGE"
@@ -2183,10 +2215,18 @@ class Executor:
                 now - datetime.fromisoformat(attempt["cancel_sent_at"])
             ).total_seconds()
             if elapsed_cancel > 5:
-                repo.gap(job, "CANCEL_UNCONFIRMED", "Awaiting broker terminal state")
-                self.sync_cache.clear()
-                await asyncio.to_thread(broker.cancel, attempt)
-                repo.update_job(job, state="RECONCILE_REQUIRED", delay=30)
+                identity = attempt["id"]
+                if identity not in self.cancel_rechecks:
+                    self.sync_cache.clear()
+                    await asyncio.to_thread(broker.cancel, attempt)
+                    self.cancel_rechecks[identity] = self.journal.clock()
+                delay = max(0, 30 - (self.journal.clock() - self.cancel_rechecks[identity]).total_seconds())
+                with repo.transaction(operation="cancel.recheck") as db:
+                    repo.gap(job, "CANCEL_UNCONFIRMED", "Awaiting broker terminal state", db=db)
+                    current = repo.require("jobs", job["id"], db=db)
+                    if current["state"] not in ("DONE", "FAILED") and current.get("generation") == job.get("generation"):
+                        repo.update_job(current, state="RECONCILE_REQUIRED", delay=delay, db=db)
+                self.cancel_rechecks.pop(identity, None)
             else:
                 repo.update_job(job, state="ACTIVE", delay=0.2)
 

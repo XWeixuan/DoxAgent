@@ -280,14 +280,14 @@ class ExecutionRepository:
             ("risk_rev/" + account,),
         )
 
-    def transaction(self, *, write=True, timeout=0.2):
+    def transaction(self, *, write=True, timeout=0.2, operation="transaction"):
         if self.fast_loop is not None:
             import threading
 
             if threading.get_ident() == self.fast_loop:
                 timeout = 0
         # A contended Runtime writer must defer, not block the shared loop for 30s.
-        txn = self.journal.transaction(write=write, timeout=timeout, hot=True)
+        txn = self.journal.transaction(write=write, timeout=timeout, hot=True, operation=operation)
         return self._notify_after_commit(txn) if write and self.sampling_ready else txn
 
     @contextmanager
@@ -651,7 +651,7 @@ class ExecutionRepository:
             **updates,
             "due_at": (self.journal.clock() + timedelta(seconds=delay)).isoformat(),
         }
-        with self.transaction() if db is None else nullcontext(db) as db:
+        with self.transaction(operation="job.update") if db is None else nullcontext(db) as db:
             from .exit_guard import locked
             if job['leg'] == 'EXIT' and locked(db, job['id']) and job['state'] != 'DONE':
                 job['state'] = 'FAILED'
@@ -1363,7 +1363,8 @@ class ExecutionRepository:
         return value
 
     def update_attempt(self, attempt: dict[str, Any], **updates: Any) -> dict[str, Any]:
-        with self.transaction() as db:
+        operation = "cancel.persist" if "cancel_intent" in updates else "attempt.update"
+        with self.transaction(operation=operation) as db:
             row = db.execute(
                 "SELECT payload FROM te_attempts WHERE id=?", (attempt["id"],)
             ).fetchone()
@@ -2137,8 +2138,12 @@ class ExecutionRepository:
             self._rebuild_lots(db, lot["account"], lot["con_id"])
 
     def finish(self, job, reason, *, complete=False, disabled=False, db=None, settlement_fills=None):
-        if db is not None and job["leg"] != "ENTRY":
-            raise ValueError("shared finish transaction requires entry job")
+        if db is None and job["leg"] == "EXIT":
+            with self.transaction(operation="exit.finish") as db:
+                current = self.require("jobs", job["id"], db=db)
+                if current.get("generation") != job.get("generation"):
+                    return current
+                return self.finish(current, reason, complete=complete, db=db)
         fills = settlement_fills if settlement_fills is not None else self.fills(job["id"], db=db)
         quantity = sum(int(decimal(f["quantity"])) for f in fills)
         if job["leg"] == "ENTRY":
@@ -2224,20 +2229,42 @@ class ExecutionRepository:
                     if snapshot and value.get("hold_freeze2") and self.sampling_ready:
                         self._ready.setdefault(id(db), []).append(snapshot)
             return current
-        lot = self.get("lots", job.get("leg_id", job["execution_id"]))
+        lot = self.get("lots", job.get("leg_id", job["execution_id"]), db=db)
         remaining = lot["remaining_qty"] if lot else 0
         result = "EXIT_FILLED" if not remaining else "EXIT_PARTIAL" if quantity else "EXIT_FAILED"
         if remaining:
-            self.gap(job, result, reason)
+            self.gap(job, result, reason, db=db)
         current = self.update_job(
-            job, state="DONE" if not remaining else "FAILED", result=result, reason=reason
+            job, state="DONE" if not remaining else "FAILED", result=result, reason=reason, db=db
         )
-        groups.advance(self, job["execution_id"])
+        groups.advance(self, job["execution_id"], db=db)
         return current
 
-    def gap(self, job: Any, code: str, detail: str) -> Any:
-        self.journal.set(
-            "execution_gaps",
+    def settle_exit(self, job, attempt, reason, now):
+        # A failed EXIT job and its trigger-created latch must become visible
+        # in the same commit that removes the last outstanding attempt.
+        with self.transaction(operation="exit.settle") as db:
+            current = self.require("jobs", job["id"], db=db)
+            if (current != job or self.require("attempts", attempt["id"], db=db) != attempt
+                    or attempt["generation"] != job.get("generation", 0)):
+                return False
+            if attempt["state"] != "SETTLED":
+                settled = dict(attempt, state="SETTLED", settled_at=now.isoformat())
+                db.execute("UPDATE te_attempts SET state='SETTLED',payload=? WHERE id=?",
+                           (encode(settled), attempt["id"]))
+            if reason:
+                self.finish(current, reason, db=db)
+            else:
+                self.update_job(current, state="READY", failures=0, db=db)
+        return True
+
+    def gap(self, job: Any, code: str, detail: str, *, db=None) -> Any:
+        from .capital import put
+        if db is None:
+            with self.transaction(operation="execution.gap") as db:
+                return self.gap(job, code, detail, db=db)
+        put(
+            db, "execution_gaps",
             job["id"] + ":" + code,
             {
                 "job_id": job["id"],
@@ -2265,7 +2292,7 @@ class ExecutionRepository:
         from .target_entry import window
 
         account = job["account"]
-        with self.transaction(timeout=0) as db:
+        with self.transaction(timeout=0, operation="action.commit") as db:
             if timing is not None:
                 timing["begin"] = time.monotonic()
             j = self.require("jobs", job["id"], db=db)
@@ -2320,8 +2347,9 @@ class ExecutionRepository:
                     raise ActionChanged()
                 t = terms(a)
                 a["terms_initial"] = t
-            history = a.setdefault("changes", [])
-            seq = len(history) + 1
+            history = a["changes"] = list(a.get("changes", ()))
+            seq = max(len(history), a.get("action_seq", 0), a.get("not_called", 0)) + 1
+            a["action_seq"] = seq
             a["pending"] = dict(
                 kind="REPRICE" if previous else "NEW",
                 terms=t,
@@ -2425,12 +2453,18 @@ class ExecutionRepository:
                 ).fetchone()
             )
 
-    def unsent(self, a, job, group):
-        with self.transaction(timeout=0) as db:
+    def unsent(self, a, job, group, proposed=None):
+        with self.transaction(timeout=0, operation="action.unsent") as db:
             current = self.require("attempts", a["id"], db=db)
-            if current.get("pending") != a["pending"]:
-                return
+            if (current.get("pending") or {}).get("seq") != a["pending"]["seq"]:
+                return current
             pending = current.pop("pending")
+            # The reserved sequence is never reused. A fenced-off price is not
+            # broker history; remove this occurrence only, including for A→B→A.
+            if current.get("changes") and current["changes"][-1] == [
+                pending["terms"]["price"], pending["requested_at"]
+            ]:
+                current["changes"].pop()
             j = self.require("jobs", job["id"], db=db)
             if pending["kind"] == "NEW":
                 current["state"] = "NOT_SENT"
@@ -2441,7 +2475,7 @@ class ExecutionRepository:
                 (current["state"], encode(current), a["id"]),
             )
             original = job.get("entry", {}).copy()
-            for field in ("effective_qty", "entry_cost", "anchor"):
+            for field in ("effective_qty", "entry_cost", "anchor", "stopped_reason", "rejected_edge"):
                 if field in j.get("entry", {}):
                     original[field] = j["entry"][field]
             j["entry"] = original
@@ -2456,12 +2490,23 @@ class ExecutionRepository:
                 "hedge_grant_usd",
                 "risk_policy",
             ):
-                if k in group:
-                    live[k] = group[k]
-                else:
-                    live.pop(k, None)
+                if k == "commitments" and proposed is not None:
+                    holds = live.setdefault(k, {})
+                    before, after = group.get(k, {}), proposed.get(k, {})
+                    for role in before.keys() | after.keys():
+                        if before.get(role) != after.get(role) and holds.get(role) == after.get(role):
+                            if role in before:
+                                holds[role] = before[role]
+                            else:
+                                holds.pop(role, None)
+                elif proposed is None or live.get(k) == proposed.get(k):
+                    if k in group:
+                        live[k] = group[k]
+                    else:
+                        live.pop(k, None)
             db.execute("UPDATE te_executions SET payload=? WHERE id=?", (encode(live), live["id"]))
             self.touch(db, job["account"])
+            return current
 
     @staticmethod
     def other_pressure(db, account, exclude):
@@ -2666,7 +2711,7 @@ class ExecutionRepository:
         return wallet, parts
 
     def allocate_order_id(self, account, client_id, suggested):
-        with self.transaction() as db:
+        with self.transaction(operation="preview.allocate") as db:
             return self._allocate_order_id_in(db, account, client_id, suggested)
 
     @staticmethod
