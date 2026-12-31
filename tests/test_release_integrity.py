@@ -43,7 +43,8 @@ def test_scoped_text_including_direct_tail_repetition_tables_and_non_prose_end(u
 
 @pytest.mark.parametrize("url,scope", [(BW, "bw-release-story"), (IR, "ewd_blog_body")])
 @pytest.mark.parametrize("suffix", [
-    "", "<p>Remaining consideration is subject to",
+    "", "<div>Closed subheading</div>Settlement is conti" + END,
+    "<p>Remaining consideration is subject to",
     "<p>Remaining consideration is subject to</p></div>" + END,
     "<p>(MORE)</p></div>" + END,
     "<button>Continue reading</button></div>" + END,
@@ -113,7 +114,8 @@ async def test_grammatical_feed_excerpt_uses_detail_once_or_delivers_no_body():
 
 
 @pytest.mark.asyncio
-async def test_release_survives_bus_and_later_unscoped_google_update(pipeline):
+@pytest.mark.parametrize("cut", [False, True])
+async def test_release_survives_bus_and_later_unscoped_google_update(pipeline, cut):
     from doxagent.content_enrichment.service import ContentEnrichmentHub
     from doxagent.message_bus_v2.live import LiveDeliveryWorker
     from doxagent.message_bus_v2.corporate_ir.catalog import initial_endpoints
@@ -128,6 +130,9 @@ async def test_release_survives_bus_and_later_unscoped_google_update(pipeline):
     from doxagent.message_bus_v2.schema import UpdateActor
     bus.configure_binding(ticker="MU", source_id="corporate_ir_press_releases",
                           source_parameters={"endpoint_ids": ["mu.ir"]}, actor=UpdateActor.SYSTEM)
+    if cut:
+        doc = doc.partition("Final restriction.")[0] + END
+        message = message.model_copy(update={"body": "Unverified source preview. " * 50})
     capture(pipeline, "corporate_ir_press_releases", message)
     hub = ContentEnrichmentHub(repo, bus, extractor=extractor)
     http = SimpleNamespace(fetch=AsyncMock(return_value=Capture(200, url, doc, {}, len(doc))), close=AsyncMock())
@@ -137,6 +142,10 @@ async def test_release_survives_bus_and_later_unscoped_google_update(pipeline):
         await hub.run_once()
         await worker.run_available()
         raw = repo.get_raw(publications(pipeline)[0][0])
+        if cut:
+            assert not raw.body and not repo.get_standard_for_raw(raw.raw_message_id).body
+            assert not raw.metadata["media_enrichment"]["succeeded"]
+            return
         assert raw.body.endswith("Final restriction.")
         assert raw.metadata["media_enrichment"]["release_scoped"]
         assert repo.get_standard_for_raw(raw.raw_message_id).body == raw.body
@@ -168,3 +177,18 @@ def test_paid_or_incomplete_table_must_not_pass_on_length():
     doc = HEADER + '<div id="bw-release-story">' + article() + (
         '<p>Subscribe to continue</p></div>' + END)
     assert parse(doc, BW)[0] is None
+
+
+def test_ir_sized_read_rejects_a_short_transport_even_if_html_is_closed(monkeypatch):
+    from http.client import HTTPResponse, IncompleteRead
+    from io import BytesIO
+    from doxagent.message_bus_v2.corporate_ir.http import PublicHttp
+
+    page = (HEADER + '<div id="ewd_blog_body">' + article() + '</div>' + END).encode()
+    stream = BytesIO(b'HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n' % (len(page) + 200) + page)
+    response = HTTPResponse(SimpleNamespace(makefile=lambda *_: stream))
+    response.begin()
+    monkeypatch.setattr('urllib.request.build_opener', lambda *args: SimpleNamespace(
+        open=lambda *args, **kwargs: response))
+    with pytest.raises(IncompleteRead):
+        PublicHttp._stdlib_read(IR, {})

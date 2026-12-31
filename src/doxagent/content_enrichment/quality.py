@@ -416,7 +416,7 @@ def inspect_html(
         if not article_nodes or (len(article_nodes) != 1 and not multipart):
             result.access_reason = "publisher_article_body_missing"
             return result
-        if cut_document(html, article_nodes[-1]):
+        if any(cut_document(html, node) for node in article_nodes):
             result.access_reason = "incomplete_extract"
             return result
         for scope in article_nodes:

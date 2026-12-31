@@ -14,10 +14,27 @@ def cut_document(raw, scope):
     lower = raw.lower()
     if ("<html" in lower or "<body" in lower) and not ("</html>" in lower or "</body>" in lower):
         return True
-    closing = lower.rfind("</" + scope.tag + ">")
-    if closing < 0 or (scope.get("id") and lower.find(scope.get("id").lower()) > closing):
+    # A closed HTML shell can still contain a cut article. Locate this
+    # element, not a same-tag wrapper in the navigation or an earlier card.
+    tag = scope.tag
+    key = "id" if scope.get("id") else "class" if scope.get("class") else None
+    start = 0
+    if not key and tag == "article" and lower.rfind("<article") > lower.rfind("</article>"):
         return True
-    if scope.tag == "article" and closing < lower.rfind("<article"):
+    if key:
+        name = re.escape(scope.get(key).lower())
+        opening = re.search(r"<" + tag + r"\b[^>]*?\s" + key + r"""\s*=\s*["']""" + name + r"""["']""", lower)
+        if opening:
+            start = opening.start()
+    depth = 0
+    for match in re.compile(r"</?" + tag + r"(?=[>\s])").finditer(lower, start):
+        if match[0][1] != "/":
+            depth += 1
+        elif depth:
+            depth -= 1
+            if not depth:
+                break
+    else:
         return True
     if scope.xpath(".//table") and lower.count("<table") > lower.count("</table>"):
         return True

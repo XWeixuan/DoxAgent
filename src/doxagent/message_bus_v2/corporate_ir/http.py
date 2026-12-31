@@ -175,7 +175,7 @@ class PublicHttp:
                 raw.extend(chunk)
                 if len(raw) > 4 * 1024 * 1024:
                     raise ValueError("IR response exceeds 4 MiB")
-            if response.length and response.status == 200:
+            if response.status == 200 and response.length:
                 raise http.client.IncompleteRead(bytes(raw), response.length)
             charset = response.headers.get_content_charset() or "utf-8"
             event=events[-1] if events else None
