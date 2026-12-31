@@ -13,6 +13,23 @@ from urllib.parse import quote, urlparse
 import httpx
 
 
+class GoogleResolutionError(ValueError):
+    """Only bounded stage codes leave the resolver, never the signed URL or page."""
+    def __init__(self, reason, retry_seconds=None):
+        super().__init__("google_url_" + reason)
+        self.retry_seconds = retry_seconds
+
+
+def _check(response, stage):
+    if response.status_code >= 400:
+        from doxagent.content_enrichment.transport import retry_after
+        wait = retry_after(response.headers.get("retry-after"))
+        if response.status_code == 429 and not wait:
+            wait = 60
+        raise GoogleResolutionError(f"{stage}_http_{response.status_code}", wait)
+    response.raise_for_status()
+
+
 def _article_id(url: str) -> str | None:
     parsed = urlparse(url)
     parts = parsed.path.rstrip("/").split("/")
@@ -55,11 +72,13 @@ async def _modern_decode(
             headers=headers,
             follow_redirects=True,
         )
-        page.raise_for_status()
+        _check(page, "get")
     signature = re.search(r'data-n-a-sg="([^"]+)"', page.text)
     timestamp = re.search(r'data-n-a-ts="([^"]+)"', page.text)
     if signature is None or timestamp is None:
-        return None
+        if page.url.host == "consent.google.com" or "consent.google.com" in page.text:
+            raise GoogleResolutionError("get_consent")
+        raise GoogleResolutionError("get_missing_signature")
     request = (
         '["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,'
         'null,null,null,null,null,0,1],"X","X",1,[1,1,1],1,1,null,0,0,null,0],'
@@ -75,13 +94,14 @@ async def _modern_decode(
             },
             content=f"f.req={quote(json.dumps(payload))}",
         )
-        response.raise_for_status()
+        _check(response, "post")
     chunks = response.text.split("\n\n", 1)
     if len(chunks) != 2:
-        return None
+        raise GoogleResolutionError("post_format")
     outer = json.loads(chunks[1])
-    if not outer or not isinstance(outer[0], list) or len(outer[0]) < 3:
-        return None
+    if (not isinstance(outer, list) or not outer or not isinstance(outer[0], list)
+            or len(outer[0]) < 3 or not isinstance(outer[0][2], str)):
+        raise GoogleResolutionError("post_format")
     decoded = json.loads(outer[0][2])
     target = decoded[1] if isinstance(decoded, list) and len(decoded) > 1 else None
     return str(target) if str(target).startswith(("http://", "https://")) else None
@@ -109,10 +129,19 @@ async def resolve_google_news_urls(
         try:
             async with semaphore:
                 target = await _modern_decode(client, identifier, request_permit)
-        except (httpx.HTTPError, ValueError, json.JSONDecodeError):
+        except GoogleResolutionError:
+            if len(urls) == 1:
+                raise
+            return
+        except (httpx.HTTPError, ValueError) as exc:
+            if len(urls) == 1:
+                reason = "transport" if isinstance(exc, httpx.HTTPError) else "post_format"
+                raise GoogleResolutionError(reason) from None
             return
         if target:
             resolved[url] = target
+        elif len(urls) == 1:
+            raise GoogleResolutionError("post_missing_target")
 
     await asyncio.gather(*(one(url) for url in dict.fromkeys(urls)))
     return resolved

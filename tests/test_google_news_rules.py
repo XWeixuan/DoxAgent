@@ -61,7 +61,7 @@ def test_missing_first_term_never_falls_back_to_ticker_or_broad_news():
         ("MU", "Micron", "Micron"),
     ],
 )
-def test_google_plan_is_narrow_for_every_ticker_but_other_search_plans_are_not(
+def test_google_and_reuters_use_first_company_concept(
     ticker,
     company,
     expected,
@@ -89,11 +89,8 @@ def test_google_plan_is_narrow_for_every_ticker_but_other_search_plans_are_not(
     assert "sector" not in google.queries[0].concept_ids
     assert "ticker_symbol" not in google.queries[0].concept_ids
     reuters = build_query_plan(sources["reuters_site_search"], terms, 1)
-    assert [q.query for q in reuters.queries] == [
-        company if " " not in company else f'"{company}"',
-        "foundry",
-        '"fuel cell"',
-    ]
+    assert [q.query for q in reuters.queries] == [expected]
+    assert "sector" not in reuters.queries[0].concept_ids
     terms.l1_concepts[0].expressions["en"] = company + " Holdings"
     changed = build_query_plan(sources[GOOGLE_NEWS_SOURCE_ID], terms, 2)
     assert changed.queries[0].query_key != google.queries[0].query_key

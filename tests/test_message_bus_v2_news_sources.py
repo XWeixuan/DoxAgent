@@ -444,3 +444,20 @@ async def test_hidden_filter_runs_before_raw_and_enrichment_persistence(tmp_path
     assert output.collected_count == 0
     assert counts["raw_messages"] == 0
     assert counts["content_enrichment_jobs"] == 0
+
+
+@pytest.mark.parametrize("status,body,reason", [
+    (429, "", "get_http_429"), (200, "html", "get_missing_signature"),
+    (200, "consent.google.com", "get_consent"),
+    (200, 'data-n-a-sg="sig" data-n-a-ts="1"', "post_format"),
+])
+async def test_google_resolver_reports_stage_and_preserves_retry_after(status, body, reason):
+    from contextlib import nullcontext
+    from doxagent.message_bus_v2.google_news import GoogleResolutionError
+    def handler(req):
+        return httpx.Response(status, text=body, headers={"Retry-After":"127"})
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(GoogleResolutionError, match=reason) as info:
+            await resolve_google_news_urls(client, ["https://news.google.com/articles/id"], nullcontext)
+        if status == 429:
+            assert info.value.retry_seconds == 127

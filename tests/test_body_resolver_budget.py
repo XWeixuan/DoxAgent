@@ -117,3 +117,19 @@ async def test_resolver_wall_timeout_cancels_last_waiter_while_queued(monkeypatc
     assert not called
     assert not hub._google_waiters and not hub._google_flights
     hub._google_slots.release()
+
+
+@pytest.mark.asyncio
+async def test_explicit_google_retry_after_blocks_next_uncached_send(monkeypatch):
+    from doxagent.message_bus_v2.google_news import GoogleResolutionError
+    calls = []
+    async def limited(client, urls, permit):
+        calls.append(urls)
+        raise GoogleResolutionError("get_http_429", 300)
+    hub = resolver_hub(monkeypatch, limited)
+    with pytest.raises(GoogleResolutionError, match="get_http_429"):
+        await budgeted(hub)
+    with pytest.raises(GoogleResolutionError, match="cooldown"):
+        await budgeted(hub)
+    assert len(calls) == 1
+    assert hub._google_blocked_until - time.monotonic() > 298

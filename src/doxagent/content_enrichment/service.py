@@ -14,6 +14,7 @@ from typing import Protocol
 from urllib.parse import urlsplit
 
 from doxagent.content_enrichment.extractor import SharedContentExtractor
+from doxagent.message_bus_v2.google_news import GoogleResolutionError
 from doxagent.content_enrichment.native import native_article
 from doxagent.content_enrichment.schema import EnrichmentJob, EnrichmentJobStatus
 from doxagent.content_enrichment.transport import (
@@ -385,8 +386,8 @@ class ContentEnrichmentHub:
                 if existing:
                     return existing
                 if self._google_client is None:
-                    from doxagent.message_bus_v2.http_routes import HTTP_EGRESSES
-                    self._google_client=httpx.AsyncClient(timeout=8,proxy=HTTP_EGRESSES['sg-standard-1'],trust_env=False)
+                    # BODY has its own validated direct path, independent of RSS affinity.
+                    self._google_client = httpx.AsyncClient(timeout=8, trust_env=False)
                 @asynccontextmanager
                 async def permit():
                     yield
@@ -394,7 +395,17 @@ class ContentEnrichmentHub:
                     span['started']=time.monotonic()
                     span['started_event'].set()
                     try:
-                        values=await resolve_google_news_urls(self._google_client,[wrapper],permit)
+                        if time.monotonic() < getattr(self, "_google_blocked_until", 0):
+                            raise GoogleResolutionError("cooldown")
+                        try:
+                            values = await resolve_google_news_urls(self._google_client, [wrapper], permit)
+                        except GoogleResolutionError as exc:
+                            if exc.retry_seconds:
+                                self._google_blocked_until = max(
+                                    getattr(self, "_google_blocked_until", 0),
+                                    time.monotonic() + exc.retry_seconds,
+                                )
+                            raise
                     finally:
                         span['ended']=time.monotonic()
                         span['ended_event'].set()
@@ -727,6 +738,9 @@ class ContentEnrichmentHub:
                 diagnostics={"outcome": "UNAVAILABLE", "stage": "fetch",
                              "budget_exhausted": not transport_timeout},
             )
+        except GoogleResolutionError as exc:
+            result = MediaExtractionResult(record=record, reason=str(exc),
+                diagnostics={"outcome": "UNAVAILABLE", "stage": "google_url"})
         except Exception as exc:
             logger.exception("body extraction failed job_id=%s source_id=%s", job.job_id, job.source.source_id)
             result = MediaExtractionResult(
