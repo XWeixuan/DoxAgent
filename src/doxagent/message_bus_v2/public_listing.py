@@ -727,6 +727,11 @@ def parse_listing(recipe, spec, raw, now):
             dates = node.xpath('.//div[@class="altlist-info-item"]')
             date = None
             for value in dates:
+                # On Jan 1 The Elec renders previous-year rows as a date only.
+                # Keep DATE precision and the original idxno identity.
+                if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text(value)):
+                    date = text(value)
+                    continue
                 match = re.fullmatch(r"(\d{2})-(\d{2}) (\d{2}:\d{2})", text(value))
                 if match:
                     local = now.astimezone(ZoneInfo("Asia/Seoul"))

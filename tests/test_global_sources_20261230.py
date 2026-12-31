@@ -100,3 +100,32 @@ async def test_google_three_fixed_lanes_never_retry_a_429(tmp_path):
     finally:
         for client in clients:await client.aclose()
         repo.close()
+
+
+@pytest.mark.asyncio
+async def test_google_rss_tunnel_failure_changes_next_poll_only(tmp_path):
+    from tests.test_message_bus_v2_news_sources import _context
+    context, repo = _context(tmp_path, 'google_news_search_rss', {'search_terms':['Example']})
+    calls = []
+    clients = []
+    for lane in range(3):
+        def handler(request, lane=lane):
+            calls.append(lane)
+            if len(calls) == 1:
+                raise httpx.ProxyError('tunnel unavailable')
+            return httpx.Response(429, headers={'Retry-After':'180'})
+        clients.append(httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    adapter = GoogleNewsSearchRssAdapter(DoxAgentSettings(_env_file=None), clients[0],
+                                        direct_client=clients[1], third_client=clients[2])
+    try:
+        with pytest.raises(httpx.ProxyError):
+            await adapter.poll(context)
+        assert len(calls) == 1
+        limited = await adapter.poll(context)
+        assert len(calls) == 2 and calls[0] != calls[1]
+        assert limited.acquisition_metadata['retry_after_seconds'] == 180
+        assert len(adapter._transport_down) == 1
+    finally:
+        for client in clients:
+            await client.aclose()
+        repo.close()

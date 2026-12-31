@@ -611,6 +611,7 @@ class GoogleNewsSearchRssAdapter:
         self.client = client
         self.direct_client = direct_client
         self.third_client = third_client
+        self._transport_down = {}
 
     async def poll(self, context: PollContext) -> PollResult:
         plan = context.query_plan
@@ -651,14 +652,29 @@ class GoogleNewsSearchRssAdapter:
             # busiest lane (14/9/10 -> 11/11/11 on the active query set).
             shard = int(sha256_text(query)[:8], 16) % 30
             index = {0: 2, 15: 1}.get(shard, shard % 3)
-            client, lane = ((self.client, 'primary'), (self.direct_client, 'direct'),
-                            (self.third_client, 'third'))[index]
+            lanes = ((self.client, 'primary'), (self.direct_client, 'direct'),
+                     (self.third_client, 'third'))
+            if self._transport_down:
+                now = monotonic_time.monotonic()
+                # Split the affected queries across both other proven paths
+                # on their next scheduled poll. Never replay a refused query.
+                order = (index, (index + 1 + shard % 2) % 3, (index + 2 - shard % 2) % 3)
+                index = next((i for i in order if self._transport_down.get(lanes[i][1], 0) <= now), index)
+            client, lane = lanes[index]
         elif self.direct_client is not None and int(sha256_text(query)[:8], 16) % 2 == 1:
             client, lane = self.direct_client, 'direct'
         async with source_http_scope(context.request_permit):
-            response = await client.get(
-                url, headers={"User-Agent": self.settings.monitoring_rss_user_agent}
-            )
+            try:
+                response = await client.get(
+                    url, headers={"User-Agent": self.settings.monitoring_rss_user_agent}
+                )
+            except httpx.ProxyError:
+                self._transport_down[lane] = monotonic_time.monotonic() + 60
+                raise
+            except httpx.ConnectError as exc:
+                if lane != "direct" and "connection refused" in str(exc).lower():
+                    self._transport_down[lane] = monotonic_time.monotonic() + 60
+                raise
             if response.status_code == 429:
                 from doxagent.content_enrichment.transport import retry_after
                 delay = max(60, retry_after(response.headers.get('retry-after')) or 0)

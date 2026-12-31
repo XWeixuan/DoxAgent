@@ -91,3 +91,38 @@ def test_wire_nav_needs_complete_row_and_contact():
         return inspect_article("<html><body>"+raw+"</body></html>",url,title)[1]
     assert quality("21.835") == "SHORT_FULL"
     assert quality("") == "PARTIAL"
+
+
+def test_thelec_jan_1_keeps_old_year_date_and_current_time():
+    from datetime import datetime, UTC
+    from doxagent.message_bus_v2.public_listing import RECIPES, parse_listing
+    key = "thelec_semiconductors_rss"
+    recipe = RECIPES[key][0]
+    spec = TechnologySource(key, "The Elec", "thelec.kr", (recipe.url,), (), language="ko")
+    raw = "".join(f'<li class="altlist-webzine-item"><h2><a href="/news/articleView.html?idxno={i}">Chip news {i}</a></h2>'
+                  f'<div class="altlist-info-item">{value}</div></li>'
+                  for i, value in enumerate(["2026-12-31", "01-01 03:00", "12-31 21:45"]))
+    rows = parse_listing(recipe, spec, raw, datetime(2026,12,31,20,0,tzinfo=UTC))
+    assert len(rows) == 3 and rows[0].url.endswith("idxno=0")
+    assert rows[0].publication_time_basis == "DATE"
+    assert rows[1].publication_time_basis == "EXACT"
+    assert rows[2].published_at.year == 2026
+
+
+def test_verified_industry_route_never_applies_to_body():
+    routes = http_routes.VerifiedRoutes()
+    key = ("wccftech_hardware", "wccftech.com", "collector", "us-standard-5")
+    assert routes.select(key) == "jp-standard-6"
+    routes.failed(key, "jp-standard-6", ConnectionRefusedError())
+    assert routes.select(key) == "tr-standard-1"
+    assert routes.select((*key[:2],"body",key[-1])) == "us-standard-5"
+
+
+def test_newly_limited_direct_path_is_only_transport_standby():
+    routes = http_routes.VerifiedRoutes()
+    key = ("theblock_crypto", "www.theblock.co", "collector", "us-standard-5")
+    assert routes.select(key) == key[-1]
+    routes.failed(key, key[-1], ValueError("HTTP 429"))
+    assert routes.select(key) == key[-1]
+    routes.failed(key, key[-1], ConnectionRefusedError())
+    assert routes.select(key) == "direct"
