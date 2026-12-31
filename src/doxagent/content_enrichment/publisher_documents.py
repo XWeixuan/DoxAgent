@@ -96,11 +96,16 @@ def body_nodes(root: Any, url: str) -> list[Any]:
 
 
 def _bw_disclosure_complete(node, title, text):
-    """Two closed regulatory forms end in data rather than punctuation."""
-    if not title or "UK Regulatory Announcement:" not in title:
+    """The publisher's next section bounds short disclosures with non-prose endings."""
+    if not title or not node.xpath('following::*[starts-with(@id, "bw-release-contact-")]'):
         return False
-    if not node.xpath('following::*[starts-with(@id, "bw-release-contact-")]'):
-        return False
+    if "UK Regulatory Announcement:" not in title:
+        # Production wrapper, dateline and closed disclosure, not a table preview.
+        return ("bw-release-story" in node.get("class", "").split()
+                and "BUSINESS WIRE" in text[:160]
+                and len(node.xpath(".//p[not(ancestor::table)]")) >= 2
+                and bool(node.xpath(".//table[.//tr[2]]") or
+                         re.search(r"(?:\bRCS\b|https?://|[\w.-]+@[\w.-]+)", text[-200:])))
     if title.endswith(": FRN Variable Rate Fix"):
         return bool(re.search(r"ISIN Code\.\s+[A-Z]{2}[A-Z0-9]{10}\b", text)
                     and "INTEREST RATE." in text
@@ -167,6 +172,7 @@ def apply_document(
     title_match: Any,
     candidate_type: Any,
     node_text: Any,
+    release_body: str | None = None,
 ) -> Any | None:
     publisher, path = publisher_host(url), urlsplit(url).path
     if publisher in {'businesswire.com', 'prnewswire.com', 'newsfilecorp.com'}:
@@ -182,7 +188,7 @@ def apply_document(
                             and same_article(target, url)
                             and node.xpath('.//*[@id="continue-jump"]')):
                         link.drop_tree()
-            text = node_text(node)
+            text = release_body or node_text(node)
             if text:
                 from .release_links import release_links
 

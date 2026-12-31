@@ -269,6 +269,9 @@ class ArticleBodyResults:
     def reusable(self, result: dict, message, now: datetime | None = None) -> bool:
         from doxagent.content_enrichment.quality import short_subscription_preview
         source_id = message.metadata.get("body_observation_source_id")
+        if ((source_id or result.get("source_id")) in {"corporate_ir_press_releases", "businesswire_massive"}
+                and not result.get("diagnostics", {}).get("release_scoped")):
+            return False
         verified_hint = result.get("verified_hints", {}).get(source_id, result.get("verified_hint"))
         return bool(
             result.get("outcome") in {"FULL", "SHORT_FULL"}

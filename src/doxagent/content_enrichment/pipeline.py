@@ -179,6 +179,9 @@ class ArticlePipeline:
                 # Legacy unregistered test/public sources retain their cheap
                 # cascade. An explicit publisher policy must govern production.
                 access_order = ["reader", "http_public"] if record.source_id == "tmx_newsfile_massive" else ["http_public", "reader"]
+            if record.source_id == "businesswire_massive":
+                # A reader rendition cannot prove the release boundary.
+                access_order = [stage for stage in access_order if stage != "reader"]
             # Count executable routes, not unavailable adapters, against the two-route budget.
             access_order=[s for s in dict.fromkeys(access_order)
                 if not (s in {"browser","browser_fetch"} and self.browser is None)
@@ -276,6 +279,9 @@ class ArticlePipeline:
                     reason = info.access_reason or reason
                 else:
                     candidate, outcome, reason = self._choose_article(info, record, url, strategy_ref, diagnostics)
+                    if (candidate and record.source_id == "businesswire_massive"
+                            and candidate.method != "wire_article_body"):
+                        candidate, outcome, reason = None, "PARTIAL", "publisher_article_body_missing"
                     if candidate:
                         content = candidate.text
                         if stage == "http_public":

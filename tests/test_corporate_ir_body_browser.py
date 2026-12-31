@@ -53,7 +53,7 @@ async def test_full_native_feed_is_validated_without_site_or_detail_fetch():
         fetch=AsyncMock(side_effect=AssertionError("native full must not refetch"))
     )
     reader = IrBodyReader(http)
-    job, record = job_record(raw=article())
+    job, record = job_record(raw=article() + "<p>SOURCE: Ondas Inc.</p>View the original press release.")
     result = await reader.extract(job, record)
     assert result.succeeded and result.diagnostics["outcome"] == "FULL"
     http.fetch.assert_not_awaited()

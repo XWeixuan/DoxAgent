@@ -151,8 +151,13 @@ async def test_massive_body_fallback_never_opens_browser():
                              browser=SimpleNamespace(read=browser))
     record=MediaEnrichmentRecord(standard_message_id='t',raw_message_id='t',source_id='businesswire_massive',
         ticker='MU',title='Micron investment',body='',url='https://www.businesswire.com/news/home/123/en',raw_url=None,source_name='Business Wire')
-    await pipeline.extract(record)
-    assert phases==['direct','reader']
+    result = await pipeline.extract(record)
+    assert not result.succeeded and phases == ['direct']  # BW needs the original release scope.
+    from dataclasses import replace
+    phases.clear()
+    await pipeline.extract(replace(record, source_id="prnewswire_massive",
+                                   url="https://www.prnewswire.com/news-releases/example.html"))
+    assert phases == ['direct', 'reader']
 
 
 @pytest.mark.parametrize('outcome,error',[('UNAVAILABLE','http_403'),('PARTIAL','subscription_required')])

@@ -238,6 +238,7 @@ def inspect_html(
     strategy_ref: str | None = None,
     strategy_parameters: dict[str, Any] | None = None,
     generic_extraction: bool = True,
+    ir_release: bool = False,
 ) -> Inspection:
     result = Inspection()
     if not html.strip():
@@ -402,7 +403,37 @@ def inspect_html(
         if not article_nodes and result.headline:
             article_nodes = [node for node in root.xpath("//article[.//h1][.//p]")
                              if title_match(clean(node.xpath(".//h1")[0].text_content()), result.headline)]
-    gate_text = " ".join(_node_text(n) for n in article_nodes) or visible
+    bw_release = publisher_host(url) == "businesswire.com"
+    scoped_text = None
+    if ir_release or bw_release:
+        from .release_text import cut_document, interrupted, ir_scopes, release_text
+
+        if bw_release:
+            article_nodes = body_nodes(root, url)
+        else:
+            article_nodes = ir_scopes(root, publisher_host(url), article_nodes)
+        multipart = ir_release and publisher_host(url) == "news.hims.com"
+        if not article_nodes or (len(article_nodes) != 1 and not multipart):
+            result.access_reason = "publisher_article_body_missing"
+            return result
+        if cut_document(html, article_nodes[-1]):
+            result.access_reason = "incomplete_extract"
+            return result
+        for scope in article_nodes:
+            headings = scope.xpath(".//h1")
+            if headings and expected_title and not any(
+                title_match(clean(n.text_content()), expected_title) for n in headings
+            ):
+                result.access_reason = "publisher_identity_mismatch"
+                return result
+        # Check the article itself before appending any separately published notes.
+        parts = [release_text(node) for node in article_nodes]
+        if not parts[0] or any(interrupted(part) for part in parts if part):
+            result.access_reason = "incomplete_extract"
+            return result
+        scoped_text = "\n\n".join(part for part in parts if part)
+        generic_extraction = False
+    gate_text = scoped_text or " ".join(_node_text(n) for n in article_nodes) or visible
     if re.search(
         r"This headline only article is a sample of real.time intelligence", gate_text, re.I
     ):
@@ -451,7 +482,19 @@ def inspect_html(
                 result.candidates.append(
                     Candidate(clean(body), "json_ld_article_body", True, headline)
                 )
-    for node in article_nodes:
+    if scoped_text:
+        # A JSON lead, unrelated card or whole-page reader cannot fill missing sections.
+        for snippet in result.candidates:
+            if (snippet.method == "json_ld_article_body" and len(snippet.text) > len(scoped_text)
+                    and " ".join(snippet.text.split()).startswith(" ".join(scoped_text.split()) + " ")):
+                result.access_reason = "incomplete_extract"
+                return result
+        result.candidates = [Candidate(scoped_text, "ir_release_body", True, result.headline, 40)]
+        result.expansion_required |= any(
+            EXPAND.fullmatch(clean(n.text_content()))
+            for scope in article_nodes for n in scope.xpath(".//a|.//button")
+        )
+    for node in ([] if scoped_text else article_nodes):
         text = _node_text(node, **article_node_options(strategy))
         if text:
             result.candidates.append(
@@ -490,8 +533,11 @@ def inspect_html(
         node_text=_node_text,
         candidate_type=Candidate,
     )
-    publisher_root = apply_document(root, url, expected_title, result, title_match=title_match,
-                                    candidate_type=Candidate, node_text=_node_text)
+    if scoped_text:
+        expansion_root = article_nodes[0]
+    publisher_root = None if ir_release and not bw_release else apply_document(
+        root, url, expected_title, result, title_match=title_match,
+        candidate_type=Candidate, node_text=_node_text, release_body=scoped_text)
     if publisher_root is not None:
         expansion_root = publisher_root
     # Only semantically identified original-article links; never arbitrary external assets.

@@ -1367,6 +1367,12 @@ class LiveRepository:
                 known_head = tuple(head)
                 known = RawMessage.model_validate_json(head[4])
         if known:
+            # A later aggregator copy can be longer yet omit release terms.
+            # Keep the verified edition and its provenance. A scoped correction
+            # from the publisher still follows the ordinary revision path.
+            if (known.metadata.get("media_enrichment", {}).get("release_scoped")
+                    and not raw.metadata.get("media_enrichment", {}).get("release_scoped")):
+                raw = known
             if source.source_id == 'ibkr_news' and not raw.title and known.title:
                 raw = raw.model_copy(update={'title': known.title})
             old_evidence = known.metadata.get('content_evidence', {})

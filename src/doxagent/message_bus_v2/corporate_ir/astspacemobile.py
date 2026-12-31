@@ -129,7 +129,7 @@ async def body(reader, spec, job, record):
             diagnostics={"outcome": "UNAVAILABLE"},
         )
     page = "<article><h1>" + escape(job.message.title) + "</h1>" + raw + "</article>"
-    info = await asyncio.to_thread(inspect_html, page, record.url, job.message.title)
+    info = await asyncio.to_thread(inspect_html, page, record.url, job.message.title, ir_release=True)
     candidate, outcome, reason = choose_candidate(info, job.message.title)
     return MediaExtractionResult(
         record=record,

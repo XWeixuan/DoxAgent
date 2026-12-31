@@ -553,6 +553,10 @@ class ContentEnrichmentHub:
                     "not_before": utc_now() + timedelta(seconds=1), "lease_expires_at": None,
                 }))
                 return
+        release = job.source.source_id in {"corporate_ir_press_releases", "businesswire_massive"}
+        if release and cached and not cached.get("diagnostics", {}).get("release_scoped"):
+            # A pre-fix FULL (including its conditional validators) can be a related card.
+            cached, reused = None, False
         revalidation_token = REVALIDATION.set(cached if not reused else None)
         continuation = next(
             (
@@ -766,6 +770,8 @@ class ContentEnrichmentHub:
         budget = CURRENT.get()
         spent = (budget.spent_ms if budget else job.execution_spent_ms + sum(int(a.latency_ms or 0) for a in result.attempts))
         job = job.model_copy(update={'execution_spent_ms': spent})
+        if release and result.succeeded:
+            result.diagnostics["release_scoped"] = True
         capability_wait = False
         if job.owner_kind != "live_article":
             await self.bus.storage.call(self.repository.record_enrichment_execution,
@@ -914,6 +920,10 @@ class ContentEnrichmentHub:
         await self._finalize(job, message)
 
     async def _finalize(self, job: EnrichmentJob, message: RawMessageInput) -> None:
+        if (job.source.source_id in {"corporate_ir_press_releases", "businesswire_massive"}
+                and message.body and not message.metadata.get("media_enrichment", {}).get("release_scoped")):
+            # Covers timeout/skip paths as well as normal extraction failures.
+            message = message.model_copy(update={"body": None})
         from .budget import CURRENT
         if CURRENT.get():
             CURRENT.get().finish_network()

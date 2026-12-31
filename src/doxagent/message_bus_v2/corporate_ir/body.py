@@ -17,35 +17,16 @@ from .schema import IrEndpointSpec
 
 
 def inspect_article(raw, url, title):
-    if urlsplit(url).hostname=="news.hims.com":
-        from ..hims_body import inspect_newsroom
-        info=inspect_newsroom(raw,url,title)
-        candidate,outcome,reason=choose_candidate(info,title)
-        return candidate,outcome,reason
-    if urlsplit(url).hostname == "aurora.tech":
-        doc = html.fromstring(raw)
-        scopes = doc.xpath('//*[contains(concat(" ",@class," ")," sidebar-layout__main ")]')
-        heads = doc.xpath('//h1')
-        if len(scopes) == 1 and heads:
-            raw = "<article>" + html.tostring(heads[0], encoding="unicode") + html.tostring(scopes[0], encoding="unicode") + "</article>"
-    if urlsplit(url).hostname in {"www.ionq.com", "ionq.com"}:
-        doc = html.fromstring(raw)
-        scopes = doc.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," body-rich-text ")]')
-        heads = doc.xpath('//h1')
-        if len(scopes) == 1 and heads:
-            raw = "<article>" + html.tostring(heads[0], encoding="unicode") + html.tostring(scopes[0], encoding="unicode") + "</article>"
-    if urlsplit(url).hostname == "www.constellationenergy.com":
-        doc = html.fromstring(raw)
-        scopes = doc.xpath(
-            '//div[contains(@class,"ce-container") and '
-            'contains(@class,"aem-GridColumn--default--10")]'
-        )
-        if len(scopes) == 1:
-            # The release column ends before media enquiries and alert forms.
-            raw = "<article>" + html.tostring(scopes[0], encoding="unicode") + "</article>"
-    info = inspect_html(raw, url, title)
-    candidate, quality, reason = choose_candidate(info, title)
-    return candidate, quality, reason
+    return choose_candidate(inspect_html(raw, url, title, ir_release=True), title)
+
+
+def _closed_feed(endpoint, raw):
+    # A well-formed feed description may be an excerpt, even at a sentence boundary.
+    if endpoint == "onds.press":
+        return ("SOURCE:" in raw and "Ondas" in raw.rsplit("SOURCE:", 1)[1]
+                and "View the original" in raw.rsplit("SOURCE:", 1)[1])
+    return ("field--name-field-nir-news-teaser" in raw
+            and "GLOBE NEWSWIRE" in raw and raw.rstrip().endswith("</div>"))
 
 
 def exact_publication(raw, endpoint):
@@ -152,7 +133,7 @@ class IrBodyReader:
             spec.endpoint_id in {"onds.press", "rklb.ir"}
             and job.message.metadata.get("ir_body_field") in {"content:encoded", "description"}
             and isinstance(raw, str)
-            and raw
+            and raw and _closed_feed(spec.endpoint_id, raw)
             and job.message.raw_payload.get("article_url") == job.message.url
         ):
             candidate, quality, _ = await asyncio.to_thread(
