@@ -386,8 +386,11 @@ class ContentEnrichmentHub:
                 if existing:
                     return existing
                 if self._google_client is None:
-                    # BODY has its own validated direct path, independent of RSS affinity.
-                    self._google_client = httpx.AsyncClient(timeout=8, trust_env=False)
+                    # Keep wrapper resolution off all three RSS exits. One client,
+                    # no route switch or replay on publisher limits.
+                    from doxagent.message_bus_v2.http_routes import HTTP_EGRESSES
+                    self._google_client = httpx.AsyncClient(
+                        proxy=HTTP_EGRESSES["tr-standard-1"], timeout=8, trust_env=False)
                 @asynccontextmanager
                 async def permit():
                     yield

@@ -647,8 +647,12 @@ class GoogleNewsSearchRssAdapter:
         # after a 429, duplicate a request, or reset its existing retry deadline.
         client, lane = self.client, 'primary'
         if self.third_client is not None and self.direct_client is not None:
+            # Retain affinity for the two lighter lanes. Subdivide only the
+            # busiest lane (14/9/10 -> 11/11/11 on the active query set).
+            shard = int(sha256_text(query)[:8], 16) % 30
+            index = {0: 2, 15: 1}.get(shard, shard % 3)
             client, lane = ((self.client, 'primary'), (self.direct_client, 'direct'),
-                            (self.third_client, 'third'))[int(sha256_text(query)[:8], 16) % 3]
+                            (self.third_client, 'third'))[index]
         elif self.direct_client is not None and int(sha256_text(query)[:8], 16) % 2 == 1:
             client, lane = self.direct_client, 'direct'
         async with source_http_scope(context.request_permit):

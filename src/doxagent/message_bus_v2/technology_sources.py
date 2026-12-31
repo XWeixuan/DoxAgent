@@ -307,6 +307,8 @@ class TechnologyHttp:
 
     def __init__(self, session=None, *, purpose="CRAWLER", browser_client=None):
         from .publisher_http import PublisherClients
+        from .http_routes import VerifiedRoutes
+        self.routes = VerifiedRoutes()
         self.clients = PublisherClients(session=session)
         self.session = session  # Injection compatibility; production clients are publisher-local.
         from .execution_capacity import sized
@@ -366,7 +368,7 @@ class TechnologyHttp:
         if spec.transport == "browser":
             return await self._browser_fetch(url, spec)
         from .http_routes import HTTP_EGRESSES
-        from .publisher_http import http_budget
+        from .publisher_http import HTTP_CONTEXT, http_budget
         from .schema import utc_now
         from .storage_lane import StorageLane
 
@@ -374,6 +376,9 @@ class TechnologyHttp:
             for _ in range(4):
                 if not spec.accepts(url):
                     raise ValueError("technology_redirect_host_not_approved")
+                purpose = HTTP_CONTEXT.get() or ("body" if self.purpose == "BODY" else "collector")
+                key = (spec.source_id, urlsplit(url).hostname, purpose, spec.route)
+                route = self.routes.select(key)
                 if spec.transport == "urllib":
                     import json
                     from urllib.parse import urlencode
@@ -396,11 +401,15 @@ class TechnologyHttp:
                             options["binary"] = True
                         def read():
                             started=time.monotonic()
-                            result=PublicHttp._stdlib_read(url,request_headers,HTTP_EGRESSES[spec.route],**options)
+                            result=PublicHttp._stdlib_read(url,request_headers,HTTP_EGRESSES[route],**options)
                             if compressed:
                                 result = self._decode_public_gzip(result, binary=binary)
                             return result,int((time.monotonic()-started)*1000)
-                        result,access_ms = await StorageLane._execute(read,(),{})
+                        try:
+                            result,access_ms = await StorageLane._execute(read,(),{})
+                        except OSError as exc:
+                            self.routes.failed(key, route, exc)
+                            raise
                     capture = Capture(result.status, result.url, result.body, result.headers,
                                       getattr(result,'raw_bytes',None),latency_ms=access_ms)
                 else:
@@ -414,13 +423,14 @@ class TechnologyHttp:
                         return len(chunk)
                     try:
                         response = await self.clients.request(
-                            (spec.domain, spec.route), method, url,
-                            proxy=HTTP_EGRESSES[spec.route], headers=headers or None,
+                            (spec.domain, route), method, url,
+                            proxy=HTTP_EGRESSES[route], headers=headers or None,
                             allow_redirects=False, content_callback=receive,
                             **({"timeout": timeout_seconds} if timeout_seconds is not None else {}),
                             **({"json": json_body} if json_body is not None else {}),
                             **({"data": form_body} if form_body is not None else {}))
-                    except Exception:
+                    except Exception as exc:
+                        self.routes.failed(key, route, exc)
                         if oversized:
                             raise ValueError("technology_response_exceeds_4mib") from None
                         raise

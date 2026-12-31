@@ -95,6 +95,28 @@ def body_nodes(root: Any, url: str) -> list[Any]:
     return root.xpath(selectors[publisher]) if publisher in selectors else []
 
 
+def _bw_disclosure_complete(node, title, text):
+    """Two closed regulatory forms end in data rather than punctuation."""
+    if not title or "UK Regulatory Announcement:" not in title:
+        return False
+    if not node.xpath('following::*[starts-with(@id, "bw-release-contact-")]'):
+        return False
+    if title.endswith(": FRN Variable Rate Fix"):
+        return bool(re.search(r"ISIN Code\.\s+[A-Z]{2}[A-Z0-9]{10}\b", text)
+                    and "INTEREST RATE." in text
+                    and re.search(r"POOL FACTOR\.\s+(?:N/A|[\d.]+)\s*$", text))
+    tables = node.xpath(".//table")
+    if not title.endswith(": Net Asset Value(s)") or len(tables) != 1:
+        return False
+    rows = [[" ".join(cell.text_content().split()) for cell in row.xpath("./th|./td")]
+            for row in tables[0].xpath(".//tr")]
+    return (len(rows) >= 2 and rows[0] == ["Funds", "Date", "TIDM", "ISIN Code",
+            "Shares in Issue", "Currency", "Net Asset Value", "NAV/per Share"]
+            and all(len(r) == 8 and all(r) and re.fullmatch(r"[A-Z]{2}[A-Z0-9]{10}", r[3])
+                    and re.fullmatch(r"[\d,]+\.\d+", r[-1]) for r in rows[1:])
+            and text.rstrip().endswith(rows[-1][-1]))
+
+
 def _text(markup: str) -> str:
     try:
         root = html_parser.fromstring("<div>" + markup + "</div>")
@@ -165,7 +187,12 @@ def apply_document(
                 from .release_links import release_links
 
                 info.publisher_release_urls = release_links(root, url)
-                info.candidates = [candidate_type(text, 'wire_article_body', True, info.headline, 40)]
+                complete = (publisher == "businesswire.com" and len(nodes) == 1
+                            and not info.subscription_article and expected_title and info.headline
+                            and title_match(info.headline, expected_title)
+                            and _bw_disclosure_complete(node, expected_title, text))
+                info.candidates = [candidate_type(text, 'wire_article_body', True, info.headline, 40,
+                                                  complete=bool(complete))]
                 return node
     if publisher == "barchart.com":
         nodes = root.xpath(

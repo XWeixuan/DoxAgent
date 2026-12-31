@@ -1,7 +1,8 @@
 """Coinbase's three official disclosure channels, with publisher date precision."""
 import json
 from datetime import datetime
-from urllib.parse import urljoin, urlencode
+from html import escape
+from urllib.parse import urljoin, urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
 from lxml import html
@@ -57,3 +58,48 @@ def rows(parser, raw):
     if not values:
         raise ValueError('coinbase_ir_listing_empty_or_changed:'+parser)
     return values
+
+
+def article_url(url):
+    target = urlsplit(url)
+    if target.hostname not in ("www.coinbase.com", "coinbase.com") or not target.path.startswith("/blog/"):
+        raise ValueError("coinbase_article_host")
+    return CMS_URL.partition("?")[0] + "?" + urlencode({
+        "content_type": "page", "fields.slug": target.path, "include": 3, "locale": "en", "limit": 1,
+    })
+
+
+def article_html(data, url, title):
+    """Read the published page's own rich text. Never use unrelated includes or excerpts."""
+    pages = data["items"]
+    if len(pages) != 1 or data["total"] != 1:
+        raise ValueError("coinbase_article_missing")
+    page = pages[0]["fields"]
+    if (page["slug"] != urlsplit(url).path or not page.get("publicationDate")
+            or " ".join(page["title"].split()) != " ".join(title.split())):
+        raise ValueError("coinbase_article_identity")
+    entries = {item["sys"]["id"]: item for item in data["includes"]["Entry"]}
+
+    def fields(link, kind):
+        item = entries.get(link["sys"]["id"])
+        if not item or item["sys"]["contentType"]["sys"]["id"] != "CDXV2_" + kind:
+            raise ValueError("coinbase_article_incomplete")
+        return item["fields"]
+
+    def render(node):
+        kind = node["nodeType"]
+        if kind == "text":
+            return escape(node["value"])
+        if kind == "embedded-entry-block":
+            fields(node["data"]["target"], "Image")
+            return ""
+        tag = {"paragraph": "p", "heading-2": "h2", "heading-3": "h3", "ordered-list": "ol",
+               "unordered-list": "ul", "list-item": "li", "blockquote": "blockquote"}.get(kind)
+        if not tag and kind not in {"document", "hyperlink", "entry-hyperlink", "asset-hyperlink", "hr"}:
+            raise ValueError("coinbase_article_unsupported_block")
+        text = "".join(render(child) for child in node["content"])
+        return f"<{tag}>{text}</{tag}>" if tag else text
+
+    template = fields(page["content"], "EditorialTemplate")
+    body = "".join(render(fields(link, "EditorialText")["body"]) for link in template["components"])
+    return "<article><h1>" + escape(title) + "</h1>" + body + "</article>"

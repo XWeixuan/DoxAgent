@@ -183,8 +183,12 @@ class IrBodyReader:
                 )
         from .snowflake import is_model_article
         snowflake_model = spec.parser_ref == 'snowflake_json' and is_model_article(record.url)
+        coinbase_blog = spec.endpoint_id == 'coin.blog' and spec.parser_ref == 'coinbase_blog'
         async with self.slots:
             fetch_url = record.url
+            if coinbase_blog:
+                from .coinbase import article_url as cms_url
+                fetch_url = cms_url(record.url)
             if snowflake_model:
                 from .snowflake import model_url
                 fetch_url = model_url(record.url)
@@ -197,6 +201,10 @@ class IrBodyReader:
                 record=record, reason=f"ir_http_{capture.status}", http_status=capture.status, attempts=[attempt]
             )
         document, article_url = capture.body, capture.url
+        if coinbase_blog:
+            from .coinbase import article_html as cms_article
+            document = cms_article(json.loads(capture.body), record.url, job.message.title)
+            article_url = record.url
         if snowflake_model:
             from .snowflake import article_html
             document = article_html(json.loads(capture.body), record.url)
@@ -213,6 +221,8 @@ class IrBodyReader:
         }
         if snowflake_model:
             diagnostics.update(body_source='ir_public_aem_model', body_source_url=fetch_url)
+        if coinbase_blog:
+            diagnostics.update(body_source='ir_public_coinbase_cms', body_source_url=fetch_url)
         if candidate:
             diagnostics["candidate_summary"] = [candidate.summary()]
         return MediaExtractionResult(
@@ -222,7 +232,7 @@ class IrBodyReader:
             http_status=capture.status,
             reason=None if candidate else reason,
             attempts=[attempt],
-            extraction_method="ir_public_aem_model" if snowflake_model else "ir_public_http",
+            extraction_method=diagnostics["body_source"],
             diagnostics=diagnostics,
         )
 
