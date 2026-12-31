@@ -23,7 +23,8 @@ class GoogleResolutionError(ValueError):
 def _check(response, stage):
     if response.status_code >= 400:
         from doxagent.content_enrichment.transport import retry_after
-        wait = retry_after(response.headers.get("retry-after"))
+        wait = (retry_after(response.headers.get("retry-after"))
+                if response.status_code in {429, 503} else None)
         if response.status_code == 429 and not wait:
             wait = 60
         raise GoogleResolutionError(f"{stage}_http_{response.status_code}", wait)
@@ -53,6 +54,12 @@ def _legacy_decode(identifier: str) -> str | None:
     start = 2 if size >= 0x80 else 1
     candidate = raw[start : size + 1].decode("utf-8", errors="ignore")
     return candidate if candidate.startswith(("http://", "https://")) else None
+
+
+def local_target(wrapper: str) -> str | None:
+    """An old-format wrapper needs no network permit."""
+    identifier = _article_id(wrapper)
+    return _legacy_decode(identifier) if identifier else None
 
 
 async def _modern_decode(

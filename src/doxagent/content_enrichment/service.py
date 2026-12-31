@@ -42,6 +42,24 @@ from doxagent.site_strategy.scope import source_routed
 logger = logging.getLogger(__name__)
 
 
+def _google_resume(job, attempt, now):
+    """One delayed resolver opportunity, within the original wall and execution budgets."""
+    if (job.source.source_id != "google_news_search_rss" or job.execution_spent_ms >= 90000
+            or job.fetch_round >= 2 or job.attempt_count > 1
+            or any(a.get("phase") == "google_url" for a in job.prior_attempts)):
+        return None
+    wait = attempt.retry_after_seconds
+    if not wait or wait <= 0:
+        return None
+    spare = (job.deadline_at - now).total_seconds() - wait
+    if spare <= 1:
+        return None
+    # Spread a burst over a few seconds, only when recovering, never before Retry-After.
+    from zlib import crc32
+    stagger = (crc32(job.job_id.encode()) % 1000) / 1000 * min(4, spare - 1)
+    return now + timedelta(seconds=wait + stagger)
+
+
 def _storage_busy(exc):
     return isinstance(exc,WriteAdmissionBusy) or isinstance(exc,sqlite3.OperationalError) and (
         (getattr(exc,'sqlite_errorcode',0)&255) in {5,6}
@@ -391,19 +409,30 @@ class ContentEnrichmentHub:
                     from doxagent.message_bus_v2.http_routes import HTTP_EGRESSES
                     self._google_client = httpx.AsyncClient(
                         proxy=HTTP_EGRESSES["tr-standard-1"], timeout=8, trust_env=False)
+                def check_limit():
+                    remaining = getattr(self, "_google_blocked_until", 0) - time.monotonic()
+                    if remaining > 0:
+                        raise GoogleResolutionError("cooldown", remaining)
+
                 @asynccontextmanager
                 async def permit():
+                    # Another flight can be limited between our GET and POST.
+                    check_limit()
                     yield
+
                 async with self._google_slots,asyncio.timeout(20):
+                    if getattr(self, "_google_blocked_until", 0) > time.monotonic():
+                        from doxagent.message_bus_v2.google_news import local_target
+                        if local := local_target(wrapper):
+                            return local
+                        check_limit()
                     span['started']=time.monotonic()
                     span['started_event'].set()
                     try:
-                        if time.monotonic() < getattr(self, "_google_blocked_until", 0):
-                            raise GoogleResolutionError("cooldown")
                         try:
                             values = await resolve_google_news_urls(self._google_client, [wrapper], permit)
                         except GoogleResolutionError as exc:
-                            if exc.retry_seconds:
+                            if exc.retry_seconds and str(exc) != "google_url_cooldown":
                                 self._google_blocked_until = max(
                                     getattr(self, "_google_blocked_until", 0),
                                     time.monotonic() + exc.retry_seconds,
@@ -695,7 +724,9 @@ class ContentEnrichmentHub:
                 token = DEADLINE.set(time.monotonic() + max(0., (job.deadline_at-utc_now()).total_seconds()))
                 try:
                     async with asyncio.timeout(max(.001, (job.deadline_at-utc_now()).total_seconds())):
-                        if job.message.metadata.get("canonical_resolution") == "pending_body":
+                        if (job.message.metadata.get("canonical_resolution") == "pending_body"
+                                and not (job.owner_kind == "live_article"
+                                         and job.source.source_id == "google_news_search_rss")):
                             target = await self._google_url(job.message.url)
                             domains = job.message.metadata.get("allowed_publisher_domains", [])
                             host = (urlsplit(target).hostname or "").removeprefix("www.").lower()
@@ -746,7 +777,12 @@ class ContentEnrichmentHub:
                              "budget_exhausted": not transport_timeout},
             )
         except GoogleResolutionError as exc:
-            result = MediaExtractionResult(record=record, reason=str(exc),
+            from doxagent.monitoring.media_enrichment import FetchAttempt
+            code = str(exc)
+            status = int(code[-3:]) if "_http_" in code else None
+            result = MediaExtractionResult(record=record, reason=code,
+                attempts=(FetchAttempt("google_url", job.message.url, reason=code,
+                                       status_code=status, retry_after_seconds=exc.retry_seconds),),
                 diagnostics={"outcome": "UNAVAILABLE", "stage": "google_url"})
         except Exception as exc:
             logger.exception("body extraction failed job_id=%s source_id=%s", job.job_id, job.source.source_id)
@@ -777,6 +813,14 @@ class ContentEnrichmentHub:
             await self.bus.storage.call(self.repository.record_enrichment_execution,
                 job, result, started_at=now, reused=reused)
         attempts = [*job.prior_attempts, *(item.to_payload() for item in result.attempts)]
+        if result.attempts and result.attempts[-1].phase == "google_url":
+            retry_at = _google_resume(job, result.attempts[-1], finished_at)
+            if retry_at:
+                await self._requeue(job.model_copy(update={
+                    "status": EnrichmentJobStatus.RETRY_WAIT, "not_before": retry_at,
+                    "lease_expires_at": None, "prior_attempts": attempts, "updated_at": finished_at,
+                }))
+                return
         recovery_pending = not result.succeeded and result.reason == 'site_recovery_pending'
         recovery_ended = False
         if recovery_pending:
@@ -858,7 +902,7 @@ class ContentEnrichmentHub:
             "execution_id": job.execution_id,
             "logical_job_id": job.job_id,
             "network_attempted": not reused and any(
-                a.reason not in {"site_budget_deferred", "site_recovery_pending", "storage_unavailable", "domain_cooldown"}
+                a.reason not in {"site_budget_deferred", "site_recovery_pending", "storage_unavailable", "domain_cooldown", "google_url_cooldown"}
                 for a in result.attempts
             ),
             "reused_from_execution_id": cached.get("execution_id") if reused else None,
