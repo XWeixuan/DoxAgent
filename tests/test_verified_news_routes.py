@@ -126,3 +126,22 @@ def test_newly_limited_direct_path_is_only_transport_standby():
     assert routes.select(key) == key[-1]
     routes.failed(key, key[-1], ConnectionRefusedError())
     assert routes.select(key) == "direct"
+
+
+@pytest.mark.asyncio
+async def test_micron_newsroom_uses_investor_route_only_for_release():
+    from doxagent.message_bus_v2.corporate_ir.http import PublicHttp
+    from doxagent.message_bus_v2.corporate_ir.catalog import initial_endpoints
+    spec = next(s for s in initial_endpoints() if s.endpoint_id == 'mu.newsroom')
+    http = PublicHttp()
+    url = "https://investors.micron.com/news/press-release/2026/results"
+    fetch = AsyncMock(return_value=SimpleNamespace(status=200, url=url, text="results", headers={}))
+    http.routed_http = SimpleNamespace(fetch=fetch, close=AsyncMock())
+    await http.fetch(spec, url=url)
+    called = fetch.await_args.args[1]
+    assert called.route == "us-standard-5" and called.source_id == "mu.newsroom"
+    assert not spec.parser_parameters.get("http_route")
+    override = spec.model_copy(update={"parser_parameters":{"body_http_route":"tr-standard-1"}})
+    await http.fetch(override, url=url)
+    assert fetch.await_args.args[1].route == "tr-standard-1"
+    await http.close()

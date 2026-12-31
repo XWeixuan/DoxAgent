@@ -68,6 +68,7 @@ _VERIFIED = {
     ("coin.blog", "contentful.coinbase.com", "body", "us-standard-5"): ("direct",),
     ("theblock_crypto", "www.theblock.co", "collector", "us-standard-5"): ("us-standard-5", "direct"),
     ("wccftech_hardware", "wccftech.com", "collector", "us-standard-5"): ("jp-standard-6", "tr-standard-1"),
+    ("mu.newsroom", "investors.micron.com", "body", "us-standard-5"): ("us-standard-5", "tr-standard-1"),
     ("mu.ir", "investors.micron.com", "body", "us-standard-5"): ("us-standard-5", "tr-standard-1"),
     ("quantum_zeitgeist", "quantumzeitgeist.com", "collector", "jp-standard-6"): ("jp-standard-6", "direct"),
     ("canary_media", "www.canarymedia.com", "collector", "sg-standard-1"): ("sg-standard-1", "direct"),

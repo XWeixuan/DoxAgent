@@ -239,6 +239,11 @@ class PublicHttp:
             headers = {**(headers or {}), 'Cache-Control': 'no-cache'}
         route = (spec.parser_parameters.get('http_route') if listing else
                  spec.parser_parameters.get('body_http_route') or spec.parser_parameters.get('http_route'))
+        # The corporate newsroom and the IR feed link to the same official
+        # releases. Only the investor-host BODY needs the verified IR route.
+        if (not listing and not route and spec.endpoint_id == "mu.newsroom"
+                and urlsplit(url).hostname == "investors.micron.com"):
+            route = "us-standard-5"
         request_method=spec.parser_parameters.get('http_method','GET') if listing else 'GET'
         if route or request_method != 'GET':
             # Q4's feed works directly while its article pages require the
