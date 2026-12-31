@@ -735,6 +735,15 @@ async def _native_renderer_responsive(native):
         await channel.detach_transport()
 
 
+def _pool_interval(scope, available):
+    """Keep a degraded pool from assigning the entire peak rate to survivors."""
+    floor = scope.verification_plan.get("min_parallel_interval_ms", 0)
+    if not floor or scope.source_id not in {"investing_ticker_news", "reuters_site_search"}:
+        return floor
+    size = scope.verification_plan.get("active_identity_count") or len(scope_active_identity_ids(scope))
+    return max(floor, (floor * size + available - 1) // available)
+
+
 class SiteStrategyService:
     def __init__(
         self,
@@ -2110,7 +2119,7 @@ class SiteStrategyService:
                             max(resolved.access.max_concurrency,
                             sum(limit for _, limit, _ in members)) if len(members) > 1
                             else min(resolved.access.max_concurrency, members[0][1])),
-                        "min_interval_ms": max(scope.verification_plan.get("min_parallel_interval_ms", 0),
+                        "min_interval_ms": max(_pool_interval(scope, len(members)),
                             resolved.access.min_interval_ms if scope.source_id == 'investing_ticker_news'
                             else self.budgets.joint.combined_interval_ms(
                                 resolved.access.min_interval_ms, members))})})
@@ -2598,6 +2607,11 @@ class SiteStrategyService:
                     if combination is candidates[-1]:
                         return pending_result
                     continue
+                if (resolved.site_id == "investing" and category is FailureCategory.ACCESS_RATE_LIMIT
+                        and response.status_code == 429):
+                    # Already persisted the identity deadline. Return the real result
+                    # and let the pool replace it instead of replaying this request.
+                    break
                 continue
             if category is FailureCategory.EGRESS_UNAVAILABLE:
                 unavailable += 1

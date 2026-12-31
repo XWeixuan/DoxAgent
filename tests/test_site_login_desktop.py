@@ -245,3 +245,16 @@ def test_desktop_files_keep_terminal_and_docker_access_disabled() -> None:
     assert "Terminal=false" in desktop
     assert "usermod -aG docker" not in installer
     assert "NOPASSWD: /usr/local/sbin/doxagent-site-login-admin *" in installer
+
+
+def test_login_tasks_deduplicate_account_and_exclude_subscription_and_challenge():
+    path = Path(__file__).parents[1] / "deploy" / "site-login-ui.py"
+    spec = importlib.util.spec_from_file_location("site_login_ui", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    row = dict(row_id='a', site_id='ft', identity_id='ft-1', auth_state='REAUTH_REQUIRED', login_required=True)
+    rows = {'a':row, 'b':dict(row,row_id='b'), 'c':dict(row,row_id='c',identity_id='ft-2',auth_state='ENTITLEMENT_MISSING'),
+            'd':dict(row,row_id='d',identity_id='ft-3',login_required=False)}
+    assert list(module.login_tasks(rows, [])) == ['a']
+    assert not module.login_tasks(rows, [{'identity_id':'ft-1','state':'WAITING_HUMAN'}])
+    assert not module.login_tasks({'a':dict(row,auth_state='VALID')}, [])

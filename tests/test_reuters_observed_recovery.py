@@ -40,3 +40,19 @@ def test_reuters_section_url_cannot_preempt_real_article_verification():
     article='https://www.reuters.com/world/us/micron-memory-story-2026-11-20/'
     assert body_verification_url(scope,'https://www.reuters.com/world/',article) == article
     assert body_verification_url(scope,'https://www.reuters.com/world/') is None
+
+
+def test_ft_recovery_product_error_uses_verified_business_sample_only():
+    from types import SimpleNamespace
+    from doxagent.site_strategy.recovery import _probe_context
+    original = {'url':'https://www.ft.com/content/original', 'purpose':'BODY'}
+    spec = SimpleNamespace(site_id='ft', auth=SimpleNamespace(
+        verification_kind='subscription_article', verification_url='https://www.ft.com/content/sample'))
+    cap = SimpleNamespace(final_url='https://professional-monetary-policy-radar.ft.com/access-error/id',
+                          assessment={'kind':'NONE'})
+    assert _probe_context(original,spec,cap)['url'] == spec.auth.verification_url
+    cap.assessment['kind'] = 'INTERACTIVE'
+    assert _probe_context(original,spec,cap) is original
+    cap.assessment['kind'] = 'NONE'
+    cap.final_url = 'https://third-party.invalid/access-error/id'
+    assert _probe_context(original,spec,cap) is original

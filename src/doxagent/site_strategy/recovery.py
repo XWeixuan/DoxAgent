@@ -329,6 +329,31 @@ def recovery_listing_url_matches(scope, request, actual):
     return canonical(expected) == canonical(final) == wanted
 
 
+def _ft_access_error(url):
+    from urllib.parse import urlsplit
+    parsed = urlsplit(url)
+    return (parsed.hostname == "professional-monetary-policy-radar.ft.com"
+            and parsed.path.startswith("/access-error/"))
+
+
+def _probe_context(context, spec, capture):
+    # An FT specialist-product denial cannot verify a regular FT subscription.
+    # Keep the blocked article on record, substitute only the scheduled probe.
+    if (spec.site_id != "ft" or context["purpose"] != "BODY" or not capture
+            or not _ft_access_error(capture.final_url)
+            or (capture.assessment or {}).get("kind") != "NONE"):
+        return context
+    from urllib.parse import urlsplit
+    sample = spec.auth.verification_url
+    target = urlsplit(sample or "")
+    if (spec.auth.verification_kind != "subscription_article" or target.scheme != "https"
+            or target.netloc != "www.ft.com" or not target.path.startswith("/content/")
+            or sample == context["url"]):
+        return context
+    return {**context, "url": sample, "recipe_ref": None,
+            "recipe_parameters": {"_recovery_sample_selected": True}}
+
+
 def verify_capture(service, scope, context, capture, *, observed=False):
     """Same publisher and real parser/body proof; absence of CAPTCHA is insufficient."""
     from doxagent.content_enrichment.quality import inspect_html
@@ -338,6 +363,9 @@ def verify_capture(service, scope, context, capture, *, observed=False):
         runtime_instance_id=capture.provenance.instance_id if capture.provenance else None,
         verification_url=capture.final_url,
     )
+    if scope.owner_site_id == "ft" and _ft_access_error(capture.final_url):
+        report.reason = "ft_specialist_product_access_error"
+        return report
     if resolved.site_id != scope.owner_site_id:
         report.reason = "recovery_cross_publisher_redirect"
         return report
@@ -787,7 +815,15 @@ class BrowserRecoveryCoordinator:
                                 recovery, report, context, "original_document", identity
                             )
                             return
+                        # A previously blocked search page can visibly settle before
+                        # its next network probe. Advance that probe once on transition,
+                        # never accept SSR links or override a limit or an OPEN Viewer.
+                        settled = (report.reason == "reuters_search_requires_business_probe"
+                                   and recovery.assessment.get("kind") in {"INTERACTIVE", "AUTO_CHECK"}
+                                   and (capture.assessment or {}).get("kind") == "NONE")
                         recovery = (await registry_io(self._classify, recovery, capture, spec, report))
+                        if settled and not confirmation_delay and recovery.next_probe_at:
+                            recovery = recovery.model_copy(update={"next_probe_at": utc_now()})
                         if confirmation_delay:
                             await self._defer(
                                 recovery, "solver_original_confirmation", delay=confirmation_delay
@@ -849,13 +885,14 @@ class BrowserRecoveryCoordinator:
                             }
                         )
                         (await registry_io(self.store.save_recovery, recovery, expected_generation=claimed.generation))
+                        probe_context = _probe_context(context, spec, capture)
                         parameters = {
-                            **context.get("recipe_parameters", {}),
+                            **probe_context.get("recipe_parameters", {}),
                             "_retain_recovery_probe": True,
                         }
                         request = AccessRequest(
                             **{
-                                **context,
+                                **probe_context,
                                 "operation_id": recovery.recovery_id,
                                 "origin_scope_id": recovery.scope_id,
                                 "scope_revision": scope.revision,
@@ -1113,6 +1150,10 @@ class BrowserRecoveryCoordinator:
                     probe_timing["control_failure_count"] = recovery.document_recovery["control"]["failures"]
                     if probe_timing['reason_code'] == "browser_cdp_attach_failed":
                         request_sent = False  # Other driver losses can happen after navigation.
+                if probe_timing["reason_code"] == "net::ERR_BLOCKED_BY_CLIENT":
+                    # Policy refusal is not a transient browser outage. Retained
+                    # page observation stays on the normal short clock.
+                    delay = 600
                 recovery = recovery.model_copy(
                     update={"next_probe_at": utc_now() + timedelta(seconds=delay)}
                 )

@@ -221,6 +221,12 @@ class MaintenanceController:
                         "observed_ip": egress.observed_ip,
                         "observed_at": egress.observed_at,
                         "auth_state": auth_display,
+                        "login_required": (
+                            enabled and identity.enabled and auth_display == "REAUTH_REQUIRED"
+                            and auth.observed_session_revision == epoch
+                            and "required" in {spec.auth.requirement, spec.auth.body_requirement,
+                                               spec.auth.crawler_requirement}
+                        ),
                         "stored_auth_state": auth.auth_state.value,
                         "credential_epoch": epoch,
                         "operational_state": profile.operational_state.value,
@@ -272,7 +278,10 @@ class MaintenanceController:
                     else self.service.runtime.evidence_store.summary(t),
                 }
                 for t in self.store.list_challenges()
-                if not (r := recoveries.get(t.identity_id)) or r.handling_mode == "HUMAN"
+                if not (r := recoveries.get(t.identity_id)) or (
+                    r.challenge_task_id != t.task_id if r.phase == "RESOLVED"
+                    else r.handling_mode == "HUMAN"
+                )
             ],
             "vnc_ready": True,
             "sessions": [

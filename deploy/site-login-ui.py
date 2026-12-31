@@ -40,6 +40,16 @@ def visible_profiles(profiles, challenges, sessions, *, show_automatic=False):
     }
 
 
+def login_tasks(profiles, challenges):
+    """Show one actionable row per account identity. Challenge keeps ownership."""
+    blocked = {t["identity_id"] for t in challenges if t.get("state") != "RESOLVED"}
+    tasks = {}
+    for row in profiles.values():
+        if row.get("login_required") and row.get("auth_state") == "REAUTH_REQUIRED" and row["identity_id"] not in blocked:
+            tasks.setdefault((row["site_id"], row["identity_id"]), row)
+    return {row["row_id"]: row for row in tasks.values()}
+
+
 def viewer_binding_matches(expected, sessions):
     return any(
         session["state"] == "OPEN"
@@ -137,6 +147,7 @@ class SiteLoginApp:
         self._sessions = []
         self._after_release = None
         self.show_automatic = tk.BooleanVar(value=False)
+        self.only_logins = tk.BooleanVar(value=False)
         self.profile_count = tk.StringVar()
         self.session = None
         self.operation = None
@@ -149,7 +160,17 @@ class SiteLoginApp:
         self._build()
         root.protocol("WM_DELETE_WINDOW", self._on_window_close)
         root.after(50, self._drain)
+        root.after(30000, self._sync_visible)
         self.refresh()
+
+    def _sync_visible(self):
+        if self._closed:
+            return
+        if (self.root.state() == "normal" or self.root.state() == "zoomed") and not (
+            self._pending or self._viewer_pending or self.operation and self.operation.get("state") not in TERMINAL
+        ):
+            self.refresh()
+        self.root.after(30000, self._sync_visible)
 
     def _build(self):
         frame = ttk.Frame(self.root, padding=12)
@@ -179,6 +200,8 @@ class SiteLoginApp:
             variable=self.show_automatic,
             command=self._render_tables,
         ).pack(side="left")
+        ttk.Checkbutton(profile_controls, text="Login tasks only", variable=self.only_logins,
+                        command=self._render_tables).pack(side="left", padx=8)
         ttk.Label(profile_controls, textvariable=self.profile_count).pack(side="right")
         self.challenge_tree = self._tree(
             challenge_frame,
@@ -327,7 +350,7 @@ class SiteLoginApp:
         )
         if not self.operation:
             self.status_value.set(
-                f"Loaded {len(self.rows)} identities; {len(self.challenges)} pending tasks"
+                f"Loaded {len(self.rows)} identities; {len(self.challenges)} challenges"
                 + (" (stale snapshot)" if result.get("stale") else "")
             )
         if not result.get("vnc_ready", False):
@@ -340,10 +363,17 @@ class SiteLoginApp:
             self._sessions,
             show_automatic=self.show_automatic.get(),
         )
-        hidden = len(self.rows) - len(profiles)
-        self.profile_count.set(f"Showing {len(profiles)} identities; {hidden} automatic hidden")
+        tasks = login_tasks(self.rows, self.challenges.values())
+        self.tabs.tab(0, text=f"Challenges ({len(self.challenges)})")
+        self.tabs.tab(1, text=f"Login & Access ({len(tasks)} login tasks)")
+        if self.only_logins.get():
+            profiles = tasks
+        else:
+            profiles = {**tasks, **profiles}
+        self.profile_count.set(f"Showing {len(profiles)} of {len(self.rows)} identities")
         for tree, records in ((self.tree, profiles), (self.challenge_tree, self.challenges)):
             selected = tree.selection()
+            position = tree.yview()
             tree.delete(*tree.get_children())
             for key, row in records.items():
                 if tree is self.tree:
@@ -354,7 +384,7 @@ class SiteLoginApp:
                         str(row.get("observed_ip") or "")
                         + " "
                         + region_label(row["egress_id"], row["egress_node"]),
-                        row.get("auth_state"),
+                        "LOGIN REQUIRED" if key in tasks else row.get("auth_state"),
                         ("REVIEW " + row["recovery_review_reason"] if row.get("recovery_review_reason") else "RECOVERING " + str(row.get("recovery_handling") or "AUTO")
                          if row.get("recovery_state") else row.get("crawler_ready", "NOT_TESTED")),
                         row.get("body_ready", "NOT_TESTED"),
@@ -371,6 +401,8 @@ class SiteLoginApp:
                 tree.insert("", "end", iid=key, values=values)
             if selected and tree.exists(selected[0]):
                 tree.selection_set(selected[0])
+            if position:
+                tree.yview_moveto(position[0])
 
     def _selected(self):
         keys = self.tree.selection()

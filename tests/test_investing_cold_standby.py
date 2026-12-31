@@ -327,3 +327,27 @@ async def test_human_slot_waits_only_for_retired_browser_not_scope_backlog(pool)
     assert service._scope_inflight['scope:'+scope.scope_id]==1
     assert order==[('stop',ids[1]),('start',ids[2])]
     assert live=={ids[0],ids[2]} and not service.profile_use._exclusive
+
+
+@pytest.mark.asyncio
+async def test_one_429_does_not_replay_on_healthy_pool_member(pool, monkeypatch):
+    repo, service, _, scope, ids, live, order = pool
+    async def limited_request(request, resolved, combination, profile, egress):
+        return RuntimeResponse(429, request.url, {}, '', retry_after_seconds=1800), FailureCategory.ACCESS_RATE_LIMIT, 'http_429', 1
+    service._attempt = AsyncMock(side_effect=limited_request)
+    monkeypatch.setattr(service, '_auth_required', lambda *a: False)
+    result = await service._execute_uncached(AccessRequest(operation_id='limited',
+        url='https://www.investing.com/equities/intel-corp-news', purpose='CRAWLER',
+        mode='BROWSER', origin_scope_id=scope.scope_id, recipe_parameters={'ticker':'INTC'}))
+    assert result.failure_category is FailureCategory.ACCESS_RATE_LIMIT
+    assert service._attempt.await_count == 1
+    await service.failover.tasks[(scope.scope_id,'COLD_STANDBY')]
+    assert len(live) == 2
+
+
+def test_degraded_capacity_does_not_push_full_peak_onto_survivor():
+    from types import SimpleNamespace
+    from doxagent.site_strategy.service import _pool_interval
+    scope = SimpleNamespace(source_id='investing_ticker_news',
+        verification_plan={'active_identity_count': 3, 'min_parallel_interval_ms': 500})
+    assert [_pool_interval(scope,n) for n in (3,2,1)] == [500,750,1500]
