@@ -124,7 +124,9 @@ const sources = [
             message: "当前采集请求失败，请检查消息源配置与服务端记录。",
           },
         ]
-      : [],
+      : i === 2 || i === 3
+        ? [{ ticker: "MU", code: "egress_unavailable", message: "出口暂不可用" }]
+        : [],
   metrics: {
     last_success_at: value("2026-11-12T14:00:00Z"),
     published_today: value(i === 5 ? 0 : 123),

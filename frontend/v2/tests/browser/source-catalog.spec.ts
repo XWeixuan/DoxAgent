@@ -14,10 +14,16 @@ for (const width of [1262, 1559]) {
     ).toBeVisible();
     await expect(page.locator(".catalog-card")).toHaveCount(9);
     await expect(page.locator(".app-header")).toHaveCount(1);
+    const common = page.getByText("出口不可用 · 当前筛选中有 2 个源受影响");
+    await expect(common).toHaveCount(1);
+    await common.click();
+    await expect(common.locator("..").getByRole("listitem")).toHaveCount(2);
+    await common.click();
     const bodyFilter = page.getByRole("combobox", { name: "正文状态" });
     await bodyFilter.click();
     await page.getByRole("option", { name: "正文异常" }).click();
     await expect(page.locator(".catalog-card")).toHaveCount(1);
+    await expect(common).toHaveCount(0);
     await expect(page.locator(".catalog-card")).toContainText("正文提取异常");
     await expect(page.locator(".catalog-health")).toContainText("成功");
     await bodyFilter.click();

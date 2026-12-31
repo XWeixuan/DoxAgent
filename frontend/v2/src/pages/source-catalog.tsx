@@ -570,6 +570,14 @@ export function CatalogView({
       }))
       .filter((g) => g.sources.length);
   }, [data, p]);
+  const affected = groups.flatMap((group) =>
+    group.sources.flatMap((source) => {
+      const failures = source.errors.filter(
+        (item) => item.code.toUpperCase() === "EGRESS_UNAVAILABLE",
+      );
+      return failures.length ? [{ source, failures }] : [];
+    }),
+  );
   return (
     <div className="source-catalog">
       <div className="catalog-heading">
@@ -704,6 +712,26 @@ export function CatalogView({
         <Notice danger>
           消息源读取失败{data ? "，已保留上次结果" : ""}：{error}
         </Notice>
+      )}
+      {affected.length > 1 && (
+        <details className="mb-4 rounded-md border p-3 text-sm">
+          <summary className="cursor-pointer font-medium text-destructive">
+            出口不可用 · 当前筛选中有 {affected.length} 个源受影响
+          </summary>
+          <ul className="mt-2 space-y-2">
+            {affected.map(({ source, failures }) => (
+              <li key={source.source_id} className="break-words">
+                <a className="underline" href={`#source-${source.source_id}`}>
+                  {source.short_name || source.name}
+                </a>
+                {" · "}{failures.map((item) => item.ticker).join("、")}
+                {" · 最近任一订阅成功 "}
+                {valueText(source.metrics.last_success_at, formatInstant)}
+                {" · 仍成功 "}{source.poll_counts.succeeded} 项
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {!data && busy && (
         <div className="catalog-grid">

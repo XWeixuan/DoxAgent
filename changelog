@@ -4240,3 +4240,4 @@ IR403 production acceptance v39: 10m41 natural window, all37 active IR tickers s
 2027-01-01 All Sources: show and filter recent repeated BODY faults separately from polling health, using the latest completed article evidence, with separate resolver, authorization, login and extraction causes. No new writes or background jobs.
 2027-01-01 Production follow-up: handle The Elec previous-year date rows, use two validated Wccftech listing exits, keep The Block on the proven primary after a direct 429, and isolate RSS tunnel failures to later scheduled requests. No same-cycle replay.
 2027-01-01 IR BODY acceptance found the MU newsroom alias still reached the same investor release directly. Use the verified investor BODY paths on that host only and preserve explicit per-endpoint overrides.
+2027-01-01 Catalog: combine concurrent explicit egress failures into one expandable notice. Preserve per-source, ticker and last-success evidence with the existing data response.
