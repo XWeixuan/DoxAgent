@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "source_sha256": "3439cf90fb0cc1bb78572ff6c56cc84b48937d5110928e444f189af3585dbeca",
+  "source_sha256": "ad4380fa9c24bb3b3e69ecdd3091d53c37fcaff1f589cabd004cb9e955478e08",
   "$defs": {
     "Id": {
       "type": "string"
@@ -30397,6 +30397,9 @@
     "GlobalSourceCard": {
       "type": "object",
       "properties": {
+        "body_alert": {
+          "type": "string"
+        },
         "source_id": {
           "$ref": "#/$defs/Id"
         },

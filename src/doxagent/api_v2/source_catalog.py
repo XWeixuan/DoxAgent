@@ -157,6 +157,72 @@ def status_clock(calendar, now, journal=None):
     return {"session": missing(), "is_trading_day": available(market.is_session(semantic_day(now)))}
 
 
+def _body_problem(sid, outcome, error):
+    if outcome in {"FULL", "SHORT_FULL"}:
+        return None
+    reason = error.lower() if isinstance(error, str) else ""
+    if reason.startswith("google_url_"):
+        return "Google 链接解析失败"
+    if reason == "no_authenticated_profile_available":
+        return "授权身份不可用"
+    if reason in {"login_required", "reauth_required"}:
+        return "需要登录"
+    if reason in {"challenge_required", "manual_verification_required", "site_recovery_pending"}:
+        return "站点验证受阻"
+    if reason in {"ir_http_403", "http_403", "http_429", "http_rate_limit", "access_block"}:
+        return "正文访问受限"
+    if reason in {"connecterror", "proxyerror", "transport_timeout", "egress_unavailable",
+                  "publisher_response_timeout", "publisher_pre_send_timeout"}:
+        return "正文连接异常"
+    if reason in {"empty_extract", "publisher_identity_mismatch", "extraction_error", "parser_error"}:
+        return "正文提取异常"
+    if reason == "incomplete_extract" and sid in {"corporate_ir_press_releases", "globenewswire_massive"}:
+        return "正文提取不完整"
+    # Summaries, isolated paywalls, regulatory tables and unknowns are not evidence.
+    return None
+
+
+def _body_alert(sid, samples):
+    """Latest completed unique articles, newest first, including pre-delivery failures."""
+    if not samples:
+        return None
+    problems = [_body_problem(sid, outcome, error) for outcome, error in samples]
+    latest = problems[0]
+    if not latest:
+        return None
+    required = (2 if latest == "需要登录" or sid == "corporate_ir_press_releases"
+                else 3 if latest == "Google 链接解析失败" or sid == "financial_times_massive"
+                else 4 if sid in {"businesswire_massive", "prnewswire_massive", "globenewswire_massive"}
+                else 6)
+    streak = 0
+    for reason in problems:
+        if reason != latest:
+            break
+        streak += 1
+    if streak >= required:
+        return f"{latest} · 24小时内最近{streak}篇均异常"
+    return None
+
+
+def _body_alerts(db, bindings, now):
+    # Use the same completion index as the catalog. At most twelve small rows
+    # per subscribed source, no historical scan, writes or extra polling.
+    until = now.timestamp() / 86400 + 2440587.5
+    alerts = {}
+    for sid in {b["source_id"] for b in bindings if b["enabled"] and b["polling"]["enabled"]}:
+        rows = db.execute(
+            "SELECT json_extract(payload,'$.outcome'),json_extract(payload,'$.last_error') "
+            "FROM object_current INDEXED BY source_article_completed "
+            "WHERE kind='native:article_body_results' AND source_id=? "
+            "AND julianday(json_extract(payload,'$.initial_result_at')) BETWEEN ? AND ? "
+            "AND json_extract(payload,'$.eligible')=1 "
+            "AND json_extract(payload,'$.status') IN ('READY','FAILED') "
+            "ORDER BY julianday(json_extract(payload,'$.initial_result_at')) DESC,id DESC LIMIT 12",
+            (sid, until-1, until)).fetchall()
+        alerts[sid] = _body_alert(sid, rows)
+    return alerts
+
+
 def catalog_data(store, calendar, now=None, *, journal=None):
     now = now or datetime.now(UTC)
     day = semantic_day(now).isoformat()
@@ -194,6 +260,7 @@ def catalog_data(store, calendar, now=None, *, journal=None):
                 (json.dumps(sorted({b["ticker"] for b in bindings})),),
             )
         }
+        body_alerts = _body_alerts(db, bindings, now)
         facts = select_article_facts_many(
             store, [(b["ticker"], b["source_id"]) for b in bindings], now, db=db, global_only=True
         )
@@ -274,6 +341,7 @@ def catalog_data(store, calendar, now=None, *, journal=None):
         source_facts = [r for b in subscribed for r in facts[(b["ticker"], sid)]]
         metric_subscriptions = [b for b in subscribed if b["binding_id"] in rounds] if source.get("acquisition_mode") in {"by_distribution","massive_distribution"} else subscribed
         default_interval = source.get("default_polling_config", {}).get("target_interval_seconds")
+        alert = body_alerts.get(sid) if source.get("content_enrichment_mode") != "skip" else None
         result.append(
             {
                 "source_id": sid,
@@ -306,6 +374,7 @@ def catalog_data(store, calendar, now=None, *, journal=None):
                     for b, s in zip(subscribed, statuses, strict=True)
                     if s["current_error"]
                 ],
+                **({"body_alert": alert} if alert and source.get("enabled", True) else {}),
                 "metrics": aggregate_metrics(
                     source_facts,
                     statuses,

@@ -305,3 +305,18 @@ def test_read_only_http_without_view_and_strict_parameters(tmp_path, monkeypatch
             client.get(url + "?ticker=MU", headers={"Authorization": "Bearer offline"}).status_code
             == 422
         )
+
+
+def test_body_fault_requires_recent_source_specific_evidence():
+    from doxagent.api_v2.source_catalog import _body_alert
+    def failed(reason, n):
+        return [('UNAVAILABLE', reason)] * n
+    assert not _body_alert('google_news_search_rss', failed('google_url_get_http_429', 1))
+    assert '链接解析' in _body_alert('google_news_search_rss', failed('google_url_get_http_429', 3))
+    assert '登录' in _body_alert('ft', failed('login_required', 2))
+    assert not _body_alert('ft', failed('subscription_required', 12))
+    assert '授权身份不可用' in _body_alert('ft', failed('no_authenticated_profile_available', 12))
+    assert not _body_alert('news', failed('source_summary_only', 12))
+    assert not _body_alert('businesswire_massive', failed('incomplete_extract', 10))
+    assert _body_alert('corporate_ir_press_releases', failed('ir_http_403', 2))
+    assert not _body_alert('corporate_ir_press_releases', [('FULL',None)] + failed('ir_http_403', 8))

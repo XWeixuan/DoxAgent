@@ -14,6 +14,15 @@ for (const width of [1262, 1559]) {
     ).toBeVisible();
     await expect(page.locator(".catalog-card")).toHaveCount(9);
     await expect(page.locator(".app-header")).toHaveCount(1);
+    const bodyFilter = page.getByRole("combobox", { name: "正文状态" });
+    await bodyFilter.click();
+    await page.getByRole("option", { name: "正文异常" }).click();
+    await expect(page.locator(".catalog-card")).toHaveCount(1);
+    await expect(page.locator(".catalog-card")).toContainText("正文提取异常");
+    await expect(page.locator(".catalog-health")).toContainText("成功");
+    await bodyFilter.click();
+    await page.getByRole("option", { name: "全部正文状态" }).click();
+    await expect(page.locator(".catalog-card")).toHaveCount(9);
     expect(
       await page
         .locator(".catalog-grid")
@@ -27,7 +36,7 @@ for (const width of [1262, 1559]) {
     ).toBeLessThanOrEqual(width);
     await expect(
       page.locator(".catalog-card").first().locator("dt"),
-    ).toHaveCount(9);
+    ).toHaveCount(10);
     await expect(page.locator('[data-source-id="newswire_rss"]')).toContainText(
       "0.0%",
     );

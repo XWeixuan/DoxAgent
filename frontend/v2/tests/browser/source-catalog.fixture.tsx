@@ -50,6 +50,7 @@ const sources = [
 ].map(([source_id, name], i): GlobalSourceCard => ({
   source_id,
   name,
+  body_alert: i === 0 ? "正文提取异常 · 近24小时最近6篇连续异常" : undefined,
   short_name: i === 0 ? "Barron’s" : undefined,
   configured_intervals_seconds: i === 2 ? [20, 30] : [20],
   poll_counts:

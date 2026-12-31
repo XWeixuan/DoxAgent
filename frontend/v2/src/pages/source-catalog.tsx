@@ -176,6 +176,7 @@ export function catalogExport(
     total_source_count: data.sources.length,
     filters: {
       search: p.get("q") ?? "",
+      body_status: p.get("bodyStatus") === "ALERT" ? "正文异常" : "全部正文状态",
       status: statusOptions.find(
         ([v]) => v === (p.get("status") ?? "ALL"),
       )?.[1],
@@ -207,6 +208,7 @@ export function catalogExport(
           : {}),
         description: s.description,
         status: catalogCardStatus(s),
+        body_alert: s.body_alert ?? null,
         target_interval: catalogInterval(s.configured_intervals_seconds),
         target_intervals_seconds: s.configured_intervals_seconds,
         subscription_status: catalogStateSummary(s.state_counts),
@@ -427,6 +429,7 @@ export function catalogMatches(source: GlobalSourceCard, p: URLSearchParams) {
     q = (p.get("q") ?? "").trim().toLocaleLowerCase();
   const status = p.get("status"),
     cardStatus = catalogCardStatus(source);
+  if (p.get("bodyStatus") === "ALERT" && !source.body_alert) return false;
   if (status === "NORMAL" && cardStatus !== "成功") return false;
   if (status === "FAILED" && cardStatus !== "失败" && cardStatus !== "部分成功")
     return false;
@@ -626,6 +629,15 @@ export function CatalogView({
           value={p.get("status") ?? "ALL"}
           options={statusOptions}
           change={(v) => set("status", v === "ALL" ? [] : [v])}
+        />
+        <SingleFilter
+          label="正文状态"
+          value={p.get("bodyStatus") ?? "ALL"}
+          options={[
+            ["ALL", "全部正文状态"],
+            ["ALERT", "正文异常"],
+          ]}
+          change={(v) => set("bodyStatus", v === "ALL" ? [] : [v])}
         />
         <SingleFilter
           label="抓取阶段"
@@ -839,6 +851,12 @@ function DirectoryCard({
             {stateSummary && <small title={stateSummary}>{stateSummary}</small>}
           </div>
         </div>
+        {s.body_alert && (
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <Badge variant="destructive">正文异常</Badge>
+            <span>{s.body_alert}</span>
+          </div>
+        )}
         <CardDescription title={s.description}>{s.description}</CardDescription>
       </CardHeader>
       <CardContent>

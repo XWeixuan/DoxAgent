@@ -707,6 +707,7 @@ export interface GlobalSourceMetrics extends SourceMetricEvidence {
   article_samples: Count; body_applicable: boolean;
 }
 export interface GlobalSourceCard {
+  body_alert?: string;
   source_id: Id; name: string; description: string;
   short_name?: string | null;
   configured_intervals_seconds: number[];
