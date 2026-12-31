@@ -7,7 +7,7 @@ import threading
 import httpx
 import pytest
 
-from doxagent.message_bus_v2.sec_edgar.http import SecHttp
+from doxagent.message_bus_v2.sec_edgar.http import SecHttp, SecHttpError
 
 
 @pytest.fixture(autouse=True)
@@ -100,3 +100,65 @@ async def test_cancelled_waiting_list_leaves_no_future_reservation(tmp_path):
         with pytest.raises(asyncio.CancelledError):await pending
         assert (tmp_path/'rate.json').read_bytes()==before
         assert reader.slots._value==4
+
+
+async def test_sec_denial_scoped_to_resource_across_lanes(tmp_path, monkeypatch):
+    now = [1000.]
+    monkeypatch.setattr('doxagent.message_bus_v2.sec_edgar.http.time.time', lambda: now[0])
+    calls = []
+    bad = 'https://data.sec.gov/submissions/CIK0000000001.json'
+
+    def respond(request):
+        calls.append(str(request.url))
+        if len(calls) == 1:
+            return httpx.Response(403, headers={'Retry-After': '95'}, text='Forbidden')
+        return httpx.Response(200, text='filing')
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        company, latest, body = [
+            SecHttp(lane, client=client, rate_root=tmp_path)
+            for lane in ('discovery', 'latest', 'body')
+        ]
+        with pytest.raises(SecHttpError, match='sec_http_403') as exc:
+            await company.get(bad)
+        assert exc.value.retry_seconds == 95
+        now[0] += 61
+        with pytest.raises(SecHttpError, match='sec_url_cooldown') as exc:
+            await body.get(bad)
+        assert exc.value.retry_seconds == 34
+        for reader, url in (
+            (company, bad.replace('1.json', '2.json')),
+            (latest, 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent'),
+            (body, 'https://www.sec.gov/Archives/edgar/data/2/example.htm'),
+        ):
+            now[0] += 1
+            assert (await reader.get(url))[0] == 200
+        assert len(calls) == 4
+        now[0] += 32
+        assert (await company.get(bad))[0] == 200
+        assert 'denied' not in company._read_state()
+
+
+@pytest.mark.parametrize('status,reason,headers', [
+    (403, '<title>SEC.gov | Request Rate Threshold Exceeded</title>', {}),
+    (403, 'Your Request Originates from an Undeclared Automated Tool', {}),
+    (403, 'Forbidden', {'X-RateLimit-Remaining': '0'}),
+    (429, '', {}),
+])
+async def test_sec_rate_denial_keeps_shared_wait(tmp_path, status, reason, headers):
+    calls = []
+
+    def respond(request):
+        calls.append(request.url)
+        return httpx.Response(status, headers=headers, text=reason)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        body = SecHttp('body', client=client, rate_root=tmp_path)
+        with pytest.raises(SecHttpError, match=f'sec_http_{status}') as exc:
+            await body.get('https://www.sec.gov/Archives/edgar/data/2/example.htm')
+        assert exc.value.retry_seconds == 60
+        for lane in ('latest', 'discovery', 'body'):
+            reader = SecHttp(lane, client=client, rate_root=tmp_path)
+            with pytest.raises(SecHttpError, match='sec_rate_cooldown'):
+                await reader.get('https://data.sec.gov/submissions/CIK0000000002.json')
+        assert len(calls) == 1

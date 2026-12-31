@@ -51,6 +51,28 @@ def locked(path):
                 fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
+async def _shared_denial(response):
+    """403 also covers private/missing filing objects. Read only the denial prefix."""
+    if response.status_code == 429:
+        return True
+    if any(response.headers.get(k) == "0" for k in ("ratelimit-remaining", "x-ratelimit-remaining")):
+        return True
+    prefix = bytearray()
+    try:
+        async with asyncio.timeout(1):
+            async for block in response.aiter_bytes():
+                prefix.extend(block[:8192 - len(prefix)])
+                if len(prefix) >= 8192:
+                    break
+    except (httpx.HTTPError, TimeoutError):
+        pass
+    reason = b" ".join(prefix.lower().split())
+    return any(marker in reason for marker in (
+        b"request rate threshold exceeded", b"exceeded the sec's request rate threshold",
+        b"too many requests", b"rate limit exceeded", b"undeclared automated tool",
+    ))
+
+
 class SecHttp:
     def __init__(self, lane="discovery", *, client=None, rate_root=None):
         settings = DoxAgentSettings()
@@ -152,6 +174,10 @@ class SecHttp:
                 for k in ("discovery", "body", "cooldown", "global")
             ):
                 raise ValueError("invalid rate state")
+            if "denied" in state and (not isinstance(state["denied"], dict) or
+                    any(not isinstance(v, (int, float)) or not math.isfinite(v)
+                        for v in state["denied"].values())):
+                raise ValueError("invalid SEC URL cooldown")
             return state
         except (ValueError, UnicodeError):
             # A previous interrupted/truncated write must not permanently stop
@@ -161,13 +187,20 @@ class SecHttp:
             log.warning("SEC rate state repaired; shared 60s cooldown applied")
             return state
 
-    def _reserve(self, *, priority=False):
+    def _reserve(self, *, priority=False, url=None):
         with locked(self.root / "rate.lock"):
             state = self._read_state()
             now = time.time()
             cooldown = state.get("cooldown", 0)
             if cooldown > now:
                 raise SecHttpError("sec_rate_cooldown", retry_seconds=cooldown - now)
+            if "denied" in state:
+                denied = state["denied"]
+                if denied.get(url, 0) > now:
+                    raise SecHttpError("sec_url_cooldown", retry_seconds=denied[url] - now)
+                state["denied"] = {k: v for k, v in denied.items() if v > now}
+                if not state["denied"]:
+                    del state["denied"]
             # All SEC lanes/processes share one 9/s budget, below the official
             # 10/s maximum. Do not partition 2.5/s discovery from idle BODY
             # capacity: 35 tickers/10s already require 3.5/s.
@@ -183,10 +216,11 @@ class SecHttp:
             self._write_state(state)
             return max(0, at - now), True
 
-    def _cooldown(self, seconds):
+    def _cooldown(self, seconds, url=None):
         with locked(self.root / "rate.lock"):
             state = self._read_state()
-            state["cooldown"] = max(state.get("cooldown", 0), time.time() + seconds)
+            target, key = (state, "cooldown") if url is None else (state.setdefault("denied", {}), url)
+            target[key] = max(target.get(key, 0), time.time() + seconds)
             self._write_state(state)
 
     async def get(self, url, *, headers=None, max_bytes=20 * 1024 * 1024, priority=False):
@@ -208,7 +242,7 @@ class SecHttp:
                     self._latest_at=monotonic()+.5
             reserve_started=monotonic()
             while True:
-                delay, reserved = await asyncio.to_thread(self._reserve, priority=priority)
+                delay, reserved = await asyncio.to_thread(self._reserve, priority=priority, url=url)
                 await asyncio.sleep(delay)
                 if reserved:
                     break
@@ -227,7 +261,11 @@ class SecHttp:
                         sec_rate_granted_at=granted_at)
                     if response.status_code in {403, 429}:
                         delay = max(60, retry_after(response.headers.get("retry-after")) or 0)
-                        await asyncio.to_thread(self._cooldown, delay)
+                        shared = await _shared_denial(response)
+                        await asyncio.to_thread(self._cooldown, delay, None if shared else url)
+                        if event is not None:
+                            event.update(status_code=response.status_code,
+                                         sec_cooldown_scope="global" if shared else "url")
                         raise SecHttpError(
                             f"sec_http_{response.status_code}",
                             status=response.status_code,
