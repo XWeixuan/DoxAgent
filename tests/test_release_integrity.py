@@ -156,6 +156,23 @@ async def test_release_survives_bus_and_later_unscoped_google_update(pipeline, c
         row["_publication_lookup"] = (raw, set())
         msg = msg.model_copy(update={"url": url, "body": "Longer syndicated preview. " * 150})
         protected = live.prepare_publication(bus, row, source, binding, msg)
+        unverified = raw.model_copy(update={"metadata": {**raw.metadata,
+            "media_enrichment": {"outcome": "FULL", "succeeded": True}}})
+        # Live preparation refreshes the SQL head even on a cache hit.
+        with repo.transaction() as db:
+            db.execute("UPDATE raw_messages SET data_json=? WHERE raw_message_id=?",
+                       (repo._json(unverified), raw.raw_message_id))
+        row["_publication_lookup"] = (unverified, set())
+        update = live.prepare_publication(bus, row, source, binding,
+            msg.model_copy(update={"title": raw.title, "body": raw.body, "metadata": raw.metadata}))
+        assert not update["unchanged"] and update["revision"] == protected["revision"]
+        row["_publication_lookup"] = (unverified, set())
+        missing = live.prepare_publication(bus, row, source, binding, msg.model_copy(update={
+            "body": None, "metadata": {"media_enrichment": {"outcome": "UNAVAILABLE", "succeeded": False}}}))
+        assert not missing["standard"].body
+        with repo.transaction() as db:
+            db.execute("UPDATE raw_messages SET data_json=? WHERE raw_message_id=?",
+                       (repo._json(raw), raw.raw_message_id))
         assert protected["unchanged"] and protected["standard"].body == raw.body
         assert protected["raw"].metadata["v2_body_completion"] == raw.metadata["v2_body_completion"]
         corrected = msg.model_copy(update={"body": "Issuer correction. " * 90,
@@ -192,3 +209,119 @@ def test_ir_sized_read_rejects_a_short_transport_even_if_html_is_closed(monkeypa
         open=lambda *args, **kwargs: response))
     with pytest.raises(IncompleteRead):
         PublicHttp._stdlib_read(IR, {})
+
+
+@pytest.mark.parametrize("noise", [
+    "<script>let decoy = '<div></div></body>';</script>",
+    "<!-- </div></html> -->",
+    "<style>.x:after{content:'</div>'}</style>",
+    '<span title="</div>">Limitations</span>',
+])
+def test_real_scope_after_identical_intro_cannot_borrow_closing_tag(noise):
+    url = "https://news.hims.com/newsroom/conditions"
+    marker = '<div class="post-rich-text">'
+    top = HEADER + marker + "</div>" + marker + article() + noise
+    assert not parse(top + END, url)[0]
+    assert parse(top + "</div><table>" + END, url)[0]
+
+
+@pytest.mark.parametrize("url,scope", [(BW, "bw-release-story"), (IR, "ewd_blog_body")])
+def test_release_keeps_footnotes_and_factual_asides(url, scope):
+    body = (HEADER + f'<div id="{scope}">' + article()
+            + '<aside>Closing requires two approvals.</aside>'
+            + '<table><tr><th>Cash</th><td>$20m</td></tr></table>'
+            + '<footer role="contentinfo"><nav>Links</nav><p>Amounts exclude contingent payments.</p></footer>'
+            + '<aside class="related-articles">Related articles</aside>'
+            + '</div><footer>Site terms</footer>' + END)
+    text = parse(body, url)[0].text
+    assert text.index("two approvals") < text.index("$20m") < text.index("exclude contingent")
+    assert "Related articles" not in text and "Site terms" not in text and "Links" not in text
+
+
+@pytest.mark.parametrize("story", [
+    "<p>Commercial production will start in May</p>",
+    "<p>New manufacturing site in Indianapolis, IN</p>",
+    "<table><tr><th>Location</th><th>Rate</th></tr><tr><td>Seattle</td><td>2%</td></tr></table>",
+])
+def test_short_bounded_release_without_sentence_punctuation(story):
+    ir = HEADER + '<div id="ewd_blog_body">' + story + '</div>' + END
+    assert parse(ir, IR)[1] == "SHORT_FULL"
+    bw = HEADER + '<div id="bw-release-story">(BUSINESS WIRE)--' + story + (
+        '</div><div id="bw-release-contact-1">Contact</div>' + END)
+    assert parse(bw, BW)[1] == "SHORT_FULL"
+    assert not parse(bw.replace(story, story + "<p>Consideration remains subject to</p>"), BW)[0]
+    assert not parse(ir.replace("</div>", ""), IR)[0]
+
+
+@pytest.mark.asyncio
+async def test_legacy_release_merge_drops_unverified_body_and_preserves_verified(pipeline):
+    from doxagent.message_bus_v2.schema import UpdateActor
+    repo, bus, _ = pipeline
+    source = bus.require_source("corporate_ir_press_releases")
+    binding = bus.configure_binding(ticker="MU", source_id=source.source_id,
+        source_parameters={"endpoint_ids": ["mu.ir"]}, actor=UpdateActor.SYSTEM)
+    url = "https://investors.micron.com/news/press-release/2026/merger"
+    async def submit(text, scoped=False):
+        msg = input_message(47, url, body=text, metadata={"media_enrichment": {
+            "succeeded": bool(text), "release_scoped": scoped, "outcome": "FULL" if text else "UNAVAILABLE"}})
+        result = await bus.accept_message(source=source, binding=binding, message=msg,
+            bootstrap=False, collected_at=msg.published_at, trusted_enrichment=True)
+        return repo.get_raw(result.raw_message_id)
+    stale = await submit("Historical related story. " * 50)
+    missing = await submit(None)
+    from doxagent.persistent_runtime_v2.schema import SourceMessageEnvelope
+    from doxagent.persistent_runtime_v2.message_content import prepare_message_inputs
+    envelope = SourceMessageEnvelope.from_stream_item(repo.read_stream("MU", after_offset=0)[0])
+
+    def runtime_body():
+        inputs = {"mode": "REALTIME", "source": envelope.model_dump(mode="json")}
+        return prepare_message_inputs(inputs, path=repo.path)["source"]["snapshot"]["body"]
+
+    assert stale.body and not missing.body
+    assert not runtime_body()
+    assert not repo.get_standard_for_raw(stale.raw_message_id).body
+    verified = await submit("Verified issuer statement. " * 45, True)
+    again = await submit(None)
+    assert again.body == verified.body and again.body.startswith("Verified")
+    assert repo.get_standard_for_raw(stale.raw_message_id).body == again.body
+    assert again.body in runtime_body()
+    assert repo.latest_stream_offset("MU") == 1
+
+
+@pytest.mark.parametrize("scoped,success", [(False, False), (True, False), (False, True)])
+@pytest.mark.asyncio
+async def test_release_result_ref_reuse_is_provenance_aware(pipeline, scoped, success):
+    from doxagent.message_bus_v2.schema import UpdateActor
+    from doxagent.message_bus_v2.live import LiveDeliveryWorker
+    repo, bus, _ = pipeline
+    sid = "corporate_ir_press_releases"
+    bus.configure_binding(ticker="MU", source_id=sid,
+        source_parameters={"endpoint_ids": ["mu.ir"]}, actor=UpdateActor.SYSTEM)
+    url = "https://investors.micron.com/news/press-release/2026/merger"
+    msg = input_message(75, url, metadata={"ir_endpoint_id": "mu.ir"})
+    capture(pipeline, sid, msg)
+    queue = bus.live_queue
+    live = queue.repository
+    def result(ok, verified):
+        return msg.model_copy(update={"body": "Issuer terms apply. " * 50 if ok else None,
+            "metadata": {"media_enrichment": {"succeeded": ok, "release_scoped": verified,
+                "outcome": "FULL" if ok else "UNAVAILABLE"}}})
+    job, = await queue.claim(1)
+    await queue.finish(job, result(True, scoped))
+    old = live.get(job.article_id)
+    worker = LiveDeliveryWorker(bus)
+    prior = worker._prepare(live.deliveries("PENDING")[0])[0]
+    assert bool(prior.body) == scoped
+    with repo.transaction() as db:
+        db.execute("UPDATE live_articles SET state='FETCH_DUE',work_kind='content_update',"
+                   "due_at='2000-01-01',attempt=0 WHERE article_key=?", (job.article_id,))
+    next_job, = await queue.claim(1)
+    await queue.finish(next_job, result(success, success))
+    current = live.get(job.article_id)
+    assert (old["result_ref"] == current["result_ref"]) == scoped
+    assert bool(current["body_digest"]) == (success or scoped)
+    await worker.run_available()
+    raw = repo.get_raw(publications(pipeline)[0][0])
+    assert bool(raw.body) == (success or scoped)
+    assert repo.get_standard_for_raw(raw.raw_message_id).body == raw.body
+    assert repo.latest_stream_offset("MU") == 1

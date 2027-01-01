@@ -1124,7 +1124,21 @@ class MessageBusV2Repository:
             new_evidence = candidate.metadata["content_evidence"]
             new_complete = bool(candidate.metadata.get("media_enrichment", {}).get("succeeded") and
                                 candidate.metadata.get("media_enrichment", {}).get("outcome") in {"FULL", "SHORT_FULL"})
+            from .body_results import RELEASE_SOURCES, verified_release
             refresh = classification in {"BUSINESS_UPDATE", "CONTENT_SUPPLEMENT"}
+            discard_prior = False
+            if old.source_id in RELEASE_SOURCES or candidate.source_id in RELEASE_SOURCES:
+                trusted = verified_release(old.metadata.get("media_enrichment", {}))
+                incoming = verified_release(candidate.metadata.get("media_enrichment", {}))
+                if trusted and not incoming:
+                    refresh = False
+                    new_evidence = {}
+                elif not trusted and (incoming or not new_evidence.get("article_body")):
+                    # SAME_VERSION may carry the first verified copy, or a
+                    # failure where falling back to the old FULL is unsafe.
+                    discard_prior = True
+                    evidence = {**new_evidence, "checked_at": utc_now().isoformat()}
+                    refresh = incoming
             explicit_update = any(
                 new_evidence.get("input_fields", {}).get(k)
                 and new_evidence["input_fields"][k] != evidence.get("input_fields", {}).get(k)
@@ -1162,7 +1176,7 @@ class MessageBusV2Repository:
                     "update logical_message_versions set body_fingerprint=? where raw_message_id=?",
                     (evidence["body_fingerprint"], old.raw_message_id),
                 )
-            if not evidence.get("summary"):
+            if not discard_prior and not evidence.get("summary"):
                 evidence["summary"] = candidate.metadata["content_evidence"].get("summary")
             identity_evidence = dict(old.metadata.get("identity_evidence", {}))
             identity_evidence["verified_urls"] = list(
@@ -1175,7 +1189,7 @@ class MessageBusV2Repository:
             )
             latest_completion = {}
             if (
-                new_evidence.get("article_body")
+                discard_prior or new_evidence.get("article_body")
                 and evidence.get("article_body") == new_evidence["article_body"]
             ):
                 latest_completion = {
@@ -1186,7 +1200,7 @@ class MessageBusV2Repository:
             updated = old.model_copy(
                 update={
                     "title": (candidate.title or old.title) if refresh else old.title,
-                    "body": (evidence.get("article_body") or evidence.get("summary") or old.body),
+                    "body": (evidence.get("article_body") or ("" if discard_prior else evidence.get("summary") or old.body)),
                     "metadata": {
                         **old.metadata,
                         **latest_completion,

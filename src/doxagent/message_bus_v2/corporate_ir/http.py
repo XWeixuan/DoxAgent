@@ -197,7 +197,16 @@ class PublicHttp:
         token = REQUESTS.set([]) if REQUESTS.get() is None else None
         role = REQUEST_ROLE.set('article') if token is not None else None
         try:
-            return await self._fetch(spec, url=url, headers=headers, binary=binary)
+            capture = await self._fetch(spec, url=url, headers=headers, binary=binary)
+            if spec.endpoint_id == "qubt.press" and url == spec.entry_url and capture.status == 200:
+                # Explicit history / first baseline needs the complete latest
+                # published year. Routine polls (url=None) use one request.
+                from .quantum import rows
+                latest = await asyncio.to_thread(rows, spec, capture.body)
+                year = latest[0][1].split("/")[3]
+                archive = spec.entry_url.rstrip("/") + "/" + year
+                return await self._fetch(spec.model_copy(update={"entry_url": archive}))
+            return capture
         finally:
             if token is not None:
                 REQUEST_ROLE.reset(role)
@@ -225,9 +234,6 @@ class PublicHttp:
                     len(result.text.encode()), request_started_at=getattr(result, "request_started_at", None))
             finally:
                 HTTP_CONTEXT.reset(token)
-        if listing and spec.endpoint_id == "qubt.press":
-            from ..schema import utc_now
-            url = url.rstrip("/") + "/" + str(utc_now().year)
         if listing and spec.parser_ref=='coinbase_blog' and urlsplit(url).hostname=='contentful.coinbase.com':
             from urllib.parse import urlencode
             from ..schema import utc_now

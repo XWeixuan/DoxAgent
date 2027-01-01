@@ -100,6 +100,10 @@ def _bw_disclosure_complete(node, title, text):
     if not title or not node.xpath('following::*[starts-with(@id, "bw-release-contact-")]'):
         return False
     if "UK Regulatory Announcement:" not in title:
+        from .release_text import bounded_short
+        # Story boundary, subsequent contact region, and issuer dateline.
+        if "BUSINESS WIRE" in text[:160] and bounded_short(node, title, text):
+            return True
         # Production wrapper, dateline and closed disclosure, not a table preview.
         return ("bw-release-story" in node.get("class", "").split()
                 and "BUSINESS WIRE" in text[:160]

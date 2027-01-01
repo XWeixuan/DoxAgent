@@ -3,40 +3,68 @@ from __future__ import annotations
 
 import re
 
-_BLOCKS = frozenset("p h1 h2 h3 h4 h5 h6 div section blockquote li ol ul dl dt dd pre br hr table tr caption figure figcaption".split())
-_SKIP = frozenset("script style nav footer aside form button noscript svg template".split())
+_BLOCKS = frozenset("p h1 h2 h3 h4 h5 h6 div section aside footer blockquote li ol ul dl dt dd pre br hr table tr caption figure figcaption".split())
+_SKIP = frozenset("script style nav form button noscript svg template".split())
 _MORE = re.compile(r"(?:\b(?:read more|continue reading|read full (?:article|release)|more to follow)|\(\s*more\s*\)|…|\.{3})\s*$", re.I)
 
 
+# Match tokens in source order. The DOM alone cannot distinguish an explicit
+# closing tag from one fabricated by libxml at EOF. Attribute values may contain '>'.
+_TAG = re.compile(r"""<(/?)([a-zA-Z][\w:.-]*)(?=[\s/>])(?:[^<>"']++|"[^"]*"|'[^']*')*>""")
+_RAW = frozenset({"script", "style", "textarea", "title"})
+
+
+def _tags(raw):
+    pos = 0
+    while (start := raw.find("<", pos)) >= 0:
+        if raw.startswith("<!--", start):
+            end = raw.find("-->", start + 4)
+            if end < 0:
+                return
+            pos = end + 3
+            continue
+        match = _TAG.match(raw, start)
+        if not match:
+            pos = start + 1
+            continue
+        pos = match.end()
+        name = match[2].lower()
+        if name in _RAW and not match[1]:
+            end = re.compile("</" + name + r"\s*>", re.I).search(raw, pos)
+            if not end:
+                return
+            pos = end.end()
+            continue
+        yield name, bool(match[1])
+
+
 def cut_document(raw, scope):
-    # lxml silently invents missing end tags at EOF. Check the original bytes'
-    # decoded markup before trusting a long, apparently grammatical paragraph.
-    lower = raw.lower()
-    if ("<html" in lower or "<body" in lower) and not ("</html>" in lower or "</body>" in lower):
-        return True
-    # A closed HTML shell can still contain a cut article. Locate this
-    # element, not a same-tag wrapper in the navigation or an earlier card.
+    # Count the *selected DOM node* among elements of its type. The same
+    # class may be used for an empty intro, the story, and a related card.
     tag = scope.tag
-    key = "id" if scope.get("id") else "class" if scope.get("class") else None
-    start = 0
-    if not key and tag == "article" and lower.rfind("<article") > lower.rfind("</article>"):
-        return True
-    if key:
-        name = re.escape(scope.get(key).lower())
-        opening = re.search(r"<" + tag + r"\b[^>]*?\s" + key + r"""\s*=\s*["']""" + name + r"""["']""", lower)
-        if opening:
-            start = opening.start()
-    depth = 0
-    for match in re.compile(r"</?" + tag + r"(?=[>\s])").finditer(lower, start):
-        if match[0][1] != "/":
-            depth += 1
-        elif depth:
-            depth -= 1
-            if not depth:
+    before = int(scope.xpath(f"count(preceding::{tag}) + count(ancestor::{tag})"))
+    depth = tables = 0
+    closed = shell = ended = False
+    for name, closing in _tags(raw):
+        if name in ("body", "html"):
+            if closing:
+                ended = True
                 break
-    else:
-        return True
-    if scope.xpath(".//table") and lower.count("<table") > lower.count("</table>"):
+            shell = True
+        if closed:
+            continue
+        if name == tag:
+            if not closing and before:
+                before -= 1
+            elif not closing:
+                depth += 1
+            elif depth:
+                depth -= 1
+                if not depth:
+                    closed = True
+        elif depth and name == "table":
+            tables += -1 if closing else 1
+    if not closed or tables or (shell and not ended):
         return True
     # A release cannot contain the separate contacts section. This happens
     # when a broken story wrapper is implicitly closed only at the page footer.
@@ -57,6 +85,16 @@ def release_text(node):
             "field--name-field-nir-news-teaser", "field--name-field-nir-news-related-photos",
         }:
             return
+        # Ondas puts site chrome inside full-news-article. Suppress only
+        # identified navigation/copyright blocks, not release footnotes.
+        if tag in {"aside", "footer"} and (
+            el.get("role") == "navigation"
+            or set(el.get("class", "").split()) & {"site-footer", "related-articles", "social-share"}
+        ):
+            return
+        if tag == "footer" and el.xpath('./div[@class="footer-main"]//div[@class="copyright"]'):
+            if re.fullmatch(r"© \d{4} Ondas Inc\. All Rights Reserved\.", " ".join(el.text_content().split())):
+                return
         if tag in _BLOCKS:
             fragments.append("\n")
         if el.text:
@@ -86,9 +124,20 @@ def release_text(node):
 
 
 def interrupted(text):
-    return bool(_MORE.search(text) or re.search(
-        r"\s(?:and|or|with|the|of|to|including|subject to|approximately|up to|will|that|for|by|from|at|in)$"
-        r"|\s[$€£]$", text, re.I))
+    # A state abbreviation, ticker, or table header can itself be "IN"/"FOR".
+    last = text.rsplit("\n", 1)[-1]
+    return bool(_MORE.search(text) or ("\t" not in last and re.search(
+        r"\s(?:subject to|up to|including|approximately|and|with|the|of|to|will|that|for|by|from|at|in|[$€£])$",
+        last) and not re.search(r"(?:https?://|www\.)\S+$", last)))
+
+
+def bounded_short(node, title, text):
+    """A matched publisher container and independent content, including tabular announcements."""
+    if not title or " ".join(text.split()).casefold() == " ".join(title.split()).casefold():
+        return False
+    # Require substance beyond the title/CTA. A short table may have no sentences.
+    return bool(node.xpath(".//tr[td][preceding-sibling::tr]") or
+                (node.xpath(".//p|.//li|.//br") and len(re.findall(r"\w+", text)) >= 5))
 
 
 def ir_scopes(root, host, generic):
@@ -104,7 +153,7 @@ def ir_scopes(root, host, generic):
         return root.xpath('//main//h1/ancestor::div[' + css('cmp-container') + '][1]')
     if host == "news.hims.com":
         main = root.xpath('//*[' + css("post-rich-text") + ' and normalize-space(.)]')
-        if not main:
+        if not any("post-intro" not in n.get("class", "").split() for n in main):
             return []
         return main + root.xpath('//*[' + css("legal-copy") + ']//*[' + css("disclaimer") + ']')
     if host == "qci-us.com":

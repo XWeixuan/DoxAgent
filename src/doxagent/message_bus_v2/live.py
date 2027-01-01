@@ -12,7 +12,7 @@ from pathlib import Path
 
 from doxagent.content_enrichment.schema import EnrichmentJob
 from doxagent.content_enrichment.bloomberg import verified_subscription_result
-from .body_results import ArticleBodyResults
+from .body_results import ArticleBodyResults, RELEASE_SOURCES, verified_release
 from .live_repository import LiveRepository
 from .monitoring_terms import MonitoringTermsService
 from .relevance import PreparedText, regex_relevant
@@ -296,6 +296,9 @@ class LiveQueue:
             ).fetchone()
         if row:
             body = RawMessageInput.model_validate(self.repository.load(row["result_ref"]))
+            if ((source_id in RELEASE_SOURCES or row["source_id"] in RELEASE_SOURCES)
+                    and not verified_release(body.metadata.get("media_enrichment", {}))):
+                return None
             candidate = {
                 "content": body.body,
                 "outcome": row["outcome"],
@@ -383,6 +386,15 @@ class LiveDeliveryWorker:
             from doxagent.content_enrichment.publisher_cleanup import clean_message
             messages[ref] = clean_message(RawMessageInput.model_validate(self.repository.load(ref, shared=True)))
         message = messages[ref]
+        if row["source_id"] in RELEASE_SOURCES and (message.body or message.summary):
+            media = message.metadata.get("media_enrichment", {})
+            if not verified_release(media):
+                # A pending delivery may predate the extractor fix. Do not
+                # resurrect its old result when a later fetch fails.
+                message = message.model_copy(update={"body": None, "summary": None, "metadata": {
+                    **message.metadata, "media_enrichment": {**media, "succeeded": False,
+                    "outcome": "UNAVAILABLE", "reason": "unverified_release"},
+                    "v2_body_completion": {"succeeded": False}}})
         if row['source_id'] not in sources:
             sources[row['source_id']]=self.queue.source(row['source_id']) or self.bus.repository.get_source(row['source_id'])
         source=sources[row['source_id']]

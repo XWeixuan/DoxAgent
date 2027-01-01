@@ -62,4 +62,9 @@ def rows(spec, raw):
                 )
     if not out:
         raise ValueError("quantum_ir_listing_empty_or_changed")
+    if spec.endpoint_id == "qubt.press":
+        # The landing page also lists years before the monitored baseline.
+        # They have no reliable publish times and must not become fresh alerts.
+        year = max(path.split("/")[3] for path in out)
+        return [value for path, value in out.items() if path.split("/")[3] == year]
     return list(out.values())

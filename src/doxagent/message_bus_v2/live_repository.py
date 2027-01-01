@@ -16,7 +16,7 @@ from datetime import UTC, datetime, timedelta
 
 from doxagent.nwd import SOURCES as NWD_SOURCES
 from .admission import AdmissionContext, evaluate_admission
-from .body_results import article_key, update_hint
+from .body_results import article_key, update_hint, RELEASE_SOURCES, verified_release
 from .schema import canonical_json, new_id, sha256_text, utc_now
 from .dispatch_store import DispatchStore, accept_target
 
@@ -839,6 +839,16 @@ class LiveRepository:
             and previous["body_digest"]
             and (not success or digest == previous["body_digest"])
         )
+        discard_ref = None
+        if reuse_ref and job.source.source_id in RELEASE_SOURCES:
+            # Equal text can acquire verification without changing its digest.
+            prior = job.result.get("live_revalidation")
+            media = (prior["diagnostics"] if prior else
+                     self.load(previous["result_ref"]).get("metadata", {}).get("media_enrichment", {}))
+            if not verified_release(media):
+                reuse_ref = False
+                if not success:
+                    discard_ref = previous["result_ref"]
         if reuse_ref:
             ref, refs = previous["result_ref"], set()
         else:
@@ -873,6 +883,8 @@ class LiveRepository:
             network=bool(completion.get("network_attempted")),
             reused=bool(completion.get("reused_from_execution_id")),
         )
+        if discard_ref:
+            value["discard_ref"] = discard_ref
         if outcome and value["network"]:
             value["site_outcome"] = outcome
         if job.source.content_enrichment_mode.value == "skip" or message.metadata.get(
@@ -940,13 +952,16 @@ class LiveRepository:
                 preserve_owner = current["state"] == "FETCHING" or (
                     current["state"] == "FETCH_DUE" and current["work_kind"] == "content_update"
                 )
+            # Only retire the unverified result read by this exact execution.
+            discard = bool(value.get("discard_ref") and value["discard_ref"] == current[3]
+                           and key == value["key"] and not preserve_owner)
             # Failure cannot replace an already complete body with a summary.
             usable = not (preserve_owner and current["work_kind"] == "content_update") and (
                 (
                     value["success"]
                     and not (current["acquired_at"] and current["acquired_at"] > value["acquired"])
                 )
-                or not current[3]
+                or not current[3] or discard
             )
             if usable and not value.get("reuse_ref"):
                 self._refs(db, "live_articles_result", key, value["refs"])
@@ -957,7 +972,7 @@ class LiveRepository:
                 "UPDATE live_articles SET state=CASE WHEN ? THEN state ELSE 'READY' END,"
                 "claim_token=CASE WHEN ? THEN claim_token ELSE NULL END,lease_until=CASE WHEN ? THEN lease_until ELSE NULL END,"
                 "result_ref=CASE WHEN ? THEN ? ELSE result_ref END,outcome=CASE WHEN ? THEN ? ELSE outcome END,"
-                "body_digest=CASE WHEN ? THEN coalesce(?,body_digest) ELSE body_digest END,acquired_at=CASE WHEN ? THEN ? ELSE acquired_at END,"
+                "body_digest=CASE WHEN ? THEN NULL WHEN ? THEN coalesce(?,body_digest) ELSE body_digest END,acquired_at=CASE WHEN ? THEN ? ELSE acquired_at END,"
                 "processing_started_at=CASE WHEN ? THEN ? ELSE processing_started_at END,"
                 "processing_input_revision=CASE WHEN ? THEN ? ELSE processing_input_revision END,"
                 "checked_at=?,revision=revision+?,last_error=?,next_check_at=?,url=CASE WHEN ? THEN ? ELSE url END,last_result_id=?,"
@@ -975,7 +990,7 @@ class LiveRepository:
                     value["ref"],
                     int(usable),
                     value["outcome"],
-                    int(usable),
+                    int(discard), int(usable),
                     value["digest"],
                     int(changed),
                     value["acquired"],
@@ -1370,8 +1385,8 @@ class LiveRepository:
             # A later aggregator copy can be longer yet omit release terms.
             # Keep the verified edition and its provenance. A scoped correction
             # from the publisher still follows the ordinary revision path.
-            if (known.metadata.get("media_enrichment", {}).get("release_scoped")
-                    and not raw.metadata.get("media_enrichment", {}).get("release_scoped")):
+            if (verified_release(known.metadata.get("media_enrichment", {}))
+                    and not verified_release(raw.metadata.get("media_enrichment", {}))):
                 raw = known
             if source.source_id == 'ibkr_news' and not raw.title and known.title:
                 raw = raw.model_copy(update={'title': known.title})
@@ -1380,6 +1395,8 @@ class LiveRepository:
                             or known.metadata.get('media_enrichment', {}).get('outcome') in {'FULL','SHORT_FULL'})
             new_complete = (raw.metadata.get('content_evidence', {}).get('kind') == 'FULL'
                             or raw.metadata.get('media_enrichment', {}).get('outcome') in {'FULL','SHORT_FULL'})
+            if known.source_id in RELEASE_SOURCES or source.source_id in RELEASE_SOURCES:
+                old_complete = verified_release(known.metadata.get("media_enrichment", {}))
             if (old_complete and not new_complete) or (
                 source.source_id == 'ibkr_news' and raw.metadata.get('ibkr_content_kind') == 'flash'
                 and known.metadata.get('media_enrichment', {}).get('outcome') == 'FULL'
@@ -1532,7 +1549,10 @@ class LiveRepository:
             member_json=self.bus._json(member),
             known=bool(known),
             known_head=known_head,
-            unchanged=same,
+            unchanged=same and not (
+                verified_release(raw.metadata.get("media_enrichment", {}))
+                and not verified_release(known.metadata.get("media_enrichment", {}))
+            ),
             known_consumable_at=consumed[0] if consumed else None,
             logical_id=logical_id,
             revision=revision,

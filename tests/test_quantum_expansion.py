@@ -220,3 +220,37 @@ def test_configuration_preserves_terms_states_and_is_idempotent(tmp_path):
         assert repo.get_ticker_state("LAES") is None
     finally:
         repo.close()
+
+
+async def test_qci_new_year_uses_landing_page_until_first_release(monkeypatch):
+    from doxagent.message_bus_v2.collection_plane.worker import Collector
+    from doxagent.message_bus_v2.corporate_ir.http import Capture
+
+    spec = next(s for s in initial_endpoints() if s.endpoint_id == "qubt.press")
+    old = (FIX / "qubt-year.html").read_text(encoding="utf8")
+    current = old.replace("/2026/", "/2027/")
+    now = [NOW]
+    monkeypatch.setattr("doxagent.message_bus_v2.collection_plane.worker.utc_now", lambda: now[0])
+    calls = []
+    pages = iter([old, old, old, current, current])
+
+    async def fetch(source, headers=None, url=None):
+        calls.append((source.entry_url, headers))
+        text = next(pages)
+        return Capture(200, source.entry_url + ("/2026" if url else ""), text, {"etag": "old"}, len(text))
+
+    @asynccontextmanager
+    async def lock(*args):
+        yield
+
+    adapter = SimpleNamespace(endpoint_lock=lock, http=SimpleNamespace(fetch=fetch))
+    collector = object.__new__(Collector)
+    binding = SimpleNamespace(binding_id="QUBT:corporate_ir_press_releases")
+    cp = {}
+    for year, expected in [(2026, 28), (2026, 0), (2027, 0), (2027, 28), (2027, 0)]:
+        now[0] = NOW.replace(year=year)
+        result = await collector.ir(adapter, spec, binding, cp)
+        assert len(result.messages) == expected
+        cp = result.next_checkpoint
+    assert [url.removeprefix(spec.entry_url) for url, _ in calls] == ["", "/2026", "", "", "/2027"]
+    assert calls[1][1] and all(not calls[i][1] for i in (2, 4))

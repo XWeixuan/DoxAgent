@@ -67,6 +67,14 @@ def update_hint(message) -> str:
     return sha256_text(canonical_json(fields))
 
 
+RELEASE_SOURCES = frozenset({"corporate_ir_press_releases", "businesswire_massive"})
+
+
+def verified_release(media):
+    return (media.get("release_scoped") is True and media.get("succeeded", True)
+            and media.get("outcome") in {"FULL", "SHORT_FULL"})
+
+
 class ArticleBodyResults:
     def __init__(self, repository):
         self.repository = repository
@@ -81,6 +89,9 @@ class ArticleBodyResults:
         hint = update_hint(message)
         for row in rows:
             value = json.loads(row[0])
+            if ((source_id in RELEASE_SOURCES or value.get("source_id") in RELEASE_SOURCES)
+                    and not verified_release(value.get("diagnostics", {}))):
+                continue
             if (self.compatible(value, message, source_id) and value.get('language', '') == language
                     and value.get('outcome') in {'FULL', 'SHORT_FULL'} and value.get('content')
                     and (new_discovery or (hint in value.get('verified_hints', {}).values()
@@ -216,6 +227,9 @@ class ArticleBodyResults:
                     continue
                 evidence = old_metadata.get("content_evidence", {})
                 completion = old.get("metadata", {}).get("media_enrichment", {})
+                if ((source_id in RELEASE_SOURCES or old["source_id"] in RELEASE_SOURCES)
+                        and not verified_release(completion)):
+                    continue
                 if not (
                     evidence.get("kind") == "FULL"
                     or completion.get("succeeded")
@@ -243,7 +257,8 @@ class ArticleBodyResults:
                     next_check_at=None,
                     check_pending=False,
                     final_url=old["url"],
-                    diagnostics={"outcome": completion.get("outcome") or "FULL"},
+                    diagnostics={"outcome": completion.get("outcome") or "FULL",
+                                 **({"release_scoped": True} if verified_release(completion) else {})},
                 )
                 self._save(db, result)
                 return result
@@ -269,8 +284,8 @@ class ArticleBodyResults:
     def reusable(self, result: dict, message, now: datetime | None = None) -> bool:
         from doxagent.content_enrichment.quality import short_subscription_preview
         source_id = message.metadata.get("body_observation_source_id")
-        if ((source_id or result.get("source_id")) in {"corporate_ir_press_releases", "businesswire_massive"}
-                and not result.get("diagnostics", {}).get("release_scoped")):
+        if ((source_id in RELEASE_SOURCES or result.get("source_id") in RELEASE_SOURCES)
+                and not verified_release(result.get("diagnostics", {}))):
             return False
         verified_hint = result.get("verified_hints", {}).get(source_id, result.get("verified_hint"))
         return bool(

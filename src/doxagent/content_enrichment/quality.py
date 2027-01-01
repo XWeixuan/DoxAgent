@@ -244,7 +244,9 @@ def inspect_html(
     if not html.strip():
         return result
     try:
-        root = html_parser.fromstring(html)
+        # A fragment parsed with fromstring can gain a synthetic wrapping div.
+        release_page = ir_release or publisher_host(url) == "businesswire.com"
+        root = html_parser.document_fromstring(html) if release_page else html_parser.fromstring(html)
     except (ValueError, html_parser.etree.ParserError):
         return result
     from .publisher_cleanup import clean_document, clean_candidates
@@ -406,7 +408,7 @@ def inspect_html(
     bw_release = publisher_host(url) == "businesswire.com"
     scoped_text = None
     if ir_release or bw_release:
-        from .release_text import cut_document, interrupted, ir_scopes, release_text
+        from .release_text import bounded_short, cut_document, interrupted, ir_scopes, release_text
 
         if bw_release:
             article_nodes = body_nodes(root, url)
@@ -489,7 +491,12 @@ def inspect_html(
                     and " ".join(snippet.text.split()).startswith(" ".join(scoped_text.split()) + " ")):
                 result.access_reason = "incomplete_extract"
                 return result
-        result.candidates = [Candidate(scoped_text, "ir_release_body", True, result.headline, 40)]
+        scoped = article_nodes[0]
+        identified = expected_title and result.headline and title_match(result.headline, expected_title)
+        short = (not bw_release and identified and not result.subscription_article
+                 and scoped not in generic_nodes and bounded_short(scoped, expected_title, scoped_text))
+        result.candidates = [Candidate(scoped_text, "ir_release_body", True, result.headline, 40,
+                                       complete=bool(short))]
         result.expansion_required |= any(
             EXPAND.fullmatch(clean(n.text_content()))
             for scope in article_nodes for n in scope.xpath(".//a|.//button")
@@ -762,7 +769,7 @@ def choose_candidate(
             accepted.append(candidate)
         elif (
             candidate.structured
-            and len(body) >= 120
+            and (len(body) >= 120 or (candidate.complete and candidate.method in {"wire_article_body", "ir_release_body"}))
             and (candidate.complete or re.search(r'[.!?。！？]["\u201d\u2019)]?$', body))
         ):
             if not info.expansion_required and (not info.subscription_article or candidate.complete):

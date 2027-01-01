@@ -1045,12 +1045,26 @@ class Collector:
                 headers["If-Modified-Since"] = state.last_modified
         listing_spec = spec
         discovered_url = state.checkpoint.get('listing_url')
+        if spec.endpoint_id == "qubt.press":
+            # QCI creates its annual archive only with the first release.
+            # Until then poll the landing page once, retaining the old hashes.
+            archive = spec.entry_url.rstrip("/") + "/" + str(utc_now().year)
+            if any(url.startswith(archive + "/") for url in state.checkpoint.get("items", {})):
+                listing_spec = spec.model_copy(update={"entry_url": archive})
+            if listing_spec.entry_url != discovered_url:
+                headers = {}
+                state = state.model_copy(update={"etag": None, "last_modified": None, "representation_hash": None})
+            discovered_url = listing_spec.entry_url
         if spec.endpoint_id == 'snow.press' and discovered_url:
             from ..corporate_ir.snowflake import approved_listing_url
             if approved_listing_url(discovered_url):
                 listing_spec = spec.model_copy(update={'entry_url': discovered_url})
         async with adapter.endpoint_lock(binding.binding_id, spec.endpoint_id):
-            capture = await adapter.http.fetch(listing_spec, headers=headers)
+            if spec.endpoint_id == "qubt.press" and not state.checkpoint.get("items"):
+                capture = await adapter.http.fetch(spec, url=spec.entry_url)
+                discovered_url = capture.url  # Validators belong to the annual baseline.
+            else:
+                capture = await adapter.http.fetch(listing_spec, headers=headers)
             if spec.endpoint_id == 'snow.press' and capture.status == 404:
                 from ..corporate_ir.snowflake import LISTING_MODEL_URL, listing_url_from_model
                 from ..poll_trace import REQUEST_ROLE
@@ -1096,8 +1110,13 @@ class Collector:
                 recent[m.url] = digest
                 if previous.get(m.url) != digest:
                     messages.append(m)
+            if spec.endpoint_id == "qubt.press" and listing_spec is spec and previous:
+                # The landing page is a subset. Keep matching year history so
+                # switching back to the full archive cannot replay older URLs.
+                prefix = next(iter(recent)).rstrip("/").rsplit("/", 1)[0] + "/"
+                recent = {**{k: v for k, v in previous.items() if k.startswith(prefix)}, **recent}
             cp["items"] = recent
-            if previous and not set(previous).intersection(recent):
+            if previous and not set(previous).intersection(recent) and spec.endpoint_id != "qubt.press":
                 cp.update(
                     coverage="PARTIAL_ANCHOR_LOST",
                     recovery_anchors=list(previous),
