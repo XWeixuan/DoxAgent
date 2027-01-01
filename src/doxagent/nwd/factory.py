@@ -23,12 +23,18 @@ def build(settings, runtime, bus):
     )
     liquidity = None
     if os.environ.get("DOXAGENT_NWD_LIQUIDITY_ENABLED", "false").lower() == "true":
-        from .bus import securities
+        import json
+        from pathlib import Path
+
         from .liquidity import LiquidityReader
 
+        path = os.environ.get("DOXAGENT_NWD_SECURITIES_PATH") or str(
+            Path(__file__).with_name("securities.json")
+        )
+        catalog = json.loads(Path(path).read_text(encoding="utf8"))
         liquidity = LiquidityReader(
             os.environ.get("DOXAGENT_NWD_LIQUIDITY_ROOT", "/data/nwd/liquidity"),
-            securities(bus.repository).version,
-            symbols=securities(bus.repository).symbols,
+            catalog["version"],
+            symbols=(row["symbol"] for row in catalog["securities"]),
         ).start()
     return NwdService(NwdRepository(runtime.journal), bus, models, liquidity=liquidity)
