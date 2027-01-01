@@ -30,7 +30,7 @@ def decimal(value):
         return None
 
 
-def features(bars, days):
+def features(bars, days, detail=False):
     """Missing bars are unknown. The source must use RTH, TRADES and shares."""
     indexed = {}
     for bar in bars:
@@ -40,9 +40,11 @@ def features(bars, days):
         indexed[day] = bar
     close = None
     dollars = []
+    window = []
     for day in days:
         b = indexed.get(day.replace("-", ""))
         if b is None:
+            window.append(None)
             continue
         wap, volume = decimal(b.get("wap")), decimal(b.get("volume"))
         if day == days[-1]:
@@ -50,6 +52,9 @@ def features(bars, days):
             close = close if close and close > 0 else None
         if wap is not None and wap > 0 and volume is not None and volume >= 0:
             dollars.append(wap * volume)
+            window.append(str(wap * volume))
+        else:
+            window.append(None)
     low = sum(d < 100000 for d in dollars) if len(dollars) == 20 else None
     reasons = []
     if close is not None and close <= Decimal(".10"):
@@ -61,19 +66,22 @@ def features(bars, days):
         if reasons
         else ("PASS" if close is not None and (close >= 1 or low is not None) else "UNKNOWN")
     )
-    return dict(
+    result = dict(
         status=status,
         reasons=reasons,
         prev_close=str(close) if close else None,
         low_days=low,
         valid_days=len(dollars),
     )
+    if detail:
+        result["dollars20"] = window
+    return result
 
 
 def compact(row, full=True):
     keys = ("status", "reasons", "version", "asof", "source_status")
     if full:
-        keys += ("prev_close", "low_days", "valid_days", "con_id")
+        keys += ("prev_close", "low_days", "valid_days", "con_id", "source_version")
     return {k: row[k] for k in keys if k in row}
 
 
@@ -192,4 +200,6 @@ class LiquidityReader:
             return result
         if self._tables and all(t[1] <= now for t in self._tables):
             return dict(unknown, reasons=["SNAPSHOT_EXPIRED"])
+        if self._tables and all(t[0] > now for t in self._tables):
+            return dict(unknown, reasons=["NOT_EFFECTIVE_YET"])
         return unknown

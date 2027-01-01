@@ -57,6 +57,10 @@ def audit(root, run, monday, sessions, db_path="/data/runtime/runtime.sqlite3"):
         dict(
             completed_w3=len(rows),
             rows=output,
+            generated_at=datetime.now(UTC).isoformat(),
+            window_start=lower.isoformat(),
+            window_end=upper.isoformat(),
+            calendar_week_complete=datetime.now(UTC) >= upper,
             basis="Retrospective daily benchmark; original weekly evidence is immutable",
         ),
     )

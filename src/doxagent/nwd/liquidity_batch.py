@@ -41,7 +41,7 @@ def build(root, run, universe, monday, previous=None, built_at=None):
         contract = receipt.get("contract", {})
         bars = response.get("bars", [])
         try:
-            row = features(bars, days)
+            row = features(bars, days, detail=True)
         except ValueError as exc:
             row = dict(
                 status="UNKNOWN", reasons=[str(exc)], valid_days=0, prev_close=None, low_days=None
@@ -68,6 +68,7 @@ def build(root, run, universe, monday, previous=None, built_at=None):
                 old,
                 source_status="STALE",
                 expires_at=old.get("expires_at", previous["valid_until"]),
+                source_version=old.get("source_version", previous["version"]),
             )
         if row["con_id"]:
             contracts.setdefault(row["con_id"], []).append(symbol)
@@ -165,7 +166,8 @@ def write_runtime(path, payload):
     with tmp.open("w", encoding="utf8") as f:
         f.write(json.dumps({k: v for k, v in payload.items() if k != "rows"}) + "\n")
         for symbol, row in payload["rows"].items():
-            f.write(symbol + "\t" + json.dumps(row, separators=(",", ":")) + "\n")
+            value = {k: v for k, v in row.items() if k != "dollars20"}
+            f.write(symbol + "\t" + json.dumps(value, separators=(",", ":")) + "\n")
         f.flush()
         os.fsync(f.fileno())
     tmp.replace(path)

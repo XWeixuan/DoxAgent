@@ -64,7 +64,9 @@ def fixture(root, price=".05", monday=MONDAY):
 
 
 def test_weekly_switch_corruption_and_expiry(tmp_path):
-    fixture(tmp_path)
+    snapshot = fixture(tmp_path)
+    assert len(snapshot["rows"]["AAPL"]["dollars20"]) == 20
+    assert b"dollars20" not in next((tmp_path / "versions").glob("*.tsv")).read_bytes()
     r = LiquidityReader(tmp_path, "u1")
     r.reload()
     before = datetime(2027, 1, 4, 4, 59, tzinfo=UTC)
