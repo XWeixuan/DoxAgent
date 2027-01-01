@@ -1642,19 +1642,22 @@ class ExecutionRepository:
             if value.get("cap_hint"):
                 return value
 
-    def apply_fill(self, fill: dict[str, Any], exit_at: str, *, db=None) -> bool:
+    def fill_head(self, db, account, exec_id):
+        # One existing indexed lookup for both identity and reverse delivery.
+        family, revision = self.fill_revision(exec_id)
+        prior = db.execute(
+            "SELECT attempt_id,correction,exec_id FROM te_fills WHERE account=? AND family=? "
+            "ORDER BY correction DESC LIMIT 1", (account, family)
+        ).fetchone()
+        return family, revision, prior
+
+    def apply_fill(self, fill: dict[str, Any], exit_at: str, *, db=None, head=None) -> bool:
         qty = decimal(fill["quantity"])
         if qty < 0 or qty != int(qty):
             raise ValueError("NON_INTEGER_FILL")
         with self.transaction() if db is None else nullcontext(db) as db:
             exec_id = fill["exec_id"]
-            family, revision = self.fill_revision(exec_id)
-            # Reverse delivery is possible even for the first numbered packet.
-            # Reuse the deduplication lookup for the family, never on the quote path.
-            prior = db.execute(
-                "SELECT attempt_id,correction,exec_id FROM te_fills WHERE account=? AND family=? "
-                "ORDER BY correction DESC LIMIT 1", (fill["account"], family)
-            ).fetchone()
+            family, revision, prior = head or self.fill_head(db, fill["account"], exec_id)
             if prior and prior[2] == exec_id:
                 return False
             attempt = self.owner(db, fill["account"], fill)

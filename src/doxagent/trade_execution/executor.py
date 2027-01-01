@@ -518,7 +518,14 @@ class Executor:
             if value.get("account") != account:
                 raise ValueError("FILL_ACCOUNT_CONFLICT")
             if row.get("exit"):
-                return repo.apply_fill(value, row["exit"], db=db)
+                eid = value["exec_id"]
+                head = repo.fill_head(db, account, eid)
+                _, revision, prior = head
+                if prior and (prior[2] == eid or (revision < prior[1] and db.execute(
+                    "SELECT 1 FROM te_fills WHERE account=? AND exec_id=?", (account, eid)
+                ).fetchone())):
+                    return False
+                return repo.apply_fill(value, row["exit"], db=db, head=head)
             if __import__("re").fullmatch(r"DA-[0-9a-f]{28}", value.get("order_ref", "")):
                 raise ValueError("UNKNOWN_STRATEGY_FILL")
         return False
