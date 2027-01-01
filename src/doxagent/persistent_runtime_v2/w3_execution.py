@@ -1752,13 +1752,16 @@ class W3Execution:
                 failed = True  # Missing proof is revisited, never fabricated.
             seen.add(thread_id)
             cursor, receipt_cursor = case["case_id"], {}
+        progress = dict(legacy_case_cursor=cursor if report["more"] else "",
+                        legacy_receipt_cursor=receipt_cursor if report["more"] else {},
+                        legacy_cycle_failed=failed if report["more"] else False)
+        if not report["more"]:
+            report["next_at"] = progress["legacy_next_at"] = (
+                now + timedelta(hours=1 if failed else 24)).isoformat()
         with self.journal.transaction() as db:
-            for key, value in {
-                "legacy_case_cursor": cursor if report["more"] else "",
-                "legacy_receipt_cursor": receipt_cursor if report["more"] else {},
-                "legacy_cycle_failed": failed if report["more"] else False,
-            }.items():
-                policy_consumption.put_value(db, "w3_housekeeping", key, value)
+            for key, value in progress.items():
+                if value != markers.get(key):
+                    policy_consumption.put_value(db, "w3_housekeeping", key, value)
         report["failed"] = failed
         return report
 
@@ -1779,23 +1782,30 @@ class W3Execution:
 
         started = time.monotonic()
         cpu_started = time.thread_time()
+        legacy_next = markers.get("legacy_next_at", "")
+        thread_next = markers.get("thread_next_at", "")
+        thread_failed = markers.get("thread_failed", markers.get("cycle_failed", False))
         failed = markers.get("cycle_failed", False)
         cursor = markers.get("cursor", "")
+        skip_thread = markers.get("thread_phase_done") or (not cursor and thread_next > now.isoformat())
+        skip_legacy = markers.get("legacy_phase_done") or legacy_next > now.isoformat()
         try:
             legacy = (
                 dict(scanned=0, lookups=0, attempts=0, more=False, failed=False)
-                if markers.get("legacy_phase_done")
+                if skip_legacy
                 else self._maintain_legacy(now)
             )
+            legacy_next = legacy.get("next_at", legacy_next)
             failed |= legacy["failed"]
         except Exception as exc:
             failed = True
+            legacy_next = (now + timedelta(hours=1)).isoformat()
             legacy = dict(scanned=0, lookups=0, attempts=0, more=False)
             self.journal.set("w3_legacy_registration_errors", "scan", str(exc)[:500])
         with self.journal.transaction(write=False) as db:
             rows = (
                 []
-                if markers.get("thread_phase_done")
+                if skip_thread
                 else [
                     dict(row)
                     for row in db.execute(
@@ -1820,6 +1830,7 @@ class W3Execution:
         for case_id, raw in releases:
             self._release_unused(case_id, json.loads(raw))
         for record in rows:
+            stage = "status"
             try:
                 if not record["thread_id"]:
                     continue
@@ -1841,14 +1852,20 @@ class W3Execution:
                             case.w3_operations_status = "FAILED"
                             case.w3_operations_error = "w3_operations_expired"
                             self.service.repository.save_case(case)
+                    stage = "release"
                     self.registry.release(owner)
                 if expired:
-                    with self.journal.transaction() as db:
-                        changed = db.execute(
-                            "UPDATE runtime_v2_w3_threads SET status='DELETING' "
-                            "WHERE record_id=? AND owner_case_id IS NULL AND expires_at<=?",
-                            (record["record_id"], now.isoformat()),
-                        ).rowcount
+                    stage = "delete"
+                    if record["status"] == "DELETING" and not owner:
+                        # This record was already claimed by a prior maintenance pass.
+                        changed = True
+                    else:
+                        with self.journal.transaction() as db:
+                            changed = db.execute(
+                                "UPDATE runtime_v2_w3_threads SET status='DELETING' "
+                                "WHERE record_id=? AND owner_case_id IS NULL AND expires_at<=?",
+                                (record["record_id"], now.isoformat()),
+                            ).rowcount
                     if not changed:
                         continue
                     self.agent.delete_thread(record["thread_id"])
@@ -1863,27 +1880,40 @@ class W3Execution:
                             (record["record_id"],),
                         )
             except Exception as exc:
-                failed = True
-                with self.journal.transaction() as db:
-                    db.execute(
-                        "UPDATE runtime_v2_w3_threads SET error=? WHERE record_id=?",
-                        (str(exc)[:1000], record["record_id"]),
-                    )
+                if not thread_failed:
+                    logging.getLogger(__name__).warning(
+                        "w3_housekeeping failure stage=%s record=%s status=%s class=%s http=%s",
+                        stage, record["record_id"][:16], record["status"], type(exc).__name__,
+                        getattr(getattr(exc, "response", None), "status_code", None))
+                thread_failed = failed = True
+                message = str(exc)[:1000]
+                if record.get("error") != message:
+                    with self.journal.transaction() as db:
+                        db.execute(
+                            "UPDATE runtime_v2_w3_threads SET error=? WHERE record_id=? AND thread_id=? "
+                            "AND status!='DELETED'",
+                            (message, record["record_id"], record["thread_id"]),
+                        )
         thread_done = bool(markers.get("thread_phase_done")) or len(rows) < 20
         legacy_done = not legacy["more"]
         with self.journal.transaction(write=False, expand=False) as db:
             pending_release = db.execute("SELECT 1 FROM runtime_values WHERE namespace='w3_release_pending' LIMIT 1").fetchone()
         more = not thread_done or not legacy_done or len(acknowledgements) == 20 or bool(pending_release)
-        delay = timedelta(seconds=5) if more else timedelta(hours=1 if failed else 24)
+        if not more and thread_next <= now.isoformat():
+            thread_next = (now + timedelta(hours=1 if thread_failed else 24)).isoformat()
+        next_at = ((now + timedelta(seconds=5)).isoformat() if more else
+                   min(legacy_next or thread_next, thread_next))
+        progress = dict(cursor=rows[-1]["record_id"] if len(rows) == 20 else "",
+                        legacy_phase_done=legacy_done and more,
+                        thread_phase_done=thread_done and more,
+                        cycle_failed=failed and more, thread_failed=thread_failed and more,
+                        thread_next_at=thread_next, next_at=next_at)
+        if legacy_next and not legacy.get("next_at"):
+            progress["legacy_next_at"] = legacy_next
         with self.journal.transaction() as db:
-            for key, value in {
-                "cursor": rows[-1]["record_id"] if len(rows) == 20 else "",
-                "legacy_phase_done": legacy_done if more else False,
-                "thread_phase_done": thread_done if more else False,
-                "cycle_failed": failed if more else False,
-                "next_at": (now + delay).isoformat(),
-            }.items():
-                policy_consumption.put_value(db, "w3_housekeeping", key, value)
+            for key, value in progress.items():
+                if value != markers.get(key):
+                    policy_consumption.put_value(db, "w3_housekeeping", key, value)
         logging.getLogger(__name__).info(
             "w3_housekeeping scanned=%s lookups=%s registration_attempts=%s more=%s "
             "failed=%s elapsed_ms=%.1f cpu_ms=%.1f",

@@ -14,6 +14,10 @@ from .journal import RuntimeJournal
 from doxagent.w3_timing import observed
 
 
+class CalendarLoadRequired(Exception):
+    """A transaction-local reader requested the first calendar build."""
+
+
 class MarketCalendar:
     def __init__(self, journal: RuntimeJournal, name: str = "XNYS") -> None:
         self.journal = journal
@@ -119,6 +123,8 @@ class MarketCalendar:
             result = bool(self._load_calendar(day).is_session(day.isoformat()))
             self._set("calendar", key, {"session": result, "version": self.calendar_version})
             return result
+        except CalendarLoadRequired:
+            raise
         except Exception:
             if cached is None:
                 raise
@@ -162,6 +168,8 @@ class MarketCalendar:
                 },
             )
             return bounds
+        except CalendarLoadRequired:
+            raise
         except Exception:
             if not cached:
                 raise

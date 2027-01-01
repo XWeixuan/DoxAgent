@@ -72,7 +72,15 @@ def reduce_order(a, event):
             or filled > decimal(a["quantity"])
             or filled < decimal(a.get("broker_filled", 0))
         ):
+            if (terminal and status in TERMINAL and event.get("perm_id") == a.get("perm_id")
+                    and matched_revision(a, filled)):
+                return a
             a["quantity_conflict"] = True
+            if (status in TERMINAL and 0 <= filled <= decimal(a["quantity"])
+                    and event.get("perm_id") and event.get("source") in {"status", "completed"}):
+                a["corrected_terminal"] = dict(status=status, filled=str(filled),
+                    generation=event.get("connection_generation"), source=event["source"],
+                    received_at=event.get("received_at"), perm_id=event["perm_id"])
             return a
         a["broker_filled"] = str(filled)
     if status in TERMINAL:
@@ -152,6 +160,11 @@ def reduce_order(a, event):
 
 def reconcile_need(a, effective, generation):
     terminal = a.get("terminal_evidence")
+    if matched_revision(a, effective) and terminal:
+        return "SETTLE" if a["fill_reconciliation"]["generation"] == generation else "RECOVER"
+    if a.get("corrected_terminal") or (terminal and a.get("revision_row")
+                                       and decimal(a.get("broker_filled", 0)) != effective):
+        return "RECOVER"
     if a.get("quantity_conflict"):
         return "RECOVER"
     if not terminal:
@@ -199,3 +212,10 @@ def choose_action(a, target, qty, session, modify):
         if touch <= old <= latest if buy else latest <= old <= touch:
             return "HOLD"
     return "REPRICE" if modify else "CANCEL"
+
+
+def matched_revision(a, quantity):
+    proof = a.get("fill_reconciliation")
+    return (proof and proof["row"] == a.get("revision_row")
+            and proof["qty"] == quantity and proof["raw"] == a.get("broker_filled")
+            and proof["perm"] == a.get("perm_id") and not a.get("corrected_terminal"))

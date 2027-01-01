@@ -436,3 +436,67 @@ def entry_block_reason(execution, job, now, configuration=None):
     if intent_trade_day(execution.get('intent', {}), now) in config.get("banned_semantic_dates", []):
         return "BANNED_TRADE_DAY"
     return None
+
+
+def hedge_coverage(group):
+    """Entry facts versus the effective main, never a new trading instruction."""
+    from .risk_budget import hedge_size
+    main = decimal(group.get("filled_notional", 0))
+    qty = group.get("hedge_filled_qty", 0)
+    spent = decimal(group.get("hedge_filled_notional", 0))
+    price = spent / qty if qty else decimal(group.get("plan", {}).get("hedge_price") or 0)
+    cap = decimal(group["hedge_hard_cap_usd"])
+    ratio = decimal(group["trading_config"]["hedge_ratio"])
+    group["actual_hedge_ratio"] = str(spent / main) if main else None
+    if not price:
+        group["hedge_deviation"] = dict(target=None, actual=qty)
+        return
+    goal = hedge_size(main, ratio, cap, price, cap)
+    group["hedge_deviation"] = dict(target=goal, actual=qty, delta=qty-goal,
+                                    target_usd=str(min(cap, ratio * main)))
+    group["hedge_status"] = "COMPLETE" if qty == goal else "HEDGE_INCOMPLETE"
+
+
+def restate_entry(repo, db, group, job, attempt, fills):
+    """Called only for a settled leg changed by an execution, in events.apply."""
+    from .risk_budget import evaluate_preview
+    role = job["role"]
+    prefix = "" if role == "MAIN" else "hedge_"
+    entry = job["entry"]
+    qty = entry["effective_qty"]
+    target = entry.get("Q", 0)
+    reason = "EFFECTIVE_FILL_RECONCILED" if qty else "CORRECTED_NO_FILL"
+    result = ("FILLED" if target and qty >= target else "PARTIAL_FILLED") if qty else "FAILED"
+    group.setdefault("original_" + prefix + "entry_reason", group.get(prefix + "entry_reason"))
+    group.update({prefix + "filled_qty": qty, prefix + "filled_notional": entry["entry_cost"],
+                  prefix + "entry_result": result, prefix + "entry_reason": reason})
+    if group.get("hedge_filled_qty") or role == "HEDGE":
+        hedge_coverage(group)
+        if role == "HEDGE" and qty:
+            result = group["hedge_entry_result"] = (
+                "FILLED" if group["hedge_status"] == "COMPLETE" else "PARTIAL_FILLED")
+    job.update(result=result, reason=reason)
+    save_job(db, job)
+    if group["account_type"] != "MARGIN":
+        return
+    holds = group.setdefault("commitments", {})
+    if not qty:
+        holds.pop(role, None)
+        holds.pop(role + "_PRIOR", None)
+        return
+    # A receipt can arrive after zero-fill settlement dropped the live hold.
+    # Keep prior residual authorization separate. Never prorate a broker estimate.
+    prior = holds.get(role, {})
+    basis = attempt.get("approved_pressure") or {}
+    auth = entry.get("auth")
+    if auth:
+        preview = evaluate_preview(auth, decimal(auth["p0"]), 0, fills)
+        if preview:
+            basis = dict(funds=max(preview[1], decimal(basis.get("funds", 0))),
+                         maintenance=max(preview[2], decimal(basis.get("maintenance", 0))))
+    restored = {k: str(max(decimal(prior.get(k, 0)), decimal(basis.get(k, 0))))
+                for k in ("funds", "maintenance")}
+    if not basis and not prior:
+        restored["unknown"] = True
+    holds[role] = dict(restored, cid=attempt["contract"]["con_id"],
+                       closed=repo.journal.clock().isoformat(), watermark=attempt["revision_row"])

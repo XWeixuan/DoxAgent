@@ -170,3 +170,39 @@ def test_normal_thread_batches_do_not_restart_completed_legacy_discovery(tmp_pat
         ex.maintain()
         now[0] += timedelta(seconds=6)
     assert scans == [1]
+
+
+def test_failed_deleting_rows_do_not_starve_following_threads_or_rescan_cases(tmp_path):
+    ex, journal = execution(tmp_path)
+    now = [datetime.now(UTC)]
+    journal.clock = lambda: now[0]
+    for i in range(22):
+        active_thread(journal, f"id{i:02}", now[0])
+    with journal.transaction() as db:
+        db.execute("UPDATE runtime_v2_w3_threads SET status='DELETING',owner_case_id=NULL,expires_at='2020'")
+    calls, deleted, scans = [], [], []
+    discover = ex._maintain_legacy
+
+    def status(identity):
+        calls.append(identity)
+        if identity < "id21":
+            raise RuntimeError("THREAD_STATE_UNVERIFIED")
+        return {"active": False}
+
+    ex.service._w3_agent.thread_status = status
+    ex.service._w3_agent.delete_thread = deleted.append
+    ex._maintain_legacy = lambda at: scans.append(at) or discover(at)
+    for _ in range(2):
+        ex.maintain()
+        now[0] += timedelta(seconds=6)
+    assert calls == [f"id{i:02}" for i in range(22)]
+    assert deleted == ["id21"]
+    for _ in range(2):
+        now[0] += timedelta(hours=1)
+        ex.maintain()
+        now[0] += timedelta(seconds=6)
+        ex.maintain()
+    assert len(scans) == 1 and len(calls) == 64 and deleted == ["id21"]
+    now[0] += timedelta(hours=22)
+    ex.maintain()
+    assert len(scans) == 2

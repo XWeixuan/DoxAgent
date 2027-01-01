@@ -37,6 +37,7 @@ def _warm_session(sessions, now):
     # Existing calendar cache and override rules, no pinned signals or broker IO.
     try:
         sessions.signal_cycle(now)
+        sessions.market_venue(now)
         return True
     except Exception:
         logging.getLogger(__name__).exception("delivery calendar warmup deferred")

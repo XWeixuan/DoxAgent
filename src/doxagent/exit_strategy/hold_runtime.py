@@ -230,6 +230,31 @@ class HoldMonitor:
         self.queue = {}
         self.closed = False
         self.claimed = set()
+        self.rechecks = {}
+        self.retry_after = {}
+
+    async def recheck(self, value):
+        from doxagent.trade_execution.recovery import SnapshotChanged, storage_busy
+        ident, r = value["position_id"], self.runner
+        try:
+            e = r.executor
+            broker = e.broker(value["profile_revision"])
+            account = value["account"]
+            if e.recovery.state(account) or account in e.callback_faults:
+                return
+            snapshot = await e._sync(broker, account, force=True)
+            job = e.repository.require("jobs", ident + ":exit")
+            e._position_check(job, {"con_id": value["legs"][0]["con_id"]}, snapshot)
+            if updated := await r.io(r.repository.resume_hold, value):
+                self.retry_after.pop(ident, None)
+                if not self.closed:
+                    self.sync(updated)
+        except Exception as exc:
+            if not storage_busy(exc) and not isinstance(exc, SnapshotChanged):
+                self.retry_after[ident] = time.monotonic() + 30
+                log.warning("HOLD_RECHECK_PENDING %s %s", ident, exc)
+        finally:
+            self.rechecks.pop(ident, None)
 
     def remove(self, ident):
         pos = self.active.pop(ident, None)
@@ -245,6 +270,12 @@ class HoldMonitor:
         old = self.active.get(ident)
         if old and value["state_version"] < old.value["state_version"]:
             return
+        if (value.get("hold_recheck") and not self.closed and not value.get("paused")
+                and not value.get("exit_requested_at") and ident not in self.claimed
+                and ident not in self.rechecks and time.monotonic() >= self.retry_after.get(ident, 0)):
+            self.rechecks[ident] = asyncio.create_task(self.recheck(value))
+        elif not value.get("hold_recheck"):
+            self.retry_after.pop(ident, None)
         if (
             self.closed
             or ident in self.claimed
@@ -352,6 +383,8 @@ class HoldMonitor:
 
     async def close(self):
         self.closed = True
+        if self.rechecks:
+            await asyncio.gather(*tuple(self.rechecks.values()), return_exceptions=True)
         for k in list(self.active):
             self.remove(k)
         if self.writer:

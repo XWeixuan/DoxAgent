@@ -25,7 +25,11 @@ def allocation_detail(execution):
             f"首发 {plan['main_quantity']} 股",
         ]
         if plan.get("hedge_target"):
-            parts.append(f"对冲目标 ${Decimal(plan['hedge_target']):.2f}")
+            coverage = execution.get("hedge_deviation") or {}
+            target = coverage.get("target_usd", plan["hedge_target"])
+            parts.append(f"对冲目标 ${Decimal(target):.2f}")
+            if coverage.get("target") is not None:
+                parts.append(f"目标 {coverage['target']} 股 / 成交 {coverage['actual']} 股 / 偏差 {coverage['delta']:+d} 股")
             if execution.get("main_finished_at"):
                 parts.append(f"实际对冲 ${Decimal(execution.get('hedge_filled_notional', 0)):.2f}")
         return {"allocation_detail": " · ".join(parts)}

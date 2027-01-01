@@ -490,13 +490,20 @@ async def reconcile_target(executor: Executor, ctx, a, job, group, broker, fills
     route = a["contract"]["exchange"] + "/" + a["session"]
     opts = group["intent"].get("execution_options", {})
     key = (a["id"], a.get("last_broker_error_id"), n, a.get("broker_status"),
-           a.get("action_seq", len(a["changes"])), gen)
+           a.get("action_seq", len(a["changes"])), gen, a.get("revision_row"))
     checked = ctx.get("checked")
     if checked and (checked.get("connection_generation", gen) != gen or ctx.get("checking") != key):
         checked = None
     if checked and isinstance(checked, dict) and checked.get("complete") and need == "RECOVER":
+        if a.get("revision_row") or a.get("corrected_terminal") or a.get("quantity_conflict"):
+            from .ownership import revision_proof, record_revision
+            with repo.transaction(write=False) as db:
+                proven = revision_proof(repo, db, a, fills, checked)
+            if proven:
+                record_revision(repo, a)
+                need = reconcile_need(a, n, gen)
         if (
-            a.get("terminal_evidence")
+            need == "RECOVER" and a.get("terminal_evidence")
             and a["terminal_evidence"].get("filled") is not None
             and not a.get("quantity_conflict")
         ):
@@ -531,7 +538,8 @@ async def reconcile_target(executor: Executor, ctx, a, job, group, broker, fills
         executor.schedule(ctx, 0)
         return True
     if (
-        not a.get("terminal_evidence")
+        need != "RECOVER"
+        and not a.get("terminal_evidence")
         and not a.get("cancel_intent")
         and not a.get("pending")
         and not a.get("held")
@@ -586,7 +594,9 @@ async def reconcile_target(executor: Executor, ctx, a, job, group, broker, fills
             await cancel_target(executor, ctx, a, broker, "UNCONFIRMED", urgent=True)
             ctx.pop("verified", None)
         elif job["state"] != "RECONCILE_REQUIRED":
-            repo.update_job(job, state="RECONCILE_REQUIRED", error="ORDER_EVIDENCE_GAP", delay=5)
+            error = ("FILL_REVISION_REVIEW_REQUIRED" if a.get("revision_row")
+                     else "ORDER_EVIDENCE_GAP")
+            repo.update_job(job, state="RECONCILE_REQUIRED", error=error, delay=5)
         return True
     ctx["checking"] = key
     if need == "HOLD":
@@ -672,6 +682,10 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
         group = repo.require("executions", job["execution_id"], db=db)
         active = repo.get("attempts", active_id, db=db) if active_id else None
     cut, end = te.window(group["intent"])
+    cutoff = (group.get("signal_cycle") or {}).get("exit_at") if main else None
+    if cutoff:
+        cutoff = datetime.fromisoformat(cutoff)
+        end = min(end, cutoff)
     if not main:
         end = datetime.fromisoformat(group["intent"]["expires_at"])
     if job.get("entry_session_end"):
@@ -718,6 +732,8 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
         stop = "POSITION_EXIT_REQUESTED"
     elif max(job.get("failures", 0), job.get("entry_failures", 0)) >= ENTRY_FAILURE_LIMIT:
         stop = ENTRY_ABANDONED
+    elif cutoff and now >= cutoff:
+        stop = "CYCLE_CLOSED"
     elif now >= end:
         stop = "ENTRY_WINDOW_ENDED" if main else "EXPIRED_SEMANTIC_DAY"
     elif not (
@@ -743,7 +759,7 @@ async def advance_v2(executor: Executor, job, *, issuing=False):
     fills = None
     tentative = False
     if not stop:
-        executor.schedule(ctx, ((cut if main and now < cut else end) - now).total_seconds())
+        executor.schedule(ctx, ((min(cut, end) if main and now < cut else end) - now).total_seconds())
         with repo.transaction(write=False) as db:
             cfg = active_in(db, job["ticker"])
             stop = groups.entry_block_reason(group, job, now, cfg["configuration"] if cfg else None)
