@@ -190,4 +190,6 @@ class LiquidityReader:
             if target != week(start):
                 result["source_status"] = "STALE"
             return result
+        if self._tables and all(t[1] <= now for t in self._tables):
+            return dict(unknown, reasons=["SNAPSHOT_EXPIRED"])
         return unknown

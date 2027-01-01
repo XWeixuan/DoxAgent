@@ -152,10 +152,13 @@ def publish(root, payload):
 
 
 def full_snapshot(root, name):
+    if Path(name).name != name:
+        raise ValueError("SNAPSHOT_PATH")
     return json.loads((Path(root) / "versions" / Path(name).with_suffix(".json")).read_text())
 
 
 def write_runtime(path, payload):
+    """JSON header followed by symbol<TAB>JSON evidence rows."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -166,6 +169,32 @@ def write_runtime(path, payload):
         f.flush()
         os.fsync(f.fileno())
     tmp.replace(path)
+
+
+def prune(root):
+    import shutil
+
+    root = Path(root).resolve()
+    runs = root / "runs"
+    candidates = []
+    for p in runs.iterdir():
+        try:
+            datetime.strptime(p.name, "%Y-%m-%d")
+        except ValueError:
+            continue
+        if p.is_dir() and not p.is_symlink() and p.resolve().parent == runs:
+            candidates.append(p)
+    for p in sorted(candidates, reverse=True)[4:]:
+        shutil.rmtree(p)
+    keep = {Path(e["file"]).stem for e in json.loads((root / "index.json").read_text())["versions"]}
+    versions = sorted(
+        (root / "versions").glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True
+    )
+    for p in versions[52:]:
+        if p.stem not in keep:
+            for f in (p, p.with_suffix(".tsv"), root / "audit" / p.name):
+                if f.exists() and not f.is_symlink():
+                    f.unlink()
 
 
 def main():
@@ -225,6 +254,16 @@ def main():
     previous = json.loads(prior_path.read_text()) if prior_path else None
     result = build(root, run, universe, monday, previous)
     publish(root, result)
+    try:
+        prune(root)
+    except OSError as exc:
+        print("NWD retention deferred: " + str(exc))
+    try:
+        from .liquidity_audit import audit
+
+        audit(root, run, monday, sessions)
+    except Exception as exc:
+        print("NWD daily comparison deferred: " + str(exc))
     print(json.dumps(dict(version=result["version"], **result["summary"])))
 
 

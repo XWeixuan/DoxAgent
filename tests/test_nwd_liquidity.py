@@ -258,3 +258,62 @@ async def test_w3_completion_uses_small_evidence_and_keeps_raw_result(tmp_path, 
     assert ("prev_close" in actual["liquidity"]) == (direction != "NO_TRADE")
     assert actual["liquidity"]["status"] == "BLOCK"
     assert actual["status"] == ("NO_TRADE" if direction == "NO_TRADE" else "INTENT_RECORDED")
+
+
+def test_daily_audit_counts_only_completed_w3_and_never_backfills(tmp_path):
+    import hashlib
+    import json
+    import sqlite3
+
+    from doxagent.nwd.liquidity_audit import audit
+
+    db = tmp_path / "runtime.db"
+    con = sqlite3.connect(db)
+    con.execute("create table runtime_values(namespace text,key text,payload text)")
+    for i, status in enumerate(["NO_TRADE", "INTENT_RECORDED", "EXPIRED"]):
+        con.execute(
+            "insert into runtime_values values('nwd_cases',?,?)",
+            (
+                str(i),
+                json.dumps(
+                    dict(
+                        status=status,
+                        target_ticker="AAPL",
+                        publication=dict(lower="2026-12-30T12:00:00+00:00"),
+                    )
+                ),
+            ),
+        )
+    con.commit()
+    con.close()
+    run = tmp_path / "run"
+    atomic(
+        run / "receipts" / (hashlib.sha256(b"AAPL").hexdigest()[:24] + ".json"),
+        dict(response=dict(bars=bars(".05"))),
+    )
+    audit(tmp_path, run, MONDAY, sessions, db)
+    d = json.loads((tmp_path / "audit/2027-01-04-daily-comparison.json").read_text())
+    assert d["completed_w3"] == 2
+    assert all(r["weekly"]["status"] == "NOT_EVALUATED" for r in d["rows"])
+    assert all(r["retrospective_daily"]["status"] == "BLOCK" for r in d["rows"])
+    con = sqlite3.connect(db)
+    assert all(
+        "liquidity" not in json.loads(r[0])
+        for r in con.execute("select payload from runtime_values")
+    )
+    con.close()
+
+
+def test_retention_only_removes_owned_dated_runs(tmp_path):
+    from doxagent.nwd.liquidity_batch import prune
+
+    for d in ["2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-01"]:
+        (tmp_path / "runs" / d).mkdir(parents=True)
+    foreign = tmp_path / "runs" / "other-business"
+    foreign.mkdir()
+    (tmp_path / "versions").mkdir()
+    atomic(tmp_path / "index.json", dict(versions=[]))
+    prune(tmp_path)
+    assert foreign.exists()
+    assert not (tmp_path / "runs/2027-01-04").exists()
+    assert len(list((tmp_path / "runs").iterdir())) == 5

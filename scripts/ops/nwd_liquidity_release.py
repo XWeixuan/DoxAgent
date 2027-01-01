@@ -11,7 +11,8 @@ OWNER_SHA = "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb"
 BASE = "8e31258d4"
 OLD = ["src/doxagent/nwd/" + n for n in ("factory.py", "repository.py", "service.py")]
 NEW = [
-    "src/doxagent/nwd/" + n for n in ("liquidity.py", "liquidity_batch.py", "liquidity_collect.py")
+    "src/doxagent/nwd/" + n
+    for n in ("liquidity.py", "liquidity_batch.py", "liquidity_collect.py", "liquidity_audit.py")
 ]
 
 
