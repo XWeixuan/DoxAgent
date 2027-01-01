@@ -83,7 +83,10 @@ def build(root, run, universe, monday, previous=None, built_at=None):
     }
     # Detect system failure using the most liquid sentinel. Per-symbol errors
     # and low-price gaps remain visible and do not invalidate the whole universe.
-    if not rows or rows.get("AAPL", {}).get("valid_days") != 20 or not counts["PASS"]:
+    sentinel = any(
+        rows.get(s, {}).get("valid_days") == 20 for s in ("AAPL", "MSFT", "NVDA", "AMZN")
+    )
+    if not rows or not sentinel or not counts["PASS"]:
         raise ValueError("SYSTEMIC_DATA_FAILURE")
     low_gaps = [
         s
