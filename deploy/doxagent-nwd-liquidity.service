@@ -6,6 +6,6 @@ Requires=docker.service
 [Service]
 Type=oneshot
 ExecStart=/usr/local/sbin/doxagent-nwd-liquidity-run --retry
-TimeoutStartSec=7h
+TimeoutStartSec=4h30min
 TimeoutStopSec=45
 Nice=10

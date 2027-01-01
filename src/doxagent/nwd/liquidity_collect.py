@@ -162,6 +162,10 @@ def collect(args):
                 if local.hour == 23 and 25 <= local.minute < 50:
                     stats["stop_reason"] = "GATEWAY_RESTART_WINDOW"
                     break
+                ny = datetime.now(ZoneInfo("America/New_York"))
+                if 8 <= ny.hour < 10:
+                    stats["stop_reason"] = "IBKR_SERVER_RESET_WINDOW"
+                    break
                 time.sleep(max(0, last + args.interval - time.monotonic()))
                 last = time.monotonic()
                 row = dict(
@@ -254,7 +258,7 @@ def parser():
     p.add_argument("--port", type=int, default=7497)
     p.add_argument("--client-id", type=int, default=187650101)
     p.add_argument("--interval", type=float, default=2.5)
-    p.add_argument("--hours", type=float, default=6)
+    p.add_argument("--hours", type=float, default=4.25)
     p.add_argument("--retry", action="store_true")
     p.add_argument("--previous")
     return p
