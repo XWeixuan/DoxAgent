@@ -1,0 +1,11 @@
+[Unit]
+Description=NWD weekend IBKR historical liquidity snapshot
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/doxagent-nwd-liquidity-run --retry
+TimeoutStartSec=7h
+TimeoutStopSec=45
+Nice=10

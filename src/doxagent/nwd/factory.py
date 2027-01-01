@@ -21,4 +21,13 @@ def build(settings, runtime, bus):
         runtime.journal,
         settings.persistent_runtime_v2_prompt_root,
     )
-    return NwdService(NwdRepository(runtime.journal), bus, models)
+    liquidity = None
+    if os.environ.get("DOXAGENT_NWD_LIQUIDITY_ENABLED", "false").lower() == "true":
+        from .bus import securities
+        from .liquidity import LiquidityReader
+
+        liquidity = LiquidityReader(
+            os.environ.get("DOXAGENT_NWD_LIQUIDITY_ROOT", "/data/nwd/liquidity"),
+            securities(bus.repository).version,
+        ).start()
+    return NwdService(NwdRepository(runtime.journal), bus, models, liquidity=liquidity)

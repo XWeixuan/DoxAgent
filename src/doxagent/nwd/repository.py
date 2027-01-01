@@ -16,6 +16,7 @@ def now():
 class NwdRepository:
     def __init__(self, journal):
         self.journal = journal
+        self._pending_ready = False
         # The existing (namespace,key) primary key bounds all strategy queries.
         # Never scan the shared historical Runtime table to create indexes at startup.
 
@@ -51,6 +52,15 @@ class NwdRepository:
             "DO UPDATE SET payload=excluded.payload",
             (namespace, key, json.dumps(value, ensure_ascii=False)),
         )
+        if namespace == "nwd_cases":
+            NwdRepository.queue(db, key, value)
+
+    @staticmethod
+    def queue(db, key, value):
+        if value["status"] not in TERMINAL or value.get("ack_pending"):
+            db.execute("INSERT OR IGNORE INTO runtime_values VALUES('nwd_pending',?,'{}')", (key,))
+        else:
+            db.execute("DELETE FROM runtime_values WHERE namespace='nwd_pending' AND key=?", (key,))
 
     def accept(self, message, source_id, candidates, publication, stream_id, epoch):
         config = self.config()
@@ -68,6 +78,7 @@ class NwdRepository:
             updated_at=now(),
             source_id=source_id,
             message=message.model_dump(mode="json"),
+            universe=(message.metadata.get("nwd") or {}).get("universe"),
             candidates=candidates,
             publication=publication,
             epoch=config.epoch,
@@ -85,22 +96,38 @@ class NwdRepository:
             current = NwdConfig.model_validate(json.loads(row[0]) if row else {})
             if not current.enabled or current.epoch != epoch:
                 return None
-            db.execute(
+            inserted = db.execute(
                 "INSERT OR IGNORE INTO runtime_values VALUES('nwd_cases',?,?)", (identity, encoded)
             )
+            if inserted.rowcount:
+                self.queue(db, identity, value)
         return identity
 
     def pending(self):
+        if not self._pending_ready:
+            self.prepare_pending()
         with self.journal.transaction(write=False, expand=False) as db:
             rows = db.execute(
-                "SELECT key FROM runtime_values WHERE namespace='nwd_cases' "
-                "AND json_extract(payload,'$.status') IN "
-                "('W4N_PENDING','W4N_RUNNING','W3_PENDING','W3_RUNNING') "
-                "UNION ALL SELECT key FROM runtime_values WHERE namespace='nwd_cases' "
-                "AND json_extract(payload,'$.ack_pending')=1 "
+                "SELECT key FROM runtime_values WHERE namespace='nwd_pending' "
                 "ORDER BY key LIMIT 128"
             ).fetchall()
         return [r[0] for r in rows]
+
+    def prepare_pending(self):
+        # One bounded namespace migration, never schema DDL or a recurring history scan.
+        with self.journal.transaction(expand=False) as db:
+            done = db.execute(
+                "SELECT 1 FROM runtime_values WHERE namespace='nwd_control' AND key='pending_v1'"
+            ).fetchone()
+            if not done:
+                for row in db.execute(
+                     "SELECT key,json_extract(payload,'$.status'),"
+                    "json_extract(payload,'$.ack_pending') "
+                    "FROM runtime_values WHERE namespace='nwd_cases'"
+                ).fetchall():
+                    self.queue(db, row[0], {"status": row[1], "ack_pending": row[2]})
+                self.put(db, "nwd_control", "pending_v1", {"ready": True})
+        self._pending_ready = True
 
     def transition(self, identity, status, **updates):
         encoded_updates = json.loads(self.journal.content.encode(updates))
@@ -138,6 +165,8 @@ class NwdRepository:
                     decision=decision,
                     created_at=value["updated_at"],
                 )
+                if "liquidity" in value:
+                    intent["liquidity"] = value["liquidity"]
                 db.execute(
                     "INSERT OR IGNORE INTO runtime_values VALUES('nwd_intents',?,?)",
                     (identity, json.dumps(intent, ensure_ascii=False)),
@@ -152,6 +181,13 @@ class NwdRepository:
                 "WHERE namespace='nwd_cases' AND key=?",
                 (identity,),
             )
+            row = db.execute(
+                "SELECT json_extract(payload,'$.status') FROM runtime_values "
+                "WHERE namespace='nwd_cases' AND key=?",
+                (identity,),
+            ).fetchone()
+            if row:
+                self.queue(db, identity, {"status": row[0], "ack_pending": False})
 
     def list_cases(self, limit=50):
         with self.journal.transaction(write=False, expand=False) as db:

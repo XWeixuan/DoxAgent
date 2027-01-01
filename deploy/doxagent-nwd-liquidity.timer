@@ -1,0 +1,10 @@
+[Unit]
+Description=NWD Saturday collection and Sunday retry after Gateway maintenance
+
+[Timer]
+OnCalendar=Sat,Sun *-*-* 13:00:00 Asia/Shanghai
+Persistent=false
+Unit=doxagent-nwd-liquidity.service
+
+[Install]
+WantedBy=timers.target

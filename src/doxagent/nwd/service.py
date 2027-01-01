@@ -15,9 +15,10 @@ log = logging.getLogger(__name__)
 
 
 class NwdService:
-    def __init__(self, repository, bus, models, clock=None):
+    def __init__(self, repository, bus, models, clock=None, liquidity=None):
         self.repository, self.bus, self.models = repository, bus, models
         self.clock = clock or (lambda: datetime.now(UTC))
+        self.liquidity = liquidity
         self.active = {}
         self.pumping = False
         self.closed = False
@@ -185,7 +186,19 @@ class NwdService:
             if result is None:
                 return
             status = "NO_TRADE" if result["decision"] == "NO_TRADE" else "INTENT_RECORDED"
-            await self.transition(case, status, w3_result=result, w3_receipt=receipt)
+            updates = dict(w3_result=result, w3_receipt=receipt)
+            if self.liquidity is not None:
+                try:
+                    updates["liquidity"] = self.liquidity.lookup(
+                        case["target_ticker"],
+                        case["publication"]["lower"],
+                        self.clock(),
+                        case.get("universe"),
+                        full=status == "INTENT_RECORDED",
+                    )
+                except Exception:
+                    updates["liquidity"] = {"status": "UNKNOWN", "reasons": ["LOOKUP_ERROR"]}
+            await self.transition(case, status, **updates)
             case["w3_receipt"] = receipt
             await self.acknowledge(case)
         except asyncio.CancelledError:
@@ -224,6 +237,8 @@ class NwdService:
 
     async def close(self):
         self.closed = True
+        if self.liquidity is not None:
+            self.liquidity.close()
         tasks = list(self.active.values())
         if self._warm_task and not self._warm_task.done():
             tasks.append(self._warm_task)
