@@ -168,9 +168,8 @@ def test_inherited_evidence_never_extends_its_expiry(tmp_path):
     r = LiquidityReader(tmp_path, "u1")
     r.reload()
     start, end, built, version, asof, rows = r._tables[0]
-    from types import MappingProxyType
-
     import json
+    from types import MappingProxyType
 
     row = dict(json.loads(rows["AAPL"]), expires_at="2027-01-11T00:00:00-05:00")
     r._tables = (
