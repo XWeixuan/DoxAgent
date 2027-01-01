@@ -143,7 +143,7 @@ async def recover_idle_accounts(executor):
                 broker = executor.broker(revision)
                 await asyncio.to_thread(broker.connect)
                 await executor._sync(broker, account, force=True)
-        except RecoveryDeferred:
+        except (RecoveryDeferred, SnapshotChanged):
             pass
         except Exception as exc:
             if not transient(exc):
@@ -321,6 +321,10 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
             if not once and repo.fill_wake:
                 repo.fill_wake = False
                 if repo.pending_fills:
+                    if getattr(executor, "brokers", None):
+                        from .exit_safety import pending_groups
+                        for group in pending_groups(repo):
+                            executor.protect_exits(group)
                     affected = {
                         (a, f.get("con_id")) for (a, _), f in tuple(repo.pending_fills.items())
                     }
@@ -370,6 +374,8 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
                 if executor.callback_faults.get(account) is exc:
                     recovery.success(account)
                     executor.callback_faults.pop(account, None)
+            except SnapshotChanged:
+                continue
             except Exception as failed:
                 recovery.fail(account, failed)
         await recover_idle_accounts(executor)
@@ -434,6 +440,8 @@ async def run_worker(executor: Any, *, once: Any = False) -> Any:
 
     async def cycles():
         revisions = await asyncio.to_thread(active_profile_revisions, executor)
+        if (revisions or getattr(executor, "brokers", None)) and hasattr(executor, "prepare_day"):
+            await executor.prepare_day(executor.journal.clock())
         await executor.capture_ready_cycles(revisions)
 
     dirty = {}

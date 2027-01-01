@@ -315,8 +315,12 @@ def create_worker_app(
 
     @app.get("/v1/threads/{thread_id}/status", dependencies=[Depends(require_service_auth)])
     async def thread_status(thread_id: str):
+        from .thread_lifecycle import ThreadStateUnverified
+
         try:
             return await jobs.thread_lifecycle.status(thread_id)
+        except ThreadStateUnverified as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
         except KeyError as exc:
             raise HTTPException(status_code=404, detail="unknown W3 thread") from exc
 

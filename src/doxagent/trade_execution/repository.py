@@ -1240,33 +1240,9 @@ class ExecutionRepository:
             if competing:
                 return None
             if job["leg"] == "EXIT":
-                from .exit_guard import locked
-                if locked(db, job["id"]):
+                from .exit_safety import eligible
+                if not eligible(self, db, job, value):
                     return None
-                row = db.execute(
-                    "SELECT payload FROM te_lots WHERE id=?",
-                    (job.get("leg_id", job["execution_id"]),),
-                ).fetchone()
-                lot = json.loads(row[0]) if row else None
-                if (
-                    not lot
-                    or lot.get("unattributed_qty")
-                    or value["quantity"] > lot["remaining_qty"]
-                ):
-                    return None
-                if job.get("role") == "HEDGE":
-                    main = db.execute(
-                        "SELECT payload FROM te_lots WHERE id=?", (job["execution_id"],)
-                    ).fetchone()
-                    busy = db.execute(
-                        "SELECT 1 FROM te_attempts a JOIN te_jobs j ON j.id=a.job_id WHERE "
-                        "j.execution_id=? AND "
-                        "COALESCE(json_extract(j.payload,'$.role'),'MAIN')='MAIN' AND a.state "
-                        "NOT IN ('SETTLED','NOT_SENT') LIMIT 1",
-                        (job["execution_id"],),
-                    ).fetchone()
-                    if (main and json.loads(main[0])["remaining_qty"]) or busy:
-                        return None
             if job["leg"] == "ENTRY":
                 from doxagent.exit_strategy.repository import entry_blocked
 
@@ -1483,6 +1459,11 @@ class ExecutionRepository:
         if "filled" in event and (old not in TERMINAL_ORDERS or status in TERMINAL_ORDERS):
             value["broker_filled"] = str(decimal(event["filled"]))
         value["perm_id"] = event.get("perm_id") or value.get("perm_id")
+        if (status in TERMINAL_ORDERS and value.get("job_id", "").endswith(":exit")
+                and event.get("source") in {"completed", "status"} and event.get("perm_id")):
+            value["terminal_evidence"] = dict(
+                status=status, source=event["source"], perm_id=event["perm_id"],
+                filled=event.get("filled"), generation=event.get("connection_generation"))
         value["broker_seen"] = True
         if event.get("error"):
             value["broker_error"] = event["error"]
@@ -1544,6 +1525,8 @@ class ExecutionRepository:
                         job = self.require("jobs", value["job_id"], db=db)
                         group = self.require("executions", job["execution_id"], db=db)
                         group["commitments"][job["role"]] = change["amounts"]
+                        if group["account_type"] == "MARGIN":
+                            value["approved_pressure"] = change["amounts"]
                         if job["role"] == "MAIN":
                             group.update(
                                 main_exposure=change["nominal"], budget_usd=change["budget"]
@@ -1557,6 +1540,9 @@ class ExecutionRepository:
                 value = self._merge_order(previous.copy(), event)
             if value == previous:
                 return False
+            if (projected is not None and value["job_id"].endswith(":exit")
+                    and not previous.get("broker_seen") and value.get("broker_seen")):
+                projected["exit_group"] = self.require("jobs", value["job_id"], db=db)["execution_id"]
             if projected is not None and value.get("execution_version") == 2:
                 projected["job_id"] = value["job_id"]
                 if (
@@ -1661,13 +1647,23 @@ class ExecutionRepository:
         if qty < 0 or qty != int(qty):
             raise ValueError("NON_INTEGER_FILL")
         with self.transaction() if db is None else nullcontext(db) as db:
+            exec_id = fill["exec_id"]
+            family, revision = self.fill_revision(exec_id)
+            # Reverse delivery is possible even for the first numbered packet.
+            # Reuse the deduplication lookup for the family, never on the quote path.
+            prior = db.execute(
+                "SELECT attempt_id,correction,exec_id FROM te_fills WHERE account=? AND family=? "
+                "ORDER BY correction DESC LIMIT 1", (fill["account"], family)
+            ).fetchone()
+            if prior and prior[2] == exec_id:
+                return False
             attempt = self.owner(db, fill["account"], fill)
             if not attempt:
                 return False
             if fill["con_id"] != attempt["contract"]["con_id"] or fill["side"] != attempt["side"]:
                 raise ValueError("FILL_IDENTITY_MISMATCH")
-            exec_id = fill["exec_id"]
-            family, revision = self.fill_revision(exec_id)
+            if prior and prior[0] != attempt["id"]:
+                raise ValueError("CORRECTION_OWNER_CONFLICT")
             value = {**fill, "attempt_id": attempt["id"], "exit_at": exit_at}
             inserted = db.execute(
                 "INSERT OR IGNORE INTO te_fills VALUES(?,?,?,?,?,?,?)",
@@ -1682,11 +1678,16 @@ class ExecutionRepository:
                 ),
             ).rowcount
             if inserted:
+                if prior and revision < prior[1]:
+                    return False  # Retain the old packet without undoing the current economics.
+                if prior or revision > 1 or attempt.get("revision_row") or attempt["state"] == "SETTLED":
+                    attempt["revision_row"] = db.execute("SELECT last_insert_rowid()").fetchone()[0]
+                    attempt.pop("fill_reconciliation", None)
                 attempt["broker_seen"] = True
                 attempt["perm_id"] = fill.get("perm_id") or attempt.get("perm_id")
                 if fill.get("cum_qty") is not None:
                     attempt["exec_cumulative"] = fill["cum_qty"]
-                    if attempt.get("execution_version") != 2:
+                    if attempt.get("execution_version") != 2 and not prior:
                         attempt["broker_filled"] = fill["cum_qty"]
                 db.execute(
                     "UPDATE te_attempts SET payload=? WHERE id=?", (encode(attempt), attempt["id"])
@@ -1724,7 +1725,13 @@ class ExecutionRepository:
                         else str(max(Decimal(0), decimal(job["grant_usd"]) - used))
                     )
                     db.execute("UPDATE te_jobs SET payload=? WHERE id=?", (encode(job), job["id"]))
-                if (
+                if (job["leg"] == "ENTRY" and job["state"] == "DONE"
+                        and job.get("execution_version") == 2):
+                    execution = self.require("executions", job["execution_id"], db=db)
+                    groups.restate_entry(self, db, execution, job, attempt, effective)
+                    db.execute("UPDATE te_executions SET payload=? WHERE id=?",
+                               (encode(execution), execution["id"]))
+                elif (
                     job["leg"] == "ENTRY"
                     and job["state"] == "DONE"
                     and job.get("role", "MAIN") == "MAIN"
@@ -1971,7 +1978,10 @@ class ExecutionRepository:
                             account=account,
                             con_id=con_id,
                             error="EXIT_OVERFILL_AFTER_CORRECTION",
-                            quantity=quantity - used,
+                            group=job["execution_id"], leg=leg_id,
+                            attempt_id=attempt["id"], order_id=attempt["order_id"],
+                            side=fill["side"], signed_quantity=sign * (quantity - used),
+                            quantity=quantity - used, action="REVIEW_BROKER_POSITION",
                         ),
                     )
                 continue
@@ -2020,6 +2030,15 @@ class ExecutionRepository:
         ):
             old = json.loads(row[0])
             lots.setdefault(old["id"], {**old, "remaining_qty": 0})
+            if old.get("unattributed_qty") and not lots[old["id"]].get("unattributed_qty"):
+                # Only this derived gap can be removed by a further correction.
+                # Keep unrelated, historical and identity-conflict gaps intact.
+                db.execute(
+                    "DELETE FROM runtime_values WHERE namespace='execution_event_gaps' "
+                    "AND json_extract(payload,'$.error')='EXIT_OVERFILL_AFTER_CORRECTION' "
+                    "AND json_extract(payload,'$.account')=? AND json_extract(payload,'$.leg')=?",
+                    (account, old["id"]),
+                )
         existing = {
             tuple(r[1:]): r[0]
             for r in db.execute(
@@ -2209,6 +2228,10 @@ class ExecutionRepository:
                         ),
                     }
                 )
+                if prefix and value.get("execution_version") == 2 and quantity:
+                    groups.hedge_coverage(value)
+                    result = value["hedge_entry_result"] = (
+                        "FILLED" if value["hedge_status"] == "COMPLETE" else "PARTIAL_FILLED")
                 # In V2 settlement the exact job and fills were just verified
                 # by the same writer. Let group advancement publish once.
                 fused = settlement_fills is not None and value.get("ownership_version") == 2
@@ -2369,6 +2392,8 @@ class ExecutionRepository:
                         budget=live.get("budget_usd"),
                     ),
                 )
+            if not previous and live["account_type"] == "MARGIN":
+                a["approved_pressure"] = group["commitments"][j["role"]]
             history.append([t["price"], stamp.isoformat()])
             if previous:
                 db.execute("UPDATE te_attempts SET payload=? WHERE id=?", (encode(a), a["id"]))
@@ -2624,7 +2649,8 @@ class ExecutionRepository:
                 proof.get("laaf", proof["at"]) >= c["closed"],
             )
 
-        key = (revision, (proof.get("at"), proof.get("af"), proof.get("laaf"), proof.get("through")))
+        key = (revision, (proof.get("at"), proof.get("af"), proof.get("laaf"), proof.get("through"),
+                          tuple(proof.get("contracts", ()))))
         cache = self.charges.get(account)
         if not cache or cache[0] != key:
             total = Charge()

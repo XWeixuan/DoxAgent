@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from .capital import get, put
 from .strategy import decimal
+from .order_control import matched_revision
 
 
 class PositionAttributionInvalid(Exception):
@@ -80,11 +81,20 @@ def check(repo, job, contract, sync, generation=None):
             quantities[f["attempt_id"]] = quantities.get(f["attempt_id"], Decimal(0)) + decimal(
                 f["quantity"]
             )
+        revised = []
         for a in related.values():
-            if a.get("broker_filled") is not None and decimal(a["broker_filled"]) != quantities.get(
-                a["id"], 0
-            ):
-                raise PositionReconcilePending("FILL_RECONCILIATION_GAP")
+            qty = quantities.get(a["id"], 0)
+            if (
+                (a.get("broker_filled") is not None and decimal(a["broker_filled"]) != qty)
+                or a.get("quantity_conflict")
+            ) and not matched_revision(a, qty):
+                if not revision_proof(repo, db, a, fills, sync):
+                    raise PositionReconcilePending(
+                        "FILL_REVISION_REVIEW_REQUIRED"
+                        if a.get("revision_row")
+                        else "FILL_RECONCILIATION_GAP"
+                    )
+                revised.append(a)
         # These are bounded rowid ranges, not a scan of historical events.
         for table, marker in [
             ("te_fills", "ownership_fill_start"),
@@ -136,6 +146,14 @@ def check(repo, job, contract, sync, generation=None):
         key = f"{account}:{cid}"
         old = get(db, "execution_position_baselines", key)
         residual = actual - owned
+        if (
+            old is None and residual or old is not None and decimal(old["quantity"]) != residual
+        ) and any(lot["remaining_qty"] for lot in lots):
+            # Net holdings alone cannot distinguish a manual close from an
+            # independent offsetting position. Never silently inherit a new basis.
+            raise PositionReconcilePending("EXTERNAL_POSITION_REVIEW_REQUIRED")
+    for a in revised:
+        record_revision(repo, a)
     if old is None or decimal(old["quantity"]) != residual:
         # Normal checks hold no Runtime writer lock; only an actual baseline
         # change gets a short atomic baseline+audit write.
@@ -165,3 +183,118 @@ def check(repo, job, contract, sync, generation=None):
             )
     if reuse:
         cached[(account, cid)] = (actual, marks)
+
+
+def revision_proof(repo, db, a, fills, sync):
+    """An empty history alone is never proof of a corrected order."""
+    if not sync.get("complete") or not sync.get("history_complete") or not sync.get("_order_proof"):
+        return False
+    perm = a.get("perm_id")
+    terminal = a.get("corrected_terminal") or a.get("terminal_evidence")
+    if (
+        not perm
+        or not terminal
+        or terminal.get("perm_id") != perm
+        or terminal.get("source") not in {"completed", "status"}
+    ):
+        return False
+    opened, reported = sync["_order_proof"]
+    if any(p == perm or (c, o) == (a["client_id"], a["order_id"]) for p, c, o in opened):
+        return False
+    rows = [f for f in fills if f["attempt_id"] == a["id"]]
+    if not rows:
+        return False
+    qty = sum(int(decimal(f["quantity"])) for f in rows)
+    # A corrected terminal matching the revised family is direct evidence.
+    # Otherwise an old cumulative requires a complete positive execution match.
+    direct = (
+        terminal.get("generation") == sync.get("connection_generation")
+        and terminal.get("filled") is not None
+        and decimal(terminal["filled"]) == qty
+        and terminal["status"] in {"Cancelled", "ApiCancelled", "Filled"}
+    )
+    for f in rows:
+        record = reported.get(f["exec_id"])
+        if not record:
+            if not direct:
+                return False
+        elif (
+            tuple(record[:3]) != (perm, f["con_id"], f["side"])
+            or decimal(record[3]) != decimal(f["quantity"])
+            or decimal(record[4]) != decimal(f["price"])
+        ):
+            return False
+    if qty > a["quantity"]:
+        return False
+    # Older attempts may predate revision_row. Require a real revised family
+    # or a positively matched late fill on an already settled order.
+    row, count = db.execute(
+        "SELECT max(rowid),count(*) FROM te_fills WHERE attempt_id=?", (a["id"],)
+    ).fetchone()
+    if (
+        not row
+        or row > sync.get("ownership_fill_start", 0)
+        or (count == len(rows) and not (a.get("revision_row") and a["state"] == "SETTLED"))
+    ):
+        return False
+    cid = a["contract"]["con_id"]
+    if (
+        any(
+            account == a["account"] and f.get("con_id") in {None, cid}
+            for (account, _), f in tuple(repo.pending_fills.items())
+        )
+        or db.execute(
+            "SELECT 1 FROM runtime_values WHERE namespace='execution_event_gaps' "
+            "AND json_extract(payload,'$.account')=? AND "
+            "(json_extract(payload,'$.con_id') IS NULL OR json_extract(payload,'$.con_id')=?) LIMIT 1",
+            (a["account"], cid),
+        ).fetchone()
+    ):
+        return False
+    baseline = get(db, "execution_position_baselines", f"{a['account']}:{cid}")
+    if baseline is None:
+        return False
+    lots = [
+        json.loads(r[0])
+        for r in db.execute(
+            "SELECT payload FROM te_lots WHERE account=? AND con_id=?", (a["account"], cid)
+        )
+    ]
+    actual = sync["positions"].get(cid, sync["positions"].get(str(cid), 0))
+    if any(l.get("unattributed_qty") for l in lots) or decimal(actual) != decimal(
+        baseline["quantity"]
+    ) + sum(l["sign"] * l["remaining_qty"] for l in lots):
+        return False
+    a["fill_reconciliation"] = dict(
+        row=row,
+        qty=qty,
+        raw=a.get("broker_filled"),
+        source="terminal" if direct else "executions",
+        perm=perm,
+        generation=sync.get("connection_generation", 0),
+        at=sync["at"],
+    )
+    return True
+
+
+def record_revision(repo, a):
+    proof = a["fill_reconciliation"]
+    with repo.transaction(operation="order.revision") as db:
+        current = repo.require("attempts", a["id"], db=db)
+        if dict(current, fill_reconciliation=proof) != a:
+            raise PositionReconcilePending("REVISION_CHANGED")
+        if (
+            db.execute("SELECT max(rowid) FROM te_fills WHERE attempt_id=?", (a["id"],)).fetchone()[
+                0
+            ]
+            != proof["row"]
+        ):
+            raise PositionReconcilePending("REVISION_CHANGED")
+        a["revision_row"] = proof["row"]
+        if a.get("corrected_terminal"):
+            a["terminal_evidence"] = a.pop("corrected_terminal")
+            a["broker_status"] = a["terminal_evidence"]["status"]
+        a.pop("quantity_conflict", None)
+        db.execute("UPDATE te_attempts SET payload=? WHERE id=?", (json.dumps(a), a["id"]))
+        repo.verified_positions.pop((a["account"], a["contract"]["con_id"]), None)
+        repo.touch(db, a["account"])

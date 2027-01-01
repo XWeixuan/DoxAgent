@@ -24,6 +24,10 @@ class _WireResponse(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
+class ThreadStateUnverified(ValueError):
+    """Thread is unloaded and the workspace index cannot prove absence."""
+
+
 class LifecycleCleanupError(RuntimeError):
     code = "CAPSULE_CLEANUP_QUARANTINED"
 
@@ -994,7 +998,7 @@ class WorkerThreadLifecycle:
                         await self._state_threads(self.workspaces._run_root(row["run_id"]))
                     ).get(thread_id)
                     if value is None:
-                        raise
+                        raise ThreadStateUnverified("THREAD_STATE_UNVERIFIED") from exc
                     row["active"] = row["active"] or value.get("status", {}).get("type") == "active"
                 else:
                     raise

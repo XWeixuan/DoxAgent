@@ -209,6 +209,9 @@ def contribution(group, parts, covered, *, replacing=None):
             af, laaf = status if isinstance(status, tuple) else (status, status)
             if af and laaf:
                 continue
+            if c.get("unknown"):
+                from .ownership import PositionReconcilePending
+                raise PositionReconcilePending("LATE_FILL_MARGIN_REVIEW_REQUIRED")
             if not af:
                 unknown += amount
             if not laaf:

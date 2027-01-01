@@ -8,7 +8,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from doxagent.market_clock import MarketClock
-from doxagent.persistent_runtime_v2.calendar import MarketCalendar
+from doxagent.persistent_runtime_v2.calendar import CalendarLoadRequired, MarketCalendar
 
 from .capital import put
 from .recovery import storage_busy
@@ -58,17 +58,30 @@ class _CalendarJournal:
                 raise
 
 
+def _defer_calendar(day):
+    raise CalendarLoadRequired(day)
+
+
 def calendar_read(method):
     @wraps(method)
     def call(self, *args, **kwargs):
         if getattr(self, "_calendar_view", False):
             return method(self, *args, **kwargs)
-        with self.calendar.journal.transaction(write=False) as db:
-            local = copy(self)
-            local.calendar = self.calendar.for_transaction(db)
-            local.market = MarketClock(local.calendar)
-            local._calendar_view = True
-            result = method(local, *args, **kwargs)
+        try:
+            with self.calendar.journal.transaction(write=False) as db:
+                local = copy(self)
+                local.calendar = self.calendar.for_transaction(db)
+                if self.calendar._calendar is None:
+                    local.calendar._load_calendar = _defer_calendar
+                local.market = MarketClock(local.calendar)
+                local._calendar_view = True
+                result = method(local, *args, **kwargs)
+        except CalendarLoadRequired as cold:
+            if getattr(self, "_cached_only", False):
+                raise
+            # Release the WAL snapshot before importing/building the calendar.
+            self.calendar._load_calendar(cold.args[0])
+            return call(self, *args, **kwargs)
         for (namespace, key), value in local.calendar._derived.items():
             self.calendar.journal.set(namespace, key, value)
         return result
@@ -80,6 +93,17 @@ class Sessions:
         self._calendar_view = frozen_calendar
         self.calendar = MarketCalendar(journal if frozen_calendar else _CalendarJournal(journal))
         self.market = MarketClock(self.calendar)
+
+    def day_available(self, now):
+        """Can a trade use existing facts while the background task is busy?"""
+        local = copy(self)
+        local._cached_only = True
+        try:
+            local.market_venue(now)
+            local.signal_cycle(now)
+            return True
+        except CalendarLoadRequired:
+            return False
 
     @calendar_read
     def bounds(self, day: date) -> tuple[datetime, datetime] | None:

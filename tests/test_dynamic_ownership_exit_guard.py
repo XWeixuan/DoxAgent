@@ -30,14 +30,19 @@ def request(repo, action="EARLY_EXIT", rid="request1"):
     )
 
 
-def test_personal_change_without_external_fill_records_does_not_block(setup):
+def test_unverified_external_change_waits_then_restored_evidence_resumes(setup):
     clock, repo, executor, broker = opened(setup)
     broker.positions[9939] = str(int(broker.positions[9939]) + 6)
     clock.value = datetime.fromisoformat(repo.require("lots", "trade:A")["scheduled_exit"])
     asyncio.run(run_job(executor, repo, clock, "trade:A:exit"))
-    assert broker.positions[9939] == "56"
+    remaining = repo.require("lots", "trade:A")["remaining_qty"]
+    assert remaining > 0 and int(broker.positions[9939]) == remaining + 56
+    assert repo.require("jobs", "trade:A:exit")["error"] == "EXTERNAL_POSITION_REVIEW_REQUIRED"
+    assert repo.journal.get("execution_position_baselines", "DU_TEST:9939")["quantity"] == "50"
+    broker.positions[9939] = str(remaining + 50)
+    asyncio.run(run_job(executor, repo, clock, "trade:A:exit"))
+    assert broker.positions[9939] == "50"
     assert repo.require("lots", "trade:A")["remaining_qty"] == 0
-    assert repo.journal.get("execution_position_baselines", "DU_TEST:9939")["quantity"] == "56"
 
 
 def test_no_repeated_baseline_audit_and_reliable_zero_snapshot(setup):
@@ -163,14 +168,15 @@ def test_failed_resume_requires_separate_manual_operation_evidence(setup):
     assert broker.positions[9939] == "50"
 
 
-def test_history_failed_exit_does_not_block_personal_residual(setup):
+def test_unexplained_residual_cannot_bypass_failed_exit(setup):
     clock, repo, executor, broker = opened(setup)
     repo.finish(repo.require("jobs", "trade:A:exit"), "BROKER_REJECTED")
     broker.positions[9939] = str(int(broker.positions[9939]) + 6)
-    executor._position_check(
-        dict(account="DU_TEST", id="new valid task"), {"con_id": 9939}, broker.sync()
-    )
-    assert repo.journal.get("execution_position_baselines", "DU_TEST:9939")["quantity"] == "56"
+    with pytest.raises(PositionReconcilePending, match="EXTERNAL_POSITION_REVIEW_REQUIRED"):
+        executor._position_check(
+            dict(account="DU_TEST", id="new valid task"), {"con_id": 9939}, broker.sync()
+        )
+    assert repo.journal.get("execution_position_baselines", "DU_TEST:9939")["quantity"] == "50"
     assert repo.require("jobs", "trade:A:exit")["state"] == "FAILED"
 
 
@@ -194,8 +200,9 @@ def test_personal_sell_is_not_implicit_strategy_close(setup):
     broker.positions[9939] = "0"
     clock.value = datetime.fromisoformat(repo.require("lots", "trade:A")["scheduled_exit"])
     asyncio.run(run_job(executor, repo, clock, "trade:A:exit"))
-    assert broker.positions[9939] == str(-qty)
-    assert repo.require("lots", "trade:A")["remaining_qty"] == 0
+    assert broker.positions[9939] == "0"
+    assert repo.require("lots", "trade:A")["remaining_qty"] == qty
+    assert repo.require("jobs", "trade:A:exit")["state"] == "RECONCILE_REQUIRED"
 
 
 def test_nonterminal_position_wait_does_not_become_failed(setup, monkeypatch):
