@@ -28,10 +28,7 @@ class Models:
             "PASS 时 target_ticker 必须为候选代码，"
             "DROP 时必须为 null；其余业务标准不变。只输出 decision、reason、target_ticker。"
         )
-        self.trade_prompt = (root / "w3/trade.md").read_text(encoding="utf-8") + (
-            "\nNWD 能力说明：无 W1/W2、D1/D2、Policy 或内部研究；不恢复这些资料。"
-            "可正常使用 Web Search。仅完成 Trade，不执行 Operations。不下单。"
-        )
+        self.trade_prompt = (root / "nwd_w3_trade.md").read_text(encoding="utf-8")
         self.root_lock = asyncio.Lock()
         # Network waits never consume the shared W3 loop's default IO executor.
         self.w4_executor = ThreadPoolExecutor(max_workers=8, thread_name_prefix="nwd-w4n")

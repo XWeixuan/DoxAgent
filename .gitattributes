@@ -3,3 +3,4 @@ eval/w3_backtest/datasets/** -text
 deploy/agent-mcp-server.sh text eol=lf
 
 deploy/codex-patches/*.patch text eol=lf -whitespace
+prompts/persistent_runtime_v2/nwd_w3_trade.md -text
