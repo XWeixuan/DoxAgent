@@ -8,7 +8,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from doxagent.tools.providers.ibkr_tws import IbkrTwsConfig, IbkrTwsSession
+from doxagent.tools.providers.ibkr_tws import IbkrTwsConfig, IbkrTwsSession, _parse_ib_error
 
 
 def atomic(path, value):
@@ -20,6 +20,26 @@ def atomic(path, value):
         f.flush()
         os.fsync(f.fileno())
     tmp.replace(path)
+
+
+def ended_day_warnings(app):
+    """Wait for historicalDataEnd despite 2188 up-to-second permission notices.
+
+    Only the isolated fixed-end, RTH daily collector installs this adapter.
+    Real errors and timeouts still reject the response.
+    """
+    original = app.error
+    warnings = []
+
+    def error(request_id, *args):
+        parsed = _parse_ib_error(request_id, args)
+        if parsed.error_code == 2188 and request_id in app.historical_events:
+            warnings.append(dict(code=2188, message=parsed.message))
+            return
+        original(request_id, *args)
+
+    app.error = error
+    return warnings
 
 
 def collect(args):
@@ -59,6 +79,8 @@ def collect(args):
         if manifest.exists() and json.loads(manifest.read_text()) != spec:
             raise ValueError("NWD_BATCH_IDENTITY_CHANGED")
         atomic(manifest, spec)
+        if datetime.strptime(args.end, "%Y%m%d-%H:%M:%S").replace(tzinfo=UTC) > datetime.now(UTC):
+            raise ValueError("FUTURE_HISTORY_END")
         started = time.monotonic()
         last = 0.0
         s = IbkrTwsSession(
@@ -79,6 +101,9 @@ def collect(args):
             resumed=0,
             market_data_type_requests=0,
         )
+        stats["collector_sha256"] = hashlib.sha256(
+            Path(__file__).read_bytes().replace(b"\r\n", b"\n")
+        ).hexdigest()
         import signal
 
         interrupted = []
@@ -87,6 +112,7 @@ def collect(args):
         try:
             connection = s.connect()
             app = s._require_app()
+            warnings = ended_day_warnings(app)
             app.reqMarketDataType(1)
             stats["market_data_type_requests"] = 1
             # historical_bars calls this for every request. This isolated session
@@ -118,7 +144,7 @@ def collect(args):
                 if (
                     prior
                     and args.retry
-                    and any(code in prior.get("error", "") for code in ("[200]", "[2188]"))
+                    and any(code in prior.get("error", "") for code in ("[200]",))
                 ):
                     stats["completed"] += 1
                     stats["resumed"] += 1
@@ -144,6 +170,7 @@ def collect(args):
                     received_at=datetime.now(UTC).isoformat(),
                 )
                 before_contracts, before_requests = stats["contracts"], stats["requests"]
+                warnings.clear()
                 try:
                     candidates = [symbol]
                     if "." in symbol:
@@ -166,7 +193,10 @@ def collect(args):
                     venue = (c.primary_exchange or "").upper()
                     allowed = {"NYSE": {"NYSE"}, "NASDAQ": {"NASDAQ", "ISLAND", "NASDAQ.NMS"}}
                     if venue not in allowed.get(item["exchange"], {item["exchange"]}):
-                        raise ValueError("PRIMARY_EXCHANGE_MISMATCH:" + venue)
+                        # The catalog can predate a delisting/venue transfer.
+                        # A unique USD stock contract is still usable evidence,
+                        # as in the original study. Never add a venue hard gate.
+                        row["exchange_changed"] = True
                     row["contract"] = c.as_dict()
                     stats["requests"] += 1
                     row["response"] = s.historical_bars(
@@ -182,6 +212,8 @@ def collect(args):
                     row["error"] = type(exc).__name__ + ": " + str(exc)[:500]
                     stats["errors"] += 1
                 row["seconds"] = round(time.monotonic() - last, 4)
+                if warnings:
+                    row["warnings"] = list(warnings)
                 row["contract_requests"] = stats["contracts"] - before_contracts
                 row["history_requests"] = stats["requests"] - before_requests
                 import resource

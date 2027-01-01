@@ -317,3 +317,28 @@ def test_retention_only_removes_owned_dated_runs(tmp_path):
     assert foreign.exists()
     assert not (tmp_path / "runs/2027-01-04").exists()
     assert len(list((tmp_path / "runs").iterdir())) == 5
+
+
+def test_only_daily_permission_notice_waits_for_real_end():
+    import threading
+    from types import SimpleNamespace
+
+    from doxagent.nwd.liquidity_collect import ended_day_warnings
+
+    event = threading.Event()
+    seen = []
+
+    def original(request, *args):
+        seen.append(request)
+        event.set()
+
+    app = SimpleNamespace(error=original, historical_events={7: event})
+    warnings = ended_day_warnings(app)
+    app.error(
+        7, 2188, "Up-to-the-second historical data requires additional subscription for the API."
+    )
+    assert len(warnings) == 1 and not event.is_set()
+    app.error(7, 162, "No data")
+    assert event.is_set() and seen == [7]
+    app.error(8, 2188, "Not a historical daily request")
+    assert seen == [7, 8]

@@ -10,6 +10,12 @@ from pathlib import Path
 
 def process(pid):
     try:
+        for _ in range(3):
+            cmd = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")[0]
+            children = Path(f"/proc/{pid}/task/{pid}/children").read_text().split()
+            if b"docker-init" not in cmd or len(children) != 1:
+                break
+            pid = int(children[0])
         fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
         io = dict(line.split(":") for line in Path(f"/proc/{pid}/io").read_text().splitlines())
         item = dict(
