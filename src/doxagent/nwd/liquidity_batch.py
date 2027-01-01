@@ -130,24 +130,42 @@ def publish(root, payload):
     previous = json.loads(index.read_text())["versions"] if index.exists() else []
     now = datetime.now(UTC)
     for entry in previous:
-        old = json.loads((root / "versions" / entry["file"]).read_text())
+        old = full_snapshot(root, entry["file"])
         if old["effective_from"] == payload["effective_from"] and (
             datetime.fromisoformat(old["effective_from"]) <= now
         ):
             if old["version"] != payload["version"]:
                 raise ValueError("WEEK_ALREADY_FROZEN")
             return
-    name = payload["version"] + ".json"
+    name = payload["version"] + ".tsv"
+    write_runtime(root / "versions" / name, payload)
     raw = (root / "versions" / name).read_bytes()
     entries = [dict(file=name, sha256=hashlib.sha256(raw).hexdigest())]
     for entry in previous:
-        old = json.loads((root / "versions" / entry["file"]).read_text())
+        old = full_snapshot(root, entry["file"])
         if (
             old["effective_from"] != payload["effective_from"]
             and old["universe"] == payload["universe"]
         ):
             entries.append(entry)
     atomic(index, dict(versions=entries[:3]))
+
+
+def full_snapshot(root, name):
+    return json.loads((Path(root) / "versions" / Path(name).with_suffix(".json")).read_text())
+
+
+def write_runtime(path, payload):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf8") as f:
+        f.write(json.dumps({k: v for k, v in payload.items() if k != "rows"}) + "\n")
+        for symbol, row in payload["rows"].items():
+            f.write(symbol + "\t" + json.dumps(row, separators=(",", ":")) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    tmp.replace(path)
 
 
 def main():
@@ -178,11 +196,11 @@ def main():
     prior_path = None
     if (root / "index.json").exists():
         for entry in json.loads((root / "index.json").read_text())["versions"]:
-            d = json.loads((root / "versions" / entry["file"]).read_text())
+            d = full_snapshot(root, entry["file"])
             if d["universe"] == universe["version"] and datetime.fromisoformat(
                 d["effective_from"]
             ).date() == monday - timedelta(days=7):
-                prior_path = root / "versions" / entry["file"]
+                prior_path = root / "versions" / Path(entry["file"]).with_suffix(".json")
     days = sessions(monday)
     end = (
         datetime.combine(datetime.fromisoformat(days[-1]).date() + timedelta(days=1), time.min, NY)

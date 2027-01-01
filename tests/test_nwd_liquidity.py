@@ -89,7 +89,9 @@ def test_no_midweek_future_or_historical_rewrite(tmp_path):
     r.reload()
     now = datetime(2027, 1, 5, tzinfo=UTC)
     assert r.lookup("AAPL", now - timedelta(days=8), now)["status"] == "UNKNOWN"
-    r._tables = tuple((s, e, now + timedelta(hours=1), v) for s, e, _, v in r._tables)
+    r._tables = tuple(
+        (s, e, now + timedelta(hours=1), v, a, rows) for s, e, _, v, a, rows in r._tables
+    )
     assert r.lookup("AAPL", now, now)["status"] == "UNKNOWN"
 
 
@@ -152,3 +154,108 @@ def test_intent_evidence_is_durable_without_rewriting_raw_decision(tmp_path):
     assert value["decision"] == decision
     assert value["liquidity"] == evidence
     assert value["mode"] == "INTENTS_ONLY"
+
+
+def test_partial_table_rejected(tmp_path):
+    fixture(tmp_path)
+    r = LiquidityReader(tmp_path, "u1", symbols=["AAPL", "MSFT", "MISSING"])
+    with pytest.raises(ValueError, match="COVERAGE"):
+        r.reload()
+
+
+def test_inherited_evidence_never_extends_its_expiry(tmp_path):
+    fixture(tmp_path)
+    r = LiquidityReader(tmp_path, "u1")
+    r.reload()
+    start, end, built, version, asof, rows = r._tables[0]
+    from types import MappingProxyType
+
+    import json
+
+    row = dict(json.loads(rows["AAPL"]), expires_at="2027-01-11T00:00:00-05:00")
+    r._tables = (
+        (start, end, built, version, asof, MappingProxyType({"AAPL": json.dumps(row).encode()})),
+    )
+    n = datetime(2027, 1, 11, 5, tzinfo=UTC)
+    assert r.lookup("AAPL", n, n)["reasons"] == ["EVIDENCE_EXPIRED"]
+
+
+def test_reader_accepts_calendar_weeks_across_fall_dst(tmp_path):
+    import hashlib
+
+    from doxagent.nwd.liquidity_batch import write_runtime
+
+    # Fourteen local dates span 337 hours at the November DST change.
+    d = dict(
+        rule="nwd-liquidity-ab-v1",
+        universe="u",
+        version="dst",
+        days=sessions(datetime(2026, 10, 26).date()),
+        built_at="2026-10-24T12:00:00+00:00",
+        effective_from="2026-10-26T00:00:00-04:00",
+        valid_until="2026-11-09T00:00:00-05:00",
+        rows={"AAPL": dict(status="PASS", reasons=[])},
+    )
+    p = tmp_path / "versions/dst.tsv"
+    write_runtime(p, d)
+    atomic(
+        tmp_path / "index.json",
+        dict(versions=[dict(file=p.name, sha256=hashlib.sha256(p.read_bytes()).hexdigest())]),
+    )
+    r = LiquidityReader(tmp_path, "u")
+    r.reload()
+    n = datetime(2026, 11, 8, 12, tzinfo=UTC)
+    assert r.lookup("AAPL", n, n)["status"] == "PASS"
+
+
+@pytest.mark.parametrize("direction", ["LONG", "SHORT", "NO_TRADE"])
+async def test_w3_completion_uses_small_evidence_and_keeps_raw_result(tmp_path, direction):
+    from types import SimpleNamespace
+
+    from doxagent.message_bus_v2.schema import RawMessageInput
+    from doxagent.nwd.liquidity import compact
+    from doxagent.nwd.repository import NwdRepository
+    from doxagent.nwd.service import NwdService
+    from doxagent.persistent_runtime_v2.journal import RuntimeJournal
+
+    r = NwdRepository(RuntimeJournal(tmp_path / "runtime.db"))
+    cfg = r.configure({"enabled": True}, 0)
+    now = datetime.now(UTC)
+    key = r.accept(
+        RawMessageInput(raw_payload={}, title="test", url="https://example.test"),
+        "test",
+        [],
+        dict(lower=now.isoformat(), upper=now.isoformat(), precision="second", evidence="original"),
+        "key",
+        cfg.epoch,
+    )
+    r.transition(key, "W3_PENDING", target_ticker="AAPL")
+    decision = dict(decision=direction, reason="raw")
+    calls = []
+
+    async def w3(case, dispatch):
+        assert await dispatch()
+        calls.append(case["case_id"])
+        return decision, {}
+
+    class Reader:
+        def lookup(self, ticker, publication, now, universe, full):
+            return compact(
+                dict(
+                    status="BLOCK",
+                    reasons=["A"],
+                    version="v",
+                    prev_close=".05",
+                    low_days=5,
+                    valid_days=20,
+                ),
+                full,
+            )
+
+    service = NwdService(r, None, SimpleNamespace(w3=w3), liquidity=Reader())
+    await service.process(r.detail(key))
+    actual = r.detail(key)
+    assert actual["w3_result"] == decision and calls == [key]
+    assert ("prev_close" in actual["liquidity"]) == (direction != "NO_TRADE")
+    assert actual["liquidity"]["status"] == "BLOCK"
+    assert actual["status"] == ("NO_TRADE" if direction == "NO_TRADE" else "INTENT_RECORDED")

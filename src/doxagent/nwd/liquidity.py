@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 import threading
+import time
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -125,7 +126,8 @@ class LiquidityReader:
             raw = (self.root / "versions" / name).read_bytes()
             if len(raw) > 3 * 1024**2 or hashlib.sha256(raw).hexdigest() != entry["sha256"]:
                 raise ValueError("SNAPSHOT_CHECKSUM")
-            d = json.loads(raw)
+            lines = raw.splitlines()
+            d = json.loads(lines[0])
             if d["rule"] != RULE or d["universe"] != self.universe:
                 raise ValueError("SNAPSHOT_IDENTITY")
             if len(d["days"]) != 20 or sorted(set(d["days"])) != d["days"]:
@@ -142,17 +144,22 @@ class LiquidityReader:
             ):
                 raise ValueError("SNAPSHOT_WINDOW")
             rows = {}
-            for symbol, row in d["rows"].items():
-                if row["status"] not in {"BLOCK", "PASS", "UNKNOWN"}:
-                    raise ValueError("SNAPSHOT_STATE")
-                evidence = dict(row, version=d["version"])
-                evidence.setdefault("asof", d["days"][-1])
-                rows[symbol] = MappingProxyType(evidence)
+            for line in lines[1:]:
+                symbol, encoded = line.split(b"\t", 1)
+                symbol = symbol.decode("utf8")
+                if symbol in rows:
+                    raise ValueError("SNAPSHOT_DUPLICATE_SYMBOL")
+                # Immutable bytes avoid thousands of GC-tracked dict/proxy pairs.
+                # Only the selected tiny row is decoded during a decision.
+                rows[symbol] = encoded
+                # Bound GIL bursts during rare full loads. No sleeps on lookup.
+                if len(rows) % 32 == 0:
+                    time.sleep(0.001)
             if not rows:
                 raise ValueError("SNAPSHOT_EMPTY")
             if self._symbols is not None and rows.keys() != self._symbols:
                 raise ValueError("SNAPSHOT_COVERAGE")
-            tables.append((start, end, built, MappingProxyType(rows)))
+            tables.append((start, end, built, d["version"], d["days"][-1], MappingProxyType(rows)))
         self._tables = tuple(sorted(tables, key=lambda t: t[0], reverse=True))
         self._index = raw_index
         self.health = {"status": "READY", "versions": len(tables)}
@@ -163,18 +170,23 @@ class LiquidityReader:
         if universe and universe != self.universe:
             return dict(unknown, reasons=["UNIVERSE_CHANGED"])
         target = week(publication)
-        for start, end, built, rows in self._tables:
+        for start, end, built, version, asof, rows in self._tables:
             if built > now or now >= end or target < week(start):
                 continue
             # An inherited previous-week file may protect for one extra week.
             if not start <= now or target >= week(end):
                 continue
-            row = rows.get(ticker)
-            if row is None:
+            encoded = rows.get(ticker)
+            if encoded is None:
                 return dict(unknown, reasons=["SYMBOL_UNKNOWN"])
+            row = json.loads(encoded)
+            if row.get("status") not in {"BLOCK", "PASS", "UNKNOWN"}:
+                return dict(unknown, reasons=["SNAPSHOT_STATE"])
             if row.get("expires_at") and now >= datetime.fromisoformat(row["expires_at"]):
                 return dict(unknown, reasons=["EVIDENCE_EXPIRED"])
             result = compact(row, full)
+            result["version"] = version
+            result.setdefault("asof", asof)
             if target != week(start):
                 result["source_status"] = "STALE"
             return result

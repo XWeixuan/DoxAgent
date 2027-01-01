@@ -66,6 +66,7 @@ async def mixed(root):
     import hashlib
 
     from doxagent.nwd.liquidity import RULE
+    from doxagent.nwd.liquidity_batch import write_runtime
 
     n = datetime(2027, 1, 5, tzinfo=UTC)
     d = dict(
@@ -89,12 +90,12 @@ async def mixed(root):
             for i in range(5159)
         },
     )
-    atomic(root / "versions" / "v.json", d)
+    write_runtime(root / "versions" / "v.tsv", d)
     index = dict(
         versions=[
             dict(
-                file="v.json",
-                sha256=hashlib.sha256((root / "versions/v.json").read_bytes()).hexdigest(),
+                file="v.tsv",
+                sha256=hashlib.sha256((root / "versions/v.tsv").read_bytes()).hexdigest(),
             )
         ]
     )
