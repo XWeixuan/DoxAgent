@@ -8,11 +8,9 @@ import dynamic_ownership_release as release
 
 OWNER = Path("/var/lib/doxagent/releases/storage_release.py")
 OWNER_SHA = "dad70241b26fb1e95818141f68d0c0a81ef6e4d2d232aab48d0d7ee978ac70fb"
-BASE = "8e31258d4"
-OLD = ["src/doxagent/nwd/" + n for n in ("factory.py", "repository.py", "service.py")]
-NEW = [
-    "src/doxagent/nwd/" + n
-    for n in ("liquidity.py", "liquidity_batch.py", "liquidity_collect.py", "liquidity_audit.py")
+BASE = "382d80e3079f8dcd5c77b3b03d5ec5071af1312c"
+FILES = [
+    "src/doxagent/nwd/" + n for n in ("repository.py", "liquidity.py", "liquidity_batch.py")
 ]
 
 
@@ -23,11 +21,11 @@ if __name__ == "__main__":
         OWNER.read_bytes() if p == "scripts/ops/storage_release.py" else original(c, p)
     )
     release.ROLES = ["v2-scheduler"]
-    release.FILES_BY_ROLE = {"v2-scheduler": OLD + NEW}
+    release.FILES_BY_ROLE = {"v2-scheduler": FILES}
     release.ENV_BY_ROLE = {"v2-scheduler": {"DOXAGENT_NWD_LIQUIDITY_ENABLED": "true"}}
 
     def verify(role, path, candidate):
-        if path in OLD:
+        if path in FILES:
             actual = subprocess.check_output(
                 ["docker", "exec", "doxagent-v2-v2-scheduler-1", "cat", "/app/" + path]
             )

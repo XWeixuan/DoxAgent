@@ -114,19 +114,21 @@ class NwdRepository:
         return [r[0] for r in rows]
 
     def prepare_pending(self):
-        # One bounded namespace migration, never schema DDL or a recurring history scan.
+        # Reconcile once per repository lifetime, including after an old release
+        # has written Cases without maintaining this derived set. A durable v1
+        # marker cannot prove that a rollback left the set up to date.
         with self.journal.transaction(expand=False) as db:
-            done = db.execute(
-                "SELECT 1 FROM runtime_values WHERE namespace='nwd_control' AND key='pending_v1'"
-            ).fetchone()
-            if not done:
-                for row in db.execute(
-                     "SELECT key,json_extract(payload,'$.status'),"
-                    "json_extract(payload,'$.ack_pending') "
-                    "FROM runtime_values WHERE namespace='nwd_cases'"
-                ).fetchall():
-                    self.queue(db, row[0], {"status": row[1], "ack_pending": row[2]})
-                self.put(db, "nwd_control", "pending_v1", {"ready": True})
+            db.execute("DELETE FROM runtime_values WHERE namespace='nwd_pending'")
+            db.execute(
+                "INSERT INTO runtime_values(namespace,key,payload) "
+                "SELECT 'nwd_pending',key,'{}' FROM runtime_values WHERE namespace='nwd_cases' "
+                "AND (json_extract(payload,'$.status') NOT IN ("
+                + ",".join("?" for _ in TERMINAL)
+                + ") OR json_extract(payload,'$.ack_pending')=1)",
+                tuple(sorted(TERMINAL)),
+            )
+            # Retain compatibility with the already released reader of this marker.
+            self.put(db, "nwd_control", "pending_v1", {"ready": True})
         self._pending_ready = True
 
     def transition(self, identity, status, **updates):

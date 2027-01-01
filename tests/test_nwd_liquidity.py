@@ -80,8 +80,8 @@ def test_weekly_switch_corruption_and_expiry(tmp_path):
     end = after + timedelta(days=14)
     assert r.lookup("AAPL", end, end)["status"] == "UNKNOWN"
     atomic(tmp_path / "index.json", dict(versions=[dict(file="../bad", sha256="bad")]))
-    with pytest.raises(ValueError):
-        r.reload()
+    r.reload()
+    assert r.health["status"] == "RECOVERED"
     assert r.lookup("AAPL", after, after)["status"] == "BLOCK"
 
 
@@ -344,3 +344,164 @@ def test_only_daily_permission_notice_waits_for_real_end():
     assert event.is_set() and seen == [7]
     app.error(8, 2188, "Not a historical daily request")
     assert seen == [7, 8]
+
+
+def test_pending_reconciles_legacy_rollback_once(tmp_path, monkeypatch):
+    from doxagent.nwd.repository import NwdRepository
+    from doxagent.persistent_runtime_v2.journal import RuntimeJournal
+
+    j = RuntimeJournal(tmp_path / "runtime.db")
+    j.set("nwd_cases", "finished-during-rollback", dict(status="W3_RUNNING"))
+    assert NwdRepository(j).pending() == ["finished-during-rollback"]
+    # The pre-liquidity release writes only Cases and leaves v1/pending untouched.
+    j.set("nwd_cases", "finished-during-rollback", dict(status="NO_TRADE"))
+    j.set("nwd_cases", "new-active", dict(status="W3_PENDING"))
+    j.set("nwd_cases", "new-ack", dict(status="FAILED", ack_pending=True))
+    j.set("nwd_pending", "orphan-without-case", {})
+    assert j.get("nwd_control", "pending_v1") == {"ready": True}
+    r = NwdRepository(j)
+    assert r.pending() == ["new-ack", "new-active"]
+
+    def no_more_scans():
+        raise AssertionError("steady-state pending must not reconcile history")
+
+    monkeypatch.setattr(r, "prepare_pending", no_more_scans)
+    for _ in range(10):
+        assert r.pending() == ["new-ack", "new-active"]
+    r.acknowledge("new-ack")
+    assert r.pending() == ["new-active"]
+
+
+@pytest.mark.parametrize("broken", [None, b"{", b'{"versions": []}', b'{"versions": [{}]}'])
+def test_cold_start_recovers_index_and_publisher_repairs_it(tmp_path, broken):
+    import json
+
+    from doxagent.nwd.liquidity_batch import published_index
+
+    d = fixture(tmp_path)
+    index = tmp_path / "index.json"
+    original = json.loads(index.read_bytes())
+    if broken is None:
+        index.unlink()
+    else:
+        index.write_bytes(broken)
+    r = LiquidityReader(tmp_path, "u1", symbols=d["rows"])
+    r.reload()
+    assert r.health == dict(status="RECOVERED", versions=1)
+    n = datetime(2027, 1, 4, 5, tzinfo=UTC)
+    assert r.lookup("AAPL", n, n)["status"] == "BLOCK"
+    assert r.lookup("AAPL", n - timedelta(seconds=1), n - timedelta(seconds=1))[
+        "reasons"
+    ] == ["NOT_EFFECTIVE_YET"]
+    assert published_index(tmp_path) == original
+    publish(tmp_path, d)
+    r.reload()
+    assert r.health["status"] == "READY"
+
+
+def test_index_recovery_rejects_unpublished_or_tampered_pairs(tmp_path):
+    import json
+
+    from doxagent.nwd.liquidity import recover_index
+
+    d = fixture(tmp_path)
+    # Build-only files must never become live just because the index is lost.
+    u = dict(version="u1", securities=[dict(symbol=s) for s in ("AAPL", "MSFT")])
+    other = build(
+        tmp_path, tmp_path / "run", u, MONDAY,
+        built_at=datetime(2027, 1, 3, tzinfo=UTC),
+    )
+    assert other["version"] != d["version"]
+    assert len(recover_index(tmp_path)["versions"]) == 1
+    path = tmp_path / "versions" / (d["version"] + ".tsv")
+    path.write_bytes(path.read_bytes().replace(b'"status":"BLOCK"', b'"status":"PASS"'))
+    assert recover_index(tmp_path)["versions"] == []
+    # Recreating runtime from a tampered full file also cannot forge its version.
+    full = path.with_suffix(".json")
+    changed = json.loads(full.read_bytes())
+    changed["rows"]["AAPL"]["status"] = "PASS"
+    atomic(full, changed)
+    from doxagent.nwd.liquidity_batch import write_runtime
+
+    write_runtime(path, changed)
+    assert recover_index(tmp_path)["versions"] == []
+
+
+def test_index_recovery_preserves_active_week_freeze(tmp_path, monkeypatch):
+    import doxagent.nwd.liquidity_batch as batch
+
+    old = fixture(tmp_path)
+    u = dict(version="u1", securities=[dict(symbol=s) for s in ("AAPL", "MSFT")])
+    new = build(tmp_path, tmp_path / "run", u, MONDAY)
+    assert old["version"] != new["version"]
+    (tmp_path / "index.json").write_text("bad")
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2027, 1, 5, tzinfo=UTC).astimezone(tz)
+
+    monkeypatch.setattr(batch, "datetime", Clock)
+    with pytest.raises(ValueError, match="WEEK_ALREADY_FROZEN"):
+        publish(tmp_path, new)
+    assert batch.published_index(tmp_path)["versions"][0]["file"] == old["version"] + ".tsv"
+
+
+def test_batch_circuit_breaker_counts_current_inputs_before_inheritance(tmp_path):
+    import hashlib
+    import json
+
+    symbols = ["AAPL"] + [f"TEST{i}" for i in range(11)]
+    u = dict(version="u1", securities=[dict(symbol=s) for s in symbols])
+    run = tmp_path / "run"
+    for i, s in enumerate(symbols):
+        atomic(
+            run / "receipts" / (hashlib.sha256(s.encode()).hexdigest()[:24] + ".json"),
+            dict(contract=dict(con_id=i + 1), response=dict(bars=bars("2"))),
+        )
+    old = build(tmp_path, run, u, MONDAY)
+    publish(tmp_path, old)
+    old_index = (tmp_path / "index.json").read_bytes()
+    old["effective_from"] = "2026-12-28T00:00:00-05:00"
+    for i, s in enumerate(symbols[1:], 1):
+        path = run / "receipts" / (hashlib.sha256(s.encode()).hexdigest()[:24] + ".json")
+        atomic(path, dict(contract=dict(con_id=i + 1), error="IBKR unavailable"))
+        if i == 3:
+            # A 25% acquisition gap still publishes; inherited rows stay explicit.
+            allowed = build(tmp_path, run, u, MONDAY, old)
+            assert allowed["summary"]["current_usable"] == 9
+            assert allowed["summary"]["stale"] == 3
+    with pytest.raises(ValueError, match="SYSTEMIC_DATA_FAILURE: current=1, total=12"):
+        build(tmp_path, run, u, MONDAY, old)
+    assert (tmp_path / "index.json").read_bytes() == old_index
+    assert json.loads(old_index)["versions"][0]["file"].endswith(".tsv")
+
+
+def test_installed_shell_contract_passes_docker_arguments(tmp_path, monkeypatch):
+    import json
+    import os
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    if os.name == "nt" or not shutil.which("sh"):
+        pytest.skip("POSIX entrypoint is verified on the production Linux image")
+    docker = tmp_path / "docker"
+    docker.write_text(
+        "#!/usr/bin/env python3\nimport json, os, sys\n"
+        "if sys.argv[1] == 'inspect': print('sha256:accepted')\n"
+        "else: open(os.environ['ARGV_RECEIPT'], 'w').write(json.dumps(sys.argv[1:]))\n"
+    )
+    docker.chmod(0o755)
+    receipt = tmp_path / "argv.json"
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    monkeypatch.setenv("ARGV_RECEIPT", str(receipt))
+    entry = Path(__file__).resolve().parents[1] / "deploy/nwd-liquidity-run"
+    subprocess.run(["sh", str(entry), "--retry", "--root", "/tmp/with space"], check=True)
+    args = json.loads(receipt.read_text())
+    assert "+" not in args
+    assert args[args.index("sha256:accepted") + 1:] == [
+        "python", "-B", "-m", "doxagent.nwd.liquidity_batch",
+        "--retry", "--root", "/tmp/with space",
+    ]
+    assert args[args.index("--cpus") + 1] == ".5"

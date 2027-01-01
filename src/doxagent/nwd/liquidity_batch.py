@@ -8,7 +8,7 @@ from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from .liquidity import NY, RULE, features
+from .liquidity import NY, RULE, features, recover_index, runtime_lines, snapshot_header
 from .liquidity_collect import atomic, collect, parser
 
 
@@ -25,9 +25,10 @@ def sessions(monday):
 
 
 def build(root, run, universe, monday, previous=None, built_at=None):
-    """Store all identities, including explicit UNKNOWN. Never apply a coverage gate."""
+    """Store explicit UNKNOWN; reject only gross batch-wide acquisition failure."""
     days = sessions(monday)
     rows, errors, contracts = {}, {}, {}
+    current_usable, sentinels = 0, set()
     previous = previous or {}
     built_at = built_at or datetime.now(UTC)
     for item in universe["securities"]:
@@ -52,6 +53,15 @@ def build(root, run, universe, monday, previous=None, built_at=None):
         if receipt.get("error") or not receipt:
             errors[symbol] = receipt.get("error", "MISSING_RECEIPT")
             row["reasons"] = row["reasons"] or ["DATA_ERROR"]
+        if (
+            not receipt.get("error")
+            and row["con_id"]
+            and row["prev_close"] is not None
+            and row["valid_days"] > 0
+        ):
+            current_usable += 1
+            if row["valid_days"] == 20:
+                sentinels.add(symbol)
         old = previous.get("rows", {}).get(symbol, {})
         identity_ok = row["con_id"] and row["con_id"] == old.get("con_id")
         old_week = previous.get("effective_from")
@@ -83,11 +93,12 @@ def build(root, run, universe, monday, previous=None, built_at=None):
     }
     # Detect system failure using the most liquid sentinel. Per-symbol errors
     # and low-price gaps remain visible and do not invalidate the whole universe.
-    sentinel = any(
-        rows.get(s, {}).get("valid_days") == 20 for s in ("AAPL", "MSFT", "NVDA", "AMZN")
-    )
-    if not rows or not sentinel or not counts["PASS"]:
-        raise ValueError("SYSTEMIC_DATA_FAILURE")
+    sentinel = bool(sentinels & {"AAPL", "MSFT", "NVDA", "AMZN"})
+    # A healthy sentinel alone cannot excuse thousands of failed requests.
+    # Count CURRENT inputs before inheritance. This deliberately loose circuit
+    # breaker accepts ordinary gaps and IPO windows, not a 95%/99% coverage gate.
+    if not rows or not sentinel or not counts["PASS"] or current_usable * 3 < len(rows) * 2:
+        raise ValueError(f"SYSTEMIC_DATA_FAILURE: current={current_usable}, total={len(rows)}")
     low_gaps = [
         s
         for s, r in rows.items()
@@ -107,6 +118,7 @@ def build(root, run, universe, monday, previous=None, built_at=None):
         errors=len(errors),
         low_price_or_previous_block_gaps=low_gaps,
         stale=sum(r["source_status"] == "STALE" for r in rows.values()),
+        current_usable=current_usable,
     )
     effective = datetime.combine(monday, time.min, NY)
     payload = dict(
@@ -131,7 +143,7 @@ def build(root, run, universe, monday, previous=None, built_at=None):
 def publish(root, payload):
     root = Path(root)
     index = root / "index.json"
-    previous = json.loads(index.read_text())["versions"] if index.exists() else []
+    previous = published_index(root)["versions"]
     now = datetime.now(UTC)
     for entry in previous:
         old = full_snapshot(root, entry["file"])
@@ -161,16 +173,38 @@ def full_snapshot(root, name):
     return json.loads((Path(root) / "versions" / Path(name).with_suffix(".json")).read_text())
 
 
+def published_index(root):
+    """Repair a missing/broken index from verified published pairs when possible."""
+    root = Path(root)
+    try:
+        d = json.loads((root / "index.json").read_text(encoding="utf8"))
+        if not 1 <= len(d["versions"]) <= 3:
+            raise ValueError("SNAPSHOT_VERSION_COUNT")
+        for entry in d["versions"]:
+            full = full_snapshot(root, entry["file"])
+            snapshot_header(full)
+            raw = (root / "versions" / entry["file"]).read_bytes()
+            if (
+                Path(entry["file"]).stem != full["version"]
+                or hashlib.sha256(raw).hexdigest() != entry["sha256"]
+            ):
+                raise ValueError("SNAPSHOT_CHECKSUM")
+        return d
+    except (OSError, ValueError, KeyError, TypeError):
+        d = recover_index(root)
+        if d["versions"]:
+            atomic(root / "index.json", d)
+            print("NWD snapshot index recovered: " + str(len(d["versions"])), flush=True)
+        return d
+
+
 def write_runtime(path, payload):
     """JSON header followed by symbol<TAB>JSON evidence rows."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    with tmp.open("w", encoding="utf8") as f:
-        f.write(json.dumps({k: v for k, v in payload.items() if k != "rows"}) + "\n")
-        for symbol, row in payload["rows"].items():
-            value = {k: v for k, v in row.items() if k != "dollars20"}
-            f.write(symbol + "\t" + json.dumps(value, separators=(",", ":")) + "\n")
+    with tmp.open("w", encoding="utf8", newline="\n") as f:
+        f.writelines(runtime_lines(payload))
         f.flush()
         os.fsync(f.fileno())
     tmp.replace(path)
@@ -228,13 +262,12 @@ def main():
     root = Path(args.root)
     run = root / "runs" / str(monday)
     prior_path = None
-    if (root / "index.json").exists():
-        for entry in json.loads((root / "index.json").read_text())["versions"]:
-            d = full_snapshot(root, entry["file"])
-            if d["universe"] == universe["version"] and datetime.fromisoformat(
-                d["effective_from"]
-            ).date() == monday - timedelta(days=7):
-                prior_path = root / "versions" / Path(entry["file"]).with_suffix(".json")
+    for entry in published_index(root)["versions"]:
+        d = full_snapshot(root, entry["file"])
+        if d["universe"] == universe["version"] and datetime.fromisoformat(
+            d["effective_from"]
+        ).date() == monday - timedelta(days=7):
+            prior_path = root / "versions" / Path(entry["file"]).with_suffix(".json")
     days = sessions(monday)
     end = (
         datetime.combine(datetime.fromisoformat(days[-1]).date() + timedelta(days=1), time.min, NY)

@@ -85,6 +85,69 @@ def compact(row, full=True):
     return {k: row[k] for k in keys if k in row}
 
 
+def runtime_lines(payload):
+    yield json.dumps({k: v for k, v in payload.items() if k != "rows"}) + "\n"
+    for symbol, row in payload["rows"].items():
+        value = {k: v for k, v in row.items() if k != "dollars20"}
+        yield symbol + "\t" + json.dumps(value, separators=(",", ":")) + "\n"
+
+
+def snapshot_header(d, universe=None):
+    if d["rule"] != RULE or (universe is not None and d["universe"] != universe):
+        raise ValueError("SNAPSHOT_IDENTITY")
+    if len(d["days"]) != 20 or sorted(set(d["days"])) != d["days"]:
+        raise ValueError("SNAPSHOT_SESSIONS")
+    start = datetime.fromisoformat(d["effective_from"])
+    end = datetime.fromisoformat(d["valid_until"])
+    built = datetime.fromisoformat(d["built_at"])
+    if start.tzinfo is None or end.tzinfo is None or built.tzinfo is None:
+        raise ValueError("SNAPSHOT_TIMEZONE")
+    if (
+        end <= start
+        or end.astimezone(NY).date() > start.astimezone(NY).date() + timedelta(days=14)
+        or d["days"][-1] >= str(week(start))
+    ):
+        raise ValueError("SNAPSHOT_WINDOW")
+    return start, end, built
+
+
+def recover_index(root, universe=None):
+    """Recover only complete, matching full/runtime pairs, never build-only JSON.
+
+    This rare fallback runs offline or in the loader thread. It neither fetches
+    market data nor extends a snapshot's original lifetime.
+    """
+    candidates = []
+    for path in (Path(root) / "versions").glob("*.tsv"):
+        try:
+            full = path.with_suffix(".json")
+            if path.stat().st_size > 3 * 1024**2 or full.stat().st_size > 8 * 1024**2:
+                continue
+            d = json.loads(full.read_text(encoding="utf8"))
+            start, _, built = snapshot_header(d, universe)
+            content = {k: v for k, v in d.items() if k != "version"}
+            version = hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()[:24]
+            if version != d["version"] or version != path.stem or not d["rows"]:
+                continue
+            expected = hashlib.sha256()
+            for line in runtime_lines(d):
+                expected.update(line.encode("utf8"))
+            actual = hashlib.sha256(path.read_bytes()).hexdigest()
+            if actual != expected.hexdigest():
+                continue
+            candidates.append((start, built, d["universe"], dict(file=path.name, sha256=actual)))
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        finally:
+            time.sleep(0.001)
+    entries, seen = [], set()
+    for start, _, identity, entry in sorted(candidates, key=lambda c: c[:2], reverse=True):
+        if (identity, start) not in seen:
+            entries.append(entry)
+            seen.add((identity, start))
+    return dict(versions=entries[:3])
+
+
 class LiquidityReader:
     def __init__(self, root, universe, interval=300, symbols=None):
         self.root = Path(root)
@@ -96,6 +159,7 @@ class LiquidityReader:
         self._thread = None
         self.health = {"status": "NOT_LOADED"}
         self._index = None
+        self._recovered = False
 
     def start(self):
         self._thread = threading.Thread(target=self._run, name="nwd-liquidity", daemon=True)
@@ -119,11 +183,28 @@ class LiquidityReader:
             self._stop.wait(self.interval)
 
     def reload(self):
-        raw_index = (self.root / "index.json").read_bytes()
+        try:
+            raw_index = (self.root / "index.json").read_bytes()
+        except FileNotFoundError:
+            raw_index = b""
         if self._index == raw_index:
-            self.health = {"status": "READY", "versions": len(self._tables)}
+            self.health = {
+                "status": "RECOVERED" if self._recovered else "READY",
+                "versions": len(self._tables),
+            }
             return
-        index = json.loads(raw_index)
+        recovered = False
+        try:
+            tables = self._load_tables(json.loads(raw_index))
+        except (OSError, ValueError, KeyError, TypeError, IndexError):
+            tables = self._load_tables(recover_index(self.root, self.universe))
+            recovered = True
+        self._tables = tuple(sorted(tables, key=lambda t: t[0], reverse=True))
+        self._index = raw_index
+        self._recovered = recovered
+        self.health = {"status": "RECOVERED" if recovered else "READY", "versions": len(tables)}
+
+    def _load_tables(self, index):
         if not 1 <= len(index["versions"]) <= 3:
             raise ValueError("SNAPSHOT_VERSION_COUNT")
         tables = []
@@ -136,21 +217,7 @@ class LiquidityReader:
                 raise ValueError("SNAPSHOT_CHECKSUM")
             lines = raw.splitlines()
             d = json.loads(lines[0])
-            if d["rule"] != RULE or d["universe"] != self.universe:
-                raise ValueError("SNAPSHOT_IDENTITY")
-            if len(d["days"]) != 20 or sorted(set(d["days"])) != d["days"]:
-                raise ValueError("SNAPSHOT_SESSIONS")
-            start = datetime.fromisoformat(d["effective_from"])
-            end = datetime.fromisoformat(d["valid_until"])
-            built = datetime.fromisoformat(d["built_at"])
-            if start.tzinfo is None or end.tzinfo is None or built.tzinfo is None:
-                raise ValueError("SNAPSHOT_TIMEZONE")
-            if (
-                end <= start
-                or end.astimezone(NY).date() > start.astimezone(NY).date() + timedelta(days=14)
-                or d["days"][-1] >= str(week(start))
-            ):
-                raise ValueError("SNAPSHOT_WINDOW")
+            start, end, built = snapshot_header(d, self.universe)
             rows = {}
             for line in lines[1:]:
                 symbol, encoded = line.split(b"\t", 1)
@@ -168,9 +235,7 @@ class LiquidityReader:
             if self._symbols is not None and rows.keys() != self._symbols:
                 raise ValueError("SNAPSHOT_COVERAGE")
             tables.append((start, end, built, d["version"], d["days"][-1], MappingProxyType(rows)))
-        self._tables = tuple(sorted(tables, key=lambda t: t[0], reverse=True))
-        self._index = raw_index
-        self.health = {"status": "READY", "versions": len(tables)}
+        return tables
 
     def lookup(self, ticker, publication, now=None, universe=None, full=True):
         now = now or datetime.now(UTC)
