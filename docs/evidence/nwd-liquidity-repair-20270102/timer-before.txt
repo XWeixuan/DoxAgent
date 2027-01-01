@@ -1,0 +1,24 @@
+# /etc/systemd/system/doxagent-nwd-liquidity.service
+[Unit]
+Description=NWD weekend IBKR historical liquidity snapshot
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/doxagent-nwd-liquidity-run --retry
+TimeoutStartSec=4h30min
+TimeoutStopSec=45
+Nice=10
+
+# /etc/systemd/system/doxagent-nwd-liquidity.timer
+[Unit]
+Description=NWD Saturday collection and Sunday retry after Gateway maintenance
+
+[Timer]
+OnCalendar=Sat,Sun *-*-* 03:30:00 America/New_York
+Persistent=false
+Unit=doxagent-nwd-liquidity.service
+
+[Install]
+WantedBy=timers.target

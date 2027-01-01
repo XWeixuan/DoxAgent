@@ -1,0 +1,5 @@
+Jan 02 04:49:18 VM-0-15-ubuntu systemd[1]: Starting doxagent-nwd-liquidity.service - NWD weekend IBKR historical liquidity snapshot...
+Jan 02 04:49:27 VM-0-15-ubuntu doxagent-nwd-liquidity-run[3940586]: {"started_at": "2027-01-01T20:49:22.773687+00:00", "requests": 1, "contracts": 1, "errors": 1, "completed": 5159, "resumed": 5158, "market_data_type_requests": 1, "collector_sha256": "5d3280cf96c84fb607a50316f138e1ff7c93540dd135e11c674b85d000fa3e36", "server_version": 228, "max_rss_kib": 126160, "cpu_seconds": 2.11, "elapsed_seconds": 4.41, "last_symbol": "CDLR", "finished_at": "2027-01-01T20:49:27.178773+00:00"}
+Jan 02 04:49:30 VM-0-15-ubuntu doxagent-nwd-liquidity-run[3940586]: {"version": "f4dab3e0f8963e49563e114e", "BLOCK": 220, "PASS": 4918, "UNKNOWN": 21, "total": 5159, "errors": 18, "low_price_or_previous_block_gaps": ["CABO", "LOCL", "NTZ"], "stale": 0, "current_usable": 5141}
+Jan 02 04:49:31 VM-0-15-ubuntu systemd[1]: doxagent-nwd-liquidity.service: Deactivated successfully.
+Jan 02 04:49:31 VM-0-15-ubuntu systemd[1]: Finished doxagent-nwd-liquidity.service - NWD weekend IBKR historical liquidity snapshot.

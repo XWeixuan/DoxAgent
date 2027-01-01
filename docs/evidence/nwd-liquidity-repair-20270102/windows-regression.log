@@ -1,0 +1,9 @@
+Windows native source regression. Command: python -m pytest tests/test_nwd.py tests/test_nwd_liquidity.py tests/test_nwd_api.py tests/test_nwd_collection.py tests/test_nwd_dedup.py tests/test_nwd_m5_prompt.py tests/test_nwd_observations.py tests/test_nwd_view.py tests/test_scheduler_cooperative_release.py -q
+....................................                            [100%]
+============================== warnings summary ===============================
+tests/test_nwd_collection.py::test_nwd_extends_shared_poll_roster_without_another_physical_plan
+  C:\Users\WEIXUANXIE\.codex\worktrees\nwd-liquidity\src\doxagent\message_bus_v2\yahoo_sources.py:50: DeprecationWarning: invalid escape sequence '\/'
+    """els => els.flatMap(e => {
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+116 passed, 1 skipped, 1 warning in 68.30s (0:01:08)
