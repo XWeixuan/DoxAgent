@@ -1,0 +1,30 @@
+{
+  "nwd-liquidity-acceptance": {
+    "samples": 191,
+    "max_rss_mib": 54.96,
+    "cpu_median": 0.1664,
+    "cpu_max": 0.1998,
+    "cgroup_peak_mib": 63.54
+  },
+  "gateway": {
+    "samples": 197,
+    "max_rss_mib": 1044.97,
+    "cpu_median": 2.7877,
+    "cpu_max": 3.929,
+    "cgroup_peak_mib": 1933.94
+  },
+  "v2-scheduler": {
+    "samples": 189,
+    "max_rss_mib": 839.79,
+    "cpu_median": 149.2249,
+    "cpu_max": 169.9112,
+    "cgroup_peak_mib": 1406.72
+  },
+  "v2-executor": {
+    "samples": 189,
+    "max_rss_mib": 146.67,
+    "cpu_median": 5.1608,
+    "cpu_max": 5.694,
+    "cgroup_peak_mib": 232.75
+  }
+}
