@@ -68,6 +68,30 @@ def start_sampling(db, execution):
             return dict(value, state_version=row[1] + 1)
 
 
+def equivalent_fills(db, old, ids, fills):
+    """Only the exceptional ID substitution needs a lookup of retired rows."""
+    from doxagent.trade_execution.repository import ExecutionRepository
+    from decimal import Decimal
+    prior = set(old["fill_ids"])
+    current = set(ids)
+    family = ExecutionRepository.fill_revision
+    matches = {family(k)[0]: fills[k] for k in current - prior}
+    if len(matches) != len(prior - current) or len(current) != len(prior):
+        return False
+    for k in prior - current:
+        row = db.execute("SELECT payload FROM te_fills WHERE account=? AND exec_id=?",
+                         (old["account"], k)).fetchone()
+        after = matches.get(family(k)[0])
+        if not row or not after:
+            return False
+        before = json.loads(row[0])
+        if (any(before.get(p) != after.get(p) for p in
+                ("attempt_id", "side", "con_id", "time", "precision_s"))
+                or any(Decimal(before[p]) != Decimal(after[p]) for p in ("price", "quantity"))):
+            return False
+    return True
+
+
 def refresh_books(db, account, con_id, clock, identity=None):
     """Called only on committed ledger mutations, not on the five-second loop."""
     from doxagent.trade_execution.repository import ExecutionRepository
@@ -141,7 +165,11 @@ def refresh_books(db, account, con_id, clock, identity=None):
                         continue
                 fees += estimated * qty / total_qty if total_qty else 0.0
         correction = bool(old and not set(old.get("fill_ids", [])).issubset(ids))
-        if old and old.get("valid_observations"):
+        equivalent = bool(correction and old.get("hold_freeze2")
+                          and equivalent_fills(db, old, ids, fills))
+        if equivalent:
+            correction = False
+        if old and old.get("valid_observations") and not equivalent:
             observed = datetime.fromisoformat(old["updated_at"])
             entry_ids = {r[0] for r in rows if r[2] == 'ENTRY'}
             correction = correction or any(
@@ -184,6 +212,21 @@ def refresh_books(db, account, con_id, clock, identity=None):
         }
         if execution.get("hold_freeze2"):
             value["hold_freeze2"] = True
+            if equivalent:
+                value["hold_basis_ids"] = old.get("hold_basis_ids", old["fill_ids"])
+            elif old and sorted(ids) != old["fill_ids"]:
+                value.pop("hold_basis_ids", None)
+                if (old.get("sample_from") and book["quantity"] and not adjustments
+                        and not old.get("exit_requested_at") and not old.get("pending_reason")
+                        and not execution.get("exit_requested_at") and not execution.get("group_id")
+                        and old["phase"] not in {"CLOSED", "EXIT_REQUESTED"}
+                        and lot["id"] == execution["id"] and not lot.get("unattributed_qty")):
+                    from .hold import basis
+                    # Keep the last decision's identity, never its stale sample writes.
+                    previous = old.get("previous_basis") if old.get("hold_recheck") else None
+                    value.update(hold_recheck=True, previous_basis=previous or basis(old),
+                                 basis_invalid=True, data_health="STATE_GAP",
+                                 protection_state="STATE_GAP", unavailable_since=value["updated_at"])
             if not old:
                 value["hold_new"] = True
             try:
@@ -201,7 +244,7 @@ def refresh_books(db, account, con_id, clock, identity=None):
             value["phase"] = "EXIT_REQUESTED" if old.get("exit_requested_at") else "TRACKING"
             value["pending_reason"] = "RESIDUAL_GROUP_EXIT"
         _put(db, value, old_row[1] + 1 if old_row else 0)
-        if not old and "sample_from" in value:
+        if (not old and "sample_from" in value) or value.get("hold_recheck"):
             ExitRepository._publish(db, value)
         if value.get("group_id"):
             group_row = db.execute(
@@ -342,6 +385,29 @@ class ExitRepository:
             value.update(paused=paused, pause_reason=reason)
             _put(db, value, row[1] + 1)
 
+    def resume_hold(self, old):
+        with self.journal.transaction(timeout=0.2) as db:
+            row = db.execute("SELECT payload,version FROM ts_positions WHERE id=?",
+                             (old["position_id"],)).fetchone()
+            if not row or row[1] != old["state_version"]:
+                return
+            v = json.loads(row[0])
+            if (not v.get("hold_recheck") or v.get("exit_requested_at") or v.get("paused")
+                    or v.get("pending_reason") or v["phase"] in {"CLOSED", "EXIT_REQUESTED"}
+                    or not v["legs"][0]["quantity"]):
+                return
+            for field in ("hold_recheck", "hold", "hold_visibility", "price_window",
+                          "activated_at", "stop_net", "pnl", "mfe", "atr"):
+                v.pop(field, None)
+            stamp = self.journal.clock().isoformat()
+            v.update(hold_new=True, phase="TRACKING", sample_from=stamp,
+                     valid_observations=0, invalid_observations=0, basis_invalid=False,
+                     unavailable_since=stamp, updated_at=stamp, data_health="WARMING_ATR",
+                     protection_state="WARMING")
+            _put(db, v, row[1] + 1)
+            self._publish(db, v)
+            return dict(v, state_version=row[1] + 1)
+
     def save_hold(self, updates):
         """A single writer transaction per batch. Rebase fee-only CAS conflicts in place."""
         from .hold import basis
@@ -355,9 +421,14 @@ class ExitRepository:
                     results[ident] = "STALE"
                     continue
                 value = json.loads(row[0])
-                if (value.get("exit_requested_at") or value.get("paused") or value.get("basis_invalid")
+                prior_decision = (request and proof and proof.get("decision_at") is not None
+                                  and value.get("previous_basis") == [*key[:-1], list(key[-1])])
+                if prior_decision:
+                    fields = {}
+                if (value.get("exit_requested_at") or value.get("paused")
                         or value.get("pending_reason")
-                        or value["phase"] in {"CLOSED", "EXIT_REQUESTED"} or basis(value) != key
+                        or (not prior_decision and (value.get("basis_invalid") or basis(value) != key))
+                        or value["phase"] in {"CLOSED", "EXIT_REQUESTED"}
                         or not value.get("hold_freeze2") or not value.get("sample_from")):
                     results[ident] = "STALE"
                     continue

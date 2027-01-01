@@ -674,6 +674,7 @@ class IbkrSession:
             stages[stage] = round(time.monotonic() - before, 3)
 
         self.account_stream_valid = False
+        self._open_witness = set()
         self.open_event.clear()
         self.open_started = time.time()
         self.position_event.clear()
@@ -685,6 +686,7 @@ class IbkrSession:
         filt = ExecutionFilter()
         filt.acctCode = self.profile.expected_account_id
         try:
+            self.requests[request]["execution_witness"] = {}
             app.reqExecutions(request, filt)
             before = time.monotonic()
             try:
@@ -766,6 +768,9 @@ class IbkrSession:
                 "portfolio": list(self.portfolio.values()),
                 "at": datetime.now(UTC).isoformat(),
                 "history_complete": history_complete,
+                # Ephemeral evidence from this specific completed request, not
+                # a claim that the session window includes an arbitrary order.
+                "_order_proof": (tuple(self._open_witness), self.requests[request]["execution_witness"]),
                 "history_scope": "BROKER_SESSION_WINDOW" if history_complete else "UNAVAILABLE",
                 "connection_generation": generation,
                 "stage_seconds": stages,
@@ -1366,6 +1371,8 @@ class IbkrSession:
                     return
                 if order.account != session.profile.expected_account_id:
                     return
+                if source == "open" and not session.open_event.is_set() and hasattr(session, "_open_witness"):
+                    session._open_witness.add((order.permId, order.clientId, orderId))
                 value = {
                     "order_id": orderId,
                     "source": source,
@@ -1455,6 +1462,10 @@ class IbkrSession:
                     return
                 if execution.acctNumber != session.profile.expected_account_id:
                     return
+                witness = session.requests.get(reqId, {}).get("execution_witness")
+                if witness is not None:
+                    witness[execution.execId] = (execution.permId, contract.conId,
+                        "BUY" if execution.side == "BOT" else "SELL", str(execution.shares), str(execution.price))
                 session._report(
                     "fill",
                     {

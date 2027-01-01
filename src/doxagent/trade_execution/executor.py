@@ -14,7 +14,7 @@ from doxagent.control_io import read_io
 from doxagent.persistent_runtime_v2.journal import encode
 from doxagent.semantic_clock import semantic_day
 
-from . import groups, target_execution
+from . import exit_safety, groups, target_execution
 from .data_session import MarketDataUnavailable
 from .ibkr_session import IbkrSession
 from .ownership import PositionReconcilePending
@@ -53,6 +53,8 @@ class Executor:
         self.repository = repository
         self.journal = repository.journal
         self.sessions = Sessions(self.journal)
+        self._calendar_day = None
+        self._calendar_lock = asyncio.Lock()
         self.broker_factory = broker_factory or IbkrSession
         self.write_guard = write_guard
         self.brokers: dict[tuple[Any, ...], Any] = {}
@@ -78,12 +80,15 @@ class Executor:
         self.issue = {}
         self.check_locks = {}
         self.cancel_rechecks = {}
+        self.exit_cancels = {}
+        self.uncalled_exits = {}
         self.own = {}
         self.retired = {}
         self.callback_faults = {}
         from .callback_spill import CallbackSpill
 
         repository.spill = CallbackSpill(self.journal.path)
+        self.restoring_spill = repository.spill.pending
         self.preparing = {}
         self.preparation_tasks = {}
         with self.repository.transaction(write=False) as db:
@@ -234,6 +239,15 @@ class Executor:
                 return self.data_readers["shared"]
         return self.broker(profile.quote_profile_revision or revision)
 
+    def protect_exits(self, group):
+        try:
+            exit_safety.protect_group(self, group)
+        except Exception:
+            # Never rewind a committed cursor or lose the other event wakes.
+            import logging
+            logging.getLogger(__name__).exception("exit withdrawal deferred group=%s", group)
+            self.jobs_changed = True
+
     def drain_events(self, *, single=False):
         """One reader, at most one raw page. Never advance on a failed commit."""
         from .capital import put, get
@@ -242,6 +256,9 @@ class Executor:
         while True:
             if repo.spill.pending:
                 repo.spill.transfer(repo)
+                if self.restoring_spill and not repo.spill.pending:
+                    self.legacy_fee_watermark = max(self.legacy_fee_watermark, max(repo.event_heads.values(), default=0))
+                    self.restoring_spill = False
             if self.offset == len(self.event_page):
                 with repo.transaction(write=False) as db:
                     self.event_page = db.execute(
@@ -265,6 +282,9 @@ class Executor:
                                 j = repo.require("jobs", a["job_id"], db=db)
                                 g = repo.require("executions", j["execution_id"], db=db)
                         if a:
+                            if j["leg"] == "EXIT" or j["state"] in {"DONE", "FAILED"}:
+                                item["exit_group"] = j["execution_id"]
+                                item["source_attempt"] = a
                             offset = repo.profile(
                                 g["profile_revision"]
                             ).strategy.exit_offset_minutes
@@ -311,6 +331,20 @@ class Executor:
                             if transient(exc) or storage_busy(exc):
                                 raise
                             db.execute("ROLLBACK TO projection")
+                            details = {}
+                            if (a := item.get("source_attempt")) and str(exc) == "LOT_ALLOCATION_GAP":
+                                f = item["data"]
+                                family, _ = repo.fill_revision(f["exec_id"])
+                                previous = db.execute(
+                                    "SELECT payload FROM te_fills WHERE account=? AND family=? "
+                                    "ORDER BY correction DESC LIMIT 1", (item["account"], family)
+                                ).fetchone()
+                                old = decimal(json.loads(previous[0])["quantity"]) if previous else 0
+                                delta = int(decimal(f["quantity"]) - old)
+                                details = dict(group=item["exit_group"], attempt_id=a["id"],
+                                    order_id=a["order_id"], side=f["side"],
+                                    signed_change=delta if f["side"]=="BUY" else -delta,
+                                    action="REVIEW_FILL_TIME_AND_ALLOCATION")
                             put(
                                 db,
                                 "execution_event_gaps",
@@ -319,7 +353,7 @@ class Executor:
                                     event_id=item["id"],
                                     account=item["account"],
                                     con_id=item["data"].get("con_id"),
-                                    error=str(exc),
+                                    error=str(exc), **details,
                                 ),
                             )
                             dirty.add(item["account"])
@@ -378,6 +412,8 @@ class Executor:
                     self.remember_order(masked)
                 if order := event.get("visible_order"):
                     self.visible_order(event["account"], order)
+            for group in {i["exit_group"] for i in prepared if "exit_group" in i}:
+                self.protect_exits(group)
             for job_id, attempt in closed.items():
                 self.remember_order(attempt)
                 self._release_watch(job_id)
@@ -482,15 +518,32 @@ class Executor:
             if value.get("account") != account:
                 raise ValueError("FILL_ACCOUNT_CONFLICT")
             if row.get("exit"):
-                if db.execute(
-                    "SELECT 1 FROM te_fills WHERE account=? AND exec_id=?",
-                    (account, value["exec_id"]),
-                ).fetchone():
+                eid = value["exec_id"]
+                head = repo.fill_head(db, account, eid)
+                _, revision, prior = head
+                if prior and (prior[2] == eid or (revision < prior[1] and db.execute(
+                    "SELECT 1 FROM te_fills WHERE account=? AND exec_id=?", (account, eid)
+                ).fetchone())):
                     return False
-                return repo.apply_fill(value, row["exit"], db=db)
+                return repo.apply_fill(value, row["exit"], db=db, head=head)
             if __import__("re").fullmatch(r"DA-[0-9a-f]{28}", value.get("order_ref", "")):
                 raise ValueError("UNKNOWN_STRATEGY_FILL")
         return False
+
+    async def prepare_day(self, now):
+        from .sessions import ET
+        day = now.astimezone(ET).date()
+        if day == self._calendar_day:
+            return
+        if self._calendar_lock.locked() and self.sessions.day_available(now):
+            return
+        async with self._calendar_lock:
+            if day != self._calendar_day:
+                def prepare():
+                    self.sessions.market_venue(now)
+                    self.sessions.signal_cycle(now)
+                await asyncio.to_thread(prepare)
+                self._calendar_day = day
 
     def abandon_entry(self, job: dict) -> bool:
         """Stop a stale entry permanently; sent orders retain their reconciliation duty."""
@@ -598,6 +651,18 @@ class Executor:
                     # Known orders must be withdrawable before ordinary writes or recovery probes.
                     await target_execution.advance_v2(self, job)
                     return
+                if job["leg"] == "EXIT":
+                    if prior := self.uncalled_exits.get(job_id):
+                        exit_safety.void_uncalled(repo, prior)
+                        self.uncalled_exits.pop(job_id)
+                        return
+                    if job["state"] in {"ACTIVE", "RECONCILE_REQUIRED"}:
+                        for a in reversed(repo.attempts(job_id)):
+                            if a["state"] not in {"NOT_SENT", "PREPARED", "SETTLED"}:
+                                g = repo.require("executions", job["execution_id"])
+                                exit_safety.withdraw(self, job, a, self.broker(g["profile_revision"]))
+                                exit_safety.persist_cancel(self, a)
+                                break
                 if repo.spill.pending:
                     return
                 if (
@@ -605,6 +670,9 @@ class Executor:
                     or job["leg"] != "ENTRY"
                     or job["id"] not in self.targets
                 ):
+                    if (job["leg"] == "ENTRY" and job.get("role", "MAIN") == "MAIN"
+                            and hasattr(self, "dispatch")):
+                        await self.prepare_day(self.journal.clock())
                     self.abandon_entry(job)
                     job = repo.require("jobs", job_id)
                 if job["state"] in {"DONE", "FAILED"}:
@@ -620,10 +688,23 @@ class Executor:
                     await self._step(job)
             except PositionReconcilePending as exc:
                 self.sync_cache.clear()
-                repo.update_job(repo.require('jobs', job_id), state='RECONCILE_REQUIRED', delay=5, error=str(exc))
-            except SnapshotChanged:
+                current = repo.require("jobs", job_id)
+                if current["state"] in {"DONE", "FAILED"}:
+                    return
+                if (job["leg"] == "ENTRY" and not current.get("entry", {}).get("active_attempt_id")
+                        and str(exc) in {"FILL_REVISION_REVIEW_REQUIRED", "EXTERNAL_POSITION_REVIEW_REQUIRED",
+                                         "LATE_FILL_MARGIN_REVIEW_REQUIRED", "POSITION_SNAPSHOT_CHANGED"}):
+                    # A pinned snapshot cannot prove a subsequent repair.
+                    # Retry on normal job eligibility, not on every quote.
+                    self.release_target(job_id)
+                repo.update_job(current, state="RECONCILE_REQUIRED", delay=5, error=str(exc))
+            except SnapshotChanged as exc:
                 self.sync_cache.clear()
                 if ctx := self.targets.get(job_id):
+                    if str(exc) == "ACCOUNT_CHANGED_DURING_SYNC":
+                        ctx.pop("refreshed", None)
+                        ctx.pop("snapshot", None)
+                        ctx.pop("inputs", None)
                     self.schedule(ctx, 0)
                 return
             except RecoveryDeferred:
@@ -753,6 +834,8 @@ class Executor:
             try:
                 execution = self.repository.require('executions', job['execution_id'])
                 broker = self.broker(execution['profile_revision'])
+                exit_safety.withdraw(self, job, attempt, broker)
+                exit_safety.persist_cancel(self, attempt)
                 await self._sync(broker, job['account'], force=True)
                 await self._advance_order(job, self.repository.require('attempts', attempt['id']), broker, True, 'FAILED_EXIT_RECONCILE_ONLY')
             except Exception as exc:
@@ -811,7 +894,10 @@ class Executor:
         if fill_start and value.get("portfolio"):
             with self.repository.transaction(write=False) as db:
                 value["coverage"] = self.repository.coverage(db, account, value)
+        proof = value.pop("_order_proof", None)
         payload = json.dumps(value)
+        if proof is not None:
+            value["_order_proof"] = proof
 
         def save_sync():
             with self.repository.transaction(operation="sync.save") as db:
@@ -826,7 +912,7 @@ class Executor:
             # Retain the snapshot's original risk epoch across the off-loop write.
             await asyncio.to_thread(save_sync)
             if epoch != self.entry_risks.get(account, 0):
-                raise PositionReconcilePending("ACCOUNT_CHANGED_DURING_SYNC") from exc
+                raise SnapshotChanged("ACCOUNT_CHANGED_DURING_SYNC") from exc
         if source != getattr(broker, "connection_generation", 0):
             raise SnapshotChanged("SYNC_GENERATION_LOST")
         if (recovering and value.get("complete") and account not in self.callback_faults
@@ -1350,6 +1436,7 @@ class Executor:
                 else "CYCLE_CLOSED"
                 if cycle_ended
                 else "EXPIRED_SEMANTIC_DAY",
+                snapshot=sync,
             )
             return
         if not entry and attempts:
@@ -1431,9 +1518,6 @@ class Executor:
         if session == "CLOSED":
             self._wait_session(job, now)
             return
-        for gap in self.journal.values("execution_event_gaps"):
-            if gap["account"] == job["account"] and gap.get("con_id") == contract["con_id"]:
-                raise ValueError("UNRESOLVED_FILL_GAP")
         self._position_check(job, contract, sync)
         kind = order_type(
             attempts,
@@ -1949,6 +2033,14 @@ class Executor:
             reject(finish="EXPIRED_SEMANTIC_DAY")
             return False
         prepared = attempt
+        if not entry:
+            cid = attempt["contract"]["con_id"]
+            main = repo.get("lots", job["execution_id"]) if job.get("role") == "HEDGE" else None
+            contracts = (cid, (main or {}).get("con_id", cid), None)
+            if exit_safety.pending(self, job["account"], contracts):
+                reject(state="READY")
+                return False
+            writer_generation = getattr(broker, "connection_generation", 0)
         with repo.transaction() as db:
             attempt = preview_in(db)
             if attempt is not None:
@@ -1993,7 +2085,19 @@ class Executor:
         self.entry_risks[job["account"]] = self.entry_risks.get(job["account"],0) + 1
         self.sync_cache.clear()
         try:
-            await read_io(broker.submit, attempt)
+            if entry:
+                await read_io(broker.submit, attempt)
+            else:
+                fence = exit_safety.fence(self, broker, job, attempt, contracts, writer_generation)
+                def submit_exit():
+                    if isinstance(broker, IbkrSession):
+                        return broker.submit(dict(attempt, fence=fence))
+                    return broker.submit(dict(attempt, fence=fence)) if fence() else False
+                if await read_io(submit_exit) is False:
+                    self.uncalled_exits[job["id"]] = attempt
+                    exit_safety.void_uncalled(repo, attempt)
+                    self.uncalled_exits.pop(job["id"])
+                    return False
         finally:
             self.sync_cache.clear()
         repo.update_attempt(attempt, state="WORKING")
@@ -2029,6 +2133,7 @@ class Executor:
         broker: Any,
         expired: Any,
         expired_reason: str = "EXPIRED_SEMANTIC_DAY",
+        *, snapshot=None,
     ) -> Any:
         repo = self.repository
         now = self.journal.clock()
@@ -2043,6 +2148,9 @@ class Executor:
             )
             repo.update_job(job, state="RECONCILE_REQUIRED", delay=30)
             return
+        if job["leg"] == "EXIT":
+            exit_safety.withdraw(self, job, attempt, broker)
+            attempt = exit_safety.persist_cancel(self, attempt)
         status = attempt.get("broker_status")
         fills = [f for f in repo.fills(job["id"]) if f["attempt_id"] == attempt["id"]]
         filled = sum(int(decimal(f["quantity"])) for f in fills)
@@ -2064,9 +2172,18 @@ class Executor:
                 repo.update_attempt(attempt, terminal_observed_at=now.isoformat())
                 repo.update_job(job, state="ACTIVE", delay=0.1)
                 return
-            if (decimal(attempt.get("broker_filled", 0)) != filled and status != "Rejected") or (
+            mismatch = (decimal(attempt.get("broker_filled", 0)) != filled and status != "Rejected") or (
                 status == "Filled" and filled != attempt["quantity"]
-            ):
+            )
+            if mismatch and job["leg"] == "EXIT" and attempt.get("revision_row") and snapshot:
+                from .ownership import revision_proof, record_revision
+                if snapshot.get("connection_generation", 0) == getattr(broker, "connection_generation", 0):
+                    with repo.transaction(write=False) as db:
+                        proven = revision_proof(repo, db, attempt, fills, snapshot)
+                    if proven:
+                        record_revision(repo, attempt)
+                        mismatch = False
+            if mismatch:
                 repo.gap(
                     job,
                     "FILL_RECONCILIATION_GAP",
@@ -2079,7 +2196,8 @@ class Executor:
                 if attempt.get("rejection"):
                     reason = self._rejection_reason(attempt)
                 elif status == "Filled" or filled == attempt["quantity"]:
-                    reason = "ORDER_FILLED"
+                    # After a verified correction, keep managing only the actual residual.
+                    reason = None if lot and lot["remaining_qty"] else "ORDER_FILLED"
                 elif expired or status in {"Inactive", "Rejected"}:
                     reason = expired_reason if expired else "BROKER_REJECTED"
                 else:

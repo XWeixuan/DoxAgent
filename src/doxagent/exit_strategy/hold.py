@@ -27,7 +27,7 @@ def basis(value):
         leg["quantity"],
         leg["entry_notional"],
         value.get("hold_entry_at"),
-        tuple(value["fill_ids"]),
+        tuple(value.get("hold_basis_ids", value["fill_ids"])),
     )
 
 
