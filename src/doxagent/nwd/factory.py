@@ -29,5 +29,6 @@ def build(settings, runtime, bus):
         liquidity = LiquidityReader(
             os.environ.get("DOXAGENT_NWD_LIQUIDITY_ROOT", "/data/nwd/liquidity"),
             securities(bus.repository).version,
+            symbols=securities(bus.repository).symbols,
         ).start()
     return NwdService(NwdRepository(runtime.journal), bus, models, liquidity=liquidity)

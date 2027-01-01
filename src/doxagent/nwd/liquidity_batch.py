@@ -55,9 +55,8 @@ def build(root, run, universe, monday, previous=None, built_at=None):
         old = previous.get("rows", {}).get(symbol, {})
         identity_ok = row["con_id"] and row["con_id"] == old.get("con_id")
         old_week = previous.get("effective_from")
-        fresh_old = old_week and (
-            datetime.combine(monday, time.min, NY) - datetime.fromisoformat(old_week)
-            == timedelta(days=7)
+        fresh_old = old_week and datetime.fromisoformat(old_week).date() == monday - timedelta(
+            days=7
         )
         if (
             row["status"] == "UNKNOWN"
@@ -88,10 +87,14 @@ def build(root, run, universe, monday, previous=None, built_at=None):
     low_gaps = [
         s
         for s, r in rows.items()
-        if r["status"] == "UNKNOWN"
+        if (r["status"] == "UNKNOWN" or r["source_status"] == "STALE")
         and (
             (r.get("prev_close") and float(r["prev_close"]) < 1)
             or previous.get("rows", {}).get(s, {}).get("status") == "BLOCK"
+            or (
+                previous.get("rows", {}).get(s, {}).get("prev_close")
+                and float(previous["rows"][s]["prev_close"]) < 1
+            )
         )
     ]
     summary = dict(

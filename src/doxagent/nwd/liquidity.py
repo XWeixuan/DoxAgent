@@ -77,10 +77,11 @@ def compact(row, full=True):
 
 
 class LiquidityReader:
-    def __init__(self, root, universe, interval=300):
+    def __init__(self, root, universe, interval=300, symbols=None):
         self.root = Path(root)
         self.universe = universe
         self.interval = interval
+        self._symbols = frozenset(symbols) if symbols is not None else None
         self._tables = ()
         self._stop = threading.Event()
         self._thread = None
@@ -136,7 +137,7 @@ class LiquidityReader:
                 raise ValueError("SNAPSHOT_TIMEZONE")
             if (
                 end <= start
-                or end > start + timedelta(days=14)
+                or end.astimezone(NY).date() > start.astimezone(NY).date() + timedelta(days=14)
                 or d["days"][-1] >= str(week(start))
             ):
                 raise ValueError("SNAPSHOT_WINDOW")
@@ -149,6 +150,8 @@ class LiquidityReader:
                 rows[symbol] = MappingProxyType(evidence)
             if not rows:
                 raise ValueError("SNAPSHOT_EMPTY")
+            if self._symbols is not None and rows.keys() != self._symbols:
+                raise ValueError("SNAPSHOT_COVERAGE")
             tables.append((start, end, built, MappingProxyType(rows)))
         self._tables = tuple(sorted(tables, key=lambda t: t[0], reverse=True))
         self._index = raw_index
