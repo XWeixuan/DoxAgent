@@ -178,7 +178,8 @@ class LiquidityReader:
         if universe and universe != self.universe:
             return dict(unknown, reasons=["UNIVERSE_CHANGED"])
         target = week(publication)
-        for start, end, built, version, asof, rows in self._tables:
+        tables = self._tables
+        for start, end, built, version, asof, rows in tables:
             if built > now or now >= end or target < week(start):
                 continue
             # An inherited previous-week file may protect for one extra week.
@@ -198,8 +199,8 @@ class LiquidityReader:
             if target != week(start):
                 result["source_status"] = "STALE"
             return result
-        if self._tables and all(t[1] <= now for t in self._tables):
+        if tables and all(t[1] <= now for t in tables):
             return dict(unknown, reasons=["SNAPSHOT_EXPIRED"])
-        if self._tables and all(t[0] > now for t in self._tables):
+        if tables and all(t[0] > now for t in tables):
             return dict(unknown, reasons=["NOT_EFFECTIVE_YET"])
         return unknown
