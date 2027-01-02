@@ -405,7 +405,7 @@
       ]
     },
     "corporate_ir_press_releases": {
-      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。 新增 ACHR / Archer 官方 IR 独立 HTTP 渠道，仅绑定 ACHR。 ASTS 增加官方Issuer Direct/QuoteMedia公司公告及官方自定义公告两个HTTP子渠道，沿用同一个IR聚合源。 新增FLY官方IR；FLY明确接受asts.press/asts.custom，其他ticker授权范围不变。 新增LEU/Centrus、TEM/Tempus、NTRA/Natera专属HTTP渠道，按ticker隔离绑定。 新增AUR官方IR及Corporate Newsroom、APLD官方IR专属HTTP子渠道，20秒轮询，各自ticker隔离。 新增ANNX/Annexon、ORKA/Oruka、MNOV/MediciNova、BIOA/BioAge各自专属HTTP新闻稿渠道，20秒轮询，固定既有美国出口，各ticker仅绑定自身内部渠道。 新增BHVN、TARA、TGTX、IGC、OCS各自专属20秒HTTP内部渠道；IGC仅WordPress Press Releases分类23，其他四家NIR POST列表；只绑定对应ticker。",
+      "description": "各上市公司的官方投资者关系与新闻稿入口；按 Ticker 监测已绑定的公告页面及 RSS，获取一手公司披露。 COIN 渠道包含 Coinbase Blog Most Recent、Coinbase IR 与 Deribit Exchange Updates。 已纳入 XENE、RGNX、PRAX、CGEM、SMMT 各自官方新闻稿渠道；每个 ticker 仅绑定自己的内部 IR 渠道。 新增 SECZ（Securitize）专属 IR News 频道，归属隔离、20秒 HTTP 轮询。 新增 USAR、UAMY、ALM 各自专用官方 IR 渠道，20秒 HTTP 列表，UAMY 读取完整 PDF。 新增 IVA（Inventiva官网及Euronext公司公告）、GPCR（Structure Therapeutics）、ABSI、KOD 各自专属渠道；IVA官方PDF全文按需HTTP读取，其余NIR HTTP列表。 新增 LAES（SEALSQ）、QUBT（QCI）专属 HTTP 渠道，各 ticker 仅绑定自己的 IR 任务。 新增 ACHR / Archer 官方 IR 独立 HTTP 渠道，仅绑定 ACHR。 ASTS 增加官方Issuer Direct/QuoteMedia公司公告及官方自定义公告两个HTTP子渠道，沿用同一个IR聚合源。 新增FLY官方IR；FLY明确接受asts.press/asts.custom，其他ticker授权范围不变。 新增LEU/Centrus、TEM/Tempus、NTRA/Natera专属HTTP渠道，按ticker隔离绑定。 新增AUR官方IR及Corporate Newsroom、APLD官方IR专属HTTP子渠道，20秒轮询，各自ticker隔离。 新增ANNX/Annexon、ORKA/Oruka、MNOV/MediciNova、BIOA/BioAge各自专属HTTP新闻稿渠道，20秒轮询，固定既有美国出口，各ticker仅绑定自身内部渠道。 新增BHVN、TARA、TGTX、IGC、OCS各自专属20秒HTTP内部渠道；IGC仅WordPress Press Releases分类23，其他四家NIR POST列表；只绑定对应ticker。 新增TNGX新闻及Events & Presentations、TVRD、JSPR、PHAR、PRQR、PEPG、DRTS、ALT、AUTL专属20秒HTTP内部渠道，ORKA复用既有入口；Pharming仅Press Releases全部子类，Alpha Tau仅Press Releases，Autolus直连GCS，完整原生正文或官方英文PDF。",
       "entry_points": [
         "https://www.coinbase.com/blog/landing",
         "https://investor.coinbase.com/news/default.aspx",
@@ -440,7 +440,17 @@
         "https://ir.tgtherapeutics.com/press-releases",
         "https://ir.protaratx.com/press-releases",
         "https://investor.igcpharma.com/category/press-releases/",
-        "https://investors.oculis.com/press-releases"
+        "https://investors.oculis.com/press-releases",
+        "https://ir.tangotx.com/news-events/news-releases",
+        "https://ir.tangotx.com/news-events/events-presentations",
+        "https://ir.tvarditherapeutics.com/press-releases",
+        "https://ir.jaspertherapeutics.com/news-events/news-releases",
+        "https://www.pharming.com/our-news",
+        "https://www.proqr.com/press-releases",
+        "https://investors.pepgen.com/news-events/news-releases",
+        "https://alphatau.com/newsroom/",
+        "https://ir.altimmune.com/investors/press-releases",
+        "https://autolus.gcs-web.com/press-releases"
       ],
       "listing": {
         "primary": [
@@ -2411,7 +2421,7 @@
       ]
     },
     "fda_release": {
-      "description": "FDA 官方医药监管信息，合并监测药品 Notable Approvals、CBER What’s New 和 Advisory Committee Calendar。会议日期与公告发布时间分别记录。医药、生物科技与医疗创新板块通用。 新增 Drug Safety Communications 药品安全通告，日期精度保留为日；沿用统一HTTP调度和正文补全。 增加配药风险警报、FDA Press Announcements、配药Policies and Rules；正式指引/规则链接保留，日期不冒充精确时钟。 增加肿瘤批准通知与CDRH News and Updates；目录/培训资源链接不视为独立完整新闻正文。",
+      "description": "FDA 官方医药监管信息，合并监测药品 Notable Approvals、CBER What’s New 和 Advisory Committee Calendar。会议日期与公告发布时间分别记录。医药、生物科技与医疗创新板块通用。 新增 Drug Safety Communications 药品安全通告，日期精度保留为日；沿用统一HTTP调度和正文补全。 增加配药风险警报、FDA Press Announcements、配药Policies and Rules；正式指引/规则链接保留，日期不冒充精确时钟。 增加肿瘤批准通知与CDRH News and Updates；目录/培训资源链接不视为独立完整新闻正文。Recalls、Market Withdrawals & Safety Alerts 原生DataTables通道仅PHAR/AUTL订阅，其他FDA入口不变。",
       "entry_points": [
         "https://www.fda.gov/drugs/news-events-human-drugs/notable-approvals-drugs",
         "https://www.fda.gov/vaccines-blood-biologics/news-events-biologics/whats-new-biologics",
@@ -2421,7 +2431,8 @@
         "https://www.fda.gov/news-events/fda-newsroom/press-announcements",
         "https://www.fda.gov/drugs/human-drug-compounding/human-drug-compounding-policies-and-rules",
         "https://www.fda.gov/drugs/cancer-approvals/oncology-cancerhematologic-malignancies-approval-notifications",
-        "https://www.fda.gov/medical-devices/medical-devices-news-and-events/cdrh-new-news-and-updates"
+        "https://www.fda.gov/medical-devices/medical-devices-news-and-events/cdrh-new-news-and-updates",
+        "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts"
       ],
       "listing": {
         "primary": [
@@ -4310,7 +4321,7 @@
       ]
     },
     "ema_chmp_highlights": {
-      "description": "EMA News固定Meeting Highlights及CHMP责任机构100002筛选，读取正式发布日期及完整Highlights。服务ANNX及BHVN、TARA、TGTX、IGC、OCS，不以会议日期冒充发布时间。",
+      "description": "EMA News固定Meeting Highlights及CHMP责任机构100002筛选，读取正式发布日期及完整Highlights。服务ANNX及BHVN、TARA、TGTX、IGC、OCS，不以会议日期冒充发布时间。 本轮增加PHAR、AUTL订阅。",
       "entry_points": [
         "https://www.ema.europa.eu/en/news?f%5B0%5D=keyword%3AMeeting%20Highlights&f%5B1%5D=responsible_body%3A100002"
       ],
@@ -4399,6 +4410,28 @@
         "https://www.spglobal.com/spdji/en/rss/rss-details/?rssFeedName=index-news-announcements",
         "https://ir.nasdaq.com/news-and-events/press-releases",
         "https://www.globenewswire.com/en/search/organization/Nasdaq%CE%B4%2520Inc%C2%A7"
+      ]
+    },
+    "euronext_pharming": {
+      "description": "PHAR专用：Euronext Pharming Group 074086公司公告，严格核验公司主体，HTTP读取全部公司公告与完整正文，非全站公告。",
+      "entry_points": [
+        "https://live.euronext.com/en/listview/company-press-release/074086"
+      ],
+      "listing": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "body": {
+        "primary": [
+          "HTTP"
+        ],
+        "fallback": []
+      },
+      "applicability": "INDUSTRY",
+      "sector_ids": [
+        "L1-06"
       ]
     }
   }

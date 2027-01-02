@@ -313,6 +313,8 @@ def endpoint_units(source, binding=None):
     if race_enabled(source):
         return race_units(source, binding)
     recipes = RECIPES[source.source_id]
+    if source.source_id == "fda_release" and binding is not None and binding.ticker not in {"PHAR", "AUTL"}:
+        recipes = tuple(r for r in recipes if r.parser != "bio_fda_recalls")
     if source.source_id == "enterprise_apps_official_rss" and binding is not None:
         feeds = binding.source_parameters.get("rss_urls", source.default_parameters.get("rss_urls"))
         if feeds is not None:

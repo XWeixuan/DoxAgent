@@ -239,7 +239,7 @@ def parse_listing(spec: IrEndpointSpec, raw: str, url=None):
         link = urljoin(url, link or "")
         if not title or urlsplit(link).hostname not in spec.allowed_article_hosts:
             raise IrContractError("IR article identity/host missing")
-        stamp, basis = ((None, "UNKNOWN_FIRST_SEEN") if date is None and spec.parser_ref in {"quantum", "mobility_datacenter"}
+        stamp, basis = ((None, "UNKNOWN_FIRST_SEEN") if date is None and (spec.parser_ref in {"quantum", "mobility_datacenter"} or spec.endpoint_id == "tngx.events")
                         else publication(date, spec.date_timezone, exact=exact))
         messages[link] = RawMessageInput(
             external_id=link,

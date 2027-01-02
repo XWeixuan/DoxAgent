@@ -63,13 +63,13 @@ def test_date_window_controls_real_collection_even_when_market_is_closed():
 
 def test_only_two_sources_have_dates_and_entries_stay_grouped():
     sources = initial_sources()
-    assert len(sources) == 13
+    assert len(sources) == 14
     assert {s.source_id for s in sources if s.activation_window} == {
         "ash_cullinan",
         "aes_abstract_search",
     }
     assert all(s.default_polling_config.target_interval_seconds == 20 for s in sources)
-    assert len(listing_recipes()["fda_release"]) == 9
+    assert len(listing_recipes()["fda_release"]) == 10
     assert len(listing_recipes()["akeso_press_releases"]) == 2
     assert len(listing_recipes()["stat_biotech_trials"]) == 4
     assert all("activation_window" not in s.model_dump() for s in sources)

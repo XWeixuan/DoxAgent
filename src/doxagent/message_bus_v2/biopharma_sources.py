@@ -48,8 +48,12 @@ class BiopharmaSource(TechnologySource):
 
 from .biopharma_disclosures import EMA, TDNET
 from .biopharma_fifth import DART_FEEDS, SKBP, ONO
+from .biopharma_sixth import EURONEXT as PHAR_EURONEXT, RECALLS, RECALL_API
 
 CATALOG = (
+    BiopharmaSource("euronext_pharming", "Euronext / Pharming Company Announcements (PHAR)",
+                    "live.euronext.com", (PHAR_EURONEXT,), ("PHAR",), parser="bio_phar_euronext",
+                    route="us-standard-5", mode=AcquisitionMode.BY_TICKER),
     BiopharmaSource("dart_skbp", "DART / SK Biopharmaceuticals Material Disclosures (BHVN)",
                     "fss.or.kr", DART_FEEDS, ("BHVN",), language="ko", parser="bio_dart", mode=AcquisitionMode.BY_TICKER),
     BiopharmaSource("bhvn_partner_news", "BHVN / Partner & Sales Channel News (SKBP, Ono)",
@@ -72,6 +76,7 @@ CATALOG = (
             "https://www.fda.gov/drugs/human-drug-compounding/human-drug-compounding-policies-and-rules",
             "https://www.fda.gov/drugs/cancer-approvals/oncology-cancerhematologic-malignancies-approval-notifications",
             "https://www.fda.gov/medical-devices/medical-devices-news-and-events/cdrh-new-news-and-updates",
+            RECALLS,
         ),
         TICKERS,
         parser="bio_fda",
@@ -222,8 +227,10 @@ def listing_recipes():
             method = "GET"
             url = u
             if s.source_id == "fda_release":
-                parser = ("bio_fda_approvals", "bio_fda_biologics", "bio_fda_calendar", "bio_fda_safety", "hims_fda_risk", "hims_fda_press", "hims_fda_policy", "nh_fda_oncology", "nh_fda_cdrh")[i]
+                parser = ("bio_fda_approvals", "bio_fda_biologics", "bio_fda_calendar", "bio_fda_safety", "hims_fda_risk", "hims_fda_press", "hims_fda_policy", "nh_fda_oncology", "nh_fda_cdrh", "bio_fda_recalls")[i]
                 url = FDA_CALENDAR if i == 2 else u
+                if i == 9:
+                    url = RECALL_API
                 # The two public Drupal pages now stall on POST. GET with a
                 # cadence bucket keeps the same entry coverage and fresh checks.
                 # CDRH GET replicas were observed missing a real Dec-7 notice;
@@ -238,6 +245,8 @@ def listing_recipes():
                     host,front = ("fiercebiotech.com","51701") if i == 2 else ("fiercehealthcare.com","3991")
                     url,parser = "https://www."+host+"/api/v1/fronts/"+front+"?page=1&noHeroArticles=false", "nh_fierce"
             elif s.source_id == "ema_chmp_highlights":
+                method = "POST"
+            elif s.source_id == "euronext_pharming":
                 method = "POST"
             elif s.source_id in {
                 "endpoints_biopharma",
@@ -269,6 +278,10 @@ def subscription_ids(sources, ticker):
     """The user's five-ticker portfolio, also respected by default materialization."""
     import json
     from pathlib import Path
+
+    from .biopharma_sixth import TICKERS as SIXTH_TICKERS, subscription_ids as sixth_ids
+    if ticker in SIXTH_TICKERS:
+        return sixth_ids(sources, ticker)
 
     from .biopharma_fifth import TICKERS as FIFTH_TICKERS, subscription_ids as fifth_ids
     if ticker in FIFTH_TICKERS:

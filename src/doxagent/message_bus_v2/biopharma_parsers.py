@@ -54,6 +54,9 @@ def calendar_entry_current(row, now):
 
 
 def parse_listing(recipe, raw, now):
+    if recipe.parser in {"bio_phar_euronext", "bio_fda_recalls"}:
+        from .biopharma_sixth import parse_listing as parse_sixth
+        return parse_sixth(recipe, SOURCES["euronext_pharming" if recipe.parser == "bio_phar_euronext" else "fda_release"], raw, now)
     if recipe.parser in {"bio_dart", "bio_bhvn_partners"}:
         from .biopharma_fifth import parse_listing as parse_fifth
         return parse_fifth(recipe, raw, now)
