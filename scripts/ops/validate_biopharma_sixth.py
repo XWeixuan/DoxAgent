@@ -27,10 +27,11 @@ def emit(**data):
 def native_audit(raw, content, url):
     """Compare source paragraphs and table cells, including the end of the release."""
     doc=html.fromstring(raw)
-    from doxagent.content_enrichment.release_text import release_text
-    from doxagent.content_enrichment.publisher_documents import body_nodes
+    from doxagent.content_enrichment.release_text import release_text, ir_scopes
+    from doxagent.content_enrichment.publisher_documents import body_nodes, publisher_host
     scopes=doc.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," field--name-body ") or contains(concat(" ",normalize-space(@class)," ")," field--name-field-nir-news-body ")]')
     if not scopes:scopes=body_nodes(doc,url)
+    if not scopes:scopes=ir_scopes(doc,publisher_host(url),[])
     if not scopes:return {}
     scope=max(scopes,key=lambda n:len(n.text_content()))
     norm=lambda x:' '.join(x.split())
@@ -66,7 +67,7 @@ async def main(args):
                     for m in chosen:
                         record=MediaEnrichmentRecord('bio6-acceptance','bio6-acceptance','corporate_ir_press_releases',s.owner_ticker,m.title,'',m.url)
                         r=await reader.extract(SimpleNamespace(message=m,binding=SimpleNamespace(ticker=s.owner_ticker)),record)
-                        audit=native_audit(native.get(s.endpoint_id,'<div/>'),r.content,m.url)
+                        audit=native_audit(native.get(s.endpoint_id,'<div/>'),r.content,m.url) if r.extraction_method=='ir_public_http' else {}
                         emit(kind='body',id=s.endpoint_id,url=m.url,title=m.title,outcome=r.diagnostics.get('outcome'),
                              chars=len(r.content or ''),reason=r.reason,method=r.extraction_method,
                              publisher_published_at=r.diagnostics.get('publisher_published_at'),**audit)

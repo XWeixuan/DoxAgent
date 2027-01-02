@@ -1,0 +1,112 @@
+{
+  "at": "2027-01-02T13:51:38.612245+00:00",
+  "live": {
+    "TNGX": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "8cf8520f73e1800f8fe0ec10126b4efbb11e40f29c457db1888c5c41c7f007f8",
+      "switch_changes": [],
+      "term_source_count": 17,
+      "state": "NOT_STARTED",
+      "x_accounts": [],
+      "massive_full_preserved": true
+    },
+    "TVRD": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "81154026008f28460fa5a898d1d625e941e156eaf70932713217faaa1534ad04",
+      "switch_changes": [],
+      "term_source_count": 17,
+      "state": "running",
+      "x_accounts": [],
+      "massive_full_preserved": true
+    },
+    "JSPR": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "fa8745648ddcbb703d97bfa846e3140bfea50df07f520c93cdbdf7b717a389a8",
+      "switch_changes": [],
+      "term_source_count": 17,
+      "state": "NOT_STARTED",
+      "x_accounts": [],
+      "massive_full_preserved": true
+    },
+    "PHAR": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "7b48050622d3d45149ad7103c2bbf068172e451fa990a88965fb72a976daf663",
+      "switch_changes": [],
+      "term_source_count": 17,
+      "state": "NOT_STARTED",
+      "x_accounts": [],
+      "massive_full_preserved": true
+    },
+    "PRQR": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "4358a01955f8e0e8923481557625360330feb425e998e33e86c89eee885aeedb",
+      "switch_changes": [],
+      "term_source_count": 17,
+      "state": "NOT_STARTED",
+      "x_accounts": [],
+      "massive_full_preserved": true
+    },
+    "PEPG": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "569480a993f1cb00e1287403501a6731820fa1a78b91f71ee74471db2a6cffe0",
+      "switch_changes": [],
+      "term_source_count": 17,
+      "state": "NOT_STARTED",
+      "x_accounts": [
+        "pepgentx"
+      ],
+      "massive_full_preserved": true
+    },
+    "DRTS": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "0043a237a8f4ee97c1e4d3a11f4813ba3f915ce23f1dc9ffbd34b0c153ed36fb",
+      "switch_changes": [],
+      "term_source_count": 17,
+      "state": "NOT_STARTED",
+      "x_accounts": [
+        "alphataumedical"
+      ],
+      "massive_full_preserved": true
+    },
+    "ORKA": {
+      "revision": 4,
+      "terms_changed": false,
+      "input_sha256": "e12d80b32f67bc72e8a8ade44e1b89ffd93495c1c9925a8a4ed6f490e9d5f5f3",
+      "switch_changes": [],
+      "term_source_count": 17,
+      "state": "running",
+      "x_accounts": [],
+      "massive_full_preserved": true
+    },
+    "ALT": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "2eb312ea3a2f843f238a8c01fa27788ed5aa9bbdcdc3224370a2126f8c0f19a8",
+      "switch_changes": [],
+      "term_source_count": 17,
+      "state": "NOT_STARTED",
+      "x_accounts": [
+        "altimmuneinc"
+      ],
+      "massive_full_preserved": true
+    },
+    "AUTL": {
+      "revision": 1,
+      "terms_changed": false,
+      "input_sha256": "236bd88058f272c99cc7519a6d39daef05a39c8c3dfbd57a31aafdfacc1a13e8",
+      "switch_changes": [],
+      "term_source_count": 19,
+      "state": "NOT_STARTED",
+      "x_accounts": [],
+      "massive_full_preserved": true
+    }
+  },
+  "candidates": {}
+}

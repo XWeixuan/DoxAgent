@@ -1,0 +1,182 @@
+{
+  "first": "2027-01-02T13:41:51.813272+00:00",
+  "last": "2027-01-02T13:46:58.710028+00:00",
+  "listing_requests": 208,
+  "errors": [],
+  "body_quality": {
+    "FULL": 22,
+    "SHORT_FULL": 1
+  },
+  "body_samples": 23,
+  "natural_new_articles": 0,
+  "natural_publish_to_bus_accepted": false,
+  "endpoints": {
+    "tngx.press": {
+      "requests": 16,
+      "status": {
+        "200": 16
+      },
+      "median_http_seconds": 1.056,
+      "max_http_seconds": 4.775,
+      "unique_latest_urls": 1
+    },
+    "tvrd.press": {
+      "requests": 16,
+      "status": {
+        "200": 16
+      },
+      "median_http_seconds": 1.157,
+      "max_http_seconds": 3.855,
+      "unique_latest_urls": 1
+    },
+    "jspr.press": {
+      "requests": 16,
+      "status": {
+        "200": 16
+      },
+      "median_http_seconds": 1.171,
+      "max_http_seconds": 2.064,
+      "unique_latest_urls": 1
+    },
+    "pepg.press": {
+      "requests": 16,
+      "status": {
+        "200": 16
+      },
+      "median_http_seconds": 1.144,
+      "max_http_seconds": 3.114,
+      "unique_latest_urls": 1
+    },
+    "alt.press": {
+      "requests": 16,
+      "status": {
+        "200": 16
+      },
+      "median_http_seconds": 1.228,
+      "max_http_seconds": 1.993,
+      "unique_latest_urls": 1
+    },
+    "tngx.events": {
+      "requests": 16,
+      "status": {
+        "200": 16
+      },
+      "median_http_seconds": 1.126,
+      "max_http_seconds": 1.578,
+      "unique_latest_urls": 1
+    },
+    "autl.press": {
+      "requests": 16,
+      "status": {
+        "200": 16
+      },
+      "median_http_seconds": 1.014,
+      "max_http_seconds": 3.25,
+      "unique_latest_urls": 1
+    },
+    "phar.press": {
+      "requests": 16,
+      "status": {
+        "200": 16
+      },
+      "median_http_seconds": 0.75,
+      "max_http_seconds": 3.201,
+      "unique_latest_urls": 1
+    },
+    "prqr.press": {
+      "requests": 16,
+      "status": {
+        "200": 16
+      },
+      "median_http_seconds": 1.006,
+      "max_http_seconds": 1.723,
+      "unique_latest_urls": 1
+    },
+    "drts.press": {
+      "requests": 16,
+      "status": {
+        "200": 16
+      },
+      "median_http_seconds": 0.225,
+      "max_http_seconds": 0.706,
+      "unique_latest_urls": 1
+    },
+    "euronext_pharming": {
+      "requests": 16,
+      "status": {
+        "200": 16
+      },
+      "median_http_seconds": 1.071,
+      "max_http_seconds": 2.375,
+      "unique_latest_urls": 1
+    },
+    "orka.press": {
+      "requests": 16,
+      "status": {
+        "200": 16
+      },
+      "median_http_seconds": 1.235,
+      "max_http_seconds": 2.791,
+      "unique_latest_urls": 1
+    },
+    "fda_release": {
+      "requests": 16,
+      "status": {
+        "200": 16
+      },
+      "median_http_seconds": 0.932,
+      "max_http_seconds": 1.192,
+      "unique_latest_urls": 1
+    }
+  },
+  "native_audit": [
+    {
+      "id": "tvrd.press",
+      "url": "https://ir.tvarditherapeutics.com/news-releases/news-release-details/tvardi-therapeutics-participate-piper-sandlers-38th-annual",
+      "blocks": 8,
+      "missing": 0,
+      "tail_present": true,
+      "table_cells": 0
+    },
+    {
+      "id": "tvrd.press",
+      "url": "https://ir.tvarditherapeutics.com/news-releases/news-release-details/tvardi-therapeutics-announces-third-quarter-2026-results-and",
+      "blocks": 62,
+      "missing": 0,
+      "tail_present": true,
+      "table_cells": 580
+    },
+    {
+      "id": "prqr.press",
+      "url": "https://www.proqr.com/press-releases/proqr-announces-nomination-of-frank-watanabe-to-its-board-of-directors",
+      "blocks": 12,
+      "missing": 0,
+      "tail_present": true,
+      "table_cells": 0
+    },
+    {
+      "id": "prqr.press",
+      "url": "https://www.proqr.com/press-releases/proqr-announces-positive-full-phase-1-results-for-ax-0810-and-additional-preclinical-proof-of-concept-for-ax-0811-in-cholestatic-disease",
+      "blocks": 23,
+      "missing": 0,
+      "tail_present": true,
+      "table_cells": 0
+    },
+    {
+      "id": "orka.press",
+      "url": "https://ir.orukatx.com/news-releases/news-release-details/oruka-therapeutics-announces-closing-upsized-920-million",
+      "blocks": 7,
+      "missing": 0,
+      "tail_present": true,
+      "table_cells": 0
+    },
+    {
+      "id": "orka.press",
+      "url": "https://ir.orukatx.com/news-releases/news-release-details/oruka-therapeutics-announces-positive-week-52-results-everlast",
+      "blocks": 24,
+      "missing": 0,
+      "tail_present": true,
+      "table_cells": 0
+    }
+  ]
+}
