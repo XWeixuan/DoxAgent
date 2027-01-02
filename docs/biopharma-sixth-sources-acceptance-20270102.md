@@ -9,7 +9,7 @@
 - 10个ticker合计255条绑定全部开启，无缺失订阅，无Reuters、Investing.com、InvestorsHub、Barron’s绑定。EMA只新增PHAR/AUTL，CMS两源只新增AUTL。
 - 用户zip内10份词表已应用，ORKA更新至revision 4，其余为revision 1。当前4个初始化候选配置也同步了绑定和词表。
 - Fast Lane名单44→53；ORKA原已在名单，另外9个追加。全部10个均在名单，保留现行匹配凭证、来源排除与运行模式准入。
-- ORKA原本处于running，19个真实采集任务均成功。其余9个尚未建立运行中的监测状态，已配置并开启订阅，仍由正式初始化流程放行；本轮没有直接启动这些ticker。
+- ORKA原本处于running，19个真实采集任务均成功。交付前复核TVRD已由正式初始化流程放行为running，25条订阅和词表revision 1完整保留；其余8个已配置并开启订阅，仍待正式初始化流程放行。本轮没有直接启动这些ticker。
 
 **验收边界：入口稳定性、筛选、正文提取、配置和白名单已验证。观察窗口没有自然新增文章，尚未通过“官方发布时间→首次发现→入Bus”的自然首发时效验收。HTTP耗时不作为该指标的替代。**
 
@@ -65,7 +65,7 @@ Pharming PDF不是网页摘要：优先取官网明确标注English的正式附�
 | Ticker | 词表revision | 已开启绑定 | IR内部任务 | 当前监测状态 |
 |---|---:|---:|---|---|
 | TNGX | 1 | 25 | tngx.press、tngx.events | 待正式初始化放行 |
-| TVRD | 1 | 25 | tvrd.press | 待正式初始化放行 |
+| TVRD | 1 | 25 | tvrd.press | running（交付前已完成初始化） |
 | JSPR | 1 | 25 | jspr.press | 待正式初始化放行 |
 | PHAR | 1 | 27 | phar.press；另有Euronext专用源 | 待正式初始化放行 |
 | PRQR | 1 | 25 | prqr.press | 待正式初始化放行 |
@@ -77,7 +77,7 @@ Pharming PDF不是网页摘要：优先取官网明确标注English的正式附�
 
 监测词输入为用户提供的`DoxAgent_10_tickers_monitoring_terms_en.zip`。L1/L2、相关性定义、X账号和massive_fastlane按文件加载，没有补写账号、翻译、改写药物/试验正则。输入未带`massive_l2`：沿用现有编辑契约，新ticker从Fast规则初始化普通Massive；ORKA已有普通Massive规则保留，其L1/L2、定义、X与Fast规则覆盖为新文件。每份原始输入SHA256见terms receipt。二次只读预检确认10个ticker均不再需要修改词表或开关。
 
-EMA新增绑定仅PHAR/AUTL；CMS两源仅AUTL；FDA Recalls只分配PHAR/AUTL。ORKA的FDA、STAT、Endpoints、Fierce已开启。部署后读取Collector真实采集台账，ORKA的IR 1、FDA 9、STAT 4、Fierce 4、Endpoints 1，共19任务均succeeded、无当前错误，目标周期20秒；未将旧兼容`poll_states`表的空记录误判为未采集。
+EMA新增绑定仅PHAR/AUTL；CMS两源仅AUTL；FDA Recalls只分配PHAR/AUTL。ORKA的FDA、STAT、Endpoints、Fierce已开启。部署后读取Collector真实采集台账，ORKA的IR 1、FDA 9、STAT 4、Fierce 4、Endpoints 1，共19任务均succeeded、无当前错误，目标周期20秒；TVRD正式初始化完成后也实际产生19个成功采集任务，当前38个任务均无错误，验证预配置在放行后生效。未将旧兼容`poll_states`表的空记录误判为未采集。
 
 Fast Lane白名单44→53，10个目标全部包含；Scheduler镜像仍为`8dcee176c5e0...`。旧白名单工具的无凭证验收不适配现行规则，首次尝试由Owner回滚；随后修正为带合法测试凭证的正向验收，同时保留无凭证拒绝、FULL/CLOSED拒绝、source exclusions检查，重新发布成功。测试凭证只用于检查配置函数，没有生成实际Case或放宽运行时准入。
 
@@ -102,7 +102,7 @@ Fast Lane白名单44→53，10个目标全部包含；Scheduler镜像仍为`8dce
 - [汇总](evidence/biopharma-sixth-20270102/summary.json)
 - [208次列表与首轮正文](evidence/biopharma-sixth-20270102/bio6-production-acceptance.jsonl)
 - [23篇正文和原生范围复核](evidence/biopharma-sixth-20270102/bio6-complete-body-audit.jsonl)
-- [255条绑定复核](evidence/biopharma-sixth-20270102/bio6-verify.json)
+- [255条绑定复核](evidence/biopharma-sixth-20270102/bio6-verify-latest.json)
 - [真实Collector任务](evidence/biopharma-sixth-20270102/bio6-physical-final.jsonl)
 - [词表回执](evidence/biopharma-sixth-20270102/bio6-terms-receipt.json)、[幂等预检](evidence/biopharma-sixth-20270102/bio6-terms-idempotent.json)
 - [组件发布回执](evidence/biopharma-sixth-20270102/bio6-deployed.json)、[白名单发布回执](evidence/biopharma-sixth-20270102/bio6-fast-lane-accepted.json)
