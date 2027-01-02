@@ -4265,3 +4265,4 @@ IR403 production acceptance v39: 10m41 natural window, all37 active IR tickers s
 2027-01-02 X01-X11 production handoff tooling - scope immutable overlays to five roles. Require quiet V2, matching signed inventory, empty callback spill and recoverable armed HOLD before cutover. No strategy changes.
 2027-01-02 NWD轻量修复已通过117项Linux相关回归及30项最终镜像专项，复用5,159份真实收据验证规则、冷启动恢复及批次熔断；发布Scheduler f35a5b38e至8dcee176c5e0。正式systemd入口真实续跑成功，仅补查CDLR一份日线，原74条意图、A+B及test_mode保持，详见docs/nwd-liquidity-repair-acceptance-20270102.md。
 2027-01-02 医药第六轮：在既有IR聚合源加入TNGX/TVRD/JSPR/PHAR/PRQR/PEPG/DRTS/ALT/AUTL的20秒HTTP内部任务，复用并修复ORKA固定出口；新增PHAR专属Euronext及仅PHAR/AUTL可见的FDA Recalls原生API通道。Pharming使用官方英文完整PDF，Alpha Tau只读Press Releases原生全文，Tango事件时间不冒充发布时间，修正PepGen错误机器日期。复用现有调度、正文、去重与分发，追加可审计的十ticker词包导入及Fast Lane白名单发布工具，不绕过初始化。
+2027-01-02 Fast Lane白名单发布验收适配现有FAST_MATCH_REQUIRED凭证及source exclusions；保留无凭证拒绝、非实时及FULL模式拒绝检查，不更改运行时匹配准入。

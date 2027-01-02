@@ -10,6 +10,7 @@ from pathlib import Path
 
 TICKERS = ("BHVN", "TARA", "TGTX", "IGC", "OCS")
 KEY = "DOXAGENT_FAST_LANE_TICKERS"
+RECEIPT_PREFIX = "fast-lane-biopharma-fifth-"
 
 
 def main():
@@ -47,7 +48,7 @@ def main():
             return
         candidate = copy.deepcopy(baseline)
         candidate.setdefault("environment", {})[KEY] = after
-        receipt = args.root / ("fast-lane-biopharma-fifth-" + args.commit[:12])
+        receipt = args.root / (RECEIPT_PREFIX + args.commit[:12])
         receipt.mkdir(mode=0o700, exist_ok=False)
         for filename in ("state.json", "compose.current.json"):
             (receipt / (filename + ".before.private")).write_bytes(
@@ -56,11 +57,15 @@ def main():
         check = (
             "from doxagent.settings import DoxAgentSettings;"
             "from doxagent.persistent_runtime_v2.fast_lane import FastLaneConfig;"
+            "from doxagent.fast_sources import FAST_MATCH_REQUIRED;"
             "s=DoxAgentSettings();c=FastLaneConfig.from_settings(s);"
             "assert s.fast_lane_tickers==" + repr(after) + ";"
             "assert c.enabled and not c.shadow_only and c.source_ids;"
-            "assert all(c.admits(t,x,'LIGHTWEIGHT','REALTIME') "
+            "proof=lambda t,x:dict(hit=True,ticker=t,source_id=x,content_revision=1,terms_revision=1);"
+            "assert all(c.admits(t,x,'LIGHTWEIGHT','REALTIME',proof(t,x))==((t,x) not in c.exclusions) "
             "for t in c.tickers for x in c.source_ids);"
+            "assert all(not c.admits(t,x,'LIGHTWEIGHT','REALTIME') "
+            "for t in c.tickers for x in c.source_ids & FAST_MATCH_REQUIRED);"
             "assert all(not c.admits(t,x,'FULL','REALTIME') "
             "and not c.admits(t,x,'LIGHTWEIGHT','CLOSED') "
             "for t in c.tickers for x in c.source_ids);"
