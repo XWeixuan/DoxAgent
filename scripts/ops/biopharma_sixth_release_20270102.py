@@ -14,6 +14,13 @@ COMMON=['biopharma_sixth.py','biopharma_sources.py','biopharma_parsers.py','publ
 
 def transform(role,path,desired):
     if path.endswith('/biopharma_sixth.py'):return desired
+    if path.endswith('/monitoring_terms.py'):
+        current=subprocess.check_output(['docker','exec','doxagent-v2-'+role+'-1','cat','/app/'+path]).decode().replace('\r\n','\n')
+        if '    massive_fastlane: dict[str, L2Language]' not in current:
+            anchor='    massive_l2: dict[str, L2Language] = Field(default_factory=dict)\n'
+            assert current.count(anchor)==1
+            current=current.replace(anchor,anchor+'    massive_fastlane: dict[str, L2Language] = Field(default_factory=dict)\n')
+        return current.encode()
     if path.endswith('/corporate_ir/catalog.py') or (role in {'v2-initialization','v2-o4'} and path.endswith('/biopharma_sources.py')):
         current=subprocess.check_output(['docker','exec','doxagent-v2-'+role+'-1','cat','/app/'+path]).decode().replace('\r\n','\n')
         if path.endswith('/corporate_ir/catalog.py'):
@@ -63,6 +70,7 @@ if __name__=='__main__':
     release.ROLES=['v2-api','v2-message-collector','v2-message-bus','v2-content-enrichment','v2-initialization','v2-o4']
     release.FILES_BY_ROLE={role:['src/doxagent/message_bus_v2/'+n for n in (
         ['biopharma_sixth.py','biopharma_sources.py','corporate_ir/catalog.py','source_catalog.json'] if role in {'v2-initialization','v2-o4'} else COMMON+(['corporate_ir/body.py'] if role=='v2-content-enrichment' else []))] for role in release.ROLES}
+    release.FILES_BY_ROLE['v2-o4'].append('src/doxagent/message_bus_v2/monitoring_terms.py')
     release.COPY_ROOTS=('src/doxagent/message_bus_v2',)
     release.SOURCE_TRANSFORM=transform
     release.main()
