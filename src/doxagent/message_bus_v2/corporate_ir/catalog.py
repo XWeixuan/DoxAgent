@@ -303,7 +303,6 @@ def initial_endpoints():
      'rklb.ir': {'http_rss_race': True, 'http_route': 'de-standard-1'},
      'xene.press': {'http_route': 'de-standard-1', 'http_method': 'POST'},
      'rgnx.press': {'http_route': 'de-standard-1', 'http_method': 'POST'},
-     'orka.press': {'http_route': 'nl-standard-2', 'http_method': 'POST'},
      'prax.press': {'http_route': 'de-standard-1', 'http_method': 'POST'},
      'cgem.press': {'http_route': 'de-standard-1', 'http_method': 'POST'},
      'usar.press': {'http_method': 'POST', 'http_route': 'de-standard-1'},
@@ -319,8 +318,8 @@ def initial_endpoints():
                            'midnight_date_only': True,
                            'include_revision': True}}
     specs = [s.model_copy(update=leu_contract) if s.endpoint_id == "leu.press" else s for s in specs]
-    from ..biopharma_sixth import ir_endpoints
-    specs.extend(ir_endpoints())
+    from ..biopharma_sixth import extend_catalog
+    specs = extend_catalog(specs)
     return [s.model_copy(update={
         'parser_parameters': {**s.parser_parameters, 'http_rss_race': True},
         'revision': max(3, s.revision),

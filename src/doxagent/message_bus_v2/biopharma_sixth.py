@@ -22,6 +22,7 @@ RECALL_API = 'https://www.fda.gov/datatables/views/ajax?' + urlencode({
 DRTS_LIST = ('https://alphatau.com/wp-json/wp/v2/posts?categories=24&per_page=30&orderby=date&order=desc'
              '&_fields=id,date_gmt,modified_gmt,link,title,categories')
 CUSTOM_IR = {'phar.press','prqr.press','drts.press','tngx.events','pepg.press'}
+EXCLUDED = {'reuters_site_search','investing_ticker_news','investorshub_ticker_news','barrons_ticker_news'}
 
 
 def ir_endpoints():
@@ -46,6 +47,16 @@ def ir_endpoints():
         ('drts.press','DRTS','Alpha Tau Press Releases (exclude Blog)',DRTS_LIST,'alphatau.com','json','UTC',{'http_route':'direct'}),
     ])
     return result
+
+
+def extend_catalog(specs):
+    """Add only this cohort, including Oruka when an older configuration owner lacks it."""
+    from .corporate_ir.schema import IrEndpointSpec
+    ids={s.endpoint_id for s in specs}
+    result=list(specs)+[s for s in ir_endpoints() if s.endpoint_id not in ids]
+    if 'orka.press' not in ids:
+        result.append(IrEndpointSpec(endpoint_id='orka.press',owner_ticker='ORKA',display_name='Oruka Therapeutics Press Releases',entry_url='https://ir.orukatx.com/news-events/press-releases',method='html',parser_ref='nir',allowed_article_hosts=['ir.orukatx.com'],target_interval_seconds=20))
+    return [s.model_copy(update={'parser_parameters':{**s.parser_parameters,'http_route':'nl-standard-2','http_method':'POST'}}) if s.endpoint_id=='orka.press' else s for s in result]
 
 
 def text(node):
@@ -154,7 +165,6 @@ def parse_listing(recipe,spec,raw,now):
 
 
 def subscription_ids(sources,ticker):
-    from .biopharma_disclosures import EXCLUDED
     metadata=json.loads(Path(__file__).with_name('source_catalog.json').read_text(encoding='utf8'))['sources']
     ids={'corporate_ir_press_releases','fda_release','stat_biotech_trials','fiercebiotech_biotech','endpoints_biopharma'}
     ids.update(s.source_id for s in sources if s.delivery_mode=='production' and metadata.get(s.source_id,{}).get('applicability')=='GLOBAL' and s.source_id not in EXCLUDED)
